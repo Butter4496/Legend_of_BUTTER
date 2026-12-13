@@ -1,4 +1,4 @@
-import {maxHealth} from './worldtree-health.js?v=foundry68';
+import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 
 export const AID_ROUTE=[

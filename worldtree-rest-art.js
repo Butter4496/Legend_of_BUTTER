@@ -1,5 +1,5 @@
-import {restSite} from './worldtree-rest.js?v=release291';
-import {maxHealth} from './worldtree-health.js?v=foundry68';
+import {restSite} from './worldtree-rest.js?v=dungeons293';
+import {maxHealth} from './worldtree-health.js?v=dungeons293';
 
 export function restEmblem(c,x,y,size=1,ready=true){
  c.save();c.translate(Math.round(x),Math.round(y));c.scale(size,size);

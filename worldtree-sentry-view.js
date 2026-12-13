@@ -1,15 +1,15 @@
 import {PATROL_SIZE,PATROL_FOOT} from './worldtree-patrol-geometry.js?v=volley252';
 import {SENTRY} from './worldtree-sentry.js?v=foundry68';
-import {fitLandmarks} from './worldtree-reflection-view.js?v=volley252';
-import {duelClear,advanceDuelView} from './worldtree-duel-view.js?v=release291';
-import {blocked,DASH_STEP} from './worldtree-journey.js?v=release291';
-import {SCENES} from './worldtree-journey-world.js?v=release291';
+import {fitLandmarks} from './worldtree-reflection-view.js?v=dungeons293';
+import {duelClear,advanceDuelView} from './worldtree-duel-view.js?v=dungeons293';
+import {blocked,DASH_STEP} from './worldtree-journey.js?v=dungeons293';
+import {SCENES} from './worldtree-journey-world.js?v=dungeons293';
 import {DIRECTIONS,shift,same} from './worldtree-world.js?v=relic23';
 import {wardenOf} from './worldtree-mist-warden.js?v=hop244';
-import {foePosition} from './worldtree-journey-combat.js?v=release291';
+import {foePosition} from './worldtree-journey-combat.js?v=dungeons293';
 import {mobileFoe} from './worldtree-foe-awareness.js?v=volley252';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
-import {weightPosition} from './worldtree-river.js?v=release291';
+import {weightPosition} from './worldtree-river.js?v=dungeons293';
 import {sluicePack} from './worldtree-sluice.js?v=sluice82';
 
 const hero=butterBounds;

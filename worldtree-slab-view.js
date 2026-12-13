@@ -1,4 +1,4 @@
-import {CAVES,onSlab,slideCells} from './worldtree-cave.js?v=slab289';
+import {CAVES,onSlab,slideCells} from './worldtree-cave.js?v=dungeons293';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
 
 const hero=butterBounds;

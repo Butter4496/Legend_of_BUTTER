@@ -1,4 +1,4 @@
-import {maxHealth} from './worldtree-health.js?v=foundry68';
+import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {DIRECTIONS,dist,same,shift} from './worldtree-world.js?v=relic23';
 
 const tag=(s,type,at,more={})=>s.events.push({type,t:s.clock,at:{...at},...more});

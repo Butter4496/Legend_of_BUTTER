@@ -1,7 +1,7 @@
 import {DIRECTIONS,same,shift} from './worldtree-world.js?v=relic23';
 import {firstCover,clearAim} from './worldtree-patrol.js?v=volley252';
 import {towards} from './worldtree-facing.js?v=turn11';
-import {maxHealth} from './worldtree-health.js?v=foundry68';
+import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {CRAG_ROLLER} from './worldtree-crag.js?v=crag76';
 import {discEntry} from './worldtree-contact-motion.js?v=contact208';
 

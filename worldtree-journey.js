@@ -1,53 +1,55 @@
-import {refinements,refined,dashRecovery,staffScale,cloakPace,shroudAmbushTargets} from './worldtree-treasure-growth.js?v=volley252';
-import {beginMeleeSequence,requestMeleeFollow,takeMeleeFollow,cancelMeleeFollow,meleeBeat} from './worldtree-melee-links.js?v=release291';
+import {refinements,refined,dashRecovery,staffScale,cloakPace,shroudAmbushTargets} from './worldtree-treasure-growth.js?v=dungeons293';
+import {beginMeleeSequence,requestMeleeFollow,takeMeleeFollow,cancelMeleeFollow,meleeBeat} from './worldtree-melee-links.js?v=dungeons293';
 import {queueContext,contextMatches,forgetContext,deferContext} from './worldtree-context-action.js?v=context238';
-import {bendDash} from './worldtree-bow-steer.js?v=volley252';
-import {ropeLootPrompt,useRopeLoot,advanceRopeLoot,cancelRopeLoot} from './worldtree-rope-loot.js?v=release291';
+import {bendDash} from './worldtree-bow-steer.js?v=dungeons293';
+import {ropeLootPrompt,useRopeLoot,advanceRopeLoot,cancelRopeLoot} from './worldtree-rope-loot.js?v=dungeons293';
 import {secretId,secretRoom} from './worldtree-secret-fields.js?v=utility204';
-import {secretState,packSecrets,secretEntry,secretSolid,secretJump,secretSealUse,discoverSecret,lightSecretLamp,pushSecretBlock,pushSecretPrism,secretPrismSolid,secretPrompt,secretInspect,secretTime,secretLead} from './worldtree-secrets.js?v=volley252';
+import {secretState,packSecrets,secretEntry,secretSolid,secretJump,secretSealUse,discoverSecret,lightSecretLamp,pushSecretBlock,pushSecretPrism,secretPrismSolid,secretPrompt,secretInspect,secretTime,secretLead} from './worldtree-secrets.js?v=dungeons293';
 import {netiLead,excavationMouth,compassDoor,compassOpening} from './worldtree-neti.js?v=home100';
 import {signText} from './worldtree-signposts.js?v=sign288';
 import {towards} from './worldtree-facing.js?v=turn11';
 import {winterReply} from './worldtree-return.js?v=voices189';
-import {archiveRooms,archiveState,archiveOpen,archiveSolid,archiveTime,archiveLead,archiveInspect,resetArchive,cutArchive,archiveStairRing,lowerArchiveStair,FERRY,ferryRow,ridingShelf,shelfShot} from './worldtree-archive.js?v=belitien198';
-import {archiveBody} from './worldtree-archive-body.js?v=belitien198';
-import {strikeArchive,interceptArchive} from './worldtree-archive-contact.js?v=release291';
-import {isDark,lanternPrompt,setLantern,restoreLamps,lightNearbyLamps} from './worldtree-lantern.js?v=volley252';
+import {archiveRooms,archiveState,archiveOpen,archiveSolid,archiveTime,archiveLead,archiveInspect,resetArchive,cutArchive,archiveStairRing,lowerArchiveStair,FERRY,ferryRow,ridingShelf,shelfShot} from './worldtree-archive.js?v=dungeons293';
+import {archiveBody} from './worldtree-archive-body.js?v=dungeons293';
+import {strikeArchive,interceptArchive} from './worldtree-archive-contact.js?v=dungeons293';
+import {isDark,lanternPrompt,setLantern,restoreLamps,lightNearbyLamps} from './worldtree-lantern.js?v=dungeons293';
 import {barriers,orchardBoards,breakBarrier} from './worldtree-rebound.js?v=combat201';
 import {prismPrompt,prismSolid,pushPrism} from './worldtree-glass.js?v=reflect247';
-import {forkSolid,forkPrompt,forkUse,forkGuide,hookable} from './worldtree-thorn.js?v=volley252';
-import {SCREE,openScree,passLead,packSupport,restoreSupport} from './worldtree-highpass.js?v=volley252';
+import {forkSolid,forkPrompt,forkUse,forkGuide,hookable} from './worldtree-thorn.js?v=dungeons293';
+import {SCREE,openScree,passLead,packSupport,restoreSupport} from './worldtree-highpass.js?v=dungeons293';
 import {cragPrompt,rollCrag,cragSolid} from './worldtree-crag.js?v=crag76';
 import {intercept} from './worldtree-occlusion.js?v=amberglass44';
-import {AID_ROUTE,reliefState,aidPosition,delivered,clinicStairOpen,aidSolid,aidPrompt,advanceRelief,aidInteract,aidLead,saveWithFlask,posherPresent} from './worldtree-relief.js?v=secrets194b';
+import {AID_ROUTE,reliefState,aidPosition,delivered,clinicStairOpen,aidSolid,aidPrompt,advanceRelief,aidInteract,aidLead,saveWithFlask,posherPresent} from './worldtree-relief.js?v=dungeons293';
 import {dryingLine,rollLine,screenSolid,screenAlong,catchPellet} from './worldtree-drying.js?v=amberglass44';
 import {yardSolid,yardPrompt,conductPulses,inspectYard,yardLead,batteryInReach} from './worldtree-yard.js?v=circuit142';
-import {CAVES,geology,packGeology,inScree,looseGround,onSlab,glideStone,slabPosition,settleStone,rockConversation,caveLead} from './worldtree-cave.js?v=slab289';
-import {trailState,packTrails,travelTrail,trailSolid,trailJump,trailInteract,trailLead,freightGap,lostWalk,streamWidth,streamDistance} from './worldtree-journey-trails.js?v=orchard263';
+import {CAVES,geology,packGeology,inScree,looseGround,onSlab,glideStone,slabPosition,settleStone,rockConversation,caveLead} from './worldtree-cave.js?v=dungeons293';
+import {trailState,packTrails,travelTrail,trailSolid,trailJump,trailInteract,trailLead,freightGap,lostWalk,streamWidth,streamDistance} from './worldtree-journey-trails.js?v=dungeons293';
 import {WALK_SECONDS,DIRECTIONS,dist,same,shift} from './worldtree-world.js?v=relic23';
 import {alongPassage,roadVergeAt} from './worldtree-passages.js?v=secrets194b';
-import {SCENES,START,PROLOGUE,TREASURES,TRANSMISSIONS,SLUICES,FORD,WINCH,YARD,CONNECTIONS,gapAt,roadKey} from './worldtree-journey-world.js?v=release291';
-import {waterworks,freeWater,sluiceLift,fordGap,fordJump,waterSolid,pushStone,weightPrompt,weightHint,weightLead,visitSpirit,mistPrompt,inspectMist} from './worldtree-river.js?v=release291';
-import {clearedFoes,patrolDefeats,renewPatrol,foePosition,walkBodyInWay,enterField,advanceField,settleDashLanding,swordStrike,swordCleave,staffStrike} from './worldtree-journey-combat.js?v=release291';
+import {SCENES,START,PROLOGUE,TREASURES,TRANSMISSIONS,SLUICES,FORD,WINCH,YARD,CONNECTIONS,gapAt,roadKey} from './worldtree-journey-world.js?v=dungeons293';
+import {waterworks,freeWater,sluiceLift,fordGap,fordJump,waterSolid,pushStone,weightPrompt,weightHint,weightLead,visitSpirit,mistPrompt,inspectMist} from './worldtree-river.js?v=dungeons293';
+import {clearedFoes,patrolDefeats,renewPatrol,foePosition,walkBodyInWay,enterField,advanceField,settleDashLanding,swordStrike,swordCleave,staffStrike} from './worldtree-journey-combat.js?v=dungeons293';
 import {returnLanding,finishLanding} from './worldtree-touchdown.js?v=return262';
 import {WARDEN_HP,wardenPending,retainOldPassage} from './worldtree-mist-warden.js?v=hop244';
 import {STAFF,SLING_RECOVERY,SLING_POSE_DURATION,staffReach,staffObstacle} from './worldtree-strikes.js?v=release291';
 import {finisherPosition,finisherBeat,finisherDuration,interruptFinisher} from './worldtree-finisher.js?v=contact264';
-import {crownGuardPrompt} from './worldtree-crown-guard.js?v=release291';
+import {crownGuardPrompt} from './worldtree-crown-guard.js?v=dungeons293';
 
-import {rigState,openWinchCover,updateMine,switchTrack,lowerBridge,mineBlocked,target,canLeap,dispatchFreight,excavationDrive,freightLift,returnLineTaut,FREIGHT_PAY} from './worldtree-mine.js?v=release291';
+import {rigState,openWinchCover,updateMine,switchTrack,lowerBridge,mineBlocked,target,canLeap,dispatchFreight,excavationDrive,freightLift,returnLineTaut,FREIGHT_PAY} from './worldtree-mine.js?v=dungeons293';
 
-import {provisions,packProvisions,cutGrass,brushGrass,pickGold,eatBread,openCache,purchaseSupply} from './worldtree-journey-forage.js?v=release291';
+import {provisions,packProvisions,cutGrass,brushGrass,pickGold,eatBread,openCache,purchaseSupply,gatherStones} from './worldtree-journey-forage.js?v=dungeons293';
 
-import {onReedBellCord,ringReedBell,rigging,packRigging,witchSolid,tipShelf,shelfBlockedText,settleShelf,ropeUse,ropePrompt,checkTether,tiePrompt,witchInteract,witchLead} from './worldtree-witch.js?v=volley252';
+import {onReedBellCord,ringReedBell,rigging,packRigging,witchSolid,tipShelf,shelfBlockedText,settleShelf,ropeUse,ropePrompt,checkTether,tiePrompt,witchInteract,witchLead} from './worldtree-witch.js?v=dungeons293';
 import {SEAMSTRESSES,seamstressHome,tailoring,finishedSeams,restoreThread,yarnPrompt,layYarn,warpSnag,trailYarn,prepareWatch,wardAt,flipShroud,breakShroud,observe,escapedGaze,shroudInteract,shroudLead} from './worldtree-shroud.js?v=hop244';
-import {audience,resetCourt,steadyCrown,turnFacet,palaceTime,courtInteract,crownLead} from './worldtree-crown.js?v=reflect247';
-import {roots,rootEntry,rootGap,rootJump,rootsSolid,rootStep,leverRoot,rootsTime,rootsInteract,rootsLead,retreatOpening,pullRootStair,RETURN_RING} from './worldtree-roots.js?v=lanes250';
-import {enterUros,strikeUros,urosTime,urosPosition} from './worldtree-uros.js?v=release291';
-import {maxHealth} from './worldtree-health.js?v=foundry68';
-import {restSite,recordRest} from './worldtree-rest.js?v=release291';
+import {audience,resetCourt,steadyCrown,turnFacet,palaceTime,courtInteract,crownLead} from './worldtree-crown.js?v=dungeons293';
+import {roots,rootEntry,rootGap,rootJump,rootsSolid,rootStep,leverRoot,rootsTime,rootsInteract,rootsLead,retreatOpening,pullRootStair,RETURN_RING} from './worldtree-roots.js?v=dungeons293';
+import {enterUros,strikeUros,urosTime,urosPosition} from './worldtree-uros.js?v=dungeons293';
+import {maxHealth} from './worldtree-health.js?v=dungeons293';
+import {restSite,recordRest} from './worldtree-rest.js?v=dungeons293';
 import {SLUICE_STONE,SLUICE_HP} from './worldtree-sluice.js?v=sluice82';
 import {SENTRY,sentryGateOpen} from './worldtree-sentry.js?v=foundry68';
+
+import {RELIC_DUNGEONS,restoreDungeonProgress,packDungeons,relicEntry,relicReplay,relicHint,relicGiftReady,claimRelicKey,relicSealed,relicRoomCleared,relicBlocks,relicPrompt,relicAction,enterRelicRoom,advanceRelicRoom} from './worldtree-relic-dungeons.js?v=dungeons293';
 
 export const SAVE='butter.elias-treasures.v1';
 // Allow aiming with a walking step before the first bow dash. Two walking
@@ -61,7 +63,13 @@ const known=(values,keys)=>new Set(Array.isArray(values)?values.filter(id=>keys.
 const cue=(s,text,span=3.8)=>{s.message=text;s.messageUntil=s.clock+span;s.notice++;};
 function event(s,type,extra={}){s.events.push({type,t:s.clock,...extra});}
 export const has=(s,id)=>s.owned.includes(id);
+export const primaryWeapon=s=>s.dungeons&&has(s,'sword')&&SCENES[s.scene].relicDungeon?.id!=='staff'?'sword':'staff';
+export function toggleLantern(s){
+ if(!has(s,'staff')||s.finisher||s.clock<s.recoveryUntil)return false;
+ return setLantern(s,!s.lanternOn);
+}
 export function activeProp(s,o){
+ if(o.kind==='relicPedestal')return !has(s,SCENES[s.scene].relicDungeon.id);
  if(o.kind==='secretSeal')return !s.secrets.found.has(o.secret);
  if(o.ground)return false;
  if(SEAMSTRESSES.includes(o.kind))return s.scene===seamstressHome(s);
@@ -74,7 +82,7 @@ export function activeProp(s,o){
  if(o.kind==='rootGrip')return !s.root.cooled;
  if(o.kind==='erpin')return !s.court.inside;
  if(o.kind==='hinge')return s.witch.shelf==='standing';
- if(o.kind==='grass')return !s.purse.cut.has(o.id);
+ if(o.kind==='grass')return (!o.extraPatch||!!s.dungeons)&&!s.purse.cut.has(o.id);
  return o.kind!=='rubble'||!s.water.rubble;
 }
 export const snack=s=>eatBread(s,cue);
@@ -86,13 +94,14 @@ export function progress(s){
  // its settled latch; live geometry still waits for the original PIN_FALL.
  const pinReleased=Number.isFinite(s.pinAt),revealed=[...s.revealed];
  if(pinReleased&&!s.revealed.has('entry'))revealed.push('entry');
- return {v:1,scene:s.scene,checkpoint:{...s.checkpoint},p:{...(s.leap||s.p)},face:s.face,owned:[...s.owned],equipped:s.equipped,previous:s.previous,intro:s.intro,lanternOn:s.lanternOn,litLamps:[...s.litLamps],
+ return {v:1,...(s.dungeons?{dungeons:packDungeons(s.dungeons),...(s.relicBoss?.hp?{relicBossHp:s.relicBoss.hp}:{})}:{}),scene:s.scene,checkpoint:{...s.checkpoint},p:{...(s.leap||s.p)},face:s.face,owned:[...s.owned],equipped:s.equipped,previous:s.previous,intro:s.intro,lanternOn:s.lanternOn,litLamps:[...s.litLamps],
   upgrades:[...s.upgrades],secrets:packSecrets(s.secrets),patrolDown:[...s.patrolDown],...(s.latches.has('main')&&!s.latches.has('practice')?{bridgeFolded:true}:{}),
   ...(s.scene==='watchmere'&&s.foes.some(e=>e.warden&&e.hp>0)?{wardenHp:s.foes.find(e=>e.warden&&e.hp>0).hp}:{}),
   latches:[...s.latches],heard:[...s.heard],seen:[...s.seen],roads:[...s.roads],revealed,trails:packTrails(s.trails),returned:s.returned,archive:{...s.archive},rig:{...s.rig,open:s.rig.open||pinReleased},water:{...s.water},earth:packGeology(s.earth),drying:{...s.drying},witch:packRigging(s.witch),veil:{...s.veil},seams:s.seams.map(path=>path.map(p=>({...p}))),thread:s.thread?.map(p=>({...p}))??null,worn:s.worn,court:{...s.court},root:{...s.root},relief:{...s.relief},battleHp:s.uros?.hp||null,guardianHp:s.scene==='lake'?s.foes.find(e=>e.id===SLUICE_STONE&&e.hp>0)?.hp??null:null,purse:packProvisions(s.purse),hp:s.hp,cleared:[...s.cleared],...packSupport(s)};
 }
-export function game(raw){
+export function game(raw,{campaign=false}={}){
  const data=raw?.v===1?raw:{};
+ const dungeons=campaign||data.dungeons?restoreDungeonProgress(data.dungeons):null;
  const owned=[];
  for(const {id} of TREASURES){if(!Array.isArray(data.owned)||!data.owned.includes(id))break;owned.push(id);}
  const upgrades=refinements(data.upgrades,owned),secrets=secretState(data.secrets,owned,upgrades);
@@ -112,7 +121,7 @@ export function game(raw){
  const archive=archiveState(data.archive,oldPalace,owned);
  const rig=rigState(data,owned.includes('bow'));
  if(!latches.has('main'))rig.freight=false;
- let scene=owned.length&&Object.hasOwn(SCENES,data.scene)?data.scene:START.scene;
+ let scene=(owned.length||dungeons&&SCENES[data.scene]?.relicDungeon?.id==='staff')&&Object.hasOwn(SCENES,data.scene)?data.scene:START.scene;
  if(scene==='netiStore'&&!rig.compass)scene='netiHut';
  if((scene==='netiCave'||scene==='netiHut')&&!rig.docked)scene='cache';
  if(['gallery','serviceHall'].includes(scene)&&!owned.includes('bow'))scene='cache';
@@ -135,7 +144,7 @@ export function game(raw){
  const map=SCENES[scene],spawn=map.spawn??defaultSpawn[scene];
  const savedPoint=scene===data.scene&&Number.isInteger(data.p?.x)&&Number.isInteger(data.p?.y)?data.p:null;
  const p=savedPoint&&floor(map,savedPoint)?{...savedPoint}:null;
- const cleared=clearedFoes(data.cleared),patrolDown=patrolDefeats(data.patrolDown,cleared),vitality=maxHealth({cleared});
+ const cleared=clearedFoes(data.cleared),patrolDown=patrolDefeats(data.patrolDown,cleared),vitality=maxHealth({cleared,dungeons,root});
  const trails=trailState(data.trails,latches.has('main')&&data.returned===true);
  const validDrop=(id,at)=>{
   const prop=propAt(SCENES[id],at);
@@ -144,13 +153,13 @@ export function game(raw){
   const ground=!prop||prop.kind==='grass'||prop.kind==='shoveBarrier'&&!activeProp({scene:id,trails},prop);
   return floor(SCENES[id],at)&&ground&&(id!=='switchyard'||batteryInReach(at,trails));
  };
- const s={scene,p:p??{...spawn},upgrades,secrets,patrolDown,face:validFace(data.face)?data.face:START.face,owned,equipped:owned.includes(data.equipped)?data.equipped:owned[0]??null,
+ const s={scene,dungeons,p:p??{...spawn},upgrades,secrets,patrolDown,face:validFace(data.face)?data.face:START.face,owned,equipped:owned.includes(data.equipped)?data.equipped:owned[0]??null,
   intro:owned.length?PROLOGUE.length:Math.max(0,Math.min(PROLOGUE.length,Number.isInteger(data.intro)?data.intro:0)),
   lanternOn:owned.includes('staff')&&data.lanternOn!==false,litLamps:restoreLamps(data.litLamps),
   latches,heard:known(data.heard,Object.keys(TRANSMISSIONS)),seen:known(data.seen,Object.keys(SCENES)),revealed:known(data.revealed,Object.keys(SCENES)),
   archive,returned:latches.has('main')&&data.returned===true,clock:0,revision:0,notice:0,message:'',messageUntil:0,doorUntil:-1,
   motion:null,turn:null,strides:0,walkEnded:-1,dashLeft:0,dashFace:null,buffer:null,dashReady:0,shotReady:0,attackReady:0,melee:null,finisher:null,recoveryUntil:0,flashUntil:0,castAt:-5,shotAt:-5,pickupAt:-8,events:[],
-  water,earth,relief:reliefState(data.relief,witch,owned.includes('sword')),drying:dryingLine(data.drying),railMove:null,glide:null,slabTurnUntil:0,witch,tether:null,veil,court,root,rig,trails,thread:null,worn:owned.includes('shroud')&&data.equipped==='shroud'&&data.worn===true,purse:provisions(data.purse,cleared,validDrop,rig.freight?FREIGHT_PAY:0,archive.stair),hp:Number.isInteger(data.hp)&&data.hp>0?Math.min(data.hp,vitality):vitality,cleared,immuneUntil:0,checkpoint:{...spawn}};
+  water,earth,relief:reliefState(data.relief,witch,owned.includes('sword')),drying:dryingLine(data.drying),railMove:null,glide:null,slabTurnUntil:0,witch,tether:null,veil,court,root,rig,trails,thread:null,worn:owned.includes('shroud')&&data.equipped==='shroud'&&data.worn===true,purse:provisions(data.purse,cleared,validDrop,rig.freight?FREIGHT_PAY:0,archive.stair,!!dungeons),hp:Number.isInteger(data.hp)&&data.hp>0?Math.min(data.hp,vitality):vitality,cleared,immuneUntil:0,checkpoint:{...spawn}};
  // Older saves retain their equipped tool. Put the last other acquired treasure in the return slot.
  secretEntry(s,scene===data.scene?data.checkpoint:undefined);
  s.previous=owned.includes(data.previous)&&data.previous!==s.equipped?data.previous:owned.findLast(id=>id!==s.equipped)??null;
@@ -176,6 +185,7 @@ export function game(raw){
    }
   }
  }
+ enterRelicRoom(s,map,data.relicBossHp);
  if(p&&blocked(s,s.p)&&([...SEAMSTRESSES,'roadSign','grass','shoveBarrier','passStone','passRoller','insulator','breadCart','breadWrap','coinChest','clothDrum','dyeScreen','dyeVat','selvageClamp','shearsBench','loomPedal','leafSocket'].includes(propAt(map,p)?.kind)||scene==='rootLift'&&propAt(map,p)?.kind==='rootStump'||scene==='secretCrown'&&propAt(map,p)?.kind==='secretSocket'||screenSolid(s,p)||aidSolid(s,p)||prismSolid(s,p))){
   const clear=Object.values(DIRECTIONS).map(dir=>shift(p,...dir)).find(q=>!blocked(s,q)&&!doorAt(map,q));
   if(clear)s.p=clear;
@@ -215,9 +225,13 @@ export function previousTreasure(s){return s.previous?equip(s,s.previous):false;
 export function cycle(s){if(s.owned.length)equip(s,s.owned[(s.owned.indexOf(s.equipped)+1)%s.owned.length]);}
 function receive(s,id){
  if(has(s,id))return;
+ if(s.dungeons&&!SCENES[s.scene].relicDungeon){
+  enter(s,relicEntry(id));return;
+ }
  const source=nearby(s);
  const from=source?{x:source.x,y:source.y,face:towards(s.p.x-source.x,s.p.y-source.y)}:null;
- s.owned.push(id);equip(s,id);s.pickupAt=s.clock;
+ if(SCENES[s.scene].relicDungeon)s.dungeons.earned.add(id);
+ s.owned.push(id);if(id==='staff'&&s.dungeons)setLantern(s,true);equip(s,id);s.pickupAt=s.clock;
  event(s,'roadMemory',{delay:1.65,life:4.45});event(s,'acquire',{id,from,side:source&&source.x>s.p.x?-1:1});cue(s,{staff:'겨우살이　“이건 마카샤의 지팡이야. 그… 우로스는 내가 꺼내 버렸어. 나머지 다섯 보물도 모아야 해. 버터, 도와줄래?”',bow:'버터가 나무 고무줄총을 집어 들었다. 초대 인간이 엘드르에게 장난치려고 만든 낯선 자의 활이다.',sword:'이프리트　“하핫! 이 몸의 검을 빌려주지! 우로스한테… 한 방 제대로 보여 주라고!”',rope:'벨리타　“무사했구나, 버터여. 이 밧줄은 그대에게 맡기마. 돌아오는 길에도 놓지 말거라.”',shroud:'베루　“하하! 이제야 한 벌 됐네! 버터, 이건 빌려주는 거야. 꼭 돌려줘야 한다?”',crown:s.court.met?'에르핀　“어? 버터였어?! 아까 케이크 배달 왔냐고 한 게 너였구나! 자, 내 왕관! 잘 부탁해!”':'에르핀　“버터! 이제 얼굴이 제대로 보이잖아! 이 왕관, 네가 좀 맡아 줘. 꼭 잘 써야 해!”'}[id],id==='staff'||id==='crown'||id==='bow'?6.6:4.4);
 }
 function pushStoreroomDoor(s){
@@ -233,6 +247,12 @@ export function gateOpen(s,at=s.clock){
  return (!s.motion&&same(s.p,gate.plate))||at<=s.doorUntil;
 }
 export function exitLocked(s,door){
+ const room=SCENES[s.scene].relicDungeon;
+ if(door.relicShortcut&&relicSealed(s,room))return true;
+ if(door.relicKey&&s.dungeons&&!s.dungeons.keys.has(room.id))return true;
+ if(door.relicRetreat&&s.dungeons?.earned.has(room.id)&&!relicRoomCleared(s,room))return true;
+ if(door.relicSeal&&(relicSealed(s,room)||s.dungeons&&(!has(s,room.id)||!s.dungeons.keys.has(room.id)||!s.dungeons.master.has(room.id)))||door.relicVictory&&!relicRoomCleared(s,room))return true;
+ if(s.dungeons&&!s.dungeons.cleared.has('staff')&&s.scene==='witch'&&door.to==='hub'&&!s.seen.has('hub'))return true;
  if(door.secret&&!s.secrets.found.has(door.secret))return true;
  if(door.sentry&&!sentryGateOpen(s))return true;
  if(door.archive&&!archiveOpen(s,door.archive))return true;
@@ -246,7 +266,7 @@ export function exitLocked(s,door){
  return !!((door.needs&&!has(s,door.needs))||(door.latch&&!s.latches.has(door.latch))||(door.water&&sluiceLift(s,door.water)<1)||(door.witch&&!s.witch[door.witch])||(door.veil&&!s.veil[door.veil])||(door.court&&!s.court[door.court])||(door.root&&!s.root[door.root])||(door.trail&&!s.trails[door.trail])||(door.bridge&&!s.witch.ties.has(door.bridge)));
 }
 function worldBlocked(s,p,arrival,jumping,airborne){
- const map=SCENES[s.scene],prop=propAt(map,p);if(!floor(map,p)||prop&&prop.kind!=='grass'&&activeProp(s,prop)||cragSolid(s,p)||archiveSolid(s,p)||looseGround(s,p)||screenSolid(s,p)||aidSolid(s,p)||yardSolid(s,p)||trailSolid(s,p,jumping,airborne)||mineBlocked(s,p,jumping,airborne)||waterSolid(s,p,jumping,airborne)||witchSolid(s,p)||wardAt(s,p)||rootsSolid(s,p,jumping,airborne)||forkSolid(s,p)||prismSolid(s,p)||secretSolid(s,p,jumping))return true;
+ const map=SCENES[s.scene],prop=propAt(map,p);if(!floor(map,p)||relicBlocks(s,map,p,jumping)||prop&&prop.kind!=='grass'&&activeProp(s,prop)||cragSolid(s,p)||archiveSolid(s,p)||looseGround(s,p)||screenSolid(s,p)||aidSolid(s,p)||yardSolid(s,p)||trailSolid(s,p,jumping,airborne)||mineBlocked(s,p,jumping,airborne)||waterSolid(s,p,jumping,airborne)||witchSolid(s,p)||wardAt(s,p)||rootsSolid(s,p,jumping,airborne)||forkSolid(s,p)||prismSolid(s,p)||secretSolid(s,p,jumping))return true;
  if(map.gate&&same(map.gate.p,p)&&!gateOpen(s,arrival))return true;
  const door=doorAt(map,p);return !!door&&exitLocked(s,door);
 }
@@ -278,11 +298,13 @@ function enter(s,door){
   const arrivalMap=SCENES[s.scene],clear=Object.values(DIRECTIONS).map(dir=>shift(s.p,...dir)).find(p=>!blocked(s,p)&&!doorAt(arrivalMap,p));
   if(clear)s.p=clear;
  }
+ enterRelicRoom(s,SCENES[s.scene]);s.relicRun=null;
  s.checkpoint={...s.p};renewPatrol(s,s.scene);populateField(s);
  if(s.scene==='palaceGarden')s.court.inside=true;
  if(door.finish&&!s.returned){
   s.returned=true;event(s,'roadMemory',{life:3});cue(s,'서쪽 작업구로 나왔다. 수레바퀴 자국 너머로 대폭포가 보인다. 흰 턱을 향해 돌진하면 건널 수 있다.',5);return;
  }
+ if(SCENES[s.scene].relicDungeon){cue(s,SCENES[s.scene].name,2);return;}
  if(first&&secretId(s.scene)){cue(s,secretLead(s)[1],4.2);return;}
  const region=SCENES[s.scene].region;
  if(first&&isDark(s.scene)&&!s.lanternOn){cue(s,'등불 너머는 어둡다. 지팡이의 불을 켜면 주변을 밝힐 수 있다.',4);return;}
@@ -298,6 +320,12 @@ function lockedText(s,p){
  const seal=propAt(SCENES[s.scene],p);if(seal?.kind==='secretSeal'&&!s.secrets.found.has(seal.secret))return '벽의 갈라진 틈에 보물의 문양이 새겨져 있다. 같은 모양의 도구를 대 보자.';
  if(secretSolid(s,p))return secretLead(s)?.[1];
  const door=doorAt(SCENES[s.scene],p);
+ if(door?.relicKey)return '상자에 든 작은 열쇠로 여는 문이다.';
+ if(door?.relicShortcut)return '동쪽 방의 문양과 연결된 빗장이다.';
+ if(door?.relicSeal)return '큰 열쇠 구멍이 있다. 동쪽 상자의 문양은 갈림방 양쪽 장치와 이어져 있다.';
+ if(door?.relicRetreat)return '보물과 파수꾼의 봉인이 연결되어 있다. 파수꾼을 쓰러뜨리면 샛문이 열린다.';
+ if(door?.relicVictory)return '파수꾼과 연결된 빗장이다.';
+ if(s.scene==='witch'&&door?.to==='hub'&&exitLocked(s,door))return '겨우살이 곁 등대에서 첫 보물의 시련을 마치자.';
  if(propAt(SCENES[s.scene],p)?.kind==='passRoller'&&!s.trails.roller)return '비탈 돌판 밑에 칼을 받칠 홈이 있다. 남쪽 좁은 길로 돌아갈 수도 있다.';
  if(door?.archive==='sealed')return '문에 붉은 종이끈이 걸렸다. 문틈 너머에서 두꺼운 책장이 넘어간다.';
  if(door?.archive==='ready')return s.archive.water?'수반에 물이 찼다. 동쪽 벽의 마른 천이 아직 감겨 있다.':s.archive.print?'방화포가 펼쳐졌다. 서쪽 관에는 아직 물소리가 없다.':'문 위에서 파란 관과 감긴 천이 만난다. 각각 옆 회랑으로 이어진다.';
@@ -449,6 +477,7 @@ function finishStep(s){
   if(settleDashLanding(s,s.p,p=>blocked(s,p)||!!doorAt(map,p)))return;
   s.motion=null;finishLanding(s,s.p);
  }
+ relicAction(s,map,m.dash?'dashStep':'step',m.face,cue);
  pickGold(s,map,cue);checkTether(s,cue);trailYarn(s,cue);escapedGaze(s,cue);rootStep(s,cue);
  const gate=map.gate;
  if(gate&&same(s.p,gate.p)&&!s.latches.has(gate.id)){
@@ -484,6 +513,7 @@ function dash(s){
  if(facesCrossing(s))s.leap={...s.p};
  const ok=startStep(s,s.face,true);
  if(ok){
+  s.relicRun={...s.p};
   s.dashBendUsed=false;
   s.dashAirborne=!!s.leap;
   s.dashReady=s.clock+dashRecovery(s);s.dashFace=s.face;s.dashLeft=s.motion.impact ? 0 : DASH_TILES-1;
@@ -587,7 +617,7 @@ export function use(s){
  if(s.equipped==='shroud'){s.castAt=s.clock;return secretSealUse(s,'shroud',SCENES[s.scene],cue)||flipShroud(s,cue);}
  if(s.equipped==='rope'){
   s.castAt=s.clock;
-  if(secretSealUse(s,'rope',SCENES[s.scene],cue)||pullRootStair(s,cue)||lowerArchiveStair(s,cue)||forkUse(s,SCENES[s.scene],cue)){cancelRopeLoot(s);return true;}
+  if(relicAction(s,SCENES[s.scene],'rope',s.face,cue)||secretSealUse(s,'rope',SCENES[s.scene],cue)||pullRootStair(s,cue)||lowerArchiveStair(s,cue)||forkUse(s,SCENES[s.scene],cue)){cancelRopeLoot(s);return true;}
   return useRopeLoot(s,p=>blocked(s,p),cue)||ropeUse(s,cue);
  }
  if(s.equipped==='sword'){
@@ -624,6 +654,10 @@ function strikeSurface(s,p,o,barrier){
 export function shoot(s){
  forgetContext(s);
  if(s.intro<PROLOGUE.length||s.clock<s.recoveryUntil||s.clock<s.shotReady||s.clock<s.attackReady)return false;
+ if(s.dungeons){
+  if(!s.purse.stones){cue(s,'짱돌이 없다. 풀숲이나 쓰러뜨린 적을 살펴보자.',1.65);return false;}
+  if(s.purse.stones){s.purse.stones--;s.revision++;}
+ }
  cancelRopeLoot(s);
  finishHandoff(s);
  s.shotReady=s.clock+SLING_RECOVERY;s.attackReady=s.shotReady;s.melee=null;s.shotAt=s.clock;s.focus=false;breakShroud(s);layYarn(s,cue);
@@ -649,18 +683,22 @@ export function shoot(s){
  else if(hit)s.pending={at:s.clock+flight,key:hit,shot};
  if(s.foes.length)s.pellet=shot;if(s.uros?.hp)s.bossPellet=shot;return true;
 }
-export function attack(s){
+export function attack(s,weapon=primaryWeapon(s)){
  forgetContext(s);
  if(!has(s,'staff')||s.intro<PROLOGUE.length||s.clock<s.recoveryUntil||s.glide||s.motion?.dash)return false;
  if(s.clock<s.attackReady){
-  const follow=requestMeleeFollow(s,'staff',s.turn?.face??s.face);
+  const follow=requestMeleeFollow(s,weapon,s.turn?.face??s.face);
   if(follow){s.buffer=null;if(follow.targets)beginFollow(s,follow);}
   return !!follow;
+ }
+ if(weapon==='sword'&&s.motion){
+  s.buffer={attack:weapon,face:s.turn?.face??s.face};s.turn=null;return true;
  }
  const ambush=shroudAmbushTargets(s);
  finishHandoff(s);s.buffer=null;s.focus=false;breakShroud(s);layYarn(s,cue);
  const face=s.turn?.face??s.face;
- startMelee(s,'staff',face);
+
+ startMelee(s,weapon,face);
  if(ambush)s.melee.ambush=ambush;
  return true;
 }
@@ -684,7 +722,14 @@ function beginFollow(s,follow){
 }
 function swordContact(s,face){
  const at=shift(s.p,...DIRECTIONS[face]);event(s,'swing',{at,face,wide:refined(s,'sword'),life:STAFF.duration});
- if(secretSealUse(s,'sword',SCENES[s.scene],cue)||pushSecretBlock(s,face,SCENES[s.scene],cue)||pushSecretPrism(s,face,cue))return;
+ if(relicAction(s,SCENES[s.scene],'sword',face,cue)||secretSealUse(s,'sword',SCENES[s.scene],cue)||pushSecretBlock(s,face,SCENES[s.scene],cue)||pushSecretPrism(s,face,cue))return;
+ if(s.dungeons){
+  const origin=position(s);
+  for(const blade of SCENES[s.scene].props){
+   if(blade.kind!=='grass'||!activeProp(s,blade)||!staffReach(origin,blade,face,p=>blocked(s,p),refined(s,'sword')?1.18:1))continue;
+   cutGrass(s,SCENES[s.scene],cue,blade);
+  }
+ }
  if(refined(s,'sword')){
   swordCleave(s,position(s),face,p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p));
   const [dx,dy]=DIRECTIONS[face];for(const side of [-1,1]){
@@ -695,7 +740,7 @@ function swordContact(s,face){
  if(rollCrag(s,cue))return;
  if(breakBarrier(s,at,'sword',face)){cue(s,barriers[s.scene].opened);return;}
  if(s.scene==='highpass'&&same(at,SCREE)&&openScree(s,'sword')){cue(s,'검으로 돌허리를 밀었다. 흰 금을 따라 바위가 갈라지며 옛 발자국이 드러난다.');return;}
- if(!cutArchive(s,at,cue)&&!strikeArchive(s,position(s),face,p=>blocked(s,p),'sword')&&!pushPrism(s,cue)&&!pushStone(s,cue)&&!tipShelf(s,cue)&&!leverRoot(s,cue)&&!cutGrass(s,SCENES[s.scene],cue)&&!strikeUros(s,2,at,cue)&&!refined(s,'sword'))swordStrike(s,at);
+ if(!cutArchive(s,at,cue)&&!strikeArchive(s,position(s),face,p=>blocked(s,p),'sword')&&!pushPrism(s,cue)&&!pushStone(s,cue)&&!tipShelf(s,cue)&&!leverRoot(s,cue)&&(s.dungeons||!cutGrass(s,SCENES[s.scene],cue))&&!strikeUros(s,2,at,cue)&&!refined(s,'sword'))swordStrike(s,at,s.dungeons?face:s.face);
 }
 function advanceStaff(s){
  const swing=s.melee;if(!swing)return;
@@ -717,7 +762,8 @@ function advanceStaff(s){
   const obstacleHit=yieldsToImpact(object)&&strikeLooseObstacle(s,object,'staff',swing.face);
   if(obstacleHit)swing.surfaceContact=true;
   if(!swing.surfaceContact&&!swing.archiveContact&&!swing.bossContact&&!swing.contacts.size&&staffSurface(s,surface,swing.face,object))swing.surfaceContact=true;
-  if(!swing.hit){swing.hit=true;event(s,'staffSwing',{at:{...origin},face:swing.face,scale:staffScale(s),hit:hit||!!bossHit||archiveHit||obstacleHit,life:.28});}
+  const relicHit=!swing.hit&&relicAction(s,map,'staff',swing.face,cue);
+ if(!swing.hit){swing.hit=true;event(s,'staffSwing',{at:{...origin},face:swing.face,scale:staffScale(s),hit:hit||!!bossHit||archiveHit||obstacleHit||relicHit,life:.28});}
   else if(hit||bossHit||archiveHit||obstacleHit){const contact=s.events.findLast(e=>e.type==='staffSwing');if(contact)contact.hit=true;}
  }
  if(s.clock+1e-8>=swing.start+STAFF.recovery)s.melee=null;
@@ -727,7 +773,7 @@ function recover(s){
  const from={...position(s)};
  s.hp=maxHealth(s);s.p={...s.checkpoint};s.glide=null;s.thread=null;s.tether=null;s.motion=null;s.leap=null;s.buffer=null;s.turn=null;s.walkEnded=-1;s.dashLeft=0;s.immuneUntil=s.clock+2;
  s.recoveryUntil=s.clock+.65;
- s.inFlight=null;s.pending=null;s.shotAt=-5;s.melee=null;s.lastMelee=null;resetArchive(s);resetCourt(s);prepareWatch(s);rootEntry(s);enterUros(s);populateField(s);event(s,'recover',{at:{...s.p},from,life:.85});
+ s.inFlight=null;s.pending=null;s.shotAt=-5;s.melee=null;s.lastMelee=null;resetArchive(s);resetCourt(s);prepareWatch(s);rootEntry(s);enterUros(s);enterRelicRoom(s,SCENES[s.scene]);populateField(s);event(s,'recover',{at:{...s.p},from,life:.85});
  cue(s,'버터가 숨을 고르고 길목에 다시 섰다. 보물과 열어 둔 길은 간직하고 있다.');
 }
 function harm(s,hero,reason,kind,from){
@@ -758,6 +804,7 @@ function advanceClock(s,dt){
  if(archiveRooms.has(s.scene))archiveTime(s,SCENES[s.scene],position(s),cue,harm);
  interceptArchive(s,shot,before,archive);
  advanceStaff(s);
+ advanceRelicRoom(s,SCENES[s.scene],position(s),cue,harm);
  {
   const cursor=s.events.length,projectile=p=>projectileBlocked(s,p);
   advanceField(s,before,position(s),p=>blocked(s,p),()=>resolveLethal(s),fromHero,p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p),{projectile,droneSight:p=>projectile(p)||!!doorAt(SCENES[s.scene],p)});
@@ -799,6 +846,8 @@ export function tick(s,elapsed,held=null){
      }
     }else if(queued.dash){
      if(s.clock<=queued.expiresAt){if(s.face!==queued.face){s.face=queued.face;s.revision++;}quickBow(s);}
+    }else if(queued.attack){
+     s.face=queued.face;attack(s,queued.attack);
     }else if(queued.shot){
      if(same(s.p,queued.at)&&s.face===queued.face&&rangedPrompt(s))shoot(s);
     }else if(queued.item===s.equipped&&atTarget){
@@ -830,11 +879,12 @@ function rangedPrompt(s){
  if(s.scene==='entry'&&s.rig.exposed&&!s.rig.open&&s.pinAt===null&&s.p.x===WINCH.pin.x&&s.p.y>WINCH.grate.y&&s.p.y<=WINCH.pin.y+5){point=WINCH.pin;label='새총으로 제동핀 맞히기';}
  if(s.scene==='cache'&&!s.rig.docked&&!s.cart&&s.p.x===YARD.brake.x&&s.p.y>=9&&s.p.y<=11){point=YARD.brake;label='새총으로 광차 브레이크 풀기';}
  if(s.scene==='rainStacks'&&!s.ferryTrip&&s.p.x===FERRY.bell.x&&[FERRY.low,FERRY.high].includes(s.p.y)){point=FERRY.bell;label='새총으로 승강종 맞히기';}
- return point?{...point,kind:'rangedTarget',useAttack:'sling',label}:null;
+ return point?{...point,kind:'rangedTarget',useAttack:'sling',label:s.dungeons&&!s.purse.stones?'발밑의 짱돌 줍기':label}:null;
 }
 export function nearby(s){
  if(s.finisher)return null;
  if(s.clock<s.recoveryUntil)return null;
+ const localRelic=relicPrompt(s,SCENES[s.scene]);if(localRelic)return localRelic;
  const secret=secretPrompt(s,SCENES[s.scene]);if(secret)return secret;
  const prism=prismPrompt(s),device=forkPrompt(s)||prism||mistPrompt(s);
  if(device){
@@ -878,6 +928,8 @@ export function nearby(s){
  }
  const list=map.props.filter(o=>o.label&&activeProp(s,o)&&dist(s.p,o)<=1&&(o.kind!=='grass'||!s.purse.cut.size&&same(front,o)))
   .map(o=>{
+   const chapter=relicReplay(s,map,o);
+   if(chapter)return {...o,label:RELIC_DUNGEONS[chapter].title+' 들어가기'};
    const label=restSite(s,o)?.label??(o.kind==='coinChest'&&o.requires&&!s.cleared.has(o.requires)?'돌 문양의 동전함 살피기':o.kind==='coinChest'&&s.purse.caches.has(o.id)?'빈 동전함 살피기':
     o.kind==='drum'&&!s.rig.exposed?'권양기 덮개 열기':
     o.kind==='freightBrake'?(s.trails.wicket?'열린 화물 샛문 살피기':'화물 샛문 열기'):
@@ -905,12 +957,29 @@ function inspectObject(s,obj){
  if(s.intro<PROLOGUE.length){nextIntro(s);return;}
  if(s.clock<s.recoveryUntil)return;
  if(obj)finishHandoff(s);
+ const replay=obj&&relicReplay(s,SCENES[s.scene],obj);
+ if(replay){enter(s,relicEntry(replay));return;}
+ if(obj?.kind==='relicPedestal'){
+  const room=SCENES[s.scene].relicDungeon;
+  if(relicGiftReady(s,room))receive(s,room.id);
+  else cue(s,'받침대의 서쪽 문양이 꺼져 있다. 서쪽 방을 먼저 살피자.');
+  return;
+ }
+ if(s.dungeons&&['relicKeyChest','relicMasterChest'].includes(obj?.kind)){claimRelicKey(s,SCENES[s.scene],obj,cue);return;}
+ if(obj?.kind==='relicSign'){cue(s,relicHint(s,SCENES[s.scene])[1],4);return;}
+ if(obj?.kind==='relicRope'){
+  if(s.clock>=s.castAt+.3){s.castAt=s.clock;relicAction(s,SCENES[s.scene],'rope',s.face,cue);}
+  return;
+ }
  if(obj&&secretInspect(s,obj,cue))return;
  if(obj?.kind==='yarnRelease')return layYarn(s,cue);
  if(obj?.kind==='lantern'){setLantern(s,true);cue(s,'지팡이 등불 켜짐',1.5);return;}
  if(obj?.kind==='caveMist'){inspectMist(s,cue);return;}
  if(obj?.kind==='crownGuard'){equipAndUse(s,'crown');return;}
  if(obj?.useAttack==='sling'){
+  if(s.dungeons&&!s.purse.stones){
+   gatherStones(s,1);cue(s,'장치 앞에 떨어진 짱돌을 주웠다. 새총으로 맞혀 보자.',2.3);return;
+  }
   const readyAt=Math.max(s.shotReady,s.attackReady);
   if(readyAt>s.clock)s.buffer={shot:true,at:{...s.p},face:s.face,readyAt};else shoot(s);
   return;
@@ -931,6 +1000,7 @@ function inspectObject(s,obj){
   return useRopeLoot(s,p=>blocked(s,p),cue);
  }
  if(obj?.useTool){
+  if(s.dungeons&&obj.useTool==='sword'){attack(s,'sword');return;}
   equip(s,obj.useTool);
   const readyAt=obj.useTool==='bow'?s.dashReady:Math.max(s.castAt+.3,obj.useTool==='sword'?s.attackReady:s.clock);
   if(readyAt>s.clock)s.buffer={item:s.equipped,face:s.face,at:{...s.p},readyAt};
@@ -983,6 +1053,7 @@ function inspectObject(s,obj){
 }
 // The first transmission points at something visible; the second describes the input.
 function lead(s){
+ const dungeon=relicHint(s,SCENES[s.scene]);if(dungeon)return dungeon;
  const secret=secretLead(s);if(secret)return secret;
  if(s.scene==='serviceHall')return s.cleared.has(SENTRY)?
   ['열린 옆문으로 시간문 앞에 돌아가기','경보등이 꺼지고 동쪽 셔터가 올라갔어.','동쪽 옆문이 처음 본 시간문 앞으로 이어져. 서쪽으로 돌아가 정비교를 건너도 돼.',21,6]:

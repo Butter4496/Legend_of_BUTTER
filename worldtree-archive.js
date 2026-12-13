@@ -1,5 +1,5 @@
 import {DIRECTIONS,same,shift} from './worldtree-world.js?v=relic23';
-import {maxHealth} from './worldtree-health.js?v=foundry68';
+import {maxHealth} from './worldtree-health.js?v=dungeons293';
 
 export const archiveRooms=new Set(['archiveHall','rainStacks','letterpress','firstLeaf']);
 export const FERRY={left:10,right:12,low:10,high:6,bell:{x:12,y:5},time:1.18};

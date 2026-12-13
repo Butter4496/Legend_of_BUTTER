@@ -1,14 +1,14 @@
 import {oldHome} from './worldtree-neti.js?v=home100';
-import {returnLineTaut} from './worldtree-mine.js?v=release291';
-import {interveningSluice} from './worldtree-river.js?v=release291';
-import {SCENES} from './worldtree-journey-world.js?v=release291';
-import {exitLocked,localTask} from './worldtree-journey.js?v=release291';
-import {pencilRoute} from './worldtree-atlas.js?v=release291';
-import {aidPosition,delivered,flaskStatus,FLASK_HEAL} from './worldtree-relief.js?v=secrets194b';
-import {ashBridgeGoal} from './worldtree-witch.js?v=volley252';
+import {returnLineTaut} from './worldtree-mine.js?v=dungeons293';
+import {interveningSluice} from './worldtree-river.js?v=dungeons293';
+import {SCENES} from './worldtree-journey-world.js?v=dungeons293';
+import {exitLocked,localTask} from './worldtree-journey.js?v=dungeons293';
+import {pencilRoute} from './worldtree-atlas.js?v=dungeons293';
+import {aidPosition,delivered,flaskStatus,FLASK_HEAL} from './worldtree-relief.js?v=dungeons293';
+import {ashBridgeGoal} from './worldtree-witch.js?v=dungeons293';
 import {SLUICE_STONE} from './worldtree-sluice.js?v=sluice82';
-import {freightTask} from './worldtree-freight-status.js?v=release291';
-import {maxHealth} from './worldtree-health.js?v=foundry68';
+import {freightTask} from './worldtree-freight-status.js?v=dungeons293';
+import {maxHealth} from './worldtree-health.js?v=dungeons293';
 
 const directions={up:'북쪽',right:'동쪽',down:'남쪽',left:'서쪽'};
 const day=(image,title,place,goal,locals)=>({image,title,place,goal,locals});
@@ -128,7 +128,7 @@ export function journalEntry(s,trial=null){
  }
  // A room Butter has entered owns its puzzle guidance. Keep the story's
  // chapter separately, including the completed journey, until she leaves.
- if(SCENES[s.scene].secret)return {leg,task:local,side:null,local:true};
+ if(SCENES[s.scene].secret||SCENES[s.scene].relicDungeon)return {leg,task:local,side:null,local:true};
  if(!leg.goal)return {leg,task:note('모험 완료 · 되찾은 엘리아스 둘러보기','오늘은 걷고 싶은 곳으로 가자.','수첩 지도에서 지금까지 연 길을 다시 볼 수 있어.',s.p.x,s.p.y),side};
  if(s.tether||s.thread||leg.locals.includes(s.scene)&&side!==local)return {leg,task:local,side:side?.title===local.title?null:side};
  const door=nextPassage(s,leg.goal);

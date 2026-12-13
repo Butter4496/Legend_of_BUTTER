@@ -1,15 +1,15 @@
-import {REFINEMENTS,refined} from './worldtree-treasure-growth.js?v=volley252';
-import {speechLine} from './worldtree-speech.js?v=sluice292';
-import {relic} from './worldtree-journey-world.js?v=release291';
-import {fitNotice,noticeZones} from './worldtree-notice-space.js?v=sluice292';
+import {REFINEMENTS,refined} from './worldtree-treasure-growth.js?v=dungeons293';
+import {speechLine} from './worldtree-speech.js?v=dungeons293';
+import {relic} from './worldtree-journey-world.js?v=dungeons293';
+import {fitNotice,noticeZones} from './worldtree-notice-space.js?v=dungeons293';
 import {bowTrialStep} from './worldtree-bow-trial.js?v=utility204';
 import {swordTrialStep} from './worldtree-sword-trial.js?v=ground205';
-import {onSlab} from './worldtree-cave.js?v=slab289';
-import {freightLift} from './worldtree-mine.js?v=release291';
-import {crownReturnReady} from './worldtree-crown-return.js?v=crown256';
+import {onSlab} from './worldtree-cave.js?v=dungeons293';
+import {freightLift} from './worldtree-mine.js?v=dungeons293';
+import {crownReturnReady} from './worldtree-crown-return.js?v=dungeons293';
 import {same} from './worldtree-world.js?v=relic23';
 
-const actions={staff:'휘두르기 · X로 불 켜기/끄기',bow:'질주',sword:'내려찍기 · 돌추 밀기 · 지팡이와 연계',rope:'밧줄 던지기 · 고정',shroud:'수의 여미기',crown:'왕관 세우기'};
+const actions={staff:'휘두르기 · X로 불 켜기/끄기',bow:'질주',sword:'기본 공격 교체 · 내려찍기 · 돌추 밀기',rope:'밧줄 던지기 · 고정',shroud:'수의 여미기',crown:'왕관 세우기'};
 const stoneRest='돌판이 멎었다. 모래가 눌린 자리에 납작한 돌이 드러났다. 내려서 걸을 수 있다.';
 const freightRising='저울의 추가 내려가며 승강기의 철창을 끌어올리고 있다.';
 const crownRaised='버터가 왕관의 보석을 세웠다. 방향으로 빛을 겨누고 X로 내릴 수 있다.';
@@ -133,7 +133,7 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
   activeGift=false;
   if(gift&&s.clock-gift.at>=.25){
    const item=relic(gift.id),remedy=s.owned.includes(item.remedy)?relic(item.remedy):null;
-   note={kind:'treasure',icon:gift.id,title:item.name+' 획득',body:actions[gift.id],key:gift.id==='staff'?'Z':'X',detail:remedy?'부작용 상쇄 · '+remedy.short:''};
+   note={kind:'treasure',icon:gift.id,title:item.name+' 획득',body:actions[gift.id],key:gift.id==='staff'||gift.id==='sword'&&s.dungeons?'Z':'X',detail:remedy?'부작용 상쇄 · '+remedy.short:''};
    const shortcut=gift.id==='bow'&&quickBowHint();
    if(shortcut)note.key=shortcut;
    const labels=controlLabels();
@@ -146,7 +146,7 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
   const growth=s.events.findLast(e=>e.type==='vigor'&&s.clock-e.t<3);
   if(growth){
    const receipt=note?.kind==='result'&&/^골드 \+\d+$/.test(note.body)?note.body:null;
-   note={kind:'result',title:'최대 체력 +1',body:receipt?receipt+' · 체력 모두 회복\n정비반 옆문 열림':'체력이 모두 회복됐다. 정비반 옆문이 열린다.'};activeGift=false;
+   note={kind:'result',title:'최대 체력 +1',body:growth.body??(receipt?receipt+' · 체력 모두 회복\n정비반 옆문 열림':'체력이 모두 회복됐다. 정비반 옆문이 열린다.')};activeGift=false;
   }
   if(!note&&(!text.trim()||record.outdated)&&rebound)note={kind:'observation',body:rebound.type==='finishInterrupted'?
    '피격으로 내려찍기가 끊겼다.':rebound.reason==='occupied'?

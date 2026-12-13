@@ -1,5 +1,6 @@
-import {SCENES} from './worldtree-journey-world.js?v=release291';
-import {mapExits} from './worldtree-atlas.js?v=release291';
+import {SCENES} from './worldtree-journey-world.js?v=dungeons293';
+import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=dungeons293';
+import {mapExits} from './worldtree-atlas.js?v=dungeons293';
 
 // This is a connection diagram, not a second geographical world map. Positions
 // keep the regional loops legible; every line below comes from an actual exit.
@@ -28,6 +29,13 @@ export const MAP_AREAS=[
   ['nave','큰 예배당',18,20],['rootCellar','막힌 수로',50,20],['rootLift','뿌리 잔교',82,40],['emberway','재가 내리는 길',82,75],['heartwell','세계수의 방',18,75]],
   bends:{'emberway~nave':[[94,75],[94,7],[18,7]]}}
 ];
+for(const [id,dungeon] of Object.entries(RELIC_DUNGEONS)){
+ const slots=[['entry',50,87],['hall',50,61],['west',19,48],['east',81,48],['boss',50,21]];
+ MAP_AREAS.push({id:'relic-'+id,name:dungeon.title,rooms:slots.map(([part,x,y])=>{
+  const room='relic-'+id+'-'+part;
+  return [room,SCENES[room].name.split(' · ')[1],x,y];
+ })});
+}
 const pair=(a,b)=>[a,b].sort().join('~');
 export const areaFor=id=>MAP_AREAS.find(area=>area.rooms.some(([room])=>room===id));
 export const visitedAreas=s=>MAP_AREAS.filter(area=>area.rooms.some(([id])=>s.seen.has(id)));

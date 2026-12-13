@@ -1,7 +1,7 @@
-import {maxHealth} from './worldtree-health.js?v=foundry68';
+import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {INSPECTOR} from './worldtree-yard.js?v=circuit142';
 import {DIRECTIONS,shift,same} from './worldtree-world.js?v=relic23';
-import {prizeFor} from './worldtree-journey-combat.js?v=release291';
+import {prizeFor} from './worldtree-journey-combat.js?v=dungeons293';
 import {SLUICE_STONE} from './worldtree-sluice.js?v=sluice82';
 import {staffReach} from './worldtree-strikes.js?v=release291';
 
@@ -15,7 +15,13 @@ const beds={
  foot:[[7,8],[9,7],[15,6],[19,11,2]],
 };
 const key=(scene,p)=>scene+'/'+p.x+','+p.y;
-export const BREAD_COST=2,WRAP_COST=8;
+export const BREAD_COST=2,WRAP_COST=8,STONE_COST=2,STONE_PACK=6,STONE_CAPACITY=24;
+export const grassReward=(s,blade)=>s.dungeons?blade.reward??'coin':'coin';
+export function gatherStones(s,count){
+ const gain=Math.min(count,STONE_CAPACITY-s.purse.stones);
+ if(gain>0){s.purse.stones+=gain;s.revision++;}
+ return gain;
+}
 export const PANTRY_COUNTER={x:11,y:8},WRAP_STAND={x:14,y:8};
 export const breadHealing=s=>s.purse.wrap?3:2;
 export const breadCount=s=>s.purse.bun?(s.purse.spare?2:1):0;
@@ -30,9 +36,31 @@ export function supplyVendor(s){
 }
 // A patch moved off the cart road keeps its original collectible ID in v1 saves.
 const patchId=(scene,[x,y,,savedId])=>savedId??key(scene,{x,y});
-export const blades=scene=>(beds[scene]||[]).map((row,i)=>({kind:'grass',x:row[0],y:row[1],label:'풀숲 살펴보기',variant:i%3,id:patchId(scene,row)}));
+const blade=(scene,row,i,reward)=>({kind:'grass',x:row[0],y:row[1],label:'풀숲 살펴보기',variant:i%3,id:patchId(scene,row),reward});
 const values=new Map();
 for(const [scene,bed] of Object.entries(beds))for(const row of bed)values.set(patchId(scene,row),row[2]??1);
+
+// Authored patches name the cells they can occupy. Filter after the map has
+// all its doors, signs and floor, so a patch never sits on a threshold.
+const clusters={
+ hub:[[14,10,2],[18,5,3]],southwall:[[5,9,2],[8,5,3]],freightCut:[[5,8,2]],
+ millRace:[[7,12,2]],fenroad:[[8,6,3]],falls:[[16,11,2]],
+ lake:[[18,11,3]],foot:[[7,7,2]]
+};
+export const blades=scene=>(beds[scene]??[]).map((row,i)=>blade(scene,row,i,i%3===0?'heart':i%3===1?'stone':'coin'));
+export function addGrassPatches(scenes, reserved){
+ for(const [id,patches] of Object.entries(clusters)){
+  const map=scenes[id];
+  for(const [x,y,size] of patches){
+   for(let row=0;row<size;row++)for(let col=0;col<size;col++){
+    const p={x:x+col,y:y+row};
+    if(map.tiles[p.y]?.[p.x]!=='.'||map.props.some(o=>same(o,p))||map.exits.some(o=>same(o,p))||reserved(map,p))continue;
+    const n=row*size+col,grass=blade(id,[p.x,p.y],n,n%5===0?'heart':n%2===0?'coin':'stone');
+    values.set(grass.id,1);map.props.push({...grass,extraPatch:true});
+   }
+  }
+ }
+}
 const caches=[
  {id:'sluice-bank',scene:'lake',x:9,y:8,gold:4,name:'돌수문의 동전함',requires:SLUICE_STONE},
  {id:'buried-side',scene:'netiCave',x:19,y:7,gold:4,name:'낡은 동전함'},
@@ -44,7 +72,7 @@ const caches=[
 const cacheValues=new Map(caches.map(cache=>[cache.id,cache.gold]));
 export const supplyCaches=scene=>caches.filter(cache=>cache.scene===scene).map(cache=>({...cache,kind:'coinChest',label:cache.name+' 열기'}));
 const savedSet=(list,allow)=>new Set(Array.isArray(list)?list.filter(item=>allow.has(item)):[]);
-export function provisions(old,cleared=new Set(),onGround=()=>true,freightPay=0,extraPocket=false){
+export function provisions(old,cleared=new Set(),onGround=()=>true,freightPay=0,extraPocket=false,ammo=false){
  const cut=savedSet(old?.cut,values),gathered=savedSet(old?.gathered,cut);
  const claimed=savedSet(old?.caches,cacheValues);
  const paid=savedSet(old?.paid,cleared),drops=new Map();
@@ -63,9 +91,9 @@ export function provisions(old,cleared=new Set(),onGround=()=>true,freightPay=0,
  const earned=huntGold+freightPay+[...claimed].reduce((sum,id)=>sum+cacheValues.get(id),0)+[...gathered].reduce((sum,id)=>sum+values.get(id),0)+[...paid].reduce((sum,id)=>sum+prizeFor(id).gold,0);
  const wrap=old?.wrap===true&&earned>=WRAP_COST,available=earned-(wrap?WRAP_COST:0);
  const gold=Number.isInteger(old?.gold)?Math.min(available,Math.max(0,old.gold)):available;
- return {cut,gathered,paid,drops,caches:claimed,treats:savedSet(old?.treats,drops),gold,huntGold,wrap,bun:old?.bun===true,spare:extraPocket&&old?.bun===true&&old?.spare===true};
+ return {...(ammo?{stones:Number.isInteger(old?.stones)?Math.max(0,Math.min(STONE_CAPACITY,old.stones)):6}:{}),cut,gathered,paid,drops,caches:claimed,treats:savedSet(old?.treats,drops),gold,huntGold,wrap,bun:old?.bun===true,spare:extraPocket&&old?.bun===true&&old?.spare===true};
 }
-export const packProvisions=p=>({gold:p.gold,huntGold:p.huntGold,wrap:p.wrap,bun:p.bun,spare:p.spare,caches:[...p.caches],cut:[...p.cut],gathered:[...p.gathered],paid:[...p.paid],treats:[...p.treats],drops:[...p.drops].map(([id,at])=>[id,{...at}])});
+export const packProvisions=p=>({...(Number.isInteger(p.stones)?{stones:p.stones}:{}),gold:p.gold,huntGold:p.huntGold,wrap:p.wrap,bun:p.bun,spare:p.spare,caches:[...p.caches],cut:[...p.cut],gathered:[...p.gathered],paid:[...p.paid],treats:[...p.treats],drops:[...p.drops].map(([id,at])=>[id,{...at}])});
 export function openCache(s,obj,notify){
  const cache=caches.find(item=>item.id===obj.id&&item.scene===s.scene&&same(item,obj));
  if(!cache||Math.abs(s.p.x-cache.x)+Math.abs(s.p.y-cache.y)>1)return false;
@@ -94,21 +122,35 @@ export function brushGrass(s,map,origin,face,solid,contacts,scale=1){
 }
 export function pickGold(s,map,notify,remoteId=null){
  const blade=!remoteId&&map.props.find(p=>p.kind==='grass'&&same(p,s.p));
- let n=0,battery=false,treats=0;
+ let n=0,battery=false,treats=0,hearts=0,stones=0;
  if(blade&&s.purse.cut.has(blade.id)&&!s.purse.gathered.has(blade.id)){
-  s.purse.gathered.add(blade.id);n+=values.get(blade.id);
+  const reward=grassReward(s,blade);
+  const canTake=reward==='heart'?s.hp<maxHealth(s):reward==='stone'?s.purse.stones<STONE_CAPACITY:true;
+  if(canTake){
+   s.purse.gathered.add(blade.id);
+   if(reward==='heart')hearts++;
+   else if(reward==='stone')stones+=2;
+   else n+=values.get(blade.id);
+  }
  }
  for(const [id,at] of s.purse.drops){
   const prize=prizeFor(id);if(!prize||prize.scene!==map.id||(remoteId?id!==remoteId:!same(at,s.p)))continue;
   if(s.purse.treats.delete(id))treats++;
-  s.purse.drops.delete(id);s.purse.paid.add(id);n+=prize.gold;if(id===INSPECTOR)battery=true;
+  s.purse.drops.delete(id);s.purse.paid.add(id);n+=prize.gold;if(s.dungeons)stones+=id===INSPECTOR?0:2;if(id===INSPECTOR)battery=true;
  }
- if(!n)return;
+ if(!n&&!hearts&&!stones)return;
+ const ammo=stones?gatherStones(s,stones):0;
+ const health=Math.min(hearts,maxHealth(s)-s.hp);s.hp+=health;
+ if(!n){
+  s.revision++;
+  if(ammo||health)notify(s,[ammo?'짱돌 +'+ammo:'',health?'체력 +'+health:''].filter(Boolean).join(' · '),1.65);
+  return;
+ }
  s.purse.gold+=n;s.revision++;
  const healed=Math.min(treats,maxHealth(s)-s.hp);s.hp+=healed;
  if(healed)s.events.push({type:'candyHeal',at:{...s.p},t:s.clock});
  const extra=battery?' · 드론의 축전지를 챙겼다.':healed?' · 사탕으로 체력 +'+healed:'';
- s.events.push({type:'coin',at:{...s.p},t:s.clock});notify(s,'골드 +'+n+extra,extra?2.8:1.15);
+ s.events.push({type:'coin',at:{...s.p},t:s.clock});notify(s,'골드 +'+n+extra+(ammo?' · 짱돌 +'+ammo:''),extra?2.8:1.15);
 }
 export function buyBread(s,notify){
  if(s.purse.bun&&breadCount(s)>=breadCapacity(s)){notify(s,s.purse.spare?'보자기 두 칸에 우유빵이 하나씩 들었다.':'가방에 우유빵이 하나 있다. 체력 옆 빵 버튼이나 H로 먹을 수 있다.');return;}
@@ -125,6 +167,12 @@ export function eatBread(s,notify){
 }
 export function purchaseSupply(s,item,notify){
  const vendor=supplyVendor(s);if(!vendor)return false;
+ if(item==='stone'&&s.dungeons){
+  if(s.purse.stones>=STONE_CAPACITY||s.purse.gold<STONE_COST)return false;
+  s.purse.gold-=STONE_COST;
+  const count=gatherStones(s,STONE_PACK);notify(s,'짱돌 +'+count+' · '+STONE_COST+'골드 사용');
+  return true;
+ }
  if(item==='bread'){
   const before=s.purse.gold;buyBread(s,notify);return s.purse.gold<before;
  }

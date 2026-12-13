@@ -33,7 +33,7 @@ export function requestMeleeFollow(s,weapon,face){
 }
 export function takeMeleeFollow(s){
  const m=s.lastMelee,follow=m?.follow;if(!follow)return null;
- if(m.scene!==s.scene||s.clock<s.recoveryUntil||s.finisher||s.glide||s.motion?.dash||s.buffer?.dash||follow.weapon==='sword'&&s.equipped!=='sword'){
+ if(m.scene!==s.scene||s.clock<s.recoveryUntil||s.finisher||s.glide||s.motion?.dash||s.buffer?.dash||follow.weapon==='sword'&&s.equipped!=='sword'&&!(s.dungeons&&s.owned.includes('sword'))){
   cancelMeleeFollow(s);return null;
  }
  if(s.clock>=s.attackReady){

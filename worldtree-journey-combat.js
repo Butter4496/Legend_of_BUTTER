@@ -1,17 +1,17 @@
 import {dashOpening,launchFoe,rushBarrier,advanceShove,flyingPosition,rushes} from './worldtree-rebound.js?v=combat201';
-import {allowsMeleeFollow,recordMeleeContact} from './worldtree-melee-links.js?v=release291';
+import {allowsMeleeFollow,recordMeleeContact} from './worldtree-melee-links.js?v=dungeons293';
 import {impactGroup} from './worldtree-contact-group.js?v=volley252';
-import {rushPlan,rushPosition,rushBreaks,rushWall,helpAlly,breakWeave,flyBeads,openScree} from './worldtree-highpass.js?v=volley252';
+import {rushPlan,rushPosition,rushBreaks,rushWall,helpAlly,breakWeave,flyBeads,openScree} from './worldtree-highpass.js?v=dungeons293';
 import {movingContact} from './worldtree-contact-motion.js?v=contact208';
 import {LOCK_TIME,clearAim,firstCover,aimAt,releasePair,advancePulses,shieldFaces} from './worldtree-patrol.js?v=volley252';
 import {screenAlong,CLOTH_LINE} from './worldtree-drying.js?v=amberglass44';
 import {WIDTH,HEIGHT,DIRECTIONS,dist,same,shift} from './worldtree-world.js?v=relic23';
 import {towards} from './worldtree-facing.js?v=turn11';
 import {SENTRY,SENTRY_HP,sentryArmoured} from './worldtree-sentry.js?v=foundry68';
-import {BASE_HP,maxHealth} from './worldtree-health.js?v=foundry68';
+import {BASE_HP,maxHealth} from './worldtree-health.js?v=dungeons293';
 import {staffReach,staffCounterContact,staffCounterCue} from './worldtree-strikes.js?v=release291';
-import {staffScale,SHROUD_AMBUSH} from './worldtree-treasure-growth.js?v=volley252';
-import {reflectFieldPulse,guardFieldPulse} from './worldtree-crown-return.js?v=crown256';
+import {staffScale,SHROUD_AMBUSH} from './worldtree-treasure-growth.js?v=dungeons293';
+import {reflectFieldPulse,guardFieldPulse} from './worldtree-crown-return.js?v=dungeons293';
 import {finishReflection} from './worldtree-glass.js?v=reflect247';
 import {mobileFoe,noticeFoe,observeFoe,pursuitStep,separateFoeStep} from './worldtree-foe-awareness.js?v=volley252';
 import {advanceCrag} from './worldtree-crag.js?v=crag76';
@@ -23,6 +23,8 @@ import {MIST_WARDEN,WARDEN_HP,wardenPending,wardenOpen,wardenArmoured,advanceWar
 import {firstDashContact,finishDashContact,advanceFinisher,interruptFinisher} from './worldtree-finisher.js?v=contact264';
 import {touchdownContact,occupiedTouchdown,returnLanding} from './worldtree-touchdown.js?v=return262';
 import {INSPECTOR} from './worldtree-yard.js?v=circuit142';
+
+import {relicPatrols} from './worldtree-relic-dungeons.js?v=dungeons293';
 
 export const MAX_HP=BASE_HP;
 // Numbers index the approved Trickcal field cast. Patrols leave a way around each encounter.
@@ -39,6 +41,7 @@ const species={
  pumpkin:{name:'호바깅',row:3,hp:2,reach:2,wind:.89,attack:.66}
 };
 const patrols={
+ ...relicPatrols,
  serviceHall:[[SENTRY,'drone',[[12,7],[12,7]]]],
  highpass:[['crag-axe','raider',[[10,8],[10,9]]],['crag-bead','wizard',[[9,10],[8,10]]]],
  basaltRun:[['cave-pebble','stone',[[7,3],[9,3]]],['cave-skewer','bear',[[20,8],[21,8]]],['cave-bead','wizard',[[20,7],[22,7]]]],
@@ -106,7 +109,7 @@ function freeArrival(candidates,reserved,solid){
 export function enterField(s,solid=()=>false){
  s.pellet=null;s.pulses=[];s.beads=[];
  const weight=WEIGHT_RAILS[s.scene]?.groove[s.water[s.scene]],reserved=new Set([s.p,s.motion?.from,s.motion?.to,weight].filter(Boolean).map(p=>p.x+','+p.y));
- s.foes=(s.scene==='gallery'&&!s.latches.has('practice')?[]:patrols[s.scene]||[]).filter(([id])=>!absent(s,id)&&(id!==MIST_WARDEN||wardenPending(s))).map(([id,kind,route])=>{
+ s.foes=(s.scene==='gallery'&&!s.latches.has('practice')||s.scene.startsWith('relic-')&&!s.dungeons?[]:patrols[s.scene]||[]).filter(([id])=>!absent(s,id)&&(id!==MIST_WARDEN||wardenPending(s))).map(([id,kind,route])=>{
   const ends=route.map(([x,y])=>({x,y}));
   const sentry=id===SENTRY,guardian=id===SLUICE_STONE,spec=sentry?{...species[kind],name:'폭주한 드론 S형',hp:SENTRY_HP,reach:6.5,wind:1.2,attack:1.15}:guardian?{...species[kind],name:'돌수문 동석',hp:SLUICE_HP,reach:2,wind:1.2,attack:.28}:species[kind];
   const warden=id===MIST_WARDEN;
@@ -322,10 +325,12 @@ export function hurtFoe(s,e,power,face=s.face,cause='sword',source=s.p){
    s.message='최대 체력 +1 · 체력이 모두 회복됐다. 정비반 옆문이 열린다.';s.messageUntil=s.clock+4;s.notice++;
   }
   if(e.guardian){
+   if(s.dungeons){s.hp++;s.events.push({type:'vigor',at,t:s.clock,life:3,body:'북쪽 동전함의 빗장이 풀렸다.'});}
    s.events.push({type:'sluiceSeal',at:{x:9,y:8},t:s.clock,life:1.2});
    s.message='돌수문의 문양이 꺼지고 북쪽 동전함의 빗장이 풀렸다.';s.messageUntil=s.clock+3.8;s.notice++;
   }
   if(e.warden){
+   if(s.dungeons)s.events.push({type:'vigor',at,t:s.clock,life:3,body:'방죽의 빗장이 풀리고 체력이 회복됐다.'});
    s.hp=maxHealth(s);s.watchGrace=Math.max(s.watchGrace,s.clock+1.25);s.events.push({type:'wardenFall',at:{x:10,y:9},t:s.clock,life:1.2});
    s.message='매듭이 풀리고 체력이 회복됐다. 수의를 여미면 천막을 지날 수 있다.';s.messageUntil=s.clock+4.5;s.notice++;
   }
@@ -483,15 +488,27 @@ function returnedPulseHit(s,at,shot,time,solid){
  if(damaged&&s.equipped==='crown'&&facet&&facet.t===shot.crownFacet)finishReflection(s,{keepHeld:true});
 }
 const fieldPulseActions={reflect:reflectFieldPulse,returned:returnedPulseHit,guard:guardFieldPulse};
-export function swordStrike(s,front){
+function swordHit(s,e,face,origin){
+ const ambush=s.dungeons&&s.melee?.ambush?.has(e.id);
+ const before=e.hp;
+ hurtFoe(s,e,2,face,'sword',origin);
+ if(!ambush||e.hp>=before)return;
+ delete s.melee.ambush;
+ if(e.hp>0&&!e.shove){
+  e.p=foePosition(e,s.clock);
+  e.tip=null;e.targets=[];phase(e,'stun',s.clock,.7);
+  s.events.push({type:'guardBreak',id:e.id,at:{...e.p},face,t:s.clock});
+ }
+}
+export function swordStrike(s,front,face=s.face){
  const targets=s.foes.filter(e=>e.hp&&dist(foePosition(e,s.clock),front)<.8);
- for(const e of targets)hurtFoe(s,e,2);
+ for(const e of targets)swordHit(s,e,face,s.p);
  return targets.length>0;
 }
 export function swordCleave(s,origin,face,solid){
  for(const e of s.foes){
   const at=foePosition(e,s.clock);
-  if(e.hp&&staffReach(origin,at,face,solid,1.18))hurtFoe(s,e,2,face,'sword',origin);
+  if(e.hp&&staffReach(origin,at,face,solid,1.18))swordHit(s,e,face,origin);
  }
 }
 export function staffStrike(s,origin,face,solid,contacts=null){
@@ -513,6 +530,9 @@ export function staffStrike(s,origin,face,solid,contacts=null){
    hurtFoe(s,e,opening?SHROUD_AMBUSH.power:meleeOpening(e)?2:1,face,'staff',origin);
    if(opening&&e.hp<before){
     delete swing.ambush;
+    if(s.dungeons&&e.hp>0&&!e.shove){
+     e.p=foePosition(e,s.clock);e.tip=null;e.targets=[];phase(e,'stun',s.clock,.7);
+    }
     // Mark the original contact; do not emit a second hit, sound or reward.
     const event=s.events.findLast(a=>(a.type==='foeHit'||a.type==='foeDown')&&a.id===e.id&&a.t===s.clock);
     if(event)event.ambush=true;

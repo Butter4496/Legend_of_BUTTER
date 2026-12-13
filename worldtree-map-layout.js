@@ -1,6 +1,6 @@
 // Authored corrections for the connected rooms. Door returns are derived from
 // the opposite doorway rather than unrelated spawn coordinates.
-import {ARCHIVE_STAIR} from './worldtree-archive.js?v=belitien198';
+import {ARCHIVE_STAIR} from './worldtree-archive.js?v=dungeons293';
 const vectors={up:[0,-1],right:[1,0],down:[0,1],left:[-1,0]};
 const opposite={up:'down',down:'up',left:'right',right:'left'};
 export const insideDoor=e=>({x:e.x-vectors[e.face][0],y:e.y-vectors[e.face][1]});

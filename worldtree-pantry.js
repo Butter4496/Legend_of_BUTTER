@@ -1,11 +1,16 @@
-import {supplyVendor,breadHealing,breadCount,breadCapacity,BREAD_COST,WRAP_COST} from './worldtree-journey-forage.js?v=release291';
+import {supplyVendor,breadHealing,breadCount,breadCapacity,BREAD_COST,WRAP_COST,STONE_COST,STONE_PACK,STONE_CAPACITY} from './worldtree-journey-forage.js?v=dungeons293';
 
 export function pantryShop(dialog,{state,buy,icon,canOpen,pause,resume,changed}){
  const find=selector=>dialog.querySelector(selector),receipt=find('[data-receipt]');
- const bread=find('[data-buy=bread]'),wrap=find('[data-buy=wrap]'),close=find('[data-close]');
+ const bread=find('[data-buy=bread]'),stones=find('[data-buy=stone]'),wrap=find('[data-buy=wrap]'),close=find('[data-close]');
  function update(){
   const s=state(),count=breadCount(s),capacity=breadCapacity(s);
   const vendor=supplyVendor(s);find('#pantryHeading').textContent=vendor?.name??'진열품';
+  stones.closest('article').hidden=!s.dungeons;
+  find('[data-stones]').textContent='소지 '+(s.purse.stones??0)+' / '+STONE_CAPACITY+'개';
+  const available=Math.min(STONE_PACK,STONE_CAPACITY-(s.purse.stones??0));
+  stones.textContent=available?STONE_COST+'골드 · 짱돌 '+available+'개':'짱돌이 가득 찼다';
+  stones.disabled=!available||s.purse.gold<STONE_COST;
   wrap.closest('article').hidden=!vendor?.wrap;
   find('[data-wallet]').textContent='소지금 '+s.purse.gold+'골드';
   find('[data-bread]').textContent='체력 '+breadHealing(s)+'칸 회복 · 소지 '+count+' / '+capacity+'개';
@@ -18,18 +23,18 @@ export function pantryShop(dialog,{state,buy,icon,canOpen,pause,resume,changed})
   if(!dialog.open)return;
   if(!supplyVendor(state())){dialog.close();return;}
   const bought=buy(item);update();
-  receipt.textContent=bought?(item==='wrap'?'보온 보자기를 챙겼다. 지금 가진 빵도 체력 3칸을 회복한다.':'우유빵 한 개를 챙겼다.'):'물건과 소지금을 다시 확인해 보자.';
+  receipt.textContent=bought?(item==='stone'?'새총 짱돌을 챙겼다.':item==='wrap'?'보온 보자기를 챙겼다. 지금 가진 빵도 체력 3칸을 회복한다.':'우유빵 한 개를 챙겼다.'):'물건과 소지금을 다시 확인해 보자.';
   changed(item,bought);
   if(document.activeElement?.disabled)close.focus();
  }
- const controls=()=>[bread,...(supplyVendor(state())?.wrap?[wrap]:[]),close].filter(button=>!button.disabled);
+ const controls=()=>[bread,...(state().dungeons?[stones]:[]),...(supplyVendor(state())?.wrap?[wrap]:[]),close].filter(button=>!button.disabled);
  function move(face){
   const list=controls(),dir=face==='left'||face==='up'?-1:1;
   list[(list.indexOf(document.activeElement)+dir+list.length)%list.length]?.focus();
  }
  const confirm=()=>{if(dialog.contains(document.activeElement))document.activeElement.click();};
  const cancel=()=>{if(dialog.open)dialog.close();};
- bread.onclick=()=>purchase('bread');wrap.onclick=()=>purchase('wrap');close.onclick=cancel;
+ bread.onclick=()=>purchase('bread');stones.onclick=()=>purchase('stone');wrap.onclick=()=>purchase('wrap');close.onclick=cancel;
  dialog.onclose=resume;
  return {
   isOpen:()=>dialog.open,cancel,move,confirm,

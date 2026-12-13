@@ -1,7 +1,7 @@
-import {position,activeProp} from './worldtree-journey.js?v=release291';
-import {SCENES} from './worldtree-journey-world.js?v=release291';
-import {aidPosition} from './worldtree-relief.js?v=secrets194b';
-import {endingLandmarks,actionNoticeZones} from './worldtree-notice-space.js?v=sluice292';
+import {position,activeProp} from './worldtree-journey.js?v=dungeons293';
+import {SCENES} from './worldtree-journey-world.js?v=dungeons293';
+import {aidPosition} from './worldtree-relief.js?v=dungeons293';
+import {endingLandmarks,actionNoticeZones} from './worldtree-notice-space.js?v=dungeons293';
 
 const speakers={겨우살이:['mistletoe'],에르핀:['erpin','royalErpin'],가비아:['gabia'],나이아:['naia'],이프리트:['ifrit'],벨리타:['belita'],포셔:['posher','wardPosher'],메죵:['maison'],사리:['sari'],베루:['veroo'],에슈르:['eshur']};
 const residents=new Set(Object.values(speakers).flat());

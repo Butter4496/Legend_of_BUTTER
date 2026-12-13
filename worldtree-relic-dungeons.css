@@ -1,0 +1,7 @@
+#lanternToggle{width:38px;height:34px;font:12px/1 pop,sans-serif}
+#lanternToggle[aria-pressed=true]{background:#fde0a1;border-color:#a78551}
+#stoneCount,#thumbStoneCount{font:12px/1 pop,sans-serif;color:#524533}
+#stoneCount{position:absolute;right:3px;bottom:2px;background:#fff2d9;border-radius:4px;padding:1px 3px}
+#stoneCount:empty,#thumbStoneCount:empty{display:none}
+#thumbStoneCount{display:block;margin-top:2px}
+.stockStone{display:grid;place-items:center;width:40px;color:#7f8887;font-size:22px}

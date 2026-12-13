@@ -1,7 +1,7 @@
-import {beginFork,drawnTowardRoot,thornTime} from './worldtree-thorn.js?v=volley252';
+import {beginFork,drawnTowardRoot,thornTime} from './worldtree-thorn.js?v=dungeons293';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {towards} from './worldtree-facing.js?v=turn11';
-import {nearestPoint} from './worldtree-journey-combat.js?v=release291';
+import {nearestPoint} from './worldtree-journey-combat.js?v=dungeons293';
 import {foeInvulnerable,markFoeHurt} from './worldtree-foe-hurt.js?v=combat201';
 import {recoveringContact} from './worldtree-contact-feedback.js?v=combat201';
 import {finishReflection} from './worldtree-glass.js?v=reflect247';
@@ -34,12 +34,17 @@ export function urosPosition(s,time=s.clock){
 export function coverBetween(map,from,to){
  return map.props.some(o=>o.kind==='rootStump'&&length(nearestPoint(from,to,o),o)<.60);
 }
-function applyHit(s,power,notify){
- const b=s.uros,before=b.hp;b.hp=Math.max(0,b.hp-power);b.hitAt=s.clock;markFoeHurt(b,s.clock);
+function applyHit(s,power,notify,reflected=false){
+ const b=s.uros,before=b.hp;
+ if(s.dungeons&&!reflected){
+  if(before===1){event(s,'urosShield',urosPosition(s));notify(s,'마지막 고리가 닫혔다. 왕관으로 빛을 되돌리자.',2);return;}
+  power=Math.min(power,before-1);
+ }b.hp=Math.max(0,b.hp-power);b.hitAt=s.clock;markFoeHurt(b,s.clock);
  event(s,'urosHit',urosPosition(s),{heavy:power>1});s.revision++;
  if(!b.hp){
-  s.root.defeated=true;s.root.marks=1;s.hp=Math.max(s.hp,2);s.immuneUntil=s.clock+2;s.focus=false;
+  s.root.defeated=true;s.root.marks=1;s.hp=Math.max(s.hp+(s.dungeons?1:0),2);s.immuneUntil=s.clock+2;s.focus=false;
   b.shots=[];b.marks=[];b.wave=null;b.pin=null;b.primed=false;phase(s,'fall',1.38);event(s,'urosDown',b.p);
+  if(s.dungeons)event(s,'vigor',b.p,{life:3,body:'세계수의 방에 빛이 돌아왔다.'});
   notify(s,'우로스의 갈래 사이에서 시위가 끊겼다. 세계수 뿌리를 조이던 붉은 실이 바닥으로 떨어진다.',5.7);return;
  }
  if(before>4&&b.hp<=4){
@@ -61,7 +66,7 @@ export function strikeUros(s,power,at,notify){
 }
 function reflectedHit(s,notify){
  const b=s.uros;if(foeInvulnerable(b,s.clock))return;
- const before=b.hp;applyHit(s,s.upgrades?.has('crown')?2:1,notify);
+ const before=b.hp;applyHit(s,s.upgrades?.has('crown')?2:1,notify,true);
  if(b.hp){
   finishReflection(s,{keepHeld:true});
   b.marks=[];b.wave=null;b.openHits=0;b.lastStrike=-1;phase(s,'stun',2.0);

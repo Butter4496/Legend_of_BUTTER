@@ -1,9 +1,11 @@
-import {staffScale} from './worldtree-treasure-growth.js?v=volley252';
+import {staffScale} from './worldtree-treasure-growth.js?v=dungeons293';
 import {STAFF_LAMPS} from './worldtree-secret-fields.js?v=utility204';
 // The first dark stretch follows the excavation into the buried house. Later,
 // Gabia's cave uses the same light while the bow moves its stone platforms.
 // Lamp positions use world tiles, including the centre offset.
 export const DARK_ROOMS={
+ 'relic-staff-west':{occlude:false,lamps:[{id:'first-ember-entry',x:18.5,y:10.3,r:3.3,lit:true,fixture:false}]},
+ 'relic-staff-east':{occlude:false,lamps:[{id:'shadow-hall-entry',x:6.5,y:10.3,r:3.3,lit:true,fixture:false}]},
  secretStaff:{occlude:false,lamps:STAFF_LAMPS.map((p,i)=>({x:p.x+.5,y:p.y+.4,r:2.5,secretIndex:i,id:'secret-'+i})).concat([{id:'secret-entry',x:12.5,y:13.3,r:2.5,lit:true,fixture:false}])},
  netiCave:{occlude:false,lamps:[{id:'buried-entry',x:3.2,y:10.5,r:1.9,lit:true},{id:'buried-pillar',x:8.5,y:7.7,r:2.3},{id:'buried-house',x:13.5,y:7.4,r:1.45,lit:true},{id:'buried-cache',x:19.5,y:6.7,r:2.1}]},
  netiHut:{lamps:[{id:'home-entry',x:10.7,y:12.8,r:1.65,lit:true},{id:'home-store',x:16.5,y:5.7,r:2.2}]},
