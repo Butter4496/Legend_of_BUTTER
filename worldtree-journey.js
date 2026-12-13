@@ -2,7 +2,7 @@ import {refinements,refined,dashRecovery,staffScale,cloakPace,shroudAmbushTarget
 import {beginMeleeSequence,requestMeleeFollow,takeMeleeFollow,cancelMeleeFollow,meleeBeat} from './worldtree-melee-links.js?v=dungeons293';
 import {queueContext,contextMatches,forgetContext,deferContext} from './worldtree-context-action.js?v=context238';
 import {bendDash} from './worldtree-bow-steer.js?v=cycles308';
-import {ropeLootPrompt,useRopeLoot,advanceRopeLoot,cancelRopeLoot} from './worldtree-rope-loot.js?v=whispers310';
+import {ropeLootPrompt,useRopeLoot,advanceRopeLoot,cancelRopeLoot} from './worldtree-rope-loot.js?v=layout312';
 import {secretId,secretRoom} from './worldtree-secret-fields.js?v=utility204';
 import {secretState,packSecrets,secretEntry,secretSolid,secretJump,secretSealUse,discoverSecret,lightSecretLamp,pushSecretBlock,pushSecretPrism,secretPrismSolid,secretPrompt,secretInspect,secretTime,secretLead} from './worldtree-secrets.js?v=cycles308';
 import {netiLead,excavationMouth,compassDoor,compassOpening} from './worldtree-neti.js?v=home100';
@@ -26,33 +26,33 @@ import {CAVES,geology,packGeology,inScree,looseGround,onSlab,glideStone,slabPosi
 import {trailState,packTrails,travelTrail,trailSolid,trailJump,trailInteract,trailLead,freightGap,lostWalk,streamWidth,streamDistance} from './worldtree-journey-trails.js?v=dungeons293';
 import {WALK_SECONDS,DIRECTIONS,dist,same,shift} from './worldtree-world.js?v=relic23';
 import {alongPassage,roadVergeAt} from './worldtree-passages.js?v=secrets194b';
-import {SCENES,START,PROLOGUE,TREASURES,TRANSMISSIONS,SLUICES,FORD,WINCH,YARD,CONNECTIONS,gapAt,roadKey} from './worldtree-journey-world.js?v=whispers310';
-import {waterworks,freeWater,sluiceLift,fordGap,fordJump,waterSolid,pushStone,weightPrompt,weightHint,weightLead,visitSpirit,mistPrompt,inspectMist} from './worldtree-river.js?v=whispers310';
-import {clearedFoes,patrolDefeats,renewPatrol,foePosition,walkBodyInWay,enterField,advanceField,settleDashLanding,swordStrike,swordCleave,staffStrike} from './worldtree-journey-combat.js?v=whispers310';
+import {SCENES,START,PROLOGUE,TREASURES,TRANSMISSIONS,SLUICES,FORD,WINCH,YARD,CONNECTIONS,gapAt,roadKey} from './worldtree-journey-world.js?v=layout312';
+import {waterworks,freeWater,sluiceLift,fordGap,fordJump,waterSolid,pushStone,weightPrompt,weightHint,weightLead,visitSpirit,mistPrompt,inspectMist} from './worldtree-river.js?v=layout312';
+import {clearedFoes,patrolDefeats,renewPatrol,foePosition,walkBodyInWay,enterField,advanceField,settleDashLanding,swordStrike,swordCleave,staffStrike} from './worldtree-journey-combat.js?v=layout312';
 import {returnLanding,finishLanding} from './worldtree-touchdown.js?v=return262';
 import {WARDEN_HP,wardenPending,retainOldPassage} from './worldtree-mist-warden.js?v=hop244';
 import {STAFF,SLING_RECOVERY,SLING_POSE_DURATION,staffReach,staffObstacle} from './worldtree-strikes.js?v=release291';
 import {finisherPosition,finisherBeat,finisherDuration,interruptFinisher} from './worldtree-finisher.js?v=impact309';
-import {crownGuardPrompt} from './worldtree-crown-guard.js?v=whispers310';
+import {crownGuardPrompt} from './worldtree-crown-guard.js?v=layout312';
 import {motionPoint} from './worldtree-boss-path.js?v=body307';
-import {bossBody,bossWalkBlocked,bossLandingBlocked,settleBossContact} from './worldtree-boss-contact.js?v=whispers310';
+import {bossBody,bossWalkBlocked,bossLandingBlocked,settleBossContact} from './worldtree-boss-contact.js?v=layout312';
 
-import {rigState,openWinchCover,updateMine,switchTrack,lowerBridge,mineBlocked,target,canLeap,dispatchFreight,excavationDrive,freightLift,returnLineTaut,FREIGHT_PAY} from './worldtree-mine.js?v=whispers310';
+import {rigState,openWinchCover,updateMine,switchTrack,lowerBridge,mineBlocked,target,canLeap,dispatchFreight,excavationDrive,freightLift,returnLineTaut,FREIGHT_PAY} from './worldtree-mine.js?v=layout312';
 
-import {provisions,packProvisions,cutGrass,brushGrass,pickGold,eatBread,openCache,purchaseSupply,gatherStones} from './worldtree-journey-forage.js?v=whispers310';
+import {provisions,packProvisions,cutGrass,brushGrass,pickGold,eatBread,openCache,purchaseSupply,gatherStones} from './worldtree-journey-forage.js?v=layout312';
 
 import {onReedBellCord,ringReedBell,rigging,packRigging,witchSolid,tipShelf,shelfBlockedText,settleShelf,ropeUse,ropePrompt,checkTether,tiePrompt,witchInteract,witchLead} from './worldtree-witch.js?v=cycles308';
 import {SEAMSTRESSES,seamstressHome,tailoring,finishedSeams,restoreThread,yarnPrompt,layYarn,warpSnag,trailYarn,prepareWatch,wardAt,flipShroud,breakShroud,observe,escapedGaze,shroudInteract,shroudLead} from './worldtree-shroud.js?v=hop244';
 import {audience,resetCourt,steadyCrown,turnFacet,palaceTime,courtInteract,crownLead} from './worldtree-crown.js?v=dungeons293';
 import {roots,rootEntry,rootGap,rootJump,rootsSolid,rootStep,leverRoot,rootsTime,rootsInteract,rootsLead,retreatOpening,pullRootStair,RETURN_RING} from './worldtree-roots.js?v=cycles308';
-import {enterUros,strikeUros,urosTime,urosPosition,packUros} from './worldtree-uros.js?v=whispers310';
+import {enterUros,strikeUros,urosTime,urosPosition,packUros} from './worldtree-uros.js?v=layout312';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {bossWhisper,bossWhisperId} from './worldtree-boss-whispers.js?v=whispers310';
-import {restSite,recordRest} from './worldtree-rest.js?v=whispers310';
+import {restSite,recordRest} from './worldtree-rest.js?v=layout312';
 import {SLUICE_STONE,SLUICE_HP} from './worldtree-sluice.js?v=sluice82';
 import {SENTRY,sentryGateOpen} from './worldtree-sentry.js?v=foundry68';
 
-import {RELIC_DUNGEONS,restoreDungeonProgress,packDungeons,packRelicBoss,relicEntry,relicReplay,relicHint,relicGiftReady,claimRelicKey,relicUseTool,relicSealed,relicRoomCleared,relicBlocks,relicPrompt,relicAction,enterRelicRoom,advanceRelicRoom} from './worldtree-relic-dungeons.js?v=whispers310';
+import {RELIC_DUNGEONS,restoreDungeonProgress,packDungeons,packRelicBoss,relicEntry,relicReplay,relicHint,relicGiftReady,claimRelicKey,relicUseTool,relicSealed,relicRoomCleared,relicGuardsClear,relicPracticeReady,relicBlocks,relicPrompt,relicAction,enterRelicRoom,advanceRelicRoom} from './worldtree-relic-dungeons.js?v=layout312';
 
 export const SAVE='butter.elias-treasures.v1';
 // Allow aiming with a walking step before the first bow dash. Two walking
@@ -251,8 +251,12 @@ export function gateOpen(s,at=s.clock){
 }
 export function exitLocked(s,door){
  const room=SCENES[s.scene].relicDungeon;
- if(room?.part==='boss'&&s.relicBoss?.hp&&s.relicBoss.round>0&&door.to.endsWith('-hall'))return true;
+ if(room?.part==='boss'&&s.relicBoss?.hp&&s.relicBoss.round>0&&!door.relicVictory)return true;
  if(door.relicShortcut&&relicSealed(s,room))return true;
+ if(door.relicWing&&s.dungeons&&!s.dungeons.seals.has(room.id+'-'+door.relicWing))return true;
+ if(door.relicGuard&&s.dungeons&&!relicGuardsClear(s,room.id))return true;
+ if(door.relicPractice&&s.dungeons&&!relicPracticeReady(s,room))return true;
+ if(door.relicAntechamber&&(relicSealed(s,room)||s.dungeons&&(!has(s,room.id)||!s.dungeons.keys.has(room.id))))return true;
  if(door.relicKey&&s.dungeons&&!s.dungeons.keys.has(room.id))return true;
  if(door.relicRetreat&&s.dungeons?.earned.has(room.id)&&!relicRoomCleared(s,room))return true;
  if(door.relicSeal&&(relicSealed(s,room)||s.dungeons&&(!has(s,room.id)||!s.dungeons.keys.has(room.id)||!s.dungeons.master.has(room.id)))||door.relicVictory&&!relicRoomCleared(s,room))return true;
@@ -325,8 +329,12 @@ function lockedText(s,p){
  if(secretSolid(s,p))return secretLead(s)?.[1];
  const door=doorAt(SCENES[s.scene],p);
  if(door?.relicKey)return '상자에 든 작은 열쇠로 여는 문이다.';
+ if(door?.relicWing)return '장치에서 이어진 선이 이 문의 자물쇠까지 닿는다.';
+ if(door?.relicGuard)return '방 안의 문지기와 연결된 자물쇠다.';
+ if(door?.relicPractice)return '귀환로 안쪽의 장치에 걸린 빗장이다.';
+ if(door?.relicAntechamber)return '양쪽 회랑에서 이어진 문양이 만나는 문이다.';
  if(door?.relicShortcut)return '동쪽 방의 문양과 연결된 빗장이다.';
- if(door?.relicSeal)return '큰 열쇠 구멍이 있다. 동쪽 상자의 문양은 갈림방 양쪽 장치와 이어져 있다.';
+ if(door?.relicSeal)return '큰 열쇠 구멍이 있다. 전실 안쪽 상자와 모양이 같다.';
  if(door?.relicRetreat)return '보물과 파수꾼의 봉인이 연결되어 있다. 파수꾼을 쓰러뜨리면 샛문이 열린다.';
  if(door?.relicVictory)return '파수꾼과 연결된 빗장이다.';
  if(s.scene==='witch'&&door?.to==='hub'&&exitLocked(s,door))return '겨우살이 곁 등대에서 첫 보물의 시련을 마치자.';
@@ -970,6 +978,12 @@ function inspectObject(s,obj){
   if(relicGiftReady(s,room))receive(s,room.id);
   else cue(s,'받침대의 서쪽 문양이 꺼져 있다. 서쪽 방을 먼저 살피자.');
   return;
+ }
+ if(obj?.kind==='relicSupplies'&&s.dungeons){
+  const id=SCENES[s.scene].relicDungeon.id,flag=id+'-supplies';
+  if(s.dungeons.seals.has(flag)){cue(s,'보급 상자는 비어 있다.');return;}
+  s.dungeons.seals.add(flag);s.hp=maxHealth(s);gatherStones(s,6);s.revision++;
+  event(s,'relicSpark',{at:obj,life:.8});cue(s,'체력을 채우고 짱돌 여섯 개를 챙겼다.',3);return;
  }
  if(s.dungeons&&['relicKeyChest','relicMasterChest'].includes(obj?.kind)){claimRelicKey(s,SCENES[s.scene],obj,cue);return;}
  if(obj?.kind==='relicSign'){

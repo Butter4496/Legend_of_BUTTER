@@ -1,11 +1,12 @@
+import {relicConduit} from './worldtree-relic-layout.js?v=layout312';
 import {foeHitAlpha} from './worldtree-foe-hurt.js?v=combat201';
 import {relicCastFrame,relicCastPose} from './worldtree-relic-cast-art.js?v=cycles308';
 import {ifritCombatFrame} from './worldtree-ifrit-art.js?v=cycles308';
 import {bossWalkFrame} from './worldtree-boss-walk.js?v=walk306';
 import {npcFrame,residentShadow} from './worldtree-npc-art.js?v=duels295';
 import {erpin} from './worldtree-journey-scenery.js?v=duels295';
-import {RELIC_DUNGEONS,relicGiftReady,relicDeviceCleared,relicBossPosition,relicLampLifts} from './worldtree-relic-dungeons.js?v=whispers310';
-import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=whispers310';
+import {RELIC_DUNGEONS,relicGiftReady,relicDeviceCleared,relicBossPosition,relicLampLifts} from './worldtree-relic-dungeons.js?v=layout312';
+import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=layout312';
 import {bossOpen} from './worldtree-boss-cycles.js?v=cycles308';
 import {bossPose} from './worldtree-boss-feedback.js?v=impact309';
 
@@ -91,10 +92,11 @@ export function relicDoor(c,map,door,locked){
 export function relicProp(c,s,map,obj,x,y,art,treasure){
  const room=map.relicDungeon;if(!room)return false;
  const color=RELIC_DUNGEONS[room.id].color;
- if(obj.kind==='relicKeyChest'||obj.kind==='relicMasterChest'){
-  const master=obj.kind==='relicMasterChest',open=s.dungeons?.[master?'master':'keys'].has(room.id);
+ if(['relicKeyChest','relicMasterChest','relicSupplies'].includes(obj.kind)){
+  const master=obj.kind==='relicMasterChest',supply=obj.kind==='relicSupplies',open=supply?s.dungeons?.seals.has(room.id+'-supplies'):s.dungeons?.[master?'master':'keys'].has(room.id);
   box(c,x-14,y-17,28,18,ink);box(c,x-12,y-15,24,14,master?'#b48258':'#9b6c50');box(c,x-12,y-14,24,3,cream);
   box(c,x-3,y-12,6,6,open?'#655353':cream);
+  if(supply&&!open){path(c,[[x-5,y-8],[x-3,y-11],[x,y-9],[x+3,y-11],[x+5,y-8],[x,y-3]],'#d28d7c',ink);}
   if(open){box(c,x-13,y-24,26,7,ink);box(c,x-11,y-22,22,4,muted);}
   return true;
  }
@@ -111,19 +113,38 @@ export function relicProp(c,s,map,obj,x,y,art,treasure){
 }
 function device(c,at,tool,color,lit){
  const [x,y]=center(at),glow=lit?'#d0e5a1':color;
- box(c,x-11,y-9,22,20,'#372f39aa');
- box(c,x-9,y-7,18,16,glow);
+ if(tool==='bow'){
+  path(c,[[x-13,y-6],[x+13,y-6],[x+13,y+9],[x-13,y+9]],lit?'#afbb8c':'#8f7a62',ink);
+  box(c,x-10,y-4,20,2,'#e3c995');box(c,x-4,y-1,8,6,lit?'#dae4b0':'#cfb48b');return;
+ }
+ if(tool==='sword'){
+  if(lit){for(const [dx,dy]of [[-8,3],[7,-2],[3,7]])path(c,[[x+dx-4,y+dy],[x+dx,y+dy-4],[x+dx+5,y+dy],[x+dx+2,y+dy+3]],'#bca28a',ink);return;}
+  path(c,[[x-14,y+9],[x-16,y-5],[x-9,y-17],[x+7,y-18],[x+15,y-8],[x+14,y+7],[x+5,y+13]],'#a59083',ink);
+  path(c,[[x-11,y-4],[x-6,y-13],[x+5,y-14],[x+11,y-6]],'#c4b297');
+  c.strokeStyle=ink;c.lineWidth=2;c.beginPath();c.moveTo(x+2,y-16);c.lineTo(x-3,y-6);c.lineTo(x+2,y-2);c.lineTo(x-4,y+10);c.stroke();return;
+ }
+ if(tool==='staff'){
+  box(c,x-8,y+5,16,7,ink);box(c,x-6,y+5,12,5,color);box(c,x-3,y-9,6,17,ink);
+  path(c,[[x-9,y-8],[x-8,y-22],[x+8,y-22],[x+9,y-8]],lit?'#f1d79b':'#766677',ink);
+  box(c,x-6,y-19,12,2,lit?'#fff1c2':'#9d8c9c');
+  if(lit)path(c,[[x-4,y-11],[x-5,y-16],[x,y-21],[x+4,y-15],[x+3,y-11]],'#fff1bc');return;
+ }
  if(tool==='rope'){
-  c.lineWidth=3;c.strokeStyle=ink;c.beginPath();c.arc(x,y-4,7,0,Math.PI*2);c.stroke();
- }else if(tool==='staff'){
-  box(c,x-3,y-10,6,12,ink);jewel(c,x,y-11,lit?cream:'#a48fb0',5);
- }else if(tool==='sword'){
-  path(c,[[x+3,y-8],[x-2,y-2],[x+2,y+1],[x-5,y+8],[x-1,y+1],[x-5,y-2]],ink);
- }else if(tool==='crown'){
-  path(c,[[x-7,y+4],[x-7,y-7],[x,y-11],[x+7,y-7],[x+7,y+4]],'#d4e5db',ink);
-  box(c,x+1,y-6,3,7,'#fff5dd');
- }else jewel(c,x,y,lit?cream:'#514951',6);
+  box(c,x-5,y-1,10,15,ink);box(c,x-3,y-1,6,11,'#ac8f79');
+  c.lineWidth=5;c.strokeStyle=ink;c.beginPath();c.ellipse(x,y-5,9,7,0,0,Math.PI*2);c.stroke();
+  c.lineWidth=2;c.strokeStyle=lit?'#f4d9a0':'#c8ac82';c.stroke();
+  if(lit){c.strokeStyle='#f2d39b';c.beginPath();c.moveTo(x-12,y+2);c.lineTo(x+12,y+2);c.stroke();}return;
+ }
+ if(tool==='crown'){
+  path(c,[[x-9,y+9],[x-7,y-13],[x+7,y-13],[x+9,y+9]],'#a59182',ink);
+  path(c,[[x-7,y-13],[x,y-20],[x+7,y-13],[x,y-5]],lit?'#fff1b8':'#c8ded5',ink);box(c,x+1,y-14,2,5,'#fff8dc');return;
+ }
+ // An actual watcher's eye, rather than another interchangeable tool icon.
+ path(c,[[x-11,y-3],[x-7,y-14],[x+6,y-14],[x+11,y-3],[x+7,y+6],[x-7,y+6]],'#807584',ink);
+ path(c,[[x-8,y-4],[x,y-9],[x+8,y-4],[x,y+1]],lit?'#a5ba9c':'#ead4bd',ink);
+ box(c,x-1,y-8,3,8,lit?'#879280':'#4d3e50');
 }
+
 export function relicUnder(c,s,map,quiet,art){
  const room=map.relicDungeon;if(!room)return;
  const color=RELIC_DUNGEONS[room.id].color,dev=room.device;
@@ -144,9 +165,11 @@ export function relicUnder(c,s,map,quiet,art){
   return;
  }
  if(dev){
-  const lit=relicDeviceCleared(s,room);
+  const lit=relicDeviceCleared(s,room),wire=relicConduit(map);
+  if(wire.length){c.save();c.beginPath();for(const [i,p]of wire.entries()){const [x,y]=center(p);if(i)c.lineTo(x,y+11);else c.moveTo(x,y+11);}c.lineWidth=4;c.strokeStyle='#352c3e90';c.stroke();c.lineWidth=1.4;c.strokeStyle=lit?'#d5dca3':'#a18b79';c.stroke();c.restore();}
   relicDeviceGround(c,s,dev,lit,quiet);
   device(c,dev.target,dev.tool,color,lit);
+
   return;
  }
  relicDuelGround(c,s,map,quiet,art);

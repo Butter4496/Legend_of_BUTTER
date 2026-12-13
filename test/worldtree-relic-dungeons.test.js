@@ -39,14 +39,14 @@ function turn(s,face){
 }
 function operate(s,device){
  const {tool,from,target}=device;
- if(tool==='staff'){go(s,target);wait(s,.1);}
+ if(tool==='staff'){go(s,{x:target.x,y:target.y+1});wait(s,.1);}
  if(tool==='bow'){go(s,from);turn(s,faceToward(from,target));assert.ok(quickBow(s));wait(s,.24);}
  if(tool==='sword'){
   const face=faceToward(from,target),at=shift(target,...DIRECTIONS[face],-1);
   go(s,at);turn(s,face);assert.ok(attack(s));wait(s,.45);
  }
  if(tool==='rope'){
-  const face=faceToward(from,target),at=shift(target,...DIRECTIONS[face],-1);
+  const face=faceToward(from,target),at=Math.abs(from.x-target.x)+Math.abs(from.y-target.y)<=2?from:shift(target,...DIRECTIONS[face],-1);
   go(s,at);turn(s,face);assert.equal(nearby(s)?.kind,'relicRope');interact(s);
  }
  if(tool==='shroud'){assert.ok(equip(s,'shroud'));assert.ok(use(s));go(s,target);}
@@ -54,46 +54,52 @@ function operate(s,device){
   go(s,from);turn(s,faceToward(from,target));assert.ok(equip(s,'crown'));assert.ok(use(s));wait(s,2.1);
  }
 }
-for(const [index,id] of ids.entries())test(id+' dungeon has traversable wings, an earned treasure and a tool-specific guardian reward',()=>{
- const hall='relic-'+id+'-hall',map=SCENES[hall],prefix=ids.slice(0,index);
-const door=(label)=>map.exits.find(e=>e.to.endsWith('-'+label)&&!e.relicShortcut);
+for(const [index,id] of ids.entries())test(id+' dungeon has a guarded gift, safe first use, return loop and tool-specific guardian reward',()=>{
+ const hall='relic-'+id+'-hall',prefix=ids.slice(0,index);
  const prerequisites={
   rig:{open:true,exposed:true,docked:true,compass:true},water:{spring:true,rubble:true},
   archive:{high:true,water:true,print:true,clasps:3},
   witch:{ring:true,ties:['reeds']},veil:{hemmed:true,stitches:3,reached:true,latch:true},court:{inside:true}
  };
  let s=local(hall,prefix,{...prerequisites,dungeons:{keys:[id]}});
- assert.equal(s.scene,hall);
- assert.equal(exitLocked(s,door('boss')),true);
- function claim(){go(s,{x:12,y:9});turn(s,'up');interact(s);}
- if(index){claim();assert.deepEqual(s.owned,prefix);}
- else claim();
- function wing(name){
-  const exit=door(name),[dx,dy]=DIRECTIONS[exit.face];
-  go(s,shift(exit,-dx,-dy));step(s,exit.face);assert.equal(s.scene,exit.to);
-  const room=SCENES[s.scene];
-  assert.ok(s.foes.some(e=>e.hp>0),'the wing contains a live field patrol');
-  // Isolate the puzzle geometry from the separately tested keeper fighting.
-  s.foes.length=0;
-  operate(s,room.relicDungeon.device);assert.ok(s.dungeons.seals.has(id+'-'+name),room.id);
-  if(s.focus){wait(s,.31);assert.ok(use(s));}
-  if(name==='east'){
-   if(s.worn){wait(s,.31);use(s);}
-   go(s,{x:15,y:7});turn(s,'right');interact(s);
-   assert.ok(s.dungeons.master.has(id));
-  }
-  const back=room.exits.at(name==='east'?-1:0),dir=DIRECTIONS[back.face];
-  go(s,shift(back,-dir[0],-dir[1]));step(s,back.face);assert.equal(s.scene,hall);
+ const findDoor=part=>SCENES[s.scene].exits.find(e=>e.to.endsWith('-'+part)&&!e.relicShortcut);
+ function through(part){
+  const e=findDoor(part),[dx,dy]=DIRECTIONS[e.face];assert.equal(exitLocked(s,e),false,s.scene+' → '+part);
+  go(s,shift(e,-dx,-dy));step(s,e.face);assert.equal(s.scene,e.to);
  }
- wing('west');
- if(index)claim();
+ function solve(){
+  // Isolate navigation/tool lessons from the separately exercised patrol AI.
+  s.foes.length=0;operate(s,SCENES[s.scene].relicDungeon.device);
+  assert.ok(s.dungeons.seals.has(id+'-'+SCENES[s.scene].relicDungeon.part));
+  if(s.focus){wait(s,.31);assert.ok(use(s));}
+  if(s.worn){wait(s,.31);assert.ok(use(s));}
+ }
+ assert.equal(exitLocked(s,findDoor('ante')),true);
+ if(!index){go(s,{x:12,y:9});turn(s,'up');interact(s);}
+ else assert.equal(SCENES[hall].props.some(o=>o.kind==='relicPedestal'),false);
+ through('west');assert.ok(s.foes.length);solve();
+ if(index){
+  through('guard');assert.equal(s.foes.length,2);assert.ok(exitLocked(s,findDoor('treasure')));
+  // Fix just the approach and enemy recovery to isolate actual Z damage,
+  // death persistence and the resulting gate from the pursuit AI.
+  for(const foe of s.foes){
+   foe.phase='rest';foe.until=s.clock+30;s.p={x:foe.p.x,y:foe.p.y+1};turn(s,'up');
+   for(let tries=0;tries<6&&foe.hp;tries++){assert.ok(attack(s));wait(s,.5);}
+   assert.equal(foe.hp,0);
+  }
+  assert.equal(exitLocked(s,findDoor('treasure')),false);through('treasure');
+  assert.deepEqual(s.owned,prefix);go(s,{x:12,y:8});turn(s,'up');interact(s);
+  assert.deepEqual(s.owned,ids.slice(0,index+1));through('practice');
+  assert.ok(exitLocked(s,findDoor('hall')));assert.equal(s.foes.length,0,'safe first-use space');solve();through('hall');
+ }else through('hall');
  assert.deepEqual(s.owned,ids.slice(0,index+1));
- assert.equal(exitLocked(s,door('east')),false);
- assert.equal(exitLocked(s,door('boss')),true);
- wing('east');
- const saved=progress(s);s=game(saved);assert.deepEqual(progress(s),saved);
- assert.equal(exitLocked(s,door('boss')),false);
- go(s,{x:12,y:5});step(s,'up');
+ through('east');assert.ok(s.foes.length);solve();
+ assert.equal(SCENES[s.scene].props.some(o=>o.kind==='relicMasterChest'),false,'master key moved before guardian');
+ const shortcut=SCENES[s.scene].exits.find(e=>e.relicShortcut),[dx,dy]=DIRECTIONS[shortcut.face];
+ assert.equal(exitLocked(s,shortcut),false);go(s,shift(shortcut,-dx,-dy));step(s,shortcut.face);assert.equal(s.scene,hall);
+ through('ante');assert.ok(exitLocked(s,findDoor('boss')));
+ go(s,{x:15,y:7});turn(s,'right');interact(s);assert.ok(s.dungeons.master.has(id));
+ const saved=progress(s);s=game(saved);assert.deepEqual(progress(s),saved);through('boss');
  const bossMap=SCENES[s.scene];assert.ok(s.relicBoss);
  const health=maxHealth(s);
  // Isolate the victory reward/exit from the encounter AI tested below.

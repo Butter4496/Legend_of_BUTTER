@@ -1,6 +1,7 @@
-import {SCENES} from './worldtree-journey-world.js?v=whispers310';
-import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=whispers310';
-import {mapExits} from './worldtree-atlas.js?v=whispers310';
+import {SCENES} from './worldtree-journey-world.js?v=layout312';
+import {RELIC_ROOM_SLOTS} from './worldtree-relic-layout.js?v=layout312';
+import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=layout312';
+import {mapExits} from './worldtree-atlas.js?v=layout312';
 
 // This is a connection diagram, not a second geographical world map. Positions
 // keep the regional loops legible; every line below comes from an actual exit.
@@ -30,7 +31,7 @@ export const MAP_AREAS=[
   bends:{'emberway~nave':[[94,75],[94,7],[18,7]]}}
 ];
 for(const [id,dungeon] of Object.entries(RELIC_DUNGEONS)){
- const slots=[['entry',50,87],['hall',50,61],['west',19,48],['east',81,48],['boss',50,21]];
+ const slots=RELIC_ROOM_SLOTS[id==='staff'?'staff':'expanded'];
  MAP_AREAS.push({id:'relic-'+id,name:dungeon.title,rooms:slots.map(([part,x,y])=>{
   const room='relic-'+id+'-'+part;
   return [room,SCENES[room].name.split(' · ')[1],x,y];

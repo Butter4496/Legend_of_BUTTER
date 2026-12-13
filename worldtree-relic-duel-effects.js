@@ -1,6 +1,7 @@
 import {RELIC_FX_COLORS as colors,relicAttackWarning,relicHazardGround,relicChargeAir,relicProjectile,relicReleaseAir,relicImpactAir} from './worldtree-relic-telegraph-art.js?v=whispers310';
-import {relicBossPosition,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=whispers310';
+import {relicBossPosition,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=layout312';
 import {opalLit} from './worldtree-relic-bosses.js?v=impact309';
+import {relicCrownPulse} from './worldtree-relic-layout.js?v=layout312';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {arenaFixture} from './worldtree-relic-cast-art.js?v=cycles308';
 import {opalNodes,netiNodes,ropeNodes,devicesBroken,nextOpalNode} from './worldtree-boss-cycles.js?v=cycles308';
@@ -52,34 +53,34 @@ export function relicDeviceGround(c,s,device,lit,quiet){
  const {tool,from,target,hazard}=device,[x,y]=center(from),[tx,ty]=center(target);
  const angle=Math.atan2(tx-x,y-ty),rim=lit?'#c5ddb1':answer;
  const inUse=tool==='staff'?s.lanternOn:tool==='shroud'?s.worn:tool==='crown'?s.focus:false;
- if(tool==='bow'||tool==='crown'){
-  for(const n of [-1,1]){
-   const dx=Math.cos(angle)*n*7,dy=Math.sin(angle)*n*7;
-   line(c,[x+dx,y+dy],[tx+dx,ty+dy],5,ink);
-   line(c,[x+dx,y+dy],[tx+dx,ty+dy],1.5,lit||inUse?rim:'#bf9b83');
+ if(tool==='bow'||tool==='rope'&&device.bridge){
+  for(const p of hazard){
+   const left=p.x*T,top=p.y*T;
+   c.fillStyle=lit?'#9e8c70':'#2c2835';c.fillRect(left+1,top+1,T-2,T-2);
+   if(lit){for(let yy=5;yy<30;yy+=7)line(c,[left+2,top+yy],[left+30,top+yy],3,'#d2bb93');}
+   else{line(c,[left+5,top+26],[left+13,top+26],1,'#645666');line(c,[left+19,top+7],[left+25,top+7],1,'#645666');}
   }
-  for(const [i,p] of hazard.entries()){
-   const [px,py]=center(p);
-   const pulse=quiet||Math.floor(s.clock*6)%(hazard.length+1)===i;
-   chevron(c,px,py,angle,inUse&&pulse?light:rim,6);
-  }
-  c.save();c.translate(x,y);c.rotate(angle);
-  plate(c,{x:-.5,y:-.5},!lit,'bow');c.restore();
+  if(tool==='bow'){
+   for(const p of [from,target]){const [a,b]=center(p);for(const side of [-1,1])line(c,[a+side*12,b-9],[a+side*12,b+9],3,lit?'#d4d8a1':'#d6b783');}
+  }else if(lit)cord(c,[x,y+5],[tx,ty+5],'#e2c28d',2);
+ }else if(tool==='rope'){
+  if(lit)cord(c,[x,y+5],[tx,ty+5],'#e2c28d',2);
+ }else if(tool==='crown'){
+  line(c,[x,y],[tx,ty],3,'#3d3442');line(c,[x,y],[tx,ty],1,lit?'#cfdbab':'#a38b79');
+  const pulse=relicCrownPulse(s.clock,device),[ox,oy]=center(pulse.origin);
+  polygon(c,[[ox-9,oy+7],[ox-8,oy-9],[ox,oy-14],[ox+8,oy-9],[ox+9,oy+7]],'#ad947b',ink);
+  diamond(c,ox,oy-3,5,'#f1d69d',ink);
+  if(!lit&&pulse.traveling){const [px,py]=center(pulse.at);ellipse(c,px,py,6,6,'#ffe5ab','#b79071');diamond(c,px-1,py-1,3,'#fff9dc');}
+  if(!lit&&pulse.arrived){ellipse(c,x,y,8,6,null,'#f3dfaf');}
  }else if(tool==='shroud'){
   for(const p of hazard){
-   const [px,py]=center(p);
-   ellipse(c,px,py,15,12,'#342b4288',inUse||lit?'#bad7ad':'#cf9ebe');
-   if(!inUse&&!lit){
-    ellipse(c,px,py,8,4,'#e7bdc5');ellipse(c,px,py,2.4,3,'#493045');
-   }else diamond(c,px,py,4,'#c4dec3');
+   const [px,py]=center(p);ellipse(c,px,py,15,12,inUse||lit?'#75928133':'#cc9b9b44',null);
+   line(c,[px-10,py+7],[px+10,py+7],1,inUse||lit?'#aabda2':'#846b78');
   }
  }else if(tool==='staff'){
-  ellipse(c,tx,ty+2,17,13,inUse||lit?'#e8bd7760':'#352b3c99',inUse||lit?rim:'#917c99');
-  if(inUse)cornerMark(c,tx,ty,16,13,rim);
+  ellipse(c,tx,ty+2,17,13,inUse||lit?'#e8bd7760':'#352b3c99',null);
  }else if(!lit){
-  const dx=Math.cos(angle)*14,dy=Math.sin(angle)*14;
-  ellipse(c,tx-dy,ty+dx,9,6,'#483d4799');
-  chevron(c,tx-dy,ty+dx,angle,rim,6);
+  for(const [dx,dy]of [[-14,6],[12,8],[-8,14]])polygon(c,[[tx+dx-3,ty+dy],[tx+dx,ty+dy-3],[tx+dx+4,ty+dy+1]],'#bca389',ink);
  }
  const sealed=s.events.findLast(e=>e.type==='relicSpark'&&e.at.x===target.x&&e.at.y===target.y);
  if(sealed){

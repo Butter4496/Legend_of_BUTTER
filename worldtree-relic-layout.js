@@ -1,0 +1,143 @@
+// Authored room footprints and the learn/return loop. Coordinates remain on the
+// existing25×17 grid; original room IDs and durable reward flags remain valid.
+const floors={
+ staff:{
+  entry:[[10,11,14,14],[6,7,18,11],[6,5,9,8],[14,5,18,7],[11,4,13,7],[8,6,16,8]],
+  hall:[[9,11,15,14],[9,6,15,12],[4,8,10,10],[14,8,20,10],[11,4,13,7]],
+  boss:[[9,11,15,14],[7,5,17,12],[10,4,14,6],[6,7,7,10],[17,7,18,10]],
+  ante:[[10,10,14,14],[7,6,17,11],[11,4,13,7],[15,5,18,8]]
+ },
+ bow:{
+  entry:[[10,11,14,14],[7,10,18,12],[6,6,9,10],[8,6,18,8],[15,5,18,10],[11,4,13,7]],
+  hall:[[9,11,15,14],[6,8,18,11],[4,8,7,10],[17,8,20,10],[10,4,14,8],[15,10,17,12]],
+  boss:[[9,11,15,14],[7,5,17,12],[10,4,14,6],[6,9,7,11],[17,5,18,7]],
+  guard:[[6,10,10,13],[6,6,17,10],[14,4,18,7],[8,9,15,11]],
+  treasure:[[14,10,18,13],[10,6,17,11],[11,5,14,8],[16,7,20,9]],
+  practice:[[4,9,8,11],[9,10,11,10],[12,8,18,12],[15,5,17,9]],
+  ante:[[10,10,14,14],[9,5,17,11],[11,4,13,7],[15,6,19,8]]
+ },
+ sword:{
+  entry:[[10,11,14,14],[6,6,10,10],[9,7,16,12],[15,5,18,10],[6,5,9,7],[11,4,13,8]],
+  hall:[[9,10,15,14],[7,6,17,11],[4,8,8,10],[16,8,20,10],[11,4,13,7],[16,10,17,12]],
+  boss:[[9,11,15,14],[7,5,17,12],[10,4,14,6],[8,4,9,5],[15,4,16,5],[8,12,9,13],[15,12,16,13]],
+  guard:[[6,10,10,13],[8,6,12,11],[10,6,18,9],[15,4,17,7],[14,9,18,11]],
+  treasure:[[14,10,18,13],[8,6,16,10],[10,5,14,8],[15,7,20,9]],
+  practice:[[4,8,8,12],[9,10,9,10],[10,7,18,12],[15,5,17,8]],
+  ante:[[10,10,14,14],[7,7,18,11],[9,5,17,8],[11,4,13,6]]
+ },
+ rope:{
+  entry:[[10,11,14,14],[6,7,9,12],[8,10,18,12],[15,5,18,11],[6,5,18,7],[11,4,13,6]],
+  hall:[[9,11,15,14],[4,8,20,10],[7,5,10,9],[10,4,14,7],[13,6,17,9],[16,10,17,12]],
+  boss:[[9,11,15,14],[7,5,17,12],[10,4,14,6],[6,6,7,8],[17,10,18,12]],
+  guard:[[6,10,10,13],[6,6,12,11],[11,6,18,9],[15,4,17,7],[13,9,16,11]],
+  treasure:[[14,10,18,13],[9,8,17,11],[10,5,14,9],[15,7,20,9]],
+  practice:[[4,9,8,11],[9,9,9,11],[10,8,18,12],[15,5,17,9]],
+  ante:[[10,10,14,14],[7,8,18,11],[7,5,11,9],[10,4,14,6],[14,5,18,8]]
+ },
+ shroud:{
+  entry:[[10,10,14,14],[6,5,9,9],[8,7,12,11],[11,6,16,10],[15,8,18,12],[13,5,18,7],[11,4,13,6]],
+  hall:[[9,10,15,14],[4,8,10,10],[8,6,13,11],[12,4,14,10],[13,8,20,10],[16,10,17,12]],
+  boss:[[9,11,15,14],[7,5,17,12],[10,4,14,6],[6,5,7,7],[17,10,18,11],[8,12,9,13]],
+  guard:[[6,10,10,13],[7,7,12,11],[9,6,17,9],[14,4,18,7],[14,8,17,11]],
+  treasure:[[14,10,18,13],[11,6,16,11],[9,6,13,8],[15,7,20,9]],
+  practice:[[4,9,8,11],[8,10,12,10],[12,9,18,11],[15,5,18,11]],
+  ante:[[10,10,14,14],[8,8,16,11],[11,4,14,9],[14,6,18,9],[8,5,10,8]]
+ },
+ crown:{
+  entry:[[10,11,14,14],[6,5,10,9],[8,8,18,12],[15,5,18,9],[8,5,16,7],[11,4,13,6]],
+  hall:[[9,11,15,14],[6,7,18,11],[4,8,6,10],[18,8,20,10],[11,4,13,8],[7,5,10,8],[14,5,17,8],[16,10,17,12]],
+  boss:[[9,11,15,14],[7,5,17,12],[10,4,14,6],[6,6,7,9],[17,6,18,9],[10,12,14,13]],
+  guard:[[6,10,10,13],[6,7,17,11],[9,5,13,8],[14,4,18,8]],
+  treasure:[[14,10,18,13],[9,6,17,10],[10,5,14,8],[17,7,20,9]],
+  practice:[[4,9,9,12],[7,5,9,10],[10,9,17,11],[15,5,18,10]],
+  ante:[[10,10,14,14],[6,7,18,10],[8,5,11,8],[11,4,13,8],[14,5,18,8]]
+ }
+};
+export const RELIC_ROOM_SLOTS={
+ staff:[['entry',50,88],['hall',50,65],['west',18,56],['east',82,56],['ante',50,35],['boss',50,12]],
+ expanded:[['entry',50,90],['hall',50,70],['west',17,70],['guard',17,45],['treasure',17,18],['practice',50,18],['east',83,70],['ante',50,45],['boss',83,18]]
+};
+export const RELIC_PRACTICE={
+ bow:{from:[8,10],target:[12,10]},sword:{from:[8,10],target:[9,10]},
+ rope:{from:[8,10],target:[10,10],hazard:[[9,9],[9,10],[9,11]]},
+ shroud:{from:[8,10],target:[12,10]},crown:{from:[8,10],target:[12,10]}
+};
+const shape=(map,rects)=>{
+ for(const row of map.tiles)row.fill('#');
+ for(const [l,t,r,b]of rects)for(let y=t;y<=b;y++)for(let x=l;x<=r;x++)map.tiles[y][x]='.';
+};
+const carve=(map,l,t,r,b)=>{for(let y=t;y<=b;y++)for(let x=l;x<=r;x++)map.tiles[y][x]='.';};
+
+export function authorRelicLayout({id,data,scenes,scene,door,source,returnPoint}){
+ const key=part=>`relic-${id}-${part}`,d=floors[id],hall=scenes[key('hall')],west=scenes[key('west')],east=scenes[key('east')],boss=scenes[key('boss')];
+ for(const part of ['entry','hall','boss'])shape(scenes[key(part)],d[part]);
+ // A small key and a familiar west/east junction are visible before the
+ // optional loop opens. The tool gift itself is no longer in this junction.
+ hall.exits.find(e=>e.to===key('west')).relicKey=true;
+ hall.exits.find(e=>e.to===key('boss')).to=key('ante');
+ Object.assign(hall.exits.find(e=>e.to===key('ante')),{label:'두 문양이 이어지는 북쪽 전실',relicSeal:false,relicAntechamber:true});
+ const build=(part,title,doors,props,spawn)=>{
+  const name=key(part);scenes[name]=scene(name,data.title+' · '+title,scenes[source].region,d[part],doors,props,{spawn:{x:spawn[0],y:spawn[1]},relicDungeon:{id,part}});return scenes[name];
+ };
+ const ante=build('ante','파수꾼의 전실',[
+  door(12,14,key('hall'),[12,5],'down','갈림방'),
+  door(12,4,key('boss'),[12,13],'up',data.boss+' · '+data.trial,{relicSeal:true})
+ ],[{x:16,y:7,kind:'relicMasterChest',label:'큰 열쇠 상자 열기'},
+     {x:8,y:9,kind:'relicSupplies',label:'파수꾼 앞 보급품 챙기기'}],[12,13]);
+ for(const e of boss.exits)if(e.to===key('hall')){e.to=key('ante');e.label='파수꾼의 전실';}
+ east.props=east.props.filter(p=>p.kind!=='relicMasterChest');
+ // Every approach has a resting landing; the master key does not sit beyond
+ // an untested new-tool jump or behind an enemy's collision body.
+ carve(ante,15,7,16,9);carve(ante,8,9,11,10);
+ if(id==='staff')return;
+ hall.props=hall.props.filter(p=>p.kind!=='relicPedestal');
+ west.exits.push(door(8,5,key('guard'),[8,12],'up','문양 너머의 파수실',{relicWing:'west'}));
+ carve(west,7,5,9,7);
+ const guard=build('guard','보물을 지키는 파수실',[
+  door(8,13,key('west'),[8,6],'down','서쪽 회랑'),
+  door(16,4,key('treasure'),[16,12],'up','안쪽 보물방',{relicGuard:true})
+ ],[],[8,12]);
+ // Two pieces of cover make a choice of approach, leaving two-tile aisles.
+ for(const [x,y]of [[11,8],[14,8]])guard.tiles[y][x]='#';
+ build('treasure','잠든 보물방',[
+  door(16,13,key('guard'),[16,5],'down','파수실'),
+  door(20,8,key('practice'),[5,10],'right','보물방 뒤 귀환로',{needs:id})
+ ],[{x:12,y:7,kind:'relicPedestal',label:'보물 받기'}],[16,12]);
+ const practice=build('practice','처음 쓰는 귀환로',[
+  door(4,10,key('treasure'),[19,8],'left','보물방'),
+  door(16,5,key('hall'),[16,11],'up','갈림방으로 통하는 빗장',{relicPractice:true})
+ ],[],[5,10]);
+ const spec=RELIC_PRACTICE[id],from={x:spec.from[0],y:spec.from[1]},target={x:spec.target[0],y:spec.target[1]},dx=Math.sign(target.x-from.x),dy=Math.sign(target.y-from.y);
+ const hazard=spec.hazard?.map(([x,y])=>({x,y}))??Array.from({length:Math.abs(target.x-from.x)+Math.abs(target.y-from.y)-1},(_,i)=>({x:from.x+dx*(i+1),y:from.y+dy*(i+1)}));
+ practice.relicDungeon.device={tool:id,from,target,hazard,...(id==='rope'?{bridge:true}:{})};
+ hall.exits.push(door(16,12,key('practice'),[16,6],'down','보물방 뒤 귀환로',{relicPractice:true,needs:id}));
+ carve(hall,15,10,17,12);
+}
+
+// Shared physical light timing: the renderer shows the same pulse that the
+// mirror stand receives. Holding the crown works; no invisible clock recipe.
+export function relicCrownPulse(clock,device){
+ const phase=((clock%2)+2)%2,vertical=device.from.x===device.target.x;
+ const origin={x:device.from.x+(vertical?-3:0),y:device.from.y+(vertical?0:-3)};
+ const u=Math.max(0,Math.min(1,(phase-.24)/.88));
+ return {origin,at:{x:origin.x+(device.from.x-origin.x)*u,y:origin.y+(device.from.y-origin.y)*u},traveling:phase>=.24&&phase<1.12,arrived:phase>=1.12&&phase<1.32};
+}
+
+const conduitCache=new WeakMap();
+export function relicConduit(map){
+ if(conduitCache.has(map))return conduitCache.get(map);
+ const device=map.relicDungeon?.device,door=map.exits.find(e=>e.relicWing||e.relicPractice);
+ if(!device||!door)return [];
+ const key=p=>p.x+','+p.y,start=device.target,queue=[start],previous=new Map([[key(start),null]]);
+ for(const p of queue){
+  if(p.x===door.x&&p.y===door.y){
+   const path=[];for(let q=p;q;q=previous.get(key(q)))path.push(q);path.reverse();conduitCache.set(map,path);return path;
+  }
+  for(const [dx,dy]of [[0,-1],[1,0],[0,1],[-1,0]]){
+   const q={x:p.x+dx,y:p.y+dy},name=key(q);
+   if(previous.has(name)||map.tiles[q.y]?.[q.x]!=='.'||map.props.some(o=>o.x===q.x&&o.y===q.y))continue;
+   previous.set(name,p);queue.push(q);
+  }
+ }
+ conduitCache.set(map,[]);return [];
+}

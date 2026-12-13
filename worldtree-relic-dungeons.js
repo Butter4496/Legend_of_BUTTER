@@ -1,3 +1,4 @@
+import {authorRelicLayout,relicCrownPulse} from './worldtree-relic-layout.js?v=layout312';
 import {DIRECTIONS, same, shift} from './worldtree-world.js?v=relic23';
 import {bossTool} from './worldtree-boss-cycles.js?v=cycles308';
 import {BOSS_WHISPERS} from './worldtree-boss-whispers.js?v=whispers310';
@@ -52,9 +53,12 @@ const residents={
  staff:['fork','drop'],bow:['raccoon','drone'],sword:['stone','bear'],
  rope:['raider','pumpkin'],shroud:['drop','wizard'],crown:['guard','drone']
 };
+export const relicGuardIds=id=>[0,1].map(i=>`relic-${id}-inner-guard-${i}`);
+export const relicGuardsClear=(s,id)=>relicGuardIds(id).every(key=>s.cleared.has(key));
 const keyPacks=id=>residents[id].map((kind,i)=>[`relic-${id}-keeper-${i}`,kind,i===0?[[8,8],[9,8]]:[[16,10],[17,10]]]);
 export const relicPatrols=Object.fromEntries(Object.entries(residents).flatMap(([id,[a,b]])=>[
  [roomId(id,'entry'),keyPacks(id)],
+ ...(id==='staff'?[]:[[roomId(id,'guard'),relicGuardIds(id).map((key,i)=>[key,i?b:a,i?[[15,8],[16,8]]:[[10,8],[10,9]]])]]),
  [roomId(id,'west'),[[`relic-${id}-west-patrol`,a,[[14,6],[15,6]]]]],
  [roomId(id,'east'),[[`relic-${id}-east-patrol`,b,[[9,12],[10,12]]]]]
 ]));
@@ -139,16 +143,18 @@ export function addRelicDungeons(scenes, scene, exit) {
   build(boss,data.boss+' · '+data.trial,'boss',[[9,11,15,14],[7,5,17,12],[10,4,14,6]],
    [door(12,14,hall,[12,5],'down','갈림방'),door(12,4,source,[returnPoint.x,returnPoint.y],'up','돌아가는 샛문',{relicVictory:true,arriveFace:'up',transfer:'relicVisit'})],
    [],[12,13]);
+  authorRelicLayout({id,data,scenes,scene,door,source,returnPoint});
  }
 }
 
 export function restoreDungeonProgress(raw) {
  const keys=Object.keys(RELIC_DUNGEONS);
  const valid=(values,allowed)=>new Set(Array.isArray(values)?values.filter(id=>allowed.includes(id)):[]);
- return {cleared:valid(raw?.cleared,keys), keys:valid(raw?.keys,keys), master:valid(raw?.master,keys), earned:valid(raw?.earned,keys), seals:valid(raw?.seals,keys.flatMap(id=>[`${id}-west`,`${id}-east`]))};
+ return {cleared:valid(raw?.cleared,keys), keys:valid(raw?.keys,keys), master:valid(raw?.master,keys), earned:valid(raw?.earned,keys), seals:valid(raw?.seals,keys.flatMap(id=>['west','east','practice','supplies'].map(part=>`${id}-${part}`)))};
 }
 export const packDungeons = d => ({cleared:[...d.cleared],keys:[...d.keys],master:[...d.master],earned:[...d.earned],seals:[...d.seals]});
-export const relicGiftReady=(s,room)=>room.id==='staff'||s.dungeons.seals.has(room.id+'-west');
+export const relicGiftReady=(s,room)=>room.id==='staff'||s.dungeons.seals.has(room.id+'-west')&&relicGuardsClear(s,room.id);
+export const relicPracticeReady=(s,room)=>s.dungeons?.seals.has(room.id+'-practice')||s.dungeons?.cleared.has(room.id);
 const sealId=room=>`${room.id}-${room.part}`;
 export const relicSealed=(s,room)=>!!s.dungeons&&!['west','east'].every(part=>s.dungeons.seals.has(`${room.id}-${part}`));
 export const relicRoomCleared=(s,room)=>!s.dungeons||s.dungeons.cleared.has(room.id);
@@ -186,17 +192,21 @@ export function relicHint(s, map) {
   return ['문지기를 쓰러뜨리고 작은 열쇠 찾기','문지기들이 상자의 자물쇠를 지키고 있다.','양옆 통로로 돌아가 문지기부터 한 마리씩 상대하자.',chest.x,chest.y];
  }
  if(room.part==='hall'){
-  if(!s.owned.includes(room.id)&&!relicGiftReady(s,room))return ['서쪽 방에서 받침대 봉인 풀기','보물 받침대의 서쪽 문양이 꺼져 있다.',toolHints[predecessor[room.id]],4,9];
-  if(!s.owned.includes(room.id))return [`${names[room.id]} 받기`,'갈림방 중앙에 보물이 놓여 있다.',data.hint,12,8];
-  if(room.id==='staff'&&!s.dungeons.keys.has('staff'))return ['남쪽 문지기 방에서 작은 열쇠 찾기','남쪽 방에 열쇠 상자가 있다.','지팡이로 문지기를 쓰러뜨리고 상자를 열자.',12,14];
-  if(!relicSealed(s,room)&&!s.dungeons.master.has(room.id))return ['동쪽 보물방의 큰 열쇠 얻기','두 문양이 켜지자 동쪽 상자의 빛이 달라졌다.','상자를 열면 북쪽 파수꾼의 문을 열 수 있다.',20,9];
-  if(!relicSealed(s,room))return ['북쪽 파수꾼의 문 열기','두 문양에 불이 들어왔다.',data.hint,12,4];
-  return ['양쪽 방의 문양 작동시키기','서쪽과 동쪽 양쪽 문양이 북쪽 문과 연결된다.',data.hint,12,8];
+  if(room.id==='staff'&&!s.owned.includes('staff'))return ['받침대의 지팡이 받기','겨우살이가 남긴 지팡이에서 희미한 빛이 새어 나온다.','가까이 가서 지팡이를 받자.',12,8];
+  if(!s.dungeons.keys.has(room.id))return ['남쪽 문지기 방에서 작은 열쇠 찾기','남쪽 방에 열쇠 상자가 있다.','문지기와 상자의 자물쇠가 같은 빛을 낸다.',12,14];
+  if(!s.owned.includes(room.id))return ['서쪽 회랑 너머 보물방 찾기','서쪽 장치 뒤에 안쪽으로 이어지는 문이 있다.',toolHints[predecessor[room.id]],4,9];
+  if(!relicSealed(s,room))return ['북쪽 전실로','두 문양에서 뻗은 빛이 북쪽 문에서 만난다.','파수꾼 앞에서 준비를 마치자.',12,4];
+  return ['아직 꺼져 있는 회랑 살피기','양쪽 장치의 선이 북쪽 문으로 이어진다.','새 보물이 반응하는 장치를 찾아보자.',s.dungeons.seals.has(room.id+'-west')?20:4,9];
+ }
+ if(room.part==='guard')return relicGuardsClear(s,room.id)?['안쪽 보물방으로','문지기와 연결된 자물쇠가 풀렸다.','북쪽 문이 열렸다.',16,4]:['보물방의 문지기','두 문지기가 보물방의 빗장을 지키고 있다.','기둥을 사이에 두고 한 마리씩 상대할 수 있다.',16,4];
+ if(room.part==='treasure')return s.owned.includes(room.id)?['보물방 뒤 귀환로로','동쪽 문 너머에는 방금 받은 보물과 닮은 장치가 있다.','보물을 직접 써 보고 갈림방으로 돌아가자.',20,8]:[`${names[room.id]} 받기`,'안쪽 받침대의 봉인이 풀렸다.','서쪽 장치와 문지기를 지나 보물에 닿았다.',12,7];
+ if(room.part==='ante'){
+  if(!s.dungeons.master.has(room.id))return ['큰 열쇠 상자 열기','두 문양이 상자의 자물쇠까지 이어진다.','상자와 보급품을 살피고 파수꾼에게 가자.',16,7];
+  return ['파수꾼의 문으로','북쪽 큰 열쇠 문이 열렸다.','왼쪽 보급 상자에서 체력과 돌을 채울 수 있다.',12,4];
  }
  if(room.part==='boss')return relicRoomCleared(s,room)?['북쪽 샛문으로 귀환','파수꾼 뒤의 문이 열렸다.','북쪽 빛을 따라 나가자.',12,4]:[data.boss+' · '+data.trial,data.hint,'장치와 파수꾼이 움직이는 방향을 살피자.',12,8];
- if(room.part==='east'&&relicDeviceCleared(s,room)&&!s.dungeons.master.has(room.id)&&!relicSealed(s,room))
-  return ['큰 열쇠 상자 열기','북쪽 샛길 아래 상자의 자물쇠가 풀렸다.','상자를 조사한 뒤 샛길로 돌아간다.',16,7];
- return relicDeviceCleared(s,room)?['갈림방으로 돌아가기','이 방의 문양이 켜졌다.','들어왔던 문으로 돌아가자.',map.exits[0].x,map.exits[0].y]:['보물로 문양 작동시키기',toolHints[room.device.tool],'바닥의 발판과 장치를 살피자.',room.device.target.x,room.device.target.y];
+ const cleared=relicDeviceCleared(s,room),forward=map.exits.find(e=>e.relicWing||e.relicPractice)||map.exits[0];
+ return cleared?['열린 문으로 나아가기','장치가 맞물리며 빗장이 올라갔다.','새로 열린 통로를 따라가자.',forward.x,forward.y]:['방 안의 장치 살피기',toolHints[room.device.tool],'발판과 장치가 지형에 어떻게 연결되는지 살피자.',room.device.target.x,room.device.target.y];
 }
 
 const bossPoint=RELIC_BOSS_HOME;
@@ -221,8 +231,12 @@ export function relicBlocks(s,map,p,dashing) {
  const room=map.relicDungeon;
  if(!room||!s.dungeons)return false;
  if(room.part==='entry')return false;
- if(room.part==='hall')return !s.owned.includes(room.id)&&same(p,{x:12,y:8});
+ if(room.part==='hall'||room.part==='treasure')return map.props.some(o=>o.kind==='relicPedestal'&&!s.owned.includes(room.id)&&same(o,p));
  if(room.part==='boss')return relicBossSolid(s,p,dashing);
+ if(!room.device)return false;
+ if(['staff','rope'].includes(room.device.tool)&&same(p,room.device.target))return true;
+ if(room.device.tool==='sword'&&!relicDeviceCleared(s,room)&&same(p,room.device.target))return true;
+ if(room.part==='practice'&&room.device.tool==='rope'&&!relicDeviceCleared(s,room)&&room.device.hazard.some(at=>same(p,at)))return true;
  return room.device.tool==='bow'&&!relicDeviceCleared(s,room)&&!dashing&&room.device.hazard.some(at=>same(at,p));
 }
 export const relicSwordBack=b=>relicBossBack(b);
@@ -232,7 +246,7 @@ function lightSeal(s,room,at,notify) {
  if(s.dungeons.seals.has(seal))return false;
  s.dungeons.seals.add(seal);s.revision++;
  s.events.push({type:'relicSpark',at,t:s.clock,life:.85});
- notify(s,'문양이 켜졌다. 갈림방의 북쪽 문에 빛이 닿는다.',2.4);
+ notify(s,room.part==='practice'?'귀환로의 빗장이 올라갔다.':'장치가 맞물렸다. 문 위 자물쇠가 풀린다.',2.4);
  return true;
 }
 export function relicAction(s,map,action,face,notify,origin=s.p) {
@@ -241,6 +255,7 @@ export function relicAction(s,map,action,face,notify,origin=s.p) {
  const [dx,dy]=DIRECTIONS[face];
  const ready=(p)=>closeAndFacing(s.p,p,face);
  if(room.part==='boss')return relicBossAction(s,map,action,face,notify,origin);
+ if(!room.device)return false;
  const {from,target,tool}=room.device;
  const at=distance(s.p,target),looking=ready(target);
  const hit=tool==='staff'&&action==='step'&&s.lanternOn&&at<=1||
@@ -262,10 +277,10 @@ const onMark=(p,at)=>Math.abs(at.x-p.x)<.55&&Math.abs(at.y-p.y)<.55;
 export function advanceRelicRoom(s,map,p,notify,harm){
  const room=map.relicDungeon;
  if(!room||!s.dungeons)return;
- if(room.part==='west'||room.part==='east'){
+ if(room.device){
   const {from,target,hazard,tool}=room.device;
   if(relicDeviceCleared(s,room)||!s.owned.includes(tool))return;
-  if(tool==='crown'&&s.focus&&same(s.p,from)&&toward(from,target)===s.face&&s.clock%2<.65)lightSeal(s,room,target,notify);
+  if(tool==='crown'&&s.focus&&same(s.p,from)&&toward(from,target)===s.face&&relicCrownPulse(s.clock,room.device).arrived)lightSeal(s,room,target,notify);
   if(tool==='staff'&&s.lanternOn&&distance(s.p,target)<=1)lightSeal(s,room,target,notify);
   if(tool==='shroud'&&!s.worn&&[...hazard,target].some(at=>onMark(p,at)))harm(s,p,'감시 문양이 버터를 발견했다. 수의를 여며 보자.','relic');
   return;
