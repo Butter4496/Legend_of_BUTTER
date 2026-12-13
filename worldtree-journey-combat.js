@@ -1,3 +1,5 @@
+import {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
+export {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
 import {dashOpening,launchFoe,rushBarrier,advanceShove,flyingPosition,rushes} from './worldtree-rebound.js?v=combat201';
 import {allowsMeleeFollow,recordMeleeContact} from './worldtree-melee-links.js?v=dungeons293';
 import {impactGroup} from './worldtree-contact-group.js?v=volley252';
@@ -24,7 +26,7 @@ import {firstDashContact,finishDashContact,advanceFinisher,interruptFinisher} fr
 import {touchdownContact,occupiedTouchdown,returnLanding} from './worldtree-touchdown.js?v=return262';
 import {INSPECTOR} from './worldtree-yard.js?v=circuit142';
 
-import {relicPatrols} from './worldtree-relic-dungeons.js?v=cast300';
+import {relicPatrols} from './worldtree-relic-dungeons.js?v=encounters301';
 
 export const MAX_HP=BASE_HP;
 // Numbers index the approved Trickcal field cast. Patrols leave a way around each encounter.
@@ -342,10 +344,6 @@ export function hurtFoe(s,e,power,face=s.face,cause='sword',source=s.p){
   e.tip=null;e.targets=[];phase(e,'stun',s.clock,.68);
  }
  return true;
-}
-export function nearestPoint(a,b,p){
- const dx=b.x-a.x,dy=b.y-a.y,len=dx*dx+dy*dy;
- return mix(a,b,len?unit(((p.x-a.x)*dx+(p.y-a.y)*dy)/len):0);
 }
 function rushContact(e,before,now,fromHero,hero,immuneUntil){
  const start=Math.max(before,e.since,immuneUntil??-Infinity),end=Math.min(now,e.until);

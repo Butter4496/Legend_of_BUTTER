@@ -6,6 +6,7 @@ import {RELIC_DUNGEONS,relicPatrols,relicBossView,relicBossPoint,relicSwordBack,
 import {DIRECTIONS,same,shift} from '../worldtree-world.js';
 import {maxHealth} from '../worldtree-health.js';
 import {grassReward} from '../worldtree-journey-forage.js';
+import {RELIC_BOSS_HP,OPAL_GEMS,NETI_COILS,BELITA_HOOKS,relicBossPosition,relicBossAction} from '../worldtree-relic-bosses.js';
 
 const ids=TREASURES.map(item=>item.id);
 const local=(scene,owned=ids,extra={})=>game({v:1,scene,owned,intro:3,...extra},{campaign:true});
@@ -94,21 +95,23 @@ const door=(label)=>map.exits.find(e=>e.to.endsWith('-'+label)&&!e.relicShortcut
  go(s,{x:12,y:5});step(s,'up');
  const bossMap=SCENES[s.scene];assert.ok(s.relicBoss);
  const health=maxHealth(s);
- if(id==='crown'){
-  go(s,{x:12,y:11});turn(s,'up');assert.ok(use(s));wait(s,4.1);
- }else if(id==='shroud'){
-  assert.ok(use(s));go(s,relicKnot);
- }else if(id==='bow'){
-  go(s,{x:12,y:11});turn(s,'up');assert.ok(quickBow(s));wait(s,.26);
- }else if(id==='rope'){
-  go(s,{x:15,y:11});turn(s,'up');assert.ok(use(s));wait(s,4.2);
- }else if(id==='sword'){
-  for(let i=0;i<5&&s.relicBoss.hp;i++){
-   const back=relicSwordBack(s.relicBoss);
-   go(s,back);turn(s,faceToward(back,relicBossPoint));assert.ok(attack(s));wait(s,.46);
-  }
- }else{
-  go(s,{x:12,y:8});turn(s,'up');assert.ok(attack(s));wait(s,.45);
+ // Isolate the victory reward/exit from the encounter AI tested below.
+ // Reach the exposed-body stage, then use actual attacks and returned shots.
+ const guardian=s.relicBoss;
+ guardian.broken=3;guardian.baited=true;guardian.phase='stun';guardian.until=1e6;
+ for(let n=0;n<RELIC_BOSS_HP[id]+1&&guardian.hp;n++){
+  guardian.p={x:12,y:7};guardian.move=null;guardian.face='down';
+  s.melee=null;s.motion=null;s.buffer=null;s.dashLeft=0;s.focus=false;s.worn=false;
+  s.p=id==='shroud'||id==='sword'?{x:12,y:6}:{x:12,y:8};
+  turn(s,id==='shroud'||id==='sword'?'down':'up');
+  if(id==='bow'){
+   s.p={x:12,y:9};assert.ok(quickBow(s));wait(s,.26);
+  }else if(id==='crown'){
+   s.p={x:12,y:10};turn(s,'up');assert.ok(use(s));
+   guardian.shots.push({x:12,y:9.8,vx:0,vy:4.5,gold:true,turned:false,age:0,origin:{x:12,y:7}});
+   wait(s,.7);s.focus=false;
+  }else{assert.ok(attack(s));wait(s,.45);}
+  wait(s,.7);
  }
  assert.equal(s.relicBoss.hp,0);
  assert.equal(maxHealth(s),health+1);
@@ -189,6 +192,7 @@ test('named boss trials load local character art and preserve previously earned 
   if(sheets[i])assert.ok(required.includes(sheets[i]));
   if(fixtures[id])assert.ok(required.includes(fixtures[id]));
   const progressed=progress(s);
+  delete progressed.relicBossState;
   progressed.relicBossHp=2;
   assert.equal(game(progressed).relicBoss.hp,2);
   progressed.dungeons.cleared.push(id);
@@ -203,97 +207,103 @@ test('named boss trials load local character art and preserve previously earned 
  }
 });
 
-test('Shady strikes the last seen tile and Neti requires the indicated dash starting plate',()=>{
- const shade=local('relic-shroud-boss',ids,{p:{x:14,y:10},face:'up',equipped:'shroud'});
- wait(shade,.15);assert.ok(use(shade));step(shade,'left');step(shade,'left');
- wait(shade,1.4);
- assert.equal(shade.relicBoss.phase,'wind');
- assert.ok(shade.relicBoss.marks.some(p=>same(p,{x:14,y:10})));
- assert.ok(!shade.relicBoss.marks.some(p=>same(p,shade.p)));
- const neti=local('relic-bow-boss',ids,{p:{x:12,y:9},face:'up',relicBossHp:3});
- assert.equal(neti.relicBoss.phase,'rest');
- assert.ok(quickBow(neti));wait(neti,.25);
- assert.ok(neti.relicBoss.hp,'dash contact away from the marked launch plate cannot trip the stop plate');
-});
-
-test("Erpin's bolt travels from the north and reflects only when it reaches the raised crown",()=>{
- const s=local('relic-crown-boss',ids,{p:{x:13,y:11},face:'up',equipped:'staff'});
- assert.equal(relicBossView(s).key,'X');
- assert.ok(use(s));
- assert.equal(s.equipped,'staff');
- assert.ok(s.focus);
- for(let n=0;n<240&&s.relicBoss.phase!=='strike';n++)wait(s,.02);
- assert.equal(s.relicBoss.phase,'strike');
- assert.equal(s.relicBoss.hp,1);
- assert.ok(s.events.some(e=>e.type==='relicStrike'&&e.marks.some(p=>p.y===8)));
- wait(s,.12);
- assert.equal(s.relicBoss.hp,1);
- wait(s,.24);
- assert.equal(s.relicBoss.phase,'return');
- assert.equal(s.relicBoss.hp,1);
- assert.equal(s.events.find(e=>e.type==='relicReturn').from.x,13);
- wait(s,.28);
- assert.equal(s.relicBoss.hp,0);
- assert.equal(s.relicBoss.phase,'salute');
- assert.equal(s.hp,6);
-});
-test('Erpin’s floor reflector matters even when Butter is wearing the crown and facing the bolt',()=>{
- const s=local('relic-crown-boss',ids,{p:{x:12,y:12},face:'up',equipped:'crown'});
- assert.equal(relicBossView(s).key,null);
- assert.ok(use(s));
- wait(s,3.9);
- assert.ok(s.relicBoss.hp);
- assert.equal(s.hp,4);
- assert.ok(!s.events.some(e=>e.type==='relicReturn'));
-});
-
-test('Belita is caught by her own moving pendulum, with no damage opening and no equipment swap',()=>{
- const s=local('relic-rope-boss',ids,{p:{x:15,y:11},face:'up',equipped:'bow',relicBossHp:2});
- const cue=relicBossView(s);
- assert.equal(cue.key,'X');
- assert.deepEqual(cue.marker,relicRopePeg);
- assert.equal(s.relicBoss.phase,'rest');
- assert.ok(use(s));
- assert.equal(s.equipped,'bow');
- assert.equal(s.relicBoss.hp,2);
- assert.ok(s.relicBoss.tied);
- walk(s,'right');wait(s,1);
- assert.equal(s.relicBoss.hp,2,'tying the peg must not count as a hit');
- wait(s,3);
- assert.equal(s.relicBoss.hp,0);
- assert.ok(s.events.some(e=>e.type==='vigor'));
-});
-test('the lantern and Ifrit’s facing decide contact even before an enemy attack',()=>{
- const opal=local('relic-staff-boss',['staff'],{p:{x:12,y:8},face:'up',lanternOn:false,relicBossHp:3});
- assert.equal(relicBossView(opal).key,'X');
- assert.ok(attack(opal));wait(opal,.45);assert.equal(opal.relicBoss.hp,3);
- assert.ok(use(opal));
- assert.equal(relicBossView(opal).key,'Z');
- assert.ok(attack(opal));wait(opal,.45);
- assert.equal(opal.relicBoss.hp,0);
- assert.equal(opal.relicBoss.round,0);
-
- const ifrit=local('relic-sword-boss',ids,{p:{x:12,y:8},face:'up'});
- assert.ok(attack(ifrit));wait(ifrit,.45);assert.ok(ifrit.relicBoss.hp);
- go(ifrit,{x:12,y:6});turn(ifrit,'down');
- assert.ok(attack(ifrit));wait(ifrit,.45);
- assert.equal(ifrit.relicBoss.hp,0);
-});
-test('Shady’s knot can be taken in concealment without ever waiting for an attack',()=>{
- const s=local('relic-shroud-boss',ids,{p:{x:relicKnot.x+1,y:relicKnot.y},face:'left',equipped:'sword'});
- step(s,'left');assert.ok(s.relicBoss.hp);
- assert.ok(use(s));wait(s,.02);
- assert.equal(s.equipped,'sword');
- assert.equal(s.relicBoss.hp,0);
- assert.equal(s.relicBoss.round,0);
-});
-test('legacy players already on a new fixture can resume at that tile and leave it',()=>{
- for(const [id,p] of [['bow',{x:12,y:9}],['rope',relicRopePeg]]){
-  const s=local('relic-'+id+'-boss',ids,{p,face:'right',relicBossHp:2});
-  assert.deepEqual(s.p,p);
-  assert.equal(s.relicBoss.hp,2);
-  step(s,'right');
-  assert.equal(blocked(s,p),true);
-  assert.deepEqual(progress(game(progress(s))),progress(s));
+test('every guardian moves under its own clock, commits a readable attack and resists an immediate finish',()=>{
+ for(const id of ids){
+  const s=local('relic-'+id+'-boss',ids,{p:{x:12,y:11},face:'up'});
+  const initial={...relicBossPosition(s)};
+  wait(s,1.1);assert.ok(Math.hypot(relicBossPosition(s).x-initial.x,relicBossPosition(s).y-initial.y)>.4,id);
+  wait(s,2.2);assert.ok(s.relicBoss.round>0,id);
+  assert.equal(s.relicBoss.hp,RELIC_BOSS_HP[id]);
+  assert.ok(!s.dungeons.cleared.has(id));
  }
+});
+test('Opal’s two supports must be broken before lantern melee can wear down the moving core',()=>{
+ const s=local('relic-staff-boss',['staff'],{p:{x:12,y:8},face:'up',lanternOn:true});
+ const b=s.relicBoss;b.phase='stun';b.until=1e6;
+ assert.ok(attack(s));wait(s,.45);assert.equal(b.hp,5);
+ for(const gem of OPAL_GEMS){
+  s.p={x:gem.x,y:gem.y+1};turn(s,'up');assert.ok(attack(s));wait(s,.45);
+ }
+ assert.equal(b.broken,3);
+ s.p={x:12,y:8};assert.ok(attack(s));wait(s,.45);
+ assert.equal(b.hp,4);assert.ok(!s.dungeons.cleared.has('staff'));
+ wait(s,.7);
+ const saved=progress(s);assert.equal(saved.relicBossState.broken,3);
+ assert.deepEqual(progress(game(saved)),saved);
+});
+test('Neti’s coils accept any actual dash contact, while the protected body takes no damage',()=>{
+ const s=local('relic-bow-boss',ids,{p:{x:12,y:9},face:'up'});
+ const b=s.relicBoss;b.phase='stun';b.until=1e6;
+ assert.ok(quickBow(s));wait(s,.26);assert.equal(b.hp,5);
+ for(const coil of NETI_COILS){
+  s.p={x:coil.x,y:11};s.motion=null;s.buffer=null;s.dashLeft=0;turn(s,'up');
+  wait(s,.55);assert.ok(quickBow(s));wait(s,.26);
+ }
+ assert.equal(b.broken,3);
+ s.p={x:12,y:9};s.motion=null;s.buffer=null;s.dashLeft=0;turn(s,'up');
+ wait(s,.55);assert.ok(quickBow(s));wait(s,.26);assert.equal(b.hp,4);
+});
+test('Ifrit guards his facing during pursuit and one resolved sword contact respects hurt protection',()=>{
+ const s=local('relic-sword-boss',ids,{p:{x:12,y:8},face:'up'});
+ const b=s.relicBoss;b.phase='stun';b.until=1e6;
+ assert.ok(attack(s));wait(s,.45);assert.equal(b.hp,8);
+ s.p={x:12,y:6};turn(s,'down');
+ assert.ok(attack(s));wait(s,.15);assert.equal(b.hp,6);
+ assert.ok(relicBossAction(s,SCENES[s.scene],'sword','down',()=>{}));
+ assert.equal(b.hp,6);
+ wait(s,.75);assert.ok(attack(s));wait(s,.15);assert.equal(b.hp,4);
+});
+test('Belita’s pendulum breaks the tied support without killing her, and rope can then bind her body',()=>{
+ const s=local('relic-rope-boss',ids,{p:{x:9,y:11},face:'up',equipped:'staff'});
+ const b=s.relicBoss;
+ assert.ok(use(s));assert.equal(b.tied,0);assert.equal(b.hp,5);
+ b.phase='wind';b.attack='pendulum';b.round=1;b.until=s.clock;b.attackAt={...s.p};
+ wait(s,.6);assert.equal(b.broken,1);assert.equal(b.hp,5);assert.ok(!s.dungeons.cleared.has('rope'));
+ s.p={x:15,y:11};wait(s,.31);turn(s,'up');assert.ok(use(s));
+ b.phase='wind';b.attack='pendulum';b.round=3;b.until=s.clock;b.attackAt={...s.p};
+ wait(s,.9);assert.equal(b.broken,3);assert.equal(b.hp,5);
+ b.p={x:12,y:7};b.move=null;s.p={x:12,y:9};turn(s,'up');wait(s,.31);
+ assert.ok(use(s));assert.equal(b.phase,'stun');assert.equal(s.equipped,'staff');
+});
+test('Shady pursues the last visible footprint, stays at the lunge landing and loses the ward to a concealed escape',()=>{
+ const s=local('relic-shroud-boss',ids,{p:{x:12,y:11},face:'right',equipped:'sword'});
+ const b=s.relicBoss;
+ wait(s,1.6);
+ assert.equal(b.phase,'wind');const target={...b.attackAt};
+ assert.ok(use(s));step(s,'right');step(s,'right');
+ wait(s,1.8);
+ assert.ok(b.baited);assert.equal(b.hp,8);
+ assert.ok(Math.hypot(b.p.x-target.x,b.p.y-target.y)<.5);
+ const landing={...b.p};wait(s,.4);assert.deepEqual(b.p,landing);
+ assert.equal(progress(game(progress(s))).relicBossState.baited,true);
+});
+test('crown reflection is a physical return shot from any floor tile, and pink shots still require avoidance',()=>{
+ const s=local('relic-crown-boss',ids,{p:{x:12,y:10},face:'up',equipped:'staff'});
+ const b=s.relicBoss;b.phase='stun';b.until=1e6;
+ assert.ok(use(s));assert.equal(s.equipped,'staff');assert.ok(s.focus);
+ b.shots.push({x:12,y:9.8,vx:0,vy:4.5,gold:true,turned:false,age:0,origin:{x:12,y:7}});
+ wait(s,.02);assert.ok(b.shots[0].turned);assert.equal(b.hp,8);
+ wait(s,.5);assert.equal(b.hp,6);assert.equal(s.hp,5);
+ b.shots.push({x:12,y:9.8,vx:0,vy:4.5,gold:false,turned:false,age:0,origin:{x:12,y:7}});
+ wait(s,.02);assert.equal(s.hp,4);
+ assert.equal(b.hp,6);
+});
+test('Erpin’s burst aims one pink shot at the committed location and cannot be camped behind a raised crown',()=>{
+ const s=local('relic-crown-boss',ids,{p:{x:12,y:10},face:'up',equipped:'crown'});
+ const b=s.relicBoss;
+ assert.ok(use(s));
+ b.phase='wind';b.attack='fan';b.attackAt={...s.p};b.round=3;b.until=s.clock;
+ wait(s,1.3);
+ assert.equal(s.hp,4);
+ assert.equal(b.hp,8);
+ assert.ok(!b.shots.some(shot=>shot.turned));
+});
+test('a saved encounter retains its damage and broken equipment, and a cleared room never awards health twice',()=>{
+ const s=local('relic-bow-boss',ids,{p:{x:9,y:7},relicBossHp:2});
+ assert.deepEqual(s.p,{x:9,y:7});
+ step(s,'right');assert.equal(blocked(s,{x:9,y:7}),true);
+ const whole=progress(s);assert.deepEqual(progress(game(whole)),whole);
+ whole.dungeons.cleared.push('bow');
+ const cleared=game(whole),hp=cleared.hp;
+ wait(cleared,4);assert.equal(cleared.hp,hp);assert.equal(cleared.relicBoss,null);
 });

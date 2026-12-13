@@ -1,41 +1,42 @@
 import {DIRECTIONS, same, shift} from './worldtree-world.js?v=relic23';
-import {towards} from './worldtree-facing.js?v=turn11';
+import {RELIC_BOSS_HOME,RELIC_BOSS_HP,OPAL_GEMS,NETI_COILS,relicBossPosition,relicBossBack,opalLit,restoreRelicBoss,packRelicBoss,relicBossSolid,relicBossAction,relicBossRopeTarget,advanceRelicBoss} from './worldtree-relic-bosses.js?v=encounters301';
+export {RELIC_BOSS_HP,OPAL_GEMS,NETI_COILS,BELITA_HOOKS,relicBossPosition,packRelicBoss} from './worldtree-relic-bosses.js?v=encounters301';
 
 export const RELIC_DUNGEONS = {
  staff: {
   title:'꺼진 등대', boss:'오팔', trial:'보석빛 시험', source:['witch','mistletoe'], color:'#9889ab',
   lanes:[[6,10,10,10],[18,10,14,10]], wind:'보석 낙하 지점', striking:'보석 낙하',
-  hint:'양산 아래에 등불을 비추면 보석이 드러난다.',
+  hint:'등불에 드러나는 양쪽 보석이 양산을 지탱한다.',
   greeting:'내 양산 밑에는 빛이 잘 안 닿거든. 어디, 그 지팡이를 좀 가까이 가져와 봐!'
  },
  bow: {
   title:'묻힌 집의 시계실', boss:'네티', trial:'발굴 장비 시험', sheet:'relicCast', source:['netiStore','bowShelf'], color:'#c49256',
   lanes:[[6,10,10,10],[18,8,14,8]], wind:'선로에서 옆으로 피하기', striking:'전류 통과',
-  hint:'남쪽의 발판과 정지 스위치는 같은 선로 위에 있다.',
-  greeting:'옛집의 고무줄총은 챙겼어? 그럼 발판에서 안전 정지판까지 한 번에 가 봐.'
+  hint:'발굴 장비 양옆의 전지가 네티의 보호막을 유지한다. 활의 질주가 전지까지 닿는다.',
+  greeting:'옛집의 고무줄총은 챙겼어? 좋아, 장비가 고장 나면 내가 직접 뛰겠어!'
  },
  sword: {
   title:'불씨 제련소', boss:'이프리트', trial:'불씨 대련', sheet:'npcs', source:['hearth','ifrit'], color:'#ba6951',
   lanes:[[8,11,8,8],[16,7,16,10]], wind:'불길 밖으로 피하기', striking:'불길이 번진다',
-  hint:'이프리트는 들고 있는 검으로 앞을 막는다. 등 쪽의 잠금쇠는 가려져 있지 않다.',
+  hint:'이프리트는 추격하면서 앞을 검으로 막는다. 내리찍기와 돌진은 시작한 방향으로 이어진다.',
   greeting:'하핫! 앞은 내가 지킨다. 네가 그 검을 어디까지 들고 갈지 보자!'
  },
  rope: {
   title:'매달린 왕궁', boss:'벨리타', trial:'종추 매듭 시험', sheet:'npcs', source:['witchCourt','belita'], color:'#a27367',
   lanes:[[6,10,9,10],[18,9,15,9]], wind:'종추가 지나갈 줄', striking:'종추가 휩쓴다',
-  hint:'종추가 왕복하는 길 옆에 밧줄을 붙들 고리가 있다.',
+  hint:'종추 난간의 두 고리는 벨리타의 보호막과 연결된다. 보호막이 풀리면 밧줄로 벨리타를 직접 붙들 수 있다.',
   greeting:'종추가 지나갈 때마다 난간의 고리가 흔들리는구나. 단단히 묶어 두겠느냐?'
  },
  shroud: {
   title:'안개 종묘', boss:'셰이디', trial:'그림자 추격전', sheet:'relicCast', source:['loomhouse','veroo'], color:'#659b91',
   lanes:[[7,11,7,8],[17,7,17,10]], wind:'마지막 발자국을 노림', striking:'그림자 사슬 베기',
-  hint:'셰이디는 마지막으로 본 발자국을 쫓는다. 수의를 여미고 뒤편의 매듭을 밟는다.',
+  hint:'셰이디는 마지막으로 본 발자국까지 쫓아온다. 수의로 시선을 끊으면 등 뒤 문양이 드러난다.',
   greeting:'발자국 찾았다. 어라, 갑자기 사라지면 내가 어디를 베게 될까?'
  },
  crown: {
   title:'빛이 잠긴 회랑', boss:'에르핀', trial:'왕관 빛 겨루기', sheet:'queenHome', source:['throneHall','royalErpin'], color:'#caaa57',
   lanes:[[6,11,6,7],[18,7,18,11]], wind:'마력탄 준비', striking:'마력탄이 날아온다',
-  hint:'에르핀의 마력탄이 지나갈 밝은 줄에 서서, 에르핀을 향해 왕관을 세워 되돌린다.',
+  hint:'금빛 탄환은 왕관을 마주 세워 돌려보낼 수 있다. 분홍 마력은 흩어져 날아온다.',
   greeting:'왕관을 들었으면 받아 봐! 이것까지 돌려보내면 간식 내기에서 버터가 이기는 거다!'
  }
 };
@@ -135,7 +136,7 @@ export function addRelicDungeons(scenes, scene, exit) {
   }
   build(boss,data.boss+' · '+data.trial,'boss',[[9,11,15,14],[7,5,17,12],[10,4,14,6]],
    [door(12,14,hall,[12,5],'down','갈림방'),door(12,4,source,[returnPoint.x,returnPoint.y],'up','돌아가는 샛문',{relicVictory:true,arriveFace:'up',transfer:'relicVisit'})],
-   [{kind:'relicSign',x:10,y:12,label:data.boss+'에게 시험 규칙 듣기'}],[12,13]);
+   [],[12,13]);
  }
 }
 
@@ -196,47 +197,33 @@ export function relicHint(s, map) {
  return relicDeviceCleared(s,room)?['갈림방으로 돌아가기','이 방의 문양이 켜졌다.','들어왔던 문으로 돌아가자.',map.exits[0].x,map.exits[0].y]:['보물로 문양 작동시키기',toolHints[room.device.tool],'바닥의 발판과 장치를 살피자.',room.device.target.x,room.device.target.y];
 }
 
-const bossPoint=point(12,7);
-const shroudKnot=point(10,6);
-const bowStart=point(12,11);
-export const relicRopePeg=point(15,10);
-export const relicRopeCatch=point(15,9);
-const bowRail=[point(12,10),point(12,9),point(12,8)];
-export const relicCrownPlates=[point(11,11),point(12,11),point(13,11)];
+const bossPoint=RELIC_BOSS_HOME;
+const shroudKnot={x:10,y:6};
+const bowStart={x:12,y:11};
+export const relicRopePeg={x:15,y:10};
+export const relicRopeCatch={x:15,y:9};
+export const relicCrownPlates=[{x:11,y:11},{x:12,y:11},{x:13,y:11}];
+const bowRail=[{x:12,y:10},{x:12,y:9},{x:12,y:8}];
 export const relicReturnSeconds=.26;
-const windTime={staff:1.3,bow:1.05,sword:1.38,rope:1.1,shroud:1.2,crown:1.38};
-const restTime={staff:.92,bow:.85,sword:1.05,rope:.85,shroud:.86,crown:.95};
 const useTools=new Set(['staff','rope','shroud','crown']);
 export function relicUseTool(s){
  const id=s.relicBoss?.id;
  return s.relicBoss?.hp&&useTools.has(id)&&s.owned.includes(id)?id:s.equipped;
 }
-const phase=(s,b,state,duration)=>{
- b.phase=state;b.since=s.clock;b.until=s.clock+duration;
-};
-export function enterRelicRoom(s,map,hp) {
- s.relicBoss=map.relicDungeon?.part==='boss'&&!relicRoomCleared(s,map.relicDungeon)?{
-  id:map.relicDungeon.id,hp:Number.isInteger(hp)&&hp>0&&hp<=3?hp:1,
-  phase:'rest',since:s.clock,until:s.clock+1.82,round:0,marks:[],face:'down',lastSeen:null,tied:false
- }:null;
+export function enterRelicRoom(s,map,hp,raw) {
+ const room=map.relicDungeon;
+ s.relicBoss=room?.part==='boss'&&!relicRoomCleared(s,room)?restoreRelicBoss(s,room.id,hp,raw):null;
 }
 export function relicBlocks(s,map,p,dashing) {
  const room=map.relicDungeon;
  if(!room||!s.dungeons)return false;
  if(room.part==='entry')return false;
  if(room.part==='hall')return !s.owned.includes(room.id)&&same(p,{x:12,y:8});
- if(room.part==='boss'){
-  if(!s.relicBoss?.hp)return false;
-  // A campaign from before the fixtures were built can resume on their
-  // footprint and step off normally. Once off, ordinary entry is blocked.
-  if(room.id==='rope'&&same(p,relicRopePeg))return !same(p,s.p);
-  if(room.id==='bow')return !dashing&&(same(p,bossPoint)||!same(p,s.p)&&bowRail.some(at=>same(at,p)));
-  return same(p,bossPoint);
- }
+ if(room.part==='boss')return relicBossSolid(s,p,dashing);
  return room.device.tool==='bow'&&!relicDeviceCleared(s,room)&&!dashing&&room.device.hazard.some(at=>same(at,p));
 }
-export const relicSwordBack=b=>shift(bossPoint,...DIRECTIONS[b.face],-1);
-export const relicLampLifts=(s,p=s.p)=>s.lanternOn&&distance(p,bossPoint)<=2.12;
+export const relicSwordBack=b=>relicBossBack(b);
+export const relicLampLifts=(s,p=s.p)=>opalLit(s,relicBossPosition(s),p);
 function lightSeal(s,room,at,notify) {
  const seal=sealId(room);
  if(s.dungeons.seals.has(seal))return false;
@@ -245,45 +232,12 @@ function lightSeal(s,room,at,notify) {
  notify(s,'문양이 켜졌다. 갈림방의 북쪽 문에 빛이 닿는다.',2.4);
  return true;
 }
-function finishDuel(s,room,notify) {
- const boss=s.relicBoss;
- if(!boss?.hp)return false;
- const target={rope:relicRopeCatch,shroud:shroudKnot}[room.id]??bossPoint;
- boss.hp=0;boss.marks=[];s.revision++;
- s.dungeons.cleared.add(room.id);s.hp++;
- if(room.id==='crown')s.focus=false;
- phase(s,boss,'salute',1.25);
- s.events.push({type:'relicCounter',id:room.id,at:target,from:room.id==='rope'?relicRopePeg:{...s.p},face:s.face,t:s.clock,life:.68});
- s.events.push({type:'vigor',at:bossPoint,t:s.clock,life:3,body:'북쪽의 귀환 샛문이 열렸다.'});
- notify(s,'최대 체력 +1 · 북쪽 샛문이 열렸다.',4);
- return true;
-}
-export function relicAction(s,map,action,face,notify) {
+export function relicAction(s,map,action,face,notify,origin=s.p) {
  const room=map.relicDungeon;
  if(!room||!s.dungeons||room.part==='hall'||room.part==='entry'||!s.owned.includes(room.device?.tool??room.id))return false;
  const [dx,dy]=DIRECTIONS[face];
  const ready=(p)=>closeAndFacing(s.p,p,face);
- if(room.part==='boss'){
-  const b=s.relicBoss;if(!b?.hp)return false;
-  if(room.id==='rope'&&action==='rope'&&!b.tied&&ready(relicRopePeg)){
-   b.tied=true;
-   s.events.push({type:'relicTied',from:{...s.p},at:relicRopePeg,t:s.clock,life:.37});
-   return true;
-  }
-  if(room.id==='bow'&&action==='dashStep'&&s.relicRun&&same(s.relicRun,bowStart)&&same(s.p,bossPoint))return finishDuel(s,room,notify);
-  if(room.id==='shroud'&&action==='step'&&same(s.p,shroudKnot)){
-   if(s.worn)return finishDuel(s,room,notify);
-   s.events.push({type:'relicDeflect',at:shroudKnot,id:'shroud',t:s.clock,life:.32});
-   return true;
-  }
-  if(room.id==='staff'&&action==='staff'&&ready(bossPoint)){
-   if(relicLampLifts(s))return finishDuel(s,room,notify);
-  }else if(room.id==='sword'&&action==='sword'&&same(shift(s.p,dx,dy),bossPoint)){
-   if(same(s.p,relicSwordBack(b)))return finishDuel(s,room,notify);
-  }else return false;
-  s.events.push({type:'relicDeflect',at:bossPoint,from:{...s.p},id:room.id,t:s.clock,life:.3});
-  return true;
- }
+ if(room.part==='boss')return relicBossAction(s,map,action,face,notify,origin);
  const {from,target,tool}=room.device;
  const at=distance(s.p,target),looking=ready(target);
  const hit=tool==='staff'&&action==='step'&&s.lanternOn&&at<=1||
@@ -297,94 +251,11 @@ export function relicAction(s,map,action,face,notify) {
 const closeAndFacing=(p,target,face)=>distance(p,target)<=2&&toward(p,target)===face;
 export function relicPrompt(s,map){
  const room=map.relicDungeon;if(!room||!s.dungeons||(room.device?.tool??room.id)!=='rope'||s.motion)return null;
- const target=room.part==='boss'?(s.relicBoss?.hp&&!s.relicBoss.tied?relicRopePeg:null):room.device?.target;
+ const target=room.part==='boss'?relicBossRopeTarget(s):room.device?.target;
  if(!target||distance(s.p,target)>2||toward(s.p,target)!==s.face||relicDeviceCleared(s,room))return null;
  return {...target,kind:'relicRope',label:'고리에 밧줄 걸기'};
 }
-const floor=(map,p)=>map.tiles[p.y]?.[p.x]==='.';
-const tile=p=>point(Math.round(p.x),Math.round(p.y));
-const axes=Object.values(DIRECTIONS);
-const line=(at,dx,dy,start,end)=>Array.from({length:end-start+1},(_,i)=>shift(at,dx,dy,start+i));
-function warning(map,p,b,id){
- const at=tile(p),round=b.round;
- let marks;
- switch(id){
-  case 'staff': // The falling gem scatters a second ring of powder on the last round.
-   marks=[at,...axes.map(([x,y])=>shift(at,x,y,round%2?1:2))];
-   if(round%3===0)marks.push(...[-1,1].flatMap(x=>[-1,1].map(y=>shift(at,x,y))));
-   break;
-  case 'bow': // Neti energizes one marked rail, leaving a lane on either side.
-   marks=line(at,0,1,-4,4);
-   if(round%3===0)marks.push(...line(shift(at,-2,0),0,1,-4,4));
-   break;
-  case 'sword': {
-   const [dx,dy]=DIRECTIONS[b.face];
-   // The edge issues from the blade. The back stays reachable from the side.
-   marks=line(bossPoint,dx,dy,1,4).flatMap(p=>[p,shift(p,-dy,dx),shift(p,dy,-dx)]);
-   break;
-  }
-  case 'rope':
-   marks=line(relicRopeCatch,1,0,-8,2);
-   break;
-  case 'shroud': {
-   const shadow=b.lastSeen??point(12,10);
-   marks=[shadow,...axes.map(([x,y])=>shift(shadow,x,y))];
-   if(round>1)marks.push(...[-1,1].map(x=>shift(shadow,x,1)));
-   break;
-  }
-  default: {
-   const x=Math.max(11,Math.min(13,at.x));
-   marks=line(point(x,8),0,1,0,5);
-  }
- }
- return marks.filter(at=>floor(map,at)&&!same(at,bossPoint));
-}
 const onMark=(p,at)=>Math.abs(at.x-p.x)<.55&&Math.abs(at.y-p.y)<.55;
-// Group impact cells by their offset after the warning. Directional sweeps
-// and a traveling bolt can be dodged after the front has already passed.
-function strikeSchedule(room,boss){
- const groups=new Map();
- const origin=boss.marks[0]??bossPoint;
- const offset={
-  staff:at=>same(at,origin)?0:.28,
-  bow:at=>Math.max(0,at.y-5)*.063,
-  sword:at=>Math.max(0,distance(at,bossPoint)-1)*.057,
-  rope:at=>(boss.round%2?at.x-7:17-at.x)*.067,
-  shroud:at=>same(at,origin)?0:.16,
-  crown:at=>(at.y-8)*.1
- }[room.id];
- for(const at of boss.marks){
-  const delay=Math.round(Math.max(0,offset(at))*1000)/1000;
-  if(!groups.has(delay))groups.set(delay,[]);
-  groups.get(delay).push(at);
- }
- return [...groups].sort(([a],[b])=>a-b);
-}
-function strikeRelicRoom(s,room,boss,p,notify,harm){
- while(boss.nextStrike<boss.strikes.length&&s.clock+1e-8>=boss.since+boss.strikes[boss.nextStrike][0]){
-  const [offset,marks]=boss.strikes[boss.nextStrike++];
-  if(room.id==='rope'&&boss.tied&&marks.some(at=>same(at,relicRopeCatch))){
-   finishDuel(s,room,notify);return;
-  }
-  const contact=marks.some(at=>onMark(p,at));
-  if(room.id==='crown'&&contact&&s.focus&&s.face==='up'&&relicCrownPlates.some(at=>same(at,s.p))){
-   s.events.push({type:'relicReturn',from:{...p},at:bossPoint,t:s.clock,life:relicReturnSeconds});
-   boss.marks=[];
-   phase(s,boss,'return',relicReturnSeconds);return;
-  }
-  s.events.push({type:'relicStrike',id:room.id,at:bossPoint,marks,t:boss.since+offset,life:.38});
-  if(contact&&!boss.hit){
-   const reason=RELIC_DUNGEONS[room.id].boss+'의 공격에 맞았다.';
-   boss.hit=harm(s,p,reason,'relic',bossPoint);
-   if(s.relicBoss!==boss)return;
-   if(boss.hit&&s.message===reason)s.messageUntil=Math.min(s.messageUntil,boss.until);
-  }
- }
- if(s.clock>=boss.until){
-  phase(s,boss,'rest',restTime[room.id]);
-  boss.marks=[];
- }
-}
 export function advanceRelicRoom(s,map,p,notify,harm){
  const room=map.relicDungeon;
  if(!room||!s.dungeons)return;
@@ -396,50 +267,35 @@ export function advanceRelicRoom(s,map,p,notify,harm){
   if(tool==='shroud'&&!s.worn&&[...hazard,target].some(at=>onMark(p,at)))harm(s,p,'감시 문양이 버터를 발견했다. 수의를 여며 보자.','relic');
   return;
  }
- const boss=s.relicBoss;
- if(!boss?.hp)return;
- if(room.id==='shroud'){
-  if(!s.worn)boss.lastSeen=tile(p);
-  else if(same(s.p,shroudKnot)){finishDuel(s,room,notify);return;}
- }
- if(boss.phase==='strike'){strikeRelicRoom(s,room,boss,p,notify,harm);return;}
- if(s.clock<boss.until)return;
- if(boss.phase==='return')finishDuel(s,room,notify);
- else if(boss.phase==='wind'){
-  boss.strikes=strikeSchedule(room,boss);
-  boss.nextStrike=0;
-  s.events.push({type:'relicRelease',id:room.id,t:s.clock,life:.3});
-  boss.hit=false;
-  phase(s,boss,'strike',(boss.strikes.at(-1)?.[0]??0)+.16);
-  strikeRelicRoom(s,room,boss,p,notify,harm);
- }else{
-  phase(s,boss,'wind',windTime[room.id]);
-  boss.round++;
-  boss.face=towards(p.x-bossPoint.x,p.y-bossPoint.y,boss.face);
-  boss.marks=warning(map,p,boss,room.id);
- }
+ advanceRelicBoss(s,map,p,notify,harm);
 }
 export function relicBossView(s) {
  const b=s.relicBoss;if(!b?.hp)return null;
- const id=b.id,d=RELIC_DUNGEONS[id],attacking=b.phase==='wind'||b.phase==='strike';
- let status=attacking?(b.phase==='wind'?d.wind:d.striking):'대치 중',key=null,marker=null;
- if(b.phase==='return')status='돌아가는 마력탄';
- else if(id==='staff'){
-  if(!s.lanternOn&&distance(s.p,bossPoint)<=3){status='양산 아래에 등불';key='X';marker=bossPoint;}
-  else if(relicLampLifts(s)){status='드러난 보석';key='Z';marker=bossPoint;}
- }else if(id==='bow'&&same(s.p,bowStart)){
-  status='정지판으로 이어진 발판';key='V';marker=bowStart;
- }else if(id==='sword'&&same(s.p,relicSwordBack(b))){
-  status='등 쪽의 잠금쇠';key='Z';marker=s.p;
+ const id=b.id,d=RELIC_DUNGEONS[id],at=relicBossPosition(s);
+ const attacking=b.phase==='wind'||b.phase==='rush';
+ const descriptions={hunt:'이동 중',wind:d.wind,rush:'돌진 중',stun:'묶인 자세',search:'버터를 놓침'};
+ let status=descriptions[b.phase]??d.striking,key=null,marker=null;
+ if(id==='staff'){
+  const target=OPAL_GEMS.find((p,i)=>!(b.broken&(1<<i))&&distance(s.p,p)<=2);
+  if(target){marker=target;key=s.lanternOn?'Z':'X';}
+  else if(b.broken===3&&distance(s.p,at)<2.3){key=s.lanternOn?'Z':'X';marker=at;}
+ }else if(id==='bow'){
+  const target=b.broken===3?at:NETI_COILS.find((p,i)=>!(b.broken&(1<<i))&&distance(s.p,p)<4.5);
+  if(target){
+   const [dx,dy]=DIRECTIONS[s.face],x=target.x-s.p.x,y=target.y-s.p.y;
+   if(x*dx+y*dy>.2&&x*dx+y*dy<4.6&&Math.abs(x*dy-y*dx)<.9){key='V';marker=s.p;}
+  }
+ }else if(id==='sword'){
+  const [dx,dy]=DIRECTIONS[b.face];
+  if(distance(s.p,at)<1.7&&(s.p.x-at.x)*dx+(s.p.y-at.y)*dy<-.2){key='Z';marker=s.p;}
  }else if(id==='rope'){
-  if(b.tied)status='고리에 매인 밧줄';
-  else if(closeAndFacing(s.p,relicRopePeg,s.face)){status='난간 고리에 밧줄';key='X';marker=relicRopePeg;}
- }else if(id==='shroud'&&!s.worn){
-  status='셰이디에게 보이는 발자국';key='X';marker=s.p;
- }else if(id==='crown'&&!s.focus&&relicCrownPlates.some(at=>same(at,s.p))){
-  status='마력탄과 마주 선 자리';key='X';marker=s.p;
+  const target=relicBossRopeTarget(s);if(target){key='X';marker=target;}
+ }else if(id==='shroud'){
+  if(!b.baited&&!s.worn){key='X';marker=s.p;}
+ }else if(id==='crown'&&!s.focus&&b.shots.some(shot=>shot.gold&&!shot.turned&&Math.hypot(s.p.x-shot.x,s.p.y-shot.y)<5)){
+  key='X';marker=s.p;
  }
- return {name:d.boss,status,key,marker,phase:attacking?'danger':'waiting'};
+ return {name:d.boss,status,key,marker,hp:b.hp,maxHp:RELIC_BOSS_HP[id],phase:attacking?'danger':'waiting'};
 }
 export const relicBossPoint=bossPoint;
 export const relicKnot=shroudKnot;

@@ -1,4 +1,4 @@
-import {relicBossView,relicTrialId,relicUseTool,RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=cast300';
+import {relicBossView,relicTrialId,relicUseTool,RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=encounters301';
 import {dashRecovery,REFINEMENTS} from './worldtree-treasure-growth.js?v=dungeons293';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {sentryOf} from './worldtree-sentry.js?v=foundry68';
@@ -6,31 +6,31 @@ import {sluiceStone} from './worldtree-sluice.js?v=sluice82';
 import {wardenOf,wardenPosture} from './worldtree-mist-warden.js?v=hop244';
 import {SLING_RECOVERY} from './worldtree-strikes.js?v=release291';
 import {oldHome} from './worldtree-neti.js?v=home100';
-import {speechBubbles} from './worldtree-speech.js?v=cast300';
-import {fieldNotices} from './worldtree-field-notices.js?v=cast300';
+import {speechBubbles} from './worldtree-speech.js?v=encounters301';
+import {fieldNotices} from './worldtree-field-notices.js?v=encounters301';
 import {sumpActionLabel} from './worldtree-sump-view.js?v=dungeons293';
-import {freightActionLabel} from './worldtree-freight-status.js?v=cast300';
-import {rememberJunction} from './worldtree-waymarks.js?v=cast300';
+import {freightActionLabel} from './worldtree-freight-status.js?v=encounters301';
+import {rememberJunction} from './worldtree-waymarks.js?v=encounters301';
 import {scoreFor} from './worldtree-score.js?v=audio232';
 import {chapterMemory} from './worldtree-return.js?v=voices189';
-import {notebookSeal} from './worldtree-waymark-art.js?v=cast300';
-import {quickGear} from './worldtree-quick-gear.js?v=cast300';
+import {notebookSeal} from './worldtree-waymark-art.js?v=encounters301';
+import {quickGear} from './worldtree-quick-gear.js?v=encounters301';
 import {bindTouchControls} from './worldtree-touch.js?v=travel268';
-import {pantryShop} from './worldtree-pantry.js?v=cast300';
-import {breadHealing,breadCount,breadCapacity} from './worldtree-journey-forage.js?v=cast300';
+import {pantryShop} from './worldtree-pantry.js?v=encounters301';
+import {breadHealing,breadCount,breadCapacity} from './worldtree-journey-forage.js?v=encounters301';
 import {delivered,flaskStatus} from './worldtree-relief.js?v=dungeons293';
-import {journalEntry} from './worldtree-itinerary.js?v=cast300';
-import {practiceIndex,chapterIllustration} from './worldtree-notebook.js?v=cast300';
-import {mapBook} from './worldtree-map-book.js?v=cast300';
-import {supplyPlaces} from './worldtree-resupply.js?v=cast300';
-import {SAVE,game,progress,pressDirection,tick,use,quickBowState,quickBow,interact,nearby,attack,primaryWeapon,toggleLantern,shoot,equip,previousTreasure,nextIntro,has,snack,buySupply,exitLocked} from './worldtree-journey.js?v=cast300';
-import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-world.js?v=cast300';
-import {createArtLibrary,renderer,atlas,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=cast300';
+import {journalEntry} from './worldtree-itinerary.js?v=encounters301';
+import {practiceIndex,chapterIllustration} from './worldtree-notebook.js?v=encounters301';
+import {mapBook} from './worldtree-map-book.js?v=encounters301';
+import {supplyPlaces} from './worldtree-resupply.js?v=encounters301';
+import {SAVE,game,progress,pressDirection,tick,use,quickBowState,quickBow,interact,nearby,attack,primaryWeapon,toggleLantern,shoot,equip,previousTreasure,nextIntro,has,snack,buySupply,exitLocked} from './worldtree-journey.js?v=encounters301';
+import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-world.js?v=encounters301';
+import {createArtLibrary,renderer,atlas,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=encounters301';
 import {musicFrame,binderySound,unlockSound,attuneSound,toolSound,slingSound,combatSound,foeSound,ropeSound,clothSound,glassSound,rootSound,mineSound,stoneSound,patrolSound,phialSound,passSound,thornSound} from './worldtree-sound.js?v=audio232';
 import {secondaryButtons} from './worldtree-secondary-press.js?v=touchflow102';
 import {contactPause} from './worldtree-finisher.js?v=contact264';
-import {finisherBearing} from './worldtree-finisher-art.js?v=cast300';
-import {foePosition} from './worldtree-journey-combat.js?v=cast300';
+import {finisherBearing} from './worldtree-finisher-art.js?v=encounters301';
+import {foePosition} from './worldtree-journey-combat.js?v=encounters301';
 import {bossContactPosture} from './worldtree-contact-feedback.js?v=combat201';
 import {bowMovesSlab} from './worldtree-cave.js?v=dungeons293';
 const $=id=>document.getElementById(id),cv=$('field'),book=$('book'),intro=$('intro');
@@ -258,6 +258,16 @@ function refresh(){
  if(slingFrame!==slingShown){slingShown=slingFrame;$('ranged').style.setProperty('--wait',slingFrame/16);}
  const o=nearby(s),sentry=sentryOf(s),guardian=sluiceStone(s),warden=wardenOf(s),elite=sentry||guardian||warden,boss=$('bossStatus'),relicBoss=relicBossView(s),visible=!!(s.uros||s.compositor?.book||elite||relicBoss)&&!book.open&&!intro.open&&!pantry.isOpen();
  if(boss.hidden===visible)boss.hidden=!visible;
+ const bossHealth=boss.querySelector('.bossHealth');
+ bossHealth.hidden=!relicBoss;
+ if(relicBoss){
+  const total=String(relicBoss.maxHp),hp=String(relicBoss.hp);
+  if(bossHealth.getAttribute('aria-valuemax')!==total)bossHealth.setAttribute('aria-valuemax',total);
+  if(bossHealth.getAttribute('aria-valuenow')!==hp){
+   bossHealth.setAttribute('aria-valuenow',hp);
+   bossHealth.querySelector('i').style.width=(relicBoss.hp/relicBoss.maxHp*100)+'%';
+  }
+ }
  const phase=relicBoss?.phase??'',key=relicBoss?.key??'';
  if(boss.dataset.duelPhase!==phase)boss.dataset.duelPhase=phase;
  const keycap=boss.querySelector('kbd'),binding=key&&(controlLabels()?.[key]??key);
@@ -776,6 +786,8 @@ function loop(now){
     else if(e.type==='facet')glassSound('facet');
     else if(e.type==='rootWave'||e.type==='urosThorn')combatSound('thorn');
     else if(e.type==='urosHit')combatSound('boss');
+    else if(e.type==='relicHit'||e.type==='relicBreak')combatSound('boss');
+    else if(e.type==='relicReflect')combatSound('shield');
     else if(e.type==='relicCounter')combatSound(e.id==='crown'||e.id==='rope'?'shield':'boss');
     else if(e.type==='relicDeflect')combatSound('armor');
     else if(e.type==='relicTied')ropeSound('knot');

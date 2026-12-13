@@ -1,16 +1,16 @@
-import {relicBossPoint} from './worldtree-relic-dungeons.js?v=cast300';
+import {relicBossPosition,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=encounters301';
 import {PATROL_SIZE,PATROL_FOOT} from './worldtree-patrol-geometry.js?v=volley252';
 import {SENTRY} from './worldtree-sentry.js?v=foundry68';
 import {fitLandmarks} from './worldtree-reflection-view.js?v=dungeons293';
-import {duelClear,advanceDuelView} from './worldtree-duel-view.js?v=cast300';
-import {blocked,DASH_STEP} from './worldtree-journey.js?v=cast300';
-import {SCENES} from './worldtree-journey-world.js?v=cast300';
+import {duelClear,advanceDuelView} from './worldtree-duel-view.js?v=encounters301';
+import {blocked,DASH_STEP} from './worldtree-journey.js?v=encounters301';
+import {SCENES} from './worldtree-journey-world.js?v=encounters301';
 import {DIRECTIONS,shift,same} from './worldtree-world.js?v=relic23';
 import {wardenOf} from './worldtree-mist-warden.js?v=hop244';
-import {foePosition} from './worldtree-journey-combat.js?v=cast300';
+import {foePosition} from './worldtree-journey-combat.js?v=encounters301';
 import {mobileFoe} from './worldtree-foe-awareness.js?v=volley252';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
-import {weightPosition} from './worldtree-river.js?v=cast300';
+import {weightPosition} from './worldtree-river.js?v=encounters301';
 import {sluicePack} from './worldtree-sluice.js?v=sluice82';
 
 const hero=butterBounds;
@@ -176,12 +176,16 @@ export function advanceSentryView(previous,target,dt,space,composition){
 }
 
 export function relicBossComposition(s,p){
- const boss=s.relicBoss;
- if(!boss?.hp||Math.hypot(p.x-relicBossPoint.x,p.y-relicBossPoint.y)>6.4)return null;
- const live=[{...hero(p),top:p.y-1.45},creature(relicBossPoint,'relic-boss')];
- for(const at of boss.marks){
-  if(Math.hypot(at.x-p.x,at.y-p.y)>2.9&&Math.hypot(at.x-relicBossPoint.x,at.y-relicBossPoint.y)>1.7)continue;
-  live.push({...mark(at),id:'relic-warning'});
+ const boss=s.relicBoss;if(!boss?.hp)return null;
+ const at=relicBossPosition(s);
+ const live=[{...hero(p),top:p.y-1.45},creature(at,'relic-boss')];
+ const fixtures={staff:OPAL_GEMS,bow:NETI_COILS,rope:BELITA_HOOKS}[boss.id]??[];
+ for(const [i,fixture] of fixtures.entries()){
+  if(!(boss.broken&(1<<i)))live.push({...mark(fixture),top:fixture.y-1.2,id:'relic-fixture-'+i});
+ }
+ if(boss.move?.rush)live.push(creature(boss.move.to,'relic-landing'));
+ for(const h of boss.hazards){
+  if(Math.hypot(h.at.x-p.x,h.at.y-p.y)<2.5)live.push({...mark(h.at),id:'relic-warning'});
  }
  const landing=encounterArrival(s);
  const landmarks=landing?[...live,{...hero(landing.to),top:landing.to.y-1.45,id:'arrival'}]:[...live];

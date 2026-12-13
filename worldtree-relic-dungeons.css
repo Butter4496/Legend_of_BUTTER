@@ -14,3 +14,7 @@
 #bossStatus .bossCue{display:flex;align-items:center;justify-content:center;gap:5px}
 #bossStatus[data-duel-phase]:not([data-duel-phase=""]) .bossCue{display:none}
 .duelAction{outline:2px solid #fff3ae;outline-offset:1px}
+
+.bossHealth{width:100px;height:5px;border:1px solid #b59b88;border-radius:3px;background:#382e3d;overflow:hidden}
+.bossHealth i{display:block;height:100%;background:#e3aa8f;transition:width .15s ease}
+.bossHealth[hidden]{display:none}

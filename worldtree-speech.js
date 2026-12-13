@@ -1,8 +1,8 @@
-import {RELIC_DUNGEONS,relicBossPoint} from './worldtree-relic-dungeons.js?v=cast300';
-import {position,activeProp} from './worldtree-journey.js?v=cast300';
-import {SCENES} from './worldtree-journey-world.js?v=cast300';
+import {RELIC_DUNGEONS,relicBossPosition} from './worldtree-relic-dungeons.js?v=encounters301';
+import {position,activeProp} from './worldtree-journey.js?v=encounters301';
+import {SCENES} from './worldtree-journey-world.js?v=encounters301';
 import {aidPosition} from './worldtree-relief.js?v=dungeons293';
-import {endingLandmarks,actionNoticeZones} from './worldtree-notice-space.js?v=cast300';
+import {endingLandmarks,actionNoticeZones} from './worldtree-notice-space.js?v=encounters301';
 
 const speakers={겨우살이:['mistletoe'],에르핀:['erpin','royalErpin'],가비아:['gabia'],나이아:['naia'],이프리트:['ifrit'],벨리타:['belita'],포셔:['posher','wardPosher'],메죵:['maison'],사리:['sari'],베루:['veroo'],에슈르:['eshur']};
 for(const {boss} of Object.values(RELIC_DUNGEONS))speakers[boss]??=[];
@@ -45,7 +45,7 @@ const standingActor=prop=>({x:prop.x+.5,foot:prop.y+27/32,height:(prop.kind==='e
 export function speechActor(s,line){
  const room=SCENES[s.scene].relicDungeon;
  if(room?.part==='boss'&&s.relicBoss?.hp&&RELIC_DUNGEONS[room.id].boss===line.name)
-  return {x:relicBossPoint.x+.5,foot:relicBossPoint.y+.84,height:1.7,remote:false};
+  return {x:relicBossPosition(s).x+.5,foot:relicBossPosition(s).y+.84,height:1.7,remote:false};
  const kinds=speakers[line.name],prop=kinds&&SCENES[s.scene].props.find(o=>kinds.includes(o.kind)&&activeProp(s,o));
  if(prop)return standingActor(prop);
  const cart=line.name==='포셔'&&aidPosition(s);
