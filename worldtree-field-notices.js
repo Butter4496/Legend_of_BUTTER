@@ -1,12 +1,13 @@
-import {REFINEMENTS,refined} from './worldtree-treasure-growth.js?v=cycles308';
-import {speechLine} from './worldtree-speech.js?v=layout312';
-import {relic} from './worldtree-journey-world.js?v=layout312';
-import {fitNotice,noticeZones} from './worldtree-notice-space.js?v=layout312';
-import {bowTrialStep} from './worldtree-bow-trial.js?v=utility204';
-import {swordTrialStep} from './worldtree-sword-trial.js?v=ground205';
+import {SECRET_RETURNS} from './worldtree-secret-fields.js?v=secrets313';
+import {REFINEMENTS,refined} from './worldtree-treasure-growth.js?v=secrets313';
+import {speechLine} from './worldtree-speech.js?v=secrets313';
+import {relic} from './worldtree-journey-world.js?v=secrets313';
+import {fitNotice,noticeZones} from './worldtree-notice-space.js?v=secrets313';
+import {bowTrialStep} from './worldtree-bow-trial.js?v=secrets313';
+import {swordTrialStep} from './worldtree-sword-trial.js?v=secrets313';
 import {onSlab} from './worldtree-cave.js?v=dungeons293';
-import {freightLift} from './worldtree-mine.js?v=layout312';
-import {crownReturnReady} from './worldtree-crown-return.js?v=cycles308';
+import {freightLift} from './worldtree-mine.js?v=secrets313';
+import {crownReturnReady} from './worldtree-crown-return.js?v=secrets313';
 import {same} from './worldtree-world.js?v=relic23';
 
 const actions={staff:'휘두르기 · X로 불 켜기/끄기',bow:'질주',sword:'기본 공격 교체 · 내려찍기 · 돌추 밀기',rope:'밧줄 던지기 · 고정',shroud:'수의 여미기',crown:'왕관 세우기'};
@@ -91,6 +92,7 @@ export function noticeControlLabels(note,labels){
 
 export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,quickBowHint=()=>null,controlLabels=()=>null){
  const title=element.querySelector('[data-notice-title]'),body=element.querySelector('[data-notice-body]'),key=element.querySelector('kbd'),detail=element.querySelector('[data-notice-detail]'),picture=element.querySelector('canvas');
+ const compactFeedback=typeof matchMedia==='function'?matchMedia('(any-pointer:coarse) and (max-height:480px) and (min-aspect-ratio:3/2)'):null;
  let state,record,gift,seenGift,last='',pictureId,dirty=true,resetWidth=true,layout,previous=null,retry=0,activeGift=false,rebound=null,lastReturn=-Infinity;
  if(field){
   const observer=new ResizeObserver(entries=>{dirty=true;if(entries.some(e=>e.target!==element))resetWidth=true;});
@@ -133,7 +135,7 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
   activeGift=false;
   if(gift&&s.clock-gift.at>=.25){
    const item=relic(gift.id),remedy=s.owned.includes(item.remedy)?relic(item.remedy):null;
-   note={kind:'treasure',icon:gift.id,title:item.name+' 획득',body:actions[gift.id],key:gift.id==='staff'||gift.id==='sword'&&s.dungeons?'Z':'X',detail:remedy?'부작용 상쇄 · '+remedy.short:''};
+   note={kind:'treasure',icon:gift.id,title:(compactFeedback?.matches?item.short:item.name)+' 획득',body:actions[gift.id],key:gift.id==='staff'||gift.id==='sword'&&s.dungeons?'Z':'X',detail:remedy?'부작용 상쇄 · '+remedy.short:''};
    const shortcut=gift.id==='bow'&&quickBowHint();
    if(shortcut)note.key=shortcut;
    const labels=controlLabels();
@@ -141,7 +143,12 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
    activeGift=true;
   }
   const upgrade=s.events.findLast(e=>e.type==='treasureUpgrade'&&s.clock-e.t<5);
-  if(upgrade){note={kind:'treasure',icon:upgrade.id,title:relic(upgrade.id).short+' 강화 · '+REFINEMENTS[upgrade.id].name,body:REFINEMENTS[upgrade.id].effect};activeGift=false;}
+  if(upgrade){
+   const item=REFINEMENTS[upgrade.id],short=compactFeedback?.matches;
+   note={kind:'treasure',icon:short?null:upgrade.id,title:short?'':relic(upgrade.id).short+' 강화 · '+item.name,
+    body:short?relic(upgrade.id).short+' 강화 · '+item.brief:item.effect,
+    detail:short?'':SECRET_RETURNS[upgrade.id]?'귀환 계단 열림':'가운데 귀환 다리 열림'};activeGift=false;
+  }
   note=noticeControlLabels(note,controlLabels());
   const growth=s.events.findLast(e=>e.type==='vigor'&&s.clock-e.t<3);
   if(growth){

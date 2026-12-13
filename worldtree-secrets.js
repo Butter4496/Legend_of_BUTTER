@@ -1,11 +1,11 @@
-import {SECRET_PORTS,secretId,STAFF_LAMPS,STAFF_BRIDGES,SWORD_START,SWORD_SOCKETS,SHROUD_ALCOVES,SECRET_EYES,CROWN_TRIAL,CROWN_PRISM} from './worldtree-secret-fields.js?v=utility204';
-import {REFINEMENTS} from './worldtree-treasure-growth.js?v=cycles308';
+import {SECRET_PORTS,SECRET_CLUES,SECRET_RETURNS,secretId,STAFF_LAMPS,STAFF_BRIDGES,SWORD_START,SWORD_SOCKETS,SHROUD_ALCOVES,SECRET_EYES,CROWN_TRIAL,CROWN_PRISM} from './worldtree-secret-fields.js?v=secrets313';
+import {REFINEMENTS} from './worldtree-treasure-growth.js?v=secrets313';
 import {DIRECTIONS,same,shift} from './worldtree-world.js?v=relic23';
 import {firstCover} from './worldtree-patrol.js?v=volley252';
 import {advanceLightRay} from './worldtree-light-ray.js?v=secrets194b';
 import {railPosition,prismShift,splitRailRay,finishReflection} from './worldtree-glass.js?v=reflect247';
-import {bowTrialStep} from './worldtree-bow-trial.js?v=utility204';
-import {weightSocket,seatedWeights,pinnedWeightText,looseWeightReturns,swordTrialStep} from './worldtree-sword-trial.js?v=ground205';
+import {bowTrialStep} from './worldtree-bow-trial.js?v=secrets313';
+import {weightSocket,seatedWeights,pinnedWeightText,looseWeightReturns,swordTrialStep} from './worldtree-sword-trial.js?v=secrets313';
 const near=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y)<=1;
 const mask=n=>Number.isInteger(n)?n&7:0;
 const mark=(s,type,at,extra={})=>s.events.push({type,at:{...at},t:s.clock,life:.75,...extra});
@@ -48,7 +48,7 @@ export function secretSolved(s,id=secretId(s.scene)){
 export function discoverSecret(s,id,at,notify){
  if(!s.owned.includes(id)||s.secrets.found.has(id))return false;
  s.secrets.found.add(id);s.revision++;mark(s,'secretOpen',at,{id});
- notify(s,'벽의 '+({staff:'등불',bow:'고무줄',sword:'칼날',rope:'매듭',shroud:'천',crown:'보석'}[id])+' 문양이 갈라지며 작은 방이 드러났다.',3.2);return true;
+ notify(s,SECRET_CLUES[id].opened,3.2);return true;
 }
 export function secretSealUse(s,id,map,notify){
  if(s.motion)return false;
@@ -106,7 +106,7 @@ export function secretPrompt(s,map){
  if(s.motion)return null;
  const front=shift(s.p,...DIRECTIONS[s.face]);
  const seal=map.props.find(p=>p.kind==='secretSeal'&&!s.secrets.found.has(p.secret)&&same(p,front));
- if(seal)return {...seal,...(s.owned.includes(seal.secret)?{useTool:seal.secret}:{}),label:s.owned.includes(seal.secret)?({staff:'등불로 벽 비추기',bow:'돌진으로 바람 문양 밀기',sword:'검으로 갈라진 벽 밀기',rope:'매듭에 밧줄 걸기',shroud:'수의로 천 문양 감싸기',crown:'왕관으로 보석 문양 비추기'}[seal.secret]):'보물이 새겨진 벽 살피기'};
+ if(seal)return {...seal,...(s.owned.includes(seal.secret)?{useTool:seal.secret}:{}),label:s.owned.includes(seal.secret)?SECRET_CLUES[seal.secret].action:'낡은 벽 살피기'};
  const id=secretId(s.scene);if(!id)return null;
  if(id==='crown'&&prismBody(s,front))return {...front,kind:'secretPrism',useTool:'sword',label:'검으로 겹유리 수레 밀기'};
  if(id==='staff'){
@@ -121,7 +121,7 @@ export function secretPrompt(s,map){
  return null;
 }
 export function secretInspect(s,obj,notify){
- if(obj.kind==='secretSeal'&&!obj.useTool){notify(s,'갈라진 벽에 보물의 윤곽이 새겨져 있다. 같은 모양의 도구가 반응할 듯하다.');return true;}
+ if(obj.kind==='secretSeal'&&!obj.useTool){notify(s,SECRET_CLUES[obj.secret].observation);return true;}
  const id=secretId(s.scene);if(!id)return false;
  if(obj.kind==='secretBlock'&&weightSocket(obj)>=0){notify(s,pinnedWeightText(s),2.2);return true;}
  if(obj.kind==='secretReward'){
@@ -198,7 +198,7 @@ export function secretLead(s){
  const id=secretId(s.scene);if(!id)return null;
  if(id==='sword'){const step=swordTrialStep(s);return [...step.text,step.target.x,step.target.y];}
  const goal={staff:[12,4],bow:[17,3],sword:[12,3],rope:[18,2],shroud:[10,1],crown:[14,3]}[id];
- if(s.upgrades.has(id))return ['강화한 보물로 모험 계속하기','남쪽 계단은 들어왔던 길로 이어진다.','보물 수첩에서 강화 효과를 다시 볼 수 있다.',12,14];
+ if(s.upgrades.has(id)){const back=SECRET_RETURNS[id];return back?['새로 열린 계단으로 귀환','보물 받침대 옆 빗장이 올라갔다.','가까운 계단으로 나가 모험을 이어가자.',back.x,back.y]:['강화한 보물로 모험 계속하기','빛이 닿자 가운데 돌다리가 드러났다.','새로 드러난 다리로 입구에 돌아가자.',12,14];}
  if(secretSolved(s))return ['깨어난 문양에서 보물 강화하기','북쪽 받침대에 빛이 들어왔다.','받침대 옆에서 조사해 보물을 강화한다.',...goal];
  if(id==='bow'){const step=bowTrialStep(s);return [...step.text,step.target.x,step.target.y];}
  const text={staff:['지팡이 빛으로 세 등불 잇기','꺼진 등불 옆에 끊어진 돌다리가 있다. 지팡이 빛을 나누면 다음 길이 드러난다.','등불 앞에서 도구를 쓴다. 지팡이 불은 켜 둔 채 건넌다.',7,10],rope:['흔들리는 두 발판에 매듭 짓기','움직이는 끝 고리가 반짝일 때 잡아 둑의 고리에 묶는다. 먼저 옆으로 건넌 뒤 북쪽으로 올라간다.','움직이는 고리를 붙들고 둑의 황동 고리에서 다시 도구를 써 묶는다.',7,9],shroud:['세 그늘에서 천의 문양 깨우기','돌눈은 번갈아 방향을 바꾼다. 천 문양이 있는 그늘은 멈춰 숨을 자리다.','수의를 여미고 문양 위에서 잠시 멈춘다. 들키면 마지막 그늘로 돌아간다.',10,10],crown:['겹유리 수레로 세 보석에 볕 나누기','북쪽 보석의 홈이 가로 바퀴 선로까지 내려온다. 겹유리는 빛을 두 갈래로 나눈다.','검으로 수레를 북쪽 보석 아래에 맞춘다. 가운데 홈에서 왕관으로 동쪽에 볕을 보내고, 서쪽 보석도 비춘다.',12,8]}[id];

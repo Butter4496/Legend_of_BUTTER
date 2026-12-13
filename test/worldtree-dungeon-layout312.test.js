@@ -95,3 +95,13 @@ test('device-to-door conduits remain on this room floor and end at the actual lo
   assert.equal(relicConduit(map),wire,'static geometry is cached rather than searched every frame');
  }
 });
+
+test('a cleared wing keeps its physical tool stand visible, while live patrols keep normal combat framing',async()=>{
+ const {relicLessonComposition}=await import('../worldtree-framing.js');
+ for(const id of owned)for(const part of ['west','east']){
+  const scene='relic-'+id+'-'+part,s=local(scene,{dungeons:{keys:[id]},p:SCENES[scene].relicDungeon.device.from}),before=progress(s);
+  assert.equal(relicLessonComposition(s,s.p),null,'do not replace a live patrol view');
+  s.foes=[];const frozen=progress(s),shot=relicLessonComposition(s,s.p);assert.equal(shot.id,'relic-lesson');assert.deepEqual(progress(s),frozen);
+  s.dungeons.seals.add(id+'-'+part);assert.equal(relicLessonComposition(s,s.p),null);
+ }
+});

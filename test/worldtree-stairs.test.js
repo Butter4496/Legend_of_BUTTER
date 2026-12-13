@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {SECRET_RETURNS} from '../worldtree-secret-fields.js';
 import {SCENES} from '../worldtree-journey-world.js';
 import {DIRECTIONS} from '../worldtree-world.js';
 import {game,walk,tick,progress,blocked,exitLocked} from '../worldtree-journey.js';
@@ -11,7 +12,10 @@ const early={v:1,scene:'works',owned:['staff'],equipped:'staff',hp:3,purse:{gold
 const settle=s=>{tick(s,.1);tick(s,.1);};
 
 test('the open worksite stair has a ground entrance and an authored inward landing, without exempting building doors',()=>{
- const marked=Object.values(SCENES).flatMap(m=>m.exits.filter(d=>d.groundEntry).map(d=>[m.id,d]));
+ const all=Object.values(SCENES).flatMap(m=>m.exits.filter(d=>d.groundEntry).map(d=>[m.id,d]));
+ const marked=all.filter(([,d])=>!d.secretReturn),earned=all.filter(([,d])=>d.secretReturn);
+ assert.deepEqual(earned.map(([,d])=>d.secretReturn).sort(),Object.keys(SECRET_RETURNS).sort());
+ for(const [,d]of earned){assert.equal(d.transfer,'secretStairs');assert.equal(d.arriveFace,'down');}
  assert.equal(marked.length,1);assert.equal(marked[0][0],'works');assert.equal(marked[0][1],stairs);
  assert.equal(stairs.road,false);assert.equal(stairs.arriveFace,'up');
  assert.deepEqual(stairs.arrive,{x:12,y:14});assert.equal(stairs.to,'entry');

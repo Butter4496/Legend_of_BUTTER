@@ -1,17 +1,17 @@
-import {secretComposition} from './worldtree-secret-art.js?v=layout312';
+import {secretComposition} from './worldtree-secret-art.js?v=secrets313';
 import {LOOM,lastEye} from './worldtree-shroud.js?v=hop244';
-import {foePosition} from './worldtree-journey-combat.js?v=layout312';
-import {LAKE_CHANNEL,SCENES} from './worldtree-journey-world.js?v=layout312';
-import {reflectionComposition,crownLightComposition,fitReflection,fitLandmarks} from './worldtree-reflection-view.js?v=cycles308';
-import {duelComposition,fitDuel} from './worldtree-duel-view.js?v=layout312';
+import {foePosition} from './worldtree-journey-combat.js?v=secrets313';
+import {LAKE_CHANNEL,SCENES} from './worldtree-journey-world.js?v=secrets313';
+import {reflectionComposition,crownLightComposition,fitReflection,fitLandmarks} from './worldtree-reflection-view.js?v=secrets313';
+import {duelComposition,fitDuel} from './worldtree-duel-view.js?v=secrets313';
 import {slabComposition} from './worldtree-slab-view.js?v=dungeons293';
 import {sumpComposition} from './worldtree-sump-view.js?v=cycles308';
-import {freightComposition} from './worldtree-freight-status.js?v=layout312';
-import {spanComposition,fitSpan} from './worldtree-span-view.js?v=layout312';
-import {sentryComposition,fieldDroneComposition,ordinaryEncounterComposition,sluiceEncounterComposition,relicBossComposition,fitSentry} from './worldtree-sentry-view.js?v=layout312';
-import {bankComposition,fitBank} from './worldtree-bank-view.js?v=layout312';
-import {cragRollComposition,cragPackComposition} from './worldtree-crag-view.js?v=layout312';
-import {pageComposition,fitPages} from './worldtree-page-view.js?v=layout312';
+import {freightComposition} from './worldtree-freight-status.js?v=secrets313';
+import {spanComposition,fitSpan} from './worldtree-span-view.js?v=secrets313';
+import {sentryComposition,fieldDroneComposition,ordinaryEncounterComposition,sluiceEncounterComposition,relicBossComposition,fitSentry} from './worldtree-sentry-view.js?v=secrets313';
+import {bankComposition,fitBank} from './worldtree-bank-view.js?v=secrets313';
+import {cragRollComposition,cragPackComposition} from './worldtree-crag-view.js?v=secrets313';
+import {pageComposition,fitPages} from './worldtree-page-view.js?v=secrets313';
 import {relicCrownPulse} from './worldtree-relic-layout.js?v=layout312';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
 
@@ -22,10 +22,11 @@ function include(box,p,x=.75,y=.8){
  box.top=Math.min(box.top,p.y-y);box.bottom=Math.max(box.bottom,p.y+y);
 }
 // Keep the first gap's opposite bank and the crown's actual lamp visible.
-// Only this safe lesson uses the shot; it reveals no other room or route.
+// Lessons and a cleared wing use this shot; it reveals no other room or route.
 export function relicLessonComposition(s,p){
  const room=SCENES[s.scene].relicDungeon,device=room?.device;
- if(room?.part!=='practice'||!device||s.dungeons?.seals.has(room.id+'-practice')||Math.hypot(p.x-device.from.x,p.y-device.from.y)>4.5)return null;
+ if(!device||!['practice','west','east'].includes(room.part)||s.dungeons?.seals.has(room.id+'-'+room.part)||Math.hypot(p.x-device.from.x,p.y-device.from.y)>4.5)return null;
+ if(room.part!=='practice'&&s.foes?.some(e=>e.hp>0))return null;
  const mark=(at,id,top=.5)=>({id,left:at.x-.2,right:at.x+1.2,top:at.y-top,bottom:at.y+1.2});
  const landmarks=[heroBox(p),mark(device.from,'launch',.2),mark(device.target,'device',device.tool==='sword'?.55:.3)];
  if(device.tool==='crown')landmarks.push(mark(relicCrownPulse(s.clock,device).origin,'light-font',.5));
@@ -128,6 +129,7 @@ function fitted(base,space,box){
 }
 export function fitComposition(base,space,composition){
  if(!composition)return base;
+ if(composition.id==='secret-room')return fitLandmarks(base,space,composition,{margin:12,gap:8,minRatio:.6,centerPortrait:false});
  if(composition.id==='relic-lesson')return fitLandmarks(base,space,composition,{margin:12,gap:8,minRatio:.6,centerPortrait:false});
  if(composition.id==='cache-inspect')return fitLandmarks(base,space,composition,{margin:12,gap:8,minRatio:1,centerPortrait:false});
  if(composition.id==='watch-approach')return fitLandmarks(base,space,composition,{margin:10,gap:8,centerPortrait:false});

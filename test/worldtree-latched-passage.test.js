@@ -13,7 +13,7 @@ const seed={v:1,scene:'secretBow',intro:3,p:{x:12,y:13},face:'up',owned,equipped
 function advance(s,seconds){for(let left=seconds;left>1e-8;){const dt=Math.min(.01,left);tick(s,dt);left-=dt;}}
 const covered=(zones,p)=>zones.some(r=>!r.ring&&p.x>=r.x&&p.x<=r.x+r.w&&p.y>=r.y&&p.y<=r.y+r.h);
 
-test('earning the bow upgrade leaves the latched gate and first return step clear of system cards without changing play',()=>{
+test('earning the bow upgrade leaves its new return stair clear of system cards without changing play',()=>{
  const s=game(seed);
  for(let i=0;i<2;i++){assert.ok(walk(s,'up'));advance(s,.18);}
  assert.ok(quickBow(s));advance(s,.5);
@@ -22,10 +22,12 @@ test('earning the bow upgrade leaves the latched gate and first return step clea
  assert.ok(s.latches.has('secretBow'));
  assert.ok(walk(s,'right'));advance(s,.18);interact(s);assert.ok(s.upgrades.has('bow'));
  const before=structuredClone(s),saved=progress(s),gate=SCENES.secretBow.gate.p,zones=noticeZones(s);
- // The physical opening and the first floor tile behind it come from the
- // existing scene,not a copy of a new placement helper's rectangle.
- for(const p of [{x:gate.x+.05,y:gate.y+.1},{x:gate.x+.95,y:gate.y+.9},{x:gate.x+.5,y:gate.y+1.6}])
-  assert.ok(covered(zones,p),'leave the opened time gate and its first return floor visible');
+ // The new stair replaces walking back through the old time gate. Its
+ // actual floor and approach stay visible while the utility receipt appears.
+ const stair=SCENES.secretBow.exits.find(e=>e.secretReturn);
+ for(const p of [{x:stair.x+.05,y:stair.y+.35},{x:stair.x+.95,y:stair.y+.9},{x:stair.x+.5,y:stair.y-.5}])
+  assert.ok(covered(zones,p),'leave the earned stair and first landing visible');
+ assert.equal(covered(zones,{x:gate.x+.5,y:gate.y+1.6}),false,'the obsolete return gate no longer crowds the receipt');
  assert.deepEqual(s,before);assert.deepEqual(progress(s),saved);
 });
 

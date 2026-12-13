@@ -1,4 +1,4 @@
-import {BOW_TRIAL as B} from './worldtree-secret-fields.js?v=utility204';
+import {BOW_TRIAL as B,SECRET_RETURNS} from './worldtree-secret-fields.js?v=secrets313';
 
 // Physical progress through the existing timed route. No hidden solution state,
 // new checkpoint, saved timer, automatic input or extension of the2.65s window.
@@ -6,7 +6,7 @@ export function bowTrialStep(s){
  if(s.scene!=='secretBow')return null;
  const p=s.p;
  const step=(id,target,points,text)=>({id,target,points,text});
- if(s.upgrades.has('bow'))return step('exit',{x:12,y:14},[],['강화한 활로 모험 계속하기','남쪽 계단은 들어왔던 성벽길로 이어진다.','밝아진 발판을 걸어 입구로 돌아가.']);
+ if(s.upgrades.has('bow')){const {x,y}=SECRET_RETURNS.bow;return step('exit',{x,y},[{x,y}],['강화한 활로 모험 계속하기','받침대 동쪽에 성벽길로 돌아가는 계단이 열렸다.','가까운 계단으로 나가 모험을 이어가자.']);}
  if(s.latches.has('secretBow'))return step('reward',B.reward,[B.reward],['문 너머 받침대에서 활 강화하기','시간문이 안쪽 빗장에 걸렸다. 받침대의 고무줄 문양이 빛난다.','받침대 곁에서 조사해.']);
  const onPlate=!s.motion&&p.x===B.plate.x&&p.y===B.plate.y,live=onPlate||s.clock<=s.doorUntil;
  if(p.x>=B.bank.x-.25&&p.y<=B.bank.y+.25){

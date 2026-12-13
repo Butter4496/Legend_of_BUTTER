@@ -1,19 +1,19 @@
 import {craft,polygon,stroke,rect} from './worldtree-fieldcraft-art.js?v=secrets194b';
-import {foundryGround,rockBed} from './worldtree-foundry-art.js?v=layout312';
-import {STAFF_BRIDGES,BOW_TRIAL,SWORD_SOCKETS,SHROUD_ALCOVES,SECRET_EYES,CROWN_TRIAL,CROWN_PRISM,secretId} from './worldtree-secret-fields.js?v=utility204';
-import {bowTrialStep} from './worldtree-bow-trial.js?v=utility204';
-import {weightSocket,trialWeightPosition,swordTrialStep} from './worldtree-sword-trial.js?v=ground205';
+import {foundryGround,rockBed} from './worldtree-foundry-art.js?v=secrets313';
+import {STAFF_BRIDGES,BOW_TRIAL,SWORD_SOCKETS,SHROUD_ALCOVES,SECRET_EYES,CROWN_TRIAL,CROWN_PRISM,secretId} from './worldtree-secret-fields.js?v=secrets313';
+import {bowTrialStep} from './worldtree-bow-trial.js?v=secrets313';
+import {weightSocket,trialWeightPosition,swordTrialStep} from './worldtree-sword-trial.js?v=secrets313';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
-import {secretSolid,secretSolved,eyeFacing,secretLead,secretPrismX,EYE_SIGHT} from './worldtree-secrets.js?v=cycles308';
-import {glassCartActor,courtRayInAir} from './worldtree-court-art.js?v=cycles308';
-import {SCENES} from './worldtree-journey-world.js?v=layout312';
+import {secretSolid,secretSolved,eyeFacing,secretLead,secretPrismX,EYE_SIGHT} from './worldtree-secrets.js?v=secrets313';
+import {glassCartActor,courtRayInAir} from './worldtree-court-art.js?v=secrets313';
+import {SCENES} from './worldtree-journey-world.js?v=secrets313';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {firstCover} from './worldtree-patrol.js?v=volley252';
-import {movingDecks,cleat} from './worldtree-witch.js?v=cycles308';
+import {movingDecks,cleat} from './worldtree-witch.js?v=secrets313';
 const T=32,ink='#514653',gold='#ead39a',mint='#c0dbc2';
 const at=p=>[(p.x+.5)*T,(p.y+.7)*T];
-// Announce the next fixed quarter-turn without advancing the eye or its sight.
-// The active filled fan keeps the current facing; only the dashed edge previews.
+// The stone pupil starts a small preparing turn; the real light and sight
+// keep their current cardinal direction until the existing clock changes.
 export const EYE_TURN_LEAD=.4;
 export function upcomingEyeFace(s,eye){
  if(s.upgrades.has('shroud'))return null;
@@ -48,11 +48,7 @@ function eyeLight(c,s,map){
  for(const eye of SECRET_EYES){
   const {floor,fan}=sightPaths(map,eye,eyeFacing(s,eye));c.save();c.clip(floor);
   c.fillStyle='rgba(194,119,111,.21)';c.fill(fan);c.strokeStyle='rgba(139,87,103,.48)';c.lineWidth=1;c.stroke(fan);
-  const next=upcomingEyeFace(s,eye);
-  if(next){
-   c.setLineDash([4,4]);c.strokeStyle='#ead39acc';c.lineWidth=1.5;
-   c.stroke(sightPaths(map,eye,next).fan);
-  }c.restore();
+  c.restore();
  }
 }
 function diamond(c,x,y,r,color){polygon(c,[[x,y-r],[x+r,y],[x,y+r],[x-r,y]],color,ink);}
@@ -92,34 +88,69 @@ export function secretFloor(c,map,art){
  }
  return true;
 }
+function coverStone(c,x,y,stone,edge){
+ polygon(c,[[x-20,y+4],[x-22,y-19],[x-15,y-36],[x+5,y-40],[x+19,y-26],[x+21,y+3]],stone,ink);
+ stroke(c,[[x-17,y-19],[x-11,y-33],[x+3,y-36],[x+14,y-26]],edge,2);
+ stroke(c,[[x-17,y+1],[x+15,y+1]],'#6f7664',3);
+}
+function secretCover(c,s,art,id,x,y){
+ const quiet=art.actorQuiet,ash=s.scene==='belfry',pale=s.scene==='sunPorch',green=['southwall','hedgepath'].includes(s.scene);
+ const stone=pale?'#afb39d':ash?'#9c8581':green?'#98a087':'#9b9c89',edge=pale?'#ddd6b4':ash?'#d2b399':'#c9c4a2';
+ coverStone(c,x,y,stone,edge);
+ if(id==='staff'){
+  stroke(c,[[x+2,y-35],[x-2,y-25],[x+1,y-19],[x-3,y-10],[x-1,y]],'#676f69',3);
+  stroke(c,[[x,y-28],[x-1,y-24],[x,y-19],[x-2,y-12]],'#e9c98b',1.5);
+  rect(c,x-2,y-21,2,3,'#f6ddb0');
+ }else if(id==='bow'){
+  polygon(c,[[x-12,y],[x-14,y-27],[x-8,y-32],[x+11,y-29],[x+13,y+1]],'#93795a',ink);
+  for(const dx of [-5,3])stroke(c,[[x+dx,y-30],[x+dx+1,y]],'#625947',2);
+  stroke(c,[[x-10,y-24],[x+10,y-15]],'#c1a078',4);
+  polygon(c,[[x+8,y-24],[x+13,y-26],[x+16,y-21],[x+11,y-19]],'#b8ad87',ink);
+  rect(c,x+12,y-23,2,2,'#ece0af');
+  const lean=quiet?0:Math.sin(s.clock*2.1)*1.2;
+  for(const dx of [-17,-11,14])stroke(c,[[x+dx,y+5],[x+dx+2+lean,y-3],[x+dx+5+lean,y-5]],'#6f8b65',2);
+ }else if(id==='sword'){
+  stroke(c,[[x+4,y-36],[x-2,y-23],[x+2,y-17],[x-5,y-7],[x-3,y+1]],'#5d625e',2.5);
+  stroke(c,[[x-2,y-23],[x-9,y-25]],'#6b7067',1.5);
+  for(const [dx,dy]of [[-12,4],[6,6],[13,1]])polygon(c,[[x+dx-3,y+dy],[x+dx,y+dy-4],[x+dx+4,y+dy+1]],edge,ink);
+ }else if(id==='rope'){
+  for(const dx of [-9,3])stroke(c,[[x+dx,y-31],[x+dx+1,y-2]],'#775e5c',2);
+  const sway=quiet?0:Math.sin(s.clock*1.7)*1.3;
+  stroke(c,[[x-3,y-36],[x-4,y-22],[x+sway,y-15]],'#d0ae82',3);
+  c.beginPath();c.ellipse(x+sway,y-10,6,5,0,0,Math.PI*2);c.lineWidth=4;c.strokeStyle=ink;c.stroke();c.lineWidth=2;c.strokeStyle='#d0ae82';c.stroke();
+  for(const dx of [-4,0,4])stroke(c,[[x+dx,y-19],[x+dx-2,y-16]],'#cfaf8a',1);
+ }else if(id==='shroud'){
+  const sway=quiet?0:Math.sin(s.clock*1.8)*1.1;
+  polygon(c,[[x-11,y-31],[x+9,y-33],[x+11,y-16],[x+8+sway,y+1],[x+sway,y-2],[x-9+sway,y+2]],'#736277',ink);
+  stroke(c,[[x-7,y-29],[x-4+sway,y-5],[x+1+sway,y-8]],'#a18b98',2);
+  stroke(c,[[x+14,y-31],[x+12,y-18],[x+15,y-8]],'#647f60',3);
+  for(const [dx,dy]of [[13,-27],[16,-18],[-14,-21],[-17,-13]])polygon(c,[[x+dx,y+dy],[x+dx-5,y+dy-2],[x+dx-3,y+dy+4]],'#849b6f',ink);
+ }else{
+  polygon(c,[[x-9,y-30],[x+10,y-30],[x+10,y-7],[x-9,y-7]],'#9bb5aa',ink);
+  stroke(c,[[x-8,y-18],[x+9,y-18]],'#d1c8a8',2);stroke(c,[[x,y-29],[x,y-8]],'#d1c8a8',2);
+  const glint=quiet||s.clock%4<.6;
+  if(glint){stroke(c,[[x+3,y-26],[x+7,y-22]],'#eef0ce',2);rect(c,x+3,y-25,1,4,'#fff3d1');}
+  stroke(c,[[x+3,y-5],[x+3,y+1],[x-7,y+1]],'#d2be8b',1.5);
+ }
+}
 function secretMouth(c,s,art,o,x,y,treasure,opened){
- const pale=s.scene==='sunPorch',ash=s.scene==='belfry',green=['southwall','hedgepath'].includes(s.scene);
- const stone=pale?'#b3b7a2':ash?'#a38c88':green?'#a3a98c':'#9b9d8d',edge=pale?'#e1d8b6':ash?'#d5b89c':'#cec6a4',shade=ash?'#715e6a':'#727b6b';
- // The jambs stay in place after the seal opens. The approach, opening and
- // stone's foot all meet the existing one-tile collision, rather than leaving
- // a field-road marker where the rock stood.
- polygon(c,[[x-19,y+3],[x-21,y-19],[x-17,y-32],[x-8,y-41],[x+7,y-42],[x+18,y-32],[x+21,y-16],[x+18,y+4]],stone,ink);
- polygon(c,[[x-13,y+3],[x-13,y-21],[x-7,y-32],[x+6,y-33],[x+13,y-22],[x+13,y+3]],'#393b43',ink);
- stroke(c,[[x-19,y-20],[x-15,y-32],[x-7,y-40],[x+7,y-40],[x+16,y-31]],edge,2);
- stroke(c,[[x+17,y-25],[x+19,y-13],[x+17,y+3]],shade,3);
- for(const side of [-1,1]){rect(c,x+side*16-3,y-10,6,3,edge);rect(c,x+side*16-3,y,6,4,stone);}
- for(let i=0;i<3;i++){rect(c,x-10-i,y-5+i*4,20+i*2,3,shade);rect(c,x-9-i,y-5+i*4,18+i*2,1,edge);}
- const event=s.events.findLast(e=>e.type==='secretOpen'&&e.id===o.secret),age=event?s.clock-event.t:Infinity;
- const opening=opened?Math.min(1,age/.38):0;
- if(opening>=1)return;
- c.save();c.globalAlpha*=1-opening;
- const slab=side=>{
-  c.save();c.translate(side*opening*18,0);
-  c.beginPath();c.rect(side<0?x-14:x-1,y-36,side<0?14:15,38);c.clip();
-  polygon(c,[[x-12,y+1],[x-13,y-20],[x-7,y-31],[x+6,y-32],[x+12,y-21],[x+12,y+1]],stone,ink);
-  stroke(c,[[x-10,y-19],[x-5,y-29],[x+5,y-30]],edge,2);
-  c.save();c.globalAlpha*=.72;treasure(c,art,o.secret,x,y-6,18);c.restore();
-  stroke(c,[[x+1,y-31],[x-2,y-22],[x+2,y-17],[x-1,y-9],[x+2,y]],shade,2);c.restore();
- };
- slab(-1);slab(1);c.restore();
- if(green)for(const side of [-1,1])stroke(c,[[x+side*17,y-29],[x+side*19,y-24],[x+side*17,y-19]],'#7b936e',2);
+ if(!opened){secretCover(c,s,art,o.secret,x,y);return;}
+ const event=s.events.findLast(e=>e.type==='secretOpen'&&e.id===o.secret),age=event?s.clock-event.t:Infinity,u=Math.min(1,age/.38);
+ const ash=s.scene==='belfry',pale=s.scene==='sunPorch',stone=pale?'#afb39d':ash?'#9c8581':'#99a087';
+ polygon(c,[[x-19,y+4],[x-21,y-20],[x-15,y-34],[x-6,y-40],[x+8,y-39],[x+18,y-29],[x+21,y-15],[x+18,y+4]],stone,ink);
+ polygon(c,[[x-12,y+3],[x-13,y-21],[x-7,y-31],[x+6,y-32],[x+12,y-21],[x+13,y+3]],'#383943',ink);
+ for(let i=0;i<3;i++){rect(c,x-10-i,y-5+i*4,20+i*2,3,'#6d7467');rect(c,x-9-i,y-5+i*4,18+i*2,1,'#c5bea0');}
+ if(u<1){c.save();c.globalAlpha*=1-u;c.translate(0,u*4);secretCover(c,s,art,o.secret,x,y);c.restore();}
 }
 export function secretDoor(c,s,e,locked,art,treasure){
+ if(e.secretReturn){
+  const [x,y]=at(e),open=s.upgrades.has(e.secretReturn);
+  polygon(c,[[x-15,y-12],[x+15,y-12],[x+17,y+7],[x-17,y+7]],'#8d8879',ink);
+  polygon(c,[[x-11,y-8],[x+11,y-8],[x+12,y+4],[x-12,y+4]],open?'#36353f':'#6e7070');
+  for(const n of [-6,0,6])stroke(c,open?[[x-10,y+n/2],[x+10,y+n/2]]:[[x+n,y-8],[x+n,y+3]],open?'#c1ad88':'#ad9f8a',2);
+  if(open){stroke(c,[[x-12,y-9],[x-12,y+3]],'#d8c49a',2);stroke(c,[[x+12,y-9],[x+12,y+3]],'#d8c49a',2);}
+  else rect(c,x-2,y-3,4,5,'#d4bb8c');return true;
+ }
  if(e.secret){
   if(s.secrets.found.has(e.secret))secretMouth(c,s,art,e,(e.x+.5)*T,e.y*T+27,treasure,true);
   return true;
@@ -131,9 +162,16 @@ export function secretDoor(c,s,e,locked,art,treasure){
  for(let i=0;i<3;i++){rect(c,x-11-i,y-7+i*5,22+i*2,3,'#b6a58d');rect(c,x-10-i,y-7+i*5,20+i*2,1,'#decaa6');}
  return true;
 }
+function groundTrace(c,o,x,y){
+  const offset=o.trace===1?-6:5;
+  if(o.secret==='bow'||o.secret==='shroud')for(const n of [-3,2,6])stroke(c,[[x+offset+n,y+1],[x+offset+n+3,y-3]],o.secret==='shroud'?'#8a9a78':'#91a473',1.5);
+  else if(o.secret==='rope')stroke(c,[[x+offset-3,y-1],[x+offset,y+2],[x+offset+4,y]],'#b59c78',1.5);
+  else for(const n of [0,4])rect(c,x+offset+n,y-n/2,2,1,o.secret==='crown'?'#bfc7b0':o.secret==='staff'?'#c0b08b':'#b4ad92');return true;
+}
 export function secretProp(c,s,art,o,x,y,treasure){
  if(!o.kind.startsWith('secret'))return false;
  const id=secretId(s.scene),on=id==='staff'?!!(s.secrets.lamps&(1<<o.index)):id==='crown'?!!(s.secrets.gems&(1<<o.index)):false;
+ if(o.kind==='secretTrace'){groundTrace(c,o,x,y);return true;}
  if(o.kind==='secretSeal'){
   secretMouth(c,s,art,o,x,y,treasure,false);return true;
  }
@@ -153,6 +191,7 @@ export function secretProp(c,s,art,o,x,y,treasure){
  return true;
 }
 export function secretUnder(c,s,map){
+ for(const o of map.props)if(o.kind==='secretTrace')groundTrace(c,o,(o.x+.5)*T,(o.y+.84)*T);
  const id=secretId(s.scene);if(!id)return;
  if(id==='sword')for(const [i,p]of SWORD_SOCKETS.entries()){
   const filled=s.secrets.blocks.some(b=>b.x===p.x&&b.y===p.y),side=i===0?-1:1;
@@ -190,13 +229,8 @@ export function secretActors(c,s,art,quiet=false){
  if(id==='shroud')return SECRET_EYES.map(eye=>({y:eye.y,paint:()=>{
   const [x,y]=at(eye),[dx,dy]=DIRECTIONS[eyeFacing(s,eye)];craft(c,art,'ridgeCairn',x,y,.72);
   polygon(c,[[x-10,y-18],[x-5,y-23],[x+6,y-23],[x+11,y-18],[x+5,y-13],[x-5,y-13]],'#d2b9a2',ink);
-  diamond(c,x+dx*4,y-18+dy*3,3,s.upgrades.has(id)?'#8b9a8c':'#9b6169');
-  const next=upcomingEyeFace(s,eye);
-  if(next){
-   const [nx,ny]=DIRECTIONS[next],cx=x+nx*12,cy=y-18+ny*10;
-   const arrow=[[cx-nx*3+ny*3,cy-ny*3-nx*3],[cx,cy],[cx-nx*3-ny*3,cy-ny*3+nx*3]];
-   stroke(c,arrow,ink,4);stroke(c,arrow,gold,2);
-  }
+  const next=upcomingEyeFace(s,eye),[nx,ny]=next?DIRECTIONS[next]:[dx,dy],prepare=next ? .55 : 0;
+  diamond(c,x+(dx*(1-prepare)+nx*prepare)*4,y-18+(dy*(1-prepare)+ny*prepare)*3,3,s.upgrades.has(id)?'#8b9a8c':'#9b6169');
  }}));
  return [];
 }
@@ -213,35 +247,46 @@ export function secretOver(c,s,quiet,art,treasure){
   }
   if(!['secretOpen','secretQuiet','treasureUpgrade'].includes(e.type)||age>e.life)continue;
   const [x,y]=at(e.at);c.save();c.globalAlpha=Math.min(1,(e.life-age)*3);
+  if(e.type==='secretOpen'){
+   const cloth=e.id==='rope'||e.id==='shroud',color=cloth?'#b69b90':e.id==='bow'?'#b39972':e.id==='crown'?'#c1d2b8':'#b9b49b';
+   for(let i=0;i<5;i++){const side=i%2?1:-1,xx=x+side*(5+i*2+age*11),yy=y-5-i*3+age*age*18;rect(c,xx,yy,cloth?4:2,cloth?1:2,color);}
+   c.restore();continue;
+  }
   for(const side of [-1,1])diamond(c,x+side*(10+(quiet?0:age*15)),y-18-(quiet?0:age*13),3,side<0?mint:gold);
   if(e.type==='treasureUpgrade')treasure(c,art,e.id,x,y-25-Math.min(1,age)*12,29);
   c.restore();
  }
 }
-// Nearby targets only: discovering a room does not force a whole-room zoom.
+// Reserve the approved whole body plus the held prop's margin. This changes
+// camera fitting only; artwork, hand positions and movement remain untouched.
+function secretHero(p){const box=butterBounds(p);return {...box,left:box.left-.45,right:box.right+.45};}
+// Nearby objects only. Separate rectangles can use space above/beside touch
+// buttons; a single central bounding box needlessly made Butter too small.
 export function secretComposition(s,p){
  if(!secretId(s.scene))return null;
  if(s.scene==='secretSword'){
-  const step=swordTrialStep(s),landmarks=[butterBounds(p)];
+  const step=swordTrialStep(s),landmarks=[secretHero(p)];
   for(const q of step.points)if(Math.hypot(q.x-p.x,q.y-p.y)<=6.2)landmarks.push({id:step.id+':'+q.x+','+q.y,left:q.x-.25,right:q.x+1.25,top:q.y-.8,bottom:q.y+1.15});
   return {id:'sword-trial',key:step.id,landmarks};
  }
  if(s.scene==='secretBow'&&!s.upgrades.has('bow')){
-  const step=bowTrialStep(s),landmarks=[butterBounds(p)];
+  const step=bowTrialStep(s),landmarks=[secretHero(p)];
   for(const q of step.points)landmarks.push({id:step.id+':'+q.x+','+q.y,left:q.x-.35,right:q.x+1.35,top:q.y-(q.x===BOW_TRIAL.gate.x&&q.y===BOW_TRIAL.gate.y?1:.3),bottom:q.y+1.1});
   return {id:'bow-trial',key:step.id,landmarks};
  }
- const lead=secretLead(s),targets=[{x:lead[3],y:lead[4]}];
- if(s.scene==='secretCrown')targets.push(CROWN_TRIAL.inlay);
- const box={left:p.x-.5,right:p.x+1.5,top:p.y-1.5,bottom:p.y+1.5};
- for(const q of targets){if(Math.hypot(q.x-p.x,q.y-p.y)>5)continue;box.left=Math.min(box.left,q.x-.8);box.right=Math.max(box.right,q.x+1.8);box.top=Math.min(box.top,q.y-1.3);box.bottom=Math.max(box.bottom,q.y+1.3);}
+ const lead=secretLead(s),targets=[{x:lead[3],y:lead[4]}],landmarks=[secretHero(p)];
+ if(s.scene==='secretCrown'&&!secretSolved(s))targets.push(CROWN_TRIAL.inlay);
+ for(const q of targets){
+  if(Math.hypot(q.x-p.x,q.y-p.y)>5)continue;
+  const returning=s.upgrades.has(secretId(s.scene));
+  landmarks.push(returning?{id:'secret-return',left:q.x-.2,right:q.x+1.2,top:q.y-.2,bottom:q.y+1.2}:
+   {id:'secret-goal',left:q.x-.35,right:q.x+1.35,top:q.y-1.15,bottom:q.y+1.3});
+ }
  if(s.scene==='secretShroud'&&!s.upgrades.has('shroud'))for(const eye of SECRET_EYES){
   const x=Math.abs(p.x-eye.x),y=Math.abs(p.y-eye.y),forward=Math.max(x,y),side=Math.min(x,y);
   if(forward>EYE_SIGHT.reach||side>forward*EYE_SIGHT.spread+EYE_SIGHT.halfWidth||firstCover(eye,p,sightWall(SCENES[s.scene],eye)))continue;
-  // Keep the body and its turn chevron on screen when this eye can watch the
-  // current floor. Walls and range exclude unrelated eyes farther in the room.
-  box.left=Math.min(box.left,eye.x-.3);box.right=Math.max(box.right,eye.x+1.3);
-  box.top=Math.min(box.top,eye.y-1);box.bottom=Math.max(box.bottom,eye.y+1.1);
+  landmarks.push({id:'stone-eye',left:eye.x-.3,right:eye.x+1.3,top:eye.y-1,bottom:eye.y+1.1});
  }
- return {id:'secret-room',box,hero:p,weight:1};
+ const box={left:Math.min(...landmarks.map(b=>b.left)),right:Math.max(...landmarks.map(b=>b.right)),top:Math.min(...landmarks.map(b=>b.top)),bottom:Math.max(...landmarks.map(b=>b.bottom))};
+ return {id:'secret-room',box,landmarks,hero:p,weight:1};
 }

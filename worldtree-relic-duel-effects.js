@@ -66,6 +66,7 @@ export function relicDeviceGround(c,s,device,lit,quiet){
  }else if(tool==='rope'){
   if(lit)cord(c,[x,y+5],[tx,ty+5],'#e2c28d',2);
  }else if(tool==='crown'){
+  ellipse(c,x,y+2,13,8,'#746774','#cbb693');ellipse(c,x,y+1,8,4,null,'#baab8c');
   line(c,[x,y],[tx,ty],3,'#3d3442');line(c,[x,y],[tx,ty],1,lit?'#cfdbab':'#a38b79');
   const pulse=relicCrownPulse(s.clock,device),[ox,oy]=center(pulse.origin);
   polygon(c,[[ox-9,oy+7],[ox-8,oy-9],[ox,oy-14],[ox+8,oy-9],[ox+9,oy+7]],'#ad947b',ink);

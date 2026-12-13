@@ -1,6 +1,6 @@
-import {foePosition} from './worldtree-journey-combat.js?v=layout312';
+import {foePosition} from './worldtree-journey-combat.js?v=secrets313';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
-import {fitLandmarks} from './worldtree-reflection-view.js?v=cycles308';
+import {fitLandmarks} from './worldtree-reflection-view.js?v=secrets313';
 
 // The crossing reveals this room's far-bank patrol before its first shot.
 // Keep whole, committed actor steps in view rather than chasing idle bobbing.

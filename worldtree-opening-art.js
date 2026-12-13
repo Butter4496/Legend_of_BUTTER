@@ -1,6 +1,6 @@
 // Story scenes are painted at native resolution. The library desk, the refuge
 // door and the fallen arch each keep one fixed contact point for their actors.
-import {frontierFrame as frontierPose} from './worldtree-frontier-art.js?v=whispers310';
+import {frontierFrame as frontierPose} from './worldtree-frontier-art.js?v=secrets313';
 import {drawButter} from './worldtree-sprites.js?v=ground205';
 import {mistletoe,scenery,twinkle} from './worldtree-journey-scenery.js?v=duels295';
 import {rect,polygon,stroke,craft} from './worldtree-fieldcraft-art.js?v=secrets194b';

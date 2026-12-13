@@ -1,4 +1,4 @@
-import {SWORD_START,SWORD_SOCKETS} from './worldtree-secret-fields.js?v=utility204';
+import {SWORD_START,SWORD_SOCKETS,SECRET_RETURNS} from './worldtree-secret-fields.js?v=secrets313';
 const same=(a,b)=>a.x===b.x&&a.y===b.y;
 export const weightSocket=p=>SWORD_SOCKETS.findIndex(q=>same(p,q));
 export const seatedWeights=s=>s.secrets.blocks.filter(p=>weightSocket(p)>=0).length;
@@ -12,13 +12,13 @@ export function trialWeightPosition(s,index){
  const u=Math.max(0,Math.min(1,(s.clock-m.t)/.2));return {x:m.from.x+(m.to.x-m.from.x)*u,y:m.from.y+(m.to.y-m.from.y)*u};
 }
 export function swordNoticeZones(s){
- if(s.scene!=='secretSword')return [];
+ if(s.scene!=='secretSword'||s.upgrades.has('sword'))return [];
  const blocks=s.secrets.blocks.map((_,i)=>trialWeightPosition(s,i));
  return [...blocks.map(p=>({x:p.x-.25,y:p.y-.9,w:1.5,h:2,gap:5})),...SWORD_SOCKETS.map(p=>({x:p.x-.2,y:p.y+.35,w:1.4,h:1,gap:5})),{x:8.75,y:7.1,w:1.5,h:2,gap:5},{x:11.6,y:4.85,w:1.8,h:1.15,gap:5},{x:11.8,y:1.7,w:1.4,h:2.4,gap:6}];
 }
 export function swordTrialStep(s){
  if(s.scene!=='secretSword')return null;
- if(s.upgrades.has('sword'))return {id:'exit',target:{x:12,y:14},points:[],text:['강화한 검으로 모험 계속하기','두 홈의 고정쇠가 닫혔다. 남쪽 계단으로 돌아갈 수 있다.','내려찍기가 전방의 여러 적과 풀에 닿는다.']};
+ if(s.upgrades.has('sword')){const {x,y}=SECRET_RETURNS.sword;return {id:'exit',target:{x,y},points:[{x,y}],text:['강화한 검으로 모험 계속하기','받침대 서쪽의 귀환 계단이 열렸다.','내려찍기가 전방의 여러 적과 풀에 닿는다.']};}
  const blocks=s.secrets.blocks;
  if(seatedWeights(s)===2)return {id:'reward',target:{x:12,y:3},points:[{x:12,y:5},{x:12,y:3}],text:['열린 북쪽 문 너머 검 강화하기','두 홈에서 이어진 황동 이음새가 북쪽 문까지 밝아졌다.','문 너머 받침대 곁에서 조사해.']};
  const loose=blocks.map((p,index)=>({...p,index})).filter(p=>weightSocket(p)<0).sort((a,b)=>Math.hypot(a.x-s.p.x,a.y-s.p.y)-Math.hypot(b.x-s.p.x,b.y-s.p.y));

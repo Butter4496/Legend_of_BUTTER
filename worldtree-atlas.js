@@ -1,8 +1,8 @@
-import {drawExcavationMap} from './worldtree-neti-art.js?v=layout312';
+import {drawExcavationMap} from './worldtree-neti-art.js?v=secrets313';
 import {FERRY,CLASPS,PRESS_DIE,ferryRow} from './worldtree-archive.js?v=dungeons293';
 import {fieldProp} from './worldtree-fieldcraft-art.js?v=secrets194b';
 import {carriageX} from './worldtree-glass.js?v=reflect247';
-import {passPiece} from './worldtree-highpass-art.js?v=layout312';
+import {passPiece} from './worldtree-highpass-art.js?v=secrets313';
 import {pharmacyPiece} from './worldtree-apothecary-art.js?v=duels295';
 import {aidPosition} from './worldtree-relief.js?v=dungeons293';
 import {screenAlong} from './worldtree-drying.js?v=amberglass44';
@@ -12,25 +12,25 @@ import {yardPiece} from './worldtree-yard-art.js?v=secrets194b';
 import {CAVES,slabPosition} from './worldtree-cave.js?v=dungeons293';
 import {DIRECTIONS,same} from './worldtree-world.js?v=relic23';
 import {alongPassage} from './worldtree-passages.js?v=secrets194b';
-import {interveningSluice,weightApproach} from './worldtree-river.js?v=layout312';
-import {SCENES,YARD,SPAN,SLUICES} from './worldtree-journey-world.js?v=layout312';
-import {activeProp,blocked,exitLocked,position,bowCrossing} from './worldtree-journey.js?v=layout312';
+import {interveningSluice,weightApproach} from './worldtree-river.js?v=secrets313';
+import {SCENES,YARD,SPAN,SLUICES} from './worldtree-journey-world.js?v=secrets313';
+import {activeProp,blocked,exitLocked,position,bowCrossing} from './worldtree-journey.js?v=secrets313';
 import {streetFront} from './worldtree-village-art.js?v=duels295';
 import {scenery} from './worldtree-journey-scenery.js?v=duels295';
-import {foundryPiece} from './worldtree-foundry-art.js?v=layout312';
-import {restPlaces,restSite} from './worldtree-rest.js?v=layout312';
-import {restEmblem} from './worldtree-rest-art.js?v=layout312';
+import {foundryPiece} from './worldtree-foundry-art.js?v=secrets313';
+import {restPlaces,restSite} from './worldtree-rest.js?v=secrets313';
+import {restEmblem} from './worldtree-rest-art.js?v=secrets313';
 
 const buried=new Set(['dig','belitien','witchpalace','cellar','root']);
 export const knownRegion=(id,visited)=>!buried.has(id)||visited.has(id);
 const directions={up:'북쪽',left:'서쪽',right:'동쪽',down:'남쪽'};
 const key=p=>p.y*25+p.x;
-function remote(s,id){
- return id===s.scene?s:{...s,scene:id,p:{x:-8,y:-8},doorUntil:-1,glide:null,leap:null,motion:null,tether:null,thread:null};
+export function mapState(s,id){
+ return id===s.scene?s:{...s,scene:id,p:{x:-8,y:-8},doorUntil:-1,glide:null,leap:null,motion:null,tether:null,thread:null,relicBoss:null,uros:null};
 }
 export function mapExits(s,id){
  if(!s.seen.has(id))return [];
- const state=remote(s,id);
+ const state=mapState(s,id);
  return SCENES[id].exits.map((door,i)=>({door,i})).filter(({door})=>!door.secret||s.secrets?.found.has(door.secret)).map(({door,i})=>{
   const sluice=interveningSluice(state,door),locked=!!sluice||exitLocked(state,door),known=s.seen.has(door.to);
   const nearby=id===s.scene&&Math.abs(s.p.x-door.x)+Math.abs(s.p.y-door.y)<=2;
@@ -309,7 +309,7 @@ function butterMark(c,center,face){
 }
 export function drawLocalMap(canvas,s,id,exits,selected,route,art,pinned=null,slide=false,crossing=null){
  if(!s.seen.has(id))return [];
- const c=canvas.getContext('2d'),map=SCENES[id],g=geometry(map,canvas),colors=palette(map),state=remote(s,id);
+ const c=canvas.getContext('2d'),map=SCENES[id],g=geometry(map,canvas),colors=palette(map),state=mapState(s,id);
  c.clearRect(0,0,canvas.width,canvas.height);paper(c,canvas.width,canvas.height,colors);printTerrain(c,state,map,g,colors);landmarks(c,map,g,state,art);
  if(route&&route.length>1){
   const points=route.map(g.cell);

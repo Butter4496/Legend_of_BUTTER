@@ -1,16 +1,16 @@
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=focus187';
 import {banks,bankRim,polygon,rect,sample,stroke,sideDoor} from './worldtree-fieldcraft-art.js?v=secrets194b';
-import {movingSpan} from './worldtree-witch-art.js?v=layout312';
-import {DECKS} from './worldtree-witch.js?v=cycles308';
+import {movingSpan} from './worldtree-witch-art.js?v=secrets313';
+import {DECKS} from './worldtree-witch.js?v=secrets313';
 import {SUMP,THROAT,VENTS,ventStage,rootGap,RETURN_RING,retreatOpening,emberContact} from './worldtree-roots.js?v=cycles308';
-import {SCENES} from './worldtree-journey-world.js?v=layout312';
-import {urosPosition,coverBetween} from './worldtree-uros.js?v=layout312';
+import {SCENES} from './worldtree-journey-world.js?v=secrets313';
+import {urosPosition,coverBetween} from './worldtree-uros.js?v=secrets313';
 import {bossWalkFrame} from './worldtree-boss-walk.js?v=walk306';
 import {bossPose,bossScale} from './worldtree-boss-feedback.js?v=impact309';
 import {twinkle} from './worldtree-journey-scenery.js?v=duels295';
-import {frontierFrame,airborneFork,forkUnder,forkBursts,eclipse} from './worldtree-frontier-art.js?v=whispers310';
+import {frontierFrame,airborneFork,forkUnder,forkBursts,eclipse} from './worldtree-frontier-art.js?v=secrets313';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
-import {forkPosition} from './worldtree-thorn.js?v=cycles308';
+import {forkPosition} from './worldtree-thorn.js?v=secrets313';
 import {foeHitAlpha} from './worldtree-foe-hurt.js?v=combat201';
 
 const rooms=new Set(['rootCellar','rootLift','emberway','heartwell']),tau=Math.PI*2,T=32;

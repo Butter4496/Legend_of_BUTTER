@@ -83,5 +83,7 @@
  #book nav{margin-bottom:8px}
  #speech{font-size:16px;max-width:min(320px,calc(100% - 24px))}
  #fieldNotice{font-size:15px}
+ #fieldNotice[data-kind=treasure]{padding:8px 10px;gap:0}
+ #fieldNotice[data-kind=treasure] canvas{display:none}
  #fieldNotice[data-icon=flask]{font-size:14px}
 }

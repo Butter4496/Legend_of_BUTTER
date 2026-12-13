@@ -1,13 +1,13 @@
 import {oldHome} from './worldtree-neti.js?v=home100';
-import {returnLineTaut} from './worldtree-mine.js?v=layout312';
-import {interveningSluice} from './worldtree-river.js?v=layout312';
-import {SCENES} from './worldtree-journey-world.js?v=layout312';
-import {exitLocked,localTask} from './worldtree-journey.js?v=layout312';
-import {pencilRoute} from './worldtree-atlas.js?v=layout312';
+import {returnLineTaut} from './worldtree-mine.js?v=secrets313';
+import {interveningSluice} from './worldtree-river.js?v=secrets313';
+import {SCENES} from './worldtree-journey-world.js?v=secrets313';
+import {exitLocked,localTask} from './worldtree-journey.js?v=secrets313';
+import {pencilRoute,mapState} from './worldtree-atlas.js?v=secrets313';
 import {aidPosition,delivered,flaskStatus,FLASK_HEAL} from './worldtree-relief.js?v=dungeons293';
-import {ashBridgeGoal} from './worldtree-witch.js?v=cycles308';
+import {ashBridgeGoal} from './worldtree-witch.js?v=secrets313';
 import {SLUICE_STONE} from './worldtree-sluice.js?v=sluice82';
-import {freightTask} from './worldtree-freight-status.js?v=layout312';
+import {freightTask} from './worldtree-freight-status.js?v=secrets313';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 
 const directions={up:'북쪽',right:'동쪽',down:'남쪽',left:'서쪽'};
@@ -59,13 +59,22 @@ export function milestone(s){
 function nextPassage(s,goal){
  // Room entrances are directed. A locked return stair cannot become a shortcut
  // merely because the map on its other side is known.
- const distances=new Map([[goal,0]]),queue=[goal];
- for(let n=0;n<queue.length;n++){
-  const to=queue[n],next=distances.get(to)+1;
-  for(const m of Object.values(SCENES)){
-   if(m.id===s.scene||distances.has(m.id)||!m.exits.some(e=>e.to===to&&!exitLocked(s,e)&&!interveningSluice(s,e)))continue;
-   distances.set(m.id,next);queue.push(m.id);
+ // A lock belongs to its source room. Reusing Butter's current room here
+ // crashed field rendering when a future dungeon's return gate was examined.
+ // Build the reverse adjacency once, rather than scanning every map at every
+ // BFS node; this remains a read-only direction hint, not map discovery.
+ const incoming=new Map();
+ for(const map of Object.values(SCENES)){
+  if(map.id===s.scene)continue;
+  const state=mapState(s,map.id);
+  for(const door of map.exits){
+   if(exitLocked(state,door)||interveningSluice(state,door))continue;
+   const list=incoming.get(door.to)??[];list.push(map.id);incoming.set(door.to,list);
   }
+ }
+ const distances=new Map([[goal,0]]),queue=[goal];
+ for(let n=0;n<queue.length;n++)for(const from of incoming.get(queue[n])??[]){
+  if(distances.has(from))continue;distances.set(from,distances.get(queue[n])+1);queue.push(from);
  }
  const choices=SCENES[s.scene].exits.filter(e=>!exitLocked(s,e)&&!interveningSluice(s,e)&&distances.has(e.to));
  choices.sort((a,b)=>distances.get(a.to)-distances.get(b.to)||Number(s.seen.has(b.to))-Number(s.seen.has(a.to)));

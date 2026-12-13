@@ -1,21 +1,21 @@
-import {position,activeProp,nearby} from './worldtree-journey.js?v=layout312';
-import {SCENES,SLUICES} from './worldtree-journey-world.js?v=layout312';
-import {freeWater} from './worldtree-river.js?v=layout312';
-import {foePosition} from './worldtree-journey-combat.js?v=layout312';
-import {urosPosition} from './worldtree-uros.js?v=layout312';
+import {position,activeProp,nearby} from './worldtree-journey.js?v=secrets313';
+import {SCENES,SLUICES} from './worldtree-journey-world.js?v=secrets313';
+import {freeWater} from './worldtree-river.js?v=secrets313';
+import {foePosition} from './worldtree-journey-combat.js?v=secrets313';
+import {urosPosition} from './worldtree-uros.js?v=secrets313';
 import {pressPosition,PRESS_IMPACT_RADIUS} from './worldtree-archive.js?v=dungeons293';
 import {archiveBody} from './worldtree-archive-body.js?v=dungeons293';
 import {pulsePoint} from './worldtree-patrol.js?v=volley252';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
-import {reflectionNoticeZones} from './worldtree-reflection-view.js?v=cycles308';
+import {reflectionNoticeZones} from './worldtree-reflection-view.js?v=secrets313';
 import {sumpNoticeZones} from './worldtree-sump-view.js?v=cycles308';
 import {RETURN_RING,VENTS,ventStage} from './worldtree-roots.js?v=cycles308';
-import {freightNoticeZones} from './worldtree-freight-status.js?v=layout312';
+import {freightNoticeZones} from './worldtree-freight-status.js?v=secrets313';
 import {LOOM} from './worldtree-shroud.js?v=hop244';
-import {pageNoticeZones} from './worldtree-page-view.js?v=layout312';
-import {DECKS,ropeTarget,ringPoint,cleat} from './worldtree-witch.js?v=cycles308';
-import {swordNoticeZones} from './worldtree-sword-trial.js?v=ground205';
-import {bankNoticeZones} from './worldtree-bank-view.js?v=layout312';
+import {pageNoticeZones} from './worldtree-page-view.js?v=secrets313';
+import {DECKS,ropeTarget,ringPoint,cleat} from './worldtree-witch.js?v=secrets313';
+import {swordNoticeZones} from './worldtree-sword-trial.js?v=secrets313';
+import {bankNoticeZones} from './worldtree-bank-view.js?v=secrets313';
 import {signpostLayout} from './worldtree-signposts.js?v=sign288';
 import {relicBossPosition} from './worldtree-relic-bosses.js?v=impact309';
 import {opalNodes,netiNodes,ropeNodes} from './worldtree-boss-cycles.js?v=cycles308';
@@ -148,9 +148,16 @@ function waterExitZones(s){
 // result of the crossing. Read the existing latch and scene coordinates;
 // do not create another timer/opening rule or reserve a faraway passage.
 function latchedGateZones(s,p){
+ // An earned secret shortcut replaces this older return route. Keep the new
+ // stair clear instead of leaving no space for the reward receipt.
+ if(SCENES[s.scene].exits.some(e=>e.secretReturn&&s.upgrades.has(e.secretReturn)))return [];
  const gate=SCENES[s.scene].gate;
  if(!gate||!s.latches.has(gate.id)||Math.hypot(p.x-gate.p.x,p.y-gate.p.y)>4.5)return [];
  return [{x:gate.p.x-.35,y:gate.p.y-.75,w:1.7,h:2.55,gap:6}];
+}
+function secretReturnZones(s,p){
+ const door=SCENES[s.scene].exits.find(e=>e.secretReturn&&s.upgrades.has(e.secretReturn));
+ return door&&Math.hypot(p.x-door.x,p.y-door.y)<=6?[{x:door.x-.15,y:door.y-.95,w:1.3,h:2.15,gap:6}]:[];
 }
 // World rectangles follow the same interpolated feet as the field. They only
 // reserve space for the UI; they never move, reveal or change a game actor.
@@ -167,7 +174,7 @@ export function noticeZones(s){
 // Dialogue and result cards share the live action footprints. A transmission
 // must not hide the catch window, an approaching foe or its committed tell.
 export function actionNoticeZones(s){
- const p=position(s),zones=[...loomNoticeZones(s),...pageNoticeZones(s),...ropeNoticeZones(s),...swordNoticeZones(s),...bankNoticeZones(s,p),...waterExitZones(s),...latchedGateZones(s,p)];
+ const p=position(s),zones=[...loomNoticeZones(s),...pageNoticeZones(s),...ropeNoticeZones(s),...swordNoticeZones(s),...bankNoticeZones(s,p),...waterExitZones(s),...latchedGateZones(s,p),...secretReturnZones(s,p)];
  const body=(at,w=1.9,h=2.05)=>zones.push({x:at.x+.5-w/2,y:at.y+1-h,w,h});
  const ground=at=>{if(at)zones.push({x:at.x-.2,y:at.y+.35,w:1.4,h:1.05});};
  // Keep the existing grass target, blunt bend and cut response clear. The

@@ -103,8 +103,8 @@ test('all six secret rooms keep their own unfinished puzzle and map target throu
 test('a completed secret room points to its actual return stair and keeps that guidance after normal save restoration',()=>{
  for(const scene of Object.values(SCENES).filter(m=>m.secret)){
   const s=here(scene.id,6,{...full,upgrades:[scene.secret],root:{...full.root,defeated:true,ending:true,home:true}}),saved=progress(s),entry=journalEntry(s);
-  assert.match(entry.task.title,/강화한 .*모험 계속/);assert.equal(entry.local,true);assert.equal(entry.leg.goal,null);
-  const exit=scene.exits[0];assert.deepEqual({x:entry.task.x,y:entry.task.y},{x:exit.x,y:exit.y});
+  assert.match(entry.task.title,/모험 계속|계단으로 귀환/);assert.equal(entry.local,true);assert.equal(entry.leg.goal,null);
+  const exit=scene.exits.find(e=>e.secretReturn)??scene.exits[0];assert.deepEqual({x:entry.task.x,y:entry.task.y},{x:exit.x,y:exit.y});
   assert.deepEqual(journalEntry(game(saved)),entry);assert.deepEqual(progress(s),saved);
  }
 });
