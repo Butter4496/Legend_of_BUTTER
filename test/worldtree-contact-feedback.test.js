@@ -1,3 +1,4 @@
+import {openBossDuel} from '../worldtree-boss-cycles.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game,progress,tick} from '../worldtree-journey.js';
@@ -29,17 +30,17 @@ test('a protected physical staff contact responds once without damage, extra pro
 test('the post-haul boss cue waits for real hurt protection and keeps the spent-opening limit',()=>{
  const owned=['staff','bow','sword','rope','shroud','crown'];
  const s=game({v:1,scene:'heartwell',p:{x:9,y:8},face:'down',owned,equipped:'rope',court:{met:true,glass:true,procession:true},root:{altar:true,shown:true,cooled:true,crossed:true,marks:1},witch:{ring:true,ties:['reeds','rootspan']}});
- const b=s.uros;Object.assign(b,{p:{x:9,y:9},hp:2,phase:'stun',until:3,openHits:0});markFoeHurt(b,s.clock);
+ const b=s.uros;Object.assign(b,{p:{x:9,y:9},hp:2,phase:'stun',until:3,openHits:0});openBossDuel(s,b);markFoeHurt(b,s.clock);
  const until=b.hurtUntil,before=progress(s);assert.equal(urosOpening(s),false);
  assert.equal(bossContactPosture(b,s.clock),'피격 반응 중');
  assert.ok(strikeUros(s,2,urosPosition(s),()=>{}));assert.deepEqual(progress(s),before);
  assert.equal(b.hp,2);assert.equal(b.openHits,0);assert.equal(b.hurtUntil,until);
  assert.equal(s.events.filter(a=>a.type==='recoverContact'&&a.boss).length,1);
  for(let left=FOE_HURT_SECONDS;left>1e-8;left-=1/120)tick(s,Math.min(left,1/120));
- assert.ok(urosOpening(s));assert.equal(bossContactPosture(b,s.clock),'시위가 풀린 순간');
+ assert.ok(urosOpening(s));assert.equal(bossContactPosture(b,s.clock),'방어 무너짐 · 지팡이로 공격');
  const observed=structuredClone(b);bossContactPosture(b,s.clock);assert.deepEqual(b,observed);
- assert.equal(bossContactPosture({...b,openHits:2,hurtUntil:s.clock+1},s.clock),'붉은 고리를 여미는 중');
- assert.ok(strikeUros(s,2,urosPosition(s),()=>{}));assert.equal(b.hp,0);assert.ok(s.root.defeated);
+ assert.equal(bossContactPosture({...b,openHits:2,hurtUntil:s.clock+1},s.clock),'피격 반응 중');
+ assert.ok(strikeUros(s,2,urosPosition(s),()=>{}));assert.equal(b.hp,1);tick(s,FOE_HURT_SECONDS);tick(s,FOE_HURT_SECONDS);tick(s,FOE_HURT_SECONDS);tick(s,FOE_HURT_SECONDS);assert.ok(strikeUros(s,1,urosPosition(s),()=>{}));assert.equal(b.hp,0);assert.ok(s.root.defeated);
 });
 
 test('protected contact marks stay present in reduced motion and drawing cannot alter the event',()=>{

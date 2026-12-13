@@ -10,6 +10,7 @@ export function ifritElevation(s,b){
 }
 export function ifritCombatPose(s,b){
  if(b.phase==='salute')return 3;
+ if(b.phase==='stun'||b.phase==='recover')return 3;
  if(b.phase==='wind')return (s.clock-b.since)/(b.until-b.since)<.22?0:1;
  if(b.phase==='leap')return (s.clock-b.since)/(b.until-b.since)<.88?1:2;
  if(b.phase==='land')return s.clock-b.since<.14?2:s.clock-b.since<.38?3:0;

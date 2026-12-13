@@ -1,16 +1,17 @@
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=focus187';
 import {banks,bankRim,polygon,rect,sample,stroke,sideDoor} from './worldtree-fieldcraft-art.js?v=secrets194b';
-import {movingSpan} from './worldtree-witch-art.js?v=body307';
-import {DECKS} from './worldtree-witch.js?v=dungeons293';
-import {SUMP,THROAT,VENTS,ventStage,rootGap,RETURN_RING,retreatOpening,emberContact} from './worldtree-roots.js?v=dungeons293';
-import {SCENES} from './worldtree-journey-world.js?v=body307';
-import {urosPosition,urosOpening,coverBetween} from './worldtree-uros.js?v=body307';
+import {movingSpan} from './worldtree-witch-art.js?v=cycles308';
+import {DECKS} from './worldtree-witch.js?v=cycles308';
+import {SUMP,THROAT,VENTS,ventStage,rootGap,RETURN_RING,retreatOpening,emberContact} from './worldtree-roots.js?v=cycles308';
+import {SCENES} from './worldtree-journey-world.js?v=cycles308';
+import {urosPosition,urosOpening,coverBetween} from './worldtree-uros.js?v=cycles308';
 import {bossWalkFrame} from './worldtree-boss-walk.js?v=walk306';
+import {bossCycleTell} from './worldtree-boss-cycle-art.js?v=cycles308';
 import {openingGlint} from './worldtree-sling-art.js?v=focus187';
 import {twinkle} from './worldtree-journey-scenery.js?v=duels295';
-import {frontierFrame,airborneFork,forkUnder,forkBursts,eclipse} from './worldtree-frontier-art.js?v=dungeons293';
+import {frontierFrame,airborneFork,forkUnder,forkBursts,eclipse} from './worldtree-frontier-art.js?v=cycles308';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
-import {forkPosition} from './worldtree-thorn.js?v=dungeons293';
+import {forkPosition} from './worldtree-thorn.js?v=cycles308';
 import {foeHitAlpha} from './worldtree-foe-hurt.js?v=combat201';
 
 const rooms=new Set(['rootCellar','rootLift','emberway','heartwell']),tau=Math.PI*2,T=32;
@@ -405,6 +406,7 @@ export function drawUros(c,s,art,quiet=false){
  }
  if(urosOpening(s))openingGlint(c,{x,y:y+bob-13},b.face,age/(b.until-b.since),quiet);
  c.restore();
+ bossCycleTell(c,s,b,x,y,quiet);
 }
 export function forkActor(c,s,art,hero,quiet){
  const p=forkPosition(s);return p&&s.uros.phase!=='forkWind'?{y:p.y+.015,paint:()=>airborneFork(c,s,art,hero,quiet)}:null;

@@ -1,6 +1,6 @@
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {DIRECTIONS,same,shift} from './worldtree-world.js?v=relic23';
-import {ropeRange} from './worldtree-treasure-growth.js?v=dungeons293';
+import {ropeRange} from './worldtree-treasure-growth.js?v=cycles308';
 
 // a and b are the actual landings. The long section between them travels
 // perpendicular to the crossing. Each end carries a catch ring.

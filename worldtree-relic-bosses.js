@@ -3,10 +3,13 @@ import {towards} from './worldtree-facing.js?v=turn11';
 import {staffReach} from './worldtree-strikes.js?v=release291';
 import {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
 import {foeInvulnerable,markFoeHurt} from './worldtree-foe-hurt.js?v=combat201';
+import {finishReflection} from './worldtree-glass.js?v=reflect247';
 import {bodyPathsBlocked,bodyMix,heroBodyAt} from './worldtree-boss-path.js?v=body307';
+import {bossLevel,bossFloor,bossOpen,restoreBossDuel,packBossDuel,openBossDuel,reformBossDuel,
+ opalNodes,netiNodes,ropeNodes,devicesBroken,nextOpalNode} from './worldtree-boss-cycles.js?v=cycles308';
 import {RELIC_BOSS_HP,RELIC_BOSS_HOME,OPAL_GEMS,NETI_COILS,BELITA_HOOKS,RELIC_ARENA as arena,
- relicLow as low,relicArenaObstacle as obstacle,relicAttackPlan,relicShot,relicHazardRadius,RUSH_RADIUS,GROUND_PAD,SHOT_RADIUS} from './worldtree-relic-attack-plan.js?v=body307';
-export {RELIC_BOSS_HP,RELIC_BOSS_HOME,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-attack-plan.js?v=body307';
+ relicLow as low,relicArenaObstacle as obstacle,relicAttackPlan,relicShot,relicHazardRadius,RUSH_RADIUS,GROUND_PAD,SHOT_RADIUS} from './worldtree-relic-attack-plan.js?v=cycles308';
+export {RELIC_BOSS_HP,RELIC_BOSS_HOME,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-attack-plan.js?v=cycles308';
 
 const routes=[{x:9,y:6},{x:15,y:6},{x:15,y:11},{x:9,y:11}];
 const hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -34,22 +37,26 @@ export function restoreRelicBoss(s,id,legacyHp,raw){
  const location=valid&&Number.isFinite(raw.p?.x)&&Number.isFinite(raw.p?.y)&&
   raw.p.x>=arena.left&&raw.p.x<=arena.right&&raw.p.y>=arena.top&&raw.p.y<=arena.bottom?raw.p:RELIC_BOSS_HOME;
  const savedHp=valid?raw.hp:legacyHp;
- return {id,hp:Number.isInteger(savedHp)&&savedHp>0&&savedHp<=hp?savedHp:hp,
+ const b={id,hp:Number.isInteger(savedHp)&&savedHp>0&&savedHp<=hp?savedHp:hp,
   p:{...location},face:valid&&DIRECTIONS[raw.face]?raw.face:'down',
-  broken:valid&&Number.isInteger(raw.broken)&&raw.broken>=0&&raw.broken<=3?raw.broken:0,
+  broken:valid&&Number.isInteger(raw.broken)&&raw.broken>=0&&raw.broken<=7?raw.broken:0,
   baited:valid&&!!raw.baited,lastSeen:null,tied:null,bindReady:0,chain:0,
   phase:'hunt',since:s.clock,until:s.clock+1.2,nextCast:s.clock+1.2,walkAt:s.clock+.65,
-  round:0,marks:[],move:null,shots:[],hazards:[],updatedAt:s.clock,hitAt:-5,hurtUntil:-5,attack:null,plan:null};
+  round:0,marks:[],move:null,shots:[],hazards:[],updatedAt:s.clock,hitAt:-5,hurtUntil:-5,attack:null,plan:null,guardReady:false};
+ restoreBossDuel(b,valid?raw.duel:null,s.clock);
+ b.legacyReady=valid&&!raw.duel&&(raw.broken===3&&['staff','bow','rope'].includes(id)||id==='shroud'&&raw.baited);
+ return b;
 }
 export function packRelicBoss(s){
  const b=s.relicBoss;if(!b?.hp)return null;
- return {v:1,id:b.id,hp:b.hp,p:tile(relicBossPosition(s)),face:b.face,broken:b.broken,baited:b.baited};
+ const duel=packBossDuel(b,s.clock);
+ return {v:1,id:b.id,hp:b.hp,p:tile(relicBossPosition(s)),face:b.face,broken:b.broken,baited:b.baited,...(duel?{duel}:{})};
 }
 export function relicBossSolid(s,p,dashing){
  const b=s.relicBoss;if(!b?.hp)return false;
  if(b.phase==='leap')return false;
- if(b.id==='staff'&&OPAL_GEMS.some((at,i)=>!(b.broken&(1<<i))&&same(at,p)))return !same(p,s.p);
- if(b.id==='bow'&&NETI_COILS.some((at,i)=>!(b.broken&(1<<i))&&same(at,p)))return !dashing&&!same(p,s.p);
+ if(b.id==='staff'&&opalNodes(b).some((at,i)=>!(b.broken&(1<<i))&&same(at,p)))return !same(p,s.p);
+ if(b.id==='bow'&&netiNodes(b).some((at,i)=>!(b.broken&(1<<i))&&same(at,p)))return !dashing&&!same(p,s.p);
  if(b.id==='rope'&&BELITA_HOOKS.some(at=>same(at,p)))return !same(p,s.p);
  // A body is not a wall: walking and dash contact share the timed body paths.
  return false;
@@ -86,36 +93,34 @@ function finish(s,b,notify){
  notify(s,'최대 체력 +1 · 북쪽 샛문이 열렸다.',4);
 }
 function hit(s,b,power,at,notify){
+ if(!bossOpen(b,s.clock)){deflect(s,b,at);return true;}
  if(foeInvulnerable(b,s.clock)){deflect(s,b,at);return true;}
- const before=b.hp;
- b.hp=Math.max(0,b.hp-power);b.hitAt=s.clock;markFoeHurt(b,s.clock);
+ const floor=bossFloor(b);power=Math.min(1,b.hp-floor);
+ b.hp-=power;b.hitAt=s.clock;markFoeHurt(b,s.clock);
  b.hurtUntil=Math.max(b.hurtUntil,s.clock+.64);s.revision++;
  event(s,'relicHit',at,{id:b.id,power,face:s.face,life:.3});
  if(!b.hp){stop(s,b);finish(s,b,notify);return true;}
- if(b.id==='sword'&&before>RELIC_BOSS_HP.sword/2&&low(b)){
-  stop(s,b);b.attack='campfire';b.attackAt={...s.p};b.plan=null;
-  b.face=towards(s.p.x-b.p.x,s.p.y-b.p.y,b.face);b.marks=[{...s.p}];
-  setPhase(s,b,'wind',1.0);
- }
- if(b.id==='shroud'&&before>RELIC_BOSS_HP.shroud/2&&low(b)){
-  stop(s,b);b.attack='pounce';b.chain=1;b.attackAt={...s.p};b.plan=null;
-  b.face=towards(s.p.x-b.p.x,s.p.y-b.p.y,b.face);b.marks=[{...s.p}];
-  setPhase(s,b,'wind',.76);
-  event(s,'relicExpose',b.p,{id:b.id,life:.65});
- }
- // A hit interrupts pursuit. An attack already committed keeps its direction.
- if(b.phase==='hunt'){
-  stop(s,b);b.walkAt=s.clock+.38;
- }
+ if(b.hp===floor)rearm(s,b);
  return true;
 }
+function expose(s,b){
+ stop(s,b);
+ if(openBossDuel(s,b)){
+  if(b.id==='crown')finishReflection(s,{keepHeld:true});
+  event(s,'relicExpose',b.p,{id:b.id,life:.8});
+ }
+}
+function rearm(s,b){
+ stop(s,b);reformBossDuel(s,b);b.nextCast=b.until+.5;b.walkAt=b.until+.25;
+}
 function breakDevice(s,b,index,at){
+ b.duel.saved=true;
  b.broken|=1<<index;s.revision++;
  event(s,'relicBreak',at,{id:b.id,index,life:.6});
- if(b.broken===3){
+ if(devicesBroken(b)){
   stop(s,b);
-  setPhase(s,b,'stun',1.2);b.nextCast=s.clock+1.7;
-  event(s,'relicExpose',b.p,{id:b.id,life:1});
+  if(b.id==='staff'||b.id==='bow'&&bossLevel(b)===1)expose(s,b);
+  else{b.guardReady=true;b.nextCast=s.clock+.9;b.walkAt=s.clock+.6;event(s,'relicExpose',b.p,{id:b.id,life:.6});}
  }
 }
 const faces=(from,to,face,reach)=>{
@@ -125,58 +130,60 @@ const faces=(from,to,face,reach)=>{
 export function relicBossAction(s,map,action,face,notify,origin=s.p){
  const b=s.relicBoss;if(!b?.hp)return false;
  const at=relicBossPosition(s),melee=action==='staff'||action==='sword';
+ if(b.duel.openUntil>0&&!bossOpen(b,s.clock))return false;
  if(b.id==='sword'&&b.phase==='leap'&&melee)return false;
+ if(bossOpen(b,s.clock)){
+  if(!melee||!staffReach(origin,at,face,p=>!floor(map,p)))return false;
+  if(action==='staff')return hit(s,b,1,at,notify);
+  deflect(s,b,at);return true;
+ }
+ if(b.phase==='reform'){
+  if(melee&&staffReach(origin,at,face,p=>!floor(map,p))){deflect(s,b,at);return true;}
+  return false;
+ }
  if(b.id==='rope'&&action==='rope'){
-  const peg=BELITA_HOOKS.findIndex((p,i)=>!(b.broken&(1<<i))&&faces(origin,p,face,2.4));
+  const peg=ropeNodes(b).findIndex((p,i)=>!(b.broken&(1<<i))&&faces(origin,p,face,2.4));
   if(peg>=0){
    if(b.tied===peg)return true;
-   b.tied=peg;event(s,'relicTied',BELITA_HOOKS[peg],{from:{...origin},life:.4});return true;
+   b.tied=peg;b.duel.saved=true;event(s,'relicTied',BELITA_HOOKS[peg],{from:{...origin},life:.4});return true;
   }
-  if(b.broken===3&&faces(origin,at,face,3.2)){
-   if(s.clock<b.bindReady){deflect(s,b,at);return true;}
-   stop(s,b);b.bindReady=s.clock+3.8;setPhase(s,b,'stun',1.6);b.nextCast=s.clock+1.9;
+  if(devicesBroken(b)&&faces(origin,at,face,3.2)){
+   expose(s,b);
    event(s,'relicTied',at,{from:{...origin},life:.4});return true;
   }
  }
  if(b.id==='bow'&&(action==='dashStep'||action==='dashContact')){
-  const coil=action==='dashStep'?NETI_COILS.findIndex((p,i)=>!(b.broken&(1<<i))&&hyp(origin,p)<.9):-1;
-  if(coil>=0){breakDevice(s,b,coil,NETI_COILS[coil]);return true;}
+  const coil=action==='dashStep'?netiNodes(b).findIndex((p,i)=>!(b.broken&(1<<i))&&hyp(origin,p)<.9):-1;
+  if(coil>=0){breakDevice(s,b,coil,netiNodes(b)[coil]);return true;}
   if(action==='dashContact'&&hyp(origin,at)<1.1){
-   if(b.broken!==3){deflect(s,b,at);return true;}
-   return hit(s,b,1,at,notify);
+   if(!devicesBroken(b)){deflect(s,b,at);return true;}
+   expose(s,b);return true;
   }
  }
  if(b.id==='staff'&&action==='staff'){
-  const gem=OPAL_GEMS.findIndex((p,i)=>!(b.broken&(1<<i))&&staffReach(origin,p,face,q=>!floor(map,q)));
+  const gem=opalNodes(b).findIndex((p,i)=>!(b.broken&(1<<i))&&staffReach(origin,p,face,q=>!floor(map,q)));
   if(gem>=0){
-   if(opalLit(s,OPAL_GEMS[gem],origin))breakDevice(s,b,gem,OPAL_GEMS[gem]);
+   if(opalLit(s,opalNodes(b)[gem],origin)&&(nextOpalNode(b)===null||nextOpalNode(b)===gem))breakDevice(s,b,gem,opalNodes(b)[gem]);
    else deflect(s,b,OPAL_GEMS[gem]);
    return true;
   }
  }
  if(!melee||!staffReach(origin,at,face,p=>!floor(map,p)))return false;
- if(b.id==='bow'||b.id==='crown'){deflect(s,b,at);return true;}
- if(b.id==='staff'){
-  if(b.broken!==3||!opalLit(s,at,origin)){deflect(s,b,at);return true;}
- }else if(b.id==='sword'){
+ if(b.id==='sword'&&action==='sword'&&b.phase==='recover'&&b.guardReady){
   const [dx,dy]=DIRECTIONS[b.face],x=origin.x-at.x,y=origin.y-at.y;
   const forward=x*dx+y*dy;
   if(forward>hyp(origin,at)*.45){deflect(s,b,at);return true;}
-  return hit(s,b,action==='sword'&&forward<-.2?2:1,at,notify);
- }else if(b.id==='rope'&&b.broken!==3){deflect(s,b,at);return true;}
- else if(b.id==='shroud'){
-  const [dx,dy]=DIRECTIONS[b.face],back=(origin.x-at.x)*dx+(origin.y-at.y)*dy<-.15;
-  if(!b.baited||!back){deflect(s,b,at);return true;}
-  return hit(s,b,2,at,notify);
+  expose(s,b);return true;
  }
- return hit(s,b,1,at,notify);
+ deflect(s,b,at);return true;
 }
 export function relicBossRopeTarget(s){
  const b=s.relicBoss;if(!b?.hp||b.id!=='rope')return null;
- const hook=BELITA_HOOKS.find((at,i)=>!(b.broken&(1<<i))&&b.tied!==i&&faces(s.p,at,s.face,2.4));
+ if(bossOpen(b,s.clock)||b.phase==='reform')return null;
+ const hook=ropeNodes(b).find((at,i)=>!(b.broken&(1<<i))&&b.tied!==i&&faces(s.p,at,s.face,2.4));
  if(hook)return hook;
  const at=relicBossPosition(s);
- return b.broken===3&&b.phase!=='stun'&&s.clock>=b.bindReady&&faces(s.p,at,s.face,3.2)?at:null;
+ return devicesBroken(b)&&faces(s.p,at,s.face,3.2)?at:null;
 }
 function addHazard(s,b,at,wait=.65,radius=.73,duration=.25,kind=b.attack){
  b.hazards.push({at:{...at},created:s.clock,start:s.clock+wait,end:s.clock+wait+duration,radius,kind,hit:false,flashed:false});
@@ -188,14 +195,14 @@ function beginAttack(s,map,b,hero){
  stop(s,b);b.round++;b.attackAt={...hero};b.face=towards(hero.x-b.p.x,hero.y-b.p.y,b.face);
  const patterns={
   staff:low(b)&&b.round%2===0?'rush':'rain',
-  bow:b.broken===3&&b.round%3===0?'rush':'rail',
+  bow:devicesBroken(b)?'rush':'rail',
   sword:b.round%3===0?'campfire':hyp(hero,b.p)>2.7?'scorch':'cleave',
-  rope:b.broken===3?'chain':b.round%2?'pendulum':'chain',
+  rope:devicesBroken(b)?'chain':b.round%2?'pendulum':'chain',
   shroud:'pounce',
   crown:b.round%3===0?'fan':'gold'
  };
  b.attack=patterns[b.id];
- if(b.id==='shroud')b.chain=low(b)?1:0;
+ if(b.id==='shroud'||b.id==='sword')b.chain=bossLevel(b)-1;
  if(b.id==='shroud'){
   b.attackAt={...(b.lastSeen??hero)};
   b.face=towards(b.attackAt.x-b.p.x,b.attackAt.y-b.p.y,b.face);
@@ -204,6 +211,17 @@ function beginAttack(s,map,b,hero){
  setPhase(s,b,'wind',Math.max(.7,delay*(low(b)?.86:1)));
  b.plan=relicAttackPlan(map,b);
  b.marks=[{...b.attackAt}];
+}
+function nextIfritStrike(s,map,b,hero){
+ b.chain--;b.guardReady=false;b.attackAt={...hero};
+ b.face=towards(hero.x-b.p.x,hero.y-b.p.y,b.face);
+ b.attack=bossLevel(b)===3&&b.chain===0?'campfire':hyp(hero,b.p)>2.7?'scorch':'cleave';
+ setPhase(s,b,'wind',.76);b.plan=relicAttackPlan(map,b);b.marks=[{...hero}];
+}
+function ifritRecovery(s,b){
+ b.guardReady=b.chain===0;
+ setPhase(s,b,b.chain?'chainWait':'recover',b.chain?.32:1.2);
+ b.walkAt=b.until;b.nextCast=b.until+.65;
 }
 function release(s,map,b){
  const plan=b.plan??relicAttackPlan(map,b),at={...b.p};
@@ -221,7 +239,7 @@ function release(s,map,b){
   if(plan.followDelay)b.followShot={at:s.clock+plan.followDelay,target:{...plan.target}};
   b.marks=[];
   setPhase(s,b,'hunt',.1);b.nextCast=s.clock+(low(b)?1.05:1.45);b.walkAt=s.clock+.28;
-  if(b.id==='sword')b.walkAt=s.clock+.72;
+  if(b.id==='sword')ifritRecovery(s,b);
  }
 }
 
@@ -254,15 +272,16 @@ function finishTravel(s,map,b,movement,hero){
   return;
  }
  if(movement.rush){
-  if(b.id==='shroud'&&low(b))addHazard(s,b,b.p,.7,1.5,.24,'landing');
-  if(b.id==='shroud'&&s.worn&&hyp(hero,b.attackAt)>1.1){
-   if(!b.baited){b.baited=true;s.revision++;event(s,'relicExpose',b.p,{id:b.id,life:.9});}
-   setPhase(s,b,'search',1.8);b.nextCast=s.clock+1.8;
-  }else if(b.id==='shroud'&&b.chain>0){
+  if(b.id==='shroud'&&bossLevel(b)===3&&b.chain===0)addHazard(s,b,b.p,.7,1.5,.24,'landing');
+  if(b.id==='shroud'&&b.chain>0){
    b.chain--;
-   b.attackAt={...(s.worn?(b.lastSeen??hero):hero)};
+   // Follow-up lunges commit to the newly visible shadow once, then stop
+   // tracking. Cloaking once and camping outside the first mark is not enough.
+   b.attackAt={...hero};
    b.face=towards(b.attackAt.x-b.p.x,b.attackAt.y-b.p.y,b.face);
    setPhase(s,b,'wind',.7);b.marks=[{...b.attackAt}];b.plan=relicAttackPlan(map,b);
+  }else if(b.id==='shroud'&&s.worn&&hyp(hero,b.attackAt)>1.1){
+   b.baited=true;expose(s,b);
   }else setPhase(s,b,'hunt',.1);
   b.nextCast=Math.max(b.nextCast,s.clock+(b.id==='sword'?.7:.9));b.walkAt=s.clock+.36;
  }
@@ -277,10 +296,14 @@ function travelShots(s,map,b,hero,dt,notify,harm){
   const to={x:from.x+pulse.vx*dt,y:from.y+pulse.vy*dt};
   pulse.age+=dt;
   if(pulse.turned&&hyp(nearestPoint(from,to,relicBossPosition(s)),relicBossPosition(s))<.7){
-   pulse.gone=true;hit(s,b,2,relicBossPosition(s),notify);if(!b.hp)return;
+   pulse.gone=true;
+   if(b.id==='crown'&&!bossOpen(b,s.clock)&&b.phase!=='reform'){
+    b.duel.returns++;b.duel.saved=true;s.revision++;event(s,'relicReflect',b.p,{id:b.id,life:.35});
+    if(b.duel.returns>=bossLevel(b)){expose(s,b);return;}
+   }
   }else if(!pulse.turned&&hyp(nearestPoint(from,to,hero),hero)<SHOT_RADIUS){
    const facing=DIRECTIONS[s.face],direction=unit(pulse.origin.x-hero.x,pulse.origin.y-hero.y);
-   if(pulse.gold&&s.focus&&facing[0]*direction.x+facing[1]*direction.y>.62){
+   if(pulse.gold&&s.focus&&facing[0]*direction.x+facing[1]*direction.y>(s.upgrades?.has('crown')?.38:.62)){
     pulse.turned=true;pulse.x=hero.x+direction.x*.55;pulse.y=hero.y+direction.y*.55;
     event(s,'relicReflect',hero,{id:b.id,life:.28});continue;
    }
@@ -313,14 +336,33 @@ function resolveHazards(s,b,hero,notify,harm){
 export function advanceRelicBoss(s,map,hero,notify,harm){
  const b=s.relicBoss;if(!b?.hp)return;
  const dt=Math.min(.08,Math.max(0,s.clock-b.updatedAt));b.updatedAt=s.clock;
+ b.duel.saved=true;
+ if(b.legacyReady){b.legacyReady=false;expose(s,b);return;}
+ if(b.duel.openUntil>0){
+  if(!bossOpen(b,s.clock))rearm(s,b);
+  return;
+ }
+ if(b.phase==='reform'){
+  if(s.clock>=b.until){setPhase(s,b,'hunt',.1);b.nextCast=s.clock+.5;b.walkAt=s.clock+.25;}
+  return;
+ }
  if(b.id==='shroud'&&!s.worn)b.lastSeen={...hero};
  moveBoss(s,map,b,hero,harm);if(s.relicBoss!==b||!b.hp)return;
  travelShots(s,map,b,hero,dt,notify,harm);if(s.relicBoss!==b||!b.hp)return;
  resolveHazards(s,b,hero,notify,harm);if(s.relicBoss!==b||!b.hp)return;
  if(b.followShot&&s.clock>=b.followShot.at){
-  shot(s,b,relicBossPosition(s),b.followShot.target,{gold:true,speed:4.5});b.followShot=null;
+  shot(s,b,relicBossPosition(s),b.followShot.target,{gold:false,speed:4.6});b.followShot=null;
+ }
+ if(b.phase==='chainWait'){
+  if(s.clock>=b.until)nextIfritStrike(s,map,b,hero);
+  return;
+ }
+ if(b.phase==='recover'){
+  if(s.clock>=b.until){b.guardReady=false;setPhase(s,b,'hunt',.1);b.nextCast=s.clock+.65;}
+  return;
  }
  if(b.phase==='stun'||b.phase==='search'||b.phase==='land'){
+  if(b.phase==='land'&&s.clock>=b.until&&b.id==='sword'){ifritRecovery(s,b);return;}
   if(s.clock>=b.until)setPhase(s,b,'hunt',.1);
   return;
  }

@@ -12,7 +12,14 @@
  text-shadow:none;color:#f3e7d6;text-align:center;
 }
 #bossStatus .bossCue{display:flex;align-items:center;justify-content:center;gap:5px}
-#bossStatus[data-duel-phase]:not([data-duel-phase=""]) .bossCue{display:none}
+#bossStatus[data-duel-phase]:not([data-duel-phase=""]) .bossCue{display:flex;font:11px/1.3 pop,sans-serif;max-width:260px}
+#bossStatus[data-duel-phase="open"]{border-color:#f2d994;background:#33302af2}
+.bossCycles{display:inline-flex;gap:5px;margin-left:7px;vertical-align:middle}
+.bossCycles i{display:block;width:7px;height:7px;transform:rotate(45deg);border:1px solid #b8a0b0;background:#827082}
+.bossCycles i[data-done="true"]{background:#423d43;border-color:#6d6466}
+.bossCycles i[data-active="true"]{background:#c9938b;border-color:#f0c2a6}
+.bossCycles i[data-open="true"]{background:#ffebac;border-color:#fff4d0}
+.bossCycles[hidden]{display:none}
 .duelAction{outline:2px solid #fff3ae;outline-offset:1px}
 
 .bossHealth{width:100px;height:5px;border:1px solid #b59b88;border-radius:3px;background:#382e3d;overflow:hidden}

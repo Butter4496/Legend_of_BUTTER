@@ -1,3 +1,4 @@
+import {bossOpen,openBossDuel} from '../worldtree-boss-cycles.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game,progress,attack,walk,tick,use} from '../worldtree-journey.js';
@@ -76,10 +77,10 @@ test('the same damage interval drives all enemy blinking and steady reduced-moti
 test('Uros shares post-hit protection without spending another opening hit or producing false shield feedback',()=>{
  const owned=['staff','bow','sword','rope','shroud','crown'];
  const s=game({v:1,scene:'heartwell',owned,equipped:'crown',court:{met:true,glass:true,procession:true},witch:{ring:true,ties:['reeds','rootspan']},root:{altar:true,shown:true,valve:'north',cooled:true,crossed:true}}),b=s.uros;
- Object.assign(b,{phase:'open',since:0,until:3});assert.ok(strikeUros(s,1,b.p,()=>{}));assert.equal(b.hp,7);assert.equal(b.openHits,1);
+ openBossDuel(s,b);assert.ok(strikeUros(s,1,b.p,()=>{}));assert.equal(b.hp,7);assert.equal(b.openHits,1);
  s.clock=.2;assert.ok(strikeUros(s,1,b.p,()=>{}));assert.equal(b.hp,7);assert.equal(b.openHits,1);assert.equal(s.events.filter(e=>e.type==='urosShield').length,0);
  s.clock=FOE_HURT_SECONDS;strikeUros(s,1,b.p,()=>{});assert.equal(b.hp,6);assert.equal(b.openHits,2);
- assert.equal(s.events.filter(e=>e.type==='urosHit').length,2);const saved=progress(s),resumed=game(saved);assert.deepEqual(progress(resumed),saved);assert.equal(resumed.uros.hurtUntil,undefined);
+ assert.equal(s.events.filter(e=>e.type==='urosHit').length,2);const saved=progress(s),resumed=game(saved);assert.deepEqual(progress(resumed),saved);assert.ok(foeInvulnerable(resumed.uros,resumed.clock),'reload preserves the remaining hit protection');
 });
 const bossFixture=()=>game({v:1,scene:'heartwell',p:{x:12,y:10},face:'up',owned:['staff','bow','sword','rope','shroud','crown'],equipped:'crown',court:{met:true,glass:true,procession:true},witch:{ring:true,ties:['reeds','rootspan']},root:{altar:true,shown:true,valve:'north',cooled:true,crossed:true}});
 const bossPhase=(s,phase)=>{
@@ -91,18 +92,17 @@ const bossPhase=(s,phase)=>{
  }
  assert.equal(s.uros?.phase,phase);
 };
-test('the boss opening cue follows real attack recovery, temporary protection and the spent two-hit allowance',()=>{
- const s=bossFixture();bossPhase(s,'open');assert.equal(urosOpening(s),true);
- strikeUros(s,1,s.uros.p,()=>{});assert.equal(s.uros.hp,7);assert.equal(urosOpening(s),false);
- pass(s,FOE_HURT_SECONDS-.001);assert.equal(urosOpening(s),false);
- pass(s,.002);assert.equal(urosOpening(s),true);strikeUros(s,1,s.uros.p,()=>{});
- assert.equal(s.uros.hp,6);assert.equal(s.uros.openHits,2);pass(s,FOE_HURT_SECONDS+.002);
- assert.equal(s.uros.phase,'open');assert.equal(foeInvulnerable(s.uros,s.clock),false);assert.equal(urosOpening(s),false);
- bossPhase(s,'float');bossPhase(s,'open');assert.equal(urosOpening(s),true,'the next actual opening has a new allowance');
+test('the boss opening cue follows a real mechanic, hurt recovery and the three-hit first segment',()=>{
+ const s=bossFixture();openBossDuel(s,s.uros);assert.ok(urosOpening(s));
+ for(const hp of [7,6,5]){
+  assert.ok(strikeUros(s,1,s.uros.p,()=>{}));assert.equal(s.uros.hp,hp);assert.equal(urosOpening(s),false);
+  pass(s,FOE_HURT_SECONDS+.002);
+ }
+ assert.equal(s.uros.phase,'reform');assert.equal(foeInvulnerable(s.uros,s.clock),false);assert.equal(urosOpening(s),false);
+ pass(s,1.2);assert.equal(bossOpen(s.uros,s.clock),false,'waiting through ordinary attacks cannot create a new opening');
 });
-test('a real reflected arrow cannot advertise a staff hit until the boss protection ends',()=>{
- const s=bossFixture();assert.ok(use(s));bossPhase(s,'stun');assert.equal(s.uros.hp,7);assert.equal(urosOpening(s),false);
- pass(s,FOE_HURT_SECONDS-.001);assert.equal(urosOpening(s),false);pass(s,.002);assert.equal(urosOpening(s),true);
- strikeUros(s,2,s.uros.p,()=>{});assert.equal(s.uros.hp,5);pass(s,FOE_HURT_SECONDS+.002);
- assert.equal(s.uros.phase,'stun');assert.equal(urosOpening(s),false,'the dazed pose can remain after its hit allowance is spent');
+test('a real reflected arrow opens a clean staff window without dealing damage or spending a staff hit',()=>{
+ const s=bossFixture();assert.ok(use(s));bossPhase(s,'stun');assert.equal(s.uros.hp,8);assert.ok(urosOpening(s));
+ assert.equal(s.uros.openHits,0);strikeUros(s,2,s.uros.p,()=>{});assert.equal(s.uros.hp,7);assert.equal(urosOpening(s),false);
+ pass(s,FOE_HURT_SECONDS-.001);assert.equal(urosOpening(s),false);pass(s,.002);assert.ok(urosOpening(s));
 });

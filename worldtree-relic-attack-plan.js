@@ -1,13 +1,12 @@
 import {DIRECTIONS,same,shift} from './worldtree-world.js?v=relic23';
+import {BOSS_HP,bossLevel,OPAL_GEMS,NETI_COILS,BELITA_HOOKS,opalNodes,netiNodes} from './worldtree-boss-cycles.js?v=cycles308';
 
-export const RELIC_BOSS_HP={staff:5,bow:5,sword:8,rope:5,shroud:8,crown:8};
+export const RELIC_BOSS_HP=Object.fromEntries(Object.entries(BOSS_HP).filter(([id])=>id!=='uros'));
 export const RELIC_BOSS_HOME={x:12,y:7};
-export const OPAL_GEMS=[{x:9,y:8},{x:15,y:8}];
-export const NETI_COILS=[{x:9,y:7},{x:15,y:7}];
-export const BELITA_HOOKS=[{x:9,y:10},{x:15,y:10}];
+export {OPAL_GEMS,NETI_COILS,BELITA_HOOKS};
 export const RELIC_ARENA={left:8,right:16,top:5,bottom:12};
 export const RUSH_RADIUS=.7,GROUND_PAD=.18,SHOT_RADIUS=.52;
-export const relicLow=b=>b.hp<=RELIC_BOSS_HP[b.id]/2;
+export const relicLow=b=>bossLevel(b)>1;
 export const relicHazardRadius=(h,clock)=>h.kind==='campfire'?h.radius*(.45+.55*Math.max(0,Math.min(1,(clock-h.start)/.16))):h.radius;
 const hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const floor=(map,p)=>map.tiles[Math.round(p.y)]?.[Math.round(p.x)]==='.';
@@ -22,7 +21,7 @@ export function relicArenaObstacle(map,p,b){
  if(p.x<a.left||p.x>a.right||p.y<a.top||p.y>a.bottom||!floor(map,p))return true;
  const tile={x:Math.round(p.x),y:Math.round(p.y)};
  if(map.props.some(o=>same(o,tile)))return true;
- const fixtures={staff:OPAL_GEMS,bow:NETI_COILS,rope:BELITA_HOOKS}[b.id];
+ const fixtures={staff:opalNodes(b),bow:netiNodes(b),rope:BELITA_HOOKS}[b.id];
  return !!fixtures?.some((at,i)=>same(at,tile)&&(b.id==='rope'||!(b.broken&(1<<i))));
 }
 function rushEnd(map,b,target){
@@ -64,8 +63,9 @@ export function relicAttackPlan(map,b){
  }else if(b.attack==='rain'){
   hazard(target,.15,.85,.28);
   if(low)for(const d of [[1.3,0],[-1.3,0],[0,1.3],[0,-1.3]])hazard(shift(target,...d),.48,.65,.22);
+  if(bossLevel(b)===3)for(const d of [[1.3,1.3],[-1.3,-1.3]])hazard(shift(target,...d),.82,.65,.22);
  }else if(b.attack==='rail'){
-  const coils=NETI_COILS.filter((_,i)=>!(b.broken&(1<<i)));
+  const coils=netiNodes(b).filter((_,i)=>!(b.broken&(1<<i)));
   for(const from of coils.length?coils:[at]){
    shot(from,target,{speed:5.4});
    if(low)shot(from,target,{speed:4.7,angle:.22});
@@ -83,11 +83,15 @@ export function relicAttackPlan(map,b){
  }else if(b.attack==='pendulum'){
   const right=b.round%4===1;
   for(let x=7;x<=17;x++)hazard({x,y:9},(right?x-7:17-x)*.075,.66,.13);
+  if(bossLevel(b)===3)for(let x=7;x<=17;x++)hazard({x,y:9},1.05+(right?17-x:x-7)*.075,.66,.13);
+  if(bossLevel(b)===3)for(const angle of [-.3,.3])shot(at,target,{angle,speed:3.5});
  }else if(b.attack==='chain'){
   for(const angle of low?[-.44,-.22,0,.22,.44]:[-.22,0,.22])shot(at,target,{angle,speed:4.2});
  }else if(b.attack==='gold'){
   shot(at,target,{gold:true,speed:4.5});
-  if(low)plan.followDelay=.48;
+  if(low)shot(at,target,{angle:.30,speed:3.9});
+  if(bossLevel(b)===3)shot(at,target,{angle:-.30,speed:3.9});
+  if(low)plan.followDelay=bossLevel(b)===3?.48:.62;
  }else if(b.attack==='fan'){
   const heading=Math.atan2(target.y-at.y,target.x-at.x);
   for(let i=0;i<8;i++){

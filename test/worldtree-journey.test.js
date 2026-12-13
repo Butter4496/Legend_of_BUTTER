@@ -1,3 +1,5 @@
+import {attack} from '../worldtree-journey.js';
+import {bossOpen,openBossDuel} from '../worldtree-boss-cycles.js';
 import test from 'node:test';
 import {contactSword} from './helpers/worldtree-contact.js';
 import assert from 'node:assert/strict';
@@ -513,8 +515,8 @@ test('Uros has physically returning shots and sheltering trunks; darkness, wrong
  for(const dt of [1/120,1/30,.1]){
   const early=lastChapter('heartwell',12,10);shoot(early);wait(early,.26,dt);assert.equal(early.uros.hp,8);assert.ok(early.events.some(e=>e.type==='urosShield'));
   const wrong=lastChapter('heartwell',12,10);use(wrong);walk(wrong,'down');wait(wrong,4.1,dt);assert.equal(wrong.uros.hp,8);assert.equal(wrong.hp,5);
-  const s=lastChapter('heartwell',12,10);use(s);wait(s,4,dt);assert.equal(s.uros.hp,7);assert.equal(s.uros.phase,'stun');
-  assert.ok(shoot(s));wait(s,.86,dt);assert.ok(shoot(s));wait(s,.86,dt);assert.equal(s.uros.hp,5);shoot(s);wait(s,.22,dt);assert.equal(s.uros.hp,5);
+  const s=lastChapter('heartwell',12,10);use(s);wait(s,4,dt);assert.equal(s.uros.hp,8);assert.ok(bossOpen(s.uros,s.clock));
+  assert.ok(shoot(s));wait(s,.86,dt);assert.ok(shoot(s));wait(s,.86,dt);assert.equal(s.uros.hp,8);go(s,12,7);for(let i=0;i<3;i++){assert.ok(attack(s));wait(s,.7,dt);}assert.equal(s.uros.hp,5);shoot(s);wait(s,.22,dt);assert.equal(s.uros.hp,5);
   const reload=game(progress(s));assert.equal(reload.uros.hp,5);assert.equal(reload.uros.shots.length,0);
   const cloak=lastChapter('heartwell',12,10,{equipped:'shroud',worn:true});wait(cloak,1.58,dt);assert.notDeepEqual(cloak.uros.aim,cloak.p);wait(cloak,1.8,dt);assert.equal(cloak.hp,5);
  }
@@ -524,14 +526,14 @@ test('rain lands on the marks and roots stop the advancing wave; victory ends ha
  const silent=()=>{};
  for(const dt of [1/120,.1]){
   const s=lastChapter('heartwell',12,10,{root:{...underground.root,marks:1},battleHp:4});
-  const o=s.uros;o.phase='watch';o.turn=2;o.until=s.clock;wait(s,dt,dt);assert.equal(o.phase,'rain');assert.deepEqual(o.marks.map(m=>[m.x,m.y])[0],[12,10]);
+  const o=s.uros;o.duel.bound=true;o.phase='watch';o.turn=2;o.until=s.clock;wait(s,dt,dt);assert.equal(o.phase,'rain');assert.deepEqual(o.marks.map(m=>[m.x,m.y])[0],[12,10]);
   wait(s,.85,dt);assert.equal(s.hp,5);wait(s,.5,dt);assert.equal(s.hp,4);
   for(const [point,safe] of [[{x:7,y:10},true],[{x:12,y:10},false]]){
-   const q=lastChapter('heartwell',point.x,point.y,{root:{...underground.root,marks:1}});q.uros.phase='watch';q.uros.turn=1;q.uros.until=0;
+   const q=lastChapter('heartwell',point.x,point.y,{root:{...underground.root,marks:1}});q.uros.duel.bound=true;q.uros.phase='watch';q.uros.turn=1;q.uros.until=0;
    wait(q,2.9,dt);assert.equal(q.hp,safe?5:4);
   }
   const low=lastChapter('heartwell',12,10,{root:{...underground.root,marks:1},battleHp:2});assert.equal(low.uros.hp,2);
-  low.uros.phase='open';assert.ok(strikeUros(low,2,low.uros.p,silent));assert.ok(low.root.defeated);
+  openBossDuel(low,low.uros);assert.ok(strikeUros(low,2,low.uros.p,silent));assert.equal(low.uros.hp,1);wait(low,.5,dt);assert.ok(strikeUros(low,1,low.uros.p,silent));assert.ok(low.root.defeated);
   for(let i=0;i<20;i++){const old=low.clock;low.clock+=.1;urosTime(low,map,low.p,old,.1,silent,()=>assert.fail('hazard after victory'));}
   assert.equal(low.uros,null);assert.ok(blocked(low,{x:12,y:3}));go(low,12,5);interact(low);assert.ok(low.root.ending);
   exitTo(low,'nave');exitTo(low,'hub');exitTo(low,'witch');

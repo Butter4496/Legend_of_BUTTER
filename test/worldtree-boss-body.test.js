@@ -5,6 +5,7 @@ import {relicBossPosition} from '../worldtree-relic-bosses.js';
 import {urosPosition} from '../worldtree-uros.js';
 import {DIRECTIONS,shift} from '../worldtree-world.js';
 import {bossBody} from '../worldtree-boss-contact.js';
+import {bossOpen} from '../worldtree-boss-cycles.js';
 
 const ids=['staff','bow','sword','rope','shroud','crown'];
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -44,7 +45,7 @@ test('a protected or exposed Neti stops a ground dash at contact without swallow
   const s=relic('bow',shift({x:12,y:8},...dir,-2)),b=s.relicBoss;
   b.p={x:12,y:8};b.phase='stun';b.until=99;b.broken=exposed?3:0;s.face=face;
   assert.ok(quickBow(s));pass(s,.45,dt,()=>assert.ok(gap(position(s),relicBossPosition(s))>=.72-1e-6,face+' '+dt));
-  assert.equal(b.hp,exposed?4:5);assert.equal(s.dashLeft,0);assert.equal(s.motion,null);
+  assert.equal(b.hp,5);assert.equal(bossOpen(b,s.clock),exposed);assert.equal(s.dashLeft,0);assert.equal(s.motion,null);
   const saved=progress(s);assert.deepEqual(progress(game(saved)),saved);
  }
 });
@@ -110,12 +111,12 @@ test('Uros chooses a clear alternate perch when the next landing is occupied',()
  tick(s,.01);assert.equal(b.phase,'float');assert.deepEqual(b.to,{x:15,y:7});
  pass(s,.8,1/120,()=>assert.ok(gap(position(s),urosPosition(s))>=.72-1e-6));
 });
-test('a body stops a root pull without cancelling its real bound hit and stun',()=>{
+test('a body stops a root pull without cancelling the real bound state or inventing direct damage',()=>{
  const s=uros({x:12,y:8}),b=s.uros,hp=b.hp;s.root.bound=true;
  b.p={x:12,y:6};b.phase='forkPull';b.since=0;b.until=.66;
  b.pin={origin:{...b.p},pulled:{x:12,y:9},at:{x:12,y:9},hooked:false,posts:[]};
  pass(s,.8,1/120,()=>assert.ok(gap(position(s),urosPosition(s))>=.72-1e-6));
- assert.equal(b.hp,hp-1);assert.equal(b.phase,'stun');assert.ok(s.root.bound);assert.equal(b.pin,null);
+ assert.equal(b.hp,hp);assert.ok(b.duel.bound);assert.ok(s.root.bound);assert.equal(b.pin,null);
 });
 test('a legacy overlap can be escaped in every direction and a defeated body never reserves a tile',()=>{
  for(const id of [...ids,'uros'])for(const face of Object.keys(DIRECTIONS)){

@@ -7,6 +7,7 @@ const cell=128,foot=118;
 export function relicCastPose(name,boss,clock){
  const active=boss.phase==='rush'||boss.phase==='wind'&&clock-boss.since>(boss.until-boss.since)*.35;
  if(active)return 2;
+ if(boss.phase==='stun')return 1;
  if(boss.phase==='salute')return 1;
  const pose=residentPose('neti',clock+(name==='shady'?1.3:0));
  return name==='shady'&&pose===2?0:pose;

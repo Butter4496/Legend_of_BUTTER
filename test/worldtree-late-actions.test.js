@@ -46,7 +46,7 @@ test('queued late-game actions respect cast recovery and cancel when leaving or 
   if(leave)walk(s,'right');pass(s,.5);assert.equal(s.root.valve,leave?'shut':'north');assert.equal(s.buffer,null);
  }
  for(const expired of [false,true]){
-  const s=fork();use(s);interact(s);assert.ok(s.buffer);assert.equal(s.uros.pin.hooked,false);
+  const s=fork();s.face='left';use(s);s.face='up';interact(s);assert.ok(s.buffer);assert.equal(s.uros.pin.hooked,false);
   if(expired)s.uros.until=.1;pass(s,.4);assert.equal(s.uros.pin.hooked,!expired);assert.equal(s.buffer,null);
  }
 });

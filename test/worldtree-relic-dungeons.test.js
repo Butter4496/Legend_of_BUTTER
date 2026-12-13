@@ -7,6 +7,7 @@ import {DIRECTIONS,same,shift} from '../worldtree-world.js';
 import {maxHealth} from '../worldtree-health.js';
 import {grassReward} from '../worldtree-journey-forage.js';
 import {RELIC_BOSS_HP,OPAL_GEMS,NETI_COILS,BELITA_HOOKS,relicBossPosition,relicBossAction} from '../worldtree-relic-bosses.js';
+import {bossOpen,openBossDuel} from '../worldtree-boss-cycles.js';
 
 const ids=TREASURES.map(item=>item.id);
 const local=(scene,owned=ids,extra={})=>game({v:1,scene,owned,intro:3,...extra},{campaign:true});
@@ -96,22 +97,16 @@ const door=(label)=>map.exits.find(e=>e.to.endsWith('-'+label)&&!e.relicShortcut
  const bossMap=SCENES[s.scene];assert.ok(s.relicBoss);
  const health=maxHealth(s);
  // Isolate the victory reward/exit from the encounter AI tested below.
- // Reach the exposed-body stage, then use actual attacks and returned shots.
+ // Isolate the victory reward from mechanics (all three real mechanic cycles
+ // are covered in worldtree-boss-cycles.test.js), then use actual Z contacts.
  const guardian=s.relicBoss;
  guardian.broken=3;guardian.baited=true;guardian.phase='stun';guardian.until=1e6;
  for(let n=0;n<RELIC_BOSS_HP[id]+1&&guardian.hp;n++){
-  guardian.phase='stun';guardian.until=1e6;
+  if(!bossOpen(guardian,s.clock)){guardian.phase='hunt';openBossDuel(s,guardian);}
   guardian.p={x:12,y:7};guardian.move=null;guardian.face='down';
   s.melee=null;s.motion=null;s.buffer=null;s.dashLeft=0;s.focus=false;s.worn=false;
-  s.p=id==='shroud'||id==='sword'?{x:12,y:6}:{x:12,y:8};
-  turn(s,id==='shroud'||id==='sword'?'down':'up');
-  if(id==='bow'){
-   s.p={x:12,y:9};assert.ok(quickBow(s));wait(s,.26);
-  }else if(id==='crown'){
-   s.p={x:12,y:10};turn(s,'up');assert.ok(use(s));
-   guardian.shots.push({x:12,y:9.8,vx:0,vy:4.5,gold:true,turned:false,age:0,origin:{x:12,y:7}});
-   wait(s,.7);s.focus=false;
-  }else{assert.ok(attack(s));wait(s,.45);}
+  s.p={x:12,y:8};turn(s,'up');
+  assert.ok(attack(s));wait(s,.45);
   wait(s,.7);
  }
  assert.equal(s.relicBoss.hp,0);
@@ -165,7 +160,7 @@ test('ordinary dungeon keepers protect the small key, and opened doors and monst
  assert.equal(s.foes.length,0);
 });
 
-test('Uros locks his final ring against physical attacks and falls to a returned shot',async()=>{
+test('Uros final ring opens through the tool mechanic and falls only to the real staff contact',async()=>{
  const {strikeUros}=await import('../worldtree-uros.js');
  const scene='heartwell';
  const s=local(scene,ids,{p:{x:12,y:8},face:'up',equipped:'crown',battleHp:1,
@@ -175,9 +170,12 @@ test('Uros locks his final ring against physical attacks and falls to a returned
  s.uros.phase='open';s.uros.until=s.clock+.05;
  const hp=maxHealth(s);
  assert.ok(strikeUros(s,2,s.uros.p,()=>{}));assert.equal(s.uros.hp,1);
+ s.uros.duel.bound=true;s.uros.duel.returns=1;
  // Ordinary in-flight gold shot returning along the same collision path.
  s.uros.shots.push({x:12,y:6.8,vx:0,vy:-7.15,turned:true,age:.1,origin:{x:12,y:8},span:2});
  wait(s,.08);
+ assert.equal(s.uros.hp,1);assert.ok(bossOpen(s.uros,s.clock));
+ assert.ok(strikeUros(s,1,s.uros.p,()=>{}));
  assert.ok(s.root.defeated);assert.equal(maxHealth(s),hp+1);
 });
 
@@ -242,17 +240,18 @@ test('Neti’s coils accept any actual dash contact, while the protected body ta
  }
  assert.equal(b.broken,3);
  s.p={x:12,y:9};s.motion=null;s.buffer=null;s.dashLeft=0;turn(s,'up');
- wait(s,.55);assert.ok(quickBow(s));wait(s,.26);assert.equal(b.hp,4);
+ wait(s,.55);assert.ok(quickBow(s));wait(s,.26);assert.equal(b.hp,5);assert.ok(bossOpen(b,s.clock));
+ s.p={x:12,y:8};s.motion=null;s.face='up';assert.ok(attack(s));wait(s,.45);assert.equal(b.hp,4);
 });
-test('Ifrit guards his facing during pursuit and one resolved sword contact respects hurt protection',()=>{
+test('Ifrit needs a real sword counter from his lowered guard before staff damage respects hurt protection',()=>{
  const s=local('relic-sword-boss',ids,{p:{x:12,y:8},face:'up'});
- const b=s.relicBoss;b.phase='stun';b.until=1e6;
- assert.ok(attack(s));wait(s,.45);assert.equal(b.hp,8);
+ const b=s.relicBoss;b.phase='recover';b.guardReady=true;b.until=1e6;
+ assert.ok(use(s));wait(s,.45);assert.equal(b.hp,8);assert.ok(!bossOpen(b,s.clock));
  s.p={x:12,y:6};turn(s,'down');
- assert.ok(attack(s));wait(s,.15);assert.equal(b.hp,6);
- assert.ok(relicBossAction(s,SCENES[s.scene],'sword','down',()=>{}));
- assert.equal(b.hp,6);
- wait(s,.75);assert.ok(attack(s));wait(s,.15);assert.equal(b.hp,4);
+ assert.ok(use(s));wait(s,.15);assert.equal(b.hp,8);assert.ok(bossOpen(b,s.clock));
+ wait(s,.45);assert.ok(attack(s));wait(s,.15);assert.equal(b.hp,7);
+ assert.ok(relicBossAction(s,SCENES[s.scene],'staff','down',()=>{}));assert.equal(b.hp,7);
+ wait(s,.75);assert.ok(attack(s));wait(s,.15);assert.equal(b.hp,6);
 });
 test('Belita’s pendulum breaks the tied support without killing her, and rope can then bind her body',()=>{
  const s=local('relic-rope-boss',ids,{p:{x:9,y:11},face:'up',equipped:'staff'});
@@ -260,9 +259,16 @@ test('Belita’s pendulum breaks the tied support without killing her, and rope 
  assert.ok(use(s));assert.equal(b.tied,0);assert.equal(b.hp,5);
  b.phase='wind';b.attack='pendulum';b.round=1;b.until=s.clock;b.attackAt={...s.p};
  wait(s,.6);assert.equal(b.broken,1);assert.equal(b.hp,5);assert.ok(!s.dungeons.cleared.has('rope'));
+ b.p={x:12,y:7};b.move=null;s.p={x:12,y:9};turn(s,'up');wait(s,.31);assert.ok(use(s));
+ assert.ok(bossOpen(b,s.clock));s.p={x:12,y:8};
+ assert.ok(attack(s));wait(s,.7);assert.ok(attack(s));wait(s,1.6);
+ assert.equal(b.hp,3);assert.equal(b.broken,0);
+ s.p={x:9,y:11};turn(s,'up');assert.ok(use(s));
+ b.phase='wind';b.attack='pendulum';b.round=1;b.until=s.clock;b.attackAt={...s.p};b.plan=null;
+ wait(s,.6);assert.equal(b.broken,1);
  s.p={x:15,y:11};wait(s,.31);turn(s,'up');assert.ok(use(s));
  b.phase='wind';b.attack='pendulum';b.round=3;b.until=s.clock;b.attackAt={...s.p};
- wait(s,.9);assert.equal(b.broken,3);assert.equal(b.hp,5);
+ wait(s,.9);assert.equal(b.broken,3);assert.equal(b.hp,3);
  b.p={x:12,y:7};b.move=null;s.p={x:12,y:9};turn(s,'up');wait(s,.31);
  assert.ok(use(s));assert.equal(b.phase,'stun');assert.equal(s.equipped,'staff');
 });
@@ -284,10 +290,13 @@ test('crown reflection is a physical return shot from any floor tile, and pink s
  assert.ok(use(s));assert.equal(s.equipped,'staff');assert.ok(s.focus);
  b.shots.push({x:12,y:9.8,vx:0,vy:4.5,gold:true,turned:false,age:0,origin:{x:12,y:7}});
  wait(s,.02);assert.ok(b.shots[0].turned);assert.equal(b.hp,8);
- wait(s,.5);assert.equal(b.hp,6);assert.equal(s.hp,5);
+  wait(s,.5);assert.equal(b.hp,8);assert.ok(bossOpen(b,s.clock));assert.equal(s.hp,5);
+  // A separate armoured state isolates pink-projectile contact from the
+  // cleared projectiles intentionally removed during a real opening.
+  b.duel.openUntil=0;b.phase='hunt';b.nextCast=b.walkAt=s.clock+99;
  b.shots.push({x:12,y:9.8,vx:0,vy:4.5,gold:false,turned:false,age:0,origin:{x:12,y:7}});
  wait(s,.02);assert.equal(s.hp,4);
- assert.equal(b.hp,6);
+ assert.equal(b.hp,8);
 });
 test('Erpin’s burst aims one pink shot at the committed location and cannot be camped behind a raised crown',()=>{
  const s=local('relic-crown-boss',ids,{p:{x:12,y:10},face:'up',equipped:'crown'});

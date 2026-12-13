@@ -1,4 +1,4 @@
-import {refined} from './worldtree-treasure-growth.js?v=dungeons293';
+import {refined} from './worldtree-treasure-growth.js?v=cycles308';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 
 export const CROWN_RETURN_WINDOW=.28;

@@ -12,21 +12,21 @@ import {towards} from './worldtree-facing.js?v=turn11';
 import {SENTRY,SENTRY_HP,sentryArmoured} from './worldtree-sentry.js?v=foundry68';
 import {BASE_HP,maxHealth} from './worldtree-health.js?v=dungeons293';
 import {staffReach,staffCounterContact,staffCounterCue} from './worldtree-strikes.js?v=release291';
-import {staffScale,SHROUD_AMBUSH} from './worldtree-treasure-growth.js?v=dungeons293';
-import {reflectFieldPulse,guardFieldPulse} from './worldtree-crown-return.js?v=dungeons293';
+import {staffScale,SHROUD_AMBUSH} from './worldtree-treasure-growth.js?v=cycles308';
+import {reflectFieldPulse,guardFieldPulse} from './worldtree-crown-return.js?v=cycles308';
 import {finishReflection} from './worldtree-glass.js?v=reflect247';
 import {mobileFoe,noticeFoe,observeFoe,pursuitStep,separateFoeStep} from './worldtree-foe-awareness.js?v=volley252';
 import {advanceCrag} from './worldtree-crag.js?v=crag76';
 import {advanceWeights,WEIGHT_RAILS} from './worldtree-weight-motion.js?v=sluice82';
 import {SLUICE_STONE,SLUICE_HP,sluicePack,outsideSluice,stoneArmoured} from './worldtree-sluice.js?v=sluice82';
 import {foeInvulnerable,markFoeHurt} from './worldtree-foe-hurt.js?v=combat201';
-import {recoveringContact} from './worldtree-contact-feedback.js?v=combat201';
+import {recoveringContact} from './worldtree-contact-feedback.js?v=cycles308';
 import {MIST_WARDEN,WARDEN_HP,wardenPending,wardenOpen,wardenArmoured,advanceWarden} from './worldtree-mist-warden.js?v=hop244';
 import {firstDashContact,finishDashContact,advanceFinisher,interruptFinisher} from './worldtree-finisher.js?v=contact264';
 import {touchdownContact,occupiedTouchdown,returnLanding} from './worldtree-touchdown.js?v=return262';
 import {INSPECTOR} from './worldtree-yard.js?v=circuit142';
 
-import {relicPatrols} from './worldtree-relic-dungeons.js?v=body307';
+import {relicPatrols} from './worldtree-relic-dungeons.js?v=cycles308';
 
 export const MAX_HP=BASE_HP;
 // Numbers index the approved Trickcal field cast. Patrols leave a way around each encounter.

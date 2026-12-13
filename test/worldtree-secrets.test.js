@@ -1,3 +1,4 @@
+import {bossOpen} from '../worldtree-boss-cycles.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game,progress,walk,tick,equip,use,interact,nearby,blocked,gateOpen,quickBow,bowCrossing} from '../worldtree-journey.js';
@@ -123,11 +124,11 @@ test('bow refinement changes the actual recovery and shroud refinement changes a
   assert.ok(quickBow(s));wait(s,.4);assert.equal(quickBowState(s).kind,upgraded?'ready':'waiting');
  }
 });
-test('refined crown returns the real boss shot for two damage, while the ordinary crown returns one',()=>{
+test('refined crown widens the real boss reflection angle without damage or skipping a mechanic stage',()=>{
  for(const upgraded of [false,true]){
-  const s=game({v:1,scene:'heartwell',p:{x:12,y:10},face:'up',owned,equipped:'crown',upgrades:upgraded?['crown']:[],court:{glass:true,procession:true},witch:{ring:true,ties:['reeds','rootspan']},root:{altar:true,shown:true,cooled:true,crossed:true}});
-  assert.ok(use(s));for(let t=0;t<15&&s.uros.phase!=='stun';t+=.02)tick(s,.02);
-  assert.equal(s.uros.phase,'stun');assert.equal(s.uros.hp,upgraded?6:7);assert.ok(s.events.some(e=>e.type==='returnLight'));
+  const s=game({v:1,scene:'heartwell',p:{x:16,y:8},face:'up',owned,equipped:'crown',upgrades:upgraded?['crown']:[],court:{glass:true,procession:true},witch:{ring:true,ties:['reeds','rootspan']},root:{altar:true,shown:true,cooled:true,crossed:true}});
+  assert.ok(use(s));let returned=false;for(let t=0;t<4.3;t+=.02){tick(s,.02);returned||=s.events.some(e=>e.type==='returnLight');}
+  assert.equal(s.uros.hp,8);assert.equal(bossOpen(s.uros,s.clock),upgraded);assert.ok(returned);
  }
 });
 test('refined rope catches an actual moving ring from the extra third approach tile',async()=>{

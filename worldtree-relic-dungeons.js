@@ -1,42 +1,43 @@
 import {DIRECTIONS, same, shift} from './worldtree-world.js?v=relic23';
-import {RELIC_BOSS_HOME,RELIC_BOSS_HP,OPAL_GEMS,NETI_COILS,relicBossPosition,relicBossBack,opalLit,restoreRelicBoss,packRelicBoss,relicBossSolid,relicBossAction,relicBossRopeTarget,advanceRelicBoss} from './worldtree-relic-bosses.js?v=body307';
-export {RELIC_BOSS_HP,OPAL_GEMS,NETI_COILS,BELITA_HOOKS,relicBossPosition,packRelicBoss} from './worldtree-relic-bosses.js?v=body307';
+import {bossTool,bossOpen,bossLevel,opalNodes,netiNodes,devicesBroken,nextOpalNode} from './worldtree-boss-cycles.js?v=cycles308';
+import {RELIC_BOSS_HOME,RELIC_BOSS_HP,OPAL_GEMS,NETI_COILS,relicBossPosition,relicBossBack,opalLit,restoreRelicBoss,packRelicBoss,relicBossSolid,relicBossAction,relicBossRopeTarget,advanceRelicBoss} from './worldtree-relic-bosses.js?v=cycles308';
+export {RELIC_BOSS_HP,OPAL_GEMS,NETI_COILS,BELITA_HOOKS,relicBossPosition,packRelicBoss} from './worldtree-relic-bosses.js?v=cycles308';
 
 export const RELIC_DUNGEONS = {
  staff: {
   title:'꺼진 등대', boss:'오팔', trial:'보석빛 시험', source:['witch','mistletoe'], color:'#9889ab',
   lanes:[[6,10,10,10],[18,10,14,10]], wind:'보석 낙하 지점', striking:'보석 낙하',
-  hint:'등불에 드러나는 양쪽 보석이 양산을 지탱한다.',
+  hint:'등불에 드러난 보석을 깨면 지팡이로 공격할 틈이 생긴다. 다시 세운 보석은 수와 순서가 달라진다.',
   greeting:'내 양산 밑에는 빛이 잘 안 닿거든. 어디, 그 지팡이를 좀 가까이 가져와 봐!'
  },
  bow: {
   title:'묻힌 집의 시계실', boss:'네티', trial:'발굴 장비 시험', sheet:'relicCast', source:['netiStore','bowShelf'], color:'#c49256',
   lanes:[[6,10,10,10],[18,8,14,8]], wind:'선로에서 옆으로 피하기', striking:'전류 통과',
-  hint:'발굴 장비 양옆의 전지가 네티의 보호막을 유지한다. 활의 질주가 전지까지 닿는다.',
+  hint:'전지는 활의 질주로 끊는다. 보호막이 다시 세워진 뒤에는 전지를 끊고 본체에도 질주해야 지팡이로 공격할 틈이 생긴다.',
   greeting:'옛집의 고무줄총은 챙겼어? 좋아, 장비가 고장 나면 내가 직접 뛰겠어!'
  },
  sword: {
   title:'불씨 제련소', boss:'이프리트', trial:'불씨 대련', sheet:'npcs', source:['hearth','ifrit'], color:'#ba6951',
   lanes:[[8,11,8,8],[16,7,16,10]], wind:'불길 밖으로 피하기', striking:'불길이 번진다',
-  hint:'이프리트는 앞을 검으로 막는다. 불붙은 바닥을 벗어나고, 높이 뛰어오르면 착지 지점에서 떨어지자.',
+  hint:'연속 공격이 끝나 검을 내리면 옆이나 뒤에서 검으로 자세를 무너뜨린다. 드러난 틈은 지팡이로 공격한다.',
   greeting:'하핫! 앞은 내가 지킨다. 네가 그 검을 어디까지 들고 갈지 보자!'
  },
  rope: {
   title:'매달린 왕궁', boss:'벨리타', trial:'종추 매듭 시험', sheet:'npcs', source:['witchCourt','belita'], color:'#a27367',
   lanes:[[6,10,9,10],[18,9,15,9]], wind:'종추가 지나갈 줄', striking:'종추가 휩쓴다',
-  hint:'종추 난간의 두 고리는 벨리타의 보호막과 연결된다. 보호막이 풀리면 밧줄로 벨리타를 직접 붙들 수 있다.',
+  hint:'고리를 밧줄로 묶고 종추에 끊어지게 한다. 필요한 고리를 끊은 뒤 본체를 붙들면 지팡이 공격 기회가 생긴다.',
   greeting:'종추가 지나갈 때마다 난간의 고리가 흔들리는구나. 단단히 묶어 두겠느냐?'
  },
  shroud: {
   title:'안개 종묘', boss:'셰이디', trial:'그림자 추격전', sheet:'relicCast', source:['loomhouse','veroo'], color:'#659b91',
   lanes:[[7,11,7,8],[17,7,17,10]], wind:'마지막 발자국을 노림', striking:'그림자 사슬 베기',
-  hint:'셰이디는 마지막으로 본 발자국까지 쫓아온다. 수의로 시선을 끊으면 등 뒤 문양이 드러난다.',
+  hint:'수의로 시선을 끊고 마지막 돌진까지 헛치게 한다. 뒤의 공략에서는 새 그림자를 노리는 후속 돌진도 피해야 한다.',
   greeting:'발자국 찾았다. 어라, 갑자기 사라지면 내가 어디를 베게 될까?'
  },
  crown: {
   title:'빛이 잠긴 회랑', boss:'에르핀', trial:'왕관 빛 겨루기', sheet:'queenHome', source:['throneHall','royalErpin'], color:'#caaa57',
   lanes:[[6,11,6,7],[18,7,18,11]], wind:'마력탄 준비', striking:'마력탄이 날아온다',
-  hint:'금빛 탄환은 왕관을 마주 세워 돌려보낼 수 있다. 분홍 마력은 흩어져 날아온다.',
+  hint:'금빛은 왕관으로 반사하고 분홍 후속탄은 피한다. 한 번, 두 번, 세 번 반사해 방어가 무너지면 지팡이로 공격한다.',
   greeting:'왕관을 들었으면 받아 봐! 이것까지 돌려보내면 간식 내기에서 버터가 이기는 거다!'
  }
 };
@@ -205,8 +206,9 @@ export const relicRopeCatch={x:15,y:9};
 export const relicCrownPlates=[{x:11,y:11},{x:12,y:11},{x:13,y:11}];
 const bowRail=[{x:12,y:10},{x:12,y:9},{x:12,y:8}];
 export const relicReturnSeconds=.26;
-const useTools=new Set(['staff','rope','shroud','crown']);
+const useTools=new Set(['staff','sword','rope','shroud','crown']);
 export function relicUseTool(s){
+ if(s.uros?.hp)return bossTool(s.uros);
  const id=s.relicBoss?.id;
  return s.relicBoss?.hp&&useTools.has(id)&&s.owned.includes(id)?id:s.equipped;
 }
@@ -271,33 +273,33 @@ export function advanceRelicRoom(s,map,p,notify,harm){
 }
 export function relicBossView(s) {
  const b=s.relicBoss;if(!b?.hp)return null;
- const id=b.id,d=RELIC_DUNGEONS[id],at=relicBossPosition(s);
- const attacking=b.phase==='wind'||b.phase==='rush'||b.phase==='leap';
- const descriptions={hunt:'이동 중',wind:d.wind,rush:'돌진 중',stun:'묶인 자세',search:'버터를 놓침'};
- let status=descriptions[b.phase]??d.striking,key=null,marker=null;
- if(id==='staff'){
-  const target=OPAL_GEMS.find((p,i)=>!(b.broken&(1<<i))&&distance(s.p,p)<=2);
-  if(target){marker=target;key=s.lanternOn?'Z':'X';}
-  else if(b.broken===3&&distance(s.p,at)<2.3){key=s.lanternOn?'Z':'X';marker=at;}
+ const id=b.id,d=RELIC_DUNGEONS[id],at=relicBossPosition(s),level=bossLevel(b),open=bossOpen(b,s.clock);
+ let status='',key=null,marker=null;
+ if(open){status='방어 무너짐 · 지팡이로 공격';key='Z';marker=at;}
+ else if(b.phase==='reform')status='방어 복구 · 다시 기믹 공략';
+ else if(id==='staff'){
+  const nodes=opalNodes(b),next=nextOpalNode(b);
+  status='보석 '+nodes.filter((_,i)=>b.broken&(1<<i)).length+'/'+nodes.length+(level===3?' · 빛나는 순서':'');
+  marker=nodes.find((p,i)=>!(b.broken&(1<<i))&&(next==null||next===i));key=s.lanternOn?'Z':'X';
  }else if(id==='bow'){
-  const target=b.broken===3?at:NETI_COILS.find((p,i)=>!(b.broken&(1<<i))&&distance(s.p,p)<4.5);
-  if(target){
-   const [dx,dy]=DIRECTIONS[s.face],x=target.x-s.p.x,y=target.y-s.p.y;
-   if(x*dx+y*dy>.2&&x*dx+y*dy<4.6&&Math.abs(x*dy-y*dx)<.9){key='V';marker=s.p;}
-  }
+  const nodes=netiNodes(b);
+  status=devicesBroken(b)?'보호막 흔들림 · 본체에 질주':'전지 '+nodes.filter((_,i)=>b.broken&(1<<i)).length+'/'+nodes.length+' · 활 질주';
+  marker=devicesBroken(b)?at:nodes.find((_,i)=>!(b.broken&(1<<i)));key='V';
  }else if(id==='sword'){
-  const skill={cleave:'검 베기',scorch:'지글짝 보글짝',campfire:'캠프파이어'}[b.attack];
-  if(skill)status=skill+(b.phase==='wind'?' · 준비':b.phase==='leap'?' · 공중':b.phase==='land'?' · 착지':'');
-  const [dx,dy]=DIRECTIONS[b.face];
-  if(b.phase!=='leap'&&distance(s.p,at)<1.7&&(s.p.x-at.x)*dx+(s.p.y-at.y)*dy<-.2){key='Z';marker=s.p;}
+  if(b.phase==='recover'&&b.guardReady){status='검을 내림 · 옆뒤에서 검으로';key='X';marker=relicBossBack(b,at);}
+  else status=level+'연속 공격 · 마지막 빈틈 기다리기';
  }else if(id==='rope'){
-  const target=relicBossRopeTarget(s);if(target){key='X';marker=target;}
+  const nodes=bossLevel(b)===1?[{x:9,y:10}]:[{x:9,y:10},{x:15,y:10}];
+  status=devicesBroken(b)?'난간 풀림 · 본체를 밧줄로':'고리를 묶고 종추로 끊기';
+  marker=devicesBroken(b)?at:nodes.find((_,i)=>!(b.broken&(1<<i)));key='X';
  }else if(id==='shroud'){
-  if(!b.baited&&!s.worn){key='X';marker=s.p;}
- }else if(id==='crown'&&!s.focus&&b.shots.some(shot=>shot.gold&&!shot.turned&&Math.hypot(s.p.x-shot.x,s.p.y-shot.y)<5)){
-  key='X';marker=s.p;
+  status=level+'연속 추격 · 수의로 마지막까지 피하기';
+  if(!s.worn){key='X';marker=s.p;}
+ }else if(id==='crown'){
+  status='금빛 반사 '+b.duel.returns+'/'+level;
+  if(!s.focus){key='X';marker=s.p;}
  }
- return {name:d.boss,status,key,marker,hp:b.hp,maxHp:RELIC_BOSS_HP[id],phase:attacking?'danger':'waiting'};
+ return {name:d.boss,status,level,open,key,marker,hp:b.hp,maxHp:RELIC_BOSS_HP[id],phase:open?'open':b.phase==='reform'?'reform':'guarded'};
 }
 export const relicBossPoint=bossPoint;
 export const relicKnot=shroudKnot;

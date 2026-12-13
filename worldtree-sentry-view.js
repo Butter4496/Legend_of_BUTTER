@@ -1,17 +1,18 @@
-import {relicBossPosition,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=body307';
-import {relicAttackPlan,relicWarningBounds,GROUND_PAD} from './worldtree-relic-attack-plan.js?v=body307';
+import {relicBossPosition,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=cycles308';
+import {opalNodes,netiNodes} from './worldtree-boss-cycles.js?v=cycles308';
+import {relicAttackPlan,relicWarningBounds,GROUND_PAD} from './worldtree-relic-attack-plan.js?v=cycles308';
 import {PATROL_SIZE,PATROL_FOOT} from './worldtree-patrol-geometry.js?v=volley252';
 import {SENTRY} from './worldtree-sentry.js?v=foundry68';
-import {fitLandmarks} from './worldtree-reflection-view.js?v=dungeons293';
-import {duelClear,advanceDuelView} from './worldtree-duel-view.js?v=body307';
-import {blocked,DASH_STEP} from './worldtree-journey.js?v=body307';
-import {SCENES} from './worldtree-journey-world.js?v=body307';
+import {fitLandmarks} from './worldtree-reflection-view.js?v=cycles308';
+import {duelClear,advanceDuelView} from './worldtree-duel-view.js?v=cycles308';
+import {blocked,DASH_STEP} from './worldtree-journey.js?v=cycles308';
+import {SCENES} from './worldtree-journey-world.js?v=cycles308';
 import {DIRECTIONS,shift,same} from './worldtree-world.js?v=relic23';
 import {wardenOf} from './worldtree-mist-warden.js?v=hop244';
-import {foePosition} from './worldtree-journey-combat.js?v=body307';
+import {foePosition} from './worldtree-journey-combat.js?v=cycles308';
 import {mobileFoe} from './worldtree-foe-awareness.js?v=volley252';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
-import {weightPosition} from './worldtree-river.js?v=body307';
+import {weightPosition} from './worldtree-river.js?v=cycles308';
 import {sluicePack} from './worldtree-sluice.js?v=sluice82';
 
 const hero=butterBounds;
@@ -180,7 +181,7 @@ export function relicBossComposition(s,p){
  const boss=s.relicBoss;if(!boss?.hp)return null;
  const at=relicBossPosition(s);
  const live=[{...hero(p),top:p.y-1.45},creature(at,'relic-boss')];
- const fixtures={staff:OPAL_GEMS,bow:NETI_COILS,rope:BELITA_HOOKS}[boss.id]??[];
+ const fixtures={staff:opalNodes(boss),bow:netiNodes(boss),rope:BELITA_HOOKS}[boss.id]??[];
  for(const [i,fixture] of fixtures.entries()){
   if(!(boss.broken&(1<<i)))live.push({...mark(fixture),top:fixture.y-1.2,id:'relic-fixture-'+i});
  }

@@ -1,7 +1,7 @@
 import {DIRECTIONS,same} from './worldtree-world.js?v=relic23';
 import {towards} from './worldtree-facing.js?v=turn11';
 import {firstCover} from './worldtree-patrol.js?v=volley252';
-import {refined} from './worldtree-treasure-growth.js?v=dungeons293';
+import {refined} from './worldtree-treasure-growth.js?v=cycles308';
 
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const round=p=>({x:Math.round(p.x),y:Math.round(p.y)});
@@ -75,9 +75,9 @@ function loose(s,notify,why){
  const pin=s.uros.pin;pin.hooked=false;tag(s,'forkSlip',pin.at);
  set(s,'forkBack',.52);notify(s,why,2.1);
 }
-export function thornTime(s,map,hero,notify,injure,hit){
+export function thornTime(s,map,hero,notify,injure,hit,heldTool=s.equipped){
  const b=s.uros,pin=b?.pin;if(!pin||!forkPhases.has(b.phase))return false;
- if(b.phase==='forkGround'&&pin.hooked&&(s.equipped!=='rope'||distance(pin.at,hero)>7.15)){
+ if(b.phase==='forkGround'&&pin.hooked&&(heldTool!=='rope'||distance(pin.at,hero)>7.15)){
   loose(s,notify,'밧줄이 느슨해졌다. 우로스가 무기를 되당긴다.');return true;
  }
  if(s.clock+1e-8<b.until)return true;
@@ -94,10 +94,10 @@ export function thornTime(s,map,hero,notify,injure,hit){
   if(pin.hooked)loose(s,notify,'고리를 매기 전에 줄이 풀렸다.');
   else{set(s,'forkBack',.52);tag(s,'forkSlip',pin.at);}
   break;
- case 'forkBack':b.pin=null;b.openHits=0;set(s,'open',1.06);break;
+ case 'forkBack':b.pin=null;b.openHits=0;set(s,b.duel?'watch':'open',b.duel?.65:1.06);break;
  case 'forkPull':
-  b.p={...pin.pulled};b.pin=null;b.openHits=0;hit(s,1,notify);
-  if(b.hp){set(s,'stun',2.35);tag(s,'urosStagger',b.p);}
+  b.p={...pin.pulled};b.pin=null;b.openHits=0;
+  if(hit(s,1,notify)!==true&&b.hp){set(s,'stun',2.35);tag(s,'urosStagger',b.p);}
   break;
  }
  return true;

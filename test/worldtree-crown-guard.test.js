@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {game,progress,equip,use,nearby,interact,tick,pressDirection,attack} from '../worldtree-journey.js';
 import {crownGuardPrompt} from '../worldtree-crown-guard.js';
 import {nearbyToolMark} from '../worldtree-landmark-art.js';
+import {bossOpen} from '../worldtree-boss-cycles.js';
 import {TREASURES} from '../worldtree-journey-world.js';
 
 // Authored rule fixtures. Native earned-campaign verification is separate.
@@ -28,7 +29,7 @@ test('the golden context action is exactly equip crown plus ordinary X from ever
 test('the shortcut keeps manual bearing: only the correct quadrant returns the arrow to Uros',()=>{
  for(const dt of [1/120,1/30,.1])for(const face of ['up','right','down','left']){
   const s=battle({face});gold(s,dt);interact(s);pass(s,3,dt);
-  assert.equal(s.face,face);assert.equal(s.uros.hp,face==='up'?7:8);assert.equal(s.hp,5);
+  assert.equal(s.face,face);assert.equal(s.uros.hp,8);assert.equal(bossOpen(s.uros,s.clock),face==='up');assert.equal(s.hp,5);
   assert.deepEqual(s.p,{x:12,y:10});assert.deepEqual(s.owned,owned);
  }
 });

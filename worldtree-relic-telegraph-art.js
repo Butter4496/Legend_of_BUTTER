@@ -1,4 +1,4 @@
-import {relicAttackPlan,relicHazardRadius,GROUND_PAD} from './worldtree-relic-attack-plan.js?v=body307';
+import {relicAttackPlan,relicHazardRadius,GROUND_PAD} from './worldtree-relic-attack-plan.js?v=cycles308';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 
 const T=32,tau=Math.PI*2,ink='#57404b',cream='#fff1cc';

@@ -54,3 +54,10 @@ test('the shared two-hand body draws complete wind, contact and recovery cells w
  assert.equal(meta.columns*meta.rows.length,36);assert.deepEqual(meta.foot,[64,100]);
  for(const [file,pin] of Object.entries(meta.files))assert.equal(createHash('sha256').update(readFileSync(new URL(file,root))).digest('hex'),pin.sha256);
 });
+
+test('a context tool uses the correct casting hand and the hooked Uros rope stays held across walking',()=>{
+ const s={owned:['staff','rope','crown'],equipped:'staff',uros:{pin:{hooked:false}}};
+ assert.equal(carriesStaff(s,{casting:true,tool:'rope'}),false);
+ assert.equal(carriesStaff(s,{casting:true,tool:'staff'}),true);
+ s.uros.pin.hooked=true;assert.equal(carriesStaff(s),false);
+});
