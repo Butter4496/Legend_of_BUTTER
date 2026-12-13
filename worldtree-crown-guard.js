@@ -1,4 +1,4 @@
-import {PROLOGUE} from './worldtree-journey-world.js?v=cast299';
+import {PROLOGUE} from './worldtree-journey-world.js?v=cast300';
 
 // A shortcut to the ordinary equip + X stance, offered only for an actual
 // golden attack. It neither aims, reflects nor creates an attack window.

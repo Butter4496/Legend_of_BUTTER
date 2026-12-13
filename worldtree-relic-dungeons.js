@@ -9,7 +9,7 @@ export const RELIC_DUNGEONS = {
   greeting:'내 양산 밑에는 빛이 잘 안 닿거든. 어디, 그 지팡이를 좀 가까이 가져와 봐!'
  },
  bow: {
-  title:'묻힌 집의 시계실', boss:'네티', trial:'발굴 장비 시험', sheet:'relicNeti', source:['netiStore','bowShelf'], color:'#c49256',
+  title:'묻힌 집의 시계실', boss:'네티', trial:'발굴 장비 시험', sheet:'relicCast', source:['netiStore','bowShelf'], color:'#c49256',
   lanes:[[6,10,10,10],[18,8,14,8]], wind:'선로에서 옆으로 피하기', striking:'전류 통과',
   hint:'남쪽의 발판과 정지 스위치는 같은 선로 위에 있다.',
   greeting:'옛집의 고무줄총은 챙겼어? 그럼 발판에서 안전 정지판까지 한 번에 가 봐.'
@@ -27,7 +27,7 @@ export const RELIC_DUNGEONS = {
   greeting:'종추가 지나갈 때마다 난간의 고리가 흔들리는구나. 단단히 묶어 두겠느냐?'
  },
  shroud: {
-  title:'안개 종묘', boss:'셰이디', trial:'그림자 추격전', sheet:'relicShadyIdle', source:['loomhouse','veroo'], color:'#659b91',
+  title:'안개 종묘', boss:'셰이디', trial:'그림자 추격전', sheet:'relicCast', source:['loomhouse','veroo'], color:'#659b91',
   lanes:[[7,11,7,8],[17,7,17,10]], wind:'마지막 발자국을 노림', striking:'그림자 사슬 베기',
   hint:'셰이디는 마지막으로 본 발자국을 쫓는다. 수의를 여미고 뒤편의 매듭을 밟는다.',
   greeting:'발자국 찾았다. 어라, 갑자기 사라지면 내가 어디를 베게 될까?'

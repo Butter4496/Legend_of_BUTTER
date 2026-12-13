@@ -1,7 +1,6 @@
-import {relicBossPoint,relicBossView,relicBowStart,relicBowRail,relicKnot,relicRopeCatch,relicRopePeg,relicLampLifts,relicSwordBack,relicCrownPlates} from './worldtree-relic-dungeons.js?v=cast299';
+import {relicBossPoint,relicBossView,relicBowStart,relicBowRail,relicKnot,relicRopeCatch,relicRopePeg,relicLampLifts,relicSwordBack,relicCrownPlates} from './worldtree-relic-dungeons.js?v=cast300';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
-import {arenaFixture,drawEliteRelicPose} from './worldtree-relic-cast-art.js?v=cast299';
-import {ELITE_ART} from './assets/trickcal-elites71/atlas.js';
+import {arenaFixture,relicCastFrame} from './worldtree-relic-cast-art.js?v=cast300';
 
 const T=32,ink='#2d2631',light='#fff0c6',answer='#ffdf94';
 const colors={
@@ -10,8 +9,6 @@ const colors={
  shroud:['#563e69','#c88bd8','#ffe0e4'],crown:['#a47836','#ffca73','#fff9d6']
 };
 const center=at=>[(at.x+.5)*T,(at.y+.5)*T];
-// This rectangle contains every visible pixel of the projected poses 12–30.
-const echoBounds=[42,108,172,120];
 const clamp=n=>Math.max(0,Math.min(1,n));
 const mix=(a,b,u)=>a+(b-a)*u;
 const tau=Math.PI*2;
@@ -287,13 +284,13 @@ export function relicDuelAir(c,s,room,quiet,p,drawTool,keyFor,art){
   const [x,y]=center(relicBossPoint);
   arenaFixture(c,art.relicNetiGear,b.hp?1:2,x+10,y+10,39);
  }
- if(id==='shroud'&&b.phase==='strike'&&art.relicShadyStrike){
+ if(id==='shroud'&&b.phase==='strike'&&art.relicCast){
   const start=b.strikes[0],target=start?.[1][0];
   if(target){
    const u=clamp((elapsed-start[0])/.31),[x,y]=center(target);
    c.save();c.globalAlpha=.78*(1-u*u);
-   const frame=12+Math.min(18,Math.floor(u*19));
-   drawEliteRelicPose(c,art.relicShadyStrike,ELITE_ART.heroes.shady.clips.strike,frame,x,y+8,.46,target.x>relicBossPoint.x?-1:1,132,echoBounds);
+   const face=target.x>relicBossPoint.x?'left':'right';
+   relicCastFrame(c,art,'shady',x,y+8,face,2);
    c.restore();
   }
  }

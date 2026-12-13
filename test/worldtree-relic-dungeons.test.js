@@ -180,7 +180,7 @@ test('Uros locks his final ring against physical attacks and falls to a returned
 test('named boss trials load local character art and preserve previously earned clears',async()=>{
  const {sceneSheets}=await import('../worldtree-art-library.js');
  const names=['오팔','네티','이프리트','벨리타','셰이디','에르핀'];
- const sheets=[null,'relicNeti','npcs','npcs','relicShadyIdle','queenHome'];
+ const sheets=[null,'relicCast','npcs','npcs','relicCast','queenHome'];
  const fixtures={bow:'relicNetiGear',shroud:'relicShadyGear'};
  for(const [i,id] of ids.entries()){
   const room='relic-'+id+'-boss',s=local(room,ids,{dungeons:{keys:[id],master:[id],seals:[id+'-west',id+'-east']}});
@@ -188,7 +188,6 @@ test('named boss trials load local character art and preserve previously earned 
   const required=sceneSheets(s);
   if(sheets[i])assert.ok(required.includes(sheets[i]));
   if(fixtures[id])assert.ok(required.includes(fixtures[id]));
-  if(id==='shroud')for(const sheet of ['relicShadyAttack','relicShadyStrike'])assert.ok(required.includes(sheet));
   const progressed=progress(s);
   progressed.relicBossHp=2;
   assert.equal(game(progressed).relicBoss.hp,2);

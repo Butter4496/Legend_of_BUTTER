@@ -1,18 +1,15 @@
-import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=cast299';
+import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=cast300';
 import {inTransit,delivered,flaskStatus} from './worldtree-relief.js?v=dungeons293';
 import {NATIVE_BUTTER,NATIVE_NPC} from './worldtree-actor-density.js?v=focus187';
 import {prepareSwingBody} from './worldtree-swing-weapon.js?v=weapon241';
-import {SCENES} from './worldtree-journey-world.js?v=cast299';
-import {remainingPatrol} from './worldtree-journey-combat.js?v=cast299';
+import {SCENES} from './worldtree-journey-world.js?v=cast300';
+import {remainingPatrol} from './worldtree-journey-combat.js?v=cast300';
 import {SEAMSTRESSES,seamstressHome} from './worldtree-shroud.js?v=hop244';
 
 const elias='worldtree-elias/';
 const paths={
- relicNeti:elias+'journey-neti.webp',
+ relicCast:'worldtree-plush/cast300/atlas.webp',
  relicNetiGear:elias+'neti-arena299.png',
- relicShadyIdle:'trickcal-elites71/shady-idle.webp',
- relicShadyAttack:'trickcal-elites71/shady-attack.webp',
- relicShadyStrike:'trickcal-elites71/shady-strike.webp',
  relicShadyGear:elias+'shady-arena299.png',
  combatFx:'worldtree-plush/overhead186/effects.png',
  npcs:'worldtree-plush/native187/npcs.webp',
@@ -32,7 +29,7 @@ const regionSheets={belitien:['town'],witchpalace:['town'],palace:['court'],chap
 const characterSheets={mistletoe:'npcs',erpin:'queenHome',royalErpin:'queenHome',eshur:'npcs',gabia:'npcs',naia:'npcs',ifrit:'npcs',posher:'npcs',wardPosher:'npcs',belita:'npcs',maison:'npcs',sari:'npcs',veroo:'npcs'};
 const siteSheets={secretBow:['foundry'],highpass:['cloudpass'],dispensary:['apothecary'],refuge:['apothecary'],ashmarket:['apothecary'],stackroom:['apothecary'],belfry:['apothecary'],loomhouse:['loomwork','mire','ghosts'],reedgate:['mire','town'],watchmere:['mire'],dyeYard:['mire'],hedgepath:['mire'],lake:['lakeside'],falls:['lakeside'],foot:['lakeside','cloudpass'],hub:['village','trail'],works:['trail','yard'],switchyard:['yard'],freightCut:['foundry'],hearth:['cavern'],basaltRun:['cavern','cloudpass'],gabiaHall:['cavern']};
 const basics=['butter','treasures','scenery','craft'];
-const optional=new Set(['uros','studies','relicNeti','relicNetiGear','relicShadyIdle','relicShadyAttack','relicShadyStrike','relicShadyGear']);
+const optional=new Set(['uros','studies','relicCast','relicNetiGear','relicShadyGear']);
 export const treasureBounds=[[11,4,33,57],[3,11,58,42],[5,3,51,57],[3,6,60,44],[3,6,59,53],[2,15,60,25]];
 
 export function sceneSheets(s,scene=s.scene,opening=false){
@@ -43,7 +40,6 @@ export function sceneSheets(s,scene=s.scene,opening=false){
   if(id==='shroud')need.add('relicShadyGear');
   if(!s.dungeons?.cleared.has(id)){
    if(encounter.sheet)need.add(encounter.sheet);
-   if(id==='shroud'){need.add('relicShadyAttack');need.add('relicShadyStrike');}
   }
  }
  if(s.owned.includes('staff'))need.add('combatFx');
@@ -89,6 +85,7 @@ export function createArtLibrary(){
     const sheet=key==='butter'?await read('./assets/worldtree-plush/native187/butter.png'):await read('./assets/'+paths[key]);
     if(key==='butter'&&(sheet.naturalWidth!==1512||sheet.naturalHeight!==1024))throw Error('Invalid common Butter atlas');
     if(key==='npcs'&&(sheet.naturalWidth!==512||sheet.naturalHeight!==3840))throw Error('Invalid native NPC atlas');
+    if(key==='relicCast'&&(sheet.naturalWidth!==512||sheet.naturalHeight!==768))throw Error('Invalid resident atlas');
     if(key==='combatFx'&&(sheet.naturalWidth!==384||sheet.naturalHeight!==256))throw Error('Invalid combat effects atlas');
     if((key==='relicNetiGear'||key==='relicShadyGear')&&(sheet.naturalWidth!==256||sheet.naturalHeight!==128))throw Error('Invalid treasure arena props');
     const foeRows={small:6,patrols:2,companions:2}[key];

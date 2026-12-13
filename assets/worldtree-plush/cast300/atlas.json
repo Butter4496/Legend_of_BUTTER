@@ -1,0 +1,327 @@
+{
+  "version": 300,
+  "cell": 128,
+  "columns": 4,
+  "rows": 6,
+  "unit": 128,
+  "foot": 118,
+  "directions": [
+    "down",
+    "left",
+    "right",
+    "up"
+  ],
+  "characters": {
+    "neti": {
+      "idle": 0,
+      "blink": 1,
+      "action": 2
+    },
+    "shady": {
+      "idle": 3,
+      "blink": 4,
+      "action": 5
+    }
+  },
+  "source": {
+    "path": "exec-9fe3681d-d9bb-45c9-a50f-0dfa14d66b90.png",
+    "sha256": "f448a77cd5c56bfb288d374b5b7e1bb7c2f4227e16ab4bb4bd864b11a2239ef1",
+    "size": [
+      1024,
+      1536
+    ]
+  },
+  "packing": {
+    "scale": 0.5390625,
+    "anchors": {
+      "neti": {
+        "x": [
+          137.5,
+          127,
+          129.5,
+          119
+        ],
+        "foot": 246,
+        "row": 0
+      },
+      "shady": {
+        "x": [
+          135,
+          123.5,
+          134,
+          121
+        ],
+        "foot": 239,
+        "row": 3
+      }
+    },
+    "transparentAlphaBelow": 8
+  },
+  "bounds": [
+    {
+      "name": "neti",
+      "pose": 0,
+      "face": "down",
+      "bounds": [
+        13,
+        12,
+        114,
+        118
+      ]
+    },
+    {
+      "name": "neti",
+      "pose": 0,
+      "face": "left",
+      "bounds": [
+        24,
+        11,
+        116,
+        118
+      ]
+    },
+    {
+      "name": "neti",
+      "pose": 0,
+      "face": "right",
+      "bounds": [
+        12,
+        11,
+        104,
+        118
+      ]
+    },
+    {
+      "name": "neti",
+      "pose": 0,
+      "face": "up",
+      "bounds": [
+        14,
+        12,
+        114,
+        118
+      ]
+    },
+    {
+      "name": "neti",
+      "pose": 1,
+      "face": "down",
+      "bounds": [
+        14,
+        12,
+        114,
+        118
+      ]
+    },
+    {
+      "name": "neti",
+      "pose": 1,
+      "face": "left",
+      "bounds": [
+        24,
+        11,
+        116,
+        118
+      ]
+    },
+    {
+      "name": "neti",
+      "pose": 1,
+      "face": "right",
+      "bounds": [
+        12,
+        11,
+        104,
+        118
+      ]
+    },
+    {
+      "name": "neti",
+      "pose": 1,
+      "face": "up",
+      "bounds": [
+        14,
+        12,
+        114,
+        118
+      ]
+    },
+    {
+      "name": "neti",
+      "pose": 2,
+      "face": "down",
+      "bounds": [
+        13,
+        12,
+        114,
+        118
+      ]
+    },
+    {
+      "name": "neti",
+      "pose": 2,
+      "face": "left",
+      "bounds": [
+        23,
+        11,
+        116,
+        118
+      ]
+    },
+    {
+      "name": "neti",
+      "pose": 2,
+      "face": "right",
+      "bounds": [
+        12,
+        11,
+        106,
+        118
+      ]
+    },
+    {
+      "name": "neti",
+      "pose": 2,
+      "face": "up",
+      "bounds": [
+        14,
+        12,
+        114,
+        118
+      ]
+    },
+    {
+      "name": "shady",
+      "pose": 0,
+      "face": "down",
+      "bounds": [
+        14,
+        14,
+        116,
+        118
+      ]
+    },
+    {
+      "name": "shady",
+      "pose": 0,
+      "face": "left",
+      "bounds": [
+        23,
+        14,
+        119,
+        119
+      ]
+    },
+    {
+      "name": "shady",
+      "pose": 0,
+      "face": "right",
+      "bounds": [
+        8,
+        14,
+        104,
+        118
+      ]
+    },
+    {
+      "name": "shady",
+      "pose": 0,
+      "face": "up",
+      "bounds": [
+        12,
+        14,
+        113,
+        118
+      ]
+    },
+    {
+      "name": "shady",
+      "pose": 1,
+      "face": "down",
+      "bounds": [
+        14,
+        14,
+        116,
+        118
+      ]
+    },
+    {
+      "name": "shady",
+      "pose": 1,
+      "face": "left",
+      "bounds": [
+        23,
+        14,
+        119,
+        118
+      ]
+    },
+    {
+      "name": "shady",
+      "pose": 1,
+      "face": "right",
+      "bounds": [
+        8,
+        14,
+        104,
+        118
+      ]
+    },
+    {
+      "name": "shady",
+      "pose": 1,
+      "face": "up",
+      "bounds": [
+        12,
+        14,
+        113,
+        118
+      ]
+    },
+    {
+      "name": "shady",
+      "pose": 2,
+      "face": "down",
+      "bounds": [
+        12,
+        9,
+        111,
+        118
+      ]
+    },
+    {
+      "name": "shady",
+      "pose": 2,
+      "face": "left",
+      "bounds": [
+        23,
+        12,
+        114,
+        118
+      ]
+    },
+    {
+      "name": "shady",
+      "pose": 2,
+      "face": "right",
+      "bounds": [
+        13,
+        11,
+        104,
+        118
+      ]
+    },
+    {
+      "name": "shady",
+      "pose": 2,
+      "face": "up",
+      "bounds": [
+        17,
+        8,
+        116,
+        118
+      ]
+    }
+  ],
+  "atlasSha256": "8d70cc0dcb2b3aa74d9b07d944246c78a820642c099c2b8a4ea6047fa511eff5"
+}

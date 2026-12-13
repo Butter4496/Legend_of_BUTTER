@@ -1,10 +1,8 @@
-import {drawEliteRelicPose,drawRelicCast} from './worldtree-relic-cast-art.js?v=cast299';
-import {npcFrame,residentPose,residentShadow} from './worldtree-npc-art.js?v=duels295';
+import {relicCastFrame,relicCastPose} from './worldtree-relic-cast-art.js?v=cast300';
+import {npcFrame,residentShadow} from './worldtree-npc-art.js?v=duels295';
 import {erpin} from './worldtree-journey-scenery.js?v=duels295';
-import {facingColumn} from './worldtree-facing.js?v=turn11';
-import {ELITE_ART} from './assets/trickcal-elites71/atlas.js';
-import {RELIC_DUNGEONS,relicGiftReady,relicDeviceCleared,relicBossPoint,relicLampLifts} from './worldtree-relic-dungeons.js?v=cast299';
-import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=cast299';
+import {RELIC_DUNGEONS,relicGiftReady,relicDeviceCleared,relicBossPoint,relicLampLifts} from './worldtree-relic-dungeons.js?v=cast300';
+import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=cast300';
 
 const T=32;
 const palette={
@@ -160,25 +158,6 @@ function opalParasol(c,x,feet,open,wind){
  }
  jewel(c,x,y+23,open?'#ffe8ab':'#806581',open?9:5);
 }
-function shadyBody(c,art,b,x,feet,clock){
- const active=(b.phase==='wind'||b.phase==='strike')&&art.relicShadyAttack;
- const image=active?art.relicShadyAttack:art.relicShadyIdle;
- if(!image)return;
- const clip=ELITE_ART.heroes.shady.clips[active?'attack':'idle'];
- const beat=Math.max(0,(clock-b.since)/Math.max(.01,b.until-b.since));
- const progress=active?(b.phase==='strike'?.47+Math.min(1,beat)*.31:Math.min(.46,beat*.46)):(clock%clip.duration)/clip.duration;
- const frame=Math.max(0,Math.floor(clip.count*progress));
- drawEliteRelicPose(c,image,clip,frame,x,feet,.52,b.face==='left'?-1:1);
-}
-function netiBody(c,s,art,b,x,feet){
- const wind=b.phase==='wind',elapsed=s.clock-b.since;
- const reaching=wind&&elapsed>(b.until-b.since)*.42||b.phase==='strike'&&elapsed<.32;
- const pose=reaching?2:b.phase==='salute'?1:residentPose('neti',s.clock);
- // All twelve source cells put the shoes on row 58 of the same 64px grid.
- const size=63,origin=x-10;
- residentShadow(c,origin,feet,size);
- drawRelicCast(c,art.relicNeti,pose*64,facingColumn[b.face]*64,64,64,origin-size/2,feet-58*size/64,size,size);
-}
 export function relicBossArt(c,s,map,art,treasure,quiet){
  const b=s.relicBoss;
  if(!b||!b.hp&&(b.phase!=='salute'||s.clock>=b.until))return;
@@ -187,15 +166,18 @@ export function relicBossArt(c,s,map,art,treasure,quiet){
  const pose=wind||striking||b.phase==='salute'?2:null;
  const feet=y+11;
  c.save();
- if(id==='staff'||id==='shroud')residentShadow(c,x,feet,56);
+ if(id==='staff')residentShadow(c,x,feet,56);
  if(id==='staff')opalParasol(c,x,feet,b.hp&&relicLampLifts(s),wind);
- else if(id==='bow'&&art.relicNeti)netiBody(c,s,art,b,x,feet);
+ else if(id==='bow'||id==='shroud'){
+  const name=id==='bow'?'neti':'shady',origin=id==='bow'?x-10:x;
+  residentShadow(c,origin,feet,52);
+  relicCastFrame(c,art,name,origin,feet,b.face,relicCastPose(name,b,s.clock));
+ }
  else if(id==='sword'&&art.npcs){
   npcFrame(c,art,'ifrit',x,feet,b.face,pose,55);
   treasure(c,art,'sword',x+(b.face==='left'?-16:16),feet-(wind?27:10),wind?34:28);
  }else if(id==='rope'&&art.npcs){
   npcFrame(c,art,'belita',x,feet,b.face,pose,55);
- }else if(id==='shroud')shadyBody(c,art,b,x,feet,s.clock);
- else if(id==='crown'&&art.queenHome)erpin(c,art,x,feet,53,b.face,s.clock,wind||striking?'offer':'worn',wind||striking?1:0);
+ }else if(id==='crown'&&art.queenHome)erpin(c,art,x,feet,53,b.face,s.clock,wind||striking?'offer':'worn',wind||striking?1:0);
  c.restore();
 }
