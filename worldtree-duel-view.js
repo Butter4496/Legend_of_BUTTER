@@ -1,12 +1,13 @@
-import {urosPosition} from './worldtree-uros.js?v=cycles308';
+import {urosPosition} from './worldtree-uros.js?v=impact309';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
 import {forkPosition} from './worldtree-thorn.js?v=cycles308';
 import {fitLandmarks} from './worldtree-reflection-view.js?v=cycles308';
+import {scaleBossBox} from './worldtree-boss-feedback.js?v=impact309';
 
-// Whole 83px Uros cells, his rotating fork, gems and floating bob all fit
+// Whole 83px Uros cells enlarged together, rotating fork, gems and floating bob fit
 // inside this envelope. During a committed relocation, include both ends so
 // the camera does not change zoom with every floating animation frame.
-const bossBox=at=>({left:at.x-1.35,right:at.x+2.35,top:at.y-2.5,bottom:at.y+1.35});
+const bossBox=at=>scaleBossBox({left:at.x-1.35,right:at.x+2.35,top:at.y-2.5,bottom:at.y+1.35},at,'uros');
 const union=boxes=>({left:Math.min(...boxes.map(b=>b.left)),right:Math.max(...boxes.map(b=>b.right)),top:Math.min(...boxes.map(b=>b.top)),bottom:Math.max(...boxes.map(b=>b.bottom))});
 export function duelComposition(s,p){
  const b=s.uros;if(s.scene!=='heartwell'||!b)return null;

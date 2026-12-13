@@ -1,7 +1,7 @@
 import {beginFork,drawnTowardRoot,thornTime} from './worldtree-thorn.js?v=cycles308';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {towards} from './worldtree-facing.js?v=turn11';
-import {nearestPoint} from './worldtree-journey-combat.js?v=cycles308';
+import {nearestPoint} from './worldtree-journey-combat.js?v=impact309';
 import {foeInvulnerable,markFoeHurt} from './worldtree-foe-hurt.js?v=combat201';
 import {recoveringContact} from './worldtree-contact-feedback.js?v=cycles308';
 import {finishReflection} from './worldtree-glass.js?v=reflect247';
@@ -50,7 +50,7 @@ function applyHit(s,power,notify){
  const b=s.uros,before=b.hp;
  const floor=bossFloor(b);power=Math.min(1,b.hp-floor);
  b.hp-=power;b.hitAt=s.clock;markFoeHurt(b,s.clock);
- event(s,'urosHit',urosPosition(s),{heavy:power>1});s.revision++;
+ event(s,'urosHit',urosPosition(s),{id:'uros',face:s.melee?.face??s.face,segment:b.hp===floor,down:b.hp===0});s.revision++;
  if(!b.hp){
   s.root.defeated=true;s.root.marks=1;s.hp=Math.max(s.hp+(s.dungeons?1:0),2);s.immuneUntil=s.clock+2;s.focus=false;
   b.shots=[];b.marks=[];b.wave=null;b.pin=null;b.primed=false;phase(s,'fall',1.38);event(s,'urosDown',b.p);

@@ -1,19 +1,20 @@
-import {relicBossPosition,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=cycles308';
+import {relicBossPosition,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=impact309';
 import {opalNodes,netiNodes} from './worldtree-boss-cycles.js?v=cycles308';
 import {relicAttackPlan,relicWarningBounds,GROUND_PAD} from './worldtree-relic-attack-plan.js?v=cycles308';
 import {PATROL_SIZE,PATROL_FOOT} from './worldtree-patrol-geometry.js?v=volley252';
 import {SENTRY} from './worldtree-sentry.js?v=foundry68';
 import {fitLandmarks} from './worldtree-reflection-view.js?v=cycles308';
-import {duelClear,advanceDuelView} from './worldtree-duel-view.js?v=cycles308';
-import {blocked,DASH_STEP} from './worldtree-journey.js?v=cycles308';
-import {SCENES} from './worldtree-journey-world.js?v=cycles308';
+import {duelClear,advanceDuelView} from './worldtree-duel-view.js?v=impact309';
+import {blocked,DASH_STEP} from './worldtree-journey.js?v=impact309';
+import {SCENES} from './worldtree-journey-world.js?v=impact309';
 import {DIRECTIONS,shift,same} from './worldtree-world.js?v=relic23';
 import {wardenOf} from './worldtree-mist-warden.js?v=hop244';
-import {foePosition} from './worldtree-journey-combat.js?v=cycles308';
+import {foePosition} from './worldtree-journey-combat.js?v=impact309';
 import {mobileFoe} from './worldtree-foe-awareness.js?v=volley252';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
-import {weightPosition} from './worldtree-river.js?v=cycles308';
+import {weightPosition} from './worldtree-river.js?v=impact309';
 import {sluicePack} from './worldtree-sluice.js?v=sluice82';
+import {bossScale,scaleBossBox} from './worldtree-boss-feedback.js?v=impact309';
 
 const hero=butterBounds;
 // The unchanged 51px drone cell, floating rotor, armour wings and hit recoil.
@@ -180,15 +181,16 @@ export function advanceSentryView(previous,target,dt,space,composition){
 export function relicBossComposition(s,p){
  const boss=s.relicBoss;if(!boss?.hp)return null;
  const at=relicBossPosition(s);
- const live=[{...hero(p),top:p.y-1.45},creature(at,'relic-boss')];
+ const bossBox=(p,id)=>scaleBossBox(creature(p,id),p,boss.id);
+ const live=[{...hero(p),top:p.y-1.45},bossBox(at,'relic-boss')];
  const fixtures={staff:opalNodes(boss),bow:netiNodes(boss),rope:BELITA_HOOKS}[boss.id]??[];
  for(const [i,fixture] of fixtures.entries()){
   if(!(boss.broken&(1<<i)))live.push({...mark(fixture),top:fixture.y-1.2,id:'relic-fixture-'+i});
  }
- if(boss.move?.rush)live.push(creature(boss.move.to,'relic-landing'));
+ if(boss.move?.rush)live.push(bossBox(boss.move.to,'relic-landing'));
  if(boss.plan?.leap&&(boss.phase==='wind'||boss.phase==='leap')){
   for(const p of [boss.plan.leap.from,boss.plan.leap.to]){
-   const bound=creature(p,'ifrit-air');live.push({...bound,top:bound.top-1.85});
+   const bound=bossBox(p,'ifrit-air');live.push({...bound,top:bound.top-1.85*bossScale(boss.id)});
   }
  }
  if(boss.phase==='wind'){

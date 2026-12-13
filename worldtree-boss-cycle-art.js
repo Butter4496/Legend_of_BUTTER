@@ -1,4 +1,5 @@
 import {bossLevel,bossOpen,OPEN_SECONDS,REFORM_SECONDS} from './worldtree-boss-cycles.js?v=cycles308';
+import {bossScale} from './worldtree-boss-feedback.js?v=impact309';
 
 const clamp=n=>Math.max(0,Math.min(1,n));
 function shard(c,x,y,size,fill){
@@ -15,7 +16,7 @@ export function bossCycleTell(c,s,b,x,feet,quiet=false){
  if(open){
   const life=clamp((b.duel.openUntil-s.clock)/OPEN_SECONDS),bob=quiet?0:Math.sin((s.clock-b.since)*9)*1.2;
   for(const side of [-1,1]){
-   const xx=x+side*14,yy=feet-(b.id==='uros'?65:40)+bob;
+   const xx=x+side*14*bossScale(b.id),yy=feet-(b.id==='uros'?65:40)*bossScale(b.id)+bob;
    c.strokeStyle='#fff0bd';c.lineWidth=1.8;c.beginPath();c.moveTo(xx-4,yy);c.lineTo(xx+4,yy);c.moveTo(xx,yy-4);c.lineTo(xx,yy+4);c.stroke();
   }
   c.fillStyle='#4b3d49';c.fillRect(x-13,feet+14,26,3);

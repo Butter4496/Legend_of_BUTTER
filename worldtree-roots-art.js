@@ -1,15 +1,16 @@
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=focus187';
 import {banks,bankRim,polygon,rect,sample,stroke,sideDoor} from './worldtree-fieldcraft-art.js?v=secrets194b';
-import {movingSpan} from './worldtree-witch-art.js?v=cycles308';
+import {movingSpan} from './worldtree-witch-art.js?v=impact309';
 import {DECKS} from './worldtree-witch.js?v=cycles308';
 import {SUMP,THROAT,VENTS,ventStage,rootGap,RETURN_RING,retreatOpening,emberContact} from './worldtree-roots.js?v=cycles308';
-import {SCENES} from './worldtree-journey-world.js?v=cycles308';
-import {urosPosition,urosOpening,coverBetween} from './worldtree-uros.js?v=cycles308';
+import {SCENES} from './worldtree-journey-world.js?v=impact309';
+import {urosPosition,urosOpening,coverBetween} from './worldtree-uros.js?v=impact309';
 import {bossWalkFrame} from './worldtree-boss-walk.js?v=walk306';
-import {bossCycleTell} from './worldtree-boss-cycle-art.js?v=cycles308';
+import {bossCycleTell} from './worldtree-boss-cycle-art.js?v=impact309';
+import {bossPose,bossScale} from './worldtree-boss-feedback.js?v=impact309';
 import {openingGlint} from './worldtree-sling-art.js?v=focus187';
 import {twinkle} from './worldtree-journey-scenery.js?v=duels295';
-import {frontierFrame,airborneFork,forkUnder,forkBursts,eclipse} from './worldtree-frontier-art.js?v=cycles308';
+import {frontierFrame,airborneFork,forkUnder,forkBursts,eclipse} from './worldtree-frontier-art.js?v=impact309';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
 import {forkPosition} from './worldtree-thorn.js?v=cycles308';
 import {foeHitAlpha} from './worldtree-foe-hurt.js?v=combat201';
@@ -397,7 +398,7 @@ export function drawUros(c,s,art,quiet=false){
  const pose=fall||b.phase==='stun'?11:hurt?10:hauling?6:prepare?age>.44?6:5:b.phase==='loose'||b.phase==='forkAir'?age<.26?8:9:b.phase==='rain'||b.phase==='rootWave'?7:b.phase==='open'?9:b.phase==='float'?2:Math.floor(s.clock*2.5)%2;
  const rise=b.phase==='rise'?Math.min(1,age/.65):1,alpha=fall?Math.max(0,1-age/1.38):.4+.6*rise;
  const bob=fall?age*10:(quiet?0:Math.sin(s.clock*2.4)*1.5)-(b.phase==='float'?Math.sin(Math.min(1,age/.79)*Math.PI)*5:0),size=83;
- c.save();c.globalAlpha=alpha*foeHitAlpha(b,s.clock,quiet);oval(c,x,y+1,14,3.7,'#65546778');
+ c.save();bossPose(c,s,b,x,y,quiet);c.globalAlpha=alpha*foeHitAlpha(b,s.clock,quiet);oval(c,x,y+1,14,3.7,'#65546778');
  const armed=!['forkAir','forkGround','forkBack','forkPull'].includes(b.phase)&&!fall;
  if(!bossWalkFrame(c,s,b,art,'uros',x,y+bob-6,quiet,{shadow:false}))
   frontierFrame(c,art,x,y+bob-6,size,b.face,pose,{armed,clock:s.clock,quiet,tension:b.phase==='aim'?Math.min(1,age/.84):0,throwing:b.phase==='forkWind'});
@@ -438,14 +439,15 @@ export function rootOver(c,s,quiet=false){
  const b=s.uros;
  if(b)for(const shot of b.shots){
   const [x,y]=feet(shot),a=Math.atan2(shot.vy,shot.vx),gold=shot.turned?'#dce6b7':'#f7d593';
-  const d=Math.hypot(shot.x-shot.origin.x,shot.y-shot.origin.y),lift=shot.turned?30+cap01(d/(shot.span||1))*3:33-cap01(d/(shot.span||1))*(s.focus?3:23);
+  const d=Math.hypot(shot.x-shot.origin.x,shot.y-shot.origin.y),u=cap01(d/(shot.span||1)),hand=33*bossScale('uros');
+  const lift=shot.turned?30+u*(hand-30):hand-u*(hand-(s.focus?30:10));
   circularShadow(c,x,y);
   c.save();c.translate(Math.round(x),Math.round(y-lift));c.rotate(a);
   stroke(c,[[-12,0],[-1,0]],shot.turned?'#aac3ab':'#bd8e89',3.3);stroke(c,[[-8,-.4],[-1,-.4]],gold,1.4);
   polygon(c,[[5,0],[1,-3.5],[-4,-2],[-5,1],[0,3.1]],gold,shot.turned?'#718775':'#9b6970');rect(c,-1,-1,2,1,'#fff0b6');c.restore();
  }
  forkBursts(c,s,quiet);
- const bursts={urosHit:['#ffe4a6',19],urosStagger:['#cdddab',22],urosShield:['#b6a6af',11],urosCrack:['#e5a297',25],urosDown:['#f2cc9b',36],urosThorn:['#d89691',14],arrowBark:['#d6aa87',10],coolArch:['#c8dccc',21],epilogue:['#dce6ab',28],rootSip:['#bfdad0',12]};
+ const bursts={urosStagger:['#cdddab',22],urosCrack:['#e5a297',25],urosDown:['#f2cc9b',36],urosThorn:['#d89691',14],arrowBark:['#d6aa87',10],coolArch:['#c8dccc',21],epilogue:['#dce6ab',28],rootSip:['#bfdad0',12]};
  for(const e of s.events){
   const info=bursts[e.type],age=s.clock-e.t;if(!info||age>.65)continue;
   const [x,y]=tile(e.at),u=age/.65,cy=y-(e.type.startsWith('uros')&&e.type!=='urosThorn'?19:3);

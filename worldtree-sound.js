@@ -85,6 +85,22 @@ export function combatSound(kind){
  if(kind==='boss')tone(870,320,.12,.15,'sine');
 }
 
+// A dry contact, then a low body thump. Guard break and defeat add a short tail
+// rather than repeating the same metallic cue for every kind of boss contact.
+export function bossSound(kind){
+ if(!ctx||ctx.state!=='running')return;
+ if(kind==='open'){
+  brush(2800,700,.18,.075);tone(310,155,.11,.12,'triangle');
+  tone(785,1046,.055,.18,'sine',.035);return;
+ }
+ const strong=kind==='segment'||kind==='down';
+ brush(3200,480,strong?.30:.24,strong?.13:.085);
+ tone(strong?118:145,kind==='down'?36:52,strong?.24:.19,strong?.22:.15,'triangle',.008);
+ tone(710,310,.065,.075,'sine');
+ if(strong){brush(850,210,.13,.17,.035);tone(95,48,.09,.22,'sine',.035);}
+ if(kind==='down'){tone(523,784,.045,.21,'sine',.12);tone(1046,1046,.035,.23,'sine',.19);}
+}
+
 let lastTool=-1;
 export function toolSound(kind,connected){
  if(!ctx||ctx.state!=='running'||ctx.currentTime-lastTool<.12)return;

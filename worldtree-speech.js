@@ -1,8 +1,8 @@
-import {RELIC_DUNGEONS,relicBossPosition} from './worldtree-relic-dungeons.js?v=cycles308';
-import {position,activeProp} from './worldtree-journey.js?v=cycles308';
-import {SCENES} from './worldtree-journey-world.js?v=cycles308';
+import {RELIC_DUNGEONS,relicBossPosition} from './worldtree-relic-dungeons.js?v=impact309';
+import {position,activeProp} from './worldtree-journey.js?v=impact309';
+import {SCENES} from './worldtree-journey-world.js?v=impact309';
 import {aidPosition} from './worldtree-relief.js?v=dungeons293';
-import {endingLandmarks,actionNoticeZones} from './worldtree-notice-space.js?v=cycles308';
+import {endingLandmarks,actionNoticeZones} from './worldtree-notice-space.js?v=impact309';
 
 const speakers={겨우살이:['mistletoe'],에르핀:['erpin','royalErpin'],가비아:['gabia'],나이아:['naia'],이프리트:['ifrit'],벨리타:['belita'],포셔:['posher','wardPosher'],메죵:['maison'],사리:['sari'],베루:['veroo'],에슈르:['eshur']};
 for(const {boss} of Object.values(RELIC_DUNGEONS))speakers[boss]??=[];

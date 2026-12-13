@@ -1,5 +1,6 @@
 import {relicAttackPlan,relicHazardRadius,GROUND_PAD} from './worldtree-relic-attack-plan.js?v=cycles308';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
+import {bossScale} from './worldtree-boss-feedback.js?v=impact309';
 
 const T=32,tau=Math.PI*2,ink='#57404b',cream='#fff1cc';
 export const RELIC_FX_COLORS={
@@ -148,7 +149,7 @@ export function relicChargeAir(c,s,b,quiet){
  if(b.attack==='rain'){
   for(const h of b.plan?.hazards??[{at:b.attackAt}])fallingGem(c,h,u);
  }else if(b.id==='crown'){
-  const gold=b.attack==='gold',px=x+14,py=y-29;
+  const gold=b.attack==='gold',px=x+14*bossScale(b.id),py=y-29*bossScale(b.id);
   if(gold){
    star(c,px,py,6+u*4,'#ffe2a0');star(c,px,py,3+u*2,'#fff5d9',null);
    for(const side of [-1,1])oval(c,px+side*(14-u*4),py-3,2,2,'#f4d39c');
@@ -159,7 +160,8 @@ export function relicChargeAir(c,s,b,quiet){
    }
   }
  }else if(b.id==='bow'){
-  stroke(c,[[x-9,y-25],[x-3,y-30],[x,y-23],[x+7,y-28]],'#c1e8d7',2);
+  const k=bossScale(b.id);
+  stroke(c,[[x-9*k,y-25*k],[x-3*k,y-30*k],[x,y-23*k],[x+7*k,y-28*k]],'#c1e8d7',2);
  }else if(b.id==='sword'&&b.attack==='campfire'){
   for(const side of [-1,1])ember(c,x+side*15,y+6,2+u,.5);
  }

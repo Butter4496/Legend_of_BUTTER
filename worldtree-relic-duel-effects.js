@@ -1,10 +1,10 @@
-import {RELIC_FX_COLORS as colors,relicAttackWarning,relicHazardGround,relicChargeAir,relicProjectile,relicReleaseAir,relicImpactAir} from './worldtree-relic-telegraph-art.js?v=cycles308';
-import {relicBossPosition,relicBossView,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=cycles308';
-import {opalLit} from './worldtree-relic-bosses.js?v=cycles308';
+import {RELIC_FX_COLORS as colors,relicAttackWarning,relicHazardGround,relicChargeAir,relicProjectile,relicReleaseAir,relicImpactAir} from './worldtree-relic-telegraph-art.js?v=impact309';
+import {relicBossPosition,relicBossView,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=impact309';
+import {opalLit} from './worldtree-relic-bosses.js?v=impact309';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {arenaFixture} from './worldtree-relic-cast-art.js?v=cycles308';
 import {bossLevel,bossOpen,opalNodes,netiNodes,ropeNodes,devicesBroken,nextOpalNode} from './worldtree-boss-cycles.js?v=cycles308';
-import {bossCycleTell} from './worldtree-boss-cycle-art.js?v=cycles308';
+import {bossCycleTell} from './worldtree-boss-cycle-art.js?v=impact309';
 
 const T=32,ink='#3c303c',light='#fff0c6',answer='#ffdf94';
 
@@ -162,11 +162,7 @@ export function relicDuelGround(c,s,map,quiet,art){
 function burst(c,e,age,quiet){
  const u=clamp(age/e.life),[x,y]=center(e.at),color=colors[e.id]??colors.staff;
  c.save();c.globalAlpha=1-u;
- if(e.type==='relicHit'){
-  line(c,[x-8,y-14],[x+8,y-2],3,'#fff5d5');
-  line(c,[x-5,y+1],[x+5,y-18],2,color[1]);
- }
- for(let i=0;i<(e.type==='relicHit'?3:5);i++){
+ for(let i=0;i<5;i++){
   const a=i*tau/5,r=5+u*(quiet?10:22);
   diamond(c,x+Math.cos(a)*r,y-10+Math.sin(a)*r*.6-u*8,3*(1-u)+1,i%2?color[1]:color[2]);
  }
@@ -182,7 +178,7 @@ export function relicDuelAir(c,s,room,quiet,p,drawTool,keyFor,art){
   polygon(c,[[hx,hy-9],[x-14,y-6],[x+14,y-6]],'#fbd5922c');
  }
  if(b.hp&&b.id==='shroud'){
-  if(b.phase==='wind'||s.worn)arenaFixture(c,art.relicShadyGear,s.worn?5:4,x,y-46,18);
+  if(b.phase==='wind'||s.worn)arenaFixture(c,art.relicShadyGear,s.worn?5:4,x,y-69,18);
   if(b.baited){
    const [dx,dy]=DIRECTIONS[b.face];
    arenaFixture(c,art.relicShadyGear,1,x-dx*17,y-dy*12-8,25);
@@ -197,20 +193,17 @@ export function relicDuelAir(c,s,room,quiet,p,drawTool,keyFor,art){
   const age=s.clock-e.t;
   if(e.type==='relicRelease')relicReleaseAir(c,s,e,art);
   if(e.type==='relicImpact')relicImpactAir(c,s,e,quiet,art);
-  if(['relicHit','relicBreak','relicExpose','relicCounter','relicReflect'].includes(e.type))burst(c,e,age,quiet);
+  if(['relicBreak','relicExpose','relicCounter','relicReflect'].includes(e.type))burst(c,e,age,quiet);
   if(e.type==='relicTied'){
    const a=center(e.from),z=center(e.at),u=clamp(age/.22);
    cord(c,[a[0],a[1]-9],[a[0]+(z[0]-a[0])*u,a[1]+(z[1]-a[1]-9)*u],'#f0c992',8*(1-u));
-  }else if(e.type==='relicDeflect'){
-   const [px,py]=center(e.at),u=clamp(age/e.life);
-   c.save();c.globalAlpha=1-u;
-   ellipse(c,px,py-12,11+u*6,7+u*4,null,'#d5c3b5');c.restore();
   }
  }
  const view=relicBossView(s);
  if(view?.marker){
   const [px,py]=center(view.marker),atPlayer=view.marker===s.p;
-  const xx=px+(atPlayer?21:0),yy=py+(atPlayer?-35:-38);
+  const atBoss=Math.hypot(view.marker.x-at.x,view.marker.y-at.y)<.01;
+  const xx=px+(atPlayer?21:0),yy=py-(atPlayer?35:atBoss?b.id==='staff'?85:72:38);
   ellipse(c,xx,yy,10,9,'#f4e0b5','#62463f');
   drawTool(view.key==='V'?'bow':view.key==='Z'?'staff':b.id,xx,yy+7,16);
   const key=keyFor(view.key);

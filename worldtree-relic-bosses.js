@@ -78,9 +78,9 @@ function nextStep(s,map,b,target,hero){
  const best=candidates[0];
  return best&&!same(best,start)?best:null;
 }
-function deflect(s,b,at){
+function deflect(s,b,at,face=s.face){
  const last=s.events.findLast(e=>e.type==='relicDeflect'&&e.id===b.id);
- if(!last||s.clock-last.t>.17)event(s,'relicDeflect',at,{id:b.id,life:.25});
+ if(!last||s.clock-last.t>.17)event(s,'relicDeflect',at,{id:b.id,face,life:.25});
 }
 function finish(s,b,notify){
  b.hp=0;b.shots=[];b.hazards=[];b.marks=[];b.move=null;b.plan=null;
@@ -92,13 +92,13 @@ function finish(s,b,notify){
  event(s,'vigor',b.p,{life:3,body:'북쪽의 귀환 샛문이 열렸다.'});
  notify(s,'최대 체력 +1 · 북쪽 샛문이 열렸다.',4);
 }
-function hit(s,b,power,at,notify){
- if(!bossOpen(b,s.clock)){deflect(s,b,at);return true;}
- if(foeInvulnerable(b,s.clock)){deflect(s,b,at);return true;}
+function hit(s,b,power,at,notify,face=s.face){
+ if(!bossOpen(b,s.clock)){deflect(s,b,at,face);return true;}
+ if(foeInvulnerable(b,s.clock)){deflect(s,b,at,face);return true;}
  const floor=bossFloor(b);power=Math.min(1,b.hp-floor);
  b.hp-=power;b.hitAt=s.clock;markFoeHurt(b,s.clock);
  b.hurtUntil=Math.max(b.hurtUntil,s.clock+.64);s.revision++;
- event(s,'relicHit',at,{id:b.id,power,face:s.face,life:.3});
+ event(s,'relicHit',at,{id:b.id,power,face,life:.32,segment:b.hp===floor,down:b.hp===0});
  if(!b.hp){stop(s,b);finish(s,b,notify);return true;}
  if(b.hp===floor)rearm(s,b);
  return true;
@@ -134,7 +134,7 @@ export function relicBossAction(s,map,action,face,notify,origin=s.p){
  if(b.id==='sword'&&b.phase==='leap'&&melee)return false;
  if(bossOpen(b,s.clock)){
   if(!melee||!staffReach(origin,at,face,p=>!floor(map,p)))return false;
-  if(action==='staff')return hit(s,b,1,at,notify);
+  if(action==='staff')return hit(s,b,1,at,notify,face);
   deflect(s,b,at);return true;
  }
  if(b.phase==='reform'){

@@ -3,6 +3,7 @@ import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {polygon,stroke,rect} from './worldtree-fieldcraft-art.js?v=secrets194b';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
 import {forkPosition,hookable} from './worldtree-thorn.js?v=cycles308';
+import {bossScale} from './worldtree-boss-feedback.js?v=impact309';
 
 const TAU=Math.PI*2,cap=n=>Math.min(1,Math.max(0,n));
 const rgb={ink:'#74586b',ruby:'#a34059',red:'#c95d6b',light:'#edb3a4',milk:'#f6e6cf'};
@@ -87,7 +88,7 @@ export function airborneFork(c,s,art,hero,quiet){
  const b=s.uros,pin=b?.pin;if(!pin||b.phase==='forkWind')return;
  const u=cap((s.clock-b.since)/(b.until-b.since)),at=forkPosition(s);if(!at)return;
  const p=pixel(at),dest=pixel(pin.at),start=pixel(pin.origin),h=quiet?0:Math.sin(Math.PI*u)*18;
- const seated=2.76,gripHeight=41,bodyWidth=83,k=bodyWidth/96;
+ const scale=bossScale('uros'),seated=2.76,gripHeight=41*scale,bodyWidth=83*scale,k=bodyWidth/96;
  const [hx,hy]=hand(b.face,7),castX=(hx-48)*k,castY=(86-hy)*k;
  let lift=gripHeight,rotation=seated,dx=-2;
  if(b.phase==='forkAir'){
@@ -105,7 +106,7 @@ export function airborneFork(c,s,art,hero,quiet){
   }
  }
  ring(c,p,b.phase==='forkAir'||b.phase==='forkBack'?5:4,'#846e742f');
- thornfork(c,art,p.x+dx,p.y-lift,rotation,64,pin.hooked?.5:0);
+ thornfork(c,art,p.x+dx,p.y-lift,rotation,64*scale,pin.hooked?.5:0);
 }
 export function forkBursts(c,s,quiet){
  for(const e of s.events){
