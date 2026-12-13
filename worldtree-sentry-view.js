@@ -9,6 +9,8 @@ import {wardenOf} from './worldtree-mist-warden.js?v=hop244';
 import {foePosition} from './worldtree-journey-combat.js?v=release291';
 import {mobileFoe} from './worldtree-foe-awareness.js?v=volley252';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
+import {weightPosition} from './worldtree-river.js?v=release291';
+import {sluicePack} from './worldtree-sluice.js?v=sluice82';
 
 const hero=butterBounds;
 // The unchanged 51px drone cell, floating rotor, armour wings and hit recoil.
@@ -19,6 +21,7 @@ const drone=p=>{
  return {id:'sentry',left:p.x-side,right:p.x+1+side,top:p.y-head,bottom:p.y+1.08};
 };
 const mark=p=>({id:'aim',left:p.x-.2,right:p.x+1.2,top:p.y+.4,bottom:p.y+1.3});
+const creature=(at,id)=>({id,left:at.x-.45,right:at.x+1.45,top:at.y-1.95,bottom:at.y+1.10});
 export function encounterArrival(s){
  const m=s.motion;if(!m)return null;
  let to=m.to,seconds=Math.max(0,m.start+m.duration-s.clock);
@@ -44,6 +47,7 @@ const fieldDrone=e=>e.kind==='drone'&&mobileFoe(e);
 export const fieldDroneRoom=s=>s.scene!=='rootLift'&&(s.foes??[]).some(fieldDrone);
 const ordinaryFoe=e=>mobileFoe(e)&&!e.sentry&&!e.guardian&&!e.warden&&e.kind!=='drone';
 export const ordinaryEncounterRoom=s=>(s.foes??[]).some(ordinaryFoe);
+export const sluiceEncounterRoom=s=>s.scene==='lake'&&(s.foes??[]).some(e=>e.guardian);
 // Use the established combat follow for a nearby, actually noticed creature.
 // Reserve its full head/label envelope before damage, so a hit does not start
 // a new zoom. Unseen patrols behind a wall must not pull the camera toward them.
@@ -54,12 +58,40 @@ export function ordinaryEncounterComposition(s,p){
  const live=[{...hero(p),top:p.y-1.45}];
  for(const e of foes){
   const at=foePosition(e,s.clock);
-  live.push({id:'ordinary:'+e.id,left:at.x-.45,right:at.x+1.45,top:at.y-1.95,bottom:at.y+1.10});
+  live.push(creature(at,'ordinary:'+e.id));
   if(['wind','strike'].includes(e.phase))for(const at of e.targets)live.push({...mark(at),id:'ordinary-aim:'+e.id});
  }
  const landmarks=[...live],landing=encounterArrival(s);
  if(landing)landmarks.push({...hero(landing.to),top:landing.to.y-1.45,id:'arrival'});
  return {id:'sentry-fight',landmarks,liveLandmarks:live,dashSeconds:landing?.seconds??0,
+  dashDistance:landing?Math.hypot(landing.to.x-p.x,landing.to.y-p.y):0};
+}
+// The lake's western water-puzzle view must yield to its nearby guardian.
+// Fit only the figures and warnings actually here, plus the close physical
+// counterweight. The distant ford, quiet cache bank and arrival stay unchanged.
+export function sluiceEncounterComposition(s,p){
+ if(!sluiceEncounterRoom(s))return null;
+ const e=s.foes.find(e=>e.guardian&&(e.hp>0||s.clock-e.hitAt<.8));
+ if(!e)return null;
+ const at=foePosition(e,s.clock),landing=encounterArrival(s);
+ if(![p,landing?.to].filter(Boolean).some(q=>q.y>=9&&Math.hypot(q.x-at.x,q.y-at.y)<=4.5))return null;
+ const ordinary=ordinaryEncounterComposition(s,p),live=ordinary?[...ordinary.liveLandmarks]:[{...hero(p),top:p.y-1.45}];
+ // This authored support watches/heals its partner without necessarily
+ // noticing Butter. Include its nearby actual body too, never a distant pack.
+ for(const ally of s.foes){
+  const pos=foePosition(ally,s.clock),id='ordinary:'+ally.id;
+  if(ally.guardian||!sluicePack(ally)||ally.hp<=0||ally.phase==='tumble'||Math.hypot(pos.x-p.x,pos.y-p.y)>4.5||live.some(b=>b.id===id))continue;
+  live.push(creature(pos,id));
+  if(['wind','strike'].includes(ally.phase))for(const at of ally.targets)live.push({...mark(at),id:'ordinary-aim:'+ally.id});
+ }
+ live.push(creature(at,'guardian:'+e.id));
+ if(e.hp>0&&['wind','strike'].includes(e.phase))for(const at of e.targets)live.push({...mark(at),id:'guardian-aim:'+e.id});
+ const weight=weightPosition(s);
+ if(weight&&Math.hypot(weight.x-p.x,weight.y-p.y)<=3.6)
+  live.push({id:'sluice-weight',left:weight.x-.5,right:weight.x+1.5,top:weight.y-1.25,bottom:weight.y+1.1});
+ const landmarks=[...live];
+ if(landing)landmarks.push({...hero(landing.to),top:landing.to.y-1.45,id:'arrival'});
+ return {id:'sentry-fight',context:'sluice-guardian',landmarks,liveLandmarks:live,dashSeconds:landing?.seconds??0,
   dashDistance:landing?Math.hypot(landing.to.x-p.x,landing.to.y-p.y):0};
 }
 export function fieldDroneComposition(s,p){

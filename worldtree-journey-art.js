@@ -2,14 +2,14 @@ import {secretFloor,secretDoor,secretProp,secretUnder,secretActors,secretOver,se
 import {stallGoods,shelterWeather} from './worldtree-return-art.js?v=secrets194b';
 import {ropeLootPosition} from './worldtree-rope-loot.js?v=release291';
 import {archiveRooms,pressPosition} from './worldtree-archive.js?v=belitien198';
-import {archiveFloor,archiveDoor,archiveProp,archiveUnder,archiveActor,archiveEffects} from './worldtree-archive-art.js?v=release291';
+import {archiveFloor,archiveDoor,archiveProp,archiveUnder,archiveActor,archiveEffects} from './worldtree-archive-art.js?v=sluice292';
 import {roadMarks,leadingRoad,roadPhase} from './worldtree-waymarks.js?v=release291';
 import {drawSignpost,destinationMemory} from './worldtree-waymark-art.js?v=release291';
 import {localBearings,nearbyToolMark,toolRubbing,lampFootsteps} from './worldtree-landmark-art.js?v=release291';
 import {lanternLighting,lanternFixtures} from './worldtree-lantern-art.js?v=volley252';
 import {staffCounterCue,SLING_POSE_DURATION} from './worldtree-strikes.js?v=release291';
 import {foeImpact} from './worldtree-impact-art.js?v=volley252';
-import {roomComposition,fitComposition,framingOffset,unobstructedFrame,stableMobileFrame,fitExploration} from './worldtree-framing.js?v=release291';
+import {roomComposition,fitComposition,framingOffset,unobstructedFrame,stableMobileFrame,fitExploration} from './worldtree-framing.js?v=sluice292';
 import {warmWrap} from './worldtree-pantry-art.js?v=crag76';
 import {tiedBarrier,crossingFloor,wrappedCandy,catchMark,tumblePose,splinters} from './worldtree-rebound-art.js?v=combat201';
 import {WINDOWS,windowLive} from './worldtree-crown.js?v=reflect247';
@@ -36,8 +36,8 @@ import {bakeryFloor,villageDoor,bakeryProp,streetFront} from './worldtree-villag
 import {rootScene,rootFloor,rootDoor,rootUnder,rootProp,drawUros,forkActor,rootOver} from './worldtree-roots-art.js?v=release291';
 import {urosPosition} from './worldtree-uros.js?v=release291';
 import {fitDuel,advanceDuelView} from './worldtree-duel-view.js?v=release291';
-import {fieldDroneRoom,ordinaryEncounterRoom,fitSentry,advanceSentryView} from './worldtree-sentry-view.js?v=release291';
-import {fitPages,advancePageView} from './worldtree-page-view.js?v=release291';
+import {fieldDroneRoom,ordinaryEncounterRoom,sluiceEncounterRoom,fitSentry,advanceSentryView} from './worldtree-sentry-view.js?v=sluice292';
+import {fitPages,advancePageView} from './worldtree-page-view.js?v=sluice292';
 import {bowBankRoom,fitBank} from './worldtree-bank-view.js?v=release291';
 import {witchScene,witchFloor,witchDoor,witchUnder,witchPerson,lineInHand} from './worldtree-witch-art.js?v=release291';
 import {shroudScene,shroudFloor,shroudDoor,shroudUnder,shroudProp,wearMantle,shroudOver,yarnSpool} from './worldtree-shroud-art.js?v=hop244';
@@ -304,7 +304,7 @@ export function renderer(canvas,art){
   if(s.uros){const target=urosPosition(s);cy+=clamp((target.y-p.y)*.32,-viewH*.22,viewH*.16);cx+=clamp((target.x-p.x)*.25,-viewW*.15,viewW*.15);}
   let left=clamp(cx-viewW/2,0,Math.max(0,WIDTH-viewW)),top=clamp(cy-viewH/2,0,Math.max(0,HEIGHT-viewH));
   const touch=matchMedia('(any-pointer:coarse)').matches;
-  const duel=s.scene==='heartwell'&&!!s.uros,fieldRoom=fieldDroneRoom(s)||ordinaryEncounterRoom(s),foundry=s.scene==='serviceHall'||!!wardenOf(s)||fieldRoom,bankRoom=bowBankRoom(s.scene),pageRoom=s.scene==='firstLeaf';
+  const duel=s.scene==='heartwell'&&!!s.uros,fieldRoom=fieldDroneRoom(s)||ordinaryEncounterRoom(s)||sluiceEncounterRoom(s),foundry=s.scene==='serviceHall'||!!wardenOf(s)||fieldRoom,bankRoom=bowBankRoom(s.scene),pageRoom=s.scene==='firstLeaf';
   let exploration=false,temporaryFrame=false,preferredTile;
   if(touch||m.secret||pageRoom||bankRoom||CAVES[s.scene]||foundry||s.scene==='cache'||s.scene==='rootCellar'||s.scene==='rootLift'||s.scene==='watchmere'||s.scene==='loomhouse'||s.scene==='highpass'||s.scene==='dyeYard'||s.scene==='lake'||window||s.scene==='heartwell'){
    const interaction=m.props.some(o=>o.kind==='coinChest'&&Math.abs(p.x-o.x)+Math.abs(p.y-o.y)<=1.25)?nearby(s):null;

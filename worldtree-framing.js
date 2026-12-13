@@ -8,10 +8,10 @@ import {slabComposition} from './worldtree-slab-view.js?v=slab289';
 import {sumpComposition} from './worldtree-sump-view.js?v=lanes250';
 import {freightComposition} from './worldtree-freight-status.js?v=release291';
 import {spanComposition,fitSpan} from './worldtree-span-view.js?v=release291';
-import {sentryComposition,fieldDroneComposition,ordinaryEncounterComposition,fitSentry} from './worldtree-sentry-view.js?v=release291';
+import {sentryComposition,fieldDroneComposition,ordinaryEncounterComposition,sluiceEncounterComposition,fitSentry} from './worldtree-sentry-view.js?v=sluice292';
 import {bankComposition,fitBank} from './worldtree-bank-view.js?v=release291';
-import {cragRollComposition,cragPackComposition} from './worldtree-crag-view.js?v=release291';
-import {pageComposition,fitPages} from './worldtree-page-view.js?v=release291';
+import {cragRollComposition,cragPackComposition} from './worldtree-crag-view.js?v=sluice292';
+import {pageComposition,fitPages} from './worldtree-page-view.js?v=sluice292';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
 
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
@@ -36,7 +36,7 @@ export function roomComposition(s,p,interaction=null){
  const freight=freightComposition(s,p);if(freight)return freight;
  const span=spanComposition(s,p);if(span)return span;
  const crag=cragPackComposition(s,p);if(crag)return crag;
- const ordinary=ordinaryEncounterComposition(s,p);
+ const guardian=sluiceEncounterComposition(s,p),ordinary=guardian??ordinaryEncounterComposition(s,p);
  // The selected E target must remain visible below Butter too. Reserve the
  // same chest's closed body, raised lid and shadow before it opens, keeping
  // the existing combat figures and their live follow when a foe is nearby.
@@ -46,6 +46,9 @@ export function roomComposition(s,p,interaction=null){
   return ordinary?{...ordinary,landmarks:[...ordinary.landmarks,chest],liveLandmarks:[...ordinary.liveLandmarks,chest]}:
    {id:'cache-inspect',landmarks:[heroBox(p),chest]};
  }
+ // Nearby lake combat, including its support caster, takes priority over
+ // the peaceful western-channel framing. Cache inspection above keeps both.
+ if(s.scene==='lake'&&ordinary)return ordinary;
  const box=heroBox(p);
  if(s.scene==='lake'){
   const struck=s.foes?.find(e=>e.guardian&&e.hp>0&&e.shove?.cause==='weight');

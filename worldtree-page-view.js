@@ -6,7 +6,7 @@ import {SCENES} from './worldtree-journey-world.js?v=release291';
 import {DIRECTIONS,shift,same} from './worldtree-world.js?v=relic23';
 import {fitLandmarks} from './worldtree-reflection-view.js?v=volley252';
 import {duelClear} from './worldtree-duel-view.js?v=release291';
-export {advanceSentryView as advancePageView} from './worldtree-sentry-view.js?v=release291';
+export {advanceSentryView as advancePageView} from './worldtree-sentry-view.js?v=sluice292';
 
 const hero=butterBounds;
 function pages(s){
