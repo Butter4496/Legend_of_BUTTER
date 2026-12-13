@@ -1,4 +1,4 @@
-import {urosPosition} from './worldtree-uros.js?v=walk306';
+import {urosPosition} from './worldtree-uros.js?v=body307';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
 import {forkPosition} from './worldtree-thorn.js?v=dungeons293';
 import {fitLandmarks} from './worldtree-reflection-view.js?v=dungeons293';

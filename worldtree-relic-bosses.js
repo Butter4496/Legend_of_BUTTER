@@ -3,9 +3,10 @@ import {towards} from './worldtree-facing.js?v=turn11';
 import {staffReach} from './worldtree-strikes.js?v=release291';
 import {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
 import {foeInvulnerable,markFoeHurt} from './worldtree-foe-hurt.js?v=combat201';
+import {bodyPathsBlocked,bodyMix,heroBodyAt} from './worldtree-boss-path.js?v=body307';
 import {RELIC_BOSS_HP,RELIC_BOSS_HOME,OPAL_GEMS,NETI_COILS,BELITA_HOOKS,RELIC_ARENA as arena,
- relicLow as low,relicArenaObstacle as obstacle,relicAttackPlan,relicShot,relicHazardRadius,RUSH_RADIUS,GROUND_PAD,SHOT_RADIUS} from './worldtree-relic-attack-plan.js?v=walk306';
-export {RELIC_BOSS_HP,RELIC_BOSS_HOME,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-attack-plan.js?v=walk306';
+ relicLow as low,relicArenaObstacle as obstacle,relicAttackPlan,relicShot,relicHazardRadius,RUSH_RADIUS,GROUND_PAD,SHOT_RADIUS} from './worldtree-relic-attack-plan.js?v=body307';
+export {RELIC_BOSS_HP,RELIC_BOSS_HOME,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-attack-plan.js?v=body307';
 
 const routes=[{x:9,y:6},{x:15,y:6},{x:15,y:11},{x:9,y:11}];
 const hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -50,7 +51,8 @@ export function relicBossSolid(s,p,dashing){
  if(b.id==='staff'&&OPAL_GEMS.some((at,i)=>!(b.broken&(1<<i))&&same(at,p)))return !same(p,s.p);
  if(b.id==='bow'&&NETI_COILS.some((at,i)=>!(b.broken&(1<<i))&&same(at,p)))return !dashing&&!same(p,s.p);
  if(b.id==='rope'&&BELITA_HOOKS.some(at=>same(at,p)))return !same(p,s.p);
- return !dashing&&hyp(p,relicBossPosition(s))<.72&&!same(p,s.p);
+ // A body is not a wall: walking and dash contact share the timed body paths.
+ return false;
 }
 function stop(s,b){
  b.p={...relicBossPosition(s)};b.move=null;
@@ -59,13 +61,15 @@ function move(s,b,to,duration,rush=false){
  b.move={from:{...b.p},to:{...to},start:s.clock,duration,rush,checked:s.clock};
  b.face=towards(to.x-b.p.x,to.y-b.p.y,b.face);
 }
-function nextStep(map,b,target,away=false){
+function nextStep(s,map,b,target,hero){
  const start=tile(b.p),current=hyp(start,target);
- if(!away&&current<.4)return null;
- const candidates=Object.values(DIRECTIONS).map(d=>shift(start,...d)).filter(p=>!obstacle(map,p,b));
- candidates.sort((a,z)=>(hyp(a,target)-hyp(z,target))*(away?-1:1));
+ if(current<.4)return null;
+ const duration=b.id==='shroud'?.31:.44;
+ const candidates=Object.values(DIRECTIONS).map(d=>shift(start,...d)).filter(p=>!obstacle(map,p,b)&&
+  !bodyPathsBlocked(t=>bodyMix(b.p,p,cap((t-s.clock)/duration)),t=>heroBodyAt(s,hero,t),s.clock,duration));
+ candidates.sort((a,z)=>hyp(a,target)-hyp(z,target));
  const best=candidates[0];
- return best&&(away?hyp(best,target)>current:!same(best,start))?best:null;
+ return best&&!same(best,start)?best:null;
 }
 function deflect(s,b,at){
  const last=s.events.findLast(e=>e.type==='relicDeflect'&&e.id===b.id);
@@ -134,10 +138,10 @@ export function relicBossAction(s,map,action,face,notify,origin=s.p){
    event(s,'relicTied',at,{from:{...origin},life:.4});return true;
   }
  }
- if(b.id==='bow'&&action==='dashStep'){
-  const coil=NETI_COILS.findIndex((p,i)=>!(b.broken&(1<<i))&&hyp(origin,p)<.9);
+ if(b.id==='bow'&&(action==='dashStep'||action==='dashContact')){
+  const coil=action==='dashStep'?NETI_COILS.findIndex((p,i)=>!(b.broken&(1<<i))&&hyp(origin,p)<.9):-1;
   if(coil>=0){breakDevice(s,b,coil,NETI_COILS[coil]);return true;}
-  if(hyp(origin,at)<1.1){
+  if(action==='dashContact'&&hyp(origin,at)<1.1){
    if(b.broken!==3){deflect(s,b,at);return true;}
    return hit(s,b,1,at,notify);
   }
@@ -233,6 +237,17 @@ function moveBoss(s,map,b,hero,harm){
  movement.checked=s.clock;
  if(s.clock<movement.start+movement.duration)return;
  b.p={...movement.to};b.move=null;
+ finishTravel(s,map,b,movement,hero);
+}
+// A real body contact ends travel using the same landing/search/chain state
+// as a completed move; it must not leave a boss stuck in an empty rush phase.
+export function stopRelicBossAt(s,map,at,hero){
+ const b=s.relicBoss;if(!b?.hp)return;
+ const movement=b.move;b.p={...at};b.move=null;
+ if(movement)finishTravel(s,map,b,movement,hero);
+ b.walkAt=Math.max(b.walkAt,s.clock+.18);
+}
+function finishTravel(s,map,b,movement,hero){
  if(movement.leap){
   for(const h of b.plan.hazards)addHazard(s,b,h.at,h.wait,h.radius,h.duration,h.kind);
   setPhase(s,b,'land',.65);b.walkAt=b.until;b.nextCast=b.until+.6;
@@ -321,10 +336,10 @@ export function advanceRelicBoss(s,map,hero,notify,harm){
  if(b.id==='sword'||b.id==='shroud'){
   const goal=b.id==='shroud'&&s.worn?(b.lastSeen??hero):hero;
   b.face=towards(goal.x-b.p.x,goal.y-b.p.y,b.face);
-  if(hyp(b.p,goal)>1.7)target=nextStep(map,b,goal);
+  if(hyp(b.p,goal)>1.7)target=nextStep(s,map,b,goal,hero);
  }else{
   const next=routes[(Math.floor(b.round/2)+(b.id==='crown'?1:0))%routes.length];
-  target=nextStep(map,b,next);
+  target=nextStep(s,map,b,next,hero);
  }
  b.walkAt=s.clock+.38;
  if(target&&hyp(target,hero)>.95)move(s,b,target,b.id==='shroud'?.31:.44);

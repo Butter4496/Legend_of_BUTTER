@@ -1,6 +1,6 @@
-import {SCENES} from './worldtree-journey-world.js?v=walk306';
-import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=walk306';
-import {mapExits} from './worldtree-atlas.js?v=walk306';
+import {SCENES} from './worldtree-journey-world.js?v=body307';
+import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=body307';
+import {mapExits} from './worldtree-atlas.js?v=body307';
 
 // This is a connection diagram, not a second geographical world map. Positions
 // keep the regional loops legible; every line below comes from an actual exit.

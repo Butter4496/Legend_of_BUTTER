@@ -1,10 +1,11 @@
 import {beginFork,drawnTowardRoot,thornTime} from './worldtree-thorn.js?v=dungeons293';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {towards} from './worldtree-facing.js?v=turn11';
-import {nearestPoint} from './worldtree-journey-combat.js?v=walk306';
+import {nearestPoint} from './worldtree-journey-combat.js?v=body307';
 import {foeInvulnerable,markFoeHurt} from './worldtree-foe-hurt.js?v=combat201';
 import {recoveringContact} from './worldtree-contact-feedback.js?v=combat201';
 import {finishReflection} from './worldtree-glass.js?v=reflect247';
+import {bodyPathsBlocked,heroBodyAt} from './worldtree-boss-path.js?v=body307';
 
 export const UROS_HP=8;
 const perches=[{x:12,y:6},{x:9,y:7},{x:15,y:7}];
@@ -137,9 +138,21 @@ function nextAttack(s,map,hero){
  phase(s,'rootWind',1.0);b.wave={origin:{...b.p},radius:0,last:0,hit:false};event(s,'urosRoot',b.p);
 }
 function openWindow(s,seconds){s.uros.openHits=0;phase(s,'open',seconds);}
-function relocate(s){
- const b=s.uros;b.from={...b.p};b.perch=(b.perch+1)%perches.length;b.to={...perches[b.perch]};
+function relocate(s,hero){
+ const b=s.uros;
+ // Keep the next perch and its approach clear of the player's committed step.
+ const index=[1,2].map(n=>(b.perch+n)%perches.length).find(i=>!bodyPathsBlocked(t=>{
+  const u=clamp((t-s.clock)/.79);return mix(b.p,perches[i],u*u*(3-2*u));
+ },t=>heroBodyAt(s,hero,t),s.clock,.79));
+ if(index===undefined){phase(s,'watch',.52);return;}
+ b.from={...b.p};b.perch=index;b.to={...perches[b.perch]};
  b.face=towards(b.to.x-b.p.x,b.to.y-b.p.y,b.face);phase(s,'float',.79);
+}
+export function stopUrosAt(s,at){
+ const b=s.uros;if(!b?.hp)return;
+ b.p={...at};
+ if(b.phase==='float'){b.to=null;b.from=null;phase(s,'watch',.52);}
+ else if(b.phase==='forkPull'&&b.pin){b.pin.origin={...at};b.pin.pulled={...at};}
 }
 function progressUros(s,map,hero){
  const b=s.uros;
@@ -152,7 +165,7 @@ function progressUros(s,map,hero){
   case 'rootWave':b.wave=null;openWindow(s,1.60);break;
   case 'open':case 'stun':
   if(b.primed){b.primed=false;b.turn=0;beginFork(s,map,b.p,shadowAim(s,map,hero));}
-  else relocate(s);break;
+  else relocate(s,hero);break;
   case 'float':b.p={...b.to};b.to=null;b.from=null;phase(s,'watch',.52);break;
   case 'fall':s.uros=null;break;
  }
