@@ -1,8 +1,10 @@
-import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=focus187';
+import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
-import {banks,bankRim,localDetails,shaft} from './worldtree-fieldcraft-art.js?v=secrets194b';
+import {banks,bankRim,localDetails,shaft} from './worldtree-fieldcraft-art.js?v=quality314';
 import {npcFrame,residentPose,residentShadow} from './worldtree-npc-art.js?v=duels295';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=secrets194b';
+import {worldSize} from './worldtree-render-density.js?v=quality314';
+import {clearSceneryRoot} from './worldtree-field-dressing.js?v=quality314';
 // Native pixel units. A prop's pivot is its feet, on the tile used by the simulation.
 const T=32, CELL=96, ORIGIN=85;
 const names='palace chapel rubble sign foot marsh falls hoist orchard oak fir hedge ashfir snag heath basalt limestone witchspire tank pipes sling drum cart leverbase weight plate oakLean orchardLow youngOak firLean ashLean splitSnag alder hedgeBloom basaltLow limeLow'.split(' ');
@@ -336,7 +338,7 @@ function bank(c,map,pal,x,y){
  }
 }
 export function surfaceFloor(c,map,art){
- const w=c.canvas.width,h=c.canvas.height,pal=themes[map.id];
+ const {width:w,height:h}=worldSize(c),pal=themes[map.id];
  outside(c,map,pal,w,h);backgroundLandmarks(c,map);
  const floor=(x,y)=>map.tiles[y]?.[x]==='.';
  if(map.id==='works'){
@@ -356,7 +358,8 @@ export function surfaceFloor(c,map,art){
  decoration.sort((a,b)=>a.y-b.y||a.x-b.x);
  for(const {name,x,y} of decoration){
   const n=sample(x,y,7),scale=.83+(n%5)*.065;
-  rootedScenery(c,art,sceneryVariant(name,x,y),(x+.5)*T+(n%7-3),(y+.79)*T,scale);
+  const xx=(x+.5)*T+(n%7-3),feet=(y+.79)*T;
+  if(clearSceneryRoot(map.id,xx,feet,scale))rootedScenery(c,art,sceneryVariant(name,x,y),xx,feet,scale);
  }
  localDetails(c,map,art);
 }

@@ -1,4 +1,4 @@
-import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=focus187';
+import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {alongPassage,distanceToEdge} from './worldtree-passages.js?v=secrets194b';
 // All field objects share Butter's top-left light and a pivot on the collision cell.
 const T=32, CELL=64, PIVOT=58;

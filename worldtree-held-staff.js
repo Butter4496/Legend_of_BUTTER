@@ -39,13 +39,15 @@ export function drawArmedButter(c,art,x,feet,face,clock,options={},weapon='staff
  c.save();c.translate(x+p.x*unit,feet+p.y*unit);c.rotate(p.lean);
  function held(){
   const grip=art.butterLayout?(face==='left'||face==='down'?-4:4):0;
-  c.save();c.translate((handX-32+grip)*unit,(handY-59)*unit);c.rotate(p.angle);c.scale(unit,unit);c.imageSmoothingEnabled=false;
+  c.save();c.translate((handX-32+grip)*unit,(handY-59)*unit);c.rotate(p.angle);c.scale(unit,unit);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   if(hurt&&Math.floor(clock*12)%2)c.globalAlpha*=.6;
   if(phase!==null&&!options.quiet&&(weapon==='sword'?phase<.4:phase>.16&&phase<.55)){
    const sign=weapon==='sword'?(face==='left'||face==='down'?-1:1):face==='right'?1:-1,end=weapon==='sword'?-.89:-1.72;
    c.save();c.globalAlpha*=.5;c.strokeStyle='#f6dfb5';c.lineWidth=2;c.beginPath();c.arc(0,0,37,end-sign*.45,end,sign<0);c.stroke();c.restore();
   }
-  if(weapon==='sword')c.drawImage(art.treasures,133,3,51,57,-12*.9,-45*.9,51*.9,57*.9);
+  const fine=art.studies?.naturalWidth===768;
+  if(weapon==='sword'){const k=fine?2:1;c.drawImage(fine?art.studies:art.treasures,133*k,3*k,51*k,57*k,-12*.9,-45*.9,51*.9,57*.9);}
+  else if(fine)c.drawImage(art.studies,22,8,66,114,-20,-40,30,54);
   else c.drawImage(art.staff,-20,-40,30,54);
   c.restore();
  }

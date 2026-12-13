@@ -29,8 +29,12 @@ function outlined(sheet,sx,sy,sw,sh){
  finally{if(mask)mask.width=mask.height=0;}
 }
 export function drawWorldObject(c,sheet,sx,sy,sw,sh,x,y,width,height){
- const frame=outlined(sheet,sx,sy,sw,sh);
- if(!frame){c.drawImage(sheet,sx,sy,sw,sh,x,y,width,height);return;}
- const px=frame.pad*width/sw,py=frame.pad*height/sh;
- c.drawImage(frame.canvas,x-px,y-py,width+px*2,height+py*2);
+ const smoothing=c.imageSmoothingEnabled,quality=c.imageSmoothingQuality;
+ c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ try{
+  const frame=outlined(sheet,sx,sy,sw,sh);
+  if(!frame){c.drawImage(sheet,sx,sy,sw,sh,x,y,width,height);return;}
+  const px=frame.pad*width/sw,py=frame.pad*height/sh;
+  c.drawImage(frame.canvas,x-px,y-py,width+px*2,height+py*2);
+ }finally{c.imageSmoothingEnabled=smoothing;c.imageSmoothingQuality=quality;}
 }

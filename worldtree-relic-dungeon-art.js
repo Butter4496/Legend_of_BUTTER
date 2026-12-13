@@ -1,10 +1,11 @@
 import {relicConduit} from './worldtree-relic-layout.js?v=layout312';
+import {worldSize} from './worldtree-render-density.js?v=quality314';
 import {foeHitAlpha} from './worldtree-foe-hurt.js?v=combat201';
 import {relicCastFrame,relicCastPose} from './worldtree-relic-cast-art.js?v=cycles308';
 import {ifritCombatFrame} from './worldtree-ifrit-art.js?v=cycles308';
 import {bossWalkFrame} from './worldtree-boss-walk.js?v=walk306';
 import {npcFrame,residentShadow} from './worldtree-npc-art.js?v=duels295';
-import {erpin} from './worldtree-journey-scenery.js?v=duels295';
+import {erpin} from './worldtree-journey-scenery.js?v=quality314';
 import {RELIC_DUNGEONS,relicGiftReady,relicDeviceCleared,relicBossPosition,relicLampLifts} from './worldtree-relic-dungeons.js?v=layout312';
 import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=secrets313';
 import {bossOpen} from './worldtree-boss-cycles.js?v=cycles308';
@@ -27,7 +28,7 @@ const ink='#373236',cream='#f4dfad',muted='#75685d';
 export function relicFloor(c,map){
  const room=map.relicDungeon;if(!room)return false;
  const [wall,floor]=palette[room.id];
- box(c,0,0,c.canvas.width,c.canvas.height,wall);
+ const {width,height}=worldSize(c);box(c,0,0,width,height,wall);
  for(const [y,row] of map.tiles.entries())for(const [x,tile] of row.entries()){
   const l=x*T,t=y*T;
   if(tile!=='.'){

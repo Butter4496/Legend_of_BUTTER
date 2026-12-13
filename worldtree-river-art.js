@@ -1,21 +1,22 @@
-import {OBJECT_EDGE} from './worldtree-object-ink.js?v=focus187';
+import {OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {FIELD_SIZE,MONSTER_SCALE} from './worldtree-monster-style.js?v=actors183';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {packTell,packBody} from './worldtree-highpass-art.js?v=secrets313';
-import {patrolTell,patrolBody} from './worldtree-patrol-art.js?v=secrets313';
-import {lakePiece,lakeDepth,lakeBeyond,lakeBotanics,school,wetArch,lakeLock,lakeChannel} from './worldtree-lakeside-art.js?v=secrets313';
+import {packTell,packBody} from './worldtree-highpass-art.js?v=quality314';
+import {patrolTell,patrolBody} from './worldtree-patrol-art.js?v=quality314';
+import {lakePiece,lakeDepth,lakeBeyond,lakeBotanics,school,wetArch,lakeLock,lakeChannel} from './worldtree-lakeside-art.js?v=quality314';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=secrets194b';
-import {craft,banks,bankRim,localDetails,refugeHouse} from './worldtree-fieldcraft-art.js?v=secrets194b';
-import {FORD,SLUICES,LAKE_CHANNEL} from './worldtree-journey-world.js?v=secrets313';
-import {fordGap,freeWater,sluiceLift,weightPosition,weightApproach} from './worldtree-river.js?v=secrets313';
-import {rootedScenery,sceneryVariant,twinkle} from './worldtree-journey-scenery.js?v=duels295';
+import {craft,banks,bankRim,localDetails,refugeHouse} from './worldtree-fieldcraft-art.js?v=quality314';
+import {FORD,SLUICES,LAKE_CHANNEL} from './worldtree-journey-world.js?v=quality314';
+import {fordGap,freeWater,sluiceLift,weightPosition,weightApproach} from './worldtree-river.js?v=quality314';
+import {rootedScenery,sceneryVariant,twinkle} from './worldtree-journey-scenery.js?v=quality314';
 import {foePosition} from './worldtree-journey-combat.js?v=secrets313';
 import {drawMonsterFrame} from './worldtree-monster-frame.js?v=ground205';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {stoneArmoured} from './worldtree-sluice.js?v=sluice82';
 import {foeHitAlpha,foeHitRecoil} from './worldtree-foe-hurt.js?v=combat201';
 import {wardenArmoured,wardenOpen} from './worldtree-mist-warden.js?v=hop244';
+import {worldSize} from './worldtree-render-density.js?v=quality314';
 
 const T=32,TAU=Math.PI*2;
 const colors={
@@ -67,7 +68,7 @@ function ledge(c,x,y,w,h){
  for(let i=14;i<w-6;i+=19){line(c,[[x+i,y+3],[x+i-3,y+8],[x+i-1,y+h-1]],'#5e545c',2);}
 }
 function background(c,id,col){
- const w=c.canvas.width,h=c.canvas.height,water=id==='falls'||id==='lake';
+ const {width:w,height:h}=worldSize(c),water=id==='falls'||id==='lake';
  if(water)lakeDepth(c,id);else pixel(c,0,0,w,h,col.water);
  if(!water)for(let y=0;y<h;y+=14)for(let x=0;x<w;x+=25){
   const k=n(x,y);if(k%4===0)continue;const xx=x+k%13,yy=y+(k>>>6)%11;
@@ -137,8 +138,8 @@ export function riverFloor(c,map,art){
  const pathsHere=[...paths[id],...roadRuns(map)];
  const lines=pathsHere.map(points=>points.map(([x,y])=>[(x+.5)*T,(y+.5)*T]));
  c.lineCap='round';
- for(const pts of lines)line(c,pts,water?'#b7b594':'#b9b68f',43);
- for(const pts of lines)line(c,pts,col.sand,41);
+ for(const pts of lines)line(c,pts,water?'#b7b594':'#b9b68f',54);
+ for(const pts of lines)line(c,pts,col.sand,52);
  c.lineCap='butt';
  for(let y=0;y<544;y+=12)for(let x=0;x<800;x+=17){
   const k=n(x,y),xx=x+k%12,yy=y+(k>>>5)%11;if(k%5>2)continue;

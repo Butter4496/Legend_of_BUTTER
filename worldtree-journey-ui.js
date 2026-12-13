@@ -6,30 +6,31 @@ import {sluiceStone} from './worldtree-sluice.js?v=sluice82';
 import {wardenOf} from './worldtree-mist-warden.js?v=hop244';
 import {SLING_RECOVERY} from './worldtree-strikes.js?v=release291';
 import {oldHome} from './worldtree-neti.js?v=home100';
-import {speechBubbles,speechLine} from './worldtree-speech.js?v=secrets313';
-import {fieldNotices} from './worldtree-field-notices.js?v=secrets313';
+import {speechBubbles,speechLine} from './worldtree-speech.js?v=quality314';
+import {fieldNotices} from './worldtree-field-notices.js?v=quality314';
 import {sumpActionLabel} from './worldtree-sump-view.js?v=cycles308';
-import {freightActionLabel} from './worldtree-freight-status.js?v=secrets313';
-import {rememberJunction} from './worldtree-waymarks.js?v=secrets313';
+import {freightActionLabel} from './worldtree-freight-status.js?v=quality314';
+import {rememberJunction} from './worldtree-waymarks.js?v=quality314';
 import {scoreFor} from './worldtree-score.js?v=audio232';
 import {chapterMemory} from './worldtree-return.js?v=voices189';
-import {notebookSeal} from './worldtree-waymark-art.js?v=secrets313';
-import {quickGear} from './worldtree-quick-gear.js?v=secrets313';
+import {notebookSeal} from './worldtree-waymark-art.js?v=quality314';
+import {quickGear} from './worldtree-quick-gear.js?v=quality314';
 import {bindTouchControls} from './worldtree-touch.js?v=travel268';
 import {pantryShop} from './worldtree-pantry.js?v=secrets313';
 import {breadHealing,breadCount,breadCapacity} from './worldtree-journey-forage.js?v=secrets313';
 import {delivered,flaskStatus} from './worldtree-relief.js?v=dungeons293';
-import {journalEntry} from './worldtree-itinerary.js?v=secrets313';
-import {practiceIndex,chapterIllustration} from './worldtree-notebook.js?v=secrets313';
-import {mapBook} from './worldtree-map-book.js?v=secrets313';
-import {supplyPlaces} from './worldtree-resupply.js?v=secrets313';
-import {SAVE,game,progress,pressDirection,tick,use,quickBowState,quickBow,interact,nearby,attack,primaryWeapon,toggleLantern,shoot,equip,previousTreasure,nextIntro,has,snack,buySupply,exitLocked} from './worldtree-journey.js?v=secrets313';
-import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-world.js?v=secrets313';
-import {createArtLibrary,renderer,atlas,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=secrets313';
+import {journalEntry} from './worldtree-itinerary.js?v=quality314';
+import {practiceIndex,chapterIllustration} from './worldtree-notebook.js?v=quality314';
+import {mapBook} from './worldtree-map-book.js?v=quality314';
+import {supplyPlaces} from './worldtree-resupply.js?v=quality314';
+import {SAVE,game,progress,pressDirection,tick,use,quickBowState,quickBow,interact,nearby,attack,primaryWeapon,toggleLantern,shoot,equip,previousTreasure,nextIntro,has,snack,buySupply,exitLocked} from './worldtree-journey.js?v=quality314';
+import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-world.js?v=quality314';
+import {createArtLibrary,renderer,atlas,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=quality314';
+import {screenDensity} from './worldtree-render-density.js?v=quality314';
 import {musicFrame,binderySound,unlockSound,attuneSound,toolSound,slingSound,combatSound,foeSound,ropeSound,clothSound,glassSound,rootSound,mineSound,stoneSound,patrolSound,phialSound,passSound,thornSound} from './worldtree-sound.js?v=impact309';
 import {secondaryButtons} from './worldtree-secondary-press.js?v=touchflow102';
 import {contactPause} from './worldtree-finisher.js?v=impact309';
-import {finisherBearing} from './worldtree-finisher-art.js?v=secrets313';
+import {finisherBearing} from './worldtree-finisher-art.js?v=quality314';
 import {foePosition} from './worldtree-journey-combat.js?v=secrets313';
 import {bossContactPosture} from './worldtree-contact-feedback.js?v=cycles308';
 import {urosBossView} from './worldtree-uros.js?v=secrets313';
@@ -228,13 +229,19 @@ const pantry=pantryShop($('pantry'),{
  pause:()=>{clear();last=0;save(bossTimersRunning());},resume,
  changed:(item,bought)=>{if(bought&&sound)combatSound(item==='wrap'?'chest':'coin');refresh();}
 });
-const heardBossContacts=new WeakSet(),whispers=bossWhispers();
+const heardBossContacts=new WeakSet(),whispers=bossWhispers();let weaponStudyRequested=false;
 function refresh(){
  for(const e of s.events){
   const cue=bossAudioCue(e);if(!cue||heardBossContacts.has(e))continue;
   heardBossContacts.add(e);if(sound)bossSound(cue);
  }
  save();if(!ready)return;
+ if(has(s,'staff')&&!art.studies&&!weaponStudyRequested){
+  weaponStudyRequested=true;
+  // Reuse the existing larger treasure drawing. A failed optional decode keeps
+  // the working small sheet; it never interrupts combat or starts a retry loop.
+  art.ensureStudies().then(loaded=>{if(loaded)fieldSize='';});
+ }
  const weapon=primaryWeapon(s),tool=relicUseTool(s);
  if(weapon!==shownPrimary&&art.treasures){
   shownPrimary=weapon;icon($('staffIcon'),art,weapon);
@@ -832,7 +839,7 @@ function loop(now){
  musicFrame(audible?scoreFor(s,SCENES[s.scene].region):null,s.clock-s.pickupAt<2);
  if(!document.hidden){
   if(intro.open&&document.hasFocus()){readingTime+=elapsed;paintStory();}
-  const size=cv.clientWidth+'×'+cv.clientHeight+'@'+Math.min(devicePixelRatio||1,2);
+  const size=cv.clientWidth+'×'+cv.clientHeight+'@'+screenDensity(cv.clientWidth,cv.clientHeight,devicePixelRatio||1);
   if(size!==fieldSize||document.hasFocus()&&!book.open&&!intro.open&&!quick.isOpen()&&!pantry.isOpen()){fieldSize=size;const view=draw(s,trial);notices.place(s,view,speech.place(s,view));}
  }
  requestAnimationFrame(loop);

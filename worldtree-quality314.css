@@ -1,0 +1,3 @@
+/* Fine source icons retain their CSS boxes and use a dense backing. */
+.slot canvas,#flaskStatus,#thumbToolIcon,#fieldNotice canvas,#quickChoices canvas,#gearList canvas,#study,.pantryShelf canvas{image-rendering:auto}
+#remedyIcon{width:32px;height:32px;image-rendering:auto}

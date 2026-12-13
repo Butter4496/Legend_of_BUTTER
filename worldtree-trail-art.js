@@ -1,9 +1,10 @@
-import {drawWorldObject} from './worldtree-object-ink.js?v=focus187';
+import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {barriers,orchardBoards} from './worldtree-rebound.js?v=combat201';
-import {banks,bankRim,craft,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=secrets194b';
-import {rootedScenery,sceneryVariant,twinkle,outsideRoom,roadExtensions} from './worldtree-journey-scenery.js?v=duels295';
+import {banks,bankRim,craft,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=quality314';
+import {rootedScenery,sceneryVariant,twinkle,outsideRoom,roadExtensions} from './worldtree-journey-scenery.js?v=quality314';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=secrets194b';
 import {waterways,streamWidth,streamDistance,freightGap,lostWalk,millDeck,orchardBridge,yardCrossing} from './worldtree-journey-trails.js?v=dungeons293';
+import {clearSceneryRoot} from './worldtree-field-dressing.js?v=quality314';
 
 const T=32,TAU=2*Math.PI;
 const indices={tower:0,cooling:2,pylon:3,freightBrake:4,reedBoat:6,mill:7,thorn:8,wicket:10,millCup:11};
@@ -23,25 +24,25 @@ const palettes={
 };
 export const routes={
  southwall:[
-  [37,[[12,-1],[12,4],[10.3,4.7],[9.05,5.7],[8.1,6.4],[7.9,7.9],[10,8],[14,8],[15,9.7],[18.4,10.6],[19,12],[24,12]]],
+  [58,[[12,-1],[12,4],[10.3,4.7],[9.05,5.7],[8.1,6.4],[7.9,7.9],[10,8],[14,8],[15,9.7],[18.4,10.6],[19,12],[24,12]]],
   [25,[[10.6,4.8],[12.4,4.5],[14.6,4.5],[18.5,4.6],[20.1,5.05],[20.1,6.75],[18.9,8.3],[18,10.6]]],
   [24,[[7.95,8],[6,10.1],[6,14.1]]],
   [17,[[6.1,10.05],[7.5,10.05],[9.47,10]]],
   [17,[[13,10],[14.1,10],[15.5,9.9]]]
  ],
  freightCut:[
-  [39,[[-1,9],[4.7,9],[6.5,9.6],[7.2,11.5],[10.8,11.5],[15,11.5],[18.5,12],[13.5,12],[12,14.6],[12,17]]],
+  [48,[[-1,9],[4.7,9],[6.5,9.6],[7.2,11.5],[10.8,11.5],[15,11.5],[18.5,12],[13.5,12],[12,14.6],[12,17]]],
   [24,[[5.5,9.2],[6.05,7.8],[6.05,6.5],[7.25,5.65],[8.8,5.1],[10.2,5]]],
   [20,[[13.6,5],[15.1,5],[16,4.9]]],
   [23,[[4.8,9.1],[4,11],[4,14],[4,17]]],
   [22,[[17.3,11.5],[19,12],[21,12],[21,14]]]
  ],
  millRace:[
-  [34,[[24,10],[20.3,10],[18.3,9.9],[17.8,8.55],[17,8],[15.5,7.6],[13.4,7],[9.1,7],[6.8,6.2],[4.5,6],[0,6]]],
+  [46,[[24,10],[20.3,10],[18.3,9.9],[17.8,8.55],[17,8],[15.5,7.6],[13.4,7],[9.1,7],[6.8,6.2],[4.5,6],[0,6]]],
   [23,[[18,9.5],[16.4,11.4],[14,12.6],[10.3,12.5],[7.5,11.6],[5.05,9.6],[5.05,7.65],[4.8,6.2]]]
  ],
  fenroad:[
-  [27,[[-1,11],[4.1,11],[6.7,9.3],[7,7.85],[7.6,7.1],[10.2,6.5],[13.1,6.4],[15.5,6],[18,5],[19,4.1],[21,4],[24,4]]],
+  [42,[[-1,11],[4.1,11],[6.7,9.3],[7,7.85],[7.6,7.1],[10.2,6.5],[13.1,6.4],[15.5,6],[18,5],[19,4.1],[21,4],[24,4]]],
   [25,[[5.4,10.75],[6.6,11.3],[7.5,12.3],[11.3,12.5],[14.3,12.3],[15.8,11.2],[15.85,10.1],[16.02,9.25],[17.25,9.08],[18.25,7],[19,5.1],[19.2,4.1]]],
   [17,[[7.8,9.3],[9,9],[15,9],[16.7,8.7],[18,7.7]]]
  ]
@@ -281,7 +282,8 @@ export function trailFloor(c,map,art){
  for(const {kind,x,y} of trees){
   if(inRoadMouth(map,x,y))continue;
   const n=sample(x,y),size=.71+n%5*.075,xx=(x+.5)*T+n%7-3,feet=(y+.85)*T;
-  if(id!=='fenroad'&&streamDistance(id,x,y)<(id==='millRace'?1.9:1.45))continue;
+  if(!clearSceneryRoot(id,xx,feet,size))continue;
+  if(id!=='fenroad'&&streamDistance(id,x,y)<streamWidth[id]/(2*T)+.45*size)continue;
   if(id==='fenroad'){
    oval(c,xx,feet+1,17*size,5*size,'#788b7f');oval(c,xx-1,feet-1,14*size,4*size,'#969d81');
    stroke(c,[[xx-10,feet+4],[xx-4,feet+5],[xx+3,feet+5]],'#afba9f');
