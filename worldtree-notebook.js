@@ -1,7 +1,8 @@
+import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=bosses294';
 import {oldHome} from './worldtree-neti.js?v=home100';
 import {frontierFrame} from './worldtree-frontier-art.js?v=dungeons293';
 import {stroke,polygon} from './worldtree-fieldcraft-art.js?v=secrets194b';
-import {icon} from './worldtree-journey-art.js?v=dungeons293';
+import {icon} from './worldtree-journey-art.js?v=bosses294';
 
 const groups=[
  ['모나티엄',['rehearse','mine','발굴 유적'],['sentryTrial','sentry','정비실의 폭주한 드론'],['staffTrial','staff','지팡이 등불과 어두운 동굴'],['netiTrial','oldhome',oldHome],['chuteTrial','chute','정비교 광석 배출구'],['roadTrial','roads','화물 수로 샛길'],['yardTrial','yard','화물 검수 선로'],['patrolTrial','patrol','모나티엄 순찰대'],['freightTrial','freight','광석 승강기']],
@@ -12,6 +13,11 @@ const groups=[
  ['세계수 교단',['rootsTrial','roots','교단 지하'],['urosTrial','uros','프론티어 우로스'],['thornTrial','thorn','우로스의 가시 지팡이']]
 ];
 const souvenirs={sentry:'bow',oldhome:'bow',chute:'bow',library:'rope',folio:'sword',trailhead:'staff',staff:'staff',orchard:'sling',mine:'bow',roads:'bow',yard:'staff',patrol:'bow',freight:'bow',lake:'sword',sluice:'sword',cave:'bow',pass:'sword',crag:'sword',witch:'rope',relief:'rope',marsh:'shroud',field:'sword',palace:'crown',glass:'crown',roots:'uros',uros:'uros',thorn:'uros'};
+groups.push(['보물 보스전',...Object.entries(RELIC_DUNGEONS).map(([id,d])=>{
+ const trial='boss-'+id;
+ souvenirs[trial]=id;
+ return ['bossTrial-'+id,trial,d.boss+' · '+d.trial];
+})]);
 const regional={hub:4,palace:4,lake:1,falls:1,foot:1,belitien:2,witchpalace:2,witch:2,marsh:3,chapel:5,cellar:5,root:5};
 export function practiceIndex(el,launch){
  const select=el('practiceRegion'),choices=el('trialChoices');let active=null,lastRegion=null;

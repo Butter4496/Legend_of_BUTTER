@@ -1,12 +1,48 @@
 import {DIRECTIONS, same, shift} from './worldtree-world.js?v=relic23';
+import {towards} from './worldtree-facing.js?v=turn11';
 
 export const RELIC_DUNGEONS = {
- staff: {title:'꺼진 등대', boss:'그늘 지기', source:['witch','mistletoe'], color:'#9889ab', lanes:[[6,10,10,10],[18,10,14,10]], hint:'등불을 든 채 보라색 눈 가까이 다가가 지팡이로 친다.'},
- bow: {title:'묻힌 집의 시계실', boss:'태엽 수문장', source:['netiStore','bowShelf'], color:'#c49256', lanes:[[6,10,10,10],[18,8,14,8]], hint:'황동 발판에서 맞은편 태엽을 향해 활로 돌진한다.'},
- sword: {title:'불씨 제련소', boss:'용광로 갑주', source:['hearth','ifrit'], color:'#ba6951', lanes:[[8,11,8,8],[16,7,16,10]], hint:'갑주가 찍어 내린 자리에서 옆으로 피하고, 열린 이음새를 검으로 내려친다.'},
- rope: {title:'매달린 왕궁', boss:'종추 파수꾼', source:['witchCourt','belita'], color:'#a27367', lanes:[[6,10,9,10],[18,9,15,9]], hint:'공격 뒤 늘어진 고리를 마주 보고 밧줄을 걸어 종추를 당긴다.'},
- shroud: {title:'안개 종묘', boss:'안개 감시자', source:['loomhouse','veroo'], color:'#659b91', lanes:[[7,11,7,8],[17,7,17,10]], hint:'수의를 여미고 감시자의 등 뒤에 있는 실매듭으로 조용히 접근한다.'},
- crown: {title:'빛이 잠긴 회랑', boss:'거울 파수꾼', source:['throneHall','royalErpin'], color:'#caaa57', lanes:[[6,11,6,7],[18,7,18,11]], hint:'바닥의 빛줄기에 서서 파수꾼을 향해 왕관을 세운다.'}
+ staff: {
+  title:'꺼진 등대', boss:'오팔', trial:'보석빛 시험', source:['witch','mistletoe'], color:'#9889ab',
+  lanes:[[6,10,10,10],[18,10,14,10]], wind:'보석 가루', opening:'양산 보호막이 걷힘',
+  hint:'오팔의 보석 가루를 피한 뒤, 등불을 켜고 드러난 보석을 지팡이로 친다.',
+  greeting:'반짝이는 가루가 가라앉으면 내 양산 밑을 비춰 봐. 불빛에 무슨 색이 뜨는지 보자구!'
+ },
+ bow: {
+  title:'묻힌 집의 시계실', boss:'네티', trial:'발굴 장비 시험', sheet:'relicNeti', source:['netiStore','bowShelf'], color:'#c49256',
+  lanes:[[6,10,10,10],[18,8,14,8]], wind:'검수선에 전류 충전', opening:'정지판 열림',
+  hint:'네티의 발굴 장비가 멎으면 남쪽 발판에서 활로 돌진해 정지판을 누른다.',
+  greeting:'옛집의 고무줄총은 챙겼어? 그럼 발판에서 안전 정지판까지 한 번에 가 봐.'
+ },
+ sword: {
+  title:'불씨 제련소', boss:'이프리트', trial:'불씨 대련', sheet:'npcs', source:['hearth','ifrit'], color:'#ba6951',
+  lanes:[[8,11,8,8],[16,7,16,10]], wind:'화염 내리찍기', opening:'불씨가 식는 중',
+  hint:'이프리트가 불길을 내리찍으면 옆으로 피한다. 불이 잦아든 뒤 검으로 반격한다.',
+  greeting:'하핫! 검을 빌려줬으니 한번 받아 보마. 발밑이 뜨거워지면 옆으로 뛰어!'
+ },
+ rope: {
+  title:'매달린 왕궁', boss:'벨리타', trial:'종추 매듭 시험', sheet:'npcs', source:['witchCourt','belita'], color:'#a27367',
+  lanes:[[6,10,9,10],[18,9,15,9]], wind:'종추가 지나갈 길', opening:'고리가 내려옴',
+  hint:'벨리타가 흔든 종추가 멎으면, 내려온 고리를 마주 보고 밧줄로 고정한다.',
+  greeting:'그대가 붙들 것은 내 팔이 아니라 저 종추의 고리다. 쇠줄이 느슨해지는 순간을 기다려라.'
+ },
+ shroud: {
+  title:'안개 종묘', boss:'셰이디', trial:'그림자 추격전', sheet:'relicShadyIdle', source:['loomhouse','veroo'], color:'#659b91',
+  lanes:[[7,11,7,8],[17,7,17,10]], wind:'마지막 발자국을 노림', opening:'뒤쪽 매듭이 드러남',
+  hint:'셰이디는 마지막으로 본 자리를 벤다. 수의를 여미고 칼이 지난 뒤 등 뒤 매듭을 밟는다.',
+  greeting:'발자국 찾았다. 어라, 갑자기 사라지면 내가 어디를 베게 될까?'
+ },
+ crown: {
+  title:'빛이 잠긴 회랑', boss:'에르핀', trial:'왕관 빛 겨루기', sheet:'queenHome', source:['throneHall','royalErpin'], color:'#caaa57',
+  lanes:[[6,11,6,7],[18,7,18,11]], wind:'마력탄 준비', opening:'다음 마력탄 준비',
+  hint:'에르핀의 마력탄이 지나갈 밝은 줄에 서서, 에르핀을 향해 왕관을 세워 되돌린다.',
+  greeting:'왕관을 들었으면 받아 봐! 이것까지 돌려보내면 간식 내기에서 버터가 이기는 거다!'
+ }
+};
+export const relicTrialId=trial=>Object.keys(RELIC_DUNGEONS).find(id=>trial==='boss-'+id);
+export const relicBossName=scene=>{
+ const id=Object.keys(RELIC_DUNGEONS).find(id=>scene===`relic-${id}-boss`);
+ return id?RELIC_DUNGEONS[id].boss:null;
 };
 const roomId = (id, part) => `relic-${id}-${part}`;
 const residents={
@@ -70,7 +106,7 @@ export function addRelicDungeons(scenes, scene, exit) {
   for(const x of [9,10,14,15])for(const y of [9,10])entryMap.tiles[y][x]='#';
   build(hall,'갈림방','hall',[[9,11,15,14],[6,7,18,12],[11,4,13,8],[4,8,6,10],[18,8,20,10]],
    [door(12,14,entry,[12,5],'down','문지기 방'),door(4,9,west,[18,10],'left',wingNames[id][0]),
-    door(20,9,east,[6,10],'right',wingNames[id][1]),door(13,7,east,[16,6],'down','보물방 안쪽 샛길',{relicShortcut:true}),door(12,4,boss,[12,13],'up',data.boss,{relicSeal:true})],
+    door(20,9,east,[6,10],'right',wingNames[id][1]),door(13,7,east,[16,6],'down','보물방 안쪽 샛길',{relicShortcut:true}),door(12,4,boss,[12,13],'up',data.boss+' · '+data.trial,{relicSeal:true})],
    [{kind:'relicPedestal',x:12,y:8,label:names[id]+' 받기'}],[12,13]);
   for(const [i,room] of [[0,west],[1,east]]) {
    const side=i===0?'west':'east';
@@ -97,9 +133,9 @@ export function addRelicDungeons(scenes, scene, exit) {
    }
    map.relicDungeon.device={tool,from,target,hazard};
   }
-  build(boss,data.boss,'boss',[[9,11,15,14],[7,5,17,12],[10,4,14,6]],
+  build(boss,data.boss+' · '+data.trial,'boss',[[9,11,15,14],[7,5,17,12],[10,4,14,6]],
    [door(12,14,hall,[12,5],'down','갈림방'),door(12,4,source,[returnPoint.x,returnPoint.y],'up','돌아가는 샛문',{relicVictory:true,arriveFace:'up',transfer:'relicVisit'})],
-   [{kind:'relicSign',x:10,y:12,label:'파수꾼 문양 살피기'}],[12,13]);
+   [{kind:'relicSign',x:10,y:12,label:data.boss+'에게 시험 규칙 듣기'}],[12,13]);
  }
 }
 
@@ -154,7 +190,7 @@ export function relicHint(s, map) {
   if(!relicSealed(s,room))return ['북쪽 파수꾼의 문 열기','두 문양에 불이 들어왔다.',data.hint,12,4];
   return ['양쪽 방의 문양 작동시키기','서쪽과 동쪽 양쪽 문양이 북쪽 문과 연결된다.',data.hint,12,8];
  }
- if(room.part==='boss')return relicRoomCleared(s,room)?['북쪽 샛문으로 귀환','파수꾼 뒤의 문이 열렸다.','북쪽 빛을 따라 나가자.',12,4]:[data.boss,data.hint,'붉게 표시된 바닥에서 벗어난 뒤 보물을 써 보자.',12,8];
+ if(room.part==='boss')return relicRoomCleared(s,room)?['북쪽 샛문으로 귀환','파수꾼 뒤의 문이 열렸다.','북쪽 빛을 따라 나가자.',12,4]:[data.boss+' · '+data.trial,data.hint,'공격 예고가 지나간 뒤 보물로 대응하자.',12,8];
  if(room.part==='east'&&relicDeviceCleared(s,room)&&!s.dungeons.master.has(room.id)&&!relicSealed(s,room))
   return ['큰 열쇠 상자 열기','북쪽 샛길 아래 상자의 자물쇠가 풀렸다.','상자를 조사한 뒤 샛길로 돌아간다.',16,7];
  return relicDeviceCleared(s,room)?['갈림방으로 돌아가기','이 방의 문양이 켜졌다.','들어왔던 문으로 돌아가자.',map.exits[0].x,map.exits[0].y]:['보물로 문양 작동시키기',toolHints[room.device.tool],'바닥의 발판과 장치를 살피자.',room.device.target.x,room.device.target.y];
@@ -162,10 +198,18 @@ export function relicHint(s, map) {
 
 const bossPoint=point(12,7);
 const shroudKnot=point(12,6);
+const bowStart=point(12,11);
 const coreSize=3;
+const timing={
+ staff:{wind:1.2,open:2.45},bow:{wind:1.05,open:2.2},sword:{wind:1.33,open:1.85},
+ rope:{wind:1.32,open:2.45},shroud:{wind:1.22,open:2.5},crown:{wind:1.3,open:1.5}
+};
+const phase=(s,b,state,duration)=>{
+ b.phase=state;b.since=s.clock;b.until=s.clock+duration;
+};
 export function enterRelicRoom(s,map,hp) {
  s.relicBoss=map.relicDungeon?.part==='boss'&&!relicRoomCleared(s,map.relicDungeon)?{
-  hp:Number.isInteger(hp)&&hp>0&&hp<=coreSize?hp:coreSize,phase:'rest',until:s.clock+1.5,round:0,marks:[]
+  hp:Number.isInteger(hp)&&hp>0&&hp<=coreSize?hp:coreSize,phase:'rest',since:s.clock,until:s.clock+1.5,round:0,marks:[],face:'down',lastSeen:null
  }:null;
 }
 export function relicBlocks(s,map,p,dashing) {
@@ -190,10 +234,12 @@ function hitCore(s,room,notify) {
  boss.hp--;boss.marks=[];s.revision++;
  s.events.push({type:'relicSpark',at:bossPoint,t:s.clock,life:.65});
  if(boss.hp){
-  boss.phase='recoil';boss.until=s.clock+.75;
-  notify(s,'파수꾼의 문양 하나가 깨졌다.',1.25);
+  phase(s,boss,'recoil',.75);
+  notify(s,RELIC_DUNGEONS[room.id].boss+'의 시험 문양이 하나 꺼졌다.',1.25);
  }else{
   s.dungeons.cleared.add(room.id);s.hp++;
+  if(room.id==='crown')s.focus=false;
+  phase(s,boss,'salute',1.25);
   s.events.push({type:'vigor',at:bossPoint,t:s.clock,life:3,body:'북쪽의 귀환 샛문이 열렸다.'});
   notify(s,'최대 체력 +1 · 북쪽 샛문이 열렸다.',4);
  }
@@ -209,7 +255,7 @@ export function relicAction(s,map,action,face,notify) {
   const hit=room.id==='sword'&&action==='sword'&&same(shift(s.p,dx,dy),bossPoint)||
    room.id==='staff'&&action==='staff'&&s.lanternOn&&ready(bossPoint)||
    room.id==='rope'&&action==='rope'&&ready(bossPoint)||
-   room.id==='bow'&&action==='dashStep'&&same(s.p,bossPoint)||
+   room.id==='bow'&&action==='dashStep'&&s.relicRun&&same(s.relicRun,bowStart)&&same(s.p,bossPoint)||
    room.id==='shroud'&&action==='step'&&s.worn&&same(s.p,shroudKnot);
   if(hit&&action==='rope')s.events.push({type:'relicRay',from:{...s.p},at:bossPoint,t:s.clock,life:.45});
   return hit&&hitCore(s,room,notify);
@@ -231,13 +277,40 @@ export function relicPrompt(s,map){
  return {...target,kind:'relicRope',label:'고리에 밧줄 걸기'};
 }
 const floor=(map,p)=>map.tiles[p.y]?.[p.x]==='.';
-function warning(map,p,round,id){
- const centre=point(Math.round(p.x),Math.round(p.y));
- const ends=id==='sword'||id==='shroud'?[-2,-1,0,1,2].map(i=>point(centre.x+i,centre.y)):
-  id==='rope'||id==='bow'?[-2,-1,0,1,2].map(i=>point(centre.x,centre.y+i)):
-  [centre,...Object.values(DIRECTIONS).map(([x,y])=>shift(centre,x,y))];
- if(round%3===0)ends.push(...Object.values(DIRECTIONS).map(([x,y])=>shift(centre,x*2,y*2)));
- return ends.filter(at=>floor(map,at));
+const tile=p=>point(Math.round(p.x),Math.round(p.y));
+const axes=Object.values(DIRECTIONS);
+const line=(at,dx,dy,start,end)=>Array.from({length:end-start+1},(_,i)=>shift(at,dx,dy,start+i));
+function warning(map,p,b,id){
+ const at=tile(p),round=b.round;
+ let marks;
+ switch(id){
+  case 'staff': // The falling gem scatters a second ring of powder on the last round.
+   marks=[at,...axes.map(([x,y])=>shift(at,x,y,round%2?1:2))];
+   if(round%3===0)marks.push(...[-1,1].flatMap(x=>[-1,1].map(y=>shift(at,x,y))));
+   break;
+  case 'bow': // Neti energizes one marked rail, leaving a lane on either side.
+   marks=line(at,0,1,-4,4);
+   if(round%3===0)marks.push(...line(shift(at,-2,0),0,1,-4,4));
+   break;
+  case 'sword': // Ifrit switches his cleave axis after each parry.
+   marks=round%2?line(at,1,0,-4,4):line(at,0,1,-4,4);
+   break;
+  case 'rope': // A hooked pendulum sweeps across the room, then hangs still.
+   marks=line(at,1,0,-5,5);
+   if(round%3===0)marks.push(...line(shift(at,0,-2),1,0,-5,5));
+   break;
+  case 'shroud': {
+   const shadow=b.lastSeen??point(12,10);
+   marks=[shadow,...axes.map(([x,y])=>shift(shadow,x,y))];
+   if(round>1)marks.push(...[-1,1].map(x=>shift(shadow,x,1)));
+   break;
+  }
+  default: {
+   const x=Math.max(11,Math.min(13,at.x));
+   marks=line(point(x,8),0,1,0,5);
+  }
+ }
+ return marks.filter(at=>floor(map,at));
 }
 const onMark=(p,at)=>Math.abs(at.x-p.x)<.55&&Math.abs(at.y-p.y)<.55;
 export function advanceRelicRoom(s,map,p,notify,harm){
@@ -252,26 +325,34 @@ export function advanceRelicRoom(s,map,p,notify,harm){
   return;
  }
  const boss=s.relicBoss;
- if(!boss?.hp||s.clock<boss.until)return;
+ if(!boss?.hp)return;
+ if(room.id==='shroud'&&!s.worn)boss.lastSeen=tile(p);
+ if(s.clock<boss.until)return;
  if(boss.phase==='wind'){
-  if(room.id==='crown'&&s.focus&&s.face==='up'&&boss.marks.some(at=>onMark(p,at))){
+  const [dx,dy]=DIRECTIONS[s.face],toX=bossPoint.x-p.x,toY=bossPoint.y-p.y;
+  const aimed=(toX*dx+toY*dy)>=Math.hypot(toX,toY)*.72;
+  if(room.id==='crown'&&s.focus&&aimed&&boss.marks.some(at=>onMark(p,at))){
    s.events.push({type:'relicRay',from:{...s.p},at:bossPoint,t:s.clock,life:.48});
    hitCore(s,room,notify);return;
   }
-  if(boss.marks.some(at=>onMark(p,at)))harm(s,p,'파수꾼의 공격에 맞았다. 붉은 바닥에서 벗어나자.','relic');
+  s.events.push({type:'relicStrike',id:room.id,at:bossPoint,marks:boss.marks,t:s.clock,life:.42});
+  if(boss.marks.some(at=>onMark(p,at)))harm(s,p,RELIC_DUNGEONS[room.id].wind+'에 닿았다. 표시된 바닥에서 벗어나자.','relic');
   if(s.relicBoss!==boss)return;
-  boss.phase='open';boss.until=s.clock+2.5;boss.marks=[];
+  phase(s,boss,'open',timing[room.id].open);boss.marks=[];
  }else if(boss.phase==='open'){
-  boss.phase='rest';boss.until=s.clock+.55;
+  phase(s,boss,'rest',.55);
  }else{
-  boss.phase='wind';boss.until=s.clock+1.25;
+  phase(s,boss,'wind',timing[room.id].wind);
   boss.round++;
-  boss.marks=room.id==='crown'?[8,9,10,11,12,13].map(y=>point(12,y)):warning(map,p,boss.round,room.id);
+  boss.face=towards(p.x-bossPoint.x,p.y-bossPoint.y,boss.face);
+  boss.marks=warning(map,p,boss,room.id);
  }
 }
-export const relicBossView = s => s.relicBoss?.hp ? {
- name:RELIC_DUNGEONS[s.scene.split('-')[1]].boss,
- status:s.relicBoss.phase==='open'?'보물로 반격':s.relicBoss.phase==='wind'?'공격 예고':'문양 '+s.relicBoss.hp+'개'
-}:null;
+export function relicBossView(s) {
+ const b=s.relicBoss;if(!b?.hp)return null;
+ const d=RELIC_DUNGEONS[s.scene.split('-')[1]];
+ return {name:d.boss+' · '+d.trial,status:b.phase==='open'?d.opening:b.phase==='wind'?d.wind:'문양 '+b.hp+'개'};
+}
 export const relicBossPoint=bossPoint;
 export const relicKnot=shroudKnot;
+export const relicBowStart=bowStart;

@@ -179,3 +179,37 @@ test('Uros locks his final ring against physical attacks and falls to a returned
  wait(s,.08);
  assert.ok(s.root.defeated);assert.equal(maxHealth(s),hp+1);
 });
+
+test('named boss trials load local character art and preserve previously earned clears',async()=>{
+ const {sceneSheets}=await import('../worldtree-art-library.js');
+ const names=['오팔','네티','이프리트','벨리타','셰이디','에르핀'];
+ const sheets=[null,'relicNeti','npcs','npcs','relicShadyIdle','queenHome'];
+ for(const [i,id] of ids.entries()){
+  const room='relic-'+id+'-boss',s=local(room,ids,{dungeons:{keys:[id],master:[id],seals:[id+'-west',id+'-east']}});
+  assert.match(SCENES[room].name,new RegExp(names[i]));
+  const required=sceneSheets(s);
+  if(sheets[i])assert.ok(required.includes(sheets[i]));
+  if(id==='shroud')assert.ok(required.includes('relicShadyAttack'));
+  const progressed=progress(s);
+  progressed.relicBossHp=2;
+  assert.equal(game(progressed).relicBoss.hp,2);
+  progressed.dungeons.cleared.push(id);
+  const cleared=game(progressed);
+  assert.equal(cleared.relicBoss,null);assert.ok(cleared.dungeons.cleared.has(id));
+  assert.ok(!exitLocked(cleared,SCENES[room].exits.find(door=>door.relicVictory)));
+ }
+});
+
+test('Shady strikes the last seen tile and Neti requires the indicated dash starting plate',()=>{
+ const shade=local('relic-shroud-boss',ids,{p:{x:14,y:10},face:'up',equipped:'shroud'});
+ wait(shade,.15);assert.ok(use(shade));step(shade,'left');step(shade,'left');
+ wait(shade,1.1);
+ assert.equal(shade.relicBoss.phase,'wind');
+ assert.ok(shade.relicBoss.marks.some(p=>same(p,{x:14,y:10})));
+ assert.ok(!shade.relicBoss.marks.some(p=>same(p,shade.p)));
+ const neti=local('relic-bow-boss',ids,{p:{x:12,y:9},face:'up'});
+ for(let n=0;n<210&&neti.relicBoss.phase!=='open';n++)wait(neti,.02);
+ assert.equal(neti.relicBoss.phase,'open');
+ assert.ok(quickBow(neti));wait(neti,.25);
+ assert.equal(neti.relicBoss.hp,3,'dash contact away from the marked launch plate cannot trip the stop plate');
+});
