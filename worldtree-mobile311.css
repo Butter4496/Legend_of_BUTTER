@@ -1,0 +1,87 @@
+/* Readable field dialogue; keep the approved Pop face and the single game view. */
+#speech{font-size:16px;line-height:1.6;max-width:min(360px,calc(100% - 24px));padding:11px 14px}
+#speech .speechName{font-size:14px;margin-bottom:4px}
+#speech [data-voice]{font-size:12px}
+#fieldNotice{font-size:15px;line-height:1.55}
+#fieldNotice strong{font-size:16px}
+#fieldNotice small{font-size:14px;color:#6f604d}
+#introLine{font-size:16px;line-height:1.65}
+#book :is(p,li,dd,figcaption),#pantry :is(p,li){font-family:pop,system-ui,sans-serif;font-size:16px;line-height:1.6}
+#book #notes #answer,#book #itemUse{font-size:16px;line-height:1.65}
+#book :is(#itemLore,#mission,#routeInk){font-size:15px;line-height:1.6}
+#book :is(#itemPlace,#itemState,#balances,#equipped,#chapterPlace,#regionLegend,#sideReward,#flaskHelp){font-size:14px;line-height:1.55;color:#6b5b47}
+#book #gearList span{font-size:14px;line-height:1.35}
+#book .nextStep h3{font-size:14px}
+#book #objective{font-size:18px;line-height:1.5}
+#book :is(select,input),#pantry :is(select,input){font-size:16px}
+#book .bookhead,#pantry .bookhead{position:sticky;top:0;z-index:6;background:#faf0d4;min-height:54px;padding-bottom:6px;margin-bottom:8px}
+#book nav{position:sticky;top:62px;z-index:5;background:#faf0d4;padding-block:4px 6px}
+#book{scroll-padding-top:124px;overscroll-behavior:contain}
+#pantry{scroll-padding-top:66px;overscroll-behavior:contain}
+#book :is(button,a,summary),#pantry button{font-size:15px}
+#book #atlas .mapViews button{font-size:15px;line-height:1.35}
+#book #atlas :is(#mapRoom,#mapArea,#supplyPlaces){font-size:16px}
+#book #atlas :is(#passages button,#regionLocal,#returnToButter,#nextMap,#restPlaces button,.roomConnections button){font-size:15px;line-height:1.4}
+#book :is(#regionDiagram button,#regionDetail p,#regionDetail small,.roomConnections li,#mapSupplies){font-size:14px;line-height:1.45}
+#book .inkNumber{width:22px;height:22px;font-size:14px}
+#book #atlas figcaption{font-size:14px;line-height:1.5}
+#quickHeading{font-size:17px}
+#quickChoices button{font-size:14px;line-height:1.35}
+
+@media(any-pointer:coarse){
+ /* Stable four-column equipment positions leave the opposite corner for START. */
+ .hud{grid-template-columns:repeat(4,48px);grid-template-rows:48px 48px;gap:6px;width:210px;justify-items:start;align-items:center}
+ .hud .vitals,.hud .slots{display:contents}
+ .hud #hp{grid-column:1/4;grid-row:1;width:156px;height:36px;gap:6px}
+ .hud .meter{width:112px;height:14px}
+ .hud #snack{grid-column:4;grid-row:1;width:48px;height:48px}
+ .hud #attack{grid-column:1;grid-row:2}
+ .hud #use{grid-column:2;grid-row:2}
+ .hud #lanternToggle{grid-column:3;grid-row:2;width:48px;height:48px;font-size:14px}
+ .hud #swap{grid-column:4;grid-row:2;width:48px;height:48px;font:14px/1.3 pop,sans-serif}
+ .hud .slot{width:48px;height:48px;padding:4px}
+ .hud #ranged,.hud #dash,.hud #previousGear{display:none}
+ .start{min-width:76px;min-height:48px;font-size:14px}
+ .pad{grid-template:repeat(3,48px)/repeat(3,48px)}
+ .pad::after{left:54px;top:54px}
+ .pad button{font-size:22px}
+ #thumbRanged{width:48px;height:48px;left:10px;top:4px;font-size:14px}
+ #thumbUse{font-size:13px}
+ #thumbDashHint{font-size:13px}
+ #snackCount,#thumbStoneCount,#stoneCount{font-size:14px}
+ .interact{min-height:48px;padding:8px 13px;font-size:16px;line-height:1.4}
+ .interact kbd{font-size:14px}
+ #bossStatus{font-size:13px;max-width:calc(100% - 228px);overflow-wrap:anywhere;top:calc(var(--top) + 54px)}
+ #book :is(button,a,summary),#pantry button{min-height:48px}
+ #book :is(select,input),#pantry :is(select,input){min-height:48px}
+ #book #closeBook,#pantry [data-close]{min-width:64px;min-height:48px}
+ #book #atlas :is(.mapViews button,#regionDiagram button,#passages button,.roomConnections button){min-height:48px}
+ #quickClose{width:48px;height:48px;font-size:22px}
+ #quickChoices button{min-width:76px;min-height:68px;padding:5px 7px}
+ #quickChoices canvas{width:32px;height:32px}
+ #quickGear{padding:8px 9px 10px}
+ #quickGear .quickHead{padding-bottom:7px}
+ #intro :is(#advance,#skip){min-height:48px;font-size:16px}
+}
+@media(any-pointer:coarse) and (max-width:450px){
+ #book #gearList{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-block:6px 12px}
+ #book #gearList button{min-height:68px;padding:5px 4px}
+ #book #gearList canvas{width:32px;height:32px}
+ #book .relicLeaf{grid-template-columns:minmax(100px,34%) 1fr;gap:12px}
+ #book .relicBed{max-width:140px}
+ #speech{font-size:16px;max-width:min(304px,calc(100% - 20px))}
+}
+@media(any-pointer:coarse) and (max-width:340px){
+ #bossStatus{top:calc(var(--top) + 108px);left:50%;right:auto;transform:translateX(-50%);max-width:calc(100% - 24px)}
+ #book{padding:10px}
+}
+@media(any-pointer:coarse) and (max-height:480px) and (min-aspect-ratio:3/2){
+ #book .relicLeaf{grid-template-columns:110px 1fr}
+ #book #gearList{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+ #book #gearList button{min-height:52px}
+ #book #gearList span{font-size:13px}
+ #book nav{margin-bottom:8px}
+ #speech{font-size:16px;max-width:min(320px,calc(100% - 24px))}
+ #fieldNotice{font-size:15px}
+ #fieldNotice[data-icon=flask]{font-size:14px}
+}
