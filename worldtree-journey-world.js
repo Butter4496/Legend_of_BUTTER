@@ -9,10 +9,10 @@ import {caveFields} from './worldtree-cave.js?v=dungeons293';
 // The campaign uses the field's existing 25 × 17 grid and four cardinal exits.
 import {WIDTH,HEIGHT,point} from './worldtree-world.js?v=relic23';
 import {trailFields} from './worldtree-journey-trails.js?v=dungeons293';
-import {blades,addGrassPatches,supplyCaches,PANTRY_COUNTER,WRAP_STAND} from './worldtree-journey-forage.js?v=duels295';
+import {blades,addGrassPatches,supplyCaches,PANTRY_COUNTER,WRAP_STAND} from './worldtree-journey-forage.js?v=readable296';
 import {isFieldRoad} from './worldtree-passages.js?v=secrets194b';
 import {alignJourneyMaps} from './worldtree-map-layout.js?v=dungeons293';
-import {addRelicDungeons} from './worldtree-relic-dungeons.js?v=duels295';
+import {addRelicDungeons} from './worldtree-relic-dungeons.js?v=readable296';
 import {addSecretFields} from './worldtree-secret-fields.js?v=utility204';
 export const TREASURES=[
  {id:'staff',name:'눈 감은 계몽의 지팡이',short:'지팡이',icon:'staff',use:'검을 얻기 전 Z로 공격한다. L 또는 지팡이를 든 채 X로 등불을 켜거나 끈다. 어두운 동굴과 집 안에서 버터 주변을 밝힌다. 연료나 제한 시간이 없고, 다른 보물을 들어도 켜진 불은 유지된다.',curse:'남들 눈에 볼품없어 보임',remedy:'crown'},

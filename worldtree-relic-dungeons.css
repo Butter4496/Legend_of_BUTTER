@@ -5,3 +5,19 @@
 #stoneCount:empty,#thumbStoneCount:empty{display:none}
 #thumbStoneCount{display:block;margin-top:2px}
 .stockStone{display:grid;place-items:center;width:40px;color:#7f8887;font-size:22px}
+
+#bossStatus[data-duel-phase]:not([data-duel-phase=""]){
+ width:max-content;max-width:min(240px,58vw);border-radius:10px;padding:6px 10px;
+ background:#27272ef2;border:1px solid #af9b8b;box-shadow:0 2px 0 #221e24a0;
+ text-shadow:none;color:#f3e7d6;gap:4px;text-align:center;
+}
+#bossStatus .bossCue{display:flex;align-items:center;justify-content:center;gap:5px}
+#bossStatus[data-duel-phase]:not([data-duel-phase=""]) small{font-size:12px;line-height:1.25;color:#f6e7d2}
+#bossStatus[data-duel-phase=danger]{border-color:#f8a291}
+#bossStatus[data-duel-phase=counter]{border-color:#f2d684}
+#bossStatus[data-duel-phase=counter] small{color:#ffdf94}
+#bossStatus .bossCue kbd{background:#f3dba1;color:#392c28;font:11px/1.2 pop,system-ui,sans-serif;border-radius:4px;padding:2px 5px;white-space:nowrap}
+.duelAction{outline:2px solid #fff3ae;outline-offset:1px}
+@media(max-width:600px){
+ #bossStatus[data-duel-phase]:not([data-duel-phase=""]){max-width:min(162px,52vw);padding:5px 7px}
+}

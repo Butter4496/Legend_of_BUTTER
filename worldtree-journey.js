@@ -2,7 +2,7 @@ import {refinements,refined,dashRecovery,staffScale,cloakPace,shroudAmbushTarget
 import {beginMeleeSequence,requestMeleeFollow,takeMeleeFollow,cancelMeleeFollow,meleeBeat} from './worldtree-melee-links.js?v=dungeons293';
 import {queueContext,contextMatches,forgetContext,deferContext} from './worldtree-context-action.js?v=context238';
 import {bendDash} from './worldtree-bow-steer.js?v=dungeons293';
-import {ropeLootPrompt,useRopeLoot,advanceRopeLoot,cancelRopeLoot} from './worldtree-rope-loot.js?v=duels295';
+import {ropeLootPrompt,useRopeLoot,advanceRopeLoot,cancelRopeLoot} from './worldtree-rope-loot.js?v=readable296';
 import {secretId,secretRoom} from './worldtree-secret-fields.js?v=utility204';
 import {secretState,packSecrets,secretEntry,secretSolid,secretJump,secretSealUse,discoverSecret,lightSecretLamp,pushSecretBlock,pushSecretPrism,secretPrismSolid,secretPrompt,secretInspect,secretTime,secretLead} from './worldtree-secrets.js?v=dungeons293';
 import {netiLead,excavationMouth,compassDoor,compassOpening} from './worldtree-neti.js?v=home100';
@@ -26,30 +26,30 @@ import {CAVES,geology,packGeology,inScree,looseGround,onSlab,glideStone,slabPosi
 import {trailState,packTrails,travelTrail,trailSolid,trailJump,trailInteract,trailLead,freightGap,lostWalk,streamWidth,streamDistance} from './worldtree-journey-trails.js?v=dungeons293';
 import {WALK_SECONDS,DIRECTIONS,dist,same,shift} from './worldtree-world.js?v=relic23';
 import {alongPassage,roadVergeAt} from './worldtree-passages.js?v=secrets194b';
-import {SCENES,START,PROLOGUE,TREASURES,TRANSMISSIONS,SLUICES,FORD,WINCH,YARD,CONNECTIONS,gapAt,roadKey} from './worldtree-journey-world.js?v=duels295';
-import {waterworks,freeWater,sluiceLift,fordGap,fordJump,waterSolid,pushStone,weightPrompt,weightHint,weightLead,visitSpirit,mistPrompt,inspectMist} from './worldtree-river.js?v=duels295';
-import {clearedFoes,patrolDefeats,renewPatrol,foePosition,walkBodyInWay,enterField,advanceField,settleDashLanding,swordStrike,swordCleave,staffStrike} from './worldtree-journey-combat.js?v=duels295';
+import {SCENES,START,PROLOGUE,TREASURES,TRANSMISSIONS,SLUICES,FORD,WINCH,YARD,CONNECTIONS,gapAt,roadKey} from './worldtree-journey-world.js?v=readable296';
+import {waterworks,freeWater,sluiceLift,fordGap,fordJump,waterSolid,pushStone,weightPrompt,weightHint,weightLead,visitSpirit,mistPrompt,inspectMist} from './worldtree-river.js?v=readable296';
+import {clearedFoes,patrolDefeats,renewPatrol,foePosition,walkBodyInWay,enterField,advanceField,settleDashLanding,swordStrike,swordCleave,staffStrike} from './worldtree-journey-combat.js?v=readable296';
 import {returnLanding,finishLanding} from './worldtree-touchdown.js?v=return262';
 import {WARDEN_HP,wardenPending,retainOldPassage} from './worldtree-mist-warden.js?v=hop244';
 import {STAFF,SLING_RECOVERY,SLING_POSE_DURATION,staffReach,staffObstacle} from './worldtree-strikes.js?v=release291';
 import {finisherPosition,finisherBeat,finisherDuration,interruptFinisher} from './worldtree-finisher.js?v=contact264';
-import {crownGuardPrompt} from './worldtree-crown-guard.js?v=duels295';
+import {crownGuardPrompt} from './worldtree-crown-guard.js?v=readable296';
 
-import {rigState,openWinchCover,updateMine,switchTrack,lowerBridge,mineBlocked,target,canLeap,dispatchFreight,excavationDrive,freightLift,returnLineTaut,FREIGHT_PAY} from './worldtree-mine.js?v=duels295';
+import {rigState,openWinchCover,updateMine,switchTrack,lowerBridge,mineBlocked,target,canLeap,dispatchFreight,excavationDrive,freightLift,returnLineTaut,FREIGHT_PAY} from './worldtree-mine.js?v=readable296';
 
-import {provisions,packProvisions,cutGrass,brushGrass,pickGold,eatBread,openCache,purchaseSupply,gatherStones} from './worldtree-journey-forage.js?v=duels295';
+import {provisions,packProvisions,cutGrass,brushGrass,pickGold,eatBread,openCache,purchaseSupply,gatherStones} from './worldtree-journey-forage.js?v=readable296';
 
 import {onReedBellCord,ringReedBell,rigging,packRigging,witchSolid,tipShelf,shelfBlockedText,settleShelf,ropeUse,ropePrompt,checkTether,tiePrompt,witchInteract,witchLead} from './worldtree-witch.js?v=dungeons293';
 import {SEAMSTRESSES,seamstressHome,tailoring,finishedSeams,restoreThread,yarnPrompt,layYarn,warpSnag,trailYarn,prepareWatch,wardAt,flipShroud,breakShroud,observe,escapedGaze,shroudInteract,shroudLead} from './worldtree-shroud.js?v=hop244';
 import {audience,resetCourt,steadyCrown,turnFacet,palaceTime,courtInteract,crownLead} from './worldtree-crown.js?v=dungeons293';
 import {roots,rootEntry,rootGap,rootJump,rootsSolid,rootStep,leverRoot,rootsTime,rootsInteract,rootsLead,retreatOpening,pullRootStair,RETURN_RING} from './worldtree-roots.js?v=dungeons293';
-import {enterUros,strikeUros,urosTime,urosPosition} from './worldtree-uros.js?v=duels295';
+import {enterUros,strikeUros,urosTime,urosPosition} from './worldtree-uros.js?v=readable296';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
-import {restSite,recordRest} from './worldtree-rest.js?v=duels295';
+import {restSite,recordRest} from './worldtree-rest.js?v=readable296';
 import {SLUICE_STONE,SLUICE_HP} from './worldtree-sluice.js?v=sluice82';
 import {SENTRY,sentryGateOpen} from './worldtree-sentry.js?v=foundry68';
 
-import {RELIC_DUNGEONS,restoreDungeonProgress,packDungeons,relicEntry,relicReplay,relicHint,relicGiftReady,claimRelicKey,relicSealed,relicRoomCleared,relicBlocks,relicPrompt,relicAction,enterRelicRoom,advanceRelicRoom} from './worldtree-relic-dungeons.js?v=duels295';
+import {RELIC_DUNGEONS,restoreDungeonProgress,packDungeons,relicEntry,relicReplay,relicHint,relicGiftReady,claimRelicKey,relicUseTool,relicSealed,relicRoomCleared,relicBlocks,relicPrompt,relicAction,enterRelicRoom,advanceRelicRoom} from './worldtree-relic-dungeons.js?v=readable296';
 
 export const SAVE='butter.elias-treasures.v1';
 // Allow aiming with a walking step before the first bow dash. Two walking
@@ -576,12 +576,13 @@ function equipAndUse(s,id){
  return use(s);
 }
 export function use(s){
+ const tool=relicUseTool(s);
  if(s.finisher)return false;
- if(s.intro<PROLOGUE.length||s.clock<s.recoveryUntil||!s.equipped)return false;
+ if(s.intro<PROLOGUE.length||s.clock<s.recoveryUntil||!tool)return false;
  finishHandoff(s);
- if(s.equipped==='staff'&&queueContext(s,nearby,'staff'))return false;
+ if(tool==='staff'&&queueContext(s,nearby,'staff'))return false;
  forgetContext(s);
- if(s.equipped==='staff'){
+ if(tool==='staff'){
   if(s.clock<s.castAt+.3)return false;
   s.castAt=s.clock;s.flashUntil=0;
   if(secretSealUse(s,'staff',SCENES[s.scene],cue)||lightSecretLamp(s,cue))return true;
@@ -590,14 +591,14 @@ export function use(s){
  }
  if(s.glide||ridingShelf(s))return false;
  if(layYarn(s,cue))return true;
- if(s.motion&&s.equipped!=='staff'){
+ if(s.motion){
   if(!s.motion.dash){
    // The turn before X aims this action. A later turn is still a walking input.
-   s.buffer={item:s.equipped,face:s.turn?.face??s.face};s.turn=null;
+   s.buffer={item:tool,face:s.turn?.face??s.face};s.turn=null;
   }
   return false;
  }
- if(s.equipped==='bow'){
+ if(tool==='bow'){
   s.melee=null;
   // A gap's context action already waits for recovery. Keep the same single,
   // position-and-facing-checked request when the player uses X directly.
@@ -606,21 +607,21 @@ export function use(s){
   }
   return launchBow(s);
  }
- if(s.equipped==='sword'&&s.clock<s.attackReady){
+ if(tool==='sword'&&s.clock<s.attackReady){
   const follow=requestMeleeFollow(s,'sword',s.face);
   if(follow){s.buffer=null;if(follow.targets)beginFollow(s,follow);}
   return !!follow;
  }
  if(s.clock<s.castAt+.3)return false;
  s.melee=null;
- if(s.equipped==='crown'){s.castAt=s.clock;return secretSealUse(s,'crown',SCENES[s.scene],cue)||steadyCrown(s,cue);}
- if(s.equipped==='shroud'){s.castAt=s.clock;return secretSealUse(s,'shroud',SCENES[s.scene],cue)||flipShroud(s,cue);}
- if(s.equipped==='rope'){
+ if(tool==='crown'){s.castAt=s.clock;return secretSealUse(s,'crown',SCENES[s.scene],cue)||steadyCrown(s,cue);}
+ if(tool==='shroud'){s.castAt=s.clock;return secretSealUse(s,'shroud',SCENES[s.scene],cue)||flipShroud(s,cue);}
+ if(tool==='rope'){
   s.castAt=s.clock;
   if(relicAction(s,SCENES[s.scene],'rope',s.face,cue)||secretSealUse(s,'rope',SCENES[s.scene],cue)||pullRootStair(s,cue)||lowerArchiveStair(s,cue)||forkUse(s,SCENES[s.scene],cue)){cancelRopeLoot(s);return true;}
   return useRopeLoot(s,p=>blocked(s,p),cue)||ropeUse(s,cue);
  }
- if(s.equipped==='sword'){
+ if(tool==='sword'){
   s.castAt=s.clock;startMelee(s,'sword',s.face);return true;
  }
  return false;
@@ -850,7 +851,7 @@ export function tick(s,elapsed,held=null){
      s.face=queued.face;attack(s,queued.attack);
     }else if(queued.shot){
      if(same(s.p,queued.at)&&s.face===queued.face&&rangedPrompt(s))shoot(s);
-    }else if(queued.item===s.equipped&&atTarget){
+    }else if(queued.item===relicUseTool(s)&&atTarget){
      if(s.face!==queued.face){s.face=queued.face;s.revision++;}
      use(s);
     }

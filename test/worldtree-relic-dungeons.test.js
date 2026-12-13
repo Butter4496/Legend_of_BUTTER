@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SCENES,TREASURES} from '../worldtree-journey-world.js';
 import {game,progress,nearby,interact,walk,tick,attack,quickBow,equip,use,blocked,exitLocked,shoot,buySupply,primaryWeapon} from '../worldtree-journey.js';
-import {RELIC_DUNGEONS,relicPatrols} from '../worldtree-relic-dungeons.js';
+import {RELIC_DUNGEONS,relicPatrols,relicBossView} from '../worldtree-relic-dungeons.js';
 import {DIRECTIONS,same,shift} from '../worldtree-world.js';
 import {maxHealth} from '../worldtree-health.js';
 import {grassReward} from '../worldtree-journey-forage.js';
@@ -203,7 +203,7 @@ test('named boss trials load local character art and preserve previously earned 
 test('Shady strikes the last seen tile and Neti requires the indicated dash starting plate',()=>{
  const shade=local('relic-shroud-boss',ids,{p:{x:14,y:10},face:'up',equipped:'shroud'});
  wait(shade,.15);assert.ok(use(shade));step(shade,'left');step(shade,'left');
- wait(shade,1.1);
+ wait(shade,1.4);
  assert.equal(shade.relicBoss.phase,'wind');
  assert.ok(shade.relicBoss.marks.some(p=>same(p,{x:14,y:10})));
  assert.ok(!shade.relicBoss.marks.some(p=>same(p,shade.p)));
@@ -215,8 +215,11 @@ test('Shady strikes the last seen tile and Neti requires the indicated dash star
 });
 
 test("Erpin's bolt travels from the north and reflects only when it reaches the raised crown",()=>{
- const s=local('relic-crown-boss',ids,{p:{x:12,y:11},face:'up',equipped:'crown'});
+ const s=local('relic-crown-boss',ids,{p:{x:13,y:11},face:'up',equipped:'staff'});
+ assert.equal(relicBossView(s).key,'X');
  assert.ok(use(s));
+ assert.equal(s.equipped,'staff');
+ assert.equal(relicBossView(s).ready,true);
  for(let n=0;n<240&&s.relicBoss.phase!=='strike';n++)wait(s,.02);
  assert.equal(s.relicBoss.phase,'strike');
  assert.equal(s.relicBoss.hp,3);
@@ -224,7 +227,31 @@ test("Erpin's bolt travels from the north and reflects only when it reaches the 
  wait(s,.12);
  assert.equal(s.relicBoss.hp,3);
  wait(s,.24);
+ assert.equal(s.relicBoss.phase,'return');
+ assert.equal(s.relicBoss.hp,3);
+ assert.equal(s.events.find(e=>e.type==='relicReturn').from.x,13);
+ wait(s,.28);
  assert.equal(s.relicBoss.hp,2);
  assert.equal(s.relicBoss.phase,'recoil');
  assert.equal(s.hp,5);
+});
+
+test('arena prompts name the actual counter and the assigned tool preserves the carried equipment',()=>{
+ const s=local('relic-rope-boss',ids,{p:{x:12,y:8},face:'up',equipped:'bow'});
+ for(let n=0;n<250&&s.relicBoss.phase!=='open';n++)wait(s,.02);
+ assert.equal(s.relicBoss.phase,'open');
+ const cue=relicBossView(s);
+ assert.equal(cue.key,'X');
+ assert.equal(cue.ready,true);
+ assert.deepEqual(cue.marker,{x:12,y:7});
+ assert.ok(use(s));
+ assert.equal(s.equipped,'bow');
+ assert.equal(s.relicBoss.hp,2);
+ assert.equal(s.events.find(e=>e.type==='relicCounter').id,'rope');
+
+ const shade=local('relic-shroud-boss',ids,{p:{x:12,y:6},face:'left',equipped:'sword'});
+ assert.ok(use(shade));
+ assert.equal(shade.equipped,'sword');
+ wait(shade,4);
+ assert.equal(shade.relicBoss.hp,2,'a concealed player on the marked knot secures it as soon as it opens');
 });

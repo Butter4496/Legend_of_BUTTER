@@ -19,6 +19,18 @@ function hullPoint(event,quiet,foes){
  if(!event.id||foes?.find(e=>e.id===event.id)?.kind!=='drone')return null;
  return droneImpactPoint(event.at,event.t,quiet,event.type==='foeDown');
 }
+function dashContact(c,x,y,face,u,quiet){
+ const [dx,dy]=DIRECTIONS[face??'down'],span=14+u*7;
+ c.save();c.translate(x,y);c.rotate(Math.atan2(dy,dx));c.globalAlpha*=1-u;
+ c.beginPath();c.moveTo(-span,0);c.lineTo(-3,-5);c.lineTo(9,0);c.lineTo(-3,5);c.closePath();
+ c.fillStyle='#ffe0a5';c.fill();c.lineWidth=1.4;c.strokeStyle='#8f5946';c.stroke();
+ pixel(c,-span+2,-1,span+2,2,'#fff6d6');
+ for(const side of [-1,1]){
+  const distance=quiet?7:6+u*8;
+  pixel(c,-span+3,side*distance,6,2,'#ecab79');
+ }
+ c.restore();
+}
 export function foeImpact(c,event,age,quiet=false,foes=null,sheet=null){
  if(event.type==='recoverContact'){
   if(age<0||age>=.16)return;
@@ -54,13 +66,16 @@ export function foeImpact(c,event,age,quiet=false,foes=null,sheet=null){
  if((!down&&!hit)||age<0||age>=duration)return;
  const u=cap(age/duration),x=(event.at.x+.5)*T,y=(event.at.y+.6)*T;
  const hull=hullPoint(event,quiet,foes),hitX=hull?.x??x,hitY=hull?.y??y-5;
+ const dash=event.cause==='bow';
+ if(dash&&age<.20)dashContact(c,hitX,hitY,event.face,age/.20,quiet);
  if(sheet){
   if(down){
    combatCel(c,sheet,'defeatDust',age,x,y-3,quiet?27:34,{quiet});
-   if(event.cause!=='finisher')combatCel(c,sheet,event.cause==='sword'?'bladeHit':'staffHit',age,hitX,hitY,quiet?20:26,{quiet,alpha:.8});
-  }else combatCel(c,sheet,event.cause==='sword'?'bladeHit':'staffHit',age,hitX,hitY,quiet?23:29,{quiet});
+   if(!dash&&event.cause!=='finisher')combatCel(c,sheet,event.cause==='sword'?'bladeHit':'staffHit',age,hitX,hitY,quiet?20:26,{quiet,alpha:.8});
+  }else if(!dash)combatCel(c,sheet,event.cause==='sword'?'bladeHit':'staffHit',age,hitX,hitY,quiet?23:29,{quiet});
   return;
  }
+ if(dash&&!down)return;
  c.save();c.globalAlpha*=Math.min(1,(1-u)*2.3);
  if(down){
   const spread=quiet?7:3+u*11,lift=quiet?2:Math.sin(u*Math.PI)*4;
