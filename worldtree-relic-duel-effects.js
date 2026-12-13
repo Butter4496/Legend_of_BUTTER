@@ -1,6 +1,7 @@
-import {relicBossPoint,relicBossView,relicBowStart,relicKnot} from './worldtree-relic-dungeons.js?v=readable296';
+import {relicBossPoint,relicBossView,relicBowStart,relicBowRail,relicKnot,relicRopeCatch,relicRopePeg,relicLampLifts,relicSwordBack,relicCrownPlates} from './worldtree-relic-dungeons.js?v=weakspot297';
+import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 
-const T=32,ink='#2d2631',light='#fff0c6',warning='#fca28f',answer='#ffdf94';
+const T=32,ink='#2d2631',light='#fff0c6',answer='#ffdf94';
 const colors={
  staff:['#aa536f','#f698b2','#fff1db'],bow:['#3d8199','#87e9ea','#eeffff'],
  sword:['#a34638','#ff9a53','#fff1b8'],rope:['#6b4543','#c78a5e','#ffdf9b'],
@@ -38,53 +39,28 @@ function cornerMark(c,x,y,w,h,color){
   c.strokeStyle=color;c.lineWidth=2;c.stroke();
  }
 }
-function warningLane(c,marks,id){
- const horizontal=id==='sword'&&marks[0]?.y===marks[1]?.y||id==='rope';
- const lanes=new Map();
- // Merge consecutive cells so the artwork's edge is the actual attack edge.
- for(const p of marks){
-  const axis=horizontal?p.y:p.x,key=horizontal?p.x:p.y;
-  if(!lanes.has(axis))lanes.set(axis,[]);
-  lanes.get(axis).push(key);
- }
- for(const [axis,cells] of lanes){
-  cells.sort((a,b)=>a-b);
-  for(let i=0;i<cells.length;){
-   const first=cells[i];let last=first;
-   while(++i<cells.length&&cells[i]===last+1)last=cells[i];
-   const x=(horizontal?first:axis)*T,y=(horizontal?axis:first)*T,len=(last-first+1)*T;
-   const isLight=id==='crown',w=horizontal?len:T,h=horizontal?T:len;
-   c.fillStyle=isLight?'#eec77927':'#5b303b67';c.fillRect(x,y,w,h);
-   c.lineWidth=1.5;c.strokeStyle=isLight?'#ecd592':'#f3a091';
-   c.strokeRect(x+1,y+1,w-2,h-2);
-   if(isLight){
-    for(let a=0;a<len;a+=T)diamond(c,x+16,y+a+16,3,'#ffdda7');
-   }else{
-    c.strokeStyle='#ffe1beaa';c.lineWidth=1;c.setLineDash([4,5]);
-    const start=horizontal?[x+2,y+4]:[x+4,y+2],end=horizontal?[x+w-2,y+4]:[x+4,y+h-2];
-    line(c,start,end,1,'#ffe1beaa');c.setLineDash([]);
-   }
-  }
- }
+function footprints(c,x,y,shade){
+ c.save();c.translate(x,y);c.rotate(.55);
+ ellipse(c,-4,2,3,6,shade);ellipse(c,4,-3,3,6,shade);c.restore();
 }
-function warn(c,marks,id,b,clock){
- if(!marks.length)return;
- if(id!=='staff'&&id!=='shroud'){warningLane(c,marks,id);return;}
- const halo=id==='staff'?'#85465a72':'#4b385b9a';
- for(const [i,at] of marks.entries()){
-  const [x,y]=center(at);
-  c.fillStyle=halo;c.fillRect(x-T/2,y-T/2,T,T);
-  cornerMark(c,x,y,15,15,warning);
-  if(i===0&&b.phase==='wind'){
-   ellipse(c,x,y+1,11,8,'#442e43a8',warning);
-   if(id==='shroud'){
-    c.save();c.translate(x,y);c.rotate(.55);
-    ellipse(c,-4,2,3,6,'#ffc3bd');ellipse(c,4,-3,3,6,'#ffc3bd');c.restore();
-   }else{
-    const u=clamp((clock-b.since)/(b.until-b.since));
-    ellipse(c,x,y,3+u*7,2+u*5,'#db8f9d');
-   }
+function chargeSign(c,s,b,quiet){
+ if(b.phase!=='wind'||!b.marks.length)return;
+ const [x,y]=center(b.marks[0]),u=clamp((s.clock-b.since)/(b.until-b.since));
+ if(b.id==='staff'){
+  ellipse(c,x,y+2,19-u*7,9-u*3,'#422d48a6','#d48eae');
+ }else if(b.id==='shroud'){
+  ellipse(c,x,y,11+u*8,7+u*6,'#503b60a3','#c28bcf');
+  footprints(c,x,y,'#f3b5d9');
+ }else if(b.id==='bow'){
+  const end=center(b.marks.at(-1));
+  for(const [px,py] of [[x,y],[x,end[1]]]){
+   ellipse(c,px,py,10,5,'#405664','#80dcdc');
+   if(!quiet)diamond(c,px,py-6-u*6,4,'#b9faf1');
   }
+ }else if(b.id==='crown'){
+  const [tx,ty]=center(b.marks.at(-1));
+  line(c,[x,y],[tx,ty],6,'#ab7e4e60');
+  line(c,[x,y],[tx,ty],2,'#f0d799');
  }
 }
 function plate(c,at,live,kind){
@@ -96,12 +72,53 @@ function plate(c,at,live,kind){
   for(const dx of [-4,4])ellipse(c,x+dx,y,4,3,null,rim);
  }else diamond(c,x,y,5,rim);
 }
-function answerRoute(c,from,to,clock){
- const [x,y]=center(from),[tx,ty]=center(to);
- line(c,[x,y-11],[tx,ty+11],5,'#43353e');
- line(c,[x,y-11],[tx,ty+11],1.5,answer);
- const ahead=Math.floor(clock*6)%4;
- for(let i=1;i<4;i++)chevron(c,mix(x,tx,i/4),mix(y,ty,i/4),0,i===ahead?light:'#d5a470');
+function switchRail(c,s,quiet,live){
+ const [x,y]=center(relicBowStart),[,ty]=center(relicBossPoint);
+ line(c,[x,y],[x,ty],21,'#4f3e46');
+ for(const dx of [-9,9]){
+  line(c,[x+dx,y],[x+dx,ty],4,'#c69969');
+  line(c,[x+dx,y],[x+dx,ty],1.5,'#f9d8a1');
+ }
+ const ahead=Math.floor(s.clock*6)%4;
+ for(const [i,at] of relicBowRail.entries()){
+  const [,py]=center(at);
+  line(c,[x-14,py+10],[x+14,py+10],3,'#342e39');
+  chevron(c,x,py,0,live?(quiet||i===ahead?light:'#d9a677'):'#908582',7);
+ }
+ plate(c,relicBowStart,live,'bow');
+}
+function cord(c,a,b,trim='#ecc184',sag=0){
+ const mid=[(a[0]+b[0])/2,(a[1]+b[1])/2+sag];
+ for(const [width,col] of [[5,ink],[2.4,trim]]){
+  c.beginPath();c.moveTo(...a);c.quadraticCurveTo(...mid,...b);c.lineWidth=width;c.strokeStyle=col;c.stroke();
+ }
+}
+function bellTrack(c,b){
+ const [x,y]=center(relicRopePeg),[cx,cy]=center(relicRopeCatch);
+ const [bx]=center(relicBossPoint);
+ line(c,[cx-8*T,cy+4],[cx+2*T,cy+4],11,'#433740');
+ line(c,[cx-8*T,cy+4],[cx+2*T,cy+4],3,'#b3967d');
+ for(let px=cx-8*T;px<=cx+2*T;px+=T)line(c,[px,cy],[px,cy+8],2,'#e8bd86');
+ // The peg and the slot in the rail are visibly paired.
+ line(c,[x,y-6],[cx,cy+4],6,'#443743');
+ line(c,[x,y-6],[cx,cy+4],2,'#e5b574');
+ ellipse(c,cx,cy+3,8,5,'#503744','#f4d2a0');
+ ellipse(c,x,y+4,12,6,'#44373d');
+ polygon(c,[[x-7,y+3],[x-6,y-9],[x+6,y-9],[x+7,y+3]],'#877071',ink);
+ ellipse(c,x,y-10,7,5,'#4a3740',b.tied?'#fff0bc':'#efc07f');
+ if(b.tied)cord(c,[x,y-6],[cx,cy+3],'#fff0bc',2);
+ if(b.phase!=='strike'){
+  const left=cx-8*T,right=cx+2*T;
+  const parked=!b.hp?cx:b.phase==='wind'?(b.round%2?left:right):(b.round%2?right:left);
+  pendulum(c,parked,cy,bx);
+ }
+}
+function pendulum(c,x,y,bx){
+ cord(c,[bx,y-62],[x,y-12],'#ead09a',4);
+ ellipse(c,x,y+2,14,5,'#201a2870');
+ polygon(c,[[x-8,y-13],[x+6,y-13],[x+11,y-3],[x+7,y+5],[x-7,y+5],[x-11,y-3]],'#c78a5e',ink);
+ line(c,[x-6,y-10],[x+5,y-10],2,'#ffdf9b');
+ ellipse(c,x,y+2,4,4,'#483545','#efc07f');
 }
 export function relicDeviceGround(c,s,device,lit,quiet){
  const {tool,from,target,hazard}=device,[x,y]=center(from),[tx,ty]=center(target);
@@ -146,19 +163,29 @@ export function relicDeviceGround(c,s,device,lit,quiet){
  }
 }
 export function relicDuelGround(c,s,room,quiet){
- const b=s.relicBoss;if(!b?.hp)return;
- const id=room.id,open=b.phase==='open',view=relicBossView(s);
- if(id==='bow'){
-  if(open)answerRoute(c,relicBowStart,relicBossPoint,quiet?0:s.clock);
-  plate(c,relicBowStart,open,'bow');
- }else if(id==='shroud'){
-  plate(c,relicKnot,open,'shroud');
+ const b=s.relicBoss;if(!b)return;
+ const id=room.id;
+ if(id==='bow')switchRail(c,s,quiet,!!b.hp);
+ else if(id==='rope')bellTrack(c,b);
+ else if(id==='shroud'){
+  const [x,y]=center(relicKnot),[bx,by]=center(relicBossPoint);
+  cord(c,[x,y],[bx-10,by+6],'#b898be',6);
+  plate(c,relicKnot,s.worn,'shroud');
+  if(s.worn&&b.lastSeen&&b.phase!=='wind')footprints(c,...center(b.lastSeen),'#be95ba99');
  }else if(id==='crown'){
-  if(b.phase==='rest'&&!b.round)for(const x of [11,12,13])plate(c,{x,y:11},false,'crown');
+  for(const at of relicCrownPlates){
+   const [px,py]=center(at),raised=s.focus&&at.x===s.p.x&&at.y===s.p.y;
+   ellipse(c,px,py,14,9,'#383240');
+   ellipse(c,px,py-1,12,7,raised?'#897048':'#62566a',raised?'#fff3be':'#cfb37c');
+   chevron(c,px,py-1,0,raised?'#ffefbf':'#ead398',6);
+  }
+ }else if(id==='staff'){
+  const [x,y]=center(relicBossPoint);
+  ellipse(c,x,y+4,23,11,'#4a394f','#bf93be');
+  for(const d of [-1,1])diamond(c,x+d*17,y+3,3,'#eac0d8');
  }
  c.save();
- const pending=b.phase==='wind'?b.marks:b.phase==='strike'?b.strikes.slice(b.nextStrike).flatMap(([,marks])=>marks):[];
- warn(c,pending,id,b,s.clock);
+ chargeSign(c,s,b,quiet);
  for(const e of s.events){
   if(e.type!=='relicStrike'||e.id!==id||id==='crown')continue;
   const u=clamp((s.clock-e.t)/e.life);
@@ -176,10 +203,6 @@ export function relicDuelGround(c,s,room,quiet){
   }
  }
  c.restore();
- if(view.marker&&view.phase==='counter'){
-  const [x,y]=center(view.marker);
-  cornerMark(c,x,y,17,14,view.ready?light:answer);
- }
 }
 
 function pointsAt(schedule,elapsed,previous){
@@ -203,9 +226,9 @@ function bolt(c,x,y,from,to,colors,ratio=1){
  polygon(c,[[-9,0],[0,-3],[5,0],[0,3]],pale);
  c.restore();
 }
-function slash(c,x,y,id,u){
+function slash(c,x,y,id,u,angle){
  const [shade,mid,bright]=colors[id],r=id==='shroud'?14+u*17:16+u*21;
- c.save();c.translate(x,y);c.rotate(id==='shroud'?-.42:-.8);c.scale(1,.53);
+ c.save();c.translate(x,y);c.rotate(angle);c.scale(1,.53);
  c.beginPath();c.moveTo(-r,6);c.quadraticCurveTo(-r*.32,-r,r*.89,-6);
  c.quadraticCurveTo(r*.15,-r*.55,-r,6);c.fillStyle=mid;c.fill();
  c.beginPath();c.moveTo(-r*.7,2);c.quadraticCurveTo(-r*.25,-r*.69,r*.67,-8);
@@ -238,7 +261,7 @@ function contact(c,e,age,quiet){
  }
  c.restore();
 }
-export function relicDuelAir(c,s,room,quiet){
+export function relicDuelAir(c,s,room,quiet,p,drawTool,keyFor){
  const b=s.relicBoss;if(!b)return;
  const id=room.id,[shade,medium,bright]=colors[id];
  const elapsed=s.clock-b.since;
@@ -261,11 +284,7 @@ export function relicDuelAir(c,s,room,quiet){
     const a=[x-j,y-18],mid=[x+7+j,y-7],end=[x-4,y+3];
     line(c,a,mid,5,shade);line(c,mid,end,5,shade);line(c,a,mid,2,bright);line(c,mid,end,2,medium);
    }else{
-    const anchor=[center(relicBossPoint)[0],y-62];
-    line(c,anchor,[x,y-12],5,shade);line(c,anchor,[x,y-12],2,'#ead09a');
-    ellipse(c,x,y+2,14,5,'#201a2870');
-    polygon(c,[[x-8,y-13],[x+6,y-13],[x+11,y-3],[x+7,y+5],[x-7,y+5],[x-11,y-3]],medium,ink);
-    line(c,[x-6,y-10],[x+5,y-10],2,bright);
+    pendulum(c,x,y,center(relicBossPoint)[0]);
    }
   }
   c.restore();
@@ -274,11 +293,59 @@ export function relicDuelAir(c,s,room,quiet){
   if(e.type!=='relicStrike'||e.id!==id)continue;
   const u=clamp((s.clock-e.t)/.28);if(u>=1)continue;
   c.save();c.globalAlpha=1-u;
-  for(const at of e.marks){const [x,y]=center(at);slash(c,x,y-4,id,u);}
+  const [dx,dy]=DIRECTIONS[b.face];
+  const marks=id==='sword'?e.marks.filter(at=>dx?at.y===relicBossPoint.y:at.x===relicBossPoint.x):e.marks;
+  for(const at of marks){const [x,y]=center(at);slash(c,x,y-4,id,u,id==='shroud'?-.42:Math.atan2(dy,dx)+.3);}
   c.restore();
  }
+ if(b.hp&&id==='sword'){
+  const [x,y]=center(relicBossPoint),[rx,ry]=center(relicSwordBack(b));
+  const dx=(rx-x)/T,dy=(ry-y)/T;
+  const xx=x+dx*20,yy=y+dy*16-11;
+  cord(c,[x+dx*9,y+dy*7-8],[xx,yy],'#9f7959',1);
+  diamond(c,xx,yy,7,'#f0b55c',ink);
+  line(c,[xx-2,yy-4],[xx+2,yy+3],2,'#654133');
+ }
+ if(b.hp&&id==='staff'&&relicLampLifts(s,p)){
+  const [x,y]=center(p),[tx,ty]=center(relicBossPoint);
+  polygon(c,[[x,y-12],[tx-16,ty-6],[tx+16,ty-6]],'#ffd98e32');
+  ellipse(c,tx,ty-5,13,9,null,'#ffe6a8');
+ }
+ if(b.hp&&id==='shroud'){
+  const [x,y]=center(relicBossPoint),ey=y-59;
+  if(s.worn)line(c,[x-6,ey],[x+6,ey],2,'#ddbedb');
+  else{
+   ellipse(c,x,ey,8,4,'#f2b4db',ink);
+   ellipse(c,x,ey,2.2,3,'#503246');
+  }
+ }
  for(const e of s.events){
-  if(e.type==='relicReturn')crownReturn(c,e,s.clock-e.t);
-  else if(e.type==='relicCounter'&&e.id===id)contact(c,e,s.clock-e.t,quiet);
+  const age=s.clock-e.t;
+  if(e.type==='relicReturn')crownReturn(c,e,age);
+  else if(e.type==='relicCounter'&&e.id===id)contact(c,e,age,quiet);
+  else if(e.type==='relicTied'&&b.hp){
+   const start=center(e.from),end=center(e.at),u=clamp(age/.22);
+   const hand=[start[0],start[1]-12],endY=end[1]-9;
+   cord(c,hand,[mix(hand[0],end[0],u),mix(hand[1],endY,u)],'#f1d29c',8*(1-u));
+  }else if(e.type==='relicDeflect'){
+   const [x,y]=center(e.at),u=clamp(age/e.life);
+   c.save();c.globalAlpha=1-u;ellipse(c,x,y-9,9+u*18,7+u*13,null,id==='shroud'?'#c58cc8':'#f4d6a6');c.restore();
+  }
+ }
+ const view=relicBossView(s);
+ if(view?.marker){
+  const [x,y]=center(view.marker),dy=y-center(p)[1];
+  const atPlayer=view.marker===s.p;
+  const px=x+(atPlayer?21:0),py=y+(atPlayer?-35:dy<0?-55:20);
+  ellipse(c,px,py+3,12,11,'#352b3988');
+  ellipse(c,px,py,11,10,'#f4e0b5','#62463f');
+  drawTool(view.key==='V'?'bow':view.key==='Z'?id:({staff:'staff',rope:'rope',shroud:'shroud',crown:'crown'})[id],px,py+7,17);
+  const key=keyFor(view.key);
+  if(key){
+   c.save();c.font='bold 9px system-ui, sans-serif';c.textAlign='center';c.textBaseline='middle';
+   const width=Math.ceil(c.measureText(key).width)+6;
+   c.fillStyle='#3a303e';c.fillRect(px+7,py+1,width,12);
+   c.fillStyle='#fff0c9';c.fillText(key,px+7+width/2,py+7);c.restore();
+  }
  }
 }

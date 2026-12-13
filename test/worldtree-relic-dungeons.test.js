@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SCENES,TREASURES} from '../worldtree-journey-world.js';
 import {game,progress,nearby,interact,walk,tick,attack,quickBow,equip,use,blocked,exitLocked,shoot,buySupply,primaryWeapon} from '../worldtree-journey.js';
-import {RELIC_DUNGEONS,relicPatrols,relicBossView} from '../worldtree-relic-dungeons.js';
+import {RELIC_DUNGEONS,relicPatrols,relicBossView,relicBossPoint,relicSwordBack,relicRopePeg,relicKnot} from '../worldtree-relic-dungeons.js';
 import {DIRECTIONS,same,shift} from '../worldtree-world.js';
 import {maxHealth} from '../worldtree-health.js';
 import {grassReward} from '../worldtree-journey-forage.js';
@@ -94,24 +94,21 @@ const door=(label)=>map.exits.find(e=>e.to.endsWith('-'+label)&&!e.relicShortcut
  go(s,{x:12,y:5});step(s,'up');
  const bossMap=SCENES[s.scene];assert.ok(s.relicBoss);
  const health=maxHealth(s);
- const open=()=>{for(let n=0;n<220&&s.relicBoss.phase!=='open';n++)wait(s,.02);assert.equal(s.relicBoss.phase,'open');};
- for(let n=0;n<3;n++){
-  if(id==='crown'){
-   go(s,{x:12,y:11});turn(s,'up');equip(s,'crown');if(!s.focus){wait(s,.31);assert.ok(use(s));}
-   const hp=s.relicBoss.hp;
-   for(let m=0;m<270&&s.relicBoss.hp===hp;m++)wait(s,.02);
-   assert.equal(s.relicBoss.hp,hp-1);continue;
+ if(id==='crown'){
+  go(s,{x:12,y:11});turn(s,'up');assert.ok(use(s));wait(s,4.1);
+ }else if(id==='shroud'){
+  assert.ok(use(s));go(s,relicKnot);
+ }else if(id==='bow'){
+  go(s,{x:12,y:11});turn(s,'up');assert.ok(quickBow(s));wait(s,.26);
+ }else if(id==='rope'){
+  go(s,{x:15,y:11});turn(s,'up');assert.ok(use(s));wait(s,4.2);
+ }else if(id==='sword'){
+  for(let i=0;i<5&&s.relicBoss.hp;i++){
+   const back=relicSwordBack(s.relicBoss);
+   go(s,back);turn(s,faceToward(back,relicBossPoint));assert.ok(attack(s));wait(s,.46);
   }
-  if(id==='shroud'){
-   go(s,{x:13,y:6});equip(s,id);if(!s.worn){wait(s,.31);assert.ok(use(s));}
-   open();step(s,'left');continue;
-  }
-  if(id==='bow'){
-   go(s,{x:12,y:11});turn(s,'up');open();assert.ok(quickBow(s));wait(s,.26);continue;
-  }
-  go(s,{x:12,y:8});turn(s,'up');open();
-  if(id==='rope'){assert.equal(nearby(s)?.kind,'relicRope');interact(s);}
-  else{assert.equal(primaryWeapon(s),id);assert.ok(attack(s));wait(s,.45);}
+ }else{
+  go(s,{x:12,y:8});turn(s,'up');assert.ok(attack(s));wait(s,.45);
  }
  assert.equal(s.relicBoss.hp,0);
  assert.equal(maxHealth(s),health+1);
@@ -207,11 +204,10 @@ test('Shady strikes the last seen tile and Neti requires the indicated dash star
  assert.equal(shade.relicBoss.phase,'wind');
  assert.ok(shade.relicBoss.marks.some(p=>same(p,{x:14,y:10})));
  assert.ok(!shade.relicBoss.marks.some(p=>same(p,shade.p)));
- const neti=local('relic-bow-boss',ids,{p:{x:12,y:9},face:'up'});
- for(let n=0;n<210&&neti.relicBoss.phase!=='open';n++)wait(neti,.02);
- assert.equal(neti.relicBoss.phase,'open');
+ const neti=local('relic-bow-boss',ids,{p:{x:12,y:9},face:'up',relicBossHp:3});
+ assert.equal(neti.relicBoss.phase,'rest');
  assert.ok(quickBow(neti));wait(neti,.25);
- assert.equal(neti.relicBoss.hp,3,'dash contact away from the marked launch plate cannot trip the stop plate');
+ assert.ok(neti.relicBoss.hp,'dash contact away from the marked launch plate cannot trip the stop plate');
 });
 
 test("Erpin's bolt travels from the north and reflects only when it reaches the raised crown",()=>{
@@ -219,39 +215,69 @@ test("Erpin's bolt travels from the north and reflects only when it reaches the 
  assert.equal(relicBossView(s).key,'X');
  assert.ok(use(s));
  assert.equal(s.equipped,'staff');
- assert.equal(relicBossView(s).ready,true);
+ assert.ok(s.focus);
  for(let n=0;n<240&&s.relicBoss.phase!=='strike';n++)wait(s,.02);
  assert.equal(s.relicBoss.phase,'strike');
- assert.equal(s.relicBoss.hp,3);
+ assert.equal(s.relicBoss.hp,1);
  assert.ok(s.events.some(e=>e.type==='relicStrike'&&e.marks.some(p=>p.y===8)));
  wait(s,.12);
- assert.equal(s.relicBoss.hp,3);
+ assert.equal(s.relicBoss.hp,1);
  wait(s,.24);
  assert.equal(s.relicBoss.phase,'return');
- assert.equal(s.relicBoss.hp,3);
+ assert.equal(s.relicBoss.hp,1);
  assert.equal(s.events.find(e=>e.type==='relicReturn').from.x,13);
  wait(s,.28);
- assert.equal(s.relicBoss.hp,2);
- assert.equal(s.relicBoss.phase,'recoil');
- assert.equal(s.hp,5);
+ assert.equal(s.relicBoss.hp,0);
+ assert.equal(s.relicBoss.phase,'salute');
+ assert.equal(s.hp,6);
+});
+test('Erpin’s floor reflector matters even when Butter is wearing the crown and facing the bolt',()=>{
+ const s=local('relic-crown-boss',ids,{p:{x:12,y:12},face:'up',equipped:'crown'});
+ assert.equal(relicBossView(s).key,null);
+ assert.ok(use(s));
+ wait(s,3.9);
+ assert.ok(s.relicBoss.hp);
+ assert.equal(s.hp,4);
+ assert.ok(!s.events.some(e=>e.type==='relicReturn'));
 });
 
-test('arena prompts name the actual counter and the assigned tool preserves the carried equipment',()=>{
- const s=local('relic-rope-boss',ids,{p:{x:12,y:8},face:'up',equipped:'bow'});
- for(let n=0;n<250&&s.relicBoss.phase!=='open';n++)wait(s,.02);
- assert.equal(s.relicBoss.phase,'open');
+test('Belita is caught by her own moving pendulum, with no damage opening and no equipment swap',()=>{
+ const s=local('relic-rope-boss',ids,{p:{x:15,y:11},face:'up',equipped:'bow',relicBossHp:2});
  const cue=relicBossView(s);
  assert.equal(cue.key,'X');
- assert.equal(cue.ready,true);
- assert.deepEqual(cue.marker,{x:12,y:7});
+ assert.deepEqual(cue.marker,relicRopePeg);
+ assert.equal(s.relicBoss.phase,'rest');
  assert.ok(use(s));
  assert.equal(s.equipped,'bow');
  assert.equal(s.relicBoss.hp,2);
- assert.equal(s.events.find(e=>e.type==='relicCounter').id,'rope');
+ assert.ok(s.relicBoss.tied);
+ walk(s,'right');wait(s,1);
+ assert.equal(s.relicBoss.hp,2,'tying the peg must not count as a hit');
+ wait(s,3);
+ assert.equal(s.relicBoss.hp,0);
+ assert.ok(s.events.some(e=>e.type==='vigor'));
+});
+test('the lantern and Ifrit’s facing decide contact even before an enemy attack',()=>{
+ const opal=local('relic-staff-boss',['staff'],{p:{x:12,y:8},face:'up',lanternOn:false,relicBossHp:3});
+ assert.equal(relicBossView(opal).key,'X');
+ assert.ok(attack(opal));wait(opal,.45);assert.equal(opal.relicBoss.hp,3);
+ assert.ok(use(opal));
+ assert.equal(relicBossView(opal).key,'Z');
+ assert.ok(attack(opal));wait(opal,.45);
+ assert.equal(opal.relicBoss.hp,0);
+ assert.equal(opal.relicBoss.round,0);
 
- const shade=local('relic-shroud-boss',ids,{p:{x:12,y:6},face:'left',equipped:'sword'});
- assert.ok(use(shade));
- assert.equal(shade.equipped,'sword');
- wait(shade,4);
- assert.equal(shade.relicBoss.hp,2,'a concealed player on the marked knot secures it as soon as it opens');
+ const ifrit=local('relic-sword-boss',ids,{p:{x:12,y:8},face:'up'});
+ assert.ok(attack(ifrit));wait(ifrit,.45);assert.ok(ifrit.relicBoss.hp);
+ go(ifrit,{x:12,y:6});turn(ifrit,'down');
+ assert.ok(attack(ifrit));wait(ifrit,.45);
+ assert.equal(ifrit.relicBoss.hp,0);
+});
+test('Shady’s knot can be taken in concealment without ever waiting for an attack',()=>{
+ const s=local('relic-shroud-boss',ids,{p:{x:relicKnot.x+1,y:relicKnot.y},face:'left',equipped:'sword'});
+ step(s,'left');assert.ok(s.relicBoss.hp);
+ assert.ok(use(s));wait(s,.02);
+ assert.equal(s.equipped,'sword');
+ assert.equal(s.relicBoss.hp,0);
+ assert.equal(s.relicBoss.round,0);
 });

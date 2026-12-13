@@ -1,4 +1,4 @@
-import {relicBossView,relicTrialId,relicUseTool,RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=readable296';
+import {relicBossView,relicTrialId,relicUseTool,RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=weakspot297';
 import {dashRecovery,REFINEMENTS} from './worldtree-treasure-growth.js?v=dungeons293';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {sentryOf} from './worldtree-sentry.js?v=foundry68';
@@ -6,31 +6,31 @@ import {sluiceStone} from './worldtree-sluice.js?v=sluice82';
 import {wardenOf,wardenPosture} from './worldtree-mist-warden.js?v=hop244';
 import {SLING_RECOVERY} from './worldtree-strikes.js?v=release291';
 import {oldHome} from './worldtree-neti.js?v=home100';
-import {speechBubbles} from './worldtree-speech.js?v=readable296';
-import {fieldNotices} from './worldtree-field-notices.js?v=readable296';
+import {speechBubbles} from './worldtree-speech.js?v=weakspot297';
+import {fieldNotices} from './worldtree-field-notices.js?v=weakspot297';
 import {sumpActionLabel} from './worldtree-sump-view.js?v=dungeons293';
-import {freightActionLabel} from './worldtree-freight-status.js?v=readable296';
-import {rememberJunction} from './worldtree-waymarks.js?v=readable296';
+import {freightActionLabel} from './worldtree-freight-status.js?v=weakspot297';
+import {rememberJunction} from './worldtree-waymarks.js?v=weakspot297';
 import {scoreFor} from './worldtree-score.js?v=audio232';
 import {chapterMemory} from './worldtree-return.js?v=voices189';
-import {notebookSeal} from './worldtree-waymark-art.js?v=readable296';
-import {quickGear} from './worldtree-quick-gear.js?v=readable296';
+import {notebookSeal} from './worldtree-waymark-art.js?v=weakspot297';
+import {quickGear} from './worldtree-quick-gear.js?v=weakspot297';
 import {bindTouchControls} from './worldtree-touch.js?v=travel268';
-import {pantryShop} from './worldtree-pantry.js?v=readable296';
-import {breadHealing,breadCount,breadCapacity} from './worldtree-journey-forage.js?v=readable296';
+import {pantryShop} from './worldtree-pantry.js?v=weakspot297';
+import {breadHealing,breadCount,breadCapacity} from './worldtree-journey-forage.js?v=weakspot297';
 import {delivered,flaskStatus} from './worldtree-relief.js?v=dungeons293';
-import {journalEntry} from './worldtree-itinerary.js?v=readable296';
-import {practiceIndex,chapterIllustration} from './worldtree-notebook.js?v=readable296';
-import {mapBook} from './worldtree-map-book.js?v=readable296';
-import {supplyPlaces} from './worldtree-resupply.js?v=readable296';
-import {SAVE,game,progress,pressDirection,tick,use,quickBowState,quickBow,interact,nearby,attack,primaryWeapon,toggleLantern,shoot,equip,previousTreasure,nextIntro,has,snack,buySupply,exitLocked} from './worldtree-journey.js?v=readable296';
-import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-world.js?v=readable296';
-import {createArtLibrary,renderer,atlas,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=readable296';
+import {journalEntry} from './worldtree-itinerary.js?v=weakspot297';
+import {practiceIndex,chapterIllustration} from './worldtree-notebook.js?v=weakspot297';
+import {mapBook} from './worldtree-map-book.js?v=weakspot297';
+import {supplyPlaces} from './worldtree-resupply.js?v=weakspot297';
+import {SAVE,game,progress,pressDirection,tick,use,quickBowState,quickBow,interact,nearby,attack,primaryWeapon,toggleLantern,shoot,equip,previousTreasure,nextIntro,has,snack,buySupply,exitLocked} from './worldtree-journey.js?v=weakspot297';
+import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-world.js?v=weakspot297';
+import {createArtLibrary,renderer,atlas,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=weakspot297';
 import {musicFrame,binderySound,unlockSound,attuneSound,toolSound,slingSound,combatSound,foeSound,ropeSound,clothSound,glassSound,rootSound,mineSound,stoneSound,patrolSound,phialSound,passSound,thornSound} from './worldtree-sound.js?v=audio232';
 import {secondaryButtons} from './worldtree-secondary-press.js?v=touchflow102';
 import {contactPause} from './worldtree-finisher.js?v=contact264';
-import {finisherBearing} from './worldtree-finisher-art.js?v=readable296';
-import {foePosition} from './worldtree-journey-combat.js?v=readable296';
+import {finisherBearing} from './worldtree-finisher-art.js?v=weakspot297';
+import {foePosition} from './worldtree-journey-combat.js?v=weakspot297';
 import {bossContactPosture} from './worldtree-contact-feedback.js?v=combat201';
 import {bowMovesSlab} from './worldtree-cave.js?v=dungeons293';
 const $=id=>document.getElementById(id),cv=$('field'),book=$('book'),intro=$('intro');
@@ -50,7 +50,7 @@ function trialRun(chapter){
   const tools=TREASURES.map(item=>item.id);
   const owned=tools.slice(0,tools.indexOf(trialRelic)+1);
   return game({
-   v:1,scene:'relic-'+trialRelic+'-boss',p:{x:12,y:11},face:'up',owned,equipped:trialRelic,lanternOn:trialRelic!=='staff',
+   v:1,scene:'relic-'+trialRelic+'-boss',p:{x:12,y:13},face:'up',owned,equipped:trialRelic,lanternOn:trialRelic!=='staff',
    dungeons:{keys:[trialRelic],master:[trialRelic],seals:[trialRelic+'-west',trialRelic+'-east']},
    rig:{open:true,docked:true,compass:true},water:{spring:true}
   },{campaign:true});
@@ -266,7 +266,7 @@ function refresh(){
  const buttonId={X:'use',Z:'attack',V:'dash'}[key];
  for(const id of ['use','attack','dash']){
   const touchId='thumb'+id[0].toUpperCase()+id.slice(1);
-  const active=buttonId===id&&!!(relicBoss.ready||relicBoss.phase==='counter');
+  const active=buttonId===id;
   for(const control of [$(id),$(touchId)])if(control.classList.contains('duelAction')!==active)control.classList.toggle('duelAction',active);
  }
  if(visible){
@@ -498,8 +498,8 @@ function act(command){
   else if(carriedThread)clothSound('threadDrop');
   else if(tool==='sword'){if(s.events.slice(eventStart).some(e=>e.type==='swordWind'))combatSound('drawSword');}
   else if(tool==='rope'){
-   const e=s.events.slice(eventStart).findLast(e=>['throwRope','knot','forkCatch','forkKnot','forkMiss','shelfUnroll','rootRetreat','relicCounter'].includes(e.type));
-   if(e?.type==='relicCounter')combatSound('shield');else if(e?.type==='rootRetreat')mineSound('bridgeJoin');else if(e?.type==='shelfUnroll')binderySound(e.type);else if(e)ropeSound(e.type==='knot'||e.type==='forkKnot'?'knot':e.hit||e.type==='forkCatch'?'catch':'miss');
+   const e=s.events.slice(eventStart).findLast(e=>['throwRope','knot','forkCatch','forkKnot','forkMiss','shelfUnroll','rootRetreat','relicTied'].includes(e.type));
+   if(e?.type==='rootRetreat')mineSound('bridgeJoin');else if(e?.type==='shelfUnroll')binderySound(e.type);else if(e)ropeSound(['knot','forkKnot','relicTied'].includes(e.type)?'knot':e.hit||e.type==='forkCatch'?'catch':'miss');
   }else if(tool==='shroud')clothSound('veil');
   else if(tool==='crown')glassSound('facet');
   else toolSound(tool==='bow'?5:6,true);
@@ -520,7 +520,7 @@ function act(command){
    else if(e.type==='forkCatch')ropeSound('catch');
    else if(e.type==='throwRope')ropeSound(e.hit?'catch':'miss');
    else if(e.type==='forkKnot')ropeSound('knot');
-   else if(e.type==='relicCounter')combatSound('shield');
+   else if(e.type==='relicTied')ropeSound('knot');
    else if(e.type==='rootRetreat'||e.type==='clinicUnbar')mineSound('bridgeJoin');
    else if(e.type==='shelfUnroll')binderySound(e.type);
    else if(e.type==='relayContact')mineSound(e.final?'bridgeJoin':'contact');
@@ -777,6 +777,8 @@ function loop(now){
     else if(e.type==='rootWave'||e.type==='urosThorn')combatSound('thorn');
     else if(e.type==='urosHit')combatSound('boss');
     else if(e.type==='relicCounter')combatSound(e.id==='crown'||e.id==='rope'?'shield':'boss');
+    else if(e.type==='relicDeflect')combatSound('armor');
+    else if(e.type==='relicTied')ropeSound('knot');
     else if(e.type==='relicRelease')combatSound(e.id==='sword'||e.id==='rope'||e.id==='shroud'?'swing':'vault');
     else if(e.type==='urosShield')combatSound('armor');
     else if(e.type==='urosDown'||e.type==='coolArch')rootSound(e.type);

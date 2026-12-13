@@ -3,8 +3,8 @@ import {npcFrame,residentPose,residentShadow} from './worldtree-npc-art.js?v=due
 import {erpin} from './worldtree-journey-scenery.js?v=duels295';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {ELITE_ART} from './assets/trickcal-elites71/atlas.js';
-import {RELIC_DUNGEONS,relicGiftReady,relicDeviceCleared,relicBossPoint} from './worldtree-relic-dungeons.js?v=readable296';
-import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=readable296';
+import {RELIC_DUNGEONS,relicGiftReady,relicDeviceCleared,relicBossPoint,relicLampLifts} from './worldtree-relic-dungeons.js?v=weakspot297';
+import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=weakspot297';
 
 const T=32;
 const palette={
@@ -148,17 +148,17 @@ export function relicUnder(c,s,map,quiet){
  }
  relicDuelGround(c,s,room,quiet);
 }
-function opalParasol(c,x,feet,open,wind,lanternOn){
+function opalParasol(c,x,feet,open,wind){
  // Opal runs this trial through a jewel-lit parasol mechanism.
- const y=feet-40,raised=open?-4:0;
- box(c,x-2,y+10,4,28,'#b49a8a');
+ const y=feet-40,raised=open?-13:2;
+ box(c,x-2,y+10+raised,4,28-raised,'#b49a8a');
  box(c,x-8,feet-4,16,5,ink);
  path(c,[[x-27,y+11+raised],[x-19,y-3+raised],[x-8,y-12+raised],[x,y-16+raised],[x+13,y-10+raised],[x+23,y+1+raised],[x+27,y+11+raised]],wind?'#dca3b4':'#a782ad',ink);
  for(const d of [-1,1]){
   path(c,[[x+d*3,y-13+raised],[x+d*18,y+10+raised],[x+d*6,y+10+raised]],'#e0afcf');
   jewel(c,x+d*19,y+14+raised,'#d4b5e0',4);
  }
- if(open&&lanternOn)jewel(c,x,y+21,'#ffe8ab',9);
+ jewel(c,x,y+23,open?'#ffe8ab':'#806581',open?9:5);
 }
 function shadyBody(c,art,b,x,feet,clock,quiet){
  const active=(b.phase==='wind'||b.phase==='strike')&&art.relicShadyAttack;
@@ -180,26 +180,23 @@ export function relicBossArt(c,s,map,art,treasure,quiet){
  const b=s.relicBoss;
  if(!b||!b.hp&&(b.phase!=='salute'||s.clock>=b.until))return;
  const {id}=map.relicDungeon;
- const [x,y]=center(relicBossPoint),open=b.phase==='open',wind=b.phase==='wind',striking=b.phase==='strike';
- const pose=wind||striking||b.phase==='salute'?2:b.phase==='recoil'?1:null;
+ const [x,y]=center(relicBossPoint),wind=b.phase==='wind',striking=b.phase==='strike';
+ const pose=wind||striking||b.phase==='salute'?2:null;
  const feet=y+11;
  c.save();
  if(id==='staff'||id==='shroud'||id==='bow')residentShadow(c,x,feet,56);
- if(!quiet&&b.phase==='recoil')c.translate(Math.round(Math.sin((s.clock-b.since)*25)*2),0);
- if(id==='staff')opalParasol(c,x,feet,open,wind,s.lanternOn);
+ if(id==='staff')opalParasol(c,x,feet,b.hp&&relicLampLifts(s),wind);
  else if(id==='bow'&&art.relicNeti){
   c.imageSmoothingEnabled=false;
    drawActorFrame(c,art.relicNeti,(pose??residentPose('neti',s.clock))*64,facingColumn[b.face]*64,64,64,
    x-29,feet-66,58,58,{clock:s.clock,quiet,smooth:true,inkSize:64});
-  device(c,relicBossPoint,'bow','#c49256',open);
+  device(c,relicBossPoint,'bow','#c49256',!b.hp);
  }else if(id==='sword'&&art.npcs){
   npcFrame(c,art,'ifrit',x,feet,b.face,pose,55);
-  if(wind||striking)treasure(c,art,'sword',x+(b.face==='left'?-17:17),feet-16,30);
+  treasure(c,art,'sword',x+(b.face==='left'?-16:16),feet-(wind?27:10),wind?34:28);
  }else if(id==='rope'&&art.npcs){
   npcFrame(c,art,'belita',x,feet,b.face,pose,55);
-  if(open)device(c,relicBossPoint,'rope','#b18a70',true);
  }else if(id==='shroud')shadyBody(c,art,b,x,feet,s.clock,quiet);
  else if(id==='crown'&&art.queenHome)erpin(c,art,x,feet,53,b.face,s.clock,wind||striking?'offer':'worn',wind||striking?1:0);
- if(b.hp)for(let i=0;i<b.hp;i++)box(c,x-(b.hp*7)/2+i*7,feet-63,5,4,cream);
  c.restore();
 }
