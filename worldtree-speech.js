@@ -1,8 +1,9 @@
-import {RELIC_DUNGEONS,relicBossPosition} from './worldtree-relic-dungeons.js?v=impact309';
-import {position,activeProp} from './worldtree-journey.js?v=impact309';
-import {SCENES} from './worldtree-journey-world.js?v=impact309';
+import {RELIC_DUNGEONS,relicBossPosition} from './worldtree-relic-dungeons.js?v=whispers310';
+import {position,activeProp} from './worldtree-journey.js?v=whispers310';
+import {SCENES} from './worldtree-journey-world.js?v=whispers310';
 import {aidPosition} from './worldtree-relief.js?v=dungeons293';
-import {endingLandmarks,actionNoticeZones} from './worldtree-notice-space.js?v=impact309';
+import {endingLandmarks,actionNoticeZones} from './worldtree-notice-space.js?v=whispers310';
+import {bossScale} from './worldtree-boss-feedback.js?v=impact309';
 
 const speakers={겨우살이:['mistletoe'],에르핀:['erpin','royalErpin'],가비아:['gabia'],나이아:['naia'],이프리트:['ifrit'],벨리타:['belita'],포셔:['posher','wardPosher'],메죵:['maison'],사리:['sari'],베루:['veroo'],에슈르:['eshur']};
 for(const {boss} of Object.values(RELIC_DUNGEONS))speakers[boss]??=[];
@@ -16,14 +17,14 @@ export function speechLine(text){
 // Show the existing exchange first, then allow the complete original dialogue
 // its original reading duration. Only this presentation record gets a timer;
 // world clocks, input, progress and the message itself remain untouched.
-export function dialogueRecord(s,text,record=null){
- const same=record?.state===s&&record.notice===s.notice&&record.scene===s.scene;
+export function dialogueRecord(s,text,record=null,{notice=s.notice,duration=null}={}){
+ const same=record?.state===s&&record.notice===notice&&record.scene===s.scene;
  const holding=same&&!text&&record.gift&&(record.waiting||s.clock<record.until);
  if(!same||!holding&&record.text!==text){
   const line=speechLine(text),event=s.events.findLast(e=>e.type==='acquire');
   const gift=line&&event&&!event.stowed&&s.clock>=event.t&&s.clock-event.t<2?event:null;
-  const duration=Number.isFinite(s.messageUntil)?Math.max(0,s.messageUntil-s.clock):0;
-  record={state:s,notice:s.notice,scene:s.scene,text,line,gift,waiting:!!gift,duration,until:s.messageUntil};
+  const reading=duration??(Number.isFinite(s.messageUntil)?Math.max(0,s.messageUntil-s.clock):0);
+  record={state:s,notice,scene:s.scene,text,line,gift,waiting:!!gift,duration:reading,until:duration===null?s.messageUntil:s.clock+reading};
  }
  if(record.waiting&&(record.gift.stowed||s.clock-record.gift.t>=2))record={...record,waiting:false,until:s.clock+record.duration};
  return record;
@@ -45,7 +46,7 @@ const standingActor=prop=>({x:prop.x+.5,foot:prop.y+27/32,height:(prop.kind==='e
 export function speechActor(s,line){
  const room=SCENES[s.scene].relicDungeon;
  if(room?.part==='boss'&&s.relicBoss?.hp&&RELIC_DUNGEONS[room.id].boss===line.name)
-  return {x:relicBossPosition(s).x+.5,foot:relicBossPosition(s).y+.84,height:1.7,remote:false};
+  return {x:relicBossPosition(s).x+.5,foot:relicBossPosition(s).y+.84,height:1.7*bossScale(room.id),remote:false};
  const kinds=speakers[line.name],prop=kinds&&SCENES[s.scene].props.find(o=>kinds.includes(o.kind)&&activeProp(s,o));
  if(prop)return standingActor(prop);
  const cart=line.name==='포셔'&&aidPosition(s);
@@ -122,8 +123,8 @@ export function speechBubbles(element,field,blockers){
  let record,line,transmission,dirty=true,resetWidth=true,layout,side,transform='',tail='';
  const observer=new ResizeObserver(entries=>{dirty=true;if(entries.some(e=>e.target!==element))resetWidth=true;});
  for(const target of [element,layer,...blockers])observer.observe(target);
- function say(s,text,paused){
-  const next=dialogueRecord(s,text,record);
+ function say(s,text,paused,presentation={}){
+  const next=dialogueRecord(s,text,record,presentation);
   transmission=telepathyRecord(s,next,transmission);
   // The current action card takes precedence over a queued transmission.
   const nextLine=next.line?.name==='겨우살이'||!next.line&&!text?

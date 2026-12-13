@@ -31,7 +31,7 @@ test('the thrown fork locks its landing, travels, becomes solid and can be tied 
   until(s,'forkGround',dt);assert.equal(s.hp,5);assert.ok(blocked(s,{x:11,y:10}));
   assert.equal(hookable(s,map),false);assert.ok(use(s));assert.ok(!s.uros.pin.hooked);wait(s,.31,dt);
   assert.equal(walk(s,east?'left':'right'),false);assert.ok(hookable(s,map));assert.ok(use(s));
-  assert.ok(s.uros.pin.hooked);assert.match(objective(s),/그루터기/);assert.equal(nearby(s)?.kind==='thornPost',false);
+  assert.ok(s.uros.pin.hooked);assert.match(objective(s),/우로스와 맞서기/);assert.equal(nearby(s)?.kind==='thornPost',false);
   const mid=game(progress(s));assert.equal(mid.uros.pin,null);assert.equal(mid.uros.hp,4);assert.ok(!blocked(mid,{x:11,y:10}));
   const side=east?'right':'left';for(let n=0;n<(east?3:1);n++)step(s,side,dt);
   step(s,'up',dt);assert.equal(nearby(s).kind,'thornPost');const post=nearby(s);

@@ -1,16 +1,14 @@
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=focus187';
 import {banks,bankRim,polygon,rect,sample,stroke,sideDoor} from './worldtree-fieldcraft-art.js?v=secrets194b';
-import {movingSpan} from './worldtree-witch-art.js?v=impact309';
+import {movingSpan} from './worldtree-witch-art.js?v=whispers310';
 import {DECKS} from './worldtree-witch.js?v=cycles308';
 import {SUMP,THROAT,VENTS,ventStage,rootGap,RETURN_RING,retreatOpening,emberContact} from './worldtree-roots.js?v=cycles308';
-import {SCENES} from './worldtree-journey-world.js?v=impact309';
-import {urosPosition,urosOpening,coverBetween} from './worldtree-uros.js?v=impact309';
+import {SCENES} from './worldtree-journey-world.js?v=whispers310';
+import {urosPosition,coverBetween} from './worldtree-uros.js?v=whispers310';
 import {bossWalkFrame} from './worldtree-boss-walk.js?v=walk306';
-import {bossCycleTell} from './worldtree-boss-cycle-art.js?v=impact309';
 import {bossPose,bossScale} from './worldtree-boss-feedback.js?v=impact309';
-import {openingGlint} from './worldtree-sling-art.js?v=focus187';
 import {twinkle} from './worldtree-journey-scenery.js?v=duels295';
-import {frontierFrame,airborneFork,forkUnder,forkBursts,eclipse} from './worldtree-frontier-art.js?v=impact309';
+import {frontierFrame,airborneFork,forkUnder,forkBursts,eclipse} from './worldtree-frontier-art.js?v=whispers310';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
 import {forkPosition} from './worldtree-thorn.js?v=cycles308';
 import {foeHitAlpha} from './worldtree-foe-hurt.js?v=combat201';
@@ -309,28 +307,23 @@ function sumpFlow(c,s){
 }
 function aiming(c,s){
  const b=s.uros;if(!b)return;
- if(b.phase==='aim'){
-  const [x,y]=feet(b.p),[a,h]=feet(b.aim),locked=s.clock-b.since>=.35,ratio=Math.min(1,(s.clock-b.since)/(b.until-b.since));
-  c.save();c.setLineDash([5,5]);stroke(c,[[x-9,y-31],[a,h]],locked?'#d5ae80':'#b6a18c',1.3);c.restore();
-  const r=11-5*ratio;
-  c.beginPath();c.ellipse(a,h,r,r*.52,0,0,tau);c.strokeStyle=locked?'#f1d69f':'#c8afa1';c.lineWidth=1.5;c.stroke();
- }
  for(const m of b.marks){
   const [x,y]=feet(m),left=m.fire-s.clock;
   if(m.fell){if(-left<.25)oval(c,x,y,7+(-left)*19,3+(-left)*9,'#90667277');continue;}
-  const u=Math.min(1,Math.max(0,1-left/1.12)),r=11-u*5;
-  oval(c,x,y,13,7,'#9b627344','#af7481');
-  for(let i=0;i<5;i++){const a=i*tau/5;leaf(c,x+Math.cos(a)*r,y+Math.sin(a)*r*.6,Math.cos(a)*(6-u*2),Math.sin(a)*(5-u*2),'#b6707b');}
-  if(left<.5){const yy=y-7-left*70;polygon(c,[[x,yy+7],[x-3,yy],[x+1,yy-5],[x+3,yy]],'#bd6476','#88556b');}
+  if(left<.35){
+   oval(c,x,y,5,2,'#44303d38');
+   const yy=y-4-Math.max(0,left)*90;
+   polygon(c,[[x,yy+7],[x-3,yy],[x+1,yy-5],[x+3,yy]],'#bd6476','#88556b');
+  }
  }
- if(b.wave){
-  const [x,y]=feet(b.wave.origin),wind=b.phase==='rootWind',r=wind?8+(s.clock-b.since)*8:Math.max(4,b.wave.radius*T);
+ if(b.wave&&b.phase==='rootWave'){
+  const [x,y]=feet(b.wave.origin),r=Math.max(4,b.wave.radius*T);
   const map=SCENES[s.scene];
   for(let i=0;i<64;i++){
    const a=i*tau/64,next=(i+1)*tau/64,ux=Math.cos(a),uy=Math.sin(a);
-   if(!wind&&coverBetween(map,b.wave.origin,{x:b.wave.origin.x+ux*r/T,y:b.wave.origin.y+uy*r/T}))continue;
-   stroke(c,[[x+ux*r,y+uy*r],[x+Math.cos(next)*r,y+Math.sin(next)*r]],wind?'#af747a':'#e4b095',wind?2:3);
-   if(!wind&&i%3===0)leaf(c,x+ux*r,y+uy*r,-ux*3+2,-uy*3-6,'#bd7e82');
+   if(coverBetween(map,b.wave.origin,{x:b.wave.origin.x+ux*r/T,y:b.wave.origin.y+uy*r/T}))continue;
+   stroke(c,[[x+ux*r,y+uy*r],[x+Math.cos(next)*r,y+Math.sin(next)*r]],'#e4b095',3);
+   if(i%3===0)leaf(c,x+ux*r,y+uy*r,-ux*3+2,-uy*3-6,'#bd7e82');
   }
  }
 }
@@ -402,12 +395,7 @@ export function drawUros(c,s,art,quiet=false){
  const armed=!['forkAir','forkGround','forkBack','forkPull'].includes(b.phase)&&!fall;
  if(!bossWalkFrame(c,s,b,art,'uros',x,y+bob-6,quiet,{shadow:false}))
   frontierFrame(c,art,x,y+bob-6,size,b.face,pose,{armed,clock:s.clock,quiet,tension:b.phase==='aim'?Math.min(1,age/.84):0,throwing:b.phase==='forkWind'});
- if(b.phase==='stun')for(let i=0;i<3;i++){
-  const a=(quiet?0:s.clock*2.3)+i*tau/3;twinkle(c,x+Math.cos(a)*12,y-46+Math.sin(a)*3+bob,1.8,'#f5d8a1');
- }
- if(urosOpening(s))openingGlint(c,{x,y:y+bob-13},b.face,age/(b.until-b.since),quiet);
  c.restore();
- bossCycleTell(c,s,b,x,y,quiet);
 }
 export function forkActor(c,s,art,hero,quiet){
  const p=forkPosition(s);return p&&s.uros.phase!=='forkWind'?{y:p.y+.015,paint:()=>airborneFork(c,s,art,hero,quiet)}:null;

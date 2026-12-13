@@ -82,19 +82,24 @@ test('low-health attacks retain a readable preparation time and telegraph caches
   assert.deepEqual(progress(game(whole)),whole,id);
  }
 });
-test('nearby committed cleaves and landing waves fit above measured portrait touch controls',()=>{
+test('portrait framing keeps actors visible without reserving or revealing future attack footprints',()=>{
  for(const id of ['sword','shroud']){
   const s=local(id),b=s.relicBoss;b.p={x:12,y:8};
   b.phase='wind';b.attack=id==='sword'?'cleave':'pounce';b.attackAt={x:12,y:11};b.face='down';
   b.plan=relicAttackPlan(SCENES[s.scene],b);
   if(id==='shroud')b.hazards.push({at:{x:12,y:10},radius:1.5,start:1,end:1.25});
   const composition=roomComposition(s,s.p);
-  assert.ok(composition.landmarks.some(m=>m.id==='relic-attack-warning'));
+  assert.ok(!composition.landmarks.some(m=>m.id==='relic-attack-warning'));
+  assert.ok(!composition.landmarks.some(m=>m.id==='relic-warning'),'a future hazard has no visible landmark');
   const space=unobstructedFrame(360,640,{
    hud:{left:10,right:200,bottom:108,width:190},start:{left:279,right:350,bottom:58,width:71},
    pad:{left:10,right:146,top:488,bottom:630,width:136},thumb:{left:206,right:350,top:488,bottom:630,width:144}
   });
   const frame=fitComposition({tile:46,left:7,top:3},space,composition);
   assert.ok(duelClear(frame,space,composition,8,4),id);
+  if(id==='shroud'){
+   s.clock=1.1;
+   assert.ok(roomComposition(s,s.p).landmarks.some(m=>m.id==='relic-warning'),'the actual active hazard stays in view');
+  }
  }
 });

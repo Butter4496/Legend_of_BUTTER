@@ -1,7 +1,7 @@
 import {beginFork,drawnTowardRoot,thornTime} from './worldtree-thorn.js?v=cycles308';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {towards} from './worldtree-facing.js?v=turn11';
-import {nearestPoint} from './worldtree-journey-combat.js?v=impact309';
+import {nearestPoint} from './worldtree-journey-combat.js?v=whispers310';
 import {foeInvulnerable,markFoeHurt} from './worldtree-foe-hurt.js?v=combat201';
 import {recoveringContact} from './worldtree-contact-feedback.js?v=cycles308';
 import {finishReflection} from './worldtree-glass.js?v=reflect247';
@@ -225,19 +225,6 @@ export function urosTime(s,map,hero,t0,dt,notify,injure){
  if(s.clock+1e-8>=b.until)progressUros(s,map,hero);
 }
 export function urosBossView(s){
- const b=s.uros;if(!b?.hp)return null;
- const level=bossLevel(b),open=bossOpen(b,s.clock),at=urosPosition(s);
- let status='',key=null,marker=null;
- if(open){status='방어 무너짐 · 지팡이로 공격';key='Z';marker=at;}
- else if(b.phase==='reform')status='고리 복구 · 다시 기믹 공략';
- else if(bossTool(b)==='rope'){
-  status=b.phase==='forkGround'?(b.pin.hooked?'그루터기에 매듭 묶기':'박힌 가시에 밧줄 걸기'):'가시 지팡이 · 착지 기다리기';
-  if(b.phase==='forkGround'){
-   key='X';marker=b.pin.hooked?b.pin.post:b.pin.at;
-  }
- }else{
-  status='금빛 반사 '+b.duel.returns+'/'+(level===3?2:1);
-  if(!s.focus){key='X';marker=s.p;}
- }
- return {name:'프론티어 우로스',status,level,open,key,marker,hp:b.hp,maxHp:UROS_HP,phase:open?'open':b.phase==='reform'?'reform':'guarded'};
+ const b=s.uros;
+ return b?.hp?{name:'프론티어 우로스',hp:b.hp,maxHp:UROS_HP}:null;
 }

@@ -67,8 +67,11 @@ test('real committed drone footprints and live Uros rain are reserved without ch
  const boss=game({v:1,scene:'heartwell',p:{x:12,y:13},owned:['staff','bow','sword','rope','shroud','crown'],veil:{stitches:3,hemmed:true,reached:true,latch:true},court:{met:true,glass:true,procession:true},witch:{ring:true,ties:['reeds','rootspan']},root:{altar:true,shown:true,valve:'side',cooled:true,crossed:true}});
  for(let i=0;i<900&&boss.uros.phase!=='rain';i++)tick(boss,1/60);
  assert.equal(boss.uros.phase,'rain');assert.ok(boss.uros.marks.length);const before=JSON.stringify(boss.uros);
- const rain=noticeZones(boss);for(const m of boss.uros.marks)assert.ok(rain.some(r=>r.w===1.4&&r.x<m.x+.5&&r.x+r.w>m.x+.5&&r.y<m.y+.88&&r.y+r.h>m.y+.88));
+ const rain=noticeZones(boss),covers=(zones,m)=>zones.some(r=>r.w===1.4&&r.x<m.x+.5&&r.x+r.w>m.x+.5&&r.y<m.y+.88&&r.y+r.h>m.y+.88);
+ for(const m of boss.uros.marks)assert.equal(covers(rain,m),m.fire-boss.clock<.35,'only an actually falling seed reserves a shadow');
  assert.equal(JSON.stringify(boss.uros),before);
+ const first=boss.uros.marks[0];boss.clock=first.fire-.2;
+ assert.ok(covers(noticeZones(boss),first),'the real falling seed remains clear of dialogue');
 });
 test('a naturally locked printing plate reserves its full landing danger circle without changing the target, health, clock or save',()=>{
  const s=game({v:1,scene:'letterpress',p:{x:17,y:10},owned:['staff','bow','sword'],water:{rubble:true},archive:{water:true}});

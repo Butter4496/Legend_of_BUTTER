@@ -1,8 +1,8 @@
-import {position,activeProp,nearby} from './worldtree-journey.js?v=impact309';
-import {SCENES,SLUICES} from './worldtree-journey-world.js?v=impact309';
-import {freeWater} from './worldtree-river.js?v=impact309';
-import {foePosition} from './worldtree-journey-combat.js?v=impact309';
-import {urosPosition} from './worldtree-uros.js?v=impact309';
+import {position,activeProp,nearby} from './worldtree-journey.js?v=whispers310';
+import {SCENES,SLUICES} from './worldtree-journey-world.js?v=whispers310';
+import {freeWater} from './worldtree-river.js?v=whispers310';
+import {foePosition} from './worldtree-journey-combat.js?v=whispers310';
+import {urosPosition} from './worldtree-uros.js?v=whispers310';
 import {pressPosition,PRESS_IMPACT_RADIUS} from './worldtree-archive.js?v=dungeons293';
 import {archiveBody} from './worldtree-archive-body.js?v=dungeons293';
 import {pulsePoint} from './worldtree-patrol.js?v=volley252';
@@ -10,13 +10,16 @@ import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {reflectionNoticeZones} from './worldtree-reflection-view.js?v=cycles308';
 import {sumpNoticeZones} from './worldtree-sump-view.js?v=cycles308';
 import {RETURN_RING,VENTS,ventStage} from './worldtree-roots.js?v=cycles308';
-import {freightNoticeZones} from './worldtree-freight-status.js?v=impact309';
+import {freightNoticeZones} from './worldtree-freight-status.js?v=whispers310';
 import {LOOM} from './worldtree-shroud.js?v=hop244';
-import {pageNoticeZones} from './worldtree-page-view.js?v=impact309';
+import {pageNoticeZones} from './worldtree-page-view.js?v=whispers310';
 import {DECKS,ropeTarget,ringPoint,cleat} from './worldtree-witch.js?v=cycles308';
 import {swordNoticeZones} from './worldtree-sword-trial.js?v=ground205';
-import {bankNoticeZones} from './worldtree-bank-view.js?v=impact309';
+import {bankNoticeZones} from './worldtree-bank-view.js?v=whispers310';
 import {signpostLayout} from './worldtree-signposts.js?v=sign288';
+import {relicBossPosition} from './worldtree-relic-bosses.js?v=impact309';
+import {opalNodes,netiNodes,ropeNodes} from './worldtree-boss-cycles.js?v=cycles308';
+import {bossScale} from './worldtree-boss-feedback.js?v=impact309';
 
 const overlaps=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 const padded=o=>{
@@ -204,11 +207,17 @@ export function actionNoticeZones(s){
    zones.push({x:e.aim.x+.5-radius,y:e.aim.y+.85-ry,w:radius*2,h:ry*2,gap:6});
   }
  }
+ const relic=s.relicBoss;
+ if(relic?.hp){
+  body(relicBossPosition(s),2.1*bossScale(relic.id),2.15*bossScale(relic.id));
+  const fixtures=relic.id==='staff'?opalNodes(relic):relic.id==='bow'?netiNodes(relic):relic.id==='rope'?ropeNodes(relic):[];
+  for(const [i,at] of fixtures.entries())if(!(relic.broken&(1<<i)))body(at,1,1.5);
+  for(const shot of relic.shots)body(shot,1,1.4);
+ }
  const b=s.uros;
  if(b){
-  body(urosPosition(s),3.4,3.9);
-  if(['aim','loose'].includes(b.phase))ground(b.aim);
-  for(const mark of b.marks)if(!mark.fell||s.clock-mark.fire<.3)ground(mark);
+  body(urosPosition(s),3.4*bossScale('uros'),3.9*bossScale('uros'));
+  for(const mark of b.marks)if(mark.fire-s.clock<.35&&(!mark.fell||s.clock-mark.fire<.3))ground(mark);
   for(const shot of b.shots)body(shot,1.6,2.1);
   if(b.pin?.at)body(b.pin.at,2.5,2.5);
   if(b.phase==='rootWave'&&b.wave)zones.push({ring:true,cx:b.wave.origin.x+.5,cy:b.wave.origin.y+.88,radius:b.wave.radius,thickness:.4});

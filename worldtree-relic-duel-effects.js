@@ -1,10 +1,9 @@
-import {RELIC_FX_COLORS as colors,relicAttackWarning,relicHazardGround,relicChargeAir,relicProjectile,relicReleaseAir,relicImpactAir} from './worldtree-relic-telegraph-art.js?v=impact309';
-import {relicBossPosition,relicBossView,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=impact309';
+import {RELIC_FX_COLORS as colors,relicAttackWarning,relicHazardGround,relicChargeAir,relicProjectile,relicReleaseAir,relicImpactAir} from './worldtree-relic-telegraph-art.js?v=whispers310';
+import {relicBossPosition,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=whispers310';
 import {opalLit} from './worldtree-relic-bosses.js?v=impact309';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {arenaFixture} from './worldtree-relic-cast-art.js?v=cycles308';
-import {bossLevel,bossOpen,opalNodes,netiNodes,ropeNodes,devicesBroken,nextOpalNode} from './worldtree-boss-cycles.js?v=cycles308';
-import {bossCycleTell} from './worldtree-boss-cycle-art.js?v=impact309';
+import {opalNodes,netiNodes,ropeNodes,devicesBroken,nextOpalNode} from './worldtree-boss-cycles.js?v=cycles308';
 
 const T=32,ink='#3c303c',light='#fff0c6',answer='#ffdf94';
 
@@ -100,7 +99,6 @@ function gemStand(c,s,b,at,i){
  }else{
   diamond(c,x,y-18,10,lit?'#ffdfaa':'#a181a6',ink);
   line(c,[x-4,y-22],[x,y-27],1.5,'#ffe6d1');
-  if(next===i)diamond(c,x,y-34,3,'#ffe9a9',ink);
  }
 }
 function ropeTrack(c,b){
@@ -148,9 +146,8 @@ export function relicDuelGround(c,s,map,quiet,art){
   arenaFixture(c,art.relicNetiGear,slot,px,py-8,48);
  }
  if(b.id==='rope')ropeTrack(c,b);
- if(b.id==='shroud'&&s.worn&&(b.attackAt||b.lastSeen)){
-  const [px,py]=center(b.attackAt??b.lastSeen);
-  arenaFixture(c,art.relicShadyGear,3,px,py,24);
+ if(b.id==='shroud'&&s.worn&&b.lastSeen){
+  const [px,py]=center(b.lastSeen);ellipse(c,px,py+3,7,3,'#302b3b32');
  }
  c.save();c.beginPath();
  for(const [yy,row] of map.tiles.entries())for(const [xx,tile] of row.entries())if(tile==='.')c.rect(xx*T,yy*T,T,T);
@@ -168,27 +165,11 @@ function burst(c,e,age,quiet){
  }
  c.restore();
 }
-export function relicDuelAir(c,s,room,quiet,p,drawTool,keyFor,art){
+export function relicDuelAir(c,s,room,quiet,art){
  const b=s.relicBoss;if(!b)return;
  const at=relicBossPosition(s),[x,y]=center(at);
  for(const shot of b.shots)relicProjectile(c,shot,b.id);
  relicChargeAir(c,s,b,quiet);
- if(b.id==='staff'&&bossOpen(b,s.clock)&&opalLit(s,at,p)){
-  const [hx,hy]=center(p);
-  polygon(c,[[hx,hy-9],[x-14,y-6],[x+14,y-6]],'#fbd5922c');
- }
- if(b.hp&&b.id==='shroud'){
-  if(b.phase==='wind'||s.worn)arenaFixture(c,art.relicShadyGear,s.worn?5:4,x,y-69,18);
-  if(b.baited){
-   const [dx,dy]=DIRECTIONS[b.face];
-   arenaFixture(c,art.relicShadyGear,1,x-dx*17,y-dy*12-8,25);
-  }
- }
- bossCycleTell(c,s,b,x,y+11,quiet);
- if(b.id==='sword'&&b.phase==='recover'&&b.guardReady){
-  const [dx,dy]=DIRECTIONS[b.face];diamond(c,x-dx*18,y-dy*16-5,4,'#ffe2a1',ink);
- }
- if(b.followShot)diamond(c,x+12,y-32,4,'#eaa6bd',ink);
  for(const e of s.events){
   const age=s.clock-e.t;
   if(e.type==='relicRelease')relicReleaseAir(c,s,e,art);
@@ -197,21 +178,6 @@ export function relicDuelAir(c,s,room,quiet,p,drawTool,keyFor,art){
   if(e.type==='relicTied'){
    const a=center(e.from),z=center(e.at),u=clamp(age/.22);
    cord(c,[a[0],a[1]-9],[a[0]+(z[0]-a[0])*u,a[1]+(z[1]-a[1]-9)*u],'#f0c992',8*(1-u));
-  }
- }
- const view=relicBossView(s);
- if(view?.marker){
-  const [px,py]=center(view.marker),atPlayer=view.marker===s.p;
-  const atBoss=Math.hypot(view.marker.x-at.x,view.marker.y-at.y)<.01;
-  const xx=px+(atPlayer?21:0),yy=py-(atPlayer?35:atBoss?b.id==='staff'?85:72:38);
-  ellipse(c,xx,yy,10,9,'#f4e0b5','#62463f');
-  drawTool(view.key==='V'?'bow':view.key==='Z'?'staff':b.id,xx,yy+7,16);
-  const key=keyFor(view.key);
-  if(key){
-   c.save();c.font='bold 9px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';
-   const width=Math.ceil(c.measureText(key).width)+6;
-   c.fillStyle='#3a303e';c.fillRect(xx+6,yy+2,width,11);
-   c.fillStyle='#fff0c9';c.fillText(key,xx+6+width/2,yy+7);c.restore();
   }
  }
 }

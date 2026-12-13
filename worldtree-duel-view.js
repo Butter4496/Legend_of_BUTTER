@@ -1,4 +1,4 @@
-import {urosPosition} from './worldtree-uros.js?v=impact309';
+import {urosPosition} from './worldtree-uros.js?v=whispers310';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
 import {forkPosition} from './worldtree-thorn.js?v=cycles308';
 import {fitLandmarks} from './worldtree-reflection-view.js?v=cycles308';
@@ -27,7 +27,7 @@ export function duelComposition(s,p){
   {id:'arrival-ground',left:arrival.x-1.8,right:arrival.x+2.8,top:arrival.y-1.4,bottom:arrival.y+2.85});
  const pin=forkPosition(s);
  if(pin)landmarks.push({id:'fork',...bossBox(pin)});
- for(const mark of b.marks)if(!mark.fell||s.clock-mark.fire<.3)landmarks.push({id:'seed',left:mark.x-.25,right:mark.x+1.25,top:mark.y+.1,bottom:mark.y+1.35});
+ for(const mark of b.marks)if(mark.fire-s.clock<.35&&(!mark.fell||s.clock-mark.fire<.3))landmarks.push({id:'seed',left:mark.x-.25,right:mark.x+1.25,top:mark.y+.1,bottom:mark.y+1.35});
  return {id:'duel',landmarks,liveLandmarks:landmarks.filter(b=>b.id!=='nearby-ground'&&!b.id.startsWith('arrival-')).map(b=>b.id==='uros'?{id:'uros',...bossBox(at)}:b)};
 }
 export function duelClear(frame,space,composition,margin=12,gap=8){

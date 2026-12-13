@@ -2,7 +2,7 @@ import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {polygon,stroke,rect} from './worldtree-fieldcraft-art.js?v=secrets194b';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
-import {forkPosition,hookable} from './worldtree-thorn.js?v=cycles308';
+import {forkPosition} from './worldtree-thorn.js?v=cycles308';
 import {bossScale} from './worldtree-boss-feedback.js?v=impact309';
 
 const TAU=Math.PI*2,cap=n=>Math.min(1,Math.max(0,n));
@@ -71,17 +71,10 @@ function ring(c,p,r,col,dashed=false){
 }
 export function forkUnder(c,s,map,quiet){
  const b=s.uros,pin=b?.pin;if(!pin)return;
- const target=pixel(pin.at),age=s.clock-b.since,u=cap(age/(b.until-b.since)),t=quiet?0:s.clock;
- if(b.phase==='forkWind'||b.phase==='forkAir'){
-  const r=b.phase==='forkAir'?10:18-u*6;ring(c,target,r,'#ad6376');ring(c,target,Math.max(2,r-3),'#edd1ae',true);
-  for(let i=0;i<3;i++){const a=i*TAU/3+.26;stroke(c,[[target.x+Math.cos(a)*(r+4),target.y+Math.sin(a)*(r+4)*.49],[target.x+Math.cos(a)*r,target.y+Math.sin(a)*r*.49]],'#e2a49b',2);}
- }
+ const target=pixel(pin.at);
  if(b.phase==='forkGround'||b.phase==='forkPull'){
   const p=target;stroke(c,[[p.x-12,p.y+5],[p.x-5,p.y+2],[p.x-1,p.y+4],[p.x+4,p.y-1],[p.x+11,p.y-3]],'#756370',1.7);
-  if(b.phase==='forkGround'&&s.equipped==='rope'&&!pin.hooked&&hookable(s,map))ring(c,p,11,'#efc79b',true);
-  if(pin.hooked)for(const post of pin.posts){
-   const a=pixel(post);ring(c,a,13+Math.sin(t*3)*1.5,'#f1c996',true);stroke(c,[[a.x-5,a.y-7],[a.x-2,a.y-4],[a.x+3,a.y-5],[a.x+6,a.y-8]],'#e7ad88',2);
-  }
+
  }
 }
 export function airborneFork(c,s,art,hero,quiet){
