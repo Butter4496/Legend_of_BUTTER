@@ -1,10 +1,11 @@
 import {foeHitAlpha} from './worldtree-foe-hurt.js?v=combat201';
-import {relicCastFrame,relicCastPose} from './worldtree-relic-cast-art.js?v=ifrit305';
-import {ifritCombatFrame} from './worldtree-ifrit-art.js?v=ifrit305';
+import {relicCastFrame,relicCastPose} from './worldtree-relic-cast-art.js?v=walk306';
+import {ifritCombatFrame} from './worldtree-ifrit-art.js?v=walk306';
+import {bossWalkFrame} from './worldtree-boss-walk.js?v=walk306';
 import {npcFrame,residentShadow} from './worldtree-npc-art.js?v=duels295';
 import {erpin} from './worldtree-journey-scenery.js?v=duels295';
-import {RELIC_DUNGEONS,relicGiftReady,relicDeviceCleared,relicBossPosition,relicLampLifts} from './worldtree-relic-dungeons.js?v=ifrit305';
-import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=ifrit305';
+import {RELIC_DUNGEONS,relicGiftReady,relicDeviceCleared,relicBossPosition,relicLampLifts} from './worldtree-relic-dungeons.js?v=walk306';
+import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=walk306';
 
 const T=32;
 const palette={
@@ -169,10 +170,12 @@ export function relicBossArt(c,s,map,art,treasure,quiet){
  const feet=y+11;
  c.save();
  c.globalAlpha*=foeHitAlpha(b,s.clock,quiet);
- if(b.move&&id!=='sword'){
+ if(b.move?.rush&&id!=='sword'){
   const u=Math.min(1,(s.clock-b.move.start)/b.move.duration);
   c.translate(0,-Math.sin(u*Math.PI)*(b.move.rush?2.3:1));
  }
+ const walking=bossWalkFrame(c,s,b,art,id,x,feet,quiet,{standing:id==='staff'});
+ if(walking){c.restore();return;}
  if(id==='staff')residentShadow(c,x,feet,56);
  if(id==='staff')opalParasol(c,x,feet,b.hp&&b.broken===3&&relicLampLifts(s),wind);
  else if(id==='bow'||id==='shroud'){

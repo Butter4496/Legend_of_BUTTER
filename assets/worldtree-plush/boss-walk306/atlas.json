@@ -1,0 +1,186 @@
+{
+  "version": 306,
+  "cell": 160,
+  "unit": 128,
+  "foot": [
+    80,
+    134
+  ],
+  "columns": 4,
+  "rows": 4,
+  "faces": [
+    "down",
+    "left",
+    "right",
+    "up"
+  ],
+  "phases": [
+    "leftContact",
+    "rightPass",
+    "rightContact",
+    "leftPass"
+  ],
+  "hoverPhases": [
+    "leftTrail",
+    "settleLeft",
+    "rightTrail",
+    "settleRight"
+  ],
+  "method": "Complete authored source cells; one scale per sheet, fixed centre, measured row-level ground baseline. Only alpha below8 discarded.",
+  "characters": {
+    "neti": {
+      "source": "exec-4d73aba1-e77d-41f9-9846-2bf0aa31cb03.png",
+      "sourceSha256": "4ed2998ee6ed8972f1238f8a78012703dd241eaef108f1b36dad974ad05aae88",
+      "sourceFeet": [
+        294,
+        289,
+        293,
+        290
+      ],
+      "scale": 0.4082934609250399,
+      "minGutter": 24,
+      "files": {
+        "png": {
+          "bytes": 340287,
+          "sha256": "c175be69215c3a4a276691bac691c3205288eab8edb225c79bd8ae62408636a6"
+        },
+        "webp": {
+          "bytes": 209744,
+          "sha256": "0a893cf40f6ec25f5f0a9a581fb07e4b648eec6e32bacb83a5a9d3f0afb33be9"
+        }
+      }
+    },
+    "ifrit": {
+      "source": "exec-e4a8e26f-eece-48df-a697-771b3138dc65.png",
+      "sourceSha256": "af0b2e7edda67c116b4ccc7c45f557bf55b3dab912240b96edb55cbe95219871",
+      "sourceFeet": [
+        284,
+        285,
+        281,
+        284
+      ],
+      "scale": 0.4082934609250399,
+      "minGutter": 25,
+      "files": {
+        "png": {
+          "bytes": 275940,
+          "sha256": "3007b3665a6bcd73f127b07f32f7e9721d0e26f8a5e41bfb313bef6bc348c785"
+        },
+        "webp": {
+          "bytes": 173888,
+          "sha256": "8a5725aaa4f554ae4f6f250681713fd65450f2aac808d5687b45d34f4dc714fd"
+        }
+      }
+    },
+    "shady": {
+      "source": "exec-3127c110-7ad9-4bea-a8ac-12aaa4f535a7.png",
+      "sourceSha256": "822b4e9f36295bd01ff9200c1b7c3d72409dfa59aa7162afaa3e5f7622ed1bc0",
+      "sourceFeet": [
+        284,
+        283,
+        282,
+        283
+      ],
+      "scale": 0.4082934609250399,
+      "minGutter": 24,
+      "files": {
+        "png": {
+          "bytes": 351255,
+          "sha256": "a5fcbd7213e590f6cf544b1f1258d74ce9c5b1dfb66eadd27a594335d3a1f776"
+        },
+        "webp": {
+          "bytes": 199346,
+          "sha256": "0245d3d07e83bb19a585d568fe9036e31f94ed82830ee99bb33b400787defbd8"
+        }
+      }
+    },
+    "belita": {
+      "source": "exec-ab217399-1fdd-468c-83c7-13b645e0bfd3.png",
+      "sourceSha256": "9c7c89e5680477395dd726252e01b5e5a15e54ec1151c532121209feb0b1a93a",
+      "sourceFeet": [
+        293,
+        291,
+        291,
+        294
+      ],
+      "scale": 0.4082934609250399,
+      "minGutter": 19,
+      "files": {
+        "png": {
+          "bytes": 395257,
+          "sha256": "650fffbe23897c782dc7140d7bd2b0a0f59ce4e8b4508fbf2e2d6d053fd1f372"
+        },
+        "webp": {
+          "bytes": 235040,
+          "sha256": "258e17afcbd5dad6015c7e8d03202bcad6b6583b41650b5e3b856a4afe0afa81"
+        }
+      }
+    },
+    "erpin": {
+      "source": "exec-386cf663-f749-424e-8a40-f71f12bae9da.png",
+      "sourceSha256": "0d012d2225b4fd0e88a7278790e88be0eef20904ee1b6f4fbbf0473884022c04",
+      "sourceFeet": [
+        289,
+        287,
+        289,
+        288
+      ],
+      "scale": 0.4082934609250399,
+      "minGutter": 25,
+      "files": {
+        "png": {
+          "bytes": 381660,
+          "sha256": "14e2d3215c739caf5835bbd339cca6c162d020ef3cd37b9f30c2ca79fecba02d"
+        },
+        "webp": {
+          "bytes": 237064,
+          "sha256": "a18d871ba40bd7e33b7c1ee2afda0a52422da2e0479b8026afadfe53d5779367"
+        }
+      }
+    },
+    "opal": {
+      "source": "exec-c22e7952-c583-4e19-b5c4-167a17f5e4ea.png",
+      "sourceSha256": "9bb5ab44368d165c68acfad48168b6067bc9f6bef358c80bfff6766bb0f33eb3",
+      "sourceFeet": [
+        300,
+        293,
+        297,
+        294
+      ],
+      "scale": 0.4082934609250399,
+      "minGutter": 19,
+      "files": {
+        "png": {
+          "bytes": 382356,
+          "sha256": "243754436aad983990e7685d2725e65f26280db1fa152ab24f43443d9ef12b1d"
+        },
+        "webp": {
+          "bytes": 228732,
+          "sha256": "e250c5ec62a6e6fd8192e10aafa38045bfd3f12affa9759040253c97ebad6102"
+        }
+      }
+    },
+    "uros": {
+      "source": "exec-6d4fc680-a124-42ca-91d7-12852991a5e2.png",
+      "sourceSha256": "9c241314635c31a402b1b99079884a79aeb2af0d4c1b0e99f4b95b293add87ab",
+      "sourceFeet": [
+        284,
+        281,
+        277,
+        283
+      ],
+      "scale": 0.4082934609250399,
+      "minGutter": 25,
+      "files": {
+        "png": {
+          "bytes": 269625,
+          "sha256": "687743cee934bcdec0ef01d35cb356015d241b9e7676527f6cab98a00f218d18"
+        },
+        "webp": {
+          "bytes": 173310,
+          "sha256": "e258f206076bf29b38fa317be7c58b784f96745aaca72fe9900a144519f0c173"
+        }
+      }
+    }
+  }
+}

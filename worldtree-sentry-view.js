@@ -1,17 +1,17 @@
-import {relicBossPosition,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=ifrit305';
-import {relicAttackPlan,relicWarningBounds,GROUND_PAD} from './worldtree-relic-attack-plan.js?v=ifrit305';
+import {relicBossPosition,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=walk306';
+import {relicAttackPlan,relicWarningBounds,GROUND_PAD} from './worldtree-relic-attack-plan.js?v=walk306';
 import {PATROL_SIZE,PATROL_FOOT} from './worldtree-patrol-geometry.js?v=volley252';
 import {SENTRY} from './worldtree-sentry.js?v=foundry68';
 import {fitLandmarks} from './worldtree-reflection-view.js?v=dungeons293';
-import {duelClear,advanceDuelView} from './worldtree-duel-view.js?v=ifrit305';
-import {blocked,DASH_STEP} from './worldtree-journey.js?v=ifrit305';
-import {SCENES} from './worldtree-journey-world.js?v=ifrit305';
+import {duelClear,advanceDuelView} from './worldtree-duel-view.js?v=walk306';
+import {blocked,DASH_STEP} from './worldtree-journey.js?v=walk306';
+import {SCENES} from './worldtree-journey-world.js?v=walk306';
 import {DIRECTIONS,shift,same} from './worldtree-world.js?v=relic23';
 import {wardenOf} from './worldtree-mist-warden.js?v=hop244';
-import {foePosition} from './worldtree-journey-combat.js?v=ifrit305';
+import {foePosition} from './worldtree-journey-combat.js?v=walk306';
 import {mobileFoe} from './worldtree-foe-awareness.js?v=volley252';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
-import {weightPosition} from './worldtree-river.js?v=ifrit305';
+import {weightPosition} from './worldtree-river.js?v=walk306';
 import {sluicePack} from './worldtree-sluice.js?v=sluice82';
 
 const hero=butterBounds;

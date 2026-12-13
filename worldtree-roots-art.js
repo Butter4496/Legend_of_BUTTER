@@ -1,10 +1,11 @@
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=focus187';
 import {banks,bankRim,polygon,rect,sample,stroke,sideDoor} from './worldtree-fieldcraft-art.js?v=secrets194b';
-import {movingSpan} from './worldtree-witch-art.js?v=ifrit305';
+import {movingSpan} from './worldtree-witch-art.js?v=walk306';
 import {DECKS} from './worldtree-witch.js?v=dungeons293';
 import {SUMP,THROAT,VENTS,ventStage,rootGap,RETURN_RING,retreatOpening,emberContact} from './worldtree-roots.js?v=dungeons293';
-import {SCENES} from './worldtree-journey-world.js?v=ifrit305';
-import {urosPosition,urosOpening,coverBetween} from './worldtree-uros.js?v=ifrit305';
+import {SCENES} from './worldtree-journey-world.js?v=walk306';
+import {urosPosition,urosOpening,coverBetween} from './worldtree-uros.js?v=walk306';
+import {bossWalkFrame} from './worldtree-boss-walk.js?v=walk306';
 import {openingGlint} from './worldtree-sling-art.js?v=focus187';
 import {twinkle} from './worldtree-journey-scenery.js?v=duels295';
 import {frontierFrame,airborneFork,forkUnder,forkBursts,eclipse} from './worldtree-frontier-art.js?v=dungeons293';
@@ -397,7 +398,8 @@ export function drawUros(c,s,art,quiet=false){
  const bob=fall?age*10:(quiet?0:Math.sin(s.clock*2.4)*1.5)-(b.phase==='float'?Math.sin(Math.min(1,age/.79)*Math.PI)*5:0),size=83;
  c.save();c.globalAlpha=alpha*foeHitAlpha(b,s.clock,quiet);oval(c,x,y+1,14,3.7,'#65546778');
  const armed=!['forkAir','forkGround','forkBack','forkPull'].includes(b.phase)&&!fall;
- frontierFrame(c,art,x,y+bob-6,size,b.face,pose,{armed,clock:s.clock,quiet,tension:b.phase==='aim'?Math.min(1,age/.84):0,throwing:b.phase==='forkWind'});
+ if(!bossWalkFrame(c,s,b,art,'uros',x,y+bob-6,quiet,{shadow:false}))
+  frontierFrame(c,art,x,y+bob-6,size,b.face,pose,{armed,clock:s.clock,quiet,tension:b.phase==='aim'?Math.min(1,age/.84):0,throwing:b.phase==='forkWind'});
  if(b.phase==='stun')for(let i=0;i<3;i++){
   const a=(quiet?0:s.clock*2.3)+i*tau/3;twinkle(c,x+Math.cos(a)*12,y-46+Math.sin(a)*3+bob,1.8,'#f5d8a1');
  }
