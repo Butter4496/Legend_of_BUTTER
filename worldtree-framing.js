@@ -1,17 +1,17 @@
-import {secretComposition} from './worldtree-secret-art.js?v=encounters301';
+import {secretComposition} from './worldtree-secret-art.js?v=encounters302';
 import {LOOM,lastEye} from './worldtree-shroud.js?v=hop244';
-import {foePosition} from './worldtree-journey-combat.js?v=encounters301';
-import {LAKE_CHANNEL,SCENES} from './worldtree-journey-world.js?v=encounters301';
+import {foePosition} from './worldtree-journey-combat.js?v=encounters302';
+import {LAKE_CHANNEL,SCENES} from './worldtree-journey-world.js?v=encounters302';
 import {reflectionComposition,crownLightComposition,fitReflection,fitLandmarks} from './worldtree-reflection-view.js?v=dungeons293';
-import {duelComposition,fitDuel} from './worldtree-duel-view.js?v=encounters301';
+import {duelComposition,fitDuel} from './worldtree-duel-view.js?v=encounters302';
 import {slabComposition} from './worldtree-slab-view.js?v=dungeons293';
 import {sumpComposition} from './worldtree-sump-view.js?v=dungeons293';
-import {freightComposition} from './worldtree-freight-status.js?v=encounters301';
-import {spanComposition,fitSpan} from './worldtree-span-view.js?v=encounters301';
-import {sentryComposition,fieldDroneComposition,ordinaryEncounterComposition,sluiceEncounterComposition,relicBossComposition,fitSentry} from './worldtree-sentry-view.js?v=encounters301';
-import {bankComposition,fitBank} from './worldtree-bank-view.js?v=encounters301';
-import {cragRollComposition,cragPackComposition} from './worldtree-crag-view.js?v=encounters301';
-import {pageComposition,fitPages} from './worldtree-page-view.js?v=encounters301';
+import {freightComposition} from './worldtree-freight-status.js?v=encounters302';
+import {spanComposition,fitSpan} from './worldtree-span-view.js?v=encounters302';
+import {sentryComposition,fieldDroneComposition,ordinaryEncounterComposition,sluiceEncounterComposition,relicBossComposition,fitSentry} from './worldtree-sentry-view.js?v=encounters302';
+import {bankComposition,fitBank} from './worldtree-bank-view.js?v=encounters302';
+import {cragRollComposition,cragPackComposition} from './worldtree-crag-view.js?v=encounters302';
+import {pageComposition,fitPages} from './worldtree-page-view.js?v=encounters302';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
 
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));

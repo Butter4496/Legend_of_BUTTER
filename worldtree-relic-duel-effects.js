@@ -1,7 +1,7 @@
-import {relicBossPosition,relicBossView,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=encounters301';
-import {opalLit} from './worldtree-relic-bosses.js?v=encounters301';
+import {relicBossPosition,relicBossView,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=encounters302';
+import {opalLit} from './worldtree-relic-bosses.js?v=encounters302';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
-import {arenaFixture} from './worldtree-relic-cast-art.js?v=encounters301';
+import {arenaFixture} from './worldtree-relic-cast-art.js?v=encounters302';
 
 const T=32,ink='#3c303c',light='#fff0c6',answer='#ffdf94';
 const colors={
@@ -215,7 +215,7 @@ export function relicDuelAir(c,s,room,quiet,p,drawTool,keyFor,art){
   const [hx,hy]=center(p);
   polygon(c,[[hx,hy-9],[x-14,y-6],[x+14,y-6]],'#fbd5922c');
  }
- if(b.id==='shroud'){
+ if(b.hp&&b.id==='shroud'){
   arenaFixture(c,art.relicShadyGear,s.worn?5:4,x,y-50,34);
   if(b.baited){
    const [dx,dy]=DIRECTIONS[b.face];

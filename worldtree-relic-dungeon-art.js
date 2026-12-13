@@ -1,9 +1,9 @@
 import {foeHitAlpha} from './worldtree-foe-hurt.js?v=combat201';
-import {relicCastFrame,relicCastPose} from './worldtree-relic-cast-art.js?v=encounters301';
+import {relicCastFrame,relicCastPose} from './worldtree-relic-cast-art.js?v=encounters302';
 import {npcFrame,residentShadow} from './worldtree-npc-art.js?v=duels295';
 import {erpin} from './worldtree-journey-scenery.js?v=duels295';
-import {RELIC_DUNGEONS,relicGiftReady,relicDeviceCleared,relicBossPosition,relicLampLifts} from './worldtree-relic-dungeons.js?v=encounters301';
-import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=encounters301';
+import {RELIC_DUNGEONS,relicGiftReady,relicDeviceCleared,relicBossPosition,relicLampLifts} from './worldtree-relic-dungeons.js?v=encounters302';
+import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=encounters302';
 
 const T=32;
 const palette={
