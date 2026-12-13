@@ -181,18 +181,25 @@ test('named boss trials load local character art and preserve previously earned 
  const {sceneSheets}=await import('../worldtree-art-library.js');
  const names=['오팔','네티','이프리트','벨리타','셰이디','에르핀'];
  const sheets=[null,'relicNeti','npcs','npcs','relicShadyIdle','queenHome'];
+ const fixtures={bow:'relicNetiGear',shroud:'relicShadyGear'};
  for(const [i,id] of ids.entries()){
   const room='relic-'+id+'-boss',s=local(room,ids,{dungeons:{keys:[id],master:[id],seals:[id+'-west',id+'-east']}});
   assert.match(SCENES[room].name,new RegExp(names[i]));
   const required=sceneSheets(s);
   if(sheets[i])assert.ok(required.includes(sheets[i]));
-  if(id==='shroud')assert.ok(required.includes('relicShadyAttack'));
+  if(fixtures[id])assert.ok(required.includes(fixtures[id]));
+  if(id==='shroud')for(const sheet of ['relicShadyAttack','relicShadyStrike'])assert.ok(required.includes(sheet));
   const progressed=progress(s);
   progressed.relicBossHp=2;
   assert.equal(game(progressed).relicBoss.hp,2);
   progressed.dungeons.cleared.push(id);
   const cleared=game(progressed);
   assert.equal(cleared.relicBoss,null);assert.ok(cleared.dungeons.cleared.has(id));
+  if(fixtures[id]){
+   assert.ok(sceneSheets(cleared).includes(fixtures[id]));
+   assert.ok(!sceneSheets(cleared).includes(sheets[i]));
+   assert.ok(!sceneSheets(cleared,'hub').includes(fixtures[id]));
+  }
   assert.ok(!exitLocked(cleared,SCENES[room].exits.find(door=>door.relicVictory)));
  }
 });

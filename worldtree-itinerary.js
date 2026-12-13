@@ -1,13 +1,13 @@
 import {oldHome} from './worldtree-neti.js?v=home100';
-import {returnLineTaut} from './worldtree-mine.js?v=weakspot298';
-import {interveningSluice} from './worldtree-river.js?v=weakspot298';
-import {SCENES} from './worldtree-journey-world.js?v=weakspot298';
-import {exitLocked,localTask} from './worldtree-journey.js?v=weakspot298';
-import {pencilRoute} from './worldtree-atlas.js?v=weakspot298';
+import {returnLineTaut} from './worldtree-mine.js?v=cast299';
+import {interveningSluice} from './worldtree-river.js?v=cast299';
+import {SCENES} from './worldtree-journey-world.js?v=cast299';
+import {exitLocked,localTask} from './worldtree-journey.js?v=cast299';
+import {pencilRoute} from './worldtree-atlas.js?v=cast299';
 import {aidPosition,delivered,flaskStatus,FLASK_HEAL} from './worldtree-relief.js?v=dungeons293';
 import {ashBridgeGoal} from './worldtree-witch.js?v=dungeons293';
 import {SLUICE_STONE} from './worldtree-sluice.js?v=sluice82';
-import {freightTask} from './worldtree-freight-status.js?v=weakspot298';
+import {freightTask} from './worldtree-freight-status.js?v=cast299';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 
 const directions={up:'북쪽',right:'동쪽',down:'남쪽',left:'서쪽'};
