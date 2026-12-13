@@ -1,7 +1,7 @@
-import {freightPhase,freightLift,returningFreight,FREIGHT_PAY,cartPosition} from './worldtree-mine.js?v=cues304';
+import {freightPhase,freightLift,returningFreight,FREIGHT_PAY,cartPosition} from './worldtree-mine.js?v=ifrit305';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
-import {YARD,SCENES} from './worldtree-journey-world.js?v=cues304';
-import {hopperEnvelope,turnoutEnvelope,loadingView} from './worldtree-freight-geometry.js?v=cues304';
+import {YARD,SCENES} from './worldtree-journey-world.js?v=ifrit305';
+import {hopperEnvelope,turnoutEnvelope,loadingView} from './worldtree-freight-geometry.js?v=ifrit305';
 
 const note=(title,observe,detail,p)=>({title,observe,detail,x:p.x,y:p.y});
 export function freightTask(s){

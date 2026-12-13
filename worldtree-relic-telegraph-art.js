@@ -1,5 +1,4 @@
-import {relicAttackPlan} from './worldtree-relic-attack-plan.js?v=cues304';
-import {ifritWeaponPose} from './worldtree-relic-cast-art.js?v=cues304';
+import {relicAttackPlan,relicHazardRadius,GROUND_PAD} from './worldtree-relic-attack-plan.js?v=ifrit305';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 
 const T=32,tau=Math.PI*2,ink='#57404b',cream='#fff1cc';
@@ -66,20 +65,22 @@ function travelTell(c,plan,u){
 }
 function fireTell(c,plan,u){
  const [x,y]=point(plan.at),[dx,dy]=DIRECTIONS[plan.face],angle=Math.atan2(dy,dx);
- c.save();c.globalAlpha=.2+u*.4;
- if(plan.attack==='sweep'){
-  for(let i=0;i<3;i++){
-   const a=i*tau/3+u*.7;
-   dust(c,x+Math.cos(a-.18)*58,y+Math.sin(a-.18)*58,3,.4);
-   ember(c,x+Math.cos(a)*58,y+Math.sin(a)*58,2+u*2,.9);
-  }
- }else{
-  c.translate(x,y);c.rotate(angle);
-  for(const [n,side] of [[1.2,-.4],[2.1,.35],[3,-.25]]){
-   const px=n*T,py=side*T;
-   stroke(c,[[px-5,py+1],[px,py-1],[px+4,py+1]],'#8b6855',1.5);
-   c.save();c.translate(px,py);c.rotate(-angle);ember(c,0,0,1.8+u*2,.7+u*.3);c.restore();
-  }
+ c.save();c.globalAlpha=.2+u*.4;c.translate(x,y);c.rotate(angle);
+ for(const [n,side] of [[.8,-.3],[1.45,.3]]){
+  const px=n*T,py=side*T;
+  stroke(c,[[px-5,py+1],[px,py-1],[px+4,py+1]],'#8b6855',1.5);
+  c.save();c.translate(px,py);c.rotate(-angle);ember(c,0,0,1.8+u*2,.7+u*.3);c.restore();
+ }
+ c.restore();
+}
+function fireZoneTell(c,h,u,landing=false){
+ const [x,y]=point(h.at),r=h.radius*T;
+ c.save();
+ if(landing)oval(c,x,y,16+u*9,6+u*3,'#352b3940');
+ for(let i=0;i<5;i++){
+  const a=i*tau/5,px=x+Math.cos(a)*r*.85,py=y+Math.sin(a)*r*.85;
+  stroke(c,[[px-3,py+1],[px,py-1],[px+3,py+1]],'#97745b',1.5);
+  if(u>.45)shard(c,px,py-2,1.5+u,'#ebbb7b');
  }
  c.restore();
 }
@@ -91,10 +92,12 @@ function rainShadow(c,h,u){
  }
 }
 export function relicAttackWarning(c,s,map,b,quiet){
- if(!b.hp||b.phase!=='wind')return;
- const plan=b.plan??relicAttackPlan(map,b),u=warningProgress(s,b);
+ if(!b.hp||b.phase!=='wind'&&b.phase!=='leap')return;
+ const plan=b.plan??relicAttackPlan(map,b),phase=warningProgress(s,b);
+ const u=plan.leap?(b.phase==='leap'?.55+phase*.45:phase*.55):phase;
  if(plan.dash)travelTell(c,plan,u);
- else if(plan.attack==='cleave'||plan.attack==='sweep')fireTell(c,plan,u);
+ else if(plan.attack==='cleave')fireTell(c,plan,u);
+ else if(plan.attack==='scorch'||plan.attack==='campfire')for(const h of plan.hazards)fireZoneTell(c,h,u,!!plan.leap);
  else if(plan.attack==='rain')for(const h of plan.hazards)rainShadow(c,h,u);
  // Projectiles announce themselves at their caster or coil, not with floor UI.
  else if(plan.attack==='rail')for(const pulse of plan.shots){
@@ -107,6 +110,7 @@ export function relicHazardGround(c,s,b,h){
  c.save();
  if(waiting){
   if(h.kind==='rain')rainShadow(c,h,u);
+  else if(h.kind==='scorch')fireZoneTell(c,h,u);
   else if(h.kind==='landing'){
    for(let i=0;i<3;i++)arc(c,x,y,23+u*25,i*tau/3,.48,'#b393ba',1.5+u);
   }else if(b.id==='sword'){
@@ -115,8 +119,17 @@ export function relicHazardGround(c,s,b,h){
  }else{
   c.globalAlpha=1-u;
   if(b.id==='sword'){
-   if(h.kind==='trail')ember(c,x,y,4.5, .85);
-   else stroke(c,[[x-11,y+1],[x-4,y-3],[x+2,y+2],[x+10,y-2]],'#f7c98d',2);
+   if(h.kind==='scorch'){
+    c.globalAlpha=Math.min(1,(h.end-s.clock)*4);
+    for(let i=0;i<5;i++){
+     const a=i*tau/5,px=x+Math.cos(a)*h.radius*T*.55,py=y+Math.sin(a)*h.radius*T*.55;
+     ember(c,px,py,4+Math.sin(s.clock*9+i)*.4,.85);
+    }
+   }else if(h.kind==='campfire'){
+    const r=(relicHazardRadius(h,s.clock)+GROUND_PAD)*T;
+    for(let i=0;i<11;i++)ember(c,x+Math.cos(i*tau/11)*r*.88,y+Math.sin(i*tau/11)*r*.88,3.5,.8);
+   }
+   else ember(c,x,y,2.5,1-u);
   }else if(b.id==='shroud'){
    for(let i=0;i<3;i++)arc(c,x,y,(h.radius*T)*(.65+u*.35),i*tau/3,.8,'#c5a8cf',3*(1-u)+1);
   }else if(b.id==='staff')stroke(c,[[x-8,y+1],[x,y-2],[x+9,y+2]],'#e3b0c8',2);
@@ -147,10 +160,8 @@ export function relicChargeAir(c,s,b,quiet){
   }
  }else if(b.id==='bow'){
   stroke(c,[[x-9,y-25],[x-3,y-30],[x,y-23],[x+7,y-28]],'#c1e8d7',2);
- }else if(b.id==='sword'){
-  const grip=ifritWeaponPose(s,b),reach=grip.size*.82;
-  const tx=x+grip.x+Math.sin(grip.angle)*reach,ty=y+11+grip.y-Math.cos(grip.angle)*reach;
-  ember(c,tx,ty,2+u*1.5,.5+u*.4);
+ }else if(b.id==='sword'&&b.attack==='campfire'){
+  for(const side of [-1,1])ember(c,x+side*15,y+6,2+u,.5);
  }
 }
 export function relicProjectile(c,pulse,id){
@@ -170,9 +181,15 @@ export function relicProjectile(c,pulse,id){
  }
  c.restore();
 }
-export function relicReleaseAir(c,s,e){
- if(e.attack!=='rain')return;
+export function relicReleaseAir(c,s,e,art){
  const age=s.clock-e.t;
+ if(e.id==='sword'&&e.attack==='cleave'&&art.combatFx){
+  const [x,y]=point(e.at),[dx,dy]=DIRECTIONS[e.plan.face],frame=Math.min(5,Math.floor(clamp(age/.24)*6));
+  c.save();c.translate(x+dx*26,y+dy*26-12);c.rotate(Math.atan2(dy,dx)+Math.PI/4);
+  c.globalAlpha=Math.max(0,1-age/.27);c.drawImage(art.combatFx,frame*64,0,64,64,-24,-24,48,48);c.restore();
+  return;
+ }
+ if(e.attack!=='rain')return;
  for(const h of e.plan?.hazards??[]){
   if(age>=h.wait)continue;
   const [x,y]=point(h.at),u=clamp(age/h.wait);
@@ -182,10 +199,9 @@ export function relicReleaseAir(c,s,e){
 export function relicImpactAir(c,s,e,quiet,art){
  const age=s.clock-e.t,u=clamp(age/e.life),[x,y]=point(e.at),[,accent,bright]=RELIC_FX_COLORS[e.id];
  c.save();c.globalAlpha=1-u;
- if(e.id==='sword'&&art.combatFx&&e.attack!=='trail'){
+ if(e.id==='sword'&&art.combatFx&&e.attack==='cleave'){
   const frame=Math.min(5,Math.floor(u*6));c.drawImage(art.combatFx,frame*64,128,64,64,x-16,y-26,32,32);
- }else if(e.attack==='trail')ember(c,x,y-3,4.5,1-u);
- else for(let i=0;i<4;i++){
+ }else for(let i=0;i<4;i++){
   const angle=i*tau/4+(e.id==='shroud'?.4:0),distance=5+u*(quiet?9:16);
   shard(c,x+Math.cos(angle)*distance,y-6+Math.sin(angle)*distance*.5-u*9,(e.id==='staff'?5:3)*(1-u)+1,i%2?accent:bright,angle);
  }

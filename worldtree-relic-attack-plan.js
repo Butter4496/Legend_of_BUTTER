@@ -8,6 +8,7 @@ export const BELITA_HOOKS=[{x:9,y:10},{x:15,y:10}];
 export const RELIC_ARENA={left:8,right:16,top:5,bottom:12};
 export const RUSH_RADIUS=.7,GROUND_PAD=.18,SHOT_RADIUS=.52;
 export const relicLow=b=>b.hp<=RELIC_BOSS_HP[b.id]/2;
+export const relicHazardRadius=(h,clock)=>h.kind==='campfire'?h.radius*(.45+.55*Math.max(0,Math.min(1,(clock-h.start)/.16))):h.radius;
 const hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const floor=(map,p)=>map.tiles[Math.round(p.y)]?.[Math.round(p.x)]==='.';
 export function relicWarningBounds(plan){
@@ -35,6 +36,14 @@ function rushEnd(map,b,target){
  }
  return to;
 }
+function leapEnd(map,b,target){
+ const candidates=[];
+ for(let y=RELIC_ARENA.top;y<=RELIC_ARENA.bottom;y++)for(let x=RELIC_ARENA.left;x<=RELIC_ARENA.right;x++){
+  const p={x,y};if(!relicArenaObstacle(map,p,b))candidates.push(p);
+ }
+ candidates.sort((a,z)=>hyp(a,target)-hyp(z,target)||hyp(a,b.p)-hyp(z,b.p));
+ return candidates[0]??{...b.p};
+}
 export function relicShot(from,target,{speed=4.6,gold=false,angle=0}={}){
  const length=hyp(from,target)||1,x=(target.x-from.x)/length,y=(target.y-from.y)/length;
  const cos=Math.cos(angle),sin=Math.sin(angle);
@@ -45,7 +54,7 @@ export function relicShot(from,target,{speed=4.6,gold=false,angle=0}={}){
 // the floor decal nor an attack's aim follows the player during the wind-up.
 export function relicAttackPlan(map,b){
  const at={...b.p},target={...b.attackAt},low=relicLow(b);
- const plan={id:b.id,attack:b.attack,face:b.face,at,target,hazards:[],shots:[],dash:null,followDelay:null};
+ const plan={id:b.id,attack:b.attack,face:b.face,at,target,hazards:[],shots:[],dash:null,leap:null,followDelay:null};
  const hazard=(p,wait,radius,duration)=>{
   if(floor(map,p))plan.hazards.push({at:{...p},wait,radius,duration,kind:b.attack});
  };
@@ -63,13 +72,14 @@ export function relicAttackPlan(map,b){
   }
  }else if(b.attack==='cleave'){
   const [dx,dy]=DIRECTIONS[b.face];
-  for(let n=1;n<=3;n++)for(const side of [-1,0,1])
-   hazard(shift(shift(at,dx,dy,n),-dy*side,dx*side),(n-1)*.07,.65,.18);
- }else if(b.attack==='sweep'){
-  for(let i=0;i<8;i++){
-   const angle=i*Math.PI/4;
-   hazard({x:at.x+Math.cos(angle)*1.8,y:at.y+Math.sin(angle)*1.8},.04,.82,.3);
-  }
+  for(const n of [.8,1.45])for(const side of [-.55,0,.55])
+   hazard(shift(shift(at,dx,dy,n),-dy*side,dx*side),0,.5,.18);
+ }else if(b.attack==='scorch'){
+  hazard(target,.08,1.05,1.8);
+ }else if(b.attack==='campfire'){
+  const to=leapEnd(map,b,target);
+  plan.leap={from:at,to,duration:.8};
+  hazard(to,0,1.5,.32);
  }else if(b.attack==='pendulum'){
   const right=b.round%4===1;
   for(let x=7;x<=17;x++)hazard({x,y:9},(right?x-7:17-x)*.075,.66,.13);

@@ -4,8 +4,8 @@ import {staffReach} from './worldtree-strikes.js?v=release291';
 import {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
 import {foeInvulnerable,markFoeHurt} from './worldtree-foe-hurt.js?v=combat201';
 import {RELIC_BOSS_HP,RELIC_BOSS_HOME,OPAL_GEMS,NETI_COILS,BELITA_HOOKS,RELIC_ARENA as arena,
- relicLow as low,relicArenaObstacle as obstacle,relicAttackPlan,relicShot,RUSH_RADIUS,GROUND_PAD,SHOT_RADIUS} from './worldtree-relic-attack-plan.js?v=cues304';
-export {RELIC_BOSS_HP,RELIC_BOSS_HOME,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-attack-plan.js?v=cues304';
+ relicLow as low,relicArenaObstacle as obstacle,relicAttackPlan,relicShot,relicHazardRadius,RUSH_RADIUS,GROUND_PAD,SHOT_RADIUS} from './worldtree-relic-attack-plan.js?v=ifrit305';
+export {RELIC_BOSS_HP,RELIC_BOSS_HOME,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-attack-plan.js?v=ifrit305';
 
 const routes=[{x:9,y:6},{x:15,y:6},{x:15,y:11},{x:9,y:11}];
 const hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -46,6 +46,7 @@ export function packRelicBoss(s){
 }
 export function relicBossSolid(s,p,dashing){
  const b=s.relicBoss;if(!b?.hp)return false;
+ if(b.phase==='leap')return false;
  if(b.id==='staff'&&OPAL_GEMS.some((at,i)=>!(b.broken&(1<<i))&&same(at,p)))return !same(p,s.p);
  if(b.id==='bow'&&NETI_COILS.some((at,i)=>!(b.broken&(1<<i))&&same(at,p)))return !dashing&&!same(p,s.p);
  if(b.id==='rope'&&BELITA_HOOKS.some(at=>same(at,p)))return !same(p,s.p);
@@ -87,6 +88,11 @@ function hit(s,b,power,at,notify){
  b.hurtUntil=Math.max(b.hurtUntil,s.clock+.64);s.revision++;
  event(s,'relicHit',at,{id:b.id,power,face:s.face,life:.3});
  if(!b.hp){stop(s,b);finish(s,b,notify);return true;}
+ if(b.id==='sword'&&before>RELIC_BOSS_HP.sword/2&&low(b)){
+  stop(s,b);b.attack='campfire';b.attackAt={...s.p};b.plan=null;
+  b.face=towards(s.p.x-b.p.x,s.p.y-b.p.y,b.face);b.marks=[{...s.p}];
+  setPhase(s,b,'wind',1.0);
+ }
  if(b.id==='shroud'&&before>RELIC_BOSS_HP.shroud/2&&low(b)){
   stop(s,b);b.attack='pounce';b.chain=1;b.attackAt={...s.p};b.plan=null;
   b.face=towards(s.p.x-b.p.x,s.p.y-b.p.y,b.face);b.marks=[{...s.p}];
@@ -115,6 +121,7 @@ const faces=(from,to,face,reach)=>{
 export function relicBossAction(s,map,action,face,notify,origin=s.p){
  const b=s.relicBoss;if(!b?.hp)return false;
  const at=relicBossPosition(s),melee=action==='staff'||action==='sword';
+ if(b.id==='sword'&&b.phase==='leap'&&melee)return false;
  if(b.id==='rope'&&action==='rope'){
   const peg=BELITA_HOOKS.findIndex((p,i)=>!(b.broken&(1<<i))&&faces(origin,p,face,2.4));
   if(peg>=0){
@@ -178,7 +185,7 @@ function beginAttack(s,map,b,hero){
  const patterns={
   staff:low(b)&&b.round%2===0?'rush':'rain',
   bow:b.broken===3&&b.round%3===0?'rush':'rail',
-  sword:low(b)&&b.round%3===0?'sweep':hyp(hero,b.p)>2.7?'rush':'cleave',
+  sword:b.round%3===0?'campfire':hyp(hero,b.p)>2.7?'scorch':'cleave',
   rope:b.broken===3?'chain':b.round%2?'pendulum':'chain',
   shroud:'pounce',
   crown:b.round%3===0?'fan':'gold'
@@ -189,7 +196,7 @@ function beginAttack(s,map,b,hero){
   b.attackAt={...(b.lastSeen??hero)};
   b.face=towards(b.attackAt.x-b.p.x,b.attackAt.y-b.p.y,b.face);
  }
- const delay={rain:.8,rush:.85,rail:.9,cleave:.72,sweep:1.12,pendulum:.95,chain:.75,pounce:.95,gold:.9,fan:1.08}[b.attack];
+ const delay={rain:.8,rush:.85,rail:.9,cleave:.72,scorch:.9,campfire:1.0,pendulum:.95,chain:.75,pounce:.95,gold:.9,fan:1.08}[b.attack];
  setPhase(s,b,'wind',Math.max(.7,delay*(low(b)?.86:1)));
  b.plan=relicAttackPlan(map,b);
  b.marks=[{...b.attackAt}];
@@ -198,7 +205,10 @@ function release(s,map,b){
  const plan=b.plan??relicAttackPlan(map,b),at={...b.p};
  b.plan=plan;
  event(s,'relicRelease',at,{id:b.id,attack:b.attack,plan,life:b.attack==='rain'?.6:.38});
- if(plan.dash){
+ if(plan.leap){
+  setPhase(s,b,'leap',plan.leap.duration);
+  move(s,b,plan.leap.to,plan.leap.duration);b.move.leap=true;b.face=plan.face;b.marks=[];
+ }else if(plan.dash){
   setPhase(s,b,'rush',.45);
   move(s,b,plan.dash.to,.45,true);b.marks=[];
  }else{
@@ -219,13 +229,15 @@ function moveBoss(s,map,b,hero,harm){
    harm(s,hero,'돌진에 맞았다.','relic',from);
    if(s.relicBoss!==b)return;
   }
-  if(b.id==='sword'&&Math.floor(s.clock*9)!==b.trailBeat){
-   b.trailBeat=Math.floor(s.clock*9);addHazard(s,b,now,.23,.43,1.4,'trail');
-  }
  }
  movement.checked=s.clock;
  if(s.clock<movement.start+movement.duration)return;
  b.p={...movement.to};b.move=null;
+ if(movement.leap){
+  for(const h of b.plan.hazards)addHazard(s,b,h.at,h.wait,h.radius,h.duration,h.kind);
+  setPhase(s,b,'land',.65);b.walkAt=b.until;b.nextCast=b.until+.6;
+  return;
+ }
  if(movement.rush){
   if(b.id==='shroud'&&low(b))addHazard(s,b,b.p,.7,1.5,.24,'landing');
   if(b.id==='shroud'&&s.worn&&hyp(hero,b.attackAt)>1.1){
@@ -274,8 +286,10 @@ function resolveHazards(s,b,hero,notify,harm){
   if(b.id==='rope'&&b.tied!==null&&h.at.y===9&&Math.abs(h.at.x-BELITA_HOOKS[b.tied].x)<.2){
    const index=b.tied;b.tied=null;breakDevice(s,b,index,BELITA_HOOKS[index]);
   }
-  if(!h.hit&&hyp(h.at,hero)<h.radius+GROUND_PAD&&!s.motion?.dash){
+  const repeat=h.kind==='scorch'&&s.clock>=(h.nextHit??0);
+  if((!h.hit||repeat)&&hyp(h.at,hero)<relicHazardRadius(h,s.clock)+GROUND_PAD&&!s.motion?.dash){
    h.hit=harm(s,hero,'발밑의 공격에 맞았다.','relic',h.at);
+   if(h.hit&&h.kind==='scorch')h.nextHit=s.clock+1.35;
    if(s.relicBoss!==b)return;
   }
  }
@@ -291,7 +305,7 @@ export function advanceRelicBoss(s,map,hero,notify,harm){
  if(b.followShot&&s.clock>=b.followShot.at){
   shot(s,b,relicBossPosition(s),b.followShot.target,{gold:true,speed:4.5});b.followShot=null;
  }
- if(b.phase==='stun'||b.phase==='search'){
+ if(b.phase==='stun'||b.phase==='search'||b.phase==='land'){
   if(s.clock>=b.until)setPhase(s,b,'hunt',.1);
   return;
  }
@@ -300,7 +314,7 @@ export function advanceRelicBoss(s,map,hero,notify,harm){
   if(s.clock>=b.until)release(s,map,b);
   return;
  }
- if(b.phase==='rush')return;
+ if(b.phase==='rush'||b.phase==='leap')return;
  if(!b.move&&s.clock>=b.nextCast){beginAttack(s,map,b,hero);return;}
  if(b.move||s.clock<b.walkAt)return;
  let target;

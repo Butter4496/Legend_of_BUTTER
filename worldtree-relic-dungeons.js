@@ -1,6 +1,6 @@
 import {DIRECTIONS, same, shift} from './worldtree-world.js?v=relic23';
-import {RELIC_BOSS_HOME,RELIC_BOSS_HP,OPAL_GEMS,NETI_COILS,relicBossPosition,relicBossBack,opalLit,restoreRelicBoss,packRelicBoss,relicBossSolid,relicBossAction,relicBossRopeTarget,advanceRelicBoss} from './worldtree-relic-bosses.js?v=cues304';
-export {RELIC_BOSS_HP,OPAL_GEMS,NETI_COILS,BELITA_HOOKS,relicBossPosition,packRelicBoss} from './worldtree-relic-bosses.js?v=cues304';
+import {RELIC_BOSS_HOME,RELIC_BOSS_HP,OPAL_GEMS,NETI_COILS,relicBossPosition,relicBossBack,opalLit,restoreRelicBoss,packRelicBoss,relicBossSolid,relicBossAction,relicBossRopeTarget,advanceRelicBoss} from './worldtree-relic-bosses.js?v=ifrit305';
+export {RELIC_BOSS_HP,OPAL_GEMS,NETI_COILS,BELITA_HOOKS,relicBossPosition,packRelicBoss} from './worldtree-relic-bosses.js?v=ifrit305';
 
 export const RELIC_DUNGEONS = {
  staff: {
@@ -18,7 +18,7 @@ export const RELIC_DUNGEONS = {
  sword: {
   title:'불씨 제련소', boss:'이프리트', trial:'불씨 대련', sheet:'npcs', source:['hearth','ifrit'], color:'#ba6951',
   lanes:[[8,11,8,8],[16,7,16,10]], wind:'불길 밖으로 피하기', striking:'불길이 번진다',
-  hint:'이프리트는 추격하면서 앞을 검으로 막는다. 내리찍기와 돌진은 시작한 방향으로 이어진다.',
+  hint:'이프리트는 앞을 검으로 막는다. 불붙은 바닥을 벗어나고, 높이 뛰어오르면 착지 지점에서 떨어지자.',
   greeting:'하핫! 앞은 내가 지킨다. 네가 그 검을 어디까지 들고 갈지 보자!'
  },
  rope: {
@@ -272,7 +272,7 @@ export function advanceRelicRoom(s,map,p,notify,harm){
 export function relicBossView(s) {
  const b=s.relicBoss;if(!b?.hp)return null;
  const id=b.id,d=RELIC_DUNGEONS[id],at=relicBossPosition(s);
- const attacking=b.phase==='wind'||b.phase==='rush';
+ const attacking=b.phase==='wind'||b.phase==='rush'||b.phase==='leap';
  const descriptions={hunt:'이동 중',wind:d.wind,rush:'돌진 중',stun:'묶인 자세',search:'버터를 놓침'};
  let status=descriptions[b.phase]??d.striking,key=null,marker=null;
  if(id==='staff'){
@@ -286,8 +286,10 @@ export function relicBossView(s) {
    if(x*dx+y*dy>.2&&x*dx+y*dy<4.6&&Math.abs(x*dy-y*dx)<.9){key='V';marker=s.p;}
   }
  }else if(id==='sword'){
+  const skill={cleave:'검 베기',scorch:'지글짝 보글짝',campfire:'캠프파이어'}[b.attack];
+  if(skill)status=skill+(b.phase==='wind'?' · 준비':b.phase==='leap'?' · 공중':b.phase==='land'?' · 착지':'');
   const [dx,dy]=DIRECTIONS[b.face];
-  if(distance(s.p,at)<1.7&&(s.p.x-at.x)*dx+(s.p.y-at.y)*dy<-.2){key='Z';marker=s.p;}
+  if(b.phase!=='leap'&&distance(s.p,at)<1.7&&(s.p.x-at.x)*dx+(s.p.y-at.y)*dy<-.2){key='Z';marker=s.p;}
  }else if(id==='rope'){
   const target=relicBossRopeTarget(s);if(target){key='X';marker=target;}
  }else if(id==='shroud'){

@@ -1,9 +1,10 @@
 import {foeHitAlpha} from './worldtree-foe-hurt.js?v=combat201';
-import {relicCastFrame,relicCastPose,ifritWeaponPose} from './worldtree-relic-cast-art.js?v=cues304';
+import {relicCastFrame,relicCastPose} from './worldtree-relic-cast-art.js?v=ifrit305';
+import {ifritCombatFrame} from './worldtree-ifrit-art.js?v=ifrit305';
 import {npcFrame,residentShadow} from './worldtree-npc-art.js?v=duels295';
 import {erpin} from './worldtree-journey-scenery.js?v=duels295';
-import {RELIC_DUNGEONS,relicGiftReady,relicDeviceCleared,relicBossPosition,relicLampLifts} from './worldtree-relic-dungeons.js?v=cues304';
-import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=cues304';
+import {RELIC_DUNGEONS,relicGiftReady,relicDeviceCleared,relicBossPosition,relicLampLifts} from './worldtree-relic-dungeons.js?v=ifrit305';
+import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=ifrit305';
 
 const T=32;
 const palette={
@@ -159,11 +160,6 @@ function opalParasol(c,x,feet,open,wind){
  }
  jewel(c,x,y+23,open?'#ffe8ab':'#806581',open?9:5);
 }
-function ifritBlade(c,s,art,b,x,feet,treasure){
- const grip=ifritWeaponPose(s,b);
- c.save();c.translate(x+grip.x,feet+grip.y);c.rotate(grip.angle);
- treasure(c,art,'sword',0,0,grip.size);c.restore();
-}
 export function relicBossArt(c,s,map,art,treasure,quiet){
  const b=s.relicBoss;
  if(!b||!b.hp&&(b.phase!=='salute'||s.clock>=b.until))return;
@@ -173,7 +169,7 @@ export function relicBossArt(c,s,map,art,treasure,quiet){
  const feet=y+11;
  c.save();
  c.globalAlpha*=foeHitAlpha(b,s.clock,quiet);
- if(b.move){
+ if(b.move&&id!=='sword'){
   const u=Math.min(1,(s.clock-b.move.start)/b.move.duration);
   c.translate(0,-Math.sin(u*Math.PI)*(b.move.rush?2.3:1));
  }
@@ -184,10 +180,8 @@ export function relicBossArt(c,s,map,art,treasure,quiet){
   residentShadow(c,origin,feet,52);
   relicCastFrame(c,art,name,origin,feet,b.face,relicCastPose(name,b,s.clock));
  }
- else if(id==='sword'&&art.npcs){
-  if(b.face==='up')ifritBlade(c,s,art,b,x,feet,treasure);
-  npcFrame(c,art,'ifrit',x,feet,b.face,pose,55);
-  if(b.face!=='up')ifritBlade(c,s,art,b,x,feet,treasure);
+ else if(id==='sword'){
+  if(!ifritCombatFrame(c,s,b,art,x,feet,quiet)&&art.npcs)npcFrame(c,art,'ifrit',x,feet,b.face,pose,55);
  }else if(id==='rope'&&art.npcs){
   npcFrame(c,art,'belita',x,feet,b.face,pose,55);
  }else if(id==='crown'&&art.queenHome)erpin(c,art,x,feet,53,b.face,s.clock,wind||striking?'offer':'worn',wind||striking?1:0);

@@ -100,6 +100,7 @@ const door=(label)=>map.exits.find(e=>e.to.endsWith('-'+label)&&!e.relicShortcut
  const guardian=s.relicBoss;
  guardian.broken=3;guardian.baited=true;guardian.phase='stun';guardian.until=1e6;
  for(let n=0;n<RELIC_BOSS_HP[id]+1&&guardian.hp;n++){
+  guardian.phase='stun';guardian.until=1e6;
   guardian.p={x:12,y:7};guardian.move=null;guardian.face='down';
   s.melee=null;s.motion=null;s.buffer=null;s.dashLeft=0;s.focus=false;s.worn=false;
   s.p=id==='shroud'||id==='sword'?{x:12,y:6}:{x:12,y:8};

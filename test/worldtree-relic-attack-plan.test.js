@@ -59,17 +59,17 @@ test('the warning uses the collision-stopped rush landing, not an unreachable pl
  close(box.bottom,plan.dash.to.y+.5+.7);
  assert.ok(box.bottom<b.attackAt.y);
 });
-test('cleave and sweep forecasts preserve floor holes and provide bounds including the actual player contact margin',()=>{
+test('cleave and campfire forecasts provide bounds including the actual player contact margin',()=>{
  const map=SCENES['relic-sword-boss'];
- for(const attack of ['cleave','sweep']){
+ for(const attack of ['cleave','campfire']){
   const b={id:'sword',hp:4,p:{x:12,y:8},attackAt:{x:12,y:10},face:'down',attack,broken:0};
   const plan=relicAttackPlan(map,b),boxes=relicWarningBounds(plan);
-  assert.equal(plan.hazards.length,attack==='cleave'?9:8);
+  assert.equal(plan.hazards.length,attack==='cleave'?6:1);
   plan.hazards.forEach((h,i)=>{
    const bounds=boxes[i],radius=h.radius+.18;
    close(bounds.left,h.at.x+.5-radius);close(bounds.bottom,h.at.y+.5+radius);
   });
-  if(attack==='sweep')assert.ok(plan.hazards.every(h=>Math.hypot(h.at.x-12,h.at.y-8)>h.radius+.18));
+  if(attack==='campfire')assert.deepEqual(plan.hazards[0].at,plan.leap.to);
  }
 });
 test('low-health attacks retain a readable preparation time and telegraph caches do not enter campaign saves',()=>{

@@ -1,17 +1,17 @@
-import {relicBossPosition,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=cues304';
-import {relicAttackPlan,relicWarningBounds,GROUND_PAD} from './worldtree-relic-attack-plan.js?v=cues304';
+import {relicBossPosition,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=ifrit305';
+import {relicAttackPlan,relicWarningBounds,GROUND_PAD} from './worldtree-relic-attack-plan.js?v=ifrit305';
 import {PATROL_SIZE,PATROL_FOOT} from './worldtree-patrol-geometry.js?v=volley252';
 import {SENTRY} from './worldtree-sentry.js?v=foundry68';
 import {fitLandmarks} from './worldtree-reflection-view.js?v=dungeons293';
-import {duelClear,advanceDuelView} from './worldtree-duel-view.js?v=cues304';
-import {blocked,DASH_STEP} from './worldtree-journey.js?v=cues304';
-import {SCENES} from './worldtree-journey-world.js?v=cues304';
+import {duelClear,advanceDuelView} from './worldtree-duel-view.js?v=ifrit305';
+import {blocked,DASH_STEP} from './worldtree-journey.js?v=ifrit305';
+import {SCENES} from './worldtree-journey-world.js?v=ifrit305';
 import {DIRECTIONS,shift,same} from './worldtree-world.js?v=relic23';
 import {wardenOf} from './worldtree-mist-warden.js?v=hop244';
-import {foePosition} from './worldtree-journey-combat.js?v=cues304';
+import {foePosition} from './worldtree-journey-combat.js?v=ifrit305';
 import {mobileFoe} from './worldtree-foe-awareness.js?v=volley252';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
-import {weightPosition} from './worldtree-river.js?v=cues304';
+import {weightPosition} from './worldtree-river.js?v=ifrit305';
 import {sluicePack} from './worldtree-sluice.js?v=sluice82';
 
 const hero=butterBounds;
@@ -185,6 +185,11 @@ export function relicBossComposition(s,p){
   if(!(boss.broken&(1<<i)))live.push({...mark(fixture),top:fixture.y-1.2,id:'relic-fixture-'+i});
  }
  if(boss.move?.rush)live.push(creature(boss.move.to,'relic-landing'));
+ if(boss.plan?.leap&&(boss.phase==='wind'||boss.phase==='leap')){
+  for(const p of [boss.plan.leap.from,boss.plan.leap.to]){
+   const bound=creature(p,'ifrit-air');live.push({...bound,top:bound.top-1.85});
+  }
+ }
  if(boss.phase==='wind'){
   const plan=boss.plan??relicAttackPlan(SCENES[s.scene],boss);
   for(const bounds of relicWarningBounds(plan)){

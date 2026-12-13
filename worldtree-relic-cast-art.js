@@ -4,15 +4,6 @@ import {residentPose} from './worldtree-npc-art.js?v=duels295';
 
 const rows={neti:0,shady:3};
 const cell=128,foot=118;
-export function ifritWeaponPose(s,b){
- const grips={up:[-12,-24,0],right:[15,-16,Math.PI/2],down:[10,-8,Math.PI],left:[-15,-16,-Math.PI/2]};
- const [x,y,angle]=grips[b.face],wind=b.phase==='wind';
- const u=wind?Math.min(1,(s.clock-b.since)/(b.until-b.since)):0;
- const load=1-Math.pow(1-Math.min(1,u/.72),2);
- const release=s.events.findLast(e=>e.type==='relicRelease'&&e.id==='sword'&&s.clock-e.t<.28);
- const follow=release?Math.min(1,(s.clock-release.t)/.28):1;
- return {x,y:y-(wind?load*9:0),angle:angle+(wind?-.35-load*.8:release?-1.15+follow*1.9:0),size:wind?34:29};
-}
 export function relicCastPose(name,boss,clock){
  const active=boss.phase==='rush'||boss.phase==='wind'&&clock-boss.since>(boss.until-boss.since)*.35;
  if(active)return 2;

@@ -1,0 +1,52 @@
+{
+  "version": 305,
+  "cell": 128,
+  "unit": 128,
+  "foot": [
+    64,
+    118
+  ],
+  "faces": [
+    "down",
+    "left",
+    "right",
+    "up"
+  ],
+  "poses": [
+    "ready",
+    "wind",
+    "contact",
+    "recover"
+  ],
+  "scale": 0.4,
+  "sourceFootRows": [
+    284,
+    287,
+    288,
+    292
+  ],
+  "source": {
+    "name": "exec-55a0dfb6-93da-41cc-b7d8-6371ec93495e.png",
+    "sha256": "a3bebd0df1762fe92b244eff52becf8655cb2fed0472857eaec68beb20ef22de",
+    "size": [
+      1254,
+      1254
+    ]
+  },
+  "packing": "Whole-body keys with the sword baked into both hands. One uniform scale; row-level fixed foot baselines, fixed cell centres. Alpha below8 only is discarded.",
+  "references": [
+    "Current native187 Ifrit whole poses",
+    "Original Ifrit portrait",
+    "Current treasure sword"
+  ],
+  "files": {
+    "atlas.png": {
+      "bytes": 295261,
+      "sha256": "3ea1ff93e4016cb7ec694818e374c70693557864f1ed5da19b8389704edf6b3f"
+    },
+    "atlas.webp": {
+      "bytes": 192822,
+      "sha256": "ba87dfc300b7c4764dd6e6b7a4635cdc3ae13ed8b323214e7fe340760b029543"
+    }
+  }
+}

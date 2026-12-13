@@ -1,8 +1,8 @@
-import {RELIC_FX_COLORS as colors,relicAttackWarning,relicHazardGround,relicChargeAir,relicProjectile,relicReleaseAir,relicImpactAir} from './worldtree-relic-telegraph-art.js?v=cues304';
-import {relicBossPosition,relicBossView,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=cues304';
-import {opalLit} from './worldtree-relic-bosses.js?v=cues304';
+import {RELIC_FX_COLORS as colors,relicAttackWarning,relicHazardGround,relicChargeAir,relicProjectile,relicReleaseAir,relicImpactAir} from './worldtree-relic-telegraph-art.js?v=ifrit305';
+import {relicBossPosition,relicBossView,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=ifrit305';
+import {opalLit} from './worldtree-relic-bosses.js?v=ifrit305';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
-import {arenaFixture} from './worldtree-relic-cast-art.js?v=cues304';
+import {arenaFixture} from './worldtree-relic-cast-art.js?v=ifrit305';
 
 const T=32,ink='#3c303c',light='#fff0c6',answer='#ffdf94';
 
@@ -193,7 +193,7 @@ export function relicDuelAir(c,s,room,quiet,p,drawTool,keyFor,art){
  }
  for(const e of s.events){
   const age=s.clock-e.t;
-  if(e.type==='relicRelease')relicReleaseAir(c,s,e);
+  if(e.type==='relicRelease')relicReleaseAir(c,s,e,art);
   if(e.type==='relicImpact')relicImpactAir(c,s,e,quiet,art);
   if(['relicHit','relicBreak','relicExpose','relicCounter','relicReflect'].includes(e.type))burst(c,e,age,quiet);
   if(e.type==='relicTied'){

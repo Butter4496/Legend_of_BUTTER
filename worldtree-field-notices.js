@@ -1,11 +1,11 @@
 import {REFINEMENTS,refined} from './worldtree-treasure-growth.js?v=dungeons293';
-import {speechLine} from './worldtree-speech.js?v=cues304';
-import {relic} from './worldtree-journey-world.js?v=cues304';
-import {fitNotice,noticeZones} from './worldtree-notice-space.js?v=cues304';
+import {speechLine} from './worldtree-speech.js?v=ifrit305';
+import {relic} from './worldtree-journey-world.js?v=ifrit305';
+import {fitNotice,noticeZones} from './worldtree-notice-space.js?v=ifrit305';
 import {bowTrialStep} from './worldtree-bow-trial.js?v=utility204';
 import {swordTrialStep} from './worldtree-sword-trial.js?v=ground205';
 import {onSlab} from './worldtree-cave.js?v=dungeons293';
-import {freightLift} from './worldtree-mine.js?v=cues304';
+import {freightLift} from './worldtree-mine.js?v=ifrit305';
 import {crownReturnReady} from './worldtree-crown-return.js?v=dungeons293';
 import {same} from './worldtree-world.js?v=relic23';
 
