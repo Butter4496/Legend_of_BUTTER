@@ -1,16 +1,16 @@
 import {OBJECT_EDGE} from './worldtree-object-ink.js?v=focus187';
 import {FIELD_SIZE,MONSTER_SCALE} from './worldtree-monster-style.js?v=actors183';
-import {npcFrame} from './worldtree-npc-art.js?v=ground205';
-import {packTell,packBody} from './worldtree-highpass-art.js?v=bosses294';
-import {patrolTell,patrolBody} from './worldtree-patrol-art.js?v=bosses294';
-import {lakePiece,lakeDepth,lakeBeyond,lakeBotanics,school,wetArch,lakeLock,lakeChannel} from './worldtree-lakeside-art.js?v=bosses294';
+import {npcFrame} from './worldtree-npc-art.js?v=duels295';
+import {packTell,packBody} from './worldtree-highpass-art.js?v=duels295';
+import {patrolTell,patrolBody} from './worldtree-patrol-art.js?v=duels295';
+import {lakePiece,lakeDepth,lakeBeyond,lakeBotanics,school,wetArch,lakeLock,lakeChannel} from './worldtree-lakeside-art.js?v=duels295';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=secrets194b';
 import {craft,banks,bankRim,localDetails,refugeHouse} from './worldtree-fieldcraft-art.js?v=secrets194b';
-import {FORD,SLUICES,LAKE_CHANNEL} from './worldtree-journey-world.js?v=bosses294';
-import {fordGap,freeWater,sluiceLift,weightPosition,weightApproach} from './worldtree-river.js?v=bosses294';
-import {rootedScenery,sceneryVariant,twinkle} from './worldtree-journey-scenery.js?v=weapon241';
-import {foePosition} from './worldtree-journey-combat.js?v=bosses294';
+import {FORD,SLUICES,LAKE_CHANNEL} from './worldtree-journey-world.js?v=duels295';
+import {fordGap,freeWater,sluiceLift,weightPosition,weightApproach} from './worldtree-river.js?v=duels295';
+import {rootedScenery,sceneryVariant,twinkle} from './worldtree-journey-scenery.js?v=duels295';
+import {foePosition} from './worldtree-journey-combat.js?v=duels295';
 import {drawMonsterFrame} from './worldtree-monster-frame.js?v=ground205';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {stoneArmoured} from './worldtree-sluice.js?v=sluice82';
@@ -265,9 +265,9 @@ export function stoneArt(c,s,art,p){
 }
 export function riverProp(c,s,art,o,x,y,face,heldRelic){
  if(o.kind==='naia'||o.kind==='ifrit'){
-  const fire=o.kind==='ifrit',cycle=s.clock%4.6;
+  const fire=o.kind==='ifrit';
   const action=s.events.findLast(e=>fire?e.type==='acquire'&&e.id==='sword':e.type==='spring'),gesturing=action&&s.clock-action.t<(fire?1.3:1.55);
-  const pose=gesturing?2:cycle>4.42?1:cycle>2.5&&cycle<3.3?2:0;
+  const pose=gesturing?2:null;
   const blade=fire&&!s.owned.includes('sword'),behind=face==='up'||face==='right';
   const hand=()=>{const dx=face==='left'?-10:face==='up'?-12:12;
    c.save();c.translate(x+dx,y-9);c.rotate(face==='left'?-.36:face==='up'?-.22:.12);heldRelic(c,art,'sword',0,1,28);c.restore();};

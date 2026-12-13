@@ -1,14 +1,14 @@
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=focus187';
-import {npcFrame} from './worldtree-npc-art.js?v=ground205';
-import {burntBank} from './worldtree-apothecary-art.js?v=dungeons293';
+import {npcFrame,residentPose} from './worldtree-npc-art.js?v=duels295';
+import {burntBank} from './worldtree-apothecary-art.js?v=duels295';
 import {mireWater} from './worldtree-mire-art.js?v=rotation229';
 import {banks,bankRim,craft,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=secrets194b';
-import {twinkle} from './worldtree-journey-scenery.js?v=weapon241';
+import {twinkle} from './worldtree-journey-scenery.js?v=duels295';
 import {movingDecks,DECKS,HINGE,SHELF_FALL,deckPoint,deckOffset,cleat,ringPoint,ropeTarget,shelfCells} from './worldtree-witch.js?v=dungeons293';
-import {SCENES} from './worldtree-journey-world.js?v=bosses294';
+import {SCENES} from './worldtree-journey-world.js?v=duels295';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {roadVergeAt} from './worldtree-passages.js?v=secrets194b';
-import {ropeLootPosition} from './worldtree-rope-loot.js?v=bosses294';
+import {ropeLootPosition} from './worldtree-rope-loot.js?v=duels295';
 
 const T=32,TAU=2*Math.PI;
 const pos=p=>[(p.x+.5)*T,(p.y+.5)*T];
@@ -395,7 +395,7 @@ export function witchPerson(c,s,art,o,x,y,face,treasure){
   c.save();c.translate(x,y);if(t<.65)c.rotate(Math.sin(t*21)*.035*(1-t/.65));town(c,art,'ghostBell',0,0,1);c.restore();return true;
  }
  if(o.kind!=='belita'&&o.kind!=='posher')return false;
- const phase=s.clock%4.7,pose=phase>4.45?1:phase>2.4&&phase<3.25?2:0;
+ const pose=residentPose(o.kind,s.clock);
  const carries=o.kind==='belita'&&!s.owned.includes('rope'),dx=face==='left'?-9:9;
  if(carries&&face==='up')treasure(c,art,'rope',x+dx,y-9,20);
  npcFrame(c,art,o.kind,x,y,face,pose);

@@ -1,5 +1,5 @@
 import {drawWorldObject} from './worldtree-object-ink.js?v=focus187';
-import {npcFrame} from './worldtree-npc-art.js?v=ground205';
+import {npcFrame} from './worldtree-npc-art.js?v=duels295';
 import {banks,bankRim,polygon,rect,sample,stroke,sideDoor} from './worldtree-fieldcraft-art.js?v=secrets194b';
 import {towards} from './worldtree-facing.js?v=turn11';
 import {aidPosition,delivered,flaskStatus,CLINIC_UNBAR_SECONDS} from './worldtree-relief.js?v=dungeons293';
@@ -150,7 +150,7 @@ export function pharmacyProp(c,s,art,o,x,y,quiet){
  if(o.kind==='wardPosher'){
   const near=Math.abs(o.x-s.p.x)+Math.abs(o.y-s.p.y)<=3,phase=s.clock%4.2;
   const face=near?towards(s.p.x-o.x,s.p.y-o.y,'down'):phase<3?'right':'down';
-  posher(c,art,face,near?(phase>4?1:0):(phase>2&&phase<3?2:0),x,y);
+  posher(c,art,face,null,x,y);
   if(delivered(s)&&!flaskStatus(s))pharmacyPiece(c,art,'phial',x,y-40,.55);
   return true;
  }

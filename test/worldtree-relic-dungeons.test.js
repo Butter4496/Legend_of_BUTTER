@@ -213,3 +213,18 @@ test('Shady strikes the last seen tile and Neti requires the indicated dash star
  assert.ok(quickBow(neti));wait(neti,.25);
  assert.equal(neti.relicBoss.hp,3,'dash contact away from the marked launch plate cannot trip the stop plate');
 });
+
+test("Erpin's bolt travels from the north and reflects only when it reaches the raised crown",()=>{
+ const s=local('relic-crown-boss',ids,{p:{x:12,y:11},face:'up',equipped:'crown'});
+ assert.ok(use(s));
+ for(let n=0;n<240&&s.relicBoss.phase!=='strike';n++)wait(s,.02);
+ assert.equal(s.relicBoss.phase,'strike');
+ assert.equal(s.relicBoss.hp,3);
+ assert.ok(s.events.some(e=>e.type==='relicStrike'&&e.marks.some(p=>p.y===8)));
+ wait(s,.12);
+ assert.equal(s.relicBoss.hp,3);
+ wait(s,.24);
+ assert.equal(s.relicBoss.hp,2);
+ assert.equal(s.relicBoss.phase,'recoil');
+ assert.equal(s.hp,5);
+});

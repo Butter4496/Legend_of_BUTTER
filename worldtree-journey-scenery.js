@@ -1,7 +1,7 @@
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=focus187';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
 import {banks,bankRim,localDetails,shaft} from './worldtree-fieldcraft-art.js?v=secrets194b';
-import {npcFrame} from './worldtree-npc-art.js?v=ground205';
+import {npcFrame,residentPose,residentShadow} from './worldtree-npc-art.js?v=duels295';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=secrets194b';
 // Native pixel units. A prop's pivot is its feet, on the tile used by the simulation.
 const T=32, CELL=96, ORIGIN=85;
@@ -44,9 +44,7 @@ export function slingshot(c,art,x,feet,size,side=1){
  drawWorldObject(c,art.scenery,sx+30,sy+32,38,54,-Math.round(w/2),-size,w,size);c.restore();
 }
 export function mistletoe(c,art,x,feet,size,face,clock){
- const phase=clock%4.7;
- const pose=phase>4.48?1:phase>2.7&&phase<3.65?2:0;
- npcFrame(c,art,'mistletoe',x,feet,face,pose,size);
+ npcFrame(c,art,'mistletoe',x,feet,face,residentPose('mistletoe',clock),size);
 }
 
 const bx=(c,x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);};
@@ -384,8 +382,8 @@ export function surfaceBeyond(c,map,left,top,width,height){
 
 export function erpin(c,art,x,feet,size,face,clock,role='worn',calm=0){
  size*=art.npcLayout?.scale??1;
- const dir={down:0,left:1,right:2,up:3}[face],phase=clock%5.1;
- const idle=phase>4.89?1:phase>2.3&&phase<3?2:0;
+ const dir={down:0,left:1,right:2,up:3}[face],idle=residentPose('erpin',clock);
+ residentShadow(c,x,feet,size);
  const row=role==='home'?idle:role==='offer'?6+(calm>.88?2:calm>.60?1:0):3+idle;
  drawActorFrame(c,art.queenHome,dir*64,row*64,64,64,Math.round(x-size/2),Math.round(feet-size*59/64),size,size,{clock,quiet:art.actorQuiet??true});
 }

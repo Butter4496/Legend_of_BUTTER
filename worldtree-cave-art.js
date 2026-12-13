@@ -1,5 +1,5 @@
 import {drawWorldObject} from './worldtree-object-ink.js?v=focus187';
-import {npcFrame} from './worldtree-npc-art.js?v=ground205';
+import {npcFrame} from './worldtree-npc-art.js?v=duels295';
 import {banks,bankRim,rect,stroke,polygon,sample} from './worldtree-fieldcraft-art.js?v=secrets194b';
 import {CAVES,inScree,slideCells,slabPosition,onSlab} from './worldtree-cave.js?v=dungeons293';
 import {DIRECTIONS,same} from './worldtree-world.js?v=relic23';
@@ -233,8 +233,7 @@ export function cavernDoor(c,s,art,door,locked){
 }
 export function cavernProp(c,s,art,o,x,y,face){
  if(o.kind==='gabia'){
-  const clock=s.clock%4.9,pose=clock>4.69?1:clock>2.07&&clock<2.85?2:0;
-  npcFrame(c,art,'gabia',x,y,face,pose);return true;
+  npcFrame(c,art,'gabia',x,y,face);return true;
  }
  if(o.kind==='earthSpring'){
   cavePiece(c,art,4,x,y,.68);const t=(s.clock*.98)%1;

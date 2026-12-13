@@ -57,10 +57,14 @@ test('the larger NPC atlas preserves all ten original source files and fixed dir
  const png=await readFile(new URL('npcs.png',root));assert.equal(png.readUInt32BE(16),512);assert.equal(png.readUInt32BE(20),3840);
 });
 test('every native NPC direction and pose retains its shared ground anchor and supports the old 64px caller',()=>{
- const calls=[],c={globalAlpha:1,save(){},restore(){},drawImage(...a){calls.push(a);}},sheet={naturalWidth:512};
+ const calls=[],feet=[],c={
+  globalAlpha:1,save(){},restore(){},beginPath(){},fill(){},ellipse(x,y){feet.push([x,y]);},
+  drawImage(...a){calls.push(a);}
+ },sheet={naturalWidth:512};
  for(const [name,row]of Object.entries(NPC_ROWS))for(let pose=0;pose<3;pose++)for(const [col,face]of ['down','left','right','up'].entries()){
   npcFrame(c,{npcs:sheet,npcLayout:NATIVE_NPC},name,200,300,face,pose);
   const a=calls.at(-1);assert.deepEqual(a.slice(1,5),[col*128,(row+pose)*128,128,128]);assert.ok(Math.abs(a[7]-52)<1e-8&&Math.abs(a[8]-52)<1e-8);assert.ok(Math.abs(a[6]+a[8]*118/128-300)<=.5,'all 120 poses keep the same feet');
+  assert.deepEqual(feet.at(-1),[200,299],'shadow follows the same unchanged foot anchor');
   npcFrame(c,{npcs:sheet},name,200,300,face,pose);
   const old=calls.at(-1);assert.deepEqual(old.slice(1,5),[col*64,(row+pose)*64,64,64]);assert.equal(old[7],46);assert.ok(Math.abs(old[6]+old[8]*59/64-300)<=.5);
  }

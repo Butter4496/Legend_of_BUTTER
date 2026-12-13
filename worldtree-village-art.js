@@ -1,5 +1,5 @@
 import {drawWorldObject} from './worldtree-object-ink.js?v=focus187';
-import {npcFrame} from './worldtree-npc-art.js?v=ground205';
+import {npcFrame} from './worldtree-npc-art.js?v=duels295';
 import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=secrets194b';
 import {warmWrap} from './worldtree-pantry-art.js?v=crag76';
 
@@ -109,8 +109,7 @@ export function villageDoor(c,s,art,e){
 export function bakeryProp(c,s,art,o,x,y,face){
  if(s.scene!=='bakery')return false;
  if(o.kind==='eshur'){
-  const phase=s.clock%5.4,pose=phase>5.12?1:phase>1.6&&phase<2.25?2:0;
-  npcFrame(c,art,'eshur',x,y,face,pose);
+  npcFrame(c,art,'eshur',x,y,face);
   return true;
  }
  if(o.kind==='breadWrap'){

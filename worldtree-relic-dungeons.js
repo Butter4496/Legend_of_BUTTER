@@ -4,37 +4,37 @@ import {towards} from './worldtree-facing.js?v=turn11';
 export const RELIC_DUNGEONS = {
  staff: {
   title:'꺼진 등대', boss:'오팔', trial:'보석빛 시험', source:['witch','mistletoe'], color:'#9889ab',
-  lanes:[[6,10,10,10],[18,10,14,10]], wind:'보석 가루', opening:'양산 보호막이 걷힘',
+  lanes:[[6,10,10,10],[18,10,14,10]], wind:'보석 가루', striking:'보석 두 번 낙하', opening:'양산 보호막이 걷힘',
   hint:'오팔의 보석 가루를 피한 뒤, 등불을 켜고 드러난 보석을 지팡이로 친다.',
   greeting:'반짝이는 가루가 가라앉으면 내 양산 밑을 비춰 봐. 불빛에 무슨 색이 뜨는지 보자구!'
  },
  bow: {
   title:'묻힌 집의 시계실', boss:'네티', trial:'발굴 장비 시험', sheet:'relicNeti', source:['netiStore','bowShelf'], color:'#c49256',
-  lanes:[[6,10,10,10],[18,8,14,8]], wind:'검수선에 전류 충전', opening:'정지판 열림',
+  lanes:[[6,10,10,10],[18,8,14,8]], wind:'검수선에 전류 충전', striking:'전류가 이동 중', opening:'정지판 열림',
   hint:'네티의 발굴 장비가 멎으면 남쪽 발판에서 활로 돌진해 정지판을 누른다.',
   greeting:'옛집의 고무줄총은 챙겼어? 그럼 발판에서 안전 정지판까지 한 번에 가 봐.'
  },
  sword: {
   title:'불씨 제련소', boss:'이프리트', trial:'불씨 대련', sheet:'npcs', source:['hearth','ifrit'], color:'#ba6951',
-  lanes:[[8,11,8,8],[16,7,16,10]], wind:'화염 내리찍기', opening:'불씨가 식는 중',
+  lanes:[[8,11,8,8],[16,7,16,10]], wind:'화염 내리찍기', striking:'불길이 번진다', opening:'불씨가 식는 중',
   hint:'이프리트가 불길을 내리찍으면 옆으로 피한다. 불이 잦아든 뒤 검으로 반격한다.',
   greeting:'하핫! 검을 빌려줬으니 한번 받아 보마. 발밑이 뜨거워지면 옆으로 뛰어!'
  },
  rope: {
   title:'매달린 왕궁', boss:'벨리타', trial:'종추 매듭 시험', sheet:'npcs', source:['witchCourt','belita'], color:'#a27367',
-  lanes:[[6,10,9,10],[18,9,15,9]], wind:'종추가 지나갈 길', opening:'고리가 내려옴',
+  lanes:[[6,10,9,10],[18,9,15,9]], wind:'종추가 지나갈 길', striking:'종추가 휩쓴다', opening:'고리가 내려옴',
   hint:'벨리타가 흔든 종추가 멎으면, 내려온 고리를 마주 보고 밧줄로 고정한다.',
   greeting:'그대가 붙들 것은 내 팔이 아니라 저 종추의 고리다. 쇠줄이 느슨해지는 순간을 기다려라.'
  },
  shroud: {
   title:'안개 종묘', boss:'셰이디', trial:'그림자 추격전', sheet:'relicShadyIdle', source:['loomhouse','veroo'], color:'#659b91',
-  lanes:[[7,11,7,8],[17,7,17,10]], wind:'마지막 발자국을 노림', opening:'뒤쪽 매듭이 드러남',
+  lanes:[[7,11,7,8],[17,7,17,10]], wind:'마지막 발자국을 노림', striking:'그림자 사슬 베기', opening:'뒤쪽 매듭이 드러남',
   hint:'셰이디는 마지막으로 본 자리를 벤다. 수의를 여미고 칼이 지난 뒤 등 뒤 매듭을 밟는다.',
   greeting:'발자국 찾았다. 어라, 갑자기 사라지면 내가 어디를 베게 될까?'
  },
  crown: {
   title:'빛이 잠긴 회랑', boss:'에르핀', trial:'왕관 빛 겨루기', sheet:'queenHome', source:['throneHall','royalErpin'], color:'#caaa57',
-  lanes:[[6,11,6,7],[18,7,18,11]], wind:'마력탄 준비', opening:'다음 마력탄 준비',
+  lanes:[[6,11,6,7],[18,7,18,11]], wind:'마력탄 준비', striking:'마력탄이 날아온다', opening:'다음 마력탄 준비',
   hint:'에르핀의 마력탄이 지나갈 밝은 줄에 서서, 에르핀을 향해 왕관을 세워 되돌린다.',
   greeting:'왕관을 들었으면 받아 봐! 이것까지 돌려보내면 간식 내기에서 버터가 이기는 거다!'
  }
@@ -313,6 +313,47 @@ function warning(map,p,b,id){
  return marks.filter(at=>floor(map,at));
 }
 const onMark=(p,at)=>Math.abs(at.x-p.x)<.55&&Math.abs(at.y-p.y)<.55;
+// Group impact cells by their offset after the warning. Directional sweeps
+// and a traveling bolt can be dodged after the front has already passed.
+function strikeSchedule(room,boss){
+ const groups=new Map();
+ const origin=boss.marks[0]??bossPoint;
+ const offset={
+  staff:at=>same(at,origin)?0:.28,
+  bow:at=>Math.max(0,at.y-5)*.055,
+  sword:at=>distance(at,origin)*.035,
+  rope:at=>(boss.round%2?at.x-7:17-at.x)*.057,
+  shroud:at=>same(at,origin)?0:.16,
+  crown:at=>(at.y-8)*.1
+ }[room.id];
+ for(const at of boss.marks){
+  const delay=Math.round(Math.max(0,offset(at))*1000)/1000;
+  if(!groups.has(delay))groups.set(delay,[]);
+  groups.get(delay).push(at);
+ }
+ return [...groups].sort(([a],[b])=>a-b);
+}
+function strikeRelicRoom(s,room,boss,p,notify,harm){
+ while(boss.strikes.length&&s.clock+1e-8>=boss.since+boss.strikes[0][0]){
+  const [,marks]=boss.strikes.shift();
+  const contact=marks.some(at=>onMark(p,at));
+  const [dx,dy]=DIRECTIONS[s.face],toX=bossPoint.x-p.x,toY=bossPoint.y-p.y;
+  const aimed=(toX*dx+toY*dy)>=Math.hypot(toX,toY)*.72;
+  if(room.id==='crown'&&contact&&s.focus&&aimed){
+   s.events.push({type:'relicRay',from:{...s.p},at:bossPoint,t:s.clock,life:.48});
+   hitCore(s,room,notify);return;
+  }
+  s.events.push({type:'relicStrike',id:room.id,at:bossPoint,marks,t:s.clock,life:.38});
+  if(contact&&!boss.hit){
+   boss.hit=harm(s,p,RELIC_DUNGEONS[room.id].striking+' · 위험 표시에서 벗어나자.','relic');
+   if(s.relicBoss!==boss)return;
+  }
+ }
+ if(s.clock>=boss.until){
+  phase(s,boss,'open',timing[room.id].open);
+  boss.marks=[];
+ }
+}
 export function advanceRelicRoom(s,map,p,notify,harm){
  const room=map.relicDungeon;
  if(!room||!s.dungeons)return;
@@ -327,18 +368,13 @@ export function advanceRelicRoom(s,map,p,notify,harm){
  const boss=s.relicBoss;
  if(!boss?.hp)return;
  if(room.id==='shroud'&&!s.worn)boss.lastSeen=tile(p);
+ if(boss.phase==='strike'){strikeRelicRoom(s,room,boss,p,notify,harm);return;}
  if(s.clock<boss.until)return;
  if(boss.phase==='wind'){
-  const [dx,dy]=DIRECTIONS[s.face],toX=bossPoint.x-p.x,toY=bossPoint.y-p.y;
-  const aimed=(toX*dx+toY*dy)>=Math.hypot(toX,toY)*.72;
-  if(room.id==='crown'&&s.focus&&aimed&&boss.marks.some(at=>onMark(p,at))){
-   s.events.push({type:'relicRay',from:{...s.p},at:bossPoint,t:s.clock,life:.48});
-   hitCore(s,room,notify);return;
-  }
-  s.events.push({type:'relicStrike',id:room.id,at:bossPoint,marks:boss.marks,t:s.clock,life:.42});
-  if(boss.marks.some(at=>onMark(p,at)))harm(s,p,RELIC_DUNGEONS[room.id].wind+'에 닿았다. 표시된 바닥에서 벗어나자.','relic');
-  if(s.relicBoss!==boss)return;
-  phase(s,boss,'open',timing[room.id].open);boss.marks=[];
+  boss.strikes=strikeSchedule(room,boss);
+  boss.hit=false;
+  phase(s,boss,'strike',(boss.strikes.at(-1)?.[0]??0)+.16);
+  strikeRelicRoom(s,room,boss,p,notify,harm);
  }else if(boss.phase==='open'){
   phase(s,boss,'rest',.55);
  }else{
@@ -351,7 +387,7 @@ export function advanceRelicRoom(s,map,p,notify,harm){
 export function relicBossView(s) {
  const b=s.relicBoss;if(!b?.hp)return null;
  const d=RELIC_DUNGEONS[s.scene.split('-')[1]];
- return {name:d.boss+' · '+d.trial,status:b.phase==='open'?d.opening:b.phase==='wind'?d.wind:'문양 '+b.hp+'개'};
+ return {name:d.boss+' · '+d.trial,status:b.phase==='open'?d.opening:b.phase==='wind'?d.wind:b.phase==='strike'?d.striking:'문양 '+b.hp+'개'};
 }
 export const relicBossPoint=bossPoint;
 export const relicKnot=shroudKnot;
