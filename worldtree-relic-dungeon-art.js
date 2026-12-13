@@ -1,9 +1,9 @@
 import {foeHitAlpha} from './worldtree-foe-hurt.js?v=combat201';
-import {relicCastFrame,relicCastPose} from './worldtree-relic-cast-art.js?v=encounters302';
+import {relicCastFrame,relicCastPose,ifritWeaponPose} from './worldtree-relic-cast-art.js?v=cues304';
 import {npcFrame,residentShadow} from './worldtree-npc-art.js?v=duels295';
 import {erpin} from './worldtree-journey-scenery.js?v=duels295';
-import {RELIC_DUNGEONS,relicGiftReady,relicDeviceCleared,relicBossPosition,relicLampLifts} from './worldtree-relic-dungeons.js?v=encounters302';
-import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=encounters302';
+import {RELIC_DUNGEONS,relicGiftReady,relicDeviceCleared,relicBossPosition,relicLampLifts} from './worldtree-relic-dungeons.js?v=cues304';
+import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=cues304';
 
 const T=32;
 const palette={
@@ -145,7 +145,7 @@ export function relicUnder(c,s,map,quiet,art){
   device(c,dev.target,dev.tool,color,lit);
   return;
  }
- relicDuelGround(c,s,room,quiet,art);
+ relicDuelGround(c,s,map,quiet,art);
 }
 function opalParasol(c,x,feet,open,wind){
  // Opal runs this trial through a jewel-lit parasol mechanism.
@@ -159,11 +159,10 @@ function opalParasol(c,x,feet,open,wind){
  }
  jewel(c,x,y+23,open?'#ffe8ab':'#806581',open?9:5);
 }
-function ifritBlade(c,art,b,x,feet,wind,treasure){
- const grips={up:[-12,-24,0],right:[15,-16,Math.PI/2],down:[10,-8,Math.PI],left:[-15,-16,-Math.PI/2]};
- const [dx,dy,angle]=grips[b.face];
- c.save();c.translate(x+dx,feet+dy-(wind?8:0));c.rotate(angle);
- treasure(c,art,'sword',0,0,wind?34:29);c.restore();
+function ifritBlade(c,s,art,b,x,feet,treasure){
+ const grip=ifritWeaponPose(s,b);
+ c.save();c.translate(x+grip.x,feet+grip.y);c.rotate(grip.angle);
+ treasure(c,art,'sword',0,0,grip.size);c.restore();
 }
 export function relicBossArt(c,s,map,art,treasure,quiet){
  const b=s.relicBoss;
@@ -186,9 +185,9 @@ export function relicBossArt(c,s,map,art,treasure,quiet){
   relicCastFrame(c,art,name,origin,feet,b.face,relicCastPose(name,b,s.clock));
  }
  else if(id==='sword'&&art.npcs){
-  if(b.face==='up')ifritBlade(c,art,b,x,feet,wind,treasure);
+  if(b.face==='up')ifritBlade(c,s,art,b,x,feet,treasure);
   npcFrame(c,art,'ifrit',x,feet,b.face,pose,55);
-  if(b.face!=='up')ifritBlade(c,art,b,x,feet,wind,treasure);
+  if(b.face!=='up')ifritBlade(c,s,art,b,x,feet,treasure);
  }else if(id==='rope'&&art.npcs){
   npcFrame(c,art,'belita',x,feet,b.face,pose,55);
  }else if(id==='crown'&&art.queenHome)erpin(c,art,x,feet,53,b.face,s.clock,wind||striking?'offer':'worn',wind||striking?1:0);

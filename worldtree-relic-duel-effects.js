@@ -1,14 +1,11 @@
-import {relicBossPosition,relicBossView,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=encounters302';
-import {opalLit} from './worldtree-relic-bosses.js?v=encounters302';
+import {RELIC_FX_COLORS as colors,relicAttackWarning,relicHazardGround,relicChargeAir,relicProjectile,relicReleaseAir,relicImpactAir} from './worldtree-relic-telegraph-art.js?v=cues304';
+import {relicBossPosition,relicBossView,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=cues304';
+import {opalLit} from './worldtree-relic-bosses.js?v=cues304';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
-import {arenaFixture} from './worldtree-relic-cast-art.js?v=encounters302';
+import {arenaFixture} from './worldtree-relic-cast-art.js?v=cues304';
 
 const T=32,ink='#3c303c',light='#fff0c6',answer='#ffdf94';
-const colors={
- staff:['#81546f','#ef9cba','#fff0d5'],bow:['#426b78','#91dcdb','#f3fff0'],
- sword:['#8c443a','#f99b60','#fff1c2'],rope:['#70504e','#c79b77','#ffe5af'],
- shroud:['#604468','#cf9edb','#ffe6ee'],crown:['#9c763c','#f6cb7e','#fff4ca']
-};
+
 const center=at=>[(at.x+.5)*T,(at.y+.5)*T];
 const clamp=n=>Math.max(0,Math.min(1,n));
 const tau=Math.PI*2;
@@ -123,10 +120,17 @@ function ropeTrack(c,b){
  const [bx,by]=center(b.p);
  cord(c,[bx,by-28],[x,y-13],'#d5b592',5);
  ellipse(c,x,y+3,13,4,'#362b3a66');
+ c.save();
+ if(b.phase==='wind'&&b.attack==='pendulum'){
+  const load=Math.min(1,(b.updatedAt-b.since)/(b.until-b.since));
+  c.translate(x,y-13);c.rotate((b.round%4===1?-1:1)*load*.18);c.translate(-x,-y+13);
+ }
  polygon(c,[[x-9,y-13],[x+8,y-13],[x+12,y-2],[x+7,y+7],[x-8,y+7],[x-12,y-2]],'#be8d6d',ink);
  ellipse(c,x,y-2,4,4,'#675358','#f2ce99');
+ c.restore();
 }
-export function relicDuelGround(c,s,room,quiet,art){
+export function relicDuelGround(c,s,map,quiet,art){
+ const room=map.relicDungeon;
  if(room.part!=='boss')return;
  const b=s.relicBoss??{
   id:room.id,hp:0,broken:3,baited:true,tied:null,phase:'salute',
@@ -143,36 +147,17 @@ export function relicDuelGround(c,s,room,quiet,art){
  if(b.id==='rope')ropeTrack(c,b);
  if(b.id==='shroud'&&s.worn&&b.lastSeen){
   const [px,py]=center(b.lastSeen);
-  arenaFixture(c,art.relicShadyGear,3,px,py,35);
+  arenaFixture(c,art.relicShadyGear,3,px,py,24);
  }
- const color=colors[b.id];
- for(const h of b.hazards){
-  const [px,py]=center(h.at),u=clamp((s.clock-h.start)/Math.max(.01,h.end-h.start));
-  if(s.clock<h.start){
-   ellipse(c,px,py,h.radius*T*.86,h.radius*T*.48,'#372b4654',color[1]);
-  }else{
-   c.save();c.globalAlpha=1-u;
-   ellipse(c,px,py,h.radius*T,h.radius*T*.65,color[0],color[1]);c.restore();
-  }
- }
- if(b.phase==='wind'&&(b.attack==='rain'||b.attack==='pounce')){
-  const [px,py]=center(b.attackAt),u=clamp((s.clock-b.since)/(b.until-b.since));
-  if(b.id==='shroud')arenaFixture(c,art.relicShadyGear,6,px,py,44+u*9);
-  else ellipse(c,px,py,22-u*6,12-u*3,'#482c4866','#e5a5c2');
- }
+ c.save();c.beginPath();
+ for(const [yy,row] of map.tiles.entries())for(const [xx,tile] of row.entries())if(tile==='.')c.rect(xx*T,yy*T,T,T);
+ c.clip();
+ relicAttackWarning(c,s,map,b,quiet);
+ for(const h of b.hazards)relicHazardGround(c,s,b,h);
+ c.restore();
  if(b.hp&&((b.id==='staff'||b.id==='bow'||b.id==='rope')&&b.broken!==3||b.id==='shroud'&&!b.baited)){
   ellipse(c,x,y-15,26,20,null,colors[b.id][1]+'9b');
  }
-}
-function spell(c,shot,id){
- const [x,y]=center(shot),angle=Math.atan2(shot.vy,shot.vx);
- const gold=shot.gold||shot.turned;
- const [deep,medium,bright]=shot.turned?['#4f7c73','#b2e2ca','#f3ffdf']:gold?colors.crown:id==='crown'?['#854966','#ed96bf','#ffe0e1']:colors[id];
- c.save();c.translate(x,y-14);c.rotate(angle);
- polygon(c,[[-18,0],[-7,-4],[3,-6],[9,0],[3,6],[-7,4]],deep,ink);
- ellipse(c,1,0,7,5,medium);ellipse(c,3,-1,3,3,bright);
- if(!gold&&id==='crown')diamond(c,0,0,6,'#ed96bf');
- c.restore();
 }
 function burst(c,e,age,quiet){
  const u=clamp(age/e.life),[x,y]=center(e.at),color=colors[e.id]??colors.staff;
@@ -187,50 +172,29 @@ function burst(c,e,age,quiet){
  }
  c.restore();
 }
-function blade(c,s,b){
- if(b.phase!=='wind'&&b.phase!=='rush')return;
- const [x,y]=center(relicBossPosition(s)),[dx,dy]=DIRECTIONS[b.face];
- const u=clamp((s.clock-b.since)/(b.until-b.since));
- c.save();c.translate(x+dx*17,y-12+dy*10);c.rotate(Math.atan2(dy,dx));
- if(b.phase==='wind'){
-  line(c,[-8,-4],[7,5],3,'#ffd092');
-  line(c,[-6,5],[6,-4],1,'#ffe9b9');
- }else{
-  c.beginPath();c.ellipse(0,0,22,10,0,-1.3,1.3);
-  c.lineWidth=5;c.strokeStyle='#f2b879';c.stroke();
- }
- c.restore();
- if(b.attack==='sweep'&&b.phase==='wind'){
-  ellipse(c,x,y-4,34,19,null,'#e4ad7288');
-  const angle=(s.clock-b.since)*7;
-  diamond(c,x+Math.cos(angle)*34,y-4+Math.sin(angle)*19,3,'#ffe4ae');
- }
-}
 export function relicDuelAir(c,s,room,quiet,p,drawTool,keyFor,art){
  const b=s.relicBoss;if(!b)return;
  const at=relicBossPosition(s),[x,y]=center(at);
- for(const shot of b.shots)spell(c,shot,b.id);
- if(b.id==='sword')blade(c,s,b);
+ for(const shot of b.shots)relicProjectile(c,shot,b.id);
+ relicChargeAir(c,s,b,quiet);
  if(b.id==='staff'&&b.broken===3&&opalLit(s,at,p)){
   const [hx,hy]=center(p);
   polygon(c,[[hx,hy-9],[x-14,y-6],[x+14,y-6]],'#fbd5922c');
  }
  if(b.hp&&b.id==='shroud'){
-  arenaFixture(c,art.relicShadyGear,s.worn?5:4,x,y-50,34);
+  if(b.phase==='wind'||s.worn)arenaFixture(c,art.relicShadyGear,s.worn?5:4,x,y-46,18);
   if(b.baited){
    const [dx,dy]=DIRECTIONS[b.face];
    arenaFixture(c,art.relicShadyGear,1,x-dx*17,y-dy*12-8,25);
   }
- }
- if(b.phase==='wind'&&b.id==='crown'){
-  const gold=b.attack==='gold';
-  ellipse(c,x+15,y-26,6+Math.sin((s.clock-b.since)*7),6,gold?'#ffe2a0':'#ed96bf',ink);
  }
  if(b.phase==='stun'){
   for(const side of [-1,1])diamond(c,x+side*13,y-40,3,'#ffdd9b');
  }
  for(const e of s.events){
   const age=s.clock-e.t;
+  if(e.type==='relicRelease')relicReleaseAir(c,s,e);
+  if(e.type==='relicImpact')relicImpactAir(c,s,e,quiet,art);
   if(['relicHit','relicBreak','relicExpose','relicCounter','relicReflect'].includes(e.type))burst(c,e,age,quiet);
   if(e.type==='relicTied'){
    const a=center(e.from),z=center(e.at),u=clamp(age/.22);

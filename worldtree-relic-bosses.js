@@ -3,13 +3,10 @@ import {towards} from './worldtree-facing.js?v=turn11';
 import {staffReach} from './worldtree-strikes.js?v=release291';
 import {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
 import {foeInvulnerable,markFoeHurt} from './worldtree-foe-hurt.js?v=combat201';
+import {RELIC_BOSS_HP,RELIC_BOSS_HOME,OPAL_GEMS,NETI_COILS,BELITA_HOOKS,RELIC_ARENA as arena,
+ relicLow as low,relicArenaObstacle as obstacle,relicAttackPlan,relicShot,RUSH_RADIUS,GROUND_PAD,SHOT_RADIUS} from './worldtree-relic-attack-plan.js?v=cues304';
+export {RELIC_BOSS_HP,RELIC_BOSS_HOME,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-attack-plan.js?v=cues304';
 
-export const RELIC_BOSS_HP={staff:5,bow:5,sword:8,rope:5,shroud:8,crown:8};
-export const RELIC_BOSS_HOME={x:12,y:7};
-export const OPAL_GEMS=[{x:9,y:8},{x:15,y:8}];
-export const NETI_COILS=[{x:9,y:7},{x:15,y:7}];
-export const BELITA_HOOKS=[{x:9,y:10},{x:15,y:10}];
-const arena={left:8,right:16,top:5,bottom:12};
 const routes=[{x:9,y:6},{x:15,y:6},{x:15,y:11},{x:9,y:11}];
 const hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const cap=u=>Math.max(0,Math.min(1,u));
@@ -19,7 +16,6 @@ const unit=(x,y)=>{const n=Math.hypot(x,y)||1;return {x:x/n,y:y/n};};
 const floor=(map,p)=>map.tiles[Math.round(p.y)]?.[Math.round(p.x)]==='.';
 const event=(s,type,at,extra={})=>s.events.push({type,at:{...at},t:s.clock,...extra});
 const setPhase=(s,b,name,duration)=>{b.phase=name;b.since=s.clock;b.until=s.clock+duration;};
-const low=b=>b.hp<=RELIC_BOSS_HP[b.id]/2;
 
 export function relicBossPosition(s,time=s.clock){
  const b=s.relicBoss;
@@ -42,7 +38,7 @@ export function restoreRelicBoss(s,id,legacyHp,raw){
   broken:valid&&Number.isInteger(raw.broken)&&raw.broken>=0&&raw.broken<=3?raw.broken:0,
   baited:valid&&!!raw.baited,lastSeen:null,tied:null,bindReady:0,chain:0,
   phase:'hunt',since:s.clock,until:s.clock+1.2,nextCast:s.clock+1.2,walkAt:s.clock+.65,
-  round:0,marks:[],move:null,shots:[],hazards:[],updatedAt:s.clock,hitAt:-5,hurtUntil:-5,attack:null};
+  round:0,marks:[],move:null,shots:[],hazards:[],updatedAt:s.clock,hitAt:-5,hurtUntil:-5,attack:null,plan:null};
 }
 export function packRelicBoss(s){
  const b=s.relicBoss;if(!b?.hp)return null;
@@ -62,12 +58,6 @@ function move(s,b,to,duration,rush=false){
  b.move={from:{...b.p},to:{...to},start:s.clock,duration,rush,checked:s.clock};
  b.face=towards(to.x-b.p.x,to.y-b.p.y,b.face);
 }
-function obstacle(map,p,b){
- if(p.x<arena.left||p.x>arena.right||p.y<arena.top||p.y>arena.bottom||!floor(map,p))return true;
- if(map.props.some(o=>same(o,p)))return true;
- const fixtures=b.id==='staff'?OPAL_GEMS:b.id==='bow'?NETI_COILS:BELITA_HOOKS;
- return (b.id==='staff'||b.id==='bow'||b.id==='rope')&&fixtures.some((at,i)=>same(at,p)&&(b.id==='rope'||!(b.broken&(1<<i))));
-}
 function nextStep(map,b,target,away=false){
  const start=tile(b.p),current=hyp(start,target);
  if(!away&&current<.4)return null;
@@ -76,22 +66,12 @@ function nextStep(map,b,target,away=false){
  const best=candidates[0];
  return best&&(away?hyp(best,target)>current:!same(best,start))?best:null;
 }
-function travelEnd(map,b,target,span){
- const dir=unit(target.x-b.p.x,target.y-b.p.y);
- let to={...b.p};
- for(let d=.2;d<=Math.min(span,hyp(b.p,target))+.01;d+=.2){
-  const next={x:b.p.x+dir.x*d,y:b.p.y+dir.y*d};
-  if(obstacle(map,next,b))break;
-  to=next;
- }
- return to;
-}
 function deflect(s,b,at){
  const last=s.events.findLast(e=>e.type==='relicDeflect'&&e.id===b.id);
  if(!last||s.clock-last.t>.17)event(s,'relicDeflect',at,{id:b.id,life:.25});
 }
 function finish(s,b,notify){
- b.hp=0;b.shots=[];b.hazards=[];b.marks=[];b.move=null;
+ b.hp=0;b.shots=[];b.hazards=[];b.marks=[];b.move=null;b.plan=null;
  s.dungeons.cleared.add(b.id);s.hp++;s.revision++;
  s.immuneUntil=Math.max(s.immuneUntil,s.clock+1.2);
  if(b.id==='crown')s.focus=false;
@@ -108,7 +88,7 @@ function hit(s,b,power,at,notify){
  event(s,'relicHit',at,{id:b.id,power,face:s.face,life:.3});
  if(!b.hp){stop(s,b);finish(s,b,notify);return true;}
  if(b.id==='shroud'&&before>RELIC_BOSS_HP.shroud/2&&low(b)){
-  stop(s,b);b.attack='pounce';b.chain=1;b.attackAt={...s.p};
+  stop(s,b);b.attack='pounce';b.chain=1;b.attackAt={...s.p};b.plan=null;
   b.face=towards(s.p.x-b.p.x,s.p.y-b.p.y,b.face);b.marks=[{...s.p}];
   setPhase(s,b,'wind',.76);
   event(s,'relicExpose',b.p,{id:b.id,life:.65});
@@ -187,13 +167,11 @@ export function relicBossRopeTarget(s){
  const at=relicBossPosition(s);
  return b.broken===3&&b.phase!=='stun'&&s.clock>=b.bindReady&&faces(s.p,at,s.face,3.2)?at:null;
 }
-function addHazard(s,b,at,wait=.65,radius=.73,duration=.25){
- b.hazards.push({at:{...at},start:s.clock+wait,end:s.clock+wait+duration,radius,hit:false,flashed:false});
+function addHazard(s,b,at,wait=.65,radius=.73,duration=.25,kind=b.attack){
+ b.hazards.push({at:{...at},created:s.clock,start:s.clock+wait,end:s.clock+wait+duration,radius,kind,hit:false,flashed:false});
 }
 function shot(s,b,from,target,{speed=4.6,gold=false,angle=0}={}){
- const dir=unit(target.x-from.x,target.y-from.y),cos=Math.cos(angle),sin=Math.sin(angle);
- b.shots.push({x:from.x,y:from.y,vx:(dir.x*cos-dir.y*sin)*speed,vy:(dir.y*cos+dir.x*sin)*speed,
-  gold,turned:false,age:0,origin:{...from}});
+ b.shots.push(relicShot(from,target,{speed,gold,angle}));
 }
 function beginAttack(s,map,b,hero){
  stop(s,b);b.round++;b.attackAt={...hero};b.face=towards(hero.x-b.p.x,hero.y-b.p.y,b.face);
@@ -212,75 +190,44 @@ function beginAttack(s,map,b,hero){
   b.face=towards(b.attackAt.x-b.p.x,b.attackAt.y-b.p.y,b.face);
  }
  const delay={rain:.8,rush:.85,rail:.9,cleave:.72,sweep:1.12,pendulum:.95,chain:.75,pounce:.95,gold:.9,fan:1.08}[b.attack];
- setPhase(s,b,'wind',delay*(low(b)?.86:1));
+ setPhase(s,b,'wind',Math.max(.7,delay*(low(b)?.86:1)));
+ b.plan=relicAttackPlan(map,b);
  b.marks=[{...b.attackAt}];
 }
-function release(s,map,b,hero){
- const at={...b.p},target=b.attackAt;
- event(s,'relicRelease',at,{id:b.id,attack:b.attack,life:.3});
- if(b.attack==='rush'||b.attack==='pounce'){
-  const to=travelEnd(map,b,target,b.id==='sword'?5:4.8);
+function release(s,map,b){
+ const plan=b.plan??relicAttackPlan(map,b),at={...b.p};
+ b.plan=plan;
+ event(s,'relicRelease',at,{id:b.id,attack:b.attack,plan,life:b.attack==='rain'?.6:.38});
+ if(plan.dash){
   setPhase(s,b,'rush',.45);
-  move(s,b,to,.45,true);b.marks=[];
+  move(s,b,plan.dash.to,.45,true);b.marks=[];
  }else{
-  if(b.attack==='rain'){
-   addHazard(s,b,target,.15,.85,.28);
-   if(low(b))for(const d of [[1.3,0],[-1.3,0],[0,1.3],[0,-1.3]])addHazard(s,b,shift(target,...d),.48,.65,.22);
-  }else if(b.attack==='rail'){
-   const coils=NETI_COILS.filter((_,i)=>!(b.broken&(1<<i)));
-   for(const from of coils.length?coils:[at]){
-    shot(s,b,from,target,{speed:5.4});
-    if(low(b))shot(s,b,from,target,{speed:4.7,angle:.22});
-   }
-  }else if(b.attack==='cleave'){
-   const [dx,dy]=DIRECTIONS[b.face];
-   for(let n=1;n<=3;n++)for(const side of [-1,0,1]){
-    const p=shift(shift(at,dx,dy,n),-dy*side,dx*side);
-    if(floor(map,p))addHazard(s,b,p,(n-1)*.07,.65,.18);
-   }
-  }else if(b.attack==='sweep'){
-   for(let i=0;i<8;i++){
-    const angle=i*Math.PI/4;
-    const p={x:at.x+Math.cos(angle)*1.8,y:at.y+Math.sin(angle)*1.8};
-    if(floor(map,p))addHazard(s,b,p,.04,.82,.3);
-   }
-  }else if(b.attack==='pendulum'){
-   const right=b.round%4===1;
-   for(let x=7;x<=17;x++)addHazard(s,b,{x,y:9},(right?x-7:17-x)*.075,.66,.13);
-  }else if(b.attack==='chain'){
-   for(const angle of low(b)?[-.44,-.22,0,.22,.44]:[-.22,0,.22])shot(s,b,at,target,{angle,speed:4.2});
-  }else if(b.attack==='gold'){
-   shot(s,b,at,target,{gold:true,speed:4.5});
-   if(low(b))b.followShot={at:s.clock+.48,target:{...target}};
-  }else{
-   const heading=Math.atan2(target.y-at.y,target.x-at.x);
-   for(let i=0;i<8;i++){
-    const angle=heading+i*Math.PI/4;
-    shot(s,b,at,{x:at.x+Math.cos(angle),y:at.y+Math.sin(angle)},{speed:3.3});
-   }
-  }
+  for(const h of plan.hazards)addHazard(s,b,h.at,h.wait,h.radius,h.duration,h.kind);
+  for(const pulse of plan.shots)b.shots.push({...pulse,origin:{...pulse.origin}});
+  if(plan.followDelay)b.followShot={at:s.clock+plan.followDelay,target:{...plan.target}};
   b.marks=[];
   setPhase(s,b,'hunt',.1);b.nextCast=s.clock+(low(b)?1.05:1.45);b.walkAt=s.clock+.28;
   if(b.id==='sword')b.walkAt=s.clock+.72;
  }
 }
+
 function moveBoss(s,map,b,hero,harm){
  if(!b.move)return;
  const movement=b.move,from=relicBossPosition(s,movement.checked),now=relicBossPosition(s);
  if(movement.rush){
-  if(hyp(nearestPoint(from,now,hero),hero)<.7&&!s.motion?.dash){
+  if(hyp(nearestPoint(from,now,hero),hero)<RUSH_RADIUS&&!s.motion?.dash){
    harm(s,hero,'돌진에 맞았다.','relic',from);
    if(s.relicBoss!==b)return;
   }
   if(b.id==='sword'&&Math.floor(s.clock*9)!==b.trailBeat){
-   b.trailBeat=Math.floor(s.clock*9);addHazard(s,b,now,.23,.43,1.4);
+   b.trailBeat=Math.floor(s.clock*9);addHazard(s,b,now,.23,.43,1.4,'trail');
   }
  }
  movement.checked=s.clock;
  if(s.clock<movement.start+movement.duration)return;
  b.p={...movement.to};b.move=null;
  if(movement.rush){
-  if(b.id==='shroud'&&low(b))addHazard(s,b,b.p,.62,1.5,.24);
+  if(b.id==='shroud'&&low(b))addHazard(s,b,b.p,.7,1.5,.24,'landing');
   if(b.id==='shroud'&&s.worn&&hyp(hero,b.attackAt)>1.1){
    if(!b.baited){b.baited=true;s.revision++;event(s,'relicExpose',b.p,{id:b.id,life:.9});}
    setPhase(s,b,'search',1.8);b.nextCast=s.clock+1.8;
@@ -288,7 +235,7 @@ function moveBoss(s,map,b,hero,harm){
    b.chain--;
    b.attackAt={...(s.worn?(b.lastSeen??hero):hero)};
    b.face=towards(b.attackAt.x-b.p.x,b.attackAt.y-b.p.y,b.face);
-   setPhase(s,b,'wind',.62);b.marks=[{...b.attackAt}];
+   setPhase(s,b,'wind',.7);b.marks=[{...b.attackAt}];b.plan=relicAttackPlan(map,b);
   }else setPhase(s,b,'hunt',.1);
   b.nextCast=Math.max(b.nextCast,s.clock+(b.id==='sword'?.7:.9));b.walkAt=s.clock+.36;
  }
@@ -304,7 +251,7 @@ function travelShots(s,map,b,hero,dt,notify,harm){
   pulse.age+=dt;
   if(pulse.turned&&hyp(nearestPoint(from,to,relicBossPosition(s)),relicBossPosition(s))<.7){
    pulse.gone=true;hit(s,b,2,relicBossPosition(s),notify);if(!b.hp)return;
-  }else if(!pulse.turned&&hyp(nearestPoint(from,to,hero),hero)<.52){
+  }else if(!pulse.turned&&hyp(nearestPoint(from,to,hero),hero)<SHOT_RADIUS){
    const facing=DIRECTIONS[s.face],direction=unit(pulse.origin.x-hero.x,pulse.origin.y-hero.y);
    if(pulse.gold&&s.focus&&facing[0]*direction.x+facing[1]*direction.y>.62){
     pulse.turned=true;pulse.x=hero.x+direction.x*.55;pulse.y=hero.y+direction.y*.55;
@@ -322,12 +269,12 @@ function resolveHazards(s,b,hero,notify,harm){
  for(const h of b.hazards){
   if(s.clock<h.start||s.clock>h.end)continue;
   if(!h.flashed){
-   h.flashed=true;event(s,'relicImpact',h.at,{id:b.id,attack:b.attack,life:.3,radius:h.radius});
+   h.flashed=true;event(s,'relicImpact',h.at,{id:b.id,attack:h.kind??b.attack,life:.3,radius:h.radius});
   }
   if(b.id==='rope'&&b.tied!==null&&h.at.y===9&&Math.abs(h.at.x-BELITA_HOOKS[b.tied].x)<.2){
    const index=b.tied;b.tied=null;breakDevice(s,b,index,BELITA_HOOKS[index]);
   }
-  if(!h.hit&&hyp(h.at,hero)<h.radius+.18&&!s.motion?.dash){
+  if(!h.hit&&hyp(h.at,hero)<h.radius+GROUND_PAD&&!s.motion?.dash){
    h.hit=harm(s,hero,'발밑의 공격에 맞았다.','relic',h.at);
    if(s.relicBoss!==b)return;
   }
@@ -349,7 +296,8 @@ export function advanceRelicBoss(s,map,hero,notify,harm){
   return;
  }
  if(b.phase==='wind'){
-  if(s.clock>=b.until)release(s,map,b,hero);
+  b.plan??=relicAttackPlan(map,b);
+  if(s.clock>=b.until)release(s,map,b);
   return;
  }
  if(b.phase==='rush')return;

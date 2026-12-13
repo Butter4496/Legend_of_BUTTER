@@ -1,16 +1,17 @@
-import {relicBossPosition,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=encounters302';
+import {relicBossPosition,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=cues304';
+import {relicAttackPlan,relicWarningBounds,GROUND_PAD} from './worldtree-relic-attack-plan.js?v=cues304';
 import {PATROL_SIZE,PATROL_FOOT} from './worldtree-patrol-geometry.js?v=volley252';
 import {SENTRY} from './worldtree-sentry.js?v=foundry68';
 import {fitLandmarks} from './worldtree-reflection-view.js?v=dungeons293';
-import {duelClear,advanceDuelView} from './worldtree-duel-view.js?v=encounters302';
-import {blocked,DASH_STEP} from './worldtree-journey.js?v=encounters302';
-import {SCENES} from './worldtree-journey-world.js?v=encounters302';
+import {duelClear,advanceDuelView} from './worldtree-duel-view.js?v=cues304';
+import {blocked,DASH_STEP} from './worldtree-journey.js?v=cues304';
+import {SCENES} from './worldtree-journey-world.js?v=cues304';
 import {DIRECTIONS,shift,same} from './worldtree-world.js?v=relic23';
 import {wardenOf} from './worldtree-mist-warden.js?v=hop244';
-import {foePosition} from './worldtree-journey-combat.js?v=encounters302';
+import {foePosition} from './worldtree-journey-combat.js?v=cues304';
 import {mobileFoe} from './worldtree-foe-awareness.js?v=volley252';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
-import {weightPosition} from './worldtree-river.js?v=encounters302';
+import {weightPosition} from './worldtree-river.js?v=cues304';
 import {sluicePack} from './worldtree-sluice.js?v=sluice82';
 
 const hero=butterBounds;
@@ -184,8 +185,18 @@ export function relicBossComposition(s,p){
   if(!(boss.broken&(1<<i)))live.push({...mark(fixture),top:fixture.y-1.2,id:'relic-fixture-'+i});
  }
  if(boss.move?.rush)live.push(creature(boss.move.to,'relic-landing'));
+ if(boss.phase==='wind'){
+  const plan=boss.plan??relicAttackPlan(SCENES[s.scene],boss);
+  for(const bounds of relicWarningBounds(plan)){
+   if(p.x+4.5<bounds.left||p.x-3.5>bounds.right||p.y+4.5<bounds.top||p.y-3.5>bounds.bottom)continue;
+   live.push({id:'relic-attack-warning',...bounds});
+  }
+ }
  for(const h of boss.hazards){
-  if(Math.hypot(h.at.x-p.x,h.at.y-p.y)<2.5)live.push({...mark(h.at),id:'relic-warning'});
+  if(Math.hypot(h.at.x-p.x,h.at.y-p.y)<3.2){
+   const r=h.radius+GROUND_PAD;
+   live.push({id:'relic-warning',left:h.at.x+.5-r,right:h.at.x+.5+r,top:h.at.y+.5-r,bottom:h.at.y+.5+r});
+  }
  }
  const landing=encounterArrival(s);
  const landmarks=landing?[...live,{...hero(landing.to),top:landing.to.y-1.45,id:'arrival'}]:[...live];
