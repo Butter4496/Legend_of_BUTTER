@@ -1,9 +1,9 @@
-import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=weakspot297';
+import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=weakspot298';
 import {inTransit,delivered,flaskStatus} from './worldtree-relief.js?v=dungeons293';
 import {NATIVE_BUTTER,NATIVE_NPC} from './worldtree-actor-density.js?v=focus187';
 import {prepareSwingBody} from './worldtree-swing-weapon.js?v=weapon241';
-import {SCENES} from './worldtree-journey-world.js?v=weakspot297';
-import {remainingPatrol} from './worldtree-journey-combat.js?v=weakspot297';
+import {SCENES} from './worldtree-journey-world.js?v=weakspot298';
+import {remainingPatrol} from './worldtree-journey-combat.js?v=weakspot298';
 import {SEAMSTRESSES,seamstressHome} from './worldtree-shroud.js?v=hop244';
 
 const elias='worldtree-elias/';

@@ -3,8 +3,8 @@ import {npcFrame,residentPose,residentShadow} from './worldtree-npc-art.js?v=due
 import {erpin} from './worldtree-journey-scenery.js?v=duels295';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {ELITE_ART} from './assets/trickcal-elites71/atlas.js';
-import {RELIC_DUNGEONS,relicGiftReady,relicDeviceCleared,relicBossPoint,relicLampLifts} from './worldtree-relic-dungeons.js?v=weakspot297';
-import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=weakspot297';
+import {RELIC_DUNGEONS,relicGiftReady,relicDeviceCleared,relicBossPoint,relicLampLifts} from './worldtree-relic-dungeons.js?v=weakspot298';
+import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=weakspot298';
 
 const T=32;
 const palette={

@@ -281,3 +281,13 @@ test('Shady’s knot can be taken in concealment without ever waiting for an att
  assert.equal(s.relicBoss.hp,0);
  assert.equal(s.relicBoss.round,0);
 });
+test('legacy players already on a new fixture can resume at that tile and leave it',()=>{
+ for(const [id,p] of [['bow',{x:12,y:9}],['rope',relicRopePeg]]){
+  const s=local('relic-'+id+'-boss',ids,{p,face:'right',relicBossHp:2});
+  assert.deepEqual(s.p,p);
+  assert.equal(s.relicBoss.hp,2);
+  step(s,'right');
+  assert.equal(blocked(s,p),true);
+  assert.deepEqual(progress(game(progress(s))),progress(s));
+ }
+});

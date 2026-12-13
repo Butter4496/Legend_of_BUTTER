@@ -1,7 +1,7 @@
 import {STONE_SECONDS,LIFT_SECONDS,weightAt} from './worldtree-weight-motion.js?v=sluice82';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {DIRECTIONS,same,shift} from './worldtree-world.js?v=relic23';
-import {FORD,SLUICES,lakeFloodCell} from './worldtree-journey-world.js?v=weakspot297';
+import {FORD,SLUICES,lakeFloodCell} from './worldtree-journey-world.js?v=weakspot298';
 
 export function waterworks(raw={},owned=[]){
  const sword=owned.includes('sword');

@@ -227,8 +227,10 @@ export function relicBlocks(s,map,p,dashing) {
  if(room.part==='hall')return !s.owned.includes(room.id)&&same(p,{x:12,y:8});
  if(room.part==='boss'){
   if(!s.relicBoss?.hp)return false;
-  if(room.id==='rope'&&same(p,relicRopePeg))return true;
-  if(room.id==='bow')return !dashing&&(same(p,bossPoint)||bowRail.some(at=>same(at,p)));
+  // A campaign from before the fixtures were built can resume on their
+  // footprint and step off normally. Once off, ordinary entry is blocked.
+  if(room.id==='rope'&&same(p,relicRopePeg))return !same(p,s.p);
+  if(room.id==='bow')return !dashing&&(same(p,bossPoint)||!same(p,s.p)&&bowRail.some(at=>same(at,p)));
   return same(p,bossPoint);
  }
  return room.device.tool==='bow'&&!relicDeviceCleared(s,room)&&!dashing&&room.device.hazard.some(at=>same(at,p));

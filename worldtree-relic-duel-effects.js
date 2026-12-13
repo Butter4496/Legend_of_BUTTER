@@ -1,4 +1,4 @@
-import {relicBossPoint,relicBossView,relicBowStart,relicBowRail,relicKnot,relicRopeCatch,relicRopePeg,relicLampLifts,relicSwordBack,relicCrownPlates} from './worldtree-relic-dungeons.js?v=weakspot297';
+import {relicBossPoint,relicBossView,relicBowStart,relicBowRail,relicKnot,relicRopeCatch,relicRopePeg,relicLampLifts,relicSwordBack,relicCrownPlates} from './worldtree-relic-dungeons.js?v=weakspot298';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 
 const T=32,ink='#2d2631',light='#fff0c6',answer='#ffdf94';
