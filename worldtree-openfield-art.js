@@ -1,8 +1,8 @@
-import {environmentGrove} from './worldtree-environment-art.js?v=folio321';
+import {environmentGrove,environmentProp} from './worldtree-environment-art.js?v=apple322';
 import {SOUTH_FIELD} from './worldtree-openfield-layout.js?v=purpose316';
-import {rootedScenery} from './worldtree-journey-scenery.js?v=folio321';
-import {drawGrove} from './worldtree-groves.js?v=folio321';
-import {craft,rect,stroke,sample} from './worldtree-fieldcraft-art.js?v=folio321';
+import {rootedScenery} from './worldtree-journey-scenery.js?v=apple322';
+import {drawGrove} from './worldtree-groves.js?v=apple322';
+import {craft,rect,stroke,sample} from './worldtree-fieldcraft-art.js?v=apple322';
 import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=folio321';
 const T=32;
 // Trace only the outside edges of a terrain region. Internal tile boundaries
@@ -48,7 +48,9 @@ function road(c,points,width,ink){
  for(let i=1;i<p.length-1;i++)c.quadraticCurveTo(...p[i],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2);
  c.lineTo(...p.at(-1));c.lineCap='round';c.lineJoin='round';c.lineWidth=width;c.strokeStyle=ink;c.stroke();c.lineCap='butt';
 }
-function fences(c){
+function fences(c,art){
+ const [[x,y],[end]]=SOUTH_FIELD.fence;
+ if(environmentProp(c,art,'orchardFence',(x+end+1)*T/2,(y+.8)*T))return;
  for(const [x,y]of SOUTH_FIELD.fence){
   const left=x*T,foot=(y+.78)*T;
   for(const h of [12,5]){stroke(c,[[left,foot-h],[left+T,foot-h]],'#633d50',4);stroke(c,[[left,foot-h-1],[left+T,foot-h-1]],'#e69b57',2);}
@@ -91,10 +93,11 @@ export function openFieldFloor(c,map,art,{walls,bridge}){
  }
  // Parallel cart wear leads from the real crossing to the freight-road mouth.
  c.setLineDash([6,8,2,6]);for(const dy of [-.17,.17])road(c,[[16,9.8+dy],[18.2,10.8+dy],[21,12+dy],[25,12+dy]],2,'#d59b54');
- c.restore();bridge();fences(c);drawGrove(c,map,art,rootedScenery);return true;
+ c.restore();bridge();fences(c,art);drawGrove(c,map,art,rootedScenery);return true;
 }
 export function openFieldProp(c,s,art,o,x,y){
  if(o.id!=='orchard-hamper')return false;
+ if(environmentProp(c,art,s.purse.caches.has(o.id)?'trugEmpty':'trugFull',x,y,.86))return true;
  craft(c,art,'appleTrug',x,y,.79);
  if(!s.purse.caches.has(o.id)){
   stroke(c,[[x-10,y-5],[x+10,y-5]],'#dfcf9e',1.4);
@@ -103,4 +106,24 @@ export function openFieldProp(c,s,art,o,x,y){
   stroke(c,[[x+9,y-6],[x+12,y-2],[x+10,y+1]],'#dfcf9e',1.4);
  }
  return true;
+}
+
+// Portrait views expose the river upstream of the culvert. Extend the actual
+// border cells so the bank, turf and path retain their width beyond the room.
+export function orchardBeyond(c,art,map,view){
+ const {terrain,routes}=map.openField;
+ c.fillStyle=environmentGrove(c,art)??'#58864e';c.fillRect(view.x,view.y,view.w,view.h);
+ for(const [row,y,h] of [[terrain[0],view.y,-view.y],[terrain.at(-1),544,view.y+view.h-544]]){
+  if(h<=0)continue;
+  const start=row.indexOf('W')*T,w=(row.lastIndexOf('W')+1)*T-start;
+  materialFill(c,art,'water',start,y,w,h);
+  for(const x of [start,start+w-2])rect(c,x,y,2,h,'#1f77c2');
+ }
+ const dirt=materialPattern(c,art,'dirt');
+ for(const [width,route]of routes){
+  for(const [x,y]of [route[0],route.at(-1)]){
+   if(y<0)rect(c,(x+.5)*T-width/2,view.y,width,-view.y,dirt);
+   if(x>=25)rect(c,800,(y+.5)*T-width/2,Math.max(0,view.x+view.w-800),width,dirt);
+  }
+ }
 }

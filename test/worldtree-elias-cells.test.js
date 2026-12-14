@@ -10,9 +10,10 @@ import '../tools/elias/town.mjs';
 import '../tools/elias/goods.mjs';
 import '../tools/elias/halls.mjs';
 import '../tools/elias/workshop.mjs';
+import '../tools/elias/harvest.mjs';
 
 test('Elias atlas matches its authored pixel grid, including opacity, pivots and transparent packing gutters',async()=>{
- const png=await readFile(new URL('../assets/worldtree-environment/elias321.png',import.meta.url));
+ const png=await readFile(new URL('../assets/worldtree-environment/elias322.png',import.meta.url));
  const [width,height]=ELIAS_SIZE;
  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],ELIAS_SIZE);
  assert.deepEqual([...frames.keys()],Object.keys(ELIAS_CELLS));
@@ -54,6 +55,8 @@ test('all six halls have individual trim and all toggled props have paired state
  }
  assert.equal(motifs.size,6);
  for(const [a,b]of [['archOpen','archLocked'],['lampOn','lampOff'],['chestClosed','chestOpen'],['breadCart','breadServed'],
+  ['cellarShut','cellarOpen'],['trugEmpty','trugFull'],['grateShut','grateOpen'],
+  ...['staff','sword','rope','shroud','crown'].map(k=>[k+'Cover',k+'Passage']),
   ['letterFold','letterOpen'],['plate','bowLit'],...['seal','eye','prism','cleat','rock'].map(k=>[k+'Idle',k+'Lit']),
   ['trolley_up','trolley_down'],['trolley_left','trolley_right']]){
   assert.deepEqual(ELIAS_CELLS[a].slice(2),ELIAS_CELLS[b].slice(2));

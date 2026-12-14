@@ -1,8 +1,8 @@
-import {rootedOnLand} from './worldtree-groves.js?v=folio321';
-import {environmentScenery,environmentProp} from './worldtree-environment-art.js?v=folio321';
+import {rootedOnLand} from './worldtree-groves.js?v=apple322';
+import {environmentScenery,environmentProp} from './worldtree-environment-art.js?v=apple322';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {CLOTH_LINE,screenAlong} from './worldtree-drying.js?v=amberglass44';
-import {rect,stroke,polygon,sample} from './worldtree-fieldcraft-art.js?v=folio321';
+import {rect,stroke,polygon,sample} from './worldtree-fieldcraft-art.js?v=apple322';
 
 const parts=['pollard','thorn','arch','eye','mill','madder','indigo','drum','rush','clamp','shears','pedal'];
 export function mirePiece(c,art,name,x,feet,k=1){

@@ -1,10 +1,10 @@
-import {drawVerges} from './worldtree-verges.js?v=folio321';
-import {environmentScenery} from './worldtree-environment-art.js?v=folio321';
+import {drawVerges} from './worldtree-verges.js?v=apple322';
+import {environmentScenery} from './worldtree-environment-art.js?v=apple322';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=folio321';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {CONTACTS,bridgeGap,bridgeTravel} from './worldtree-yard.js?v=circuit142';
 import {roadRuns} from './worldtree-passages.js?v=secrets194b';
-import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=folio321';
+import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=apple322';
 
 const T=32,ink='#35304d',iron='#62668c',brass='#ffb444';
 const xy=(x,y)=>[(x+.5)*T,(y+.68)*T];

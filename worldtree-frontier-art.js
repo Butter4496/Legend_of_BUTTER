@@ -1,6 +1,6 @@
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
-import {polygon,stroke,rect} from './worldtree-fieldcraft-art.js?v=folio321';
+import {polygon,stroke,rect} from './worldtree-fieldcraft-art.js?v=apple322';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
 import {forkPosition} from './worldtree-thorn.js?v=secrets313';
 import {bossScale} from './worldtree-boss-feedback.js?v=impact309';

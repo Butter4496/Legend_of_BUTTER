@@ -1,13 +1,13 @@
-import {environmentProp} from './worldtree-environment-art.js?v=folio321';
-import {craft,polygon,stroke,rect} from './worldtree-fieldcraft-art.js?v=folio321';
-import {foundryGround} from './worldtree-foundry-art.js?v=folio321';
+import {environmentProp} from './worldtree-environment-art.js?v=apple322';
+import {craft,polygon,stroke,rect} from './worldtree-fieldcraft-art.js?v=apple322';
+import {foundryGround} from './worldtree-foundry-art.js?v=apple322';
 import {STAFF_BRIDGES,BOW_TRIAL,SWORD_SOCKETS,SHROUD_ALCOVES,SECRET_EYES,CROWN_TRIAL,CROWN_PRISM,secretId} from './worldtree-secret-fields.js?v=secrets313';
 import {bowTrialStep} from './worldtree-bow-trial.js?v=secrets313';
 import {weightSocket,trialWeightPosition,swordTrialStep} from './worldtree-sword-trial.js?v=secrets313';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
 import {secretSolid,secretSolved,eyeFacing,secretLead,secretPrismX,EYE_SIGHT} from './worldtree-secrets.js?v=purpose316';
-import {glassCartActor,courtRayInAir} from './worldtree-court-art.js?v=folio321';
-import {SCENES} from './worldtree-journey-world.js?v=purpose316';
+import {glassCartActor,courtRayInAir} from './worldtree-court-art.js?v=apple322';
+import {SCENES} from './worldtree-journey-world.js?v=apple322';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {firstCover} from './worldtree-patrol.js?v=volley252';
 import {movingDecks,cleat} from './worldtree-witch.js?v=secrets313';
@@ -103,6 +103,12 @@ function orchardHatch(c,x,y,opened){
  c.restore();
 }
 function secretCover(c,s,art,id,x,y){
+ if(environmentProp(c,art,id==='bow'?'cellarShut':id+'Cover',x,y)){
+  if(id==='crown'&&(art.actorQuiet||s.clock%4<.55)){
+   rect(c,x+6,y-28,2,6,'#fffdd8');rect(c,x+4,y-26,6,2,'#fffdd8');
+  }
+  return;
+ }
  if(id==='bow'){
   // A low wooden cellar hatch sits on its actual collision cell.
   orchardHatch(c,x,y,false);return;
@@ -141,8 +147,9 @@ function secretCover(c,s,art,id,x,y){
 function secretMouth(c,s,art,o,x,y,treasure,opened){
  if(!opened){secretCover(c,s,art,o.secret,x,y);return;}
  const event=s.events.findLast(e=>e.type==='secretOpen'&&e.id===o.secret),age=event?s.clock-event.t:Infinity,u=Math.min(1,age/.38);
- if(o.secret==='bow'){
-  orchardHatch(c,x,y,true);
+ const drawn=environmentProp(c,art,o.secret==='bow'?'cellarOpen':o.secret+'Passage',x,y);
+ if(drawn||o.secret==='bow'){
+  if(!drawn)orchardHatch(c,x,y,true);
   if(u<1){c.save();c.globalAlpha*=1-u;c.translate(0,u*3);secretCover(c,s,art,o.secret,x,y);c.restore();}
   return;
  }
@@ -155,6 +162,7 @@ function secretMouth(c,s,art,o,x,y,treasure,opened){
 export function secretDoor(c,s,e,locked,art,treasure){
  if(e.secretReturn){
   const [x,y]=at(e),open=s.upgrades.has(e.secretReturn);
+  if(environmentProp(c,art,open?'grateOpen':'grateShut',x,y))return true;
   polygon(c,[[x-15,y-12],[x+15,y-12],[x+17,y+7],[x-17,y+7]],'#8d8879',ink);
   polygon(c,[[x-11,y-8],[x+11,y-8],[x+12,y+4],[x-12,y+4]],open?'#36353f':'#6e7070');
   for(const n of [-6,0,6])stroke(c,open?[[x-10,y+n/2],[x+10,y+n/2]]:[[x+n,y-8],[x+n,y+3]],open?'#c1ad88':'#ad9f8a',2);
@@ -166,7 +174,8 @@ export function secretDoor(c,s,e,locked,art,treasure){
   return true;
  }
  if(!secretId(s.scene))return false;
- const [x,y]=at(e);
+ const [x,y]=at(e),id=secretId(s.scene);
+ if(environmentProp(c,art,id==='bow'?'cellarOpen':id+'Passage',x,y,.86))return true;
  polygon(c,[[x-20,y+5],[x-20,y-17],[x-13,y-27],[x+12,y-27],[x+20,y-17],[x+20,y+5]],'#a69988',ink);
  polygon(c,[[x-13,y+5],[x-13,y-14],[x-8,y-21],[x+8,y-21],[x+13,y-14],[x+13,y+5]],'#474650');
  for(let i=0;i<3;i++){rect(c,x-11-i,y-7+i*5,22+i*2,3,'#b6a58d');rect(c,x-10-i,y-7+i*5,20+i*2,1,'#decaa6');}

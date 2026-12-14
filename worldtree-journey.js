@@ -1,8 +1,9 @@
+import {restoreOrchard,packOrchard,fruitTrees,shakeTree,eatApple} from './worldtree-orchard.js?v=apple322';
 import {refinements,refined,dashRecovery,staffScale,cloakPace,shroudAmbushTargets} from './worldtree-treasure-growth.js?v=secrets313';
 import {beginMeleeSequence,requestMeleeFollow,takeMeleeFollow,cancelMeleeFollow,meleeBeat} from './worldtree-melee-links.js?v=purpose316';
 import {queueContext,contextMatches,forgetContext,deferContext} from './worldtree-context-action.js?v=context238';
 import {bendDash} from './worldtree-bow-steer.js?v=secrets313';
-import {ropeLootPrompt,useRopeLoot,advanceRopeLoot,cancelRopeLoot} from './worldtree-rope-loot.js?v=purpose316';
+import {ropeLootPrompt,useRopeLoot,advanceRopeLoot,cancelRopeLoot} from './worldtree-rope-loot.js?v=apple322';
 import {secretId,secretRoom,SECRET_CLUES} from './worldtree-secret-fields.js?v=secrets313';
 import {secretState,packSecrets,secretEntry,secretSolid,secretJump,secretSealUse,discoverSecret,lightSecretLamp,pushSecretBlock,pushSecretPrism,secretPrismSolid,secretPrompt,secretInspect,secretTime,secretLead} from './worldtree-secrets.js?v=purpose316';
 import {netiLead,excavationMouth,compassDoor,compassOpening} from './worldtree-neti.js?v=home100';
@@ -14,7 +15,7 @@ import {archiveBody} from './worldtree-archive-body.js?v=dungeons293';
 import {strikeArchive,interceptArchive} from './worldtree-archive-contact.js?v=purpose316';
 import {isDark,lanternPrompt,setLantern,restoreLamps,lightNearbyLamps} from './worldtree-lantern.js?v=secrets313';
 import {barriers,breakBarrier} from './worldtree-rebound.js?v=purpose316';
-import {inspectionAvailable} from './worldtree-object-purpose.js?v=purpose316';
+import {inspectionAvailable} from './worldtree-object-purpose.js?v=apple322';
 import {prismPrompt,prismSolid,pushPrism} from './worldtree-glass.js?v=reflect247';
 import {forkSolid,forkPrompt,forkUse,forkGuide,hookable} from './worldtree-thorn.js?v=secrets313';
 import {SCREE,openScree,passLead,packSupport,restoreSupport} from './worldtree-highpass.js?v=dungeons293';
@@ -27,20 +28,20 @@ import {CAVES,geology,packGeology,inScree,looseGround,onSlab,glideStone,slabPosi
 import {trailState,packTrails,travelTrail,trailSolid,trailJump,trailInteract,trailLead,freightGap,lostWalk,streamWidth,streamDistance} from './worldtree-journey-trails.js?v=purpose316';
 import {WALK_SECONDS,DIRECTIONS,dist,same,shift} from './worldtree-world.js?v=relic23';
 import {alongPassage,roadVergeAt} from './worldtree-passages.js?v=secrets194b';
-import {SCENES,START,PROLOGUE,TREASURES,TRANSMISSIONS,SLUICES,FORD,WINCH,YARD,CONNECTIONS,gapAt,roadKey} from './worldtree-journey-world.js?v=purpose316';
-import {waterworks,freeWater,sluiceLift,fordGap,fordJump,waterSolid,pushStone,weightPrompt,weightHint,weightLead,visitSpirit,mistPrompt,inspectMist} from './worldtree-river.js?v=purpose316';
+import {SCENES,START,PROLOGUE,TREASURES,TRANSMISSIONS,SLUICES,FORD,WINCH,YARD,CONNECTIONS,gapAt,roadKey} from './worldtree-journey-world.js?v=apple322';
+import {waterworks,freeWater,sluiceLift,fordGap,fordJump,waterSolid,pushStone,weightPrompt,weightHint,weightLead,visitSpirit,mistPrompt,inspectMist} from './worldtree-river.js?v=apple322';
 import {clearedFoes,patrolDefeats,renewPatrol,foePosition,walkBodyInWay,enterField,advanceField,settleDashLanding,swordStrike,swordCleave,staffStrike} from './worldtree-journey-combat.js?v=purpose316';
 import {returnLanding,finishLanding} from './worldtree-touchdown.js?v=return262';
 import {WARDEN_HP,wardenPending,retainOldPassage} from './worldtree-mist-warden.js?v=hop244';
 import {STAFF,SLING_RECOVERY,SLING_POSE_DURATION,staffReach,staffObstacle} from './worldtree-strikes.js?v=purpose316';
 import {finisherPosition,finisherBeat,finisherDuration,interruptFinisher} from './worldtree-finisher.js?v=impact309';
-import {crownGuardPrompt} from './worldtree-crown-guard.js?v=purpose316';
+import {crownGuardPrompt} from './worldtree-crown-guard.js?v=apple322';
 import {motionPoint} from './worldtree-boss-path.js?v=body307';
 import {bossBody,bossWalkBlocked,bossLandingBlocked,settleBossContact} from './worldtree-boss-contact.js?v=purpose316';
 
-import {rigState,openWinchCover,updateMine,switchTrack,lowerBridge,mineBlocked,target,canLeap,dispatchFreight,excavationDrive,freightLift,returnLineTaut,FREIGHT_PAY} from './worldtree-mine.js?v=purpose316';
+import {rigState,openWinchCover,updateMine,switchTrack,lowerBridge,mineBlocked,target,canLeap,dispatchFreight,excavationDrive,freightLift,returnLineTaut,FREIGHT_PAY} from './worldtree-mine.js?v=apple322';
 
-import {provisions,packProvisions,cutGrass,brushGrass,pickGold,eatBread,openCache,purchaseSupply,gatherStones} from './worldtree-journey-forage.js?v=purpose316';
+import {provisions,packProvisions,regrowGrass,cutGrass,brushGrass,pickGold,eatBread,openCache,purchaseSupply,gatherStones} from './worldtree-journey-forage.js?v=apple322';
 
 import {onReedBellCord,ringReedBell,rigging,packRigging,witchSolid,tipShelf,shelfBlockedText,settleShelf,ropeUse,ropePrompt,checkTether,tiePrompt,witchInteract,witchLead} from './worldtree-witch.js?v=secrets313';
 import {SEAMSTRESSES,seamstressHome,tailoring,finishedSeams,restoreThread,yarnPrompt,layYarn,warpSnag,trailYarn,prepareWatch,wardAt,flipShroud,breakShroud,observe,escapedGaze,shroudInteract,shroudLead} from './worldtree-shroud.js?v=hop244';
@@ -49,7 +50,7 @@ import {roots,rootEntry,rootGap,rootJump,rootsSolid,rootStep,leverRoot,rootsTime
 import {enterUros,strikeUros,urosTime,urosPosition,packUros} from './worldtree-uros.js?v=purpose316';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {bossWhisper,bossWhisperId} from './worldtree-boss-whispers.js?v=whispers310';
-import {restSite,recordRest} from './worldtree-rest.js?v=purpose316';
+import {restSite,recordRest} from './worldtree-rest.js?v=apple322';
 import {SLUICE_STONE,SLUICE_HP} from './worldtree-sluice.js?v=sluice82';
 import {SENTRY,sentryGateOpen} from './worldtree-sentry.js?v=foundry68';
 
@@ -89,7 +90,9 @@ export function activeProp(s,o){
  if(o.kind==='grass')return (!o.extraPatch||!!s.dungeons)&&!s.purse.cut.has(o.id);
  return o.kind!=='rubble'||!s.water.rubble;
 }
-export const snack=s=>eatBread(s,cue);
+// Keep the single touch slot. Save the larger serving when only one heart is missing.
+export const quickFood=s=>s.orchard.count&&(!s.purse.bun||maxHealth(s)-s.hp<=1)?'apple':'bun';
+export const snack=(s,food=quickFood(s))=>food==='apple'?eatApple(s,cue):eatBread(s,cue);
 export const buySupply=(s,item)=>s.intro>=PROLOGUE.length&&s.clock>=s.recoveryUntil&&purchaseSupply(s,item,cue);
 const defaultSpawn={witch:START.p,hub:{x:2,y:8},bakery:{x:12,y:12},works:{x:12,y:2},entry:{x:12,y:11},cache:{x:4,y:12},gallery:{x:5,y:8},falls:{x:21,y:10},lake:{x:21,y:10},hearth:{x:7,y:14},foot:{x:21,y:9},refuge:{x:12,y:12},ashmarket:{x:3,y:10},stackroom:{x:4,y:11},witchCourt:{x:4,y:10},belfry:{x:12,y:13},reedgate:{x:3,y:10},watchmere:{x:3,y:9},dyeYard:{x:6,y:3},loomhouse:{x:5,y:12},hedgepath:{x:20,y:10},palaceGarden:{x:12,y:13},throneHall:{x:12,y:13},sunPorch:{x:4,y:11},nave:{x:12,y:13},rootCellar:{x:12,y:13},rootLift:{x:4,y:10},emberway:{x:4,y:10},heartwell:{x:12,y:13}};
 
@@ -101,7 +104,7 @@ export function progress(s){
  return {v:1,...(s.dungeons?{dungeons:packDungeons(s.dungeons),...(s.relicBoss?.hp?{relicBossHp:s.relicBoss.hp,relicBossState:packRelicBoss(s)}:{})}:{}),scene:s.scene,checkpoint:{...s.checkpoint},p:{...(s.leap||s.p)},face:s.face,owned:[...s.owned],equipped:s.equipped,previous:s.previous,intro:s.intro,lanternOn:s.lanternOn,litLamps:[...s.litLamps],
   upgrades:[...s.upgrades],secrets:packSecrets(s.secrets),patrolDown:[...s.patrolDown],...(s.latches.has('main')&&!s.latches.has('practice')?{bridgeFolded:true}:{}),
   ...(s.scene==='watchmere'&&s.foes.some(e=>e.warden&&e.hp>0)?{wardenHp:s.foes.find(e=>e.warden&&e.hp>0).hp}:{}),
-  latches:[...s.latches],heard:[...s.heard],seen:[...s.seen],roads:[...s.roads],revealed,trails:packTrails(s.trails),returned:s.returned,archive:{...s.archive},rig:{...s.rig,open:s.rig.open||pinReleased},water:{...s.water},earth:packGeology(s.earth),drying:{...s.drying},witch:packRigging(s.witch),veil:{...s.veil},seams:s.seams.map(path=>path.map(p=>({...p}))),thread:s.thread?.map(p=>({...p}))??null,worn:s.worn,court:{...s.court},root:{...s.root},relief:{...s.relief},battleHp:s.uros?.hp||null,...(urosState?{urosState}:{}),guardianHp:s.scene==='lake'?s.foes.find(e=>e.id===SLUICE_STONE&&e.hp>0)?.hp??null:null,purse:packProvisions(s.purse),hp:s.hp,cleared:[...s.cleared],...packSupport(s)};
+  latches:[...s.latches],heard:[...s.heard],seen:[...s.seen],roads:[...s.roads],revealed,trails:packTrails(s.trails),returned:s.returned,archive:{...s.archive},rig:{...s.rig,open:s.rig.open||pinReleased},water:{...s.water},earth:packGeology(s.earth),drying:{...s.drying},witch:packRigging(s.witch),veil:{...s.veil},seams:s.seams.map(path=>path.map(p=>({...p}))),thread:s.thread?.map(p=>({...p}))??null,worn:s.worn,court:{...s.court},root:{...s.root},relief:{...s.relief},battleHp:s.uros?.hp||null,...(urosState?{urosState}:{}),guardianHp:s.scene==='lake'?s.foes.find(e=>e.id===SLUICE_STONE&&e.hp>0)?.hp??null:null,purse:packProvisions(s.purse),...packOrchard(s.orchard),hp:s.hp,cleared:[...s.cleared],...packSupport(s)};
 }
 export function game(raw,{campaign=false}={}){
  const data=raw?.v===1?raw:{};
@@ -163,7 +166,7 @@ export function game(raw,{campaign=false}={}){
   latches,heard:known(data.heard,Object.keys(TRANSMISSIONS)),seen:known(data.seen,Object.keys(SCENES)),revealed:known(data.revealed,Object.keys(SCENES)),
   archive,returned:latches.has('main')&&data.returned===true,clock:0,revision:0,notice:0,message:'',messageUntil:0,doorUntil:-1,
   motion:null,turn:null,strides:0,walkEnded:-1,dashLeft:0,dashFace:null,buffer:null,dashReady:0,shotReady:0,attackReady:0,melee:null,finisher:null,recoveryUntil:0,flashUntil:0,castAt:-5,shotAt:-5,pickupAt:-8,events:[],
-  water,earth,relief:reliefState(data.relief,witch,owned.includes('sword')),drying:dryingLine(data.drying),railMove:null,glide:null,slabTurnUntil:0,witch,tether:null,veil,court,root,rig,trails,thread:null,worn:owned.includes('shroud')&&(data.equipped==='shroud'||!!(dungeons&&map.relicDungeon?.id==='shroud'&&map.relicDungeon.part==='boss'&&!dungeons.cleared.has('shroud')))&&data.worn===true,purse:provisions(data.purse,cleared,validDrop,rig.freight?FREIGHT_PAY:0,archive.stair,!!dungeons),hp:Number.isInteger(data.hp)&&data.hp>0?Math.min(data.hp,vitality):vitality,cleared,immuneUntil:0,checkpoint:{...spawn}};
+  water,earth,relief:reliefState(data.relief,witch,owned.includes('sword')),drying:dryingLine(data.drying),railMove:null,glide:null,slabTurnUntil:0,witch,tether:null,veil,court,root,rig,trails,thread:null,worn:owned.includes('shroud')&&(data.equipped==='shroud'||!!(dungeons&&map.relicDungeon?.id==='shroud'&&map.relicDungeon.part==='boss'&&!dungeons.cleared.has('shroud')))&&data.worn===true,orchard:restoreOrchard(data.orchard,SCENES),purse:provisions(data.purse,cleared,validDrop,rig.freight?FREIGHT_PAY:0,archive.stair,!!dungeons),hp:Number.isInteger(data.hp)&&data.hp>0?Math.min(data.hp,vitality):vitality,cleared,immuneUntil:0,checkpoint:{...spawn}};
  // Older saves retain their equipped tool. Put the last other acquired treasure in the return slot.
  secretEntry(s,scene===data.scene?data.checkpoint:undefined);
  s.previous=owned.includes(data.previous)&&data.previous!==s.equipped?data.previous:owned.findLast(id=>id!==s.equipped)??null;
@@ -299,7 +302,7 @@ function enter(s,door){
  const origin=SCENES[s.scene].region,destination=SCENES[door.to].region;
  const back=SCENES[door.to].exits.find(e=>e.to===s.scene&&same(alongPassage(e,-1),door.arrive));
  if(!travelTrail(s,s.scene,door.to)&&origin!==destination)s.roads.add(roadKey(origin,destination));
- s.scene=door.to;s.p={...door.arrive};s.seen.add(s.scene);s.revision++;
+ s.scene=door.to;regrowGrass(s,SCENES[s.scene]);s.p={...door.arrive};s.seen.add(s.scene);s.revision++;
  if(validFace(door.arriveFace))s.face=door.arriveFace;
  else if(back)s.face=({up:'down',right:'left',down:'up',left:'right'})[back.face];
  s.doorUntil=first&&door.to==='entry'?s.clock+DOOR_SECONDS:-1;s.flashUntil=0;s.events=[];s.dashLeft=0;s.buffer=null;
@@ -387,6 +390,7 @@ const yieldsToImpact=o=>o?.kind==='shoveBarrier'||o?.kind==='passStone'||o?.kind
 // The same loose objects give way to a shoulder, dash or a real staff contact.
 // Heavy rubble, weights and the sword's other mechanisms stay separate.
 function strikeLooseObstacle(s,object,cause,face){
+ if(object?.kind==='fruitTree')return cause==='dash'&&shakeTree(s,object,cue);
  if(object?.kind==='secretSeal')return cause==='dash'&&discoverSecret(s,object.secret,object,cue);
  if(object?.kind==='passStone'){
   if(!openScree(s,cause))return false;
@@ -423,8 +427,9 @@ function startStep(s,face,dash=false,dismount=false){
  if(s.scene==='reedgate'&&!s.witch.ring&&onReedBellCord(s,map)&&(face==='up'||doorAt(map,next)?.witch==='ring'))ringReedBell(s,cue);
  if(map.gate&&same(s.p,map.gate.plate))s.doorUntil=s.clock+(map.gate.seconds??DOOR_SECONDS);
  if(blocked(s,next,s.clock+duration,dash)){
-  const obstacle=propAt(map,next);
-  if(yieldsToImpact(obstacle)&&activeProp(s,obstacle)){
+  const tree=dash&&!s.leap&&fruitTrees(map).find(t=>same(t,next));
+  const obstacle=tree||propAt(map,next);
+  if(tree||yieldsToImpact(obstacle)&&activeProp(s,obstacle)){
    // Lean into the near face. The saved position stays on the last legal tile.
    const reach=dash ? .48 : .35;
    const approach=dash ? .078 : (obstacle.kind==='passStone' ? .28 : .18);

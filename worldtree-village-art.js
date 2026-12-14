@@ -1,9 +1,9 @@
-import {masonryDepth} from './worldtree-room-backdrop.js?v=folio321';
-import {environmentSprite,environmentFurniture} from './worldtree-environment-art.js?v=folio321';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=apple322';
+import {environmentSprite,environmentFurniture} from './worldtree-environment-art.js?v=apple322';
 import {materialFill} from './worldtree-environment-tiles.js?v=folio321';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=folio321';
+import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=apple322';
 import {warmWrap} from './worldtree-pantry-art.js?v=crag76';
 
 const T=32,TAU=2*Math.PI;

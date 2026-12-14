@@ -1,3 +1,4 @@
+import {APPLE_CAPACITY} from './worldtree-orchard.js?v=apple322';
 import {screenTravel} from './worldtree-screen-travel.js?v=camera317';
 import {relicBossView,relicTrialId,relicUseTool,RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=purpose316';
 import {dashRecovery,REFINEMENTS} from './worldtree-treasure-growth.js?v=secrets313';
@@ -7,31 +8,31 @@ import {sluiceStone} from './worldtree-sluice.js?v=sluice82';
 import {wardenOf} from './worldtree-mist-warden.js?v=hop244';
 import {SLING_RECOVERY} from './worldtree-strikes.js?v=purpose316';
 import {oldHome} from './worldtree-neti.js?v=home100';
-import {speechBubbles,speechLine} from './worldtree-speech.js?v=purpose316';
-import {fieldNotices} from './worldtree-field-notices.js?v=purpose316';
+import {speechBubbles,speechLine} from './worldtree-speech.js?v=apple322';
+import {fieldNotices} from './worldtree-field-notices.js?v=apple322';
 import {sumpActionLabel} from './worldtree-sump-view.js?v=cycles308';
-import {freightActionLabel} from './worldtree-freight-status.js?v=purpose316';
-import {rememberJunction} from './worldtree-waymarks.js?v=folio321';
+import {freightActionLabel} from './worldtree-freight-status.js?v=apple322';
+import {rememberJunction} from './worldtree-waymarks.js?v=apple322';
 import {scoreFor} from './worldtree-score.js?v=audio232';
 import {chapterMemory} from './worldtree-return.js?v=voices189';
-import {notebookSeal} from './worldtree-waymark-art.js?v=folio321';
-import {quickGear} from './worldtree-quick-gear.js?v=purpose316';
+import {notebookSeal} from './worldtree-waymark-art.js?v=apple322';
+import {quickGear} from './worldtree-quick-gear.js?v=apple322';
 import {bindTouchControls} from './worldtree-touch.js?v=travel268';
-import {pantryShop} from './worldtree-pantry.js?v=purpose316';
-import {breadHealing,breadCount,breadCapacity} from './worldtree-journey-forage.js?v=purpose316';
+import {pantryShop} from './worldtree-pantry.js?v=apple322';
+import {breadHealing,breadCount,breadCapacity} from './worldtree-journey-forage.js?v=apple322';
 import {delivered,flaskStatus} from './worldtree-relief.js?v=dungeons293';
-import {journalEntry} from './worldtree-itinerary.js?v=folio321';
-import {practiceIndex,chapterIllustration} from './worldtree-notebook.js?v=folio321';
-import {mapBook} from './worldtree-map-book.js?v=folio321';
-import {supplyPlaces} from './worldtree-resupply.js?v=folio321';
-import {SAVE,game,progress,position,pressDirection,tick,use,quickBowState,quickBow,interact,nearby,attack,primaryWeapon,toggleLantern,shoot,equip,previousTreasure,nextIntro,has,snack,buySupply,exitLocked} from './worldtree-journey.js?v=purpose316';
-import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-world.js?v=purpose316';
-import {createArtLibrary,renderer,atlas,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=folio321';
+import {journalEntry} from './worldtree-itinerary.js?v=apple322';
+import {practiceIndex,chapterIllustration} from './worldtree-notebook.js?v=apple322';
+import {mapBook} from './worldtree-map-book.js?v=apple322';
+import {supplyPlaces} from './worldtree-resupply.js?v=apple322';
+import {SAVE,game,progress,position,pressDirection,tick,use,quickBowState,quickBow,interact,nearby,attack,primaryWeapon,toggleLantern,shoot,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=apple322';
+import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-world.js?v=apple322';
+import {createArtLibrary,renderer,atlas,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=apple322';
 import {screenDensity} from './worldtree-render-density.js?v=quality314';
 import {musicFrame,binderySound,unlockSound,attuneSound,toolSound,slingSound,combatSound,foeSound,ropeSound,clothSound,glassSound,rootSound,mineSound,stoneSound,patrolSound,phialSound,passSound,thornSound} from './worldtree-sound.js?v=impact309';
 import {secondaryButtons} from './worldtree-secondary-press.js?v=touchflow102';
 import {contactPause} from './worldtree-finisher.js?v=impact309';
-import {finisherBearing} from './worldtree-finisher-art.js?v=purpose316';
+import {finisherBearing} from './worldtree-finisher-art.js?v=apple322';
 import {foePosition} from './worldtree-journey-combat.js?v=purpose316';
 import {bossContactPosture} from './worldtree-contact-feedback.js?v=cycles308';
 import {urosBossView} from './worldtree-uros.js?v=purpose316';
@@ -330,10 +331,13 @@ function refresh(){
   hpShown=s.hp;maxShown=limit;$('hp').setAttribute('aria-valuemax',limit);$('hp').style.setProperty('--heart-step',100/limit+'%');$('hpFill').style.width=(s.hp/limit*100)+'%';$('hp').setAttribute('aria-valuenow',s.hp);
   $('hp').setAttribute('aria-valuetext',(attacker?attacker+'에게 피격. ':'')+'체력 '+limit+'칸 중 '+s.hp+'칸');
  }
- const food=$('snack'),count=breadCount(s);
+ const food=$('snack'),kind=quickFood(s),isApple=kind==='apple';
+ const count=isApple?s.orchard.count:breadCount(s),foodName=isApple?'사과':'우유빵';
+ if(food.dataset.item!==kind){icon($('snackIcon'),art,kind);food.dataset.item=kind;}
  food.hidden=!count;food.disabled=s.hp>=maxHealth(s)||s.clock<s.recoveryUntil;
  food.dataset.needed=String(s.hp<=2);
- const foodLabel=s.hp>=maxHealth(s)?'체력이 가득 찼다 · 우유빵 '+count+'개':'우유빵 먹기 · 체력 +'+Math.min(breadHealing(s),maxHealth(s)-s.hp)+' · '+count+'개 (H)';
+ const gain=Math.min(isApple?1:breadHealing(s),maxHealth(s)-s.hp);
+ const foodLabel=gain?foodName+' 먹기 · 체력 +'+gain+' · '+count+'개 (H)':'체력이 가득 찼다 · '+foodName+' '+count+'개';
  if(food.title!==foodLabel){food.title=foodLabel;food.setAttribute('aria-label',foodLabel);}
  set('snackCount',String(count));
  const dropYarn=!!s.thread&&tool!=='staff',shownTool=dropYarn?'thread':tool;
@@ -420,14 +424,15 @@ $('gearList').onkeydown=e=>{
  if(next!==undefined){e.preventDefault();e.stopPropagation();selectItem(TREASURES[next].id,true);}
 };
 function supplies(){
- const bag=s.purse,flask=flaskStatus(s),places=supplyPlaces(s);$('supplies').hidden=!bag.gold&&!bag.gathered.size&&!bag.paid.size&&!bag.bun&&!bag.wrap&&!flask&&!places.length;
+ const bag=s.purse,flask=flaskStatus(s),places=supplyPlaces(s);$('supplies').hidden=!s.orchard.count&&!bag.gold&&!bag.gathered.size&&!bag.paid.size&&!bag.bun&&!bag.wrap&&!flask&&!places.length;
  const count=breadCount(s),capacity=breadCapacity(s);
- set('wallet',bag.gold+'골드 · 우유빵 '+count+' / '+capacity+'개'+(s.archive.stair?' · 두 칸 보자기':'')+(bag.wrap?' · 보온 보자기':'')+(flask?' · '+(flask==='full'?'비상약 1회분':'빈 비상약병'):''));
+ set('wallet',bag.gold+'골드 · 사과 '+s.orchard.count+' / '+APPLE_CAPACITY+'개 · 우유빵 '+count+' / '+capacity+'개'+(s.archive.stair?' · 두 칸 보자기':'')+(bag.wrap?' · 보온 보자기':'')+(flask?' · '+(flask==='full'?'비상약 1회분':'빈 비상약병'):''));
  $('supplyMap').hidden=!places.length;
  $('flaskHelp').hidden=!flask;if(flask)set('flaskHelp',flask==='full'?'치명상을 입으면 자동으로 마셔 체력 2칸을 회복한다. 한 번 쓰면 빈 병이 남는다.':'벨리티엔 임시 약방의 증류기에서 한 회분을 다시 담을 수 있다.');
+ $('eatApple').hidden=!s.orchard.count;$('eatApple').disabled=s.hp>=maxHealth(s);
  $('eat').hidden=!bag.bun;$('eat').disabled=s.hp>=maxHealth(s);set('eat',s.hp>=maxHealth(s)?'체력이 가득 찼다':'우유빵 먹기 · 체력 +'+Math.min(breadHealing(s),maxHealth(s)-s.hp));
 }
-$('eat').onclick=()=>{if(snack(s)){if(sound)combatSound('heal');book.close();}supplies();refresh();};
+for(const [id,food] of [['eat','bun'],['eatApple','apple']])$(id).onclick=()=>{if(snack(s,food)){if(sound)combatSound('heal');book.close();}supplies();refresh();};
 const rehearsals=practiceIndex($,rehearse);
 let entry=null;
 function markTask(task,side=false){
@@ -770,6 +775,7 @@ function loop(now){
     else if(e.type==='staffWind')combatSound('swing');
     else if(e.type==='swordWind')combatSound('drawSword');
     else if(e.type==='dash')toolSound(5,true);
+    else if(e.type==='shakeTree')slingSound('wood');
     else if(e.type==='chime')ropeSound('chime');
     else if(e.type==='catchReady')slingSound('ready');
     else if(e.type==='rebound')slingSound('rebound');
@@ -863,7 +869,7 @@ function warmDoor(from){
 function showField(){
  clearTimeout(arrivalTimer);arrival.hidden=true;failed=false;ready=true;acrossRoom=false;last=0;fieldSize='';
  fieldStage.setAttribute('aria-busy','false');
- if(!draw){draw=renderer(cv,art);icon($('slingIcon'),art,'sling');icon($('staffIcon'),art,'staff');icon($('dashIcon'),art,'bow');icon($('snackIcon'),art,'bun');}
+ if(!draw){draw=renderer(cv,art);icon($('slingIcon'),art,'sling');icon($('staffIcon'),art,'staff');icon($('dashIcon'),art,'bow');}
  showIntro();refresh();
  if(!document.hidden){const view=travel.active?travel.arrive(s,trial):draw(s,trial);notices.place(s,view,speech.place(s,view));}
  if(!intro.open&&!book.open&&!pantry.isOpen())cv.focus({preventScroll:true});

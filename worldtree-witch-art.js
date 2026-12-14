@@ -1,17 +1,17 @@
-import {masonryDepth} from './worldtree-room-backdrop.js?v=folio321';
-import {environmentScenery} from './worldtree-environment-art.js?v=folio321';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=apple322';
+import {environmentScenery} from './worldtree-environment-art.js?v=apple322';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=folio321';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {npcFrame,residentPose} from './worldtree-npc-art.js?v=duels295';
-import {burntBank} from './worldtree-apothecary-art.js?v=folio321';
-import {mireWater,marshTrees} from './worldtree-mire-art.js?v=folio321';
-import {banks,bankRim,craft,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=folio321';
-import {twinkle} from './worldtree-journey-scenery.js?v=folio321';
+import {burntBank} from './worldtree-apothecary-art.js?v=apple322';
+import {mireWater,marshTrees} from './worldtree-mire-art.js?v=apple322';
+import {banks,bankRim,craft,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=apple322';
+import {twinkle} from './worldtree-journey-scenery.js?v=apple322';
 import {movingDecks,DECKS,HINGE,SHELF_FALL,deckPoint,deckOffset,cleat,ringPoint,ropeTarget,shelfCells} from './worldtree-witch.js?v=secrets313';
-import {SCENES} from './worldtree-journey-world.js?v=purpose316';
+import {SCENES} from './worldtree-journey-world.js?v=apple322';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {roadVergeAt} from './worldtree-passages.js?v=secrets194b';
-import {ropeLootPosition} from './worldtree-rope-loot.js?v=purpose316';
+import {ropeLootPosition} from './worldtree-rope-loot.js?v=apple322';
 
 const T=32,TAU=2*Math.PI;
 const pos=p=>[(p.x+.5)*T,(p.y+.5)*T];

@@ -1,14 +1,14 @@
-import {drawGrove} from './worldtree-groves.js?v=folio321';
-import {masonryWall} from './worldtree-environment-masonry.js?v=folio321';
+import {drawGrove} from './worldtree-groves.js?v=apple322';
+import {masonryWall} from './worldtree-environment-masonry.js?v=apple322';
 import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=folio321';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
-import {banks,bankRim,localDetails,shaft} from './worldtree-fieldcraft-art.js?v=folio321';
+import {banks,bankRim,localDetails,shaft} from './worldtree-fieldcraft-art.js?v=apple322';
 import {npcFrame,residentPose,residentShadow} from './worldtree-npc-art.js?v=duels295';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=secrets194b';
 import {worldSize} from './worldtree-render-density.js?v=quality314';
 import {clearSceneryRoot} from './worldtree-field-dressing.js?v=field315';
-import {environmentScenery,environmentGrove} from './worldtree-environment-art.js?v=folio321';
+import {environmentScenery,environmentGrove} from './worldtree-environment-art.js?v=apple322';
 // Native pixel units. A prop's pivot is its feet, on the tile used by the simulation.
 const T=32, CELL=96, ORIGIN=85;
 const names='palace chapel rubble sign foot marsh falls hoist orchard oak fir hedge ashfir snag heath basalt limestone witchspire tank pipes sling drum cart leverbase weight plate oakLean orchardLow youngOak firLean ashLean splitSnag alder hedgeBloom basaltLow limeLow'.split(' ');

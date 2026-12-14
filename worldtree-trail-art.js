@@ -1,17 +1,17 @@
-import {drawVerges} from './worldtree-verges.js?v=folio321';
-import {marshBanks,marshTrees} from './worldtree-mire-art.js?v=folio321';
-import {drawGrove} from './worldtree-groves.js?v=folio321';
-import {environmentScenery} from './worldtree-environment-art.js?v=folio321';
-import {masonryWall,masonryBridge} from './worldtree-environment-masonry.js?v=folio321';
+import {drawVerges} from './worldtree-verges.js?v=apple322';
+import {marshBanks,marshTrees} from './worldtree-mire-art.js?v=apple322';
+import {drawGrove} from './worldtree-groves.js?v=apple322';
+import {environmentScenery} from './worldtree-environment-art.js?v=apple322';
+import {masonryWall,masonryBridge} from './worldtree-environment-masonry.js?v=apple322';
 import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=folio321';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
-import {banks,bankRim,craft,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=folio321';
-import {rootedScenery,sceneryVariant,twinkle,outsideRoom,roadExtensions} from './worldtree-journey-scenery.js?v=folio321';
+import {banks,bankRim,craft,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=apple322';
+import {rootedScenery,sceneryVariant,twinkle,outsideRoom,roadExtensions} from './worldtree-journey-scenery.js?v=apple322';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=secrets194b';
 import {waterways,streamWidth,streamDistance,freightGap,millDeck,orchardBridge,yardCrossing} from './worldtree-journey-trails.js?v=purpose316';
 import {clearSceneryRoot} from './worldtree-field-dressing.js?v=field315';
 import {SOUTH_FIELD} from './worldtree-openfield-layout.js?v=purpose316';
-import {openFieldFloor} from './worldtree-openfield-art.js?v=folio321';
+import {openFieldFloor,orchardBeyond} from './worldtree-openfield-art.js?v=apple322';
 
 const T=32,TAU=2*Math.PI;
 const indices={tower:0,cooling:2,pylon:3,freightBrake:4,reedBoat:6,mill:7,thorn:8,wicket:10,millCup:11};
@@ -289,9 +289,10 @@ export function trailFloor(c,map,art){
   fenroad:[['bulrush',7,10],['bulrush',12,8],['bulrush',15,9],['bulrush',20,7],['lilies',11,10],['lilies',4,9]]};
  for(const [key,x,y] of small[id])craft(c,art,key,(x+.5)*T,(y+.86)*T,.65);
 }
-export function trailBeyond(c,map,left,top,width,height){
+export function trailBeyond(c,map,left,top,width,height,art){
  const pal=palettes[map.id];if(!pal)return;
  outsideRoom(c,map,left,top,width,height,view=>{
+  if(map.openField&&art?.eliasAtlas)return orchardBeyond(c,art,map,view);
   water(c,map.id,pal,view);
   const exits=roadExtensions(map,Math.ceil(Math.max(width,height))+2).map(([,line])=>[24,line]);
   paintFootpaths(c,map.id,pal,[...routes[map.id],...exits]);

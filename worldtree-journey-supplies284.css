@@ -55,7 +55,7 @@ body[data-input-device=gamepad] :is(#book,#quickGear,#pantry) :is(button,select,
 @media(pointer:coarse){#swap{width:44px;height:44px}}
 #notes .mission{margin:0 0 12px;color:#635643;font-size:.92rem}
 
-#supplies{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;margin:.45rem 0 .8rem;color:#685846}#supplies[hidden],#eat[hidden]{display:none}#eat:disabled{opacity:.7}
+#supplies{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;margin:.45rem 0 .8rem;color:#685846}#supplies[hidden],:is(#eat,#eatApple)[hidden]{display:none}:is(#eat,#eatApple):disabled{opacity:.7}
 #flaskHelp{margin:.3rem 0 .8rem;color:#685846;font-size:.85rem;line-height:1.5;word-break:keep-all}
 
 #practicePages{margin-top:14px}
@@ -261,7 +261,7 @@ main[aria-busy=true] :is(.hud,.start,.touch,#speech,#fieldNotice,#inspect,#bossS
 #notes #mission{font-size:13px;line-height:1.5;color:#756853;margin:4px 0 0;word-break:keep-all}
 .notebookBag{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:3px 12px;min-height:30px;font-size:13px;color:#77664e;border-bottom:1px dashed #d4c29d}
 #notes #supplies{margin:0;font-size:13px;gap:6px}
-#notes #eat{border:0;background:transparent;color:#4d684e;text-decoration:underline;text-underline-offset:3px;font-size:13px}
+#notes :is(#eat,#eatApple){border:0;background:transparent;color:#4d684e;text-decoration:underline;text-underline-offset:3px;font-size:13px}
 .nextStep{padding:12px 0 7px}
 .nextStep h3{margin:0 0 4px;font:400 13px/1.35 pop,sans-serif;color:#77664e}
 #notes #objective{margin:0;font-size:clamp(15px,3vw,18px);line-height:1.45;color:#434c3e;word-break:keep-all}
@@ -282,7 +282,7 @@ main[aria-busy=true] :is(.hud,.start,.touch,#speech,#fieldNotice,#inspect,#bossS
 #practicePicker{display:flex;align-items:center;gap:9px;margin-top:8px;font-size:13px;color:#6d624e}
 #practiceRegion{font:inherit;color:#4a5c46;background:#faf0d5;border:1px solid #b8a887;border-radius:5px;padding:4px 8px}
 #notes #trialChoices button{font-size:13px;padding:4px 8px;background:#ece1c5;border-color:#c2b08f;color:#574e42}
-@media(pointer:coarse){#notes :is(.noteTools button,#practiceMenu,#readOpening,#practiceRegion,#sideMap,#trialChoices button,#eat){min-height:42px}}
+@media(pointer:coarse){#notes :is(.noteTools button,#practiceMenu,#readOpening,#practiceRegion,#sideMap,#trialChoices button,#eat,#eatApple){min-height:42px}}
 @media(max-width:365px){.chapterLeaf{grid-template-columns:58px minmax(0,1fr);gap:8px}#chapterSeal{position:absolute;right:-2px;bottom:0;width:28px;height:24px;image-rendering:pixelated;background:#e6d9b4;border:1px solid #b7a787;border-radius:5px}
 #chapterSeal[hidden]{display:none}
 #chapterImage{width:51px;height:51px}.bookTail{gap:2px 11px}}

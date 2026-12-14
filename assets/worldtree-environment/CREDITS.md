@@ -40,7 +40,7 @@ Source dimensions and SHA-256 digests are in the atlas metadata and checked by
 
 ## elias321 · 엘리아스 필드 도트
 
-현재 실행판은 [248칸짜리 도트 시트](elias321.png)를 쓴다. 위 318 원본과 [이전 시트](elias319.png)는 이전 버전의 제작 기록이다. 시트의 도트는 [제작 코드](../../tools/elias/)에서 색상표, 좌표, 격자무늬로 정의한다. 저장소 루트에서 Node 24로 `node tools/elias/build.mjs`를 실행하면 투명 PNG와 셀·접지점 표가 함께 나온다. 제작 도구는 외부 이미지 파일을 읽지 않는다. 지면과 길 가장자리는 [타일 코드](../../worldtree-environment-tiles.js)에서 같은 격자로 그린다.
+321 버전은 [248칸짜리 도트 시트](elias321.png)를 쓴다. 위 318 원본과 [이전 시트](elias319.png)는 이전 버전의 제작 기록이다. 시트의 도트는 [제작 코드](../../tools/elias/)에서 색상표, 좌표, 격자무늬로 정의한다. 저장소 루트에서 Node 24로 `node tools/elias/build.mjs`를 실행하면 투명 PNG와 셀·접지점 표가 함께 나온다. 제작 도구는 외부 이미지 파일을 읽지 않는다. 지면과 길 가장자리는 [타일 코드](../../worldtree-environment-tiles.js)에서 같은 격자로 그린다.
 
 트릭컬 리바이브의 [요정 왕국](https://cheeky.tsuncloud.com/deploy/com.epidgames.trickcalrevive/story/assets/background/fairy_kingdom_afternoon.webp), [세계수 교단](https://cheeky.tsuncloud.com/deploy/com.epidgames.trickcalrevive/story/assets/background/fairy_temple_afternoon.webp), [에슈르 베이커리](https://cheeky.tsuncloud.com/deploy/com.epidgames.trickcalrevive/story/assets/background/fairy_bakery_afternoon.webp), [마녀 도시](https://cheeky.tsuncloud.com/deploy/com.epidgames.trickcalrevive/story/assets/background/witch_town_afternoon.webp), [마녀 도서관](https://cheeky.tsuncloud.com/deploy/com.epidgames.trickcalrevive/story/assets/background/witch_library_afternoon.webp)에서 건축 재료와 배색, 원형 창의 V자 문양, 목재 서가 등을 확인했다. 건물의 평면과 정면 구성, 던전의 보물별 벽 문양은 이 팬게임에서 각색했다. 트릭컬의 설정과 원작 미술에 대한 권리는 에피드게임즈 등 각 권리자에게 있다.
 
@@ -49,3 +49,9 @@ Source dimensions and SHA-256 digests are in the atlas metadata and checked by
 [공방 소품](../../tools/elias/workshop.mjs)에는 약국, 광산, 마녀 왕국, 늪, 왕궁의 설비와 가구, 보물 장치의 작동 전후 모습, 숲 가장자리의 수풀과 바위가 들어 있다. [실내 배경](../../worldtree-room-backdrop.js)은 방의 바닥 모양에 맞춰 벽과 장식을 놓는다. 오프닝 세 장면에도 필드와 같은 소품 및 바닥 무늬를 사용한다.
 
 [필드 경계](../../worldtree-verges.js)는 이동할 수 있는 칸에 닿은 고정 장애물 칸을 따라 그린다. 도로 출구와 양옆 진입 가능 칸, 수로, 기존 나무 밑동과 건물 자리는 비운다. 지형은 게임의 이동 판정을 읽기만 한다. 새 경계 그림은 풀베기나 충돌 대상을 추가하지 않는다.
+
+## elias322 · 사과와 비밀방 입구
+
+[현재 시트](elias322.png)는 266칸이다. [수확 소품 제작 코드](../../tools/elias/harvest.mjs)에서 사과, 과수원 울타리, 수확함 두 상태, 여섯 지역 비밀방의 닫힌 입구와 열린 계단, 귀환용 철창을 그린다. 기존과 같은 빌드 명령으로 시트와 접지점 표를 갱신할 수 있다.
+
+[나무 배치 정보](../../worldtree-tree-layout.js)에서 접근 가능한 나무의 뿌리 칸을 찾고, 충돌 검사와 열매 표시가 같은 위치를 사용한다. 열매와 흔들림은 정적 배경에서 분리해 방을 나가지 않아도 사과가 다시 보인다.

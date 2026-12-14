@@ -1,5 +1,5 @@
 import {materialFill} from './worldtree-environment-tiles.js?v=folio321';
-import {environmentProp,environmentFurniture,environmentRegional} from './worldtree-environment-art.js?v=folio321';
+import {environmentProp,environmentFurniture,environmentRegional} from './worldtree-environment-art.js?v=apple322';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {alongPassage,distanceToEdge} from './worldtree-passages.js?v=secrets194b';
 // All field objects share Butter's top-left light and a pivot on the collision cell.

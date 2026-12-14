@@ -2,15 +2,15 @@ import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=purpose316';
 import {inTransit,delivered,flaskStatus} from './worldtree-relief.js?v=dungeons293';
 import {NATIVE_BUTTER,NATIVE_NPC} from './worldtree-actor-density.js?v=focus187';
 import {prepareSwingBody} from './worldtree-swing-weapon.js?v=quality314';
-import {SCENES} from './worldtree-journey-world.js?v=purpose316';
+import {SCENES} from './worldtree-journey-world.js?v=apple322';
 import {remainingPatrol} from './worldtree-journey-combat.js?v=purpose316';
 import {SEAMSTRESSES,seamstressHome} from './worldtree-shroud.js?v=hop244';
 import {BOSS_WALK_SHEETS} from './worldtree-boss-walk.js?v=walk306';
-import {ELIAS_SIZE} from './worldtree-elias-cells.js?v=folio321';
+import {ELIAS_SIZE} from './worldtree-elias-cells.js?v=apple322';
 
 const elias='worldtree-elias/';
 const paths={
- eliasAtlas:'worldtree-environment/elias321.png',
+ eliasAtlas:'worldtree-environment/elias322.png',
  ...Object.fromEntries(Object.entries({staff:'opal',bow:'neti',sword:'ifrit',rope:'belita',shroud:'shady',crown:'erpin',uros:'uros'}).map(([id,name])=>[BOSS_WALK_SHEETS[id],'worldtree-plush/boss-walk306/'+name+'.webp'])),
  ifritCombat:'worldtree-plush/ifrit305/atlas.webp',
  relicCast:'worldtree-plush/cast300/atlas.webp',

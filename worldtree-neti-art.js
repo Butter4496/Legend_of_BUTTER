@@ -1,10 +1,10 @@
-import {masonryDepth} from './worldtree-room-backdrop.js?v=folio321';
-import {environmentHeritage} from './worldtree-environment-art.js?v=folio321';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=apple322';
+import {environmentHeritage} from './worldtree-environment-art.js?v=apple322';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=folio321';
 import {OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
-import {rect,stroke,polygon,sample,banks,bankRim,sideDoor} from './worldtree-fieldcraft-art.js?v=folio321';
+import {rect,stroke,polygon,sample,banks,bankRim,sideDoor} from './worldtree-fieldcraft-art.js?v=apple322';
 import {bowShelf,compassOpening} from './worldtree-neti.js?v=home100';
-import {restingBow} from './worldtree-relic-art.js?v=folio321';
+import {restingBow} from './worldtree-relic-art.js?v=apple322';
 
 const T=32,ink='#554846',beam='#82634e',honey='#cfaa78';
 const timber={floor:'#ad916f',edge:'#534c4a',stone:'#9b7b5f',shade:'#423e3d',light:'#c8a578'};

@@ -1,4 +1,4 @@
-import {environmentSprite} from './worldtree-environment-art.js?v=folio321';
+import {environmentSprite} from './worldtree-environment-art.js?v=apple322';
 import {materialPattern} from './worldtree-environment-tiles.js?v=folio321';
 
 // Connected, pixel-registered masonry. These paints use the existing span and

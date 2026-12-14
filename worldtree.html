@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#38423a"><title>버터와 여섯 보물 · 트릭컬 팬게임</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="worldtree.css?v=corners19"><link rel="stylesheet" href="worldtree-journey-supplies284.css?v=supplies284">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="worldtree.css?v=corners19"><link rel="stylesheet" href="worldtree-journey-supplies284.css?v=apple322">
 <link rel="stylesheet" href="worldtree-relic-dungeons.css?v=whispers310">
 <link rel="stylesheet" href="worldtree-mobile311.css?v=secrets313">
 <link rel="stylesheet" href="worldtree-quality314.css?v=quality314">
 <link rel="stylesheet" href="worldtree-camera317.css?v=camera317">
-<script type="module" src="worldtree-journey-ui.js?v=folio321"></script>
+<script type="module" src="worldtree-journey-ui.js?v=apple322"></script>
 </head>
 <body>
 <main aria-label="버터와 여섯 보물" aria-busy="true">
-<canvas id="field" width="800" height="544" tabindex="0" aria-label="방향키로 이동, Z 기본 무기 공격, L 등불, Space 새총 한 발, E 조사, X 보물 사용, V 장착 없이 총 돌진, 숫자 1부터 6 보물 장착, C 직전 보물, H 우유빵, Enter 모험수첩"></canvas>
+<canvas id="field" width="800" height="544" tabindex="0" aria-label="방향키로 이동, Z 기본 무기 공격, L 등불, Space 새총 한 발, E 조사, X 보물 사용, V 장착 없이 총 돌진, 숫자 1부터 6 보물 장착, C 직전 보물, H 간식, Enter 모험수첩"></canvas>
 <div class="hud">
  <div class="vitals"><div id="hp" role="meter" aria-label="버터 체력" aria-valuemin="0" aria-valuemax="5" aria-valuenow="5"><span aria-hidden="true">♥</span><canvas id="flaskStatus" width="24" height="28" role="img" hidden></canvas><div class="meter"><i id="hpFill"></i></div></div><button id="snack" class="slot" aria-label="우유빵 먹기" hidden><canvas id="snackIcon" width="32" height="32" aria-hidden="true"></canvas><span id="snackCount" aria-hidden="true"></span><kbd>H</kbd></button><button id="ranged" class="slot" aria-label="새총 한 발 · Space" title="새총 · Space / 마우스 오른쪽"><canvas id="slingIcon" width="32" height="32" aria-hidden="true"></canvas><small id="stoneCount" aria-hidden="true"></small></button><button id="lanternToggle" class="slot" aria-label="등불 · L" title="등불 켜거나 끄기 (L)" hidden>등불</button></div>
  <div class="slots"><button id="attack" class="slot" aria-label="지팡이 휘두르기 · Z" title="지팡이 공격 (Z)"><canvas id="staffIcon" width="40" height="40" aria-hidden="true"></canvas><kbd>Z</kbd></button>
@@ -50,7 +50,7 @@
  <section id="notes" role="tabpanel">
   <div class="chapterLeaf"><div class="chapterArt"><canvas id="chapterImage" width="64" height="64" aria-hidden="true"></canvas><canvas id="chapterSeal" width="32" height="27" role="img"></canvas></div>
    <div class="chapterWords"><p id="chapterPlace"></p><h2 id="chapterTitle"></h2><p id="mission"></p></div></div>
-  <div class="notebookBag"><span id="total"></span><div id="supplies" hidden><span id="wallet"></span><button id="eat" hidden>우유빵 먹기</button><button id="supplyMap" hidden>보충할 곳 보기</button></div><p id="flaskHelp" hidden></p></div>
+  <div class="notebookBag"><span id="total"></span><div id="supplies" hidden><span id="wallet"></span><button id="eatApple" hidden>사과 먹기 · 체력 +1</button><button id="eat" hidden>우유빵 먹기</button><button id="supplyMap" hidden>보충할 곳 보기</button></div><p id="flaskHelp" hidden></p></div>
   <div class="nextStep"><h3>다음 목적지</h3><p id="objective"></p></div>
   <div class="noteTools"><button id="taskMap">지도에서 보기</button><button id="hint">겨우살이에게 전음하기</button></div>
   <p id="answer" role="status" hidden></p>
@@ -84,7 +84,7 @@
     <div><p id="balances"></p><button id="remedy"></button></div></div>
   </article>
  </section>
- <section id="keys" role="tabpanel" hidden><dl><dt>이동</dt><dd>방향키 · WASD</dd><dt>기본 공격</dt><dd>Z · 지팡이, 이프리트의 검 획득 후 검</dd><dt>등불</dt><dd>L · 화면 위 등불 버튼</dd><dt>대시 마무리</dt><dd>V · 마무리 표시가 뜬 적에게 닿으면 내려찍기</dd><dt>빠른 질주</dt><dd>V · 닿은 적 타격 · 선택한 X 보물은 유지</dd><dt>새총</dt><dd>Space · 마우스 오른쪽 · 짱돌 한 개 소모</dd><dt>조사 / 대화</dt><dd>E</dd><dt>보물 사용</dt><dd>X</dd><dt>보물 교체</dt><dd>1~6으로 바로 장착 · C 직전 보물 · Tab 보물 선택</dd><dt>우유빵</dt><dd>H · 체력 옆 빵 버튼</dd><dt>모험수첩</dt><dd>Enter · Esc · M</dd></dl><p>검을 얻은 뒤에도 X에는 다른 보물을 둘 수 있습니다. 돌추나 걸쇠는 앞에서 E로 조사하면 맞는 도구를 쓸 수 있습니다. 새총 짱돌은 쓰러뜨린 적과 풀숲에서 주우며, 에슈르의 진열대에서도 살 수 있습니다.</p><p>터치 이동은 방향 패드 안에서 손가락을 밀어 바꿉니다. 가운데로 돌아오면 멈춥니다. 공격을 누르다 돌진 버튼까지 밀면 손을 떼지 않고 전환됩니다. 오른쪽 도구 버튼을 짧게 누르면 현재 보물을 사용합니다. 길게 누르거나 위로 밀면 손가락 위에 보물 선택창이 열립니다. 원하는 보물까지 밀어 놓으면 바로 장착합니다. 위쪽 보물 버튼도 이동 중 다른 손가락으로 누르며 고를 수 있습니다. 돌진은 처음 닿은 적에게 한 번 타격하고 멈춥니다. 마무리 표시가 뜬 적은 내려찍으며, 피격 보호가 남았으면 준비 후 타격합니다. 금빛 반격에 맞추면 적을 밀어냅니다. 준비 막대가 사라지면 다시 쓸 수 있습니다. ↶를 누르면 직전에 쓴 보물로 돌아갑니다. 모바일 화면은 같은 장소에서 한 번 넓어진 확대율을 유지합니다.</p><p>게임패드 A 기본 공격 · LT 장착 없이 총 돌진 · RT 새총 한 발 · B 조사 · X 사용 · Y 보물 선택 · LB 우유빵 · RB 직전 보물 · START 수첩</p><button id="music" aria-pressed="true">음악 켜짐</button> <button id="sound" aria-pressed="true">효과음 켜짐</button><p><a href="worldtree-six-roots.html">이전 캠페인 「버터와 여섯 뿌리」</a></p></section>
+ <section id="keys" role="tabpanel" hidden><dl><dt>이동</dt><dd>방향키 · WASD</dd><dt>기본 공격</dt><dd>Z · 지팡이, 이프리트의 검 획득 후 검</dd><dt>등불</dt><dd>L · 화면 위 등불 버튼</dd><dt>대시 마무리</dt><dd>V · 마무리 표시가 뜬 적에게 닿으면 내려찍기</dd><dt>빠른 질주</dt><dd>V · 닿은 적 타격 · 선택한 X 보물은 유지</dd><dt>새총</dt><dd>Space · 마우스 오른쪽 · 짱돌 한 개 소모</dd><dt>조사 / 대화</dt><dd>E</dd><dt>보물 사용</dt><dd>X</dd><dt>보물 교체</dt><dd>1~6으로 바로 장착 · C 직전 보물 · Tab 보물 선택</dd><dt>간식</dt><dd>H · 체력 옆 음식 버튼. 한 칸만 비면 사과를 먼저 먹습니다. 수첩에서는 직접 고를 수 있습니다.</dd><dt>사과</dt><dd>빨간 열매가 보이는 나무에 돌진하면 사과를 얻습니다. 한 개로 체력 1칸 회복 · 최대 3개 · 3분 뒤 다시 열립니다.</dd><dt>모험수첩</dt><dd>Enter · Esc · M</dd></dl><p>검을 얻은 뒤에도 X에는 다른 보물을 둘 수 있습니다. 돌추나 걸쇠는 앞에서 E로 조사하면 맞는 도구를 쓸 수 있습니다. 새총 짱돌은 쓰러뜨린 적과 풀숲에서 주우며, 에슈르의 진열대에서도 살 수 있습니다.</p><p>터치 이동은 방향 패드 안에서 손가락을 밀어 바꿉니다. 가운데로 돌아오면 멈춥니다. 공격을 누르다 돌진 버튼까지 밀면 손을 떼지 않고 전환됩니다. 오른쪽 도구 버튼을 짧게 누르면 현재 보물을 사용합니다. 길게 누르거나 위로 밀면 손가락 위에 보물 선택창이 열립니다. 원하는 보물까지 밀어 놓으면 바로 장착합니다. 위쪽 보물 버튼도 이동 중 다른 손가락으로 누르며 고를 수 있습니다. 돌진은 처음 닿은 적에게 한 번 타격하고 멈춥니다. 마무리 표시가 뜬 적은 내려찍으며, 피격 보호가 남았으면 준비 후 타격합니다. 금빛 반격에 맞추면 적을 밀어냅니다. 준비 막대가 사라지면 다시 쓸 수 있습니다. ↶를 누르면 직전에 쓴 보물로 돌아갑니다. 모바일 화면은 같은 장소에서 한 번 넓어진 확대율을 유지합니다.</p><p>게임패드 A 기본 공격 · LT 장착 없이 총 돌진 · RT 새총 한 발 · B 조사 · X 사용 · Y 보물 선택 · LB 간식 · RB 직전 보물 · START 수첩</p><button id="music" aria-pressed="true">음악 켜짐</button> <button id="sound" aria-pressed="true">효과음 켜짐</button><p><a href="worldtree-six-roots.html">이전 캠페인 「버터와 여섯 뿌리」</a></p></section>
  <small id="saveStatus" role="status"></small>
 </dialog>
 </body></html>

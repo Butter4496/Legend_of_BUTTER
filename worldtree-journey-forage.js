@@ -183,3 +183,14 @@ export function purchaseSupply(s,item,notify){
  s.events.push({type:'warmWrap',at:{...s.p},t:s.clock,life:1.2});
  notify(s,'보온 보자기에 빵을 감쌌다. 이제 우유빵 한 개로 체력 3칸을 회복한다.',3.4);return true;
 }
+
+// A new visit restores harvested patches. Keep unclaimed drops on their
+// original tiles and carry collected coin credit into the repeat-earnings ledger.
+export function regrowGrass(s,map){
+ if(!s.dungeons||!s.purse.gathered.size)return;
+ for(const o of map.props){
+  if(o.kind!=='grass'||!s.purse.gathered.delete(o.id))continue;
+  s.purse.cut.delete(o.id);
+  if(grassReward(s,o)==='coin')s.purse.huntGold+=values.get(o.id);
+ }
+}
