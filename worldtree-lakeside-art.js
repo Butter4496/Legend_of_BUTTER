@@ -1,6 +1,8 @@
-import {environmentScenery} from './worldtree-environment-art.js?v=soft332';
+import {brush} from './worldtree-field-miniatures.js?v=petal334';
+import {grotto} from './worldtree-waterside-art.js?v=petal334';
+import {environmentScenery} from './worldtree-environment-art.js?v=petal334';
 import {drawWorldObject} from './worldtree-object-ink.js?v=round333';
-import {polygon,stroke,rect,sample} from './worldtree-fieldcraft-art.js?v=round333';
+import {polygon,stroke,rect,sample} from './worldtree-fieldcraft-art.js?v=petal334';
 import {LAKE_CHANNEL,lakeFloodCell} from './worldtree-journey-world.js?v=flow331';
 
 const T=32,TAU=Math.PI*2;
@@ -41,20 +43,16 @@ export function lakeDepth(c,id){
   }
   c.restore();
  }
- // On the open water the snowy ridge breaks into increasingly short, upside-down reflections.
- if(lake){
-  const ridge=[[320,96],[344,100],[352,106],[367,102],[389,119],[413,111],[435,136],[457,145],[478,176],[494,151],[518,134],[534,139],[556,112],[573,105],[599,109],[614,96],[636,95]];
-  polygon(c,ridge,'#80bdbbb0');
-  polygon(c,[[420,112],[434,127],[447,132],[461,147],[478,171],[489,153],[503,144],[520,128],[505,137],[490,144],[478,159],[465,143],[455,134],[448,132],[437,120]],'#9ccfc6c0');
-  for(const [x,y,w] of [[345,107,54],[406,118,73],[449,132,53],[476,146,34],[469,159,17],[526,119,64],[568,106,41]]){
-   ribbon(c,[[x-w*.45,y],[x-4,y-1],[x+w*.4,y]],water,3);
-  }
+ // Broken, low-contrast reflections leave the return stair unobstructed.
+ if(lake)for(const [x,y,w]of [[375,118,42],[419,122,23],[455,139,37],[470,145,16],[488,133,24],[568,113,41]]){
+  ribbon(c,[[x-w*.45,y],[x-4,y-1],[x+w*.4,y]],'#95dcd86b',2);
  }
  for(let y=4;y<544;y+=16)for(let x=-8;x<816;x+=38){
   const n=sample(x+4,y);if(n%4===0)continue;
   const a=x+n%21,b=y+(n>>>8)%8;
-  rect(c,a,b,6,2,n%5===0?'#d3fffc':n%2?'#88d8eb':water);if(n%5===0)rect(c,a+6,b-2,4,2,'#88d8eb');
-  if(n%7===0)rect(c,a+13,b-1,4,1,'#d5e1cf');
+  ribbon(c,[[a,b],[a+3,b-.5],[a+7,b]],n%5===0?'#cefff9':n%2?'#88d8eb':'#3b9dc9',1.05);
+  if(n%5===0)ribbon(c,[[a+7,b-2],[a+10,b-2]],'#88d8eb',1);
+  if(n%7===0)ribbon(c,[[a+13,b-1],[a+16,b-1]],'#caeee5',.87);
  }
 }
 export function lakeBeyond(c,left,top,width,height){
@@ -116,42 +114,60 @@ export function school(c,s,quiet){
 }
 export function wetArch(c,s,art,door,locked,quiet){
  const [x,y]=tile(door.x,door.y),opened=s.events.findLast(e=>e.type==='spring'&&e.opened),age=opened?s.clock-opened.t:9;
- polygon(c,[[x-22,y+8],[x-23,y-10],[x-14,y-23],[x-5,y-28],[x+8,y-27],[x+19,y-18],[x+24,y-3],[x+22,y+8]],'#718780','#526b69');
- polygon(c,[[x-13,y+7],[x-13,y-5],[x-8,y-13],[x,y-16],[x+8,y-13],[x+12,y-6],[x+14,y+7]],'#465c5d');
- lakePiece(c,art,2,x-18,y+9,.37);lakePiece(c,art,2,x+18,y+7,.37);
- for(let j=0;j<3;j++)stroke(c,[[x-10+j,y+7-j*3],[x-2,y+6-j*3],[x+9-j,y+6-j*3]],['#c8c4a6','#a5b09b','#81958a'][j],2);
+ grotto(c,x,y);
  const alpha=locked?.84:Math.max(0,1-age/.82)*.84;
  if(alpha){
   c.save();c.globalAlpha=alpha;
   for(let j=0;j<3;j++){
    const split=locked?0:age*16,d=quiet?0:Math.sin(s.clock*.8+j)*2;
-   ribbon(c,[[x-17-split+d,y-j*5],[x-9-split*.6,y-2-j*5],[x-2-split*.5,y-j*5]],j%2?'#b7cfbf':'#d2ddc8',4-j*.4);
-   ribbon(c,[[x+1+split*.5,y-j*5],[x+8+split*.7,y-2-j*5],[x+17+split-d,y-1-j*5]],'#a9c6bb',3-j*.4);
+   for(const side of [-1,1]){
+    const a=x+side*(17+split-d),b=x+side*split*.65,h=y-j*5;
+    c.beginPath();c.moveTo(a,h);c.bezierCurveTo(a-side*5,h-3,b+side*6,h+2,b,h);
+    c.lineCap='round';c.strokeStyle='#78ccc6';c.lineWidth=3.8;c.stroke();
+    c.strokeStyle='#e1fff0';c.lineWidth=1.24;c.stroke();
+   }
   }
   c.restore();
  }
 }
+// Trace the real flooded cells once. Round only exposed corners and preserve
+// the western dry landing and all shared edges between neighbouring cells.
+let channel;
+function floodOutline(){
+ if(channel)return channel;
+ const path=new Path2D(),wet=(x,y)=>lakeFloodCell({x,y});
+ const {west,east,top,bottom}=LAKE_CHANNEL;
+ for(let y=top;y<=bottom;y++)for(let x=west;x<=east;x++)if(wet(x,y)){
+  const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>!wet(x+a,y)&&!wet(x,y+b)?7:0);
+  path.roundRect(x*T,y*T,T,T,corners);
+ }
+ return channel=path;
+}
 export function lakeChannel(c,s,lift,quiet){
  const {west,east,top,bottom}=LAKE_CHANNEL,x=west*T,y=top*T,w=(east-west+1)*T,h=(bottom-top+1)*T;
- c.save();c.beginPath();
- for(let yy=top;yy<=bottom;yy++)for(let xx=west;xx<=east;xx++)if(lakeFloodCell({x:xx,y:yy}))c.rect(xx*T,yy*T,T,T);
- c.clip();
+ c.save();c.clip(floodOutline());
  // Damp stones stay under the receding water, so the opened ford reads as a
  // continuous three-tile shore rather than a door floating over grass.
  rect(c,x,y,w,h,'#b5b497');
  for(let yy=y+5;yy<y+h;yy+=13)for(let xx=x+6;xx<x+w;xx+=17){
   const n=sample(xx,yy),a=xx+n%7,b=yy+(n>>>5)%5;
-  polygon(c,[[a-5,b],[a-3,b-3],[a+3,b-3],[a+5,b],[a+2,b+2],[a-4,b+2]],n%2?'#c9c4a3':'#a3ab91');
-  stroke(c,[[a-3,b-2],[a+2,b-2]],'#ddd4ae');
+  c.beginPath();c.ellipse(a,b,4.8,2.65,n%2?.22:-.12,0,TAU);c.fillStyle=n%2?'#c9c4a3':'#a3ab91';c.fill();
+  ribbon(c,[[a-3,b-1],[a-1,b-2],[a+1,b-2]],'#ddd4ae',.76);
  }
  const waterTop=y+h*lift;
  if(lift<1){
-  rect(c,x,waterTop,w,y+h-waterTop,'#72b1ae');
-  rect(c,x+T+3,waterTop,13,y+h-waterTop,'#619da5');
+  c.beginPath();c.rect(x,waterTop,w,y+h-waterTop);c.clip();
+  rect(c,x,waterTop,w,y+h-waterTop,'#52bccc');
+  const b=brush(c);
+  b.box(x+T+.5,y-2,T-1,h+4,12,'#409ccb');
+  // Keep the far landing attached to the dry road, including during lift.
+  b.box(x-8,y+T-1,T+8,T+4,7,'#78586a');
+  b.box(x-8,y+T-2,T+8,T+3,7,'#c28d68');
+  b.box(x-8,y+T-2,T+8,T+1,7,'#efca84');
   for(let i=0;i<7;i++){
    const yy=y+8+i*14+(quiet?0:Math.sin(s.clock*2+i)*1.5);if(yy<waterTop)continue;
    const xx=x+9+(i%3)*14;
-   ribbon(c,[[xx-5,yy],[xx,yy+1],[xx+9,yy]],i%2?'#b2d0bd':'#8fc1b6',1.5);
+   ribbon(c,[[xx-5,yy],[xx,yy+1],[xx+9,yy]],i%2?'#cefff5':'#86dae9',1.5);
   }
   if(lift>0)ribbon(c,[[x,waterTop],[x+17,waterTop+1],[x+38,waterTop-1],[x+w,waterTop]],'#dae2c7',2);
  }
@@ -161,9 +177,21 @@ export function lakeLock(c,s,art,rail,lift){
  const x=(rail.gate.x+.5)*T,top=LAKE_CHANNEL.top*T,bottom=(LAKE_CHANNEL.bottom+1)*T;
  // Foundations sit beyond the walkable ford. All leaves retract to the north
  // bank; an open channel never contains a painted, non-colliding gatepost.
+ c.save();const b=brush(c),edge='#663f4a';
  for(let i=0;i<6;i++){
   const yy=(top+8+i*16)*(1-lift)+(top-15)*lift;
-  c.save();c.translate(x,yy);c.rotate(Math.PI/2);lakePiece(c,art,5,0,4,.23);c.restore();
+  b.box(x-5,yy-9,10,18,2.5,'#bf7648',edge);
+  b.box(x-3,yy-8,2.2,16,1.1,'#ffca77');
+  b.box(x-5.5,yy+4,11,3.6,1.55,'#587186','#453950');
+  b.oval(x,yy+5.5,1.14,1.14,'#ffd578');
  }
- lakePiece(c,art,4,x-1,top-3,.41);lakePiece(c,art,4,x+1,bottom+40,.41);
+ for(const yy of [top-8,bottom+11]){
+  b.oval(x,yy+2,10,5,'#45305055');
+  b.box(x-7,yy-12,14,16,4,'#60627a',edge,1.1);
+  b.box(x-8,yy-14,16,6,2.4,'#edbd77',edge);
+  b.oval(x,yy-5,5.25,5.24,'#d58448',edge,1.2);
+  b.oval(x,yy-5,3.88,3.88,lift===1?'#93ecbe':'#81bfd6','#ffeca1');
+  b.oval(x-1,yy-6,1.3,1.2,'#fff6d2');
+ }
+ c.restore();
 }

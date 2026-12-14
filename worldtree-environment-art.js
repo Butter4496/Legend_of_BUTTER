@@ -1,3 +1,5 @@
+import {boulder} from './worldtree-waterside-art.js?v=petal334';
+import {miniature} from './worldtree-field-miniatures.js?v=petal334';
 import {ELIAS_CELLS,ELIAS_DENSITY} from './worldtree-elias-cells.js?v=soft332';
 import {FOREST_ATLAS,ARCHITECTURE_ATLAS,PROPS_ATLAS,REGIONAL_ATLAS,HERITAGE_ATLAS} from './worldtree-environment-data.js?v=assets318';
 
@@ -7,6 +9,10 @@ const aliases={basaltLow:'basalt',limeLow:'limestone'};
 const collections={heritage:[HERITAGE_ATLAS,'heritage318'],regional:[REGIONAL_ATLAS,'regional318'],forest:[FOREST_ATLAS,'forest318'],architecture:[ARCHITECTURE_ATLAS,'architecture318'],props:[PROPS_ATLAS,'props318']};
 export function environmentSprite(c,art,collection,name,x,feet,scale=1,bounds=null){
  const [atlas,key]=collections[collection]??[];
+ if(art?.eliasAtlas?.naturalWidth&&!bounds&&miniature(c,name,x,feet,scale))return true;
+ if(art?.eliasAtlas?.naturalWidth&&!bounds&&(name==='limestone'||name==='basalt')){
+  boulder(c,x,feet,scale,name==='basalt');return true;
+ }
  const cell=ELIAS_CELLS[name];
  if(art?.eliasAtlas?.naturalWidth&&cell){
   const [sx,sy,w,h,px,py]=cell;
@@ -14,11 +20,11 @@ export function environmentSprite(c,art,collection,name,x,feet,scale=1,bounds=nu
   const k=Math.min(bw/w,bh/h)*scale;
   // Snap the endpoints independently, keeping the threshold at the same pixel.
   const smooth=c.imageSmoothingEnabled;
-  c.imageSmoothingEnabled=false;
+  c.imageSmoothingEnabled=!bounds&&k!==ELIAS_DENSITY;
   if(grounded.has(name)){
    const cx=Math.round(x),y=Math.round(feet),r=Math.round(w*k*.42),ink=c.fillStyle;
-   c.fillStyle='#301b4c32';c.fillRect(cx-r,y-3,2*r,5);c.fillRect(cx-r+4,y+2,2*r-8,2);
-   c.fillStyle='#301b4c40';c.fillRect(cx-r+3,y-2,2*r-6,3);c.fillStyle=ink;
+   c.fillStyle='#301b4c38';c.beginPath();c.ellipse(cx,y,r,3.25,0,0,Math.PI*2);c.fill();
+   c.fillStyle='#301b4c34';c.beginPath();c.ellipse(cx,y-1,Math.max(1,r*.82),2,0,0,Math.PI*2);c.fill();c.fillStyle=ink;
   }
   const d=ELIAS_DENSITY;
   c.drawImage(art.eliasAtlas,sx*d,sy*d,w*d,h*d,Math.round(x-px*k),Math.round(feet-py*k),Math.round(w*k),Math.round(h*k));
@@ -58,8 +64,8 @@ export function environmentGrove(c,art){
    for(const dx of [x,x<32?x+256:x-256])for(const dy of [y,y<16?y+192:y-192]){
     q.fillStyle=ink;
     if(i%4===0){
-     q.fillRect(dx-14,dy-2,32,6);q.fillRect(dx-6,dy-6,16,12);
-     q.fillRect(dx+14,dy-4,8,4);q.fillRect(dx-20,dy,8,2);
+     q.beginPath();q.ellipse(dx,dy,17,5,.1,0,Math.PI*2);q.fill();
+     q.beginPath();q.ellipse(dx+3,dy-3,9,5,-.2,0,Math.PI*2);q.fill();
     }else{
      q.fillRect(dx,dy,6,2);q.fillRect(dx+6,dy-2,2,2);q.fillRect(dx-2,dy-2,2,2);
      if(i%3===0){q.fillStyle='#9cbe64';q.fillRect(dx+2,dy-4,2,4);}

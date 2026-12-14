@@ -1,4 +1,4 @@
-import {environmentProp} from './worldtree-environment-art.js?v=soft332';
+import {environmentProp} from './worldtree-environment-art.js?v=petal334';
 
 // Four values for distant masonry, plus the local reflected light. These are
 // deliberately darker than the outlines of the playable floor.

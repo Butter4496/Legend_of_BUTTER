@@ -1,11 +1,12 @@
-import {strata,ledges} from './worldtree-strata.js?v=soft332';
-import {masonryDepth} from './worldtree-room-backdrop.js?v=round333';
-import {environmentHeritage,environmentProp} from './worldtree-environment-art.js?v=soft332';
-import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=soft332';
+import {brush} from './worldtree-field-miniatures.js?v=petal334';
+import {strata,ledges} from './worldtree-strata.js?v=petal334';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=petal334';
+import {environmentHeritage,environmentProp} from './worldtree-environment-art.js?v=petal334';
+import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=petal334';
 import {OBJECT_EDGE} from './worldtree-object-ink.js?v=round333';
-import {rect,stroke,polygon,sample,banks,bankRim,sideDoor} from './worldtree-fieldcraft-art.js?v=round333';
+import {rect,stroke,polygon,sample,banks,bankRim,sideDoor} from './worldtree-fieldcraft-art.js?v=petal334';
 import {bowShelf,compassOpening} from './worldtree-neti.js?v=home100';
-import {restingBow} from './worldtree-relic-art.js?v=round333';
+import {restingBow} from './worldtree-relic-art.js?v=petal334';
 
 const T=32,ink='#554846',beam='#82634e',honey='#cfaa78';
 const timber={floor:'#ad916f',edge:'#534c4a',stone:'#9b7b5f',shade:'#423e3d',light:'#c8a578'};
@@ -311,18 +312,41 @@ function linenChest(c,x,y){
 function coinChest(c,s,o,x,y,quiet){
  const opened=s.purse.caches.has(o.id),event=s.events.findLast(e=>e.type==='cacheOpen'&&e.id===o.id);
  const age=event?s.clock-event.t:Infinity,u=opened?(quiet?1:Math.min(1,age/.32)):0;
- oval(c,x+1,y+1,17,4,'#8c8872');rect(c,x-15,y-19,30,21,ink);
- rect(c,x-13,y-16,26,17,'#a0845e');rect(c,x-11,y-13,22,3,'#b99a6f');
- rect(c,x-14,y-2,28,3,'#6d5c4b');
- for(const dx of [-10,8]){rect(c,x+dx,y-17,3,17,'#8c9b8e');rect(c,x+dx,y-16,1,15,'#bdc1a2');}
- rect(c,x-12,y-20,24,7,'#544b41');
- polygon(c,[[x-15,y-17-u*20],[x-13,y-20],[x+12,y-20],[x+15,y-17-u*20]],'#9b7d59',ink);
- stroke(c,[[x-13,y-18-u*20],[x+13,y-18-u*20]],'#d0b282',2);
- if(!opened){rect(c,x-3,y-20,6,9,'#6f5e4c');rect(c,x-2,y-19,4,5,'#e0c28c');}
- if(o.requires&&!s.cleared.has(o.requires)){
-  polygon(c,[[x-8,y-21],[x-6,y-29],[x+3,y-30],[x+8,y-24],[x+5,y-19],[x-5,y-18]],'#8e9e8d','#5e746d');
-  stroke(c,[[x-4,y-25],[x,y-22],[x+4,y-26]],'#ddd3ac',1.5);
+ c.save();c.translate(x,y);
+ const b=brush(c),edge='#653b47',brass='#efb452',u2=u*(2-u);
+ b.oval(1,1,17,3.2,'#643b4c46');
+ // Back of the hinged lid rises behind the hollow rim.
+ if(u>0){
+  c.save();c.translate(0,-17);c.scale(1,u2);
+  b.box(-14,-15,28,17,5,'#c67248',edge,1.1);
+  b.box(-11.6,-12.5,23.2,12,3,'#884755','#ffcd76',1.25);
+  b.path('M-9 -9H8 M-9 -6H4',null,'#b76254');
+  b.box(-3,-16,6,3.5,1.5,brass,edge);c.restore();
  }
+ b.box(-14,-15,28,16,3,'#a35249',edge,1.2);
+ b.box(-12.8,-13,25.6,10,2,'#d9864c');
+ b.path('M-12 -7H12 M-4 -4H1 M3 -10H6',null,'#ad5c42');
+ for(const a of [-11.8,8]){
+  b.box(a,-15,3.8,15,1.3,brass,edge);
+  b.box(a+.25,-11,1.1,8,.5,'#fff3a7');b.oval(a+2,-3.2,.8,.8,edge);
+ }
+ b.box(-15,-19,30,7,3,'#ffcd77',edge,1.1);
+ b.box(-12.7,-17.8,25.4,4.5,2,'#553044');
+ if(u<1){
+  c.save();c.translate(0,-18);c.scale(1,1-u2);
+  b.box(-15,-7,30,12,5,'#c86445',edge,1.1);
+  b.box(-13.5,-5.6,27,7,3.5,'#ef9650');
+  b.path('M-11 -4H8M-6 0H2',null,'#ffce84',1.2);
+  for(const a of [-12,8])b.box(a,-6,4,10,1.7,brass,edge);
+  b.box(-3.4,1,6.8,8,2.4,brass,edge,1.15);
+  b.oval(0,4,1.3,1.3,edge);b.box(-.65,4,1.3,3,.5,edge);c.restore();
+ }
+ if(o.requires&&!s.cleared.has(o.requires)){
+  b.oval(0,-24,7,6.8,'#636277',edge,1);
+  b.oval(0,-24.5,5.55,5.3,'#8ba7a3','#e2cd93');
+  b.path('M-3 -25L0 -22L3 -25',null,'#fff8c5',1.4);
+ }
+ c.restore();
  if(!quiet&&age<1.1){
   c.save();c.globalAlpha=Math.min(1,(1.1-age)*4);
   for(let i=0;i<3;i++){

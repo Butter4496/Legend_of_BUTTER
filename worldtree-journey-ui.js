@@ -13,22 +13,22 @@ import {speechBubbles,speechLine} from './worldtree-speech.js?v=flow331';
 import {fieldNotices} from './worldtree-field-notices.js?v=flow331';
 import {sumpActionLabel} from './worldtree-sump-view.js?v=cycles308';
 import {freightActionLabel} from './worldtree-freight-status.js?v=flow331';
-import {rememberJunction} from './worldtree-waymarks.js?v=round333';
+import {rememberJunction} from './worldtree-waymarks.js?v=petal334';
 import {scoreFor} from './worldtree-score.js?v=audio232';
 import {chapterMemory} from './worldtree-return.js?v=voices189';
-import {notebookSeal} from './worldtree-waymark-art.js?v=round333';
+import {notebookSeal} from './worldtree-waymark-art.js?v=petal334';
 import {quickGear} from './worldtree-quick-gear.js?v=flow331';
 import {bindTouchControls} from './worldtree-touch.js?v=travel268';
 import {pantryShop} from './worldtree-pantry.js?v=flow331';
 import {breadHealing,breadCount,breadCapacity} from './worldtree-journey-forage.js?v=flow331';
 import {delivered,flaskStatus} from './worldtree-relief.js?v=dungeons293';
-import {journalEntry} from './worldtree-itinerary.js?v=round333';
-import {practiceIndex,chapterIllustration} from './worldtree-notebook.js?v=round333';
-import {mapBook} from './worldtree-map-book.js?v=round333';
-import {supplyPlaces} from './worldtree-resupply.js?v=round333';
+import {journalEntry} from './worldtree-itinerary.js?v=petal334';
+import {practiceIndex,chapterIllustration} from './worldtree-notebook.js?v=petal334';
+import {mapBook} from './worldtree-map-book.js?v=petal334';
+import {supplyPlaces} from './worldtree-resupply.js?v=petal334';
 import {SAVE,game,progress,position,pressDirection,tick,use,quickBowState,quickBow,interact,nearby,attack,primaryWeapon,toggleLantern,shoot,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=flow331';
 import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-world.js?v=flow331';
-import {createArtLibrary,renderer,atlas,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=round333';
+import {createArtLibrary,renderer,atlas,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=petal334';
 import {screenDensity} from './worldtree-render-density.js?v=quality314';
 import {musicFrame,binderySound,unlockSound,attuneSound,toolSound,slingSound,combatSound,foeSound,ropeSound,clothSound,glassSound,rootSound,mineSound,stoneSound,patrolSound,phialSound,passSound,thornSound} from './worldtree-sound.js?v=impact309';
 import {secondaryButtons} from './worldtree-secondary-press.js?v=touchflow102';
@@ -896,7 +896,7 @@ function warmDoor(from){
 function showField(){
  clearTimeout(arrivalTimer);arrival.hidden=true;failed=false;ready=true;acrossRoom=false;last=0;fieldSize='';
  fieldStage.setAttribute('aria-busy','false');
- if(!draw){draw=renderer(cv,art);icon($('slingIcon'),art,'sling');icon($('staffIcon'),art,'staff');icon($('dashIcon'),art,'bow');}
+ if(!draw){draw=renderer(cv,art);icon($('heartIcon'),art,'dropHeart');icon($('slingIcon'),art,'sling');icon($('staffIcon'),art,'staff');icon($('dashIcon'),art,'bow');}
  showIntro();refresh();
  if(!document.hidden){const view=travel.active?travel.arrive(s,trial):draw(s,trial);notices.place(s,view,speech.place(s,view));}
  if(!intro.open&&!book.open&&!pantry.isOpen())cv.focus({preventScroll:true});

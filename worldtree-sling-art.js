@@ -2,7 +2,7 @@
 // Muzzle and projectile share the same point in native 32 px world coordinates.
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {SLING_GRIP as grip} from './worldtree-sling-origin.js?v=bindery105';
-import {pebble} from './worldtree-pebble-art.js?v=field315';
+import {pebble} from './worldtree-pebble-art.js?v=petal334';
 
 const T=32,TAU=Math.PI*2,unit=n=>Math.min(1,Math.max(0,n));
 function block(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);}

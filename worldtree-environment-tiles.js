@@ -1,6 +1,5 @@
-// Each 64 x 64 drawing repeats over four by four world cells. The pixel grid
-// matches the atlas (two world units per dot) even on high-density canvases.
-// Closely spaced midtones keep mortar and grain behind the interactive pieces.
+import {brush} from './worldtree-field-miniatures.js?v=petal334';
+// All materials repeat every four world cells, independent of source density.
 const ramps={
  haul:['eabd82','c6946b','f9da9d','e5b77c'],fired:['e59269','c55d58','ffca85','df8664'],
  grass:['a8d875','86bf68','d0ea8d','9ed071'],wetGrass:['77c69a','59ac90','a4e19e','6cc096'],
@@ -16,96 +15,80 @@ const ramps={
  relicShroud:['6ab6a3','4a8891','9adaaf','61ab9f'],relicCrown:['e8cf9b','cba989','f9e5b9','dfc291']
 };
 const patterns=new WeakMap();
-export const ENV_TILE_BACKING_BYTES=Object.keys(ramps).length*64*64*4;
+const field=new Set(['grass','dirt']);
+const size=name=>field.has(name)?128:80;
+export const ENV_TILE_BACKING_BYTES=Object.keys(ramps).reduce((sum,name)=>sum+size(name)**2*4,0);
 export const ENV_TILE_BUDGET=1280*1024;
 
 function paint(q,name){
- const palette=ramps[name].map(color=>'#'+color);
- function bar(x,y,w,h,i){
-  q.fillStyle=palette[i];
-  q.fillRect(x,y,w,h);
-  if(x+w>64)q.fillRect(x-64,y,w,h);
- }
- bar(0,0,64,64,0);
+ const [base,dark,light,shade]=ramps[name].map(color=>'#'+color);
+ const b=brush(q);
+ q.fillStyle=base;q.fillRect(0,0,128,128);
  if(name==='grass'||name==='wetGrass'){
-  // Soft, stepped clusters keep the smallest grass distinct from cuttable plants.
-  for(const [x,y,w] of [[6,12,13],[42,38,16],[12,50,10],[35,4,7]]){
-   bar(x,y,w,4,3);bar(x+3,y-2,w-6,8,3);bar(x-2,y+1,4,2,3);
-   bar(x+w-3,y-1,6,2,3);bar(x+1,y-1,3,1,2);bar(x+5,y-3,3,1,2);
+  for(const [x,y,r]of [[21,26,13],[96,81,18],[37,104,14],[73,10,8],[114,42,9]]){
+   b.oval(x,y,r,4.3,shade+'c8');
+   b.oval(x-4,y-2,r*.58,5.2,shade+'9b',null,0,-.14);
+   b.oval(x-3,y-6,2.5,.81,light+'ac');
   }
-  // Low clover and scattered light flecks share the turf palette.
-  for(const [x,y] of [[9,16],[45,40],[32,25],[18,57]]){
-   bar(x,y,2,2,1);bar(x+2,y-1,2,2,3);bar(x,y-1,2,1,2);bar(x+3,y-2,2,1,2);
+  for(const [i,[x,y]]of [[9,17],[58,10],[105,24],[33,48],[79,59],[9,86],[54,97],[110,105],[23,117],[95,78],[60,68]].entries()){
+   q.save();q.translate(x,y);q.scale(i%2?1:-1,i%3?.81:1);
+   b.path('M-5 -3Q-1 -3 0 0Q0 -4 4 -5L1 0Q-3 1 -5 -3',dark);
+   b.path('M1 -3L3 -5M-4 -3L-3 -2',null,light,1.1);
+   if(i%3===0)b.oval(5,-1,1.7,.7,light);
+   q.restore();
   }
-  // Three kinds of low, non-interactive blades. No black rim like cuttable grass.
-  for(const [x,y]of [[2,9],[28,4],[50,13],[18,23],[40,31],[1,44],[25,51],[53,54]]){
-   bar(x,y,1,2,1);bar(x+1,y+1,1,2,1);bar(x+3,y,1,2,1);bar(x+4,y-1,1,2,1);
-   bar(x+1,y,1,1,2);bar(x+3,y-1,1,1,2);
-   if(x%2===0){bar(x+6,y+2,1,2,1);bar(x+7,y+1,1,2,2);}
-  }
-  for(const [x,y]of [[12,4],[40,7],[6,27],[28,34],[59,37],[42,47],[14,57],[37,61]]){
-   bar(x,y,2,1,2);bar(x+3,y-1,1,1,2);
+  for(const [x,y]of [[30,9],[79,27],[10,55],[57,45],[92,97],[48,115],[119,70],[26,75],[84,114]]){
+   b.oval(x,y,1.9,.86,light);b.oval(x+4,y-2,.8,.8,light);
   }
  }else if(name==='water'||name==='mire'){
-  for(const [x,y]of [[3,23],[37,48],[25,5]]){
-   bar(x,y,17,1,1);bar(x+7,y+1,14,1,1);bar(x+4,y-1,6,1,2);
-   bar(x+18,y,6,1,2);bar(x+23,y-1,3,1,2);
-  }
-  for(const [x,y,n]of [[0,4,5],[33,11,8],[17,23,6],[46,30,4],[4,38,7],[26,53,5],[55,57,6]]){
-   bar(x,y,n,1,1);bar(x+n,y-1,3,1,1);bar(x+1,y-1,n-2,1,2);bar(x+n+1,y-2,3,1,2);
-   if(n>6){bar(x+2,y-1,3,1,3);bar(x+3,y-3,1,4,3);}
+  for(const [x,y,n]of [[5,11,11],[73,9,22],[27,26,20],[94,44,25],[8,66,30],[58,82,24],[79,102,34],[25,116,13],[55,54,11]]){
+   q.save();q.translate(x,y);q.scale(n/20,1);
+   b.path('M0 1 Q6 -2 14 0L20 -1',null,dark+'af',1.6);
+   b.path('M2 0Q5 -2 12 -1',null,light,1.25);
+   b.oval(16,-2,2,.7,shade+'bf');q.restore();
   }
  }else if(['haul','fired','cinder','dirt','loam','foundry','cavern'].includes(name)){
-  if(name!=='cinder')for(const [x,y]of [[3,32],[44,9],[18,54],[34,24]]){
-   bar(x,y,14,3,3);bar(x+4,y-1,7,5,3);bar(x+13,y+1,3,1,3);
-   bar(x+2,y-1,2,1,2);bar(x+6,y+1,3,1,1);
+  for(const [x,y,w]of [[21,68,17],[96,20,20],[43,105,13],[76,48,15],[104,96,8]]){
+   b.oval(x,y,w,4,shade+'91',null,0,-.05);
+   b.oval(x+3,y-1,w*.45,5,shade+'65');
   }
-  for(const [x,y,n]of [[6,3,3],[38,8,2],[40,10,5],[14,16,2],[57,21,3],[33,26,3],[1,34,4],[40,42,2],[6,57,2],[26,59,3],[46,49,4],[55,5,2],[20,40,5]]){
-   bar(x,y,n,1,1);bar(x+1,y+1,n,1,2);
-   if(n>3){bar(x+1,y-1,n-2,1,1);bar(x+6,y-2,1,1,1);}
+  for(const [x,y,n]of [[12,7,3],[72,15,2],[85,23,4],[28,32,2],[114,42,3],[66,52,2],[6,68,4],[80,84,2],[12,114,2],[52,118,3],[92,98,3],[110,10,2],[40,80,4],[104,73,2]]){
+   b.oval(x,y+1,n,.95,light+'bf');b.oval(x,y,n*.93,1.2,dark+'e0');
+   if(n>2)b.oval(x+6,y-2,1,.8,dark);
   }
  }else if(name==='wood'||name==='relicBow'){
+  q.fillStyle=dark;q.fillRect(0,0,128,128);
   for(let row=0;row<8;row++){
-   const x=[2,28,50,17,40,10,36,55][row],y=row*8;
-   bar(0,y,64,1,1);bar(0,y+1,64,1,3);bar(x,y,1,8,1);
-   bar((x+2)%64,y+1,18+row*3,1,2);bar(x,y+1,1,1,3);
-   bar(x+2,y+3,1,1,1);bar((x+61)%64,y+3,1,1,1);
-   if(row%3===1){bar((x+11)%64,y+4,7,1,3);bar((x+13)%64,y+3,3,3,3);bar((x+14)%64,y+4,2,1,1);}
-   bar((x+21)%64,y+2,9,1,2);bar((x+53)%64,y+4,6,1,3);
-   bar((x+32)%64,y+6,14,1,3);bar((x+39)%64,y+5,5,1,3);
+   const a=[4,56,100,34,80,20,72,110][row],y=row*16;
+   for(const x of [a-128,a]){
+    b.box(x+.6,y+.7,126.8,14.6,2.3,row%3?base:shade);
+    b.box(x+2,y+1,123,1,1,light+'9a');
+    b.box(x+4,y+4,28+row*5,1,.5,light+'88');
+    b.box(x+50,y+10,36,1,.5,dark+'63');
+    for(const dx of [4,124])b.oval(x+dx,y+8,1,1,dark+'cb');
+    if(row%3===1){b.oval(x+35,y+9,7,2,null,dark+'77');b.oval(x+36,y+9,3,1,dark+'a4');}
+   }
   }
  }else{
-  const paving=name==='paving',step=paving?8:16;
-  for(let y=0;y<64;y+=step)for(let a=0;a<64;a+=16){
-   const x=a+(paving&&y%16?8:0),variant=(a/16*3+y/step)%5;
-   bar(x,y,16,step,1);bar(x+1,y+1,15,step-1,variant===2?3:0);
-   bar(x+2,y+1,variant===3?6:11,1,2);bar(x+1,y+2,1,paving?2:7,2);
-   bar(x+1,y+1,1,1,1);bar(x+15,y+step-1,1,1,1);
-   if(variant===1){bar(x+10,y+step-2,5,1,3);bar(x+13,y+step-3,2,1,3);}
-   if(variant===0){bar(x+4,y+3,3,1,2);bar(x+8,y+3,1,1,2);}
-   if(!paving){
-    bar(x+4,y+14,9,1,3);bar(x+14,y+5,1,8,3);
-    if(variant===3){bar(x+1,y+1,3,1,1);bar(x+1,y+2,1,2,1);bar(x+3,y+2,3,1,2);}
-    if(name==='relicStaff'||name==='relicRope'||name==='relicShroud'){
-     const vines=name==='relicShroud',ribbon=name==='relicRope';
-     const len=ribbon?5:vines?3:2;
-     for(let i=0;i<len;i++){
-      bar(x+2+i,y+2+len-i,1,1,3);bar(x+14-i,y+14-len+i,1,1,3);
-      if(ribbon){bar(x+13-i,y+2+len-i,1,1,3);bar(x+2+i,y+14-len+i,1,1,3);}
-     }
-     if(vines&&variant<2){bar(x+10,y+3,3,2,3);bar(x+9,y+5,2,2,3);bar(x+11,y+3,1,1,2);}
-    }
-    if(name==='marble'||name==='relicCrown'){
-     for(let j=0;j<4;j++){bar(x+3+j*2,y+11-j,2,1,3);bar(x+5+j*2,y+11-j,1,1,2);}
-    }
-    if(name==='roots'||name==='ash'||name==='relicSword'){
-     bar(x+10,y+1,1,2,1);bar(x+9,y+3,1,1,1);
-     if(variant===1){bar(x+8,y+4,1,2,1);bar(x+9,y+5,1,2,2);}
-    }
+  const paving=name==='paving',step=paving?16:32;
+  q.fillStyle=dark;q.fillRect(0,0,128,128);
+  for(let y=0;y<128;y+=step)for(let x=paving&&y%32?-16:0;x<128;x+=32){
+   const variant=((x+128)/16*3+y/step)%5;
+   b.box(x+.7,y+.65,30.6,step-1.3,3.45,variant===2?shade:base);
+   b.box(x+3,y+1.5,variant===3?13:21,1.35,.7,light+'bd');
+   b.box(x+1.6,y+3,1.2,paving?4:11,.6,light+'99');
+   b.box(x+8,y+step-3,18,1.45,.7,dark+'66');
+   if(variant===0){b.oval(x+9,y+6,2.3,.85,light);b.oval(x+15,y+5,1,.8,light);}
+   if(paving)continue;
+   q.save();q.translate(x,y);
+   if(['relicStaff','relicRope','relicShroud'].includes(name)){
+    b.path('M4 11Q10 10 11 4 M21 28Q22 22 28 21',null,dark+'85',1.2);
+    if(name==='relicRope')b.path('M21 4Q22 10 28 11 M4 21Q10 22 11 28',null,dark+'85',1.2);
+    if(name==='relicShroud')b.oval(22,8,3,1.5,light+'80',null,0,-.65);
    }
-   if(!paving&&name!=='ash'){
-    for(const [dx,dy]of [[1,1],[15,1],[1,15],[15,15]])bar(x+dx,y+dy,1,1,1);
-   }
+   if(name==='marble'||name==='relicCrown')b.path('M6 23Q11 21 19 15',null,light+'9b',1.2);
+   if(['roots','ash','relicSword'].includes(name)&&variant===1)b.path('M22 1L19 6L21 8L17 12',null,dark+'8c',1.1);
+   q.restore();
   }
  }
 }
@@ -116,32 +99,31 @@ export function materialPattern(c,art,name){
  const cache=patterns.get(sheet);
  if(cache.has(name))return cache.get(name);
  try{
-  const patch=document.createElement('canvas');patch.width=patch.height=64;
-  paint(patch.getContext('2d'),name);
+  const patch=document.createElement('canvas');patch.width=patch.height=size(name);
+  const q=patch.getContext('2d'),k=128/size(name);q.scale(1/k,1/k);paint(q,name);
   const pattern=c.createPattern(patch,'repeat');
-  if(pattern){pattern.setTransform({a:2,d:2});cache.set(name,pattern);}
+  if(pattern){pattern.setTransform({a:k,d:k});cache.set(name,pattern);}
   return pattern;
  }catch{return null;}
 }
 export function materialFill(c,art,name,x=0,y=0,width=800,height=544){
  const pattern=materialPattern(c,art,name);if(!pattern)return false;
- const smoothing=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.fillStyle=pattern;c.fillRect(x,y,width,height);c.imageSmoothingEnabled=smoothing;return true;
+ const smoothing=c.imageSmoothingEnabled;c.imageSmoothingEnabled=true;c.fillStyle=pattern;c.fillRect(x,y,width,height);c.imageSmoothingEnabled=smoothing;return true;
 }
 
-// Draw all branches into one low-resolution coverage mask, so a crossing
+// Draw all branches into one world-pixel coverage mask, so a crossing
 // never has a fringe across the middle. Only for the static room background.
 export function terrainEdge(c,art,name,trace){
  const pattern=materialPattern(c,art,name);if(!pattern)return false;
  try{
-  const w=400,h=272,mask=document.createElement('canvas');mask.width=w;mask.height=h;
-  const q=mask.getContext('2d',{willReadFrequently:true});q.scale(.5,.5);
+  const w=800,h=544,mask=document.createElement('canvas');mask.width=w;mask.height=h;
+  const q=mask.getContext('2d',{willReadFrequently:true});
   q.lineJoin=q.lineCap='round';trace(q);
   const bytes=q.getImageData(0,0,w,h).data;
   mask.width=mask.height=0;
   const inside=(x,y)=>bytes[4*(Math.min(h-1,Math.max(0,y))*w+Math.min(w-1,Math.max(0,x)))+3]>=128;
-  const water=name==='water',paved=name==='paving',witch=name==='cinder';
-  const [lip,dark,mid,shine]=water?['#bfe38a','#52506a','#a47660','#a6e4f1']:
-   paved?['#f7e8be','#b89a79','#d1b994','#f6d48c']:
+  const paved=name==='paving',witch=name==='cinder';
+  const [lip,dark,mid,shine]=paved?['#f7e8be','#b89a79','#d1b994','#f6d48c']:
    name==='haul'?['#e8ae62','#b9775e','#d18848','#ffe78d']:
    name==='fired'?['#f9ad46','#a34c50','#b74740','#ffcd50']:
    witch?['#ffbf99','#b8728b','#dc7980','#ffc89e']:['#cee987','#9dc769','#dfb871','#ffe3a0'];
@@ -152,44 +134,31 @@ export function terrainEdge(c,art,name,trace){
     const on=inside(x,y);
     if(on&&run<0)run=x;
     if(run>=0&&(!on||x===w-1)){
-     band.rect(2*run,2*y,2*(x-run+Number(on)),2);run=-1;
+     band.rect(run,y,x-run+Number(on),1);run=-1;
     }
     if(!on)continue;
     const north=!inside(x,y-1),south=!inside(x,y+1),east=!inside(x+1,y),west=!inside(x-1,y);
     if(north||south||east||west){
      const n=((x*17+y*29)^(x*y*3+y*7))&31;
-     spots.push([2*x,2*y,n,north?1:south?-1:0,west?1:east?-1:0]);
+     spots.push([x,y,n,north?1:south?-1:0,west?1:east?-1:0]);
     }
    }
   }
   c.save();
   try{
-  c.imageSmoothingEnabled=false;c.fillStyle=pattern;c.fill(band);
-  const dot=(x,y,color,w=2,h=2)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
-  // Long banks have a soil face on the north and reflected light at the toe.
+  c.imageSmoothingEnabled=true;c.fillStyle=pattern;c.fill(band);
+  const dot=(x,y,color,w=1,h=1)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
+  // The path remains continuous under the flecks along its shoulder.
   for(const [x,y,n,dy,dx]of spots){
-   if(water){
-    if(dy===1){
-     dot(x,y,dark,2,10);dot(x,y,mid,2,6);dot(x,y,lip);
-     if(n%5===0)dot(x,y+4,'#785768',2,4);
-     dot(x,y+10,n%6<4?shine:'#4088af');
-    }else{
-     dot(x,y,dark);
-     dot(x+2*dx,y+2*dy,n%3?shine:'#4182af');
-     if(dx)dot(x-2*dx,y,lip);
-    }
-   }else if(paved){
-    dot(x,y,dy>0?lip:dark,2,dy?1:2);
-    if(n%6===0)dot(x+2*dx,y+2*dy,mid);
+   if(paved){
+    dot(x,y,dy>0?lip:dark);
+    if(n%9===0)dot(x+dx,y+dy,mid);
    }else{
-    // Small broken shoulders soften the transition into turf. Preserve
-    // the full path footprint under all of these one-dot accents.
-    dot(x,y,n%3?mid:dark,dx?1:2,dy?1:2);
-    if(n%5===0)dot(x+2*dx,y+2*dy,mid);
-    if(n%7===1)dot(x+4*dx,y+4*dy,shine);
-    if(n%6===0){
-     dot(x,y-2,dark);dot(x+2,y-3,lip,2,1);
-     if(dx)dot(x-2*dx,y-2,lip);
+    dot(x,y,mid+'c0');
+    if(n%5===0)dot(x+dx*2,y+dy*2,mid+'b0',1.5,1);
+    if(n%11===1)dot(x+4*dx,y+4*dy,shine,1.8,1);
+    if(n%12===0){
+     dot(x-dx,y-dy,dark+'ad',1.5,1.6);dot(x-2*dx,y-2*dy,lip,2,1);
     }
    }
   }

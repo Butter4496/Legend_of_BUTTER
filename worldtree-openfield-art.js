@@ -1,9 +1,9 @@
-import {environmentGrove,environmentProp} from './worldtree-environment-art.js?v=soft332';
+import {environmentGrove,environmentProp} from './worldtree-environment-art.js?v=petal334';
 import {SOUTH_FIELD} from './worldtree-openfield-layout.js?v=purpose316';
-import {rootedScenery} from './worldtree-journey-scenery.js?v=round333';
-import {drawGrove} from './worldtree-groves.js?v=soft332';
-import {craft,rect,stroke,sample} from './worldtree-fieldcraft-art.js?v=round333';
-import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=soft332';
+import {rootedScenery} from './worldtree-journey-scenery.js?v=petal334';
+import {drawGrove} from './worldtree-groves.js?v=petal334';
+import {craft,rect,stroke,sample} from './worldtree-fieldcraft-art.js?v=petal334';
+import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=petal334';
 const T=32;
 // Trace only the outside edges of a terrain region. Internal tile boundaries
 // never become cliff faces, grass plinths or lines across the stream.
@@ -65,17 +65,18 @@ export function openFieldFloor(c,map,art,{walls,bridge}){
  const forest=shape(terrainContours(terrain,t=>t==='F'),13),water=shape(terrainContours(terrain,t=>t==='W'||t==='B'),19);
  c.fillStyle=meadow?(environmentGrove(c,art)??'#426d60'):'#95ac7f';c.fill(forest);
  // A single level of grass surrounds the river. Only the shoreline has a rim.
- if(!terrainEdge(c,art,'water',q=>q.fill(water))){
- c.lineWidth=5;c.strokeStyle=meadow?'#b4be77':'#b4bc91';c.stroke(water);c.fillStyle='#81aa9b';c.fill(water);
- c.lineWidth=1.2;c.strokeStyle=meadow?'#497b70':'#739b89';c.stroke(water);
- c.save();c.clip(water);
- const pond=materialFill(c,art,'water');
- if(!pond)for(let y=5;y<544;y+=17)for(let x=3;x<800;x+=31){
-  const n=sample(x,y);if(n%4===0)continue;const a=x+n%15,b=y+(n>>>5)%9;
-  stroke(c,[[a-5,b],[a,b-1],[a+6,b-1]],n%3?'#a9c7af':'#709d92',1);
+ const pond=materialPattern(c,art,'water');
+ c.save();c.imageSmoothingEnabled=true;
+ c.lineWidth=4;c.strokeStyle='#c1dc7b';c.stroke(water);
+ c.fillStyle='#735362';c.fill(water);
+ c.clip(water);
+ // Offset the same smooth contour to expose soil beneath the turf.
+ for(const [d,ink]of [[1.4,'#a47761'],[5.4,'#694d5e'],[6.8,pond??'#459ece']]){
+  c.save();c.translate(0,d);c.fillStyle=ink;c.fill(water);
+  if(d===6.8){c.lineWidth=1.2;c.strokeStyle='#41758a';c.stroke(water);}
+  c.restore();
  }
  c.restore();
- }
  walls();
  // Water leaves the city through a culvert, rather than passing over a wall.
  const cx=16.5*T;c.fillStyle='#667d72';c.beginPath();c.moveTo(cx-12,69);c.lineTo(cx-12,60);c.quadraticCurveTo(cx,43,cx+12,60);c.lineTo(cx+12,69);c.fill();

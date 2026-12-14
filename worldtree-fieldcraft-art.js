@@ -1,6 +1,6 @@
-import {masonryDepth} from './worldtree-room-backdrop.js?v=round333';
-import {materialFill} from './worldtree-environment-tiles.js?v=soft332';
-import {environmentProp,environmentFurniture,environmentRegional} from './worldtree-environment-art.js?v=soft332';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=petal334';
+import {materialFill} from './worldtree-environment-tiles.js?v=petal334';
+import {environmentProp,environmentFurniture,environmentRegional} from './worldtree-environment-art.js?v=petal334';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=round333';
 import {alongPassage,distanceToEdge} from './worldtree-passages.js?v=secrets194b';
 // All field objects share Butter's top-left light and a pivot on the collision cell.
@@ -104,12 +104,12 @@ export function banks(c,map,solidGround,col,depth,passages=[]){
   }
   clip.closePath();
  }
- c.save();c.translate(0,depth+2);c.fillStyle=col.dark;c.fill(clip);c.translate(0,-2);c.fillStyle=col.rock;c.fill(clip);
- c.translate(0,-depth+2);c.fillStyle=col.lip;c.fill(clip);c.restore();
+ c.save();c.translate(0,depth+1.15);c.fillStyle=col.dark;c.fill(clip);c.translate(0,-1.15);c.fillStyle=col.rock;c.fill(clip);
+ c.translate(0,-depth+1.35);c.fillStyle=col.lip;c.fill(clip);c.restore();
  for(const {pts,side,k} of edges){
   if(side!==2)continue;
   const [x,y]=pts[2];
-  stroke(c,[[x+3,y+3],[x+1,y+Math.max(4,depth-2)],[x-3,y+depth]],col.dark);
+  if(k%3!==0)stroke(c,[[x+3,y+3],[x+1,y+Math.max(4,depth-2)],[x-3,y+depth]],col.dark,.74);
   if(k%3===1)stroke(c,[[x+5,y+3],[x+9,y+2],[x+13,y+3]],col.lip);
   if(col.foam&&k%4!==0)stroke(c,[[x-9,y+depth+4],[x-4,y+depth+5],[x+2+(k>>>3)%8,y+depth+5]],col.foam);
  }
@@ -118,18 +118,14 @@ export function banks(c,map,solidGround,col,depth,passages=[]){
 export function bankRim(c,{edges,foam,lip},color){
  for(const {pts,side,k} of edges){
   const [x,y]=pts[2],[a,b]=sides[side];
-  // Trace the actual bevel in two-pixel steps. The raised turf sits inland,
-  // leaving the bridge mouth and waterline clear.
   if(foam){
-   for(let i=1;i<pts.length;i++){
-    const [px,py]=pts[i-1],[ex,ey]=pts[i],n=Math.ceil(Math.hypot(ex-px,ey-py)/2);
-    for(let j=0;j<n;j++){
-     const X=Math.floor((px+(ex-px)*j/n-a)/2)*2,Y=Math.floor((py+(ey-py)*j/n-b)/2)*2;
-     rect(c,X,Y,2,2,lip);
-     if((j+k+i)%5<3)rect(c,X-2*a,Y-2*b,2,2,color);
-    }
-   }
-   if(side!==2&&k%4===0)rect(c,x+a*4,y+b*4,a?2:6,b?2:6,foam);
+   // A thin unbroken grass lip follows the real contour. Cut-in tufts and
+   // glints vary by bank segment without extending the walkable floor.
+   c.save();c.lineCap='round';c.lineJoin='round';
+   stroke(c,pts.map(([u,v])=>[u-a*.5,v-b*.5]),lip,1.3);
+   stroke(c,pts.slice(1,4).map(([u,v])=>[u-a*1.6,v-b*1.6]),color,1.05);
+   if((side===1||side===3)&&k%4===0)stroke(c,[[x+a*4-b*3,y+b*4-a*3],[x+a*4.7,y+b*4.7],[x+a*4+b*3,y+b*4+a*3]],foam,.92);
+   c.restore();
   }
   if(k%3===0)continue;
   const sx=x-a*2,sy=y-b*2;

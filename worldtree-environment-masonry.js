@@ -1,5 +1,6 @@
-import {environmentSprite} from './worldtree-environment-art.js?v=soft332';
-import {materialPattern} from './worldtree-environment-tiles.js?v=soft332';
+import {brush} from './worldtree-field-miniatures.js?v=petal334';
+import {environmentSprite} from './worldtree-environment-art.js?v=petal334';
+import {materialPattern} from './worldtree-environment-tiles.js?v=petal334';
 
 // Connected, pixel-registered masonry. These paints use the existing span and
 // threshold geometry; they do not invent extra platforms, doors or collisions.
@@ -55,31 +56,60 @@ export function masonryWall(c,art,left,right,feet,{sacred=false,height=32,battle
 export function masonryBridge(c,art,id,left,right,top,height){
  if(!art?.eliasAtlas)return false;
  const w=right-left,bottom=top+height,wood=id!=='southwall',steel=id==='freightCut';
- rect(c,left-3,top,w+6,height+7,'#48476b');
+ c.save();const b=brush(c);
+ b.box(left-3,top,w+6,height+7,5,'#474567a0');
  if(!wood){
-  rect(c,left,top,w,height,materialPattern(c,art,'paving')??stone.face);
-  rect(c,left,bottom,w,10,stone.shade);rect(c,left,bottom,w,2,stone.light);
+  b.box(left,top,w,height+10,4,stone.shade,stone.edge,1);
+  b.box(left,top,w,height,3,materialPattern(c,art,'paving')??stone.face);
   for(let x=left+10;x<right-24;x+=43){
-   c.beginPath();c.moveTo(x,bottom+11);c.bezierCurveTo(x+1,bottom-2,x+25,bottom-2,x+26,bottom+11);c.closePath();c.fillStyle='#315d82';c.fill();
-   rect(c,x+6,bottom+1,12,2,stone.cap);rect(c,x+1,bottom+5,4,3,stone.face);rect(c,x+20,bottom+5,4,3,stone.face);
+   c.save();c.translate(x,bottom);
+   b.path('M0 10C1 -3 25 -3 26 10Z','#285984');
+   b.path('M-1 9C1 -5 25 -5 27 9',null,stone.edge,4);
+   b.path('M-1 9C1 -5 25 -5 27 9',null,stone.face,2.75);
+   b.box(9,-2,8,5,1.6,stone.cap,stone.edge);c.restore();
   }
   for(const y of [top-3,bottom-3]){
-   rect(c,left-1,y,w+2,5,stone.edge);rect(c,left,y,w,2,stone.light);rect(c,left,y+2,w,2,stone.cap);
-   for(const x of [left,right-5]){rect(c,x-2,y-4,9,8,stone.shade);rect(c,x-2,y-5,9,3,stone.light);}
+   b.box(left-1,y,w+2,5.4,2,stone.cap,stone.edge);
+   b.box(left,y+.5,w,1.6,.8,stone.light);
+   for(let a=left+18;a<right-9;a+=22)b.box(a,y+.55,.8,4,.38,stone.joint);
+   for(const x of [left,right-5]){
+    b.box(x-2,y-4,9,9,2.7,stone.face,stone.edge);
+    b.oval(x+2.5,y-4,5.5,3.2,stone.cap,stone.edge,.88);
+    b.oval(x+1,y-5,3,1,stone.light);
+   }
+  }
+ }else if(!steel){
+  b.box(left,top,w,height+3,3,'#815052','#623e4b');
+  for(let x=left+1,i=0;x+4<right;x+=9,i++){
+   b.box(x,top,8.4,height,1.6,i%3?'#df9c61':'#d58b53','#8d5150',.68);
+   b.box(x+1,top+2,1,height-4,.5,'#ffd688');
+   b.box(x+4,top+7,1,i%2?8:13,.5,'#b56c4b');
+   for(const y of [top+3,bottom-4])b.oval(x+4,y,.96,.9,'#7d4a48');
+  }
+  for(const y of [top-1,bottom-1]){
+   for(let x=left+2;x<right;x+=28){
+    if(x+28<right){
+     c.save();c.translate(x,y);
+     b.path('M0 -4Q14 2 28 -4',null,'#723e43',2.7);
+     b.path('M0 -4Q14 2 28 -4',null,'#faca7e',1.25);c.restore();
+    }
+    b.box(x-2.4,y-6,5.8,11,2,'#a15d45','#6a3846');
+    b.oval(x+.5,y-6,3.4,2.3,'#ffda96','#6a3846');
+   }
   }
  }else{
-  const p=steel?['#615e7b','#94a4b7','#c3dad9','#453a50']:['#98595a','#d88d55','#ffce8a','#604359'];
+  const p=['#615e7b','#94a4b7','#c3dad9','#453a50'];
   rect(c,left,top,w,height,p[0]);
-  for(let x=left+1,i=0;x<right;x+=steel?16:9,i++){
-   const board=Math.min(steel?14:7,right-x);rect(c,x,top+1,board,height-2,p[1]);rect(c,x,top+1,1,height-2,p[2]);
-   if(steel){
+  for(let x=left+1,i=0;x<right;x+=16,i++){
+   const board=Math.min(14,right-x);rect(c,x,top+1,board,height-2,p[1]);rect(c,x,top+1,1,height-2,p[2]);
+   if(board>=7){
     for(const row of [top+10,bottom-18]){
      rect(c,x+2,row,board-4,8,p[0]);rect(c,x+2,row,board-6,6,'#7282a1');
      rect(c,x+2,row+8,board-4,2,p[2]);
     }
     rect(c,x+2,top+26,board-4,8,'#737f9e');
     for(const a of [2,8])rect(c,x+a,top+28,4,4,p[2]);
-   }else if(i%3===1)rect(c,x+3,top+9,1,Math.max(1,height-17),p[0]);
+   }
    for(const y of [top+3,bottom-5])rect(c,x+2,y,2,2,p[3]);
   }
   for(const y of [top-2,bottom-2]){
@@ -87,5 +117,5 @@ export function masonryBridge(c,art,id,left,right,top,height){
    for(let x=left+2;x<right;x+=28){rect(c,x,y-4,4,9,p[0]);rect(c,x,y-5,4,2,p[2]);}
   }
  }
- return true;
+ c.restore();return true;
 }

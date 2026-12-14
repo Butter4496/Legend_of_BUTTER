@@ -1,17 +1,19 @@
-import {drawGrove} from './worldtree-groves.js?v=soft332';
-import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=soft332';
+import {fireStair,pier,steppingStone,boulder} from './worldtree-waterside-art.js?v=petal334';
+import {brush,miniature} from './worldtree-field-miniatures.js?v=petal334';
+import {drawGrove} from './worldtree-groves.js?v=petal334';
+import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=petal334';
 import {OBJECT_EDGE} from './worldtree-object-ink.js?v=round333';
 import {FIELD_SIZE,MONSTER_SCALE} from './worldtree-monster-style.js?v=actors183';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {packTell,packBody} from './worldtree-highpass-art.js?v=round333';
-import {patrolTell,patrolBody} from './worldtree-patrol-art.js?v=round333';
-import {lakePiece,lakeDepth,lakeBeyond,lakeBotanics,school,wetArch,lakeLock,lakeChannel} from './worldtree-lakeside-art.js?v=round333';
+import {packTell,packBody} from './worldtree-highpass-art.js?v=petal334';
+import {patrolTell,patrolBody} from './worldtree-patrol-art.js?v=petal334';
+import {lakePiece,lakeDepth,lakeBeyond,lakeBotanics,school,wetArch,lakeLock,lakeChannel} from './worldtree-lakeside-art.js?v=petal334';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {roadRuns} from './worldtree-passages.js?v=secrets194b';
-import {craft,banks,bankRim,localDetails,refugeHouse} from './worldtree-fieldcraft-art.js?v=round333';
+import {craft,banks,bankRim,localDetails,refugeHouse} from './worldtree-fieldcraft-art.js?v=petal334';
 import {FORD,SLUICES,LAKE_CHANNEL} from './worldtree-journey-world.js?v=flow331';
 import {fordGap,freeWater,sluiceLift,weightPosition,weightApproach} from './worldtree-river.js?v=flow331';
-import {rootedScenery,twinkle} from './worldtree-journey-scenery.js?v=round333';
+import {rootedScenery,twinkle} from './worldtree-journey-scenery.js?v=petal334';
 import {foePosition} from './worldtree-journey-combat.js?v=flow331';
 import {drawMonsterFrame} from './worldtree-monster-frame.js?v=grip324';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
@@ -39,39 +41,38 @@ function n(x,y){const a=Math.imul(x+1789,374761393)+Math.imul(y+819,668265263);r
 const px=p=>[(p.x+.5)*T,(p.y+.5)*T];
 export const paths={falls:[[[23,10],[18,10],[15,10]],[[19,10],[17,8],[15,6]],[[11,10],[8,10],[5,8],[2,6]],[[11,6],[6,6],[1,6]]],lake:[[[23,10],[20,10],[18,11],[11,12],[7,11],[1,11]],[[8,11],[7,9],[7,5],[7,3]]],hearth:[[[7,15],[7,11],[8,6],[13,6],[16,6],[17,8],[17,13]]],foot:[[[22,5],[17,5],[16,7],[16,10],[21,10],[22,9]],[[16,10],[17.4,10.25],[18,11],[18,12]]]};
 paths.lake.push([[11,9],[10,9],[10,8]]);
-function cliff(c,x,y,w,h,col){
- for(let i=0;i<w;i+=2){
-  const k=i%18,top=y+2*Math.max(0,3-Math.floor(Math.min(i,w-i)/2)),bottom=y+h-(k===0?2:0);
-  pixel(c,x+i,top,2,bottom-top+2,'#55314d');
-  pixel(c,x+i,top+2,2,bottom-top-2,k===0?'#71354b':k<=6?'#c46b46':'#9d4946');
-  pixel(c,x+i,top+2,2,6,k===0?'#bb754c':'#e59c54');
-  pixel(c,x+i,top,2,2,'#ffd985');
-  if(k>6&&k<16)pixel(c,x+i,top+10,2,2,'#783e47');
-  if(k===4&&h>22)pixel(c,x+i,top+14,2,6,'#eb9856');
+function cliff(c,x,y,w,h){
+ c.save();const b=brush(c);
+ b.box(x,y,w,h,6,'#984c48','#713f49',.92);
+ const n=Math.ceil(w/14);
+ for(let j=0;j<n;j++){
+  const a=x+j*w/n,r=w/n,v=(j*3+Math.round(y))%5;
+  b.box(a+.25,y+1,r-.4,h-2-v*.55,4.3,v%2?'#b8604a':'#bb684b','#84434b',.84);
+  b.box(a+1,y+2,r-3,h*.58,3.5,'#d77a4a');
+  b.box(a+1.6,y+1,r-3,6+v,2.8,'#e99e54');
+  b.box(a+2,y+1,r-4,2,1,'#ffdc8c');
+  b.box(a+2,y+10,1.5,3+v,.75,'#eba15e');
  }
+ c.restore();
 }
 function cascade(c,x,y,w,h,far=false){
  cliff(c,x-13,y-7,w+26,24);
- for(let i=0;i<w;i+=2){
-  const shift=n(i,4)%11,k=i%12;
-  pixel(c,x+i,y,2,h,k===0?'#248cd1':far?'#44c9ee':'#73e4f8');
-  pixel(c,x+i,y,2,4+shift%3*2,'#d3fff4');
-  if(k===4||k===6)pixel(c,x+i,y+4,2,h-6-shift,'#ecfff0');
-  if(k===10)pixel(c,x+i,y+h-14,2,12,'#b0fbff');
+ c.save();const b=brush(c);
+ b.box(x,y,w,h,4,far?'#42add7':'#4fbfe3');
+ for(let i=0;i<w-2;i+=4){
+  const rise=n(i,4)%11,k=i%12;
+  b.box(x+i,y,4,h-rise,2,k===0?'#3696ce':far?'#5ed9eb':'#8beaf7');
+  b.box(x+i,y,4,6+rise%5,2,'#d3fff4');
+  if(k===4)b.box(x+i,y+2,2.8,h-7-rise,1.4,'#ecfff0');
+  b.box(x+i+1,y+h-17+rise/2,1.5,11,.75,'#b0fbff');
  }
- for(let i=-4;i<=w;i+=8){
-  const a=x+i,b=y+h-n(i,3)%4*2;
-  pixel(c,a,b,10,10,'#7adff2');pixel(c,a-2,b+2,12,4,'#d6fff5');pixel(c,a,b,6,4,'#f2ffef');
-  pixel(c,a+4,b-6,2,4,'#e6ffff');pixel(c,a+2,b+12,6,2,'#7be6fa');
+ for(let i=0;i<=w;i+=7){
+  const a=x+i,d=y+h-n(i,3)%4;
+  b.oval(a,d,8,5,'#7adff2');b.oval(a-2,d-1,5,3,'#c5f7f3');
+  b.oval(a+2,d-3,4,3,'#eeffef');b.oval(a+4,d-9,1.45,1.8,'#e6ffff');
+  b.oval(a+2,d+7,4,.83,'#7be6fa');
  }
-}
-function boards(c,x,y,w,h){
- poly(c,[[x,y+3],[x+w,y+3],[x+w-2,y+h+5],[x+2,y+h+5]],'#78414b','#432840');
- for(let i=0;i<h;i+=7){
-  pixel(c,x,y+i,w,6,i%3?'#c07a47':'#e59554');pixel(c,x+2,y+i,w-4,1,'#ffd77c');
-  if(i%2)line(c,[[x+w*.34,y+i+4],[x+w*.51,y+i+3],[x+w*.69,y+i+3]],'#9d5141');
- }
- for(const dx of [3,w-5])for(const dy of [0,h-6]){pixel(c,x+dx-2,y+dy-3,5,9,'#613842');oval(c,x+dx,y+dy-3,3,2,'#debc86');}
+ c.restore();
 }
 function ledge(c,x,y,w,h){
  poly(c,[[x,y],[x+w*.3,y-7],[x+w*.61,y-6],[x+w*.83,y-10],[x+w,y-5],[x+w-5,y+h],[x+w*.7,y+h+3],[x+w*.32,y+h-2],[x+4,y+h+2]],'#76636a','#544c59');
@@ -86,14 +87,25 @@ function background(c,id,col){
   if(k%3===0)line(c,[[xx,yy+2],[xx+3,yy-2],[xx+5,yy-3],[xx+9,yy-3]],col.glint,1);
  }
  if(id==='falls'){
-  for(let i=0;i<5;i++)cliff(c,248+48*i,29+(i%2)*5,55,52,col);
-  cascade(c,376,48,48,73);cascade(c,428,51,26,58,true);
-  cliff(c,375,224,109,22,col);cascade(c,387,224,43,43);cascade(c,436,222,32,36,true);
- }else if(id==='lake'){
-  for(const [x,y] of [[109,200],[384,161],[521,242],[598,158],[267,69],[687,437]]){
-   oval(c,x,y,7,3,'#80a98e');oval(c,x+10,y-4,5,2,'#8fb39b');pixel(c,x+7,y-7,3,2,'#f3d2b4');
+  // The waterfall spills from a continuous shelf above the room.
+  cliff(c,257,-6,206,75);
+  cliff(c,298,19,154,57);
+  for(const x of [260,282,313,341,366,457]){
+   boulder(c,x,67+(x%9),1.21);
+   miniature(c,'bramble'+x%3,x-3,39+x%11,1.23);
   }
-  for(let i=0;i<4;i++)cliff(c,127+i*48,78+3*(i%2),57,27,col);
+  cascade(c,376,48,48,73);cascade(c,428,51,26,58,true);
+  cliff(c,375,224,109,22);cascade(c,387,224,43,43);cascade(c,436,222,32,36,true);
+ }else if(id==='lake'){
+  for(const [x,y] of [[109,200],[384,161],[521,242],[598,158],[687,437]]){
+   miniature(c,'lilies',x,y,.66);
+  }
+  // The cave sits in a low ridge, with the ends tapering into the lake.
+  cliff(c,142,76,192,31);
+  for(const [x,y,k]of [[143,96,.9],[166,95,1.48],[195,92,1.1],[218,94,1.6],[253,92,1.75],[282,91,1.1],[302,95,1.35],[327,94,1.1],[342,97,.61]]){
+   boulder(c,x,y,k);
+   if(x!==195&&x!==282&&x!==342&&x!==218)miniature(c,'bramble'+x%3,x-2,y-11*k,.7*k);
+  }
  }else if(id==='hearth'){
   for(const [x,y,w] of [[276,109,131],[474,87,127],[484,349,137],[136,225,48]]){
    const pts=[[x,y],[x+17,y-8],[x+w*.66,y-5],[x+w,y+3],[x+w-19,y+13],[x+13,y+10]];
@@ -104,13 +116,13 @@ function background(c,id,col){
    poly(c,[[x-7,y],[x-8,y-12],[x-4,y-21],[x+2,y-26],[x+7,y-20],[x+7,y-4],[x+4,y]],'#97737a','#634f5d');line(c,[[x-4,y-17],[x+1,y-22],[x,y-6]],'#c09086',2);
   }
  }else if(id==='foot'){
-  for(const [x,y,w,h] of [[9,66,137,27],[124,59,111,39],[223,78,140,25],[338,63,116,36],[435,62,165,26],[580,80,119,28],[684,64,101,38]])cliff(c,x,y,w,h,col);
+  for(const [x,y,w,h] of [[9,66,137,27],[124,59,111,39],[223,78,140,25],[338,63,116,36],[435,62,165,26],[580,80,119,28],[684,64,101,38]])cliff(c,x,y,w,h);
 
  }
 }
 function landmarks(c,id){
  if(id==='lake'){
-  boards(c,592,270,89,71);boards(c,631,207,28,68);
+  pier(c,631,207,28,68);pier(c,592,270,89,71);
   // The outflow remains in water beyond the ford, never across its dry path.
   for(const [y,w] of [[304,18],[314,22],[420,19],[431,16],[442,15],[452,21],[464,23]]){
    poly(c,[[176-w,y],[176+w,y-1],[178+w,y+11],[175-w,y+11]],'#90b1a4');line(c,[[171-w,y+4],[177-w,y+3],[180-w,y+4]],'#c0cfc0');
@@ -129,8 +141,13 @@ export function groove(c,rail){
  for(const d of [-5,5]){
   const pts=points.map(([x,y])=>[x+d,y+d]);line(c,pts,'#81746a',3);line(c,pts,'#c3ad8d');
  }
- const [x,y]=socket;oval(c,x,y,12,7,'#766d63');oval(c,x,y,9,5,'#958775');
- for(const sign of [-1,1]){pixel(c,x+sign*10-1,y-3,3,6,'#d5ad73');pixel(c,x+sign*10,y-3,1,2,'#f2d298');}
+ const [x,y]=socket;
+ c.save();const b=brush(c);
+ b.oval(x,y,12,7,'#ae7454','#693d4d',1);
+ b.oval(x,y-1,10,5.8,'#464054','#f5c073',1.5);
+ b.oval(x,y,6,3.1,'#666480','#8992a5');
+ for(const sign of [-1,1])b.oval(x+sign*10,y-1,1.7,2.7,'#ffcc78','#8b5043');
+ c.restore();
  const [gx,gy]=px(rail.gate);
  const cableY=rail===SLUICES.lake?LAKE_CHANNEL.top*T-14:gy-10;
  line(c,[[x,y-5],[x,cableY],[gx,cableY]],'#85796e',2);
@@ -165,8 +182,7 @@ export function riverFloor(c,map,art){
  if(id==='falls')for(const row of FORD.rows){
   for(let x=FORD.west;x<=FORD.east;x++){
    const [xx,yy]=px({x,y:row});const bank=x===FORD.west||x===FORD.east;
-   poly(c,[[xx-13,yy+2],[xx-9,yy-4],[xx+5,yy-6],[xx+12,yy-1],[xx+10,yy+4],[xx-5,yy+7]],bank?'#cbd0b3':'#76a3a0','#6e8e8b');
-   line(c,[[xx-10,yy],[xx-5,yy-3],[xx+2,yy-3]],bank?'#eee8cd':'#a9c3b2',2);
+   steppingStone(c,xx,yy,bank);
   }
  }
  if(id==='foot')drawGrove(c,map,art,rootedScenery);
@@ -237,6 +253,7 @@ export function riverDoor(c,s,art,door,locked,quiet){
   }
   return true;
  }
+ if(id==='lake'&&door.to==='hearth'){fireStair(c,...px(door),locked);return true;}
  if(id==='lake'&&door.to==='gabiaHall'){wetArch(c,s,art,door,locked,quiet);return true;}
  if(!riverScene(id))return false;
  const [x,y]=px(door);c.save();c.translate(x,y);
@@ -246,21 +263,32 @@ export function riverDoor(c,s,art,door,locked,quiet){
   for(let i=0;i<4;i++){pixel(c,-9-i,-3+i*4,19+i*2,3,['#786465','#957b70','#ac907a','#cfac8a'][i]);}
   for(const side of [-1,1]){pixel(c,side*16-2,-8,4,23,'#8f715d');pixel(c,side*16-1,-7,1,20,'#dbb88a');}
  }else if(door.to==='gabiaHall'||id==='hearth'&&(door.to==='lake'||door.to==='basaltRun')){
-  cliff(c,-19,-21,38,24,colors[id]);oval(c,0,-8,12,12,'#4d5151');
+  cliff(c,-19,-21,38,24);oval(c,0,-8,12,12,'#4d5151');
   for(let i=0;i<3;i++)pixel(c,-7-i,-4+i*4,14+i*2,3,['#6c7269','#9b9e88','#c5b59b'][i]);
   if(locked)for(let i=0;i<6;i++){
    const q=(s.clock*.4+i/6)%1;oval(c,-12+i*5+Math.sin(q*5)*2,4-q*16,5,3,'#a3b7b1');
   }
  }else{
   const horizontal=door.face==='left'||door.face==='right';if(!horizontal)c.rotate(Math.PI/2);
-  for(const d of [-1,1]){const yy=d*13;poly(c,[[-7,yy+2],[-4,yy-2],[1,yy-4],[5,yy],[4,yy+3]],'#909881','#727d72');line(c,[[-3,yy-2],[1,yy-3],[4,yy]],'#d8c9a4');}
+  for(const d of [-1,1])boulder(c,0,d*13,.37);
   if(locked){pixel(c,-2,-13,5,27,'#86745d');pixel(c,-1,-12,2,24,'#d6b389');}
  }
  c.restore();return true;
 }
 export const stonePosition=weightPosition;
 export function stoneArt(c,s,art,p){
- const [x,y]=px(p);craft(c,art,'sluiceWeight',x,y+9,.9);
+ const [x,y]=px(p);
+ c.save();c.translate(x,y);const b=brush(c);
+ b.oval(0,9,14,3,'#42344860');
+ b.box(-13,-9,26,19,5,'#64637a','#4f394d',1.15);
+ b.box(-12,-13,24,17,6,'#849caf','#494357',1.15);
+ b.box(-9,-11,17,5,2.5,'#bbced1');
+ b.box(-13.5,1,27,4,2,'#e3a259','#6f4b46',1);
+ for(const d of [-1,1])b.oval(d*8,8,2.9,2.65,'#534657','#40314a');
+ b.oval(0,1,6.6,6.6,'#eeaf5b','#714143',1.1);
+ b.oval(0,1,4.8,4.8,'#5290a5','#ffe394',1.1);
+ b.path('M0 -3Q6 4 0 4Q-6 4 0 -3','#b9f6ea');
+ c.restore();
  const work=weightApproach(s),push=s.events.findLast(e=>e.type==='push'),age=push?s.clock-push.t:Infinity;
  if(age<.26){
   const dx=push.at.x-push.from.x,dy=push.at.y-push.from.y,u=unit(age/.26);
