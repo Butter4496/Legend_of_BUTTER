@@ -1,4 +1,4 @@
-import {drawHeldStaff} from './worldtree-held-staff.js?v=quality314';
+import {drawHeldStaff} from './worldtree-held-staff.js?v=grip324';
 import {FINISHER,canFinish,finisherWind,firstDashContact} from './worldtree-finisher.js?v=impact309';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {firstCover} from './worldtree-patrol.js?v=volley252';

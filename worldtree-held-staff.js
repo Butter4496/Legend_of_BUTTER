@@ -1,5 +1,6 @@
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
-import {drawButter} from './worldtree-sprites.js?v=ground205';
+import {drawIfritBlade} from './worldtree-swing-weapon.js?v=grip324';
+import {butterFrame,drawButter} from './worldtree-sprites.js?v=grip324';
 
 // One round-cheeked whole-body sheet serves every action. The new two-hand
 // staff poses are baked whole cells; held props share the walking body's palm.
@@ -32,8 +33,45 @@ export function drawHeldStaff(c,art,x,feet,face,clock,options={},frame=heldStaff
  const phase=options.weaponPhase??(frame===5?.08:frame===6?.25:frame===7?.65:null);
  drawArmedButter(c,art,x,feet,face,clock,options,'staff',phase);
 }
+// Palm centres in the native187 sheet, in idle/blink/step 1..4 order.
+// Use the leading fist in profile and the same anatomical hand front/back.
+const swordHands={
+ down:[[64,167],[64,167],[67,167],[66,167],[64,167],[65,166]],
+ left:[[51,167],[52,167],[54,167],[55,167],[59,169],[56,167]],
+ right:[[117,167],[117,166],[116,167],[118,168],[113,168],[115,166]],
+ up:[[107,174],[106,174],[106,173],[107,172],[106,174],[106,174]]
+};
+const bladeTilt={left:.6,right:.6,down:.4,up:.58};
+const stepTilt=[0,0,0,-.035,0,.035];
+function carrySword(c,art,face,clock,options){
+ const frame=butterFrame(0,0,clock,options);
+ const [x,y]=swordHands[face][frame.pose];
+ const inProfile=face==='left'||face==='right';
+ const sx=frame.width/options.sourceLayout.cell,sy=frame.height/options.sourceLayout.height;
+ function blade(){
+  c.save();c.translate(frame.left+x*sx,frame.top+y*sy);
+  if(options.hurt&&Math.floor(clock*12)%2)c.globalAlpha*=.6;
+  if(!inProfile&&c.ellipse){
+   // Leave the original knuckles in front of the hilt. Clip only the
+   // equipment pass, never erase any of the body or the field beneath it.
+   c.beginPath();c.rect(-options.size,-options.size,2*options.size,2*options.size);
+   c.moveTo(7*sx,0);c.ellipse(0,0,7*sx,7*sy,0,0,Math.PI*2);c.clip('evenodd');
+  }
+  c.scale(face==='left'||face==='down'?-1:1,1);c.rotate(bladeTilt[face]+stepTilt[frame.pose]);
+  drawIfritBlade(c,art,options.size,7.5,46);c.restore();
+ }
+ if(inProfile)blade();
+ drawButter(c,art.butter,0,0,face,clock,options,frame);
+ if(!inProfile)blade();
+}
 export function drawArmedButter(c,art,x,feet,face,clock,options={},weapon='staff',phase=null){
- const {size=64,moving=false,walkPhase=clock*10,hurt=false}=options,unit=size/64,p=heldWeaponPose(face,phase,weapon);
+ const {size=64,moving=false,walkPhase=clock*10,hurt=false}=options;
+ if(weapon==='sword'&&phase===null&&art.butterLayout?.cell===168&&art.butterLayout.height===256){
+  c.save();c.translate(x,feet);
+  carrySword(c,art,face,clock,{...options,size,sourceLayout:art.butterLayout,attack:0});
+  c.restore();return;
+ }
+ const unit=size/64,p=heldWeaponPose(face,phase,weapon);
  const pose=moving?2+((Math.floor(walkPhase)%4+4)%4):phase===null?Number(clock%3.8>3.65):weapon==='sword'?(phase<.35?4:2):phase<.25?3:phase<.55?4:2;
  const [handX,handY]=palms[face][pose];
  c.save();c.translate(x+p.x*unit,feet+p.y*unit);c.rotate(p.lean);

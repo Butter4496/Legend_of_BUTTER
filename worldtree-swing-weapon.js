@@ -40,10 +40,14 @@ export function prepareSwingBody(art){
 function sword(c,art,mark,left,top,layout,size){
  const scale=size/layout.unit,grip=project(mark.grip,layout),dx=mark.tip[0]-mark.grip[0],dy=mark.tip[1]-mark.grip[1];
  c.save();c.translate(left+grip[0]*scale,top+grip[1]*scale);c.rotate(Math.atan2(dy,dx)-Math.atan2(-37,30));
- // Existing Ifrit treasure image; its pommel sits between the unchanged hands.
+ drawIfritBlade(c,art,size,18,40);c.restore();
+}
+// Both carry and attack sample the same blade at the same physical scale.
+// Grip coordinates are relative to the 51 by 57 treasure crop.
+export function drawIfritBlade(c,art,size,gripX,gripY){
  const k=(33/57)*(size/52),fine=art.studies?.naturalWidth===768,r=fine?2:1;
  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
- c.drawImage(fine?art.studies:art.treasures,133*r,3*r,51*r,57*r,-18*k,-40*k,51*k,57*k);c.restore();
+ c.drawImage(fine?art.studies:art.treasures,133*r,3*r,51*r,57*r,-gripX*k,-gripY*k,51*k,57*k);
 }
 export function drawSwordSwing(c,art,x,feet,face,clock,options,stage){
  const layout=art.butterLayout,size=options.size??52;

@@ -30,7 +30,8 @@ export function drawCharacterFrame(c, sheet, columns, col, row, x, y, width, hei
 
 const swordFrames = [6, 7, 8];
 const staffFrames = [3, 4, 2];
-export function drawButter(c, atlas, x, feet, face, clock, {size = CELL, moving = false, walkPhase = clock * 10, attack = 0, hurt = false, attackFrames = swordFrames,sourceLayout=null,quiet=true} = {}) {
+// Weapons use this same rounded origin and breathing stretch as the whole cell.
+export function butterFrame(x, feet, clock, {size = CELL, moving = false, walkPhase = clock * 10, attack = 0, attackFrames = swordFrames,sourceLayout=null} = {}) {
  let pose = Number(clock % 3.8 > 3.65);
  if (moving) pose = 2 + Math.floor(walkPhase) % 4;
  if (attack > 0) pose = attackFrames[attack > .15 ? 0 : attack > .065 ? 1 : 2];
@@ -38,11 +39,17 @@ export function drawButter(c, atlas, x, feet, face, clock, {size = CELL, moving 
  const breathing = !moving && attack <= 0 && clock % 3.2 > 1 && clock % 3.2 < 2.15;
  const layout=sourceLayout??{cell:CELL,unit:CELL,center:CELL/2,foot:FOOT_Y},scale=size/layout.unit;
  const stretch=breathing?(CELL+1)/CELL:1,width=layout.cell*scale,height=(layout.height??layout.cell)*scale*stretch;
+ return {pose,left:Math.round(x-layout.center*scale),top:Math.round(feet-layout.foot*scale*stretch),width,height};
+}
+
+export function drawButter(c, atlas, x, feet, face, clock, options={}, frame=butterFrame(x,feet,clock,options)) {
+ const {hurt=false,sourceLayout=null,quiet=true}=options;
+ const {pose,left,top,width,height}=frame;
  c.save();
  if (hurt && Math.floor(clock * 12) % 2) c.globalAlpha *= .6;
- drawCharacterFrame(c, atlas, layout.columns??9, pose, facingColumn[face] ?? 0,
-  Math.round(x-layout.center*scale),Math.round(feet-layout.foot*scale*stretch),width,height,
-  sourceLayout?{clock,quiet,smooth:layout.smooth??false,sourceHeight:layout.height??layout.cell}:null);
+ drawCharacterFrame(c, atlas, sourceLayout?.columns??9, pose, facingColumn[face] ?? 0,
+  left,top,width,height,
+  sourceLayout?{clock,quiet,smooth:sourceLayout.smooth??false,sourceHeight:sourceLayout.height??sourceLayout.cell}:null);
  c.restore();
 }
 
