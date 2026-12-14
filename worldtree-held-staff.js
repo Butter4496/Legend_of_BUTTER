@@ -1,6 +1,6 @@
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
-import {drawIfritBlade} from './worldtree-swing-weapon.js?v=grip324';
-import {butterFrame,drawButter} from './worldtree-sprites.js?v=grip324';
+import {drawIfritBlade} from './worldtree-swing-weapon.js?v=mantle340';
+import {butterFrame,drawButter} from './worldtree-sprites.js?v=mantle340';
 
 // One round-cheeked whole-body sheet serves every action. The new two-hand
 // staff poses are baked whole cells; held props share the walking body's palm.

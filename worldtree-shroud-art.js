@@ -3,11 +3,9 @@ import {environmentProp} from './worldtree-environment-art.js?v=petal334';
 import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
 import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=petal334';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=round333';
-import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
 import {mireWater,marshTrees,mirePiece,millHouse,passageArch,clothRails,handwheel,openEye,pupilAt,loomFitting} from './worldtree-mire-art.js?v=weave339';
 import {banks,bankRim,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=bloom337';
-import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {LOOM,lastEye,seamstressHome,gazeReason} from './worldtree-shroud.js?v=hop244';
 import {roadRuns} from './worldtree-passages.js?v=lane336';
 import {wardenPending} from './worldtree-mist-warden.js?v=hop244';
@@ -371,10 +369,6 @@ export function shroudProp(c,s,art,o,x,y,face){
   rect(c,x-9,y-12,18,5,bark);rect(c,x-7+a,y-11,12,3,amber);rect(c,x+a,y-14,3,5,'#d4b887');return true;
  }
  return false;
-}
-export function wearMantle(c,s,art,x,y){
- const side=facingColumn[s.face],row=9+(s.motion?Math.floor(s.clock*7)%2:0),size=46;
- drawActorFrame(c,art.ghosts,side*64,row*64,64,64,Math.round(x-size/2),Math.round(y-size*59/64),size,size,{clock:s.clock,quiet:art.actorQuiet??true});
 }
 export function shroudOver(c,s,p){
  if(s.exposure>.05){

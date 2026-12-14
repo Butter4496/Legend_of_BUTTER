@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {combatCell,drawCombatPose} from '../worldtree-butter-combat-poses.js';
-import {attack,game,progress,tick,use} from '../worldtree-journey.js';
+import {wearingHood} from '../worldtree-hood.js';
+import {attack,game,progress,tick,use,pressDirection} from '../worldtree-journey.js';
 import {STAFF} from '../worldtree-strikes.js';
 
-test('all 80 full-body cells stay inside the shipped atlas with the same foot anchor',()=>{
+test('rope and guard cells stay inside the shipped atlas with the same foot anchor',()=>{
  const png=readFileSync(new URL('../assets/worldtree-plush/treasure339.png',import.meta.url));
  const atlas={naturalWidth:png.readUInt32BE(16),naturalHeight:png.readUInt32BE(20)};
  const cells=new Set();
@@ -27,11 +28,9 @@ test('all 80 full-body cells stay inside the shipped atlas with the same foot an
    });
   }
   check({hook:{face,start:0,castTime:.09,end:.36}},'hook',[0,.05,.15,.32]);
-  check({worn:true,events:[{type:'veil',on:true,t:0}]},'shroud',[0,.09,.17,.28]);
-  for(const weapon of ['staff','sword'])check({melee:{face,weapon,start:0,fromShroud:true}},weapon,[0,.08,.12,.25]);
   check({melee:{face,weapon:'staff',start:0},p:{x:1,y:1},relicBoss:{id:'rope',hp:5,p:{x:2,y:1}},events:[{type:'guardHit',t:STAFF.wind}]},'guard',[0,.12,.2,.30]);
  }
- assert.equal(cells.size,80);
+ assert.equal(cells.size,32);
  assert.equal(drawCombatPose(ctx,null,{},60,100),false);
 });
 
@@ -41,15 +40,47 @@ test('the sword pose survives consuming the ambush bonus and returns to normal o
  s.foes=s.foes.filter(e=>e.id==='apple-bear');
  s.foes[0].until=6;
  use(s);tick(s,.1);
- assert.equal(combatCell(s).action,'shroud');
+ assert.ok(wearingHood(s));
+ assert.equal(combatCell(s),null);
  attack(s);
- assert.equal(combatCell(s).action,'sword');
+ assert.equal(s.melee.weapon,'sword');
+ assert.ok(!s.worn&&wearingHood(s));
  tick(s,.12);
  assert.equal(s.foes[0].hp,0);
- assert.equal(combatCell(s).frame,2);
+ assert.ok(wearingHood(s));
+ assert.equal(combatCell(s),null);
  const saved=progress(s);
- assert.equal(combatCell(game(saved,{campaign:true})),null);
+ assert.ok(!wearingHood(game(saved,{campaign:true})));
  assert.deepEqual(progress(s),saved);
  for(let i=0;i<21;i++)tick(s,1/60);
  assert.equal(combatCell(s),null);
+ assert.ok(!wearingHood(s));
+});
+
+test('one hood follows the real walking cycle, queued strike and recovery on both weapons',()=>{
+ for(const weapon of ['staff','sword']){
+  const owned=['staff','bow','sword','rope','shroud'];
+  const s=game({v:1,intro:3,scene:'works',p:{x:13,y:7},face:'left',owned,equipped:'shroud',dungeons:{cleared:owned}},{campaign:true});
+  s.foes=[];
+  use(s);
+  for(let i=0;i<30;i++)tick(s,1/60);
+  const save=progress(s);
+  assert.ok(wearingHood(game(save,{campaign:true})));
+  assert.ok(pressDirection(s,'left','key'));
+  for(let i=0;i<5;i++)tick(s,1/60);
+  assert.ok(s.motion&&wearingHood(s));
+  assert.equal(combatCell(s),null);
+  assert.ok(attack(s,weapon));
+  let raised=false,hit=false;
+  for(let i=0;i<60;i++){
+   tick(s,1/60);
+   if(s.melee){
+    assert.equal(s.melee.weapon,weapon);
+    assert.ok(!s.worn&&wearingHood(s));
+    assert.equal(combatCell(s),null);
+    if(s.melee.hit)hit=true;else raised=true;
+   }
+  }
+  assert.ok(raised&&hit&&!wearingHood(s));
+ }
 });

@@ -1,5 +1,5 @@
 import {SCENES} from './worldtree-journey-world.js?v=weave339';
-import {mapExits,pencilTrip,pencilTo} from './worldtree-atlas.js?v=weave339';
+import {mapExits,pencilTrip,pencilTo} from './worldtree-atlas.js?v=mantle340';
 import {BREAD_COST,breadCount,breadCapacity} from './worldtree-journey-forage.js?v=weave339';
 import {delivered,flaskStatus} from './worldtree-relief.js?v=dungeons293';
 import {restPlaces} from './worldtree-rest.js?v=weave339';

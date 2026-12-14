@@ -20,7 +20,7 @@ export async function loadButter(fine = false, read = loadSheet) {
 // Both resolutions share the same grid, world size and foot anchors. Limit
 // interpolation to the finer actor sheet so the terrain keeps its pixel edges.
 export function drawCharacterFrame(c, sheet, columns, col, row, x, y, width, height,style=null) {
- const cell = sheet.naturalWidth / columns;
+ const cell = (sheet.naturalWidth??sheet.width) / columns;
  if(style){const sourceHeight=style.sourceHeight??cell;drawActorFrame(c,sheet,col*cell,row*sourceHeight,cell,sourceHeight,x,y,width,height,{smooth:cell>=96,...style});return;}
  const previous = c.imageSmoothingEnabled;
  c.imageSmoothingEnabled = cell >= 96;

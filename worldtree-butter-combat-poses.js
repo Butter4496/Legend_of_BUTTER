@@ -1,10 +1,11 @@
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
+import {wearingHood} from './worldtree-hood.js?v=mantle340';
 import {STAFF} from './worldtree-strikes.js?v=gale327';
 import {BUTTER_WORLD_SIZE} from './worldtree-actor-density.js?v=focus187';
 import {bossOpen} from './worldtree-boss-cycles.js?v=weave339';
 
 // Whole-body clips include hands and weapon. Rows alternate horizontal/vertical.
-const strips={hook:0,shroud:2,staff:4,sword:6,guard:8};
+const strips={hook:0,guard:8};
 const cells={left:[0,0],right:[4,0],down:[0,1],up:[4,1]};
 function cell(action,face,frame){
  const [col,row]=cells[face];
@@ -15,14 +16,9 @@ function cast(face,age,reach,duration){
 }
 export function combatCell(s){
  const {clock,melee:m,hook:h,face,events}=s;
- if(s.finisher||s.motion?.dash||s.leap||s.glide)return null;
+ if(s.finisher||s.motion?.dash||s.leap||s.glide||wearingHood(s))return null;
  if(h)return cast(h.face,clock-h.start,h.castTime,h.end-h.start);
  if(m){
-  const age=clock-m.start;
-  if(m.fromShroud){
-   // Use the actual contact flag, including hit stop and a missed strike.
-   return cell(m.weapon,m.face,m.hit?(age<STAFF.wind+.10?2:3):(age<STAFF.wind*.43?0:1));
-  }
   const boss=s.relicBoss??s.uros;
   if(m.weapon!=='staff'||!boss?.hp)return null;
   if(!m.hit){
@@ -34,13 +30,6 @@ export function combatCell(s){
   if(!hit)return null;
   const recoil=clock-hit.t;
   return cell('guard',m.face,recoil<.055?1:recoil<.155?2:3);
- }
- if(s.worn){
-  const veil=events.findLast(e=>e.type==='veil'&&e.on);
-  const age=veil?clock-veil.t:Infinity;
-  // Let the normal full two-step gait carry the mantle during walking.
-  if(s.motion&&age>=.18)return null;
-  return cell('shroud',face,age<.07?0:age<.15?1:age<.22?2:age<.32?3:2);
  }
  if(s.motion)return null;
  const rope=events.findLast(e=>e.type==='throwRope'||e.type==='relicTied');

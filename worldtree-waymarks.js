@@ -1,7 +1,7 @@
 import {SCENES} from './worldtree-journey-world.js?v=weave339';
 import {exitLocked} from './worldtree-journey.js?v=weave339';
-import {pencilTo} from './worldtree-atlas.js?v=weave339';
-import {journalEntry,milestone} from './worldtree-itinerary.js?v=weave339';
+import {pencilTo} from './worldtree-atlas.js?v=mantle340';
+import {journalEntry,milestone} from './worldtree-itinerary.js?v=mantle340';
 import {slabLineTo} from './worldtree-cave.js?v=dungeons293';
 import {sluiceLift} from './worldtree-river.js?v=weave339';
 
