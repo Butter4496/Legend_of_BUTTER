@@ -1,7 +1,7 @@
 import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=weave339';
 import {inTransit,delivered,flaskStatus} from './worldtree-relief.js?v=dungeons293';
 import {NATIVE_NPC} from './worldtree-actor-density.js?v=focus187';
-import {model01} from './worldtree-butter-model.js?v=bow343';
+import {model01} from './worldtree-butter-model.js?v=look348';
 import {SCENES} from './worldtree-journey-world.js?v=gather341';
 import {remainingPatrol} from './worldtree-journey-combat.js?v=gather341';
 import {SEAMSTRESSES,seamstressHome} from './worldtree-shroud.js?v=hop244';
@@ -82,15 +82,17 @@ async function imageAt(path,attempt,priority){
   return img;
  }finally{clearTimeout(timer);}
 }
-export function createArtLibrary(){
+export function createArtLibrary(look){
+ const design=look==='G'||look==='K'?look:null;
+ const butterPath=design?'worldtree-plush/look348/'+design+'.png':paths.butter;
  const pending=new Map(),attempts=new Map(),warmFailures=new Set(),environmentFailures=new Set();
- const art={uros:null,studies:null,butterLayout:model01,npcLayout:NATIVE_NPC,staffGripX:20,prepare,prepareAll,warm,ensureStudies:()=>optionalImage('studies'),ensureUros:()=>optionalImage('uros')};
+ const art={uros:null,studies:null,butterLayout:design?{...model01,design}:model01,npcLayout:NATIVE_NPC,staffGripX:20,prepare,prepareAll,warm,ensureStudies:()=>optionalImage('studies'),ensureUros:()=>optionalImage('uros')};
  async function fetchSheet(key,priority){
   for(let repeat=0;;repeat++){
    const attempt=attempts.get(key)??0;attempts.set(key,attempt+1);
    try{
     const read=path=>imageAt(path,attempt,priority);
-    const sheet=await read('./assets/'+paths[key]);
+    const sheet=await read('./assets/'+(key==='butter'?butterPath:paths[key]));
     if(key==='eliasAtlas'&&(sheet.naturalWidth!==ELIAS_SIZE[0]||sheet.naturalHeight!==ELIAS_SIZE[1]))throw Error('Invalid Elias atlas');
     if(key==='butter'&&(sheet.naturalWidth!==model01.columns*model01.cell||sheet.naturalHeight!==model01.height*4))throw Error('Invalid common Butter atlas');
     if(key==='npcs'&&(sheet.naturalWidth!==512||sheet.naturalHeight!==3840))throw Error('Invalid native NPC atlas');

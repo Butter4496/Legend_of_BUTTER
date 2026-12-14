@@ -11,13 +11,24 @@ const swing={
  up:[[120,146,.47,12],[125,155,.88,13],[119,157,.51,12]]
 };
 const recoil=[[45,151,-.5,12],[43,164,-1.36,11],[50,158,-.83,12],[47,165,-.62,11]];
-export function hands(face,i){
+export function hands(face,i,design){
  const side=face==='left'||face==='right',up=face==='up',right=face==='right';
  let hand;
  if(i<6){
   const [a,b]=ready[i];
   hand=side?[46+a,168+b,-.58,0]:up?[116+a,171+b,.79,0]:[56+a,168+b,-.49,0];
- }else if(i<9)hand=swing[right?'left':face][i-6];
+  // The candidate sheets use their drawn fists at rest. The grip moves
+  // with the alternating planted foot and is shared by both weapons.
+  if(design){
+   const rise=i===3||i===5?-2:0,step=i===2?1:i===4?-1:0;
+   const k=design==='K';
+   hand=side?[60+step*4,166+rise,-.59]:up?[115+step*2,169+rise,.68]:
+    [(k?61:63)+step, (k?168:164)+rise,-.54];
+  }
+ }else if(i<9){
+  hand=swing[right?'left':face][i-6];
+  if(design&&side)hand=[hand[0]+9,...hand.slice(1)];
+ }
  else if(i<13){
   const t=i-9;
   hand=side?[[55,154],[34,157],[38,165],[56,171]][t]:up?[[112,157],[122,140],[119,150],[110,161]][t]:[[63,152],[77,179],[81,182],[67,170]][t];

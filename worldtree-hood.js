@@ -1,12 +1,13 @@
 // A single garment fitted to the complete 01 cells. Face, ears, palms,
 // soles and the grip stay in the source sheet, at their original coordinates.
+import {hands} from './worldtree-butter-model.js?v=look348';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {STAFF} from './worldtree-strikes.js?v=gale327';
 
 const lined='#3e263b',cloth='#71416a',shade='#4d2c50',light='#8e577e',trim='#d295c8';
 const cache=new WeakMap();
 
-function garment(c,face,pose,fold=0){
+function garment(c,face,pose,fold=0,design){
  const side=face==='left'||face==='right',back=face==='up';
  const lift=pose===6,impact=pose===7,rest=pose===8;
  const swing=pose>=6;
@@ -33,19 +34,29 @@ function garment(c,face,pose,fold=0){
   hem=new Path2D();
   const rx=side?24+86*fold:22+69*fold,ry=16+(back?113:82)*fold;
   const lift=12*Math.sin(Math.PI*unit(fold/.65));
-  hem.ellipse(side?59:84,back?74:133-18*fold-lift,rx,ry+lift,side?-.35:0,0,Math.PI*2);
+  hem.ellipse(side?(design?78:59):84,back?74:(design?125:133)-18*fold-lift,rx,ry+lift,side?-.35:0,0,Math.PI*2);
   const mask=new Path2D(hem);mask.rect(0,0,168,256);c.clip(mask,'evenodd');
  }else{
   c.save();c.globalCompositeOperation='destination-over';c.fillStyle=lined;
   c.beginPath();c.ellipse(cx,132+dy,51,39,0,0,2*Math.PI);c.fill();c.restore();
  }
  c.lineJoin=c.lineCap='round';
- if(swing&&!back){
+ if(design&&swing&&!back){
+  const {x,y,d,angle}=hands(side?'left':'down',pose,design);
+  const mask=new Path2D();
+  mask.arc(x,y,8,angle+Math.PI,angle+Math.PI*2);
+  mask.arc(x-d*Math.sin(angle),y+d*Math.cos(angle),8,angle,angle+Math.PI);
+  mask.closePath();
+  mask.rect(0,0,168,256);c.clip(mask,'evenodd');
+ }else if(swing&&!back){
   if(side)leaveOpen(lift?'M30 133 L46 133 L74 146 L73 162 L32 163Z':'M30 186 L35 169 L68 158 L74 177 L45 191Z');
   else leaveOpen(lift?'M38 141 L58 144 L73 163 L54 176 L42 164Z':'M64 199 L65 150 L94 150 L98 199Z');
  }
  c.translate(cx-84,dy);
- const opening=side?'M34 133 Q34 110 57 110 C87 109 102 145 81 150 Q36 156 34 138Z':'M49 133 Q51 114 84 111 Q116 114 119 133 Q123 155 84 151 Q45 155 49 133Z';
+ const opening=design
+  ? (side?'M49 128 Q49 105 79 105 Q102 105 102 125 Q102 147 76 147 Q49 147 49 128Z'
+          :'M50 128 Q49 104 84 104 Q119 104 118 128 Q118 147 84 147 Q50 147 50 128Z')
+  : side?'M34 133 Q34 110 57 110 C87 109 102 145 81 150 Q36 156 34 138Z':'M49 133 Q51 114 84 111 Q116 114 119 133 Q123 155 84 151 Q45 155 49 133Z';
  if(!back)leaveOpen(opening);
  c.save(); c.translate(84-cx,-dy);
  // The loose hem tucks up into the departing fold.
@@ -61,9 +72,9 @@ function garment(c,face,pose,fold=0){
  shape(`M${left+3} 177 Q${left+12} 184 52 178 Q65 187 74 180 M98 182 Q115 188 ${right-22} 179 Q${right-7} 183 ${right-3} 175`,null,trim,4);
  c.restore();
  const ear=side?'M108 114 Q127 119 127 135 Q110 140 108 114Z':'M115 122 Q124 119 129 135 Q116 142 115 122Z';
- leaveOpen(ear);
+ if(!design)leaveOpen(ear);
  const otherEar='M53 122 Q44 119 39 135 Q52 142 53 122Z';
- if(!side)leaveOpen(otherEar);
+ if(!design&&!side)leaveOpen(otherEar);
  shape('M30 142 C27 110 52 83 84 83 C117 83 139 110 138 142 Q139 164 120 173 Q100 183 84 175 Q58 185 40 168 Q30 159 30 142Z',shade);
  shape('M32 137 Q34 88 84 85 Q132 89 136 137 Q136 166 104 167 Q92 172 74 168 Q29 169 32 137Z',cloth,null);
  shape('M41 120 Q51 91 85 89 Q107 89 118 105 Q96 97 77 102 Q58 104 41 120Z',light,null);
@@ -79,8 +90,8 @@ function garment(c,face,pose,fold=0){
    shape(`M${x-5} 168 l5 -5 5 5 -5 6Z`,'#ffce73',lined,2.5);
   }
  }
- shape(ear,null,lined,2.5);
- if(!side)shape(otherEar,null,lined,2.5);
+ if(!design)shape(ear,null,lined,2.5);
+ if(!design&&!side)shape(otherEar,null,lined,2.5);
  if(fold){
   c.translate(84-cx,-dy);
   // Rolled lining, kept inside the silhouette and away from the palms.
@@ -97,10 +108,18 @@ export function hoodedArt(art){
  if(result?.garment.base===sheet&&result.butter.width&&result.butter.height)return result;
  const page=document.createElement('canvas');page.width=168*9;page.height=sheet.naturalHeight;
  const c=page.getContext('2d');if(!c)return art;
- c.drawImage(sheet,0,0,page.width,page.height,0,0,page.width,page.height);
+ const {design}=art.butterLayout;
+ if(!design)c.drawImage(sheet,0,0,page.width,page.height,0,0,page.width,page.height);
  for(const [face,row] of Object.entries(facingColumn)){
   for(let pose=0;pose<9;pose++){
-   c.save();c.translate(pose*168,row*256);garment(c,face,pose);c.restore();
+   c.save();c.translate(pose*168,row*256);
+   if(design){
+    // Tuck the longer hair and forelock inside the hood. Keep the palms and boots.
+    c.save();c.beginPath();c.ellipse(84,135,46,40,0,0,Math.PI*2);
+    c.rect(0,143,168,113);c.clip();
+    c.drawImage(sheet,pose*168,row*256,168,256,0,0,168,256);c.restore();
+   }
+   garment(c,face,pose,0,design);c.restore();
   }
  }
  result=Object.assign(Object.create(art),{butter:page,butterLayout:{...art.butterLayout,columns:9},garment:{base:sheet}});cache.set(art,result);
@@ -128,7 +147,7 @@ export function rollHood(c,art,x,feet,options,swing,fold){
  if(layout?.cell!==168||!layout.staffFrames||fold>=1||!globalThis.Path2D)return;
  const k=options.size/layout.unit;
  c.save();c.translate(Math.round(x-layout.center*k),Math.round(feet-layout.foot*k));c.scale(k,k);
- garment(c,swing.face,layout.staffFrames[2],fold);
+ garment(c,swing.face,layout.staffFrames[2],fold,layout.design);
  c.restore();
 }
 

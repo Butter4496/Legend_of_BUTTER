@@ -1,5 +1,5 @@
 import {STAFF} from './worldtree-strikes.js?v=gale327';
-import {hands} from './worldtree-butter-model.js?v=bow343';
+import {hands} from './worldtree-butter-model.js?v=look348';
 import {butterFrame,drawButter} from './worldtree-sprites.js?v=mantle340';
 
 const cap=x=>Math.max(0,Math.min(1,x)),ease=x=>x*x*(3-2*x);
@@ -32,7 +32,7 @@ export function drawEquipped(c,art,x,y,face,clock,options,weapon,pose){
  const {left,top,width,height}=frame;
  const body=()=>drawButter(c,art.butter,x,y,face,clock,opts,frame);
  if(!weapon)return body();
- const hand=hands(face,frame.pose);
+ const hand=hands(face,frame.pose,layout.design);
  const behind=face==='up';
  if(!behind)body();
  c.save();
