@@ -11,9 +11,10 @@ export function paintPose(c,k,v,row,i,hand){
  const hook=i>=9&&i<=12,block=i>=13&&i<=16,dash=i>=17&&i<=19,shoot=i>=20;
  const two=block||wind||hit||recover;
  const step=walk?[1,0,-1,0][i-2]:0,pass=walk&&!step;
- const dy=pass?-2:wind?-4:hit?6:recover?2:hook?[-2,2,3,0][i-9]:block?[0,4,-3,1][i-13]:dash?[4,1,5][i-17]:shoot?[0,-2,1][i-20]:0;
- const dx=side?(wind?3:hit?-7:recover?-3:hook?[2,-7,-4,3][i-9]:block?[0,4,5,1][i-13]:dash?-7:shoot?[0,3,1][i-20]:0):step;
- const angle=side?(wind?.085:hit?-.15:recover?-.06:dash?-.18:hook?[.04,-.13,-.07,.06][i-9]:block?[0,.04,.13,.06][i-13]:shoot?[0,.055,.015][i-20]:step*.016):step*.024;
+ const body=hand.body;
+ const dy=body?body.dip:pass?-2:wind?-4:hit?6:recover?2:hook?[-2,2,3,0][i-9]:block?[0,4,-3,1][i-13]:dash?[4,1,5][i-17]:shoot?[0,-2,1][i-20]:0;
+ const dx=body?(side?body.lean:Math.round(body.lean*.38)):side?(wind?3:hit?-7:recover?-3:hook?[2,-7,-4,3][i-9]:block?[0,4,5,1][i-13]:dash?-7:shoot?[0,3,1][i-20]:0):step;
+ const angle=body?body.tilt*(side?1:.42):side?(wind?.085:hit?-.15:recover?-.06:dash?-.18:hook?[.04,-.13,-.07,.06][i-9]:block?[0,.04,.13,.06][i-13]:shoot?[0,.055,.015][i-20]:step*.016):step*.024;
  const ink=k?'#4a2629':'#673634',skin='#ffede4',edge=k?2.3:1.8;
  const line=(d,color,width)=>{c.strokeStyle=color;c.lineWidth=width;c.stroke(new Path2D(d));};
  const fill=(d,color)=>{c.fillStyle=color;c.fill(new Path2D(d));};
@@ -30,7 +31,7 @@ export function paintPose(c,k,v,row,i,hand){
   const x=84+sign*(side?4:7)+dx,y=hip+dy-3;
   // On the passing beat, bend the lifted leg back at the knee. Shorter
   // contacts keep the leading boot under the body instead of doing splits.
-  const toe=side?(dash?(sign<0?59:112):walk?84+sign*1.5-stride*(k?10:12)+(raised?7:0):84+sign*(lunge?16:6)):
+  const toe=body?84+sign*body.stance*(side?1:.8):side?(dash?(sign<0?59:112):walk?84+sign*1.5-stride*(k?10:12)+(raised?7:0):84+sign*(lunge?16:6)):
    84+sign*(lunge?13:8);
   // The toe corner of a sloping sock sits below its centre.
   const slope=Math.abs(toe-x);
@@ -75,7 +76,7 @@ export function paintPose(c,k,v,row,i,hand){
  }
  c.drawImage(v.tile,v.x,v.y,v.w,v.h);
  if(!back){
-  if(i===1||hit||i===14||i===21){
+  if(body?.dip>=8||i===1||hit||i===14||i===21){
    const eyes=side?k?[[72,127,4.5],[87,127,6.5]]:[[78,123,5]]:k?[[74,127,6.8],[94,127,6.8]]:[[75,122,6.4],[94,122,6.4]];
    for(const [x,y,r] of eyes){
     oval(x,y,r,6.9,'#fff4ed');

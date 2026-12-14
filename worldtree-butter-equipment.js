@@ -1,5 +1,5 @@
 import {STAFF} from './worldtree-strikes.js?v=gale327';
-import {hands} from './worldtree-butter-model.js?v=draw350';
+import {hands,model01,extraCount} from './worldtree-butter-model.js?v=arc351';
 import {butterFrame,drawButter} from './worldtree-sprites.js?v=step349';
 
 const cap=x=>Math.max(0,Math.min(1,x)),ease=x=>x*x*(3-2*x);
@@ -37,22 +37,81 @@ function staffCarryAngle(face,hand,phase,weight,clock){
  return hand.angle+sign*(Math.sin(clock*3.1)*.019+weight*arc*.32);
 }
 
+// Timestamps surround the simulation contact, including at 30 Hz. Preserve
+// the last two-handed pose during a queued handoff. The main sheet remains
+// sufficient if the extra steps cannot be decoded.
+const extra=model01.columns;
+const beats=[
+ [0,extra],[.030,6],[.052,extra+1],[.077,extra+2],[.098,extra+3],
+ [STAFF.wind,7],[.165,extra+4],[STAFF.wind+STAFF.contactHold,8],
+ [.227,extra+5],[.265,extra+6],[.303,extra+7]
+];
+export function strokePose(swing,clock,extended){
+ if(!extended)return staffPose(swing,clock).frame+1;
+ const age=clock-swing.start;
+ if(swing.continued&&age<STAFF.handoff)return 8;
+ return beats.findLast(([at])=>age+1e-8>=at)?.[1]??extra;
+}
+
+const bladeScale=1.15,gripTilt=Math.atan2(9,13);
+const tipAngle=Math.atan2(36.5,38.5)-gripTilt;
+const tipDistance=Math.hypot(36.5,38.5)*bladeScale;
+
+// A curve through the actual blade tips, including the mirrored icon.
+// Sample both sides of the ribbon on the same curve to avoid angular seams.
+function curve(c,points,join){
+ const first=points[0];
+ if(join)c.lineTo(first.x,first.y);
+ else c.moveTo(first.x,first.y);
+ for(let i=1;i<points.length;i++){
+  const a=points[i-2]??first,b=points[i-1],p=points[i],d=points[i+1]??p;
+  c.bezierCurveTo(b.x+(p.x-a.x)/6,b.y+(p.y-a.y)/6,
+   p.x-(d.x-b.x)/6,p.y-(d.y-b.y)/6,p.x,p.y);
+ }
+}
+function drawCut(c,face,design,age,quiet){
+ if(!(age>=beats[3][0]&&age<beats[7][0]))return;
+ const fade=1-ease(cap((age-STAFF.wind)/STAFF.contactHold));
+ const outer=[];
+ for(let i=2;i<7&&age+1e-8>=beats[i][0];i++){
+  const hand=hands(face,beats[i][1],design);
+  const angle=hand.angle+(face==='right'?-tipAngle:tipAngle);
+  const dx=Math.sin(angle)*tipDistance,dy=-Math.cos(angle)*tipDistance;
+  outer.push({x:hand.x+dx,y:hand.y+dy,dx,dy});
+ }
+ c.save();
+ c.globalAlpha*=fade*(quiet?.48:1);
+ for(const [depth,color] of [[.31,'#ff81355c'],[.18,'#ffbf44df'],[.078,'#fff9df']]){
+  const inner=outer.map(({x,y,dx,dy},i)=>{
+   const w=depth*Math.sin(i/(outer.length-1)*1.95);
+   return {x:x-dx*w,y:y-dy*w};
+  });
+  c.beginPath();curve(c,outer,false);curve(c,inner.reverse(),true);
+  c.closePath();c.fillStyle=color;c.fill();
+ }
+ c.restore();
+}
+
 // Both attacks and carry use one complete unarmed cell. Rotate the selected
 // treasure about the palm, leaving the same knuckles in front of its handle.
 export function drawEquipped(c,art,x,y,face,clock,options,weapon,pose){
  const layout=art.butterLayout;
- const opts={...options,sourceLayout:layout,attack:0,moving:pose!=null||options.moving};
+ const supplemental=art.stroke&&pose>=extra&&pose<extra+extraCount;
+ // Extra page columns 2..5 are attacks too. Never composite walking eyelids.
+ const sourceLayout=supplemental?{...layout,columns:extraCount,frames:null}:layout;
+ const opts={...options,sourceLayout,attack:0,moving:pose!=null||options.moving};
  const frame=butterFrame(x,y,clock,opts);
- if(pose!=null)frame.pose=pose;
+ if(pose!=null)frame.pose=supplemental?pose-extra:pose;
  const {left,top,width,height}=frame;
- const body=()=>drawButter(c,art.butter,x,y,face,clock,opts,frame);
- // Only the three shared two-hand strike cels may expose the blade.
- if(!weapon||(weapon==='sword'&&!layout.staffFrames.includes(pose)))return body();
- const hand=hands(face,frame.pose,layout.design);
+ const body=()=>drawButter(c,supplemental?art.stroke:art.butter,x,y,face,clock,opts,frame);
+ // Only shared two-hand strike cels may expose the blade.
+ if(!weapon||(weapon==='sword'&&!supplemental&&!layout.staffFrames.includes(pose)))return body();
+ const hand=hands(face,pose??frame.pose,layout.design);
  const behind=face==='up';
  if(!behind)body();
  c.save();
  c.translate(left,top);c.scale(width/layout.cell,height/layout.height);
+ if(weapon==='sword'&&art.stroke)drawCut(c,face,layout.design,options.strokeAge,options.quiet);
  c.translate(hand.x,hand.y);
  const weight=options.walkWeight??(options.moving?1:0);
  const angle=pose==null&&frame.pose<6
@@ -73,8 +132,8 @@ export function drawEquipped(c,art,x,y,face,clock,options,weapon,pose){
   // Align the grip (13.25,39.65) → (4.25,52.65) to the line between
   // the palms. Shrinking around the old icon centre missed the lower fist.
   if(face==='right')c.scale(-1,1);
-  c.rotate(-Math.atan2(9,13));
-  c.scale(1.15,1.15);c.drawImage(sheet,133*r,3*r,51*r,57*r,-13.25,-39.65,51,57);
+  c.rotate(-gripTilt);
+  c.scale(bladeScale,bladeScale);c.drawImage(sheet,133*r,3*r,51*r,57*r,-13.25,-39.65,51,57);
  }else{
   if(face==='right'||face==='up')c.scale(-1,1);
   const grip=hand.d?43:37;

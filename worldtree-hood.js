@@ -1,6 +1,6 @@
 // A single garment fitted to the complete 01 cells. Face, ears, palms,
 // soles and the grip stay in the source sheet, at their original coordinates.
-import {hands} from './worldtree-butter-model.js?v=draw350';
+import {hands,model01,strokeBody,extraCount} from './worldtree-butter-model.js?v=arc351';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {STAFF} from './worldtree-strikes.js?v=gale327';
 
@@ -11,10 +11,11 @@ function garment(c,face,pose,fold=0,design){
  const side=face==='left'||face==='right',back=face==='up';
  const lift=pose===6,impact=pose===7,rest=pose===8;
  const swing=pose>=6;
- const beat=[0,0,-1,-3,1,3,5,-3,0][pose];
+ const body=strokeBody(pose);
+ const beat=body?-body.lean/2:[0,0,-1,-3,1,3,5,-3,0][pose];
  if(face==='right'){c.translate(168,0);c.scale(-1,1);}
- const cx=side?84+(lift?5:impact?-7:rest?-3:-1):84;
- const dy=impact?7:rest?2:lift?-4:(pose===3||pose===5)?-2:0;
+ const cx=body?84+(side?body.lean:Math.round(body.lean*.38)):side?84+(lift?5:impact?-7:rest?-3:-1):84;
+ const dy=body?body.dip:impact?7:rest?2:lift?-4:(pose===3||pose===5)?-2:0;
  // Holes in the cloth leave the original ears, face and both hands visible.
  function shape(path,fill,edge=lined,width=3.5){
   const p=new Path2D(path);
@@ -41,7 +42,7 @@ function garment(c,face,pose,fold=0,design){
   c.beginPath();c.ellipse(cx,132+dy,51,39,0,0,2*Math.PI);c.fill();c.restore();
  }
  c.lineJoin=c.lineCap='round';
- if(design&&swing&&!back){
+ if((design||body)&&swing&&!back){
   const {x,y,d,angle}=hands(side?'left':'down',pose,design);
   const mask=new Path2D();
   mask.arc(x,y,8,angle+Math.PI,angle+Math.PI*2);
@@ -101,17 +102,12 @@ function garment(c,face,pose,fold=0,design){
  }
 }
 
-export function hoodedArt(art){
- const sheet=art.butter;
- if(!sheet||sheet.naturalWidth!==art.butterLayout.cell*art.butterLayout.columns||sheet.naturalHeight!==1024||!globalThis.document?.createElement||!globalThis.Path2D)return art;
- let result=cache.get(art);
- if(result?.garment.base===sheet&&result.butter.width&&result.butter.height)return result;
- const page=document.createElement('canvas');page.width=168*9;page.height=sheet.naturalHeight;
- const c=page.getContext('2d');if(!c)return art;
- const {design}=art.butterLayout;
+function dressPage(sheet,design,count,start){
+ const page=document.createElement('canvas');page.width=168*count;page.height=sheet.naturalHeight;
+ const c=page.getContext('2d');if(!c)return null;
  if(!design)c.drawImage(sheet,0,0,page.width,page.height,0,0,page.width,page.height);
  for(const [face,row] of Object.entries(facingColumn)){
-  for(let pose=0;pose<9;pose++){
+  for(let pose=0;pose<count;pose++){
    c.save();c.translate(pose*168,row*256);
    if(design){
     // Tuck the longer hair and forelock inside the hood. Keep the palms and boots.
@@ -119,10 +115,22 @@ export function hoodedArt(art){
     c.rect(0,143,168,113);c.clip();
     c.drawImage(sheet,pose*168,row*256,168,256,0,0,168,256);c.restore();
    }
-   garment(c,face,pose,0,design);c.restore();
+   garment(c,face,start+pose,0,design);c.restore();
   }
  }
- result=Object.assign(Object.create(art),{butter:page,butterLayout:{...art.butterLayout,columns:9},garment:{base:sheet}});cache.set(art,result);
+ return page;
+}
+
+export function hoodedArt(art){
+ const sheet=art.butter;
+ if(!sheet||sheet.naturalWidth!==art.butterLayout.cell*art.butterLayout.columns||sheet.naturalHeight!==1024||!globalThis.document?.createElement||!globalThis.Path2D)return art;
+ let result=cache.get(art);
+ if(result?.garment.base===sheet&&result.butter.width&&result.butter.height)return result;
+ const {design}=art.butterLayout;
+ const page=dressPage(sheet,design,9,0);
+ if(!page)return art;
+ const stroke=art.stroke&&dressPage(art.stroke,design,extraCount,model01.columns);
+ result=Object.assign(Object.create(art),{butter:page,stroke,butterLayout:{...art.butterLayout,columns:9},garment:{base:sheet}});cache.set(art,result);
  return result;
 }
 
@@ -142,12 +150,12 @@ export function hoodRelease(s){
 
 // The cloth is separate from the source body only while rolling off. The
 // previous normal/hooded walking and weapon caches remain immutable.
-export function rollHood(c,art,x,feet,options,swing,fold){
+export function rollHood(c,art,x,feet,options,swing,fold,pose=art.butterLayout.staffFrames[2]){
  const layout=art.butterLayout;
  if(layout?.cell!==168||!layout.staffFrames||fold>=1||!globalThis.Path2D)return;
  const k=options.size/layout.unit;
  c.save();c.translate(Math.round(x-layout.center*k),Math.round(feet-layout.foot*k));c.scale(k,k);
- garment(c,swing.face,layout.staffFrames[2],fold,layout.design);
+ garment(c,swing.face,pose,fold,layout.design);
  c.restore();
 }
 

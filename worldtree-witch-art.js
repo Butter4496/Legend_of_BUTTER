@@ -1,5 +1,5 @@
-import {frames,hands,model01} from './worldtree-butter-model.js?v=draw350';
-import {combatCell} from './worldtree-butter-combat-poses.js?v=draw350';
+import {frames,hands,model01} from './worldtree-butter-model.js?v=arc351';
+import {combatCell} from './worldtree-butter-combat-poses.js?v=arc351';
 import {BUTTER_WORLD_SIZE} from './worldtree-actor-density.js?v=focus187';
 import {HERO_PLANT} from './worldtree-hero-ground.js?v=ground205';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';

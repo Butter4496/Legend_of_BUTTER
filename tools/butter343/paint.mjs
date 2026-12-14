@@ -6,8 +6,9 @@ export function paint(c,row,i,hand){
  const side=row===1||row===2,back=row===3,flip=row===2;
  const walk=i>=2&&i<=5,hit=i===7,wind=i===6,rest=i===8,rope=i>=9&&i<13,guard=i>=13&&i<17,dash=i>=17&&i<20,shoot=i>=20;
  const pulse=walk?[1,0,-1,0][i-2]:0,pass=walk&&!pulse;
- const spring=pass?-2:0,lower=hit?7:wind?-4:rest?2:guard?[0,4,-3,1][i-13]:dash?[5,3,6][i-17]:rope?[-2,2,3,-1][i-9]:shoot?[0,-2,1][i-20]:spring;
- const lean=side?(wind?5:hit?-7:rest?-3:dash?-8:guard?[0,5,8,3][i-13]:rope?[5,-6,-3,6][i-9]:shoot?[0,4,2][i-20]:-1):pulse*1.5;
+ const body=hand.body;
+ const spring=pass?-2:0,lower=body?body.dip:hit?7:wind?-4:rest?2:guard?[0,4,-3,1][i-13]:dash?[5,3,6][i-17]:rope?[-2,2,3,-1][i-9]:shoot?[0,-2,1][i-20]:spring;
+ const lean=body?(side?body.lean:Math.round(body.lean*.38)):side?(wind?5:hit?-7:rest?-3:dash?-8:guard?[0,5,8,3][i-13]:rope?[5,-6,-3,6][i-9]:shoot?[0,4,2][i-20]:-1):pulse*1.5;
  if(flip){c.translate(168,0);c.scale(-1,1);hand={...hand,x:168-hand.x,angle:-hand.angle};}
  c.lineCap=c.lineJoin='round';
  function path(d,fill,line=ink,w=2.9){
@@ -45,7 +46,7 @@ export function paint(c,row,i,hand){
   const advance=which*pulse;
   const up=pass&&(i===3?which>0:which<0);
   const hip=side?84+(walk?-advance*4:which*3):84+which*8;
-  const foot=side?(dash?(which<0?58:109):walk?84-advance*19+which*2:hit||guard?84+which*18:84+which*8):84+which*(hit||guard||dash?16:walk?9:7);
+  const foot=body?84+which*body.stance*(side?1:.8):side?(dash?(which<0?58:109):walk?84-advance*19+which*2:hit||guard?84+which*18:84+which*8):84+which*(hit||guard||dash?16:walk?9:7);
   const raised=dash&&which>0;
   const bottom=up?191:raised?[193,186,190][i-17]:walk&&!side&&advance<0?193:side&&(dash||walk&&pulse||guard||hit)?197:198;
   const top=171+lower*.42;
@@ -78,7 +79,7 @@ export function paint(c,row,i,hand){
  }
  function eye(x,y,sign,scale,focus){
   at(x,y,0,sign*scale,1,()=>{
-   if(i===1||hit||i===14||i===21){
+   if(body?.dip>=8||i===1||hit||i===14||i===21){
     path(hit||i===14?'M-4 -2Q0 0 5 1L-3 3':'M-4 0Q0 3 5 -1',null,ink,2.3);
     return;
    }
@@ -173,7 +174,7 @@ export function paint(c,row,i,hand){
   arm(side?72:63,hx,hy);arm(side?94:104,freeX,freeY);
  }
  if(back)at(lean,lower*.6-2,0,1,1,hairMass);
- const dip=hit?-.11:wind?.10:dash?-.08:pulse*.02;
+ const dip=body?body.tilt:hit?-.11:wind?.10:dash?-.08:pulse*.02;
  at(84+lean,130+lower,side?dip:dip*.3,1,1,()=>{
   c.translate(-84,-130);head();
  });

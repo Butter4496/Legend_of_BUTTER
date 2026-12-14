@@ -1,7 +1,7 @@
 // Pack whole field frames from the two approved-for-preview boards.
 // Inputs (G.png, K.png, back.png) and build instructions are in the atlas notes.
 import {readFile, writeFile} from 'node:fs/promises';
-import {hands,model01} from '../../worldtree-butter-model.js';
+import {folder,layout,poses} from '../butter-pose-page.mjs';
 import {paintPose} from './poses.mjs';
 const {chromium}=await import(process.env.PLAYWRIGHT_PATH||'playwright');
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
@@ -53,11 +53,11 @@ try {
    c.imageSmoothingQuality='high';g.imageSmoothingQuality='high';
    for(const [r,view] of [down,left,left,up].entries())for(let i=0;i<columns;i++){
     c.clearRect(0,0,pose.width,pose.height);
-    c.save();c.scale(3,3);render(c,k,view,r,i,grips[r][i]);c.restore();
+    c.save();c.scale(3,3);render(c,k,view,r,grips[r][i].body?8:i,grips[r][i]);c.restore();
     g.drawImage(pose,i*cell,r*height,cell,height);
    }
    return atlas.toDataURL().split(',')[1];
-  },{board:await source(name),back,name,layout:model01,grips:faces.map(f=>Array.from({length:model01.columns},(_,i)=>hands(f,i,name))),paint:paintPose.toString()});
-  await writeFile(new URL('../../assets/worldtree-plush/draw350/'+name+'.png',import.meta.url),Buffer.from(png,'base64'));
+  },{board:await source(name),back,name,layout,grips:faces.map(f=>poses(f,name)),paint:paintPose.toString()});
+  await writeFile(new URL('../../assets/worldtree-plush/'+folder+'/'+name+'.png',import.meta.url),Buffer.from(png,'base64'));
  }
 }finally{await browser.close()}

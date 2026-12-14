@@ -1,7 +1,7 @@
 // Run with Node and Playwright (or set PLAYWRIGHT_PATH to its index.mjs).
 // This authors complete animation cells offline. No in-game skeletal rig.
 import {writeFile} from 'node:fs/promises';
-import {hands,model01} from '../../worldtree-butter-model.js';
+import {folder,layout,poses} from '../butter-pose-page.mjs';
 import {paint} from './paint.mjs';
 const {chromium}=await import(process.env.PLAYWRIGHT_PATH||'playwright');
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
@@ -19,10 +19,10 @@ try{
   ctx.imageSmoothingQuality='high';
   points.forEach((row,r)=>row.forEach((p,i)=>{
    c.clearRect(0,0,cellArt.width,cellArt.height);
-   c.save();c.scale(3,3);paint(c,r,i,p);c.restore();
+   c.save();c.scale(3,3);paint(c,r,p.body?8:i,p);c.restore();
    ctx.drawImage(cellArt,i*cell,r*height,cell,height);
   }));
   return sheet.toDataURL().split(',')[1];
- },{draw:paint.toString(),layout:model01,points:['down','left','right','up'].map(face=>Array.from({length:model01.columns},(_,i)=>hands(face,i)))});
- await writeFile(new URL('../../assets/worldtree-plush/draw350/butter.png',import.meta.url),Buffer.from(data,'base64'));
+ },{draw:paint.toString(),layout,points:['down','left','right','up'].map(face=>poses(face))});
+ await writeFile(new URL('../../assets/worldtree-plush/'+folder+'/butter.png',import.meta.url),Buffer.from(data,'base64'));
 }finally{await browser.close();}

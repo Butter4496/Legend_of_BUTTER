@@ -3,6 +3,25 @@
 import {NATIVE_BUTTER} from './worldtree-actor-density.js?v=focus187';
 export const frames={staff:6,hook:9,guard:13,dash:17,sling:20};
 export const model01=Object.freeze({...NATIVE_BUTTER,columns:23,frames});
+// Extra whole-body cels interleave with the existing lift, strike and finish.
+// Each row stores palm x/y, handle rotation, then upper body displacement,
+// tilt and stance width. Right mirrors the complete left pose.
+const inbetweens=[
+ //                     left                    front               rear          lean dip tilt stance
+ [[49,159,-.62], [56,163,-.80], [117,163,1.07],    1,  1, .035,10],
+ [[36,128, .10], [44,137,-.16], [107,111, .05],   5, -6, .120,16],
+ [[32,132,-.54], [37,142,-.94], [99,105,-.09],   1, -4, .015,17],
+ [[30,152,-1.24],[53,164,-2.04],[115,119, .41],  -6,  1,-.110,19],
+ [[41,182,-2.21],[89,186,-3.42],[124,161,1.05],  -9,  8,-.185,18],
+ [[53,170,-2.02],[72,176,-2.53],[118,157, .82],  -2,  1,-.045,14],
+ [[55,168,-1.81],[67,173,-2.22],[116,161,1.02],   0,  0, .005,12],
+ [[58,167,-1.49],[63,169,-1.95],[114,166,1.24],   0,  0, .012, 9]
+];
+export const extraCount=inbetweens.length;
+export function strokeBody(pose){
+ const row=inbetweens[pose-model01.columns];
+ return row&&{lean:row[3],dip:row[4],tilt:row[5],stance:row[6]};
+}
 const ready=[[0,0],[0,0],[-3,0],[0,-3],[3,0],[0,1]];
 // Front hand, angle from vertical, distance to supporting palm.
 const swing={
@@ -14,7 +33,10 @@ const recoil=[[45,151,-.5,12],[43,164,-1.36,11],[50,158,-.83,12],[47,165,-.62,11
 export function hands(face,i,design){
  const side=face==='left'||face==='right',up=face==='up',right=face==='right';
  let hand;
- if(i<6){
+ if(i>=model01.columns){
+  const [x,y,angle]=inbetweens[i-model01.columns][side?0:up?2:1];
+  hand=[x+(side&&design?9:0),y,angle,side?13:12];
+ }else if(i<6){
   const [a,b]=ready[i];
   hand=side?[59+2*a,172+b,-.68,0]:up?[116+a,171+b,.79,0]:[56+a,168+b,-.49,0];
   // The candidate sheets use their drawn fists at rest. The grip moves
