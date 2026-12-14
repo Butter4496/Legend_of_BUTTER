@@ -1,13 +1,13 @@
-import {masonryWall} from './worldtree-environment-masonry.js?v=assets318';
-import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=assets318';
+import {masonryWall} from './worldtree-environment-masonry.js?v=elias319';
+import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=elias319';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
-import {banks,bankRim,localDetails,shaft} from './worldtree-fieldcraft-art.js?v=assets318';
+import {banks,bankRim,localDetails,shaft} from './worldtree-fieldcraft-art.js?v=elias319';
 import {npcFrame,residentPose,residentShadow} from './worldtree-npc-art.js?v=duels295';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=secrets194b';
 import {worldSize} from './worldtree-render-density.js?v=quality314';
 import {clearSceneryRoot} from './worldtree-field-dressing.js?v=field315';
-import {environmentScenery,environmentGrove} from './worldtree-environment-art.js?v=assets318';
+import {environmentScenery,environmentGrove} from './worldtree-environment-art.js?v=elias319';
 // Native pixel units. A prop's pivot is its feet, on the tile used by the simulation.
 const T=32, CELL=96, ORIGIN=85;
 const names='palace chapel rubble sign foot marsh falls hoist orchard oak fir hedge ashfir snag heath basalt limestone witchspire tank pipes sling drum cart leverbase weight plate oakLean orchardLow youngOak firLean ashLean splitSnag alder hedgeBloom basaltLow limeLow'.split(' ');
@@ -78,7 +78,7 @@ function sample(x,y,seed=0){
  v=Math.imul(v^(v>>>13),1274126177);return (v^(v>>>16))>>>0;
 }
 const themes={
- witch:{land:'#baaaa0',wild:'#796a78',verge:'#93828a',edge:'#675c69',light:'#b3a194',face:'#83717b',turf:'#a79694',turfLight:'#c1b0a1',bank:'#aa9690',path:'#cbb39e',wear:'#d2bba6',grit:'#a7958c'},
+ witch:{land:'#baaaa0',wild:'#503c60',verge:'#93828a',edge:'#675c69',light:'#b3a194',face:'#83717b',turf:'#a79694',turfLight:'#c1b0a1',bank:'#aa9690',path:'#cbb39e',wear:'#d2bba6',grit:'#a7958c'},
  hub:{land:'#a9c182',wild:'#66866c',verge:'#819d77',edge:'#64745e',light:'#d8c9a2',face:'#99a087',turf:'#91a477',turfLight:'#c0cb96',bank:'#b4ac83',path:'#dbcaa3',wear:'#e4d5af',grit:'#b8aa88'},
  works:{land:'#c9b68d',wild:'#788a82',verge:'#8e9b8b',edge:'#566c69',light:'#d0c0a0',face:'#8c9180',turf:'#b19f80',turfLight:'#dfcda2',bank:'#b9a383',path:'#d8be96',wear:'#e2caa1',grit:'#b4997a'}
 };
@@ -127,7 +127,7 @@ const stands={
 };
 
 function outside(c,map,pal,w,h,view={x:0,y:0,w,h},art={}){
- const forest=!!art.forest318;
+ const forest=!!art.elias319;
  bx(c,view.x,view.y,view.w,view.h,forest&&map.id==='hub'?(environmentGrove(c,art)??'#426d60'):pal.wild);
  if(!forest)for(let y=Math.floor(view.y/23)*23;y<view.y+view.h;y+=23)for(let x=Math.floor(view.x/31)*31;x<view.x+view.w;x+=31){
   const n=sample(x,y,2),px=x+n%19,py=y+(n>>>8)%11;
@@ -136,7 +136,7 @@ function outside(c,map,pal,w,h,view={x:0,y:0,w,h},art={}){
  }
  if(map.id==='hub'){
   // The blocked northeast is the first glimpse of the ghost marsh.
-  shape(c,[[605,0],[800,0],[800,127],[757,130],[731,113],[701,100],[674,73],[644,62]],'#739491');
+  shape(c,[[605,0],[800,0],[800,127],[757,130],[731,113],[701,100],[674,73],[644,62]],materialPattern(c,art,'mire')??'#739491');
   for(let i=0;i<32;i++){const x=650+sample(i,1)%155,y=sample(2,i)%80;line(c,[[x,y],[x+6,y],[x+9,y-1]],'#9fb2a1');}
  }else if(map.id==='works'){
   shape(c,[[0,57],[40,61],[65,85],[64,110],[54,128],[42,137],[44,164],[33,176],[0,167]],'#719998');
@@ -182,6 +182,7 @@ function backgroundLandmarks(c,map,art){
   fairyWall(c,9*T,15*T,2*T,false,art);fairyWall(c,15*T,19*T,4*T,true,art);
   // The spires are parts of the palace precinct beyond the approach.
   for(const [x,y] of [[9*T+13,41],[15*T+20,48]]){
+   if(environmentScenery(c,art,'turret',x,y,.64))continue;
    bx(c,x-8,y-21,16,22,'#d4c8ab');
    shape(c,[[x-12,y-21],[x,y-41],[x+12,y-21],[x+8,y-18],[x-8,y-18]],'#649182','#557265');
    line(c,[[x-10,y-21],[x,y-39]],'#99b391');bx(c,x-3,y-13,6,8,'#9daea2');
@@ -212,8 +213,9 @@ function yardDetails(c){
   for(const dx of [-8,8]){line(c,[[x+dx,base-60],[x+dx,base+8]],'#867b6c',3);line(c,[[x+dx-1,base-59],[x+dx-1,base+7]],'#b4ad90');}
  }
 }
-function plaza(c){
+function plaza(c,art){
  const [cx,cy]=tileXY([12,8]);
+ if(environmentScenery(c,art,'plazaInlay',cx,cy))return;
  oval(c,cx,cy,61,32,'#b9ad8c');oval(c,cx,cy-1,58,29,'#e1d2af');
  c.beginPath();c.ellipse(cx,cy-1,47,22,0,0,Math.PI*2);c.lineWidth=2;c.strokeStyle='#cabb98';c.stroke();
  const col='#c4b595';
@@ -308,7 +310,7 @@ export function roadExtensions(map,extra=0){
  return roadRuns(map).map(([from,to])=>[25,[from,[to[0]+Math.sign(to[0]-from[0])*extra,to[1]+Math.sign(to[1]-from[1])*extra]]]);
 }
 function paintRoads(c,map,pal,routes,art={}){
- const pathInk=materialPattern(c,art,map.id==='hub'?'paving':'dirt')??roadBrush(c,map,pal);
+ const pathInk=materialPattern(c,art,map.id==='hub'?'paving':map.id==='witch'?'cinder':'dirt')??roadBrush(c,map,pal);
  for(const [width,pts] of routes)road(c,pts,width+4,pal.bank);
  for(const [width,pts] of routes)road(c,pts,width,pathInk);
 }
@@ -322,9 +324,11 @@ function ground(c,map,pal,w,h,art){
    if(n%11===0)bx(c,px+5,py-2,3,1,pal.turfLight);
   }else if(n%5===0){line(c,[[px,py],[px+4,py-1],[px+7,py-1]],pal.turfLight);}
  }
- paintRoads(c,map,pal,[...tracks[map.id],...roadExtensions(map)],art);
- vergePatches(c,map.id);
- if(map.id==='hub'){villagePaving(c);plaza(c);}else if(map.id==='works')yardDetails(c);else witchPaving(c);
+ const routes=[...tracks[map.id],...roadExtensions(map)];
+ const surface=map.id==='hub'?'paving':map.id==='witch'?'cinder':'dirt';
+ if(!terrainEdge(c,art,surface,q=>{for(const [width,pts]of routes)road(q,pts,width,'black');}))paintRoads(c,map,pal,routes,art);
+ if(!material)vergePatches(c,map.id);
+ if(map.id==='hub'){villagePaving(c);plaza(c,art);}else if(map.id==='works')yardDetails(c);else witchPaving(c);
 }
 function bank(c,map,pal,x,y){
  const left=x*T,top=y*T,open=(a,b)=>map.tiles[b]?.[a]==='.';
@@ -344,6 +348,9 @@ function bank(c,map,pal,x,y){
   bx(c,left+7+sample(x,y,2)%14,top+T+3,2,4,pal.edge);
  }
 }
+function behindFacade(x,feet){
+ return (x>189&&x<365&&feet>55&&feet<210)||(x>450&&x<642&&feet<172)||(x>=640&&feet<132);
+}
 export function surfaceFloor(c,map,art){
  const {width:w,height:h}=worldSize(c),pal=themes[map.id];
  outside(c,map,pal,w,h,undefined,art);backgroundLandmarks(c,map,art);
@@ -358,14 +365,14 @@ export function surfaceFloor(c,map,art){
   const shore=banks(c,map,floor,{rock:pal.face,dark:pal.edge,lip:pal.light},map.id==='witch'?9:3,passages);
   c.save();c.clip(shore.clip);ground(c,map,pal,w,h,art);c.restore();bankRim(c,shore,pal.turfLight);
  }
- if(art.forest318&&map.id==='hub'){
+ if(art.elias319&&map.id==='hub'){
   // Understory follows already-solid forest cells. Door aprons and all real
   // road mouths stay clear; no gameplay obstacle is added by scenery.
   for(let y=1;y<map.tiles.length-1;y++)for(let x=1;x<map.tiles[y].length-1;x++){
    if(map.tiles[y][x]!== '#'||inRoadMouth(map,x,y)||map.exits.some(e=>Math.abs(e.x-x)+Math.abs(e.y-y)<3))continue;
    if(![[0,-1],[0,1],[-1,0],[1,0]].some(([dx,dy])=>floor(x+dx,y+dy)))continue;
    const xx=(x+.5)*T,feet=(y+.85)*T;
-   if(clearSceneryRoot(map.id,xx,feet,.75))rootedScenery(c,art,(x+y)%7===0?'hedgeBloom':'hedge',xx,feet,.75);
+   if(!behindFacade(xx,feet)&&clearSceneryRoot(map.id,xx,feet,.75))rootedScenery(c,art,(x+y)%7===0?'hedgeBloom':'hedge',xx,feet,.75);
   }
  }
  const decoration=[];
@@ -376,6 +383,7 @@ export function surfaceFloor(c,map,art){
  for(const {name,x,y} of decoration){
   const n=sample(x,y,7),scale=.83+(n%5)*.065;
   const xx=(x+.5)*T+(n%7-3),feet=(y+.79)*T;
+  if(map.id==='hub'&&behindFacade(xx,feet))continue;
   if(clearSceneryRoot(map.id,xx,feet,scale))rootedScenery(c,art,sceneryVariant(name,x,y),xx,feet,scale);
  }
  localDetails(c,map,art);

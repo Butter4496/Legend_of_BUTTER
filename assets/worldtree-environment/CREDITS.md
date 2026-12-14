@@ -37,3 +37,11 @@ as the failure fallback.
 
 Source dimensions and SHA-256 digests are in the atlas metadata and checked by
 `test/worldtree-environment.test.js` against both production and retained files.
+
+## elias319 · 엘리아스 필드 도트
+
+현재 실행판은 [새 시트](elias319.png)를 쓴다. 위 318 원본은 이전 버전의 제작 기록이다. 시트의 도트는 [제작 코드](../../tools/elias/)에서 색상표, 좌표, 격자무늬로 정의한다. 저장소 루트에서 Node 24로 `node tools/elias/build.mjs`를 실행하면 투명 PNG와 셀·접지점 표가 함께 나온다. 제작 도구는 외부 이미지 파일을 읽지 않는다. 지면과 길 가장자리는 [타일 코드](../../worldtree-environment-tiles.js)에서 같은 격자로 그린다.
+
+트릭컬 리바이브의 [요정 왕국](https://cheeky.tsuncloud.com/deploy/com.epidgames.trickcalrevive/story/assets/background/fairy_kingdom_afternoon.webp), [세계수 교단](https://cheeky.tsuncloud.com/deploy/com.epidgames.trickcalrevive/story/assets/background/fairy_temple_afternoon.webp), [에슈르 베이커리](https://cheeky.tsuncloud.com/deploy/com.epidgames.trickcalrevive/story/assets/background/fairy_bakery_afternoon.webp), [마녀 도시](https://cheeky.tsuncloud.com/deploy/com.epidgames.trickcalrevive/story/assets/background/witch_town_afternoon.webp), [마녀 도서관](https://cheeky.tsuncloud.com/deploy/com.epidgames.trickcalrevive/story/assets/background/witch_library_afternoon.webp)에서 건축 재료와 배색, 원형 창의 V자 문양, 목재 서가 등을 확인했다. 건물의 평면과 정면 구성, 던전의 보물별 벽 문양은 이 팬게임에서 각색했다. 트릭컬의 설정과 원작 미술에 대한 권리는 에피드게임즈 등 각 권리자에게 있다.
+
+《젤다의 전설 이상한 모자》는 수관의 색면 크기, 풀과 흙길의 경계, 벽면의 밝기 구분을 참고했다. 게임의 스프라이트나 맵 데이터를 가져오지 않았다. 기존 캐릭터, 보물, 일부 작동 장치와 연출은 [기존 제작 기록](../worldtree-elias/CREDITS.md)을 따른다.

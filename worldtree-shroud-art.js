@@ -1,9 +1,9 @@
-import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=assets318';
+import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=elias319';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {mireWater,mirePiece,millHouse,passageArch,clothRails,handwheel,openEye,pupilAt,loomFitting} from './worldtree-mire-art.js?v=assets318';
-import {banks,bankRim,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=assets318';
+import {mireWater,mirePiece,millHouse,passageArch,clothRails,handwheel,openEye,pupilAt,loomFitting} from './worldtree-mire-art.js?v=elias319';
+import {banks,bankRim,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=elias319';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {LOOM,lastEye,seamstressHome,gazeReason} from './worldtree-shroud.js?v=hop244';
 import {roadRuns} from './worldtree-passages.js?v=secrets194b';
@@ -69,7 +69,8 @@ function outdoor(c,map,art){
   if(k%4===1)stroke(c,[[a-7,b+3],[a-3,b+2],[a,b+2]],'#b7b296',2);
  }
  const tails=roadRuns(map).map(points=>points.map(([x,y])=>px({x,y})));
- for(const pts of [...lanes[map.id],...tails]){
+ const roads=[...lanes[map.id],...tails];
+ if(!terrainEdge(c,art,'dirt',q=>{for(const pts of roads)stroke(q,pts,'black',23);}))for(const pts of roads){
   // Broken grassy margins and irregular muddy passes keep the route continuous at forks.
   c.lineJoin=c.lineCap='round';stroke(c,pts,'#a9a58c',24);stroke(c,pts,'#b4aa8f',17);
   for(let i=1;i<pts.length;i++){

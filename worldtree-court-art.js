@@ -1,8 +1,8 @@
-import {environmentScenery} from './worldtree-environment-art.js?v=assets318';
-import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=assets318';
+import {environmentScenery} from './worldtree-environment-art.js?v=elias319';
+import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=elias319';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
-import {rect,polygon,stroke,sample,banks,bankRim,craft,sideDoor} from './worldtree-fieldcraft-art.js?v=assets318';
-import {erpin,twinkle} from './worldtree-journey-scenery.js?v=assets318';
+import {rect,polygon,stroke,sample,banks,bankRim,craft,sideDoor} from './worldtree-fieldcraft-art.js?v=elias319';
+import {erpin,twinkle} from './worldtree-journey-scenery.js?v=elias319';
 import {GLASS_RAIL,carriageX} from './worldtree-glass.js?v=reflect247';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {WINDOWS,windowLive} from './worldtree-crown.js?v=dungeons293';
@@ -14,6 +14,7 @@ const rooms=new Set(['palaceGarden','throneHall','sunPorch','nave']);
 export const courtScene=id=>rooms.has(id);
 export function courtPiece(c,art,key,x,y,scale=1){
  if(key==='tree'&&environmentScenery(c,art,'alder',x,y,scale))return;
+ if(['pane','column','rose','throne'].includes(key)&&environmentScenery(c,art,key,x,y,scale))return;
  const i=names.indexOf(key),size=Math.round(128*scale);
  drawWorldObject(c,art.court,i%4*128,Math.floor(i/4)*128,128,128,Math.round(x-size/2),Math.round(y-110*scale),size,size);
 }
@@ -128,9 +129,9 @@ function eastCloister(c){
  }
 }
 function royalGarden(c,map,art){
- grass(c);
+ if(!materialFill(c,art,'grass'))grass(c);
  galleryWall(c,art,33,19,727,91);
- for(const [a,b,sc] of [[92,143,.72],[245,107,.72],[565,113,.54],[713,150,.75],[102,454,.72],[701,461,.75]]){
+ for(const [a,b,sc] of [[92,143,.72],[713,150,.75],[102,454,.72],[701,461,.75]]){
   // Trees outside the colonnade share the canopy; their smaller shadows stay behind its stone curb.
   courtPiece(c,art,'tree',a,b,sc);
  }
@@ -139,7 +140,7 @@ function royalGarden(c,map,art){
  flagstones(c,frame.clip,false,art);bankRim(c,frame,'#e2dcc6');eastCloister(c);
  // The old tree sits in a raised oval of turf, as in the original inner court.
  const x=368,y=254;ellipse(c,x,y+6,83,35,'#9a9d8e');ellipse(c,x,y+1,84,34,'#e1d9bb','#a5a894');
- ellipse(c,x,y-1,77,29,'#91a581','#b4bd97');ellipse(c,x-4,y-6,64,21,'#a0b784');
+ ellipse(c,x,y-1,77,29,'#79bd55','#b4bd97');ellipse(c,x-4,y-6,64,21,'#a3db58');
  for(let i=0;i<29;i++){const a=i*TAU/29;rect(c,x+Math.cos(a)*80,y+Math.sin(a)*31,2,2,'#b5b59b');}
  for(const [a,b] of [[299,256],[426,254],[402,238],[337,272]])craft(c,art,'daisy',a,b,.55);
  lanternRail(c,311,229,108);
@@ -148,7 +149,7 @@ function royalGarden(c,map,art){
 }
 function carpet(c,pts,width){
  c.lineJoin='round';c.lineCap='butt';stroke(c,pts,'#9a8d86',width+6);stroke(c,pts,'#d1b484',width+3);
- stroke(c,pts,'#9f5c61',width);stroke(c,pts,'#b46b69',width-5);
+ stroke(c,pts,'#9e314a',width);stroke(c,pts,'#d34957',width-5);
  c.save();c.setLineDash([3,11]);stroke(c,pts,'#bd7770',2);c.restore();
 }
 function flag(c,x,y,high){
@@ -219,7 +220,7 @@ function interior(c,map,art){
   carpet(c,[[400,478],[400,157]],52);
   for(let i=0;i<6;i++){
    const y=191-i*6,w=94-i*7;rect(c,400-w/2,y,w,6,i%2?'#a9a9a0':'#d8d3be');
-   rect(c,380+i/2,y,40-i,6,i%2?'#9c595e':'#ba756f');rect(c,379+i/2,y,2,6,'#d4b080');
+   rect(c,380+i/2,y,40-i,6,i%2?'#b83452':'#eb6060');rect(c,379+i/2,y,2,6,'#d4b080');
   }
  }else if(church){
   for(let yy=140;yy<460;yy+=51){

@@ -1,20 +1,23 @@
-import {materialFill} from './worldtree-environment-tiles.js?v=assets318';
+import {environmentScenery} from './worldtree-environment-art.js?v=elias319';
+import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=elias319';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {CONTACTS,bridgeGap,bridgeTravel} from './worldtree-yard.js?v=circuit142';
 import {roadRuns} from './worldtree-passages.js?v=secrets194b';
-import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=assets318';
+import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=elias319';
 
 const T=32,ink='#566765',iron='#768b87',brass='#cdad77';
 const xy=(x,y)=>[(x+.5)*T,(y+.68)*T];
 const route=pts=>pts.map(([x,y])=>xy(x,y));
 const parts=['tower','tanks','cabinet','insulators','reel','lift','switchgear','battery'];
 export function yardPiece(c,art,key,x,feet,scale=1){
+ const cell={tower:'cooler',tanks:'compressors',switchgear:'batteryBank',reel:'winchSpool'}[key];
+ if(cell&&environmentScenery(c,art,cell,x,feet,scale))return;
  const n=parts.indexOf(key),size=Math.round(96*scale);
  drawWorldObject(c,art.yard,(n%4)*96,(n>>2)*96,96,96,Math.round(x-size/2),Math.round(feet-82*scale),size,size);
 }
 function conduit(c,points,width){
- stroke(c,points,'#657a74',width+3);stroke(c,points,'#8d9b8b',width);
- stroke(c,points.map(([x,y])=>[x,y-2]),'#b4b69a',Math.max(1,width/4));
+ stroke(c,points,'#434262',width+3);stroke(c,points,'#677f91',width);
+ stroke(c,points.map(([x,y])=>[x,y-2]),'#bfd4c5',Math.max(1,width/4));
  for(const [x,y] of points.slice(1,-1)){rect(c,x-4,y-4,8,8,'#7c8779');rect(c,x-3,y-4,7,2,'#b7b49a');}
 }
 function viaduct(c,x,y,w){
@@ -26,11 +29,11 @@ function viaduct(c,x,y,w){
  for(let p=x+8;p<x+w-2;p+=16)stroke(c,[[p,y-2],[p+5,y],[p+10,y-3]],'#8fa095');
 }
 function hardstand(c,area){
- rect(c,0,0,800,544,'#9da597');
+ rect(c,0,0,800,544,'#586077');
  for(let j=-1;j<11;j++)for(let i=-1;i<12;i++){
   const n=sample(i,j),x=i*81+(j%2)*38,y=j*56;
-  rect(c,x+1,y+1,79,54,['#acb09e','#b2b4a0','#a9af9c','#a3ab99'][n%4]);
-  stroke(c,[[x+2,y+52],[x+51,y+52],[x+68,y+54]],'#9ea792');
+  rect(c,x+1,y+1,79,54,['#7c8c9d','#8299a4','#8393a5','#7d92a1'][n%4]);
+  stroke(c,[[x+2,y+52],[x+51,y+52],[x+68,y+54]],'#a6b9b9');
   if(n%7===0)stroke(c,[[x+68,y+1],[x+66,y+7],[x+60,y+9],[x+58,y+16]],'#919c8d');
  }
  if(area){
@@ -86,7 +89,7 @@ function shopSurface(c,map,land,art){
  const material=materialFill(c,art,'foundry');
  const paving=[...roads[map.id],...roadRuns(map)].map(route);
  c.save();c.lineCap='round';c.lineJoin='round';
- for(const [ink,size] of [['#c4b38e',76],['#d0ba92',51],['#d6c099',29]]){
+ for(const [ink,size] of [['#ba805e',66],[materialPattern(c,art,'dirt')??'#d0ba92',60]]){
   for(const road of paving)stroke(c,road,ink,size);
  }
  c.restore();
@@ -102,7 +105,7 @@ function shopSurface(c,map,land,art){
    const [ax,ay]=xy(...pts[i-1]),[bx,by]=xy(...pts[i]),dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy);
    for(let t=15;t<d-4;t+=23)for(const side of [-1,1]){
     const x=ax+dx*t/d-dy/d*side*8,y=ay+dy*t/d+dx/d*side*8;
-    stroke(c,[[x,y],[x+dx/d*6,y+dy/d*6]],'#c4ad85',2);
+    stroke(c,[[x,y],[x+dx/d*6,y+dy/d*6]],'#cd9757',2);
    }
   }
  }

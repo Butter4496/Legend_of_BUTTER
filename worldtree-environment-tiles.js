@@ -1,58 +1,153 @@
-import {TERRAIN_ATLAS} from './worldtree-environment-data.js?v=assets318';
-
-const rgb=hex=>[1,3,5].map(n=>parseInt(hex.slice(n,n+2),16));
+// Each 64 x 64 drawing repeats over four by four world cells. The pixel grid
+// matches the atlas (two world units per dot) even on high-density canvases.
 const ramps={
- grass:['#83ad58','#749c4d','#94b867'],dirt:['#ddc18a','#c4a775','#edd49b','#9b8c76'],
- loam:['#664a32','#503d2c','#855d39','#6e7841'],paving:['#d9c99f','#bfad87','#efe0b9','#9d8b6f'],
- water:['#3d929d','#347d8d','#79c6be','#2c697d'],stone:['#92899c','#706879','#a9a0b0','#5e5968'],
- wood:['#bb8549','#9c693e','#d9a35d','#805334'],mire:['#426d60','#33594f','#568449','#7f984c'],
- cavern:['#b8a180','#a48c6e','#c8b493','#8a755f'],
- ash:['#a18b91','#897783','#b5a399','#716776'],foundry:['#bca780','#a18e70','#d2bc93','#827f71'],
- marble:['#d7d5bd','#bdc1ad','#efdfbb','#9daba2'],archive:['#ae8a83','#96767c','#c7a28c','#775f71'],
- roots:['#a18c87','#87797d','#b59f8c','#71656e'],wetGrass:['#799471','#67856d','#91a477','#52786b'],
- relicStaff:['#9488a3','#81758f','#b2a1b7','#696178'],relicBow:['#bb935f','#a07b50','#d0ab75','#80654c'],
- relicSword:['#b18b75','#987264','#c6a18a','#7c6262'],relicRope:['#aa8d9d','#92798e','#c2a3ae','#78667b'],
- relicShroud:['#86a699','#709184','#a4bb9e','#597c76'],relicCrown:['#dfcfa7','#c6b68d','#f2e2ba','#a7957a']
+ grass:['a3db58','80c450','c5ed70','68b850'],wetGrass:['70c58a','55a585','98de89','45977f'],
+ cinder:['ea9c95','cb7288','ffc695','ad5f80'],dirt:['efc56a','daa052','ffdc82','c78e52'],loam:['805146','693b40','a46846','996844'],
+ paving:['e9d7aa','c9af8e','ffefc7','dfc598'],water:['318fd0','276bbb','7be5ee','e4fff9'],
+ stone:['968ab2','746895','b9acc9','8a7aa7'],wood:['ce8652','985451','ecab65','bd734c'],
+ mire:['397c84','365d79','58b491','afde96'],cavern:['c59871','ad765d','e8b980','925d55'],
+ ash:['b87596','945984','d899aa','ac688f'],foundry:['d6ac79','b78562','efc78b','a8705b'],
+ marble:['e5e0ce','bab6c1','fff8e7','d3d2cc'],archive:['c28b84','9b6172','e9b797','b77f78'],
+ roots:['957795','775977','bd9b9f','856988'],
+ relicStaff:['9684b8','746096','b3a5d2','8874a9'],relicBow:['c38953','935452','ecad63','b37a50'],
+ relicSword:['bc7363','925061','df9573','af675f'],relicRope:['bd779a','8c5584','e09cac','ae6c98'],
+ relicShroud:['72ac96','4b8584','a4d29f','65a197'],relicCrown:['ebce92','c39b80','ffe8b3','dfbf8a']
 };
-const spec={grass:[0,1,0,2],dirt:[4,5],loam:[6],paving:[7],water:[8,9,10,11],stone:[12],wood:[13],mire:[14],cavern:[15],ash:[12],foundry:[15],marble:[7],archive:[12],roots:[12],wetGrass:[0,1,0,2],relicStaff:[12],relicBow:[13],relicSword:[12],relicRope:[12],relicShroud:[12],relicCrown:[7]};
-const large=new Set(['paving','stone','wood','marble','archive','roots','relicStaff','relicBow','relicSword','relicRope','relicShroud','relicCrown']);
-const sources=new WeakMap(),patterns=new WeakMap();
-export const ENV_TILE_BACKING_BYTES=Object.entries(spec).reduce((n,[name,ids])=>n+new Set(ids).size*32*32*4+(large.has(name)?128:64)**2*4,0);
+const patterns=new WeakMap();
+export const ENV_TILE_BACKING_BYTES=Object.keys(ramps).length*64*64*4;
 export const ENV_TILE_BUDGET=1280*1024;
-// Draw the unchanged generated texture through a small indexed material
-// palette, like a tile renderer. Soft source colour drift must not make a
-// checkerboard when equal grass/path/water tiles meet. Original PNGs remain.
-function tile(sheet,id,material){
- let cache=sources.get(sheet);if(!cache){cache=new Map();sources.set(sheet,cache);}
- const key=id+':'+material;if(cache.has(key))return cache.get(key);
- const col=id%4,row=Math.floor(id/4),x=Math.floor(col*TERRAIN_ATLAS.width/4),y=Math.floor(row*TERRAIN_ATLAS.height/4),right=Math.floor((col+1)*TERRAIN_ATLAS.width/4),bottom=Math.floor((row+1)*TERRAIN_ATLAS.height/4);
- const canvas=document.createElement('canvas');canvas.width=canvas.height=32;const c=canvas.getContext('2d',{willReadFrequently:true});
- c.imageSmoothingEnabled=false;c.drawImage(sheet,x,y,right-x,bottom-y,0,0,32,32);
- const image=c.getImageData(0,0,32,32),d=image.data,bins=new Map();
- for(let i=0;i<d.length;i+=4){const k=(d[i]>>3)*1024+(d[i+1]>>3)*32+(d[i+2]>>3);bins.set(k,(bins.get(k)??0)+1);}
- const mode=[...bins].reduce((best,e)=>e[1]>best[1]?e:best,[0,-1])[0],base=[(mode>>10)*8+4,((mode>>5)&31)*8+4,(mode&31)*8+4],palette=ramps[material].map(rgb),origin=palette[0];
- for(let i=0;i<d.length;i+=4){
-  const point=[d[i]+origin[0]-base[0],d[i+1]+origin[1]-base[1],d[i+2]+origin[2]-base[2]];
-  let pick=palette[0],distance=Infinity;
-  for(const color of palette){const n=(point[0]-color[0])**2+(point[1]-color[1])**2+(point[2]-color[2])**2;if(n<distance){distance=n;pick=color;}}
-  d[i]=pick[0];d[i+1]=pick[1];d[i+2]=pick[2];d[i+3]=255;
+
+function paint(q,name){
+ const palette=ramps[name].map(color=>'#'+color);
+ function bar(x,y,w,h,i){
+  q.fillStyle=palette[i];
+  q.fillRect(x,y,w,h);
+  if(x+w>64)q.fillRect(x-64,y,w,h);
  }
- c.putImageData(image,0,0);cache.set(key,canvas);return canvas;
+ bar(0,0,64,64,0);
+ if(name==='grass'||name==='wetGrass'){
+  // Three kinds of low, non-interactive blades. No black rim like cuttable grass.
+  for(const [x,y]of [[2,9],[28,4],[50,13],[18,23],[40,31],[1,44],[25,51],[53,54]]){
+   bar(x,y,1,2,1);bar(x+1,y+1,1,2,1);bar(x+3,y,1,2,1);bar(x+4,y-1,1,2,1);
+   bar(x+1,y,1,1,2);bar(x+3,y-1,1,1,2);
+   if(x%2===0){bar(x+6,y+2,1,2,1);bar(x+7,y+1,1,2,2);}
+  }
+  for(const [x,y]of [[12,4],[40,7],[6,27],[28,34],[59,37],[42,47],[14,57],[37,61]]){
+   bar(x,y,2,1,2);bar(x+3,y-1,1,1,2);
+  }
+ }else if(name==='water'||name==='mire'){
+  for(const [x,y,n]of [[0,4,5],[33,11,8],[17,23,6],[46,30,4],[4,38,7],[26,53,5],[55,57,6]]){
+   bar(x,y,n,1,1);bar(x+n,y-1,3,1,1);bar(x+1,y-1,n-2,1,2);bar(x+n+1,y-2,3,1,2);
+   if(n>6){bar(x+2,y-1,3,1,3);bar(x+3,y-3,1,4,3);}
+  }
+ }else if(['cinder','dirt','loam','foundry','cavern'].includes(name)){
+  for(const [x,y,n]of [[6,3,3],[38,8,2],[40,10,5],[14,16,2],[57,21,3],[33,26,3],[1,34,4],[40,42,2],[6,57,2],[26,59,3],[46,49,4],[55,5,2],[20,40,5]]){
+   bar(x,y,n,1,1);bar(x+1,y+1,n,1,2);
+   if(n>3){bar(x+1,y-1,n-2,1,1);bar(x+6,y-2,1,1,1);}
+  }
+ }else if(name==='wood'||name==='relicBow'){
+  for(let row=0;row<8;row++){
+   const x=[2,28,50,17,40,10,36,55][row],y=row*8;
+   bar(0,y,64,1,1);bar(0,y+1,64,1,2);bar(x,y,1,8,1);
+   bar(x+2,y+3,1,1,1);bar((x+53)%64,y+4,6,1,3);
+   bar((x+32)%64,y+6,14,1,3);bar((x+39)%64,y+5,5,1,3);
+  }
+ }else{
+  const paving=name==='paving',step=paving?8:16;
+  for(let y=0;y<64;y+=step)for(let a=0;a<64;a+=16){
+   const x=a+(paving&&y%16?8:0),variant=(a/16*3+y/step)%5;
+   bar(x,y,16,step,1);bar(x+1,y+1,15,step-1,variant===2?3:0);
+   bar(x+2,y+1,13,1,2);bar(x+1,y+2,1,step-4,2);
+   bar(x+1,y+1,1,1,1);bar(x+15,y+step-1,1,1,1);
+   if(variant===1){bar(x+10,y+step-2,5,1,3);bar(x+13,y+step-3,2,1,3);}
+   if(variant===0){bar(x+4,y+3,3,1,2);bar(x+8,y+3,1,1,2);}
+   if(!paving&&name!=='ash'){
+    for(const [dx,dy]of [[1,1],[15,1],[1,15],[15,15]])bar(x+dx,y+dy,1,1,1);
+   }
+  }
+ }
 }
 export function materialPattern(c,art,name){
- const sheet=art?.terrain318;if(!sheet?.naturalWidth||!spec[name])return null;
- let cache=patterns.get(sheet);if(!cache){cache=new Map();patterns.set(sheet,cache);}
+ const sheet=art?.elias319;
+ if(!sheet?.naturalWidth||!ramps[name])return null;
+ if(!patterns.has(sheet))patterns.set(sheet,new Map());
+ const cache=patterns.get(sheet);
+ if(cache.has(name))return cache.get(name);
  try{
-  let pattern=cache.get(name);
-  if(!pattern){
-   const ids=spec[name],size=large.has(name)?64:32,patch=document.createElement('canvas');patch.width=patch.height=size*2;const q=patch.getContext('2d');q.imageSmoothingEnabled=false;
-   for(let j=0;j<4;j++)q.drawImage(tile(sheet,ids[j%ids.length],name),j%2*size,Math.floor(j/2)*size,size,size);
-   pattern=c.createPattern(patch,'repeat');if(!pattern)return null;cache.set(name,pattern);
-  }
+  const patch=document.createElement('canvas');patch.width=patch.height=64;
+  paint(patch.getContext('2d'),name);
+  const pattern=c.createPattern(patch,'repeat');
+  if(pattern){pattern.setTransform({a:2,d:2});cache.set(name,pattern);}
   return pattern;
  }catch{return null;}
 }
 export function materialFill(c,art,name,x=0,y=0,width=800,height=544){
  const pattern=materialPattern(c,art,name);if(!pattern)return false;
  const smoothing=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;c.fillStyle=pattern;c.fillRect(x,y,width,height);c.imageSmoothingEnabled=smoothing;return true;
+}
+
+// Draw all branches into one low-resolution coverage mask, so a crossing
+// never has a fringe across the middle. Only for the static room background.
+export function terrainEdge(c,art,name,trace){
+ const pattern=materialPattern(c,art,name);if(!pattern)return false;
+ try{
+  const w=400,h=272,mask=document.createElement('canvas');mask.width=w;mask.height=h;
+  const q=mask.getContext('2d',{willReadFrequently:true});q.scale(.5,.5);
+  q.lineJoin=q.lineCap='round';trace(q);
+  const bytes=q.getImageData(0,0,w,h).data;
+  mask.width=mask.height=0;
+  const inside=(x,y)=>bytes[4*(Math.min(h-1,Math.max(0,y))*w+Math.min(w-1,Math.max(0,x)))+3]>=128;
+  const water=name==='water',paved=name==='paving',witch=name==='cinder';
+  const [lip,dark,mid,shine]=water?['#b6eb61','#443853','#946051','#94edff']:
+   paved?['#fff3c7','#9e806d','#d3b48f','#f6d48c']:
+   witch?['#ffbf99','#aa5884','#dc7980','#ffc89e']:['#d4ef6b','#88c64b','#d9ac52','#ffdf82'];
+  const band=new Path2D(),spots=[];
+  for(let y=0;y<h;y++){
+   let run=-1;
+   for(let x=0;x<w;x++){
+    const on=inside(x,y);
+    if(on&&run<0)run=x;
+    if(run>=0&&(!on||x===w-1)){
+     band.rect(2*run,2*y,2*(x-run+Number(on)),2);run=-1;
+    }
+    if(!on)continue;
+    const north=!inside(x,y-1),south=!inside(x,y+1),east=!inside(x+1,y),west=!inside(x-1,y);
+    if(north||south||east||west){
+     const n=((x*17+y*29)^(x*y*3+y*7))&31;
+     spots.push([2*x,2*y,n,north?1:south?-1:0,west?1:east?-1:0]);
+    }
+   }
+  }
+  c.save();
+  try{
+  c.imageSmoothingEnabled=false;c.fillStyle=pattern;c.fill(band);
+  const dot=(x,y,color,w=2,h=2)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
+  // Long banks have a soil face on the north and reflected light at the toe.
+  for(const [x,y,n,dy,dx]of spots){
+   if(water){
+    if(dy===1){
+     dot(x,y,dark,2,10);dot(x,y,mid,2,6);dot(x,y,lip);
+     if(n%5===0)dot(x,y+4,'#643e50',2,4);
+     dot(x,y+10,n%6<4?shine:'#2666ac');
+    }else{
+     dot(x,y,dark);
+     dot(x+2*dx,y+2*dy,n%3?shine:'#2864a3');
+     if(dx)dot(x-2*dx,y,lip);
+    }
+   }else if(paved){
+    dot(x,y,dy>0?lip:dark);
+    if(n%6===0)dot(x+2*dx,y+2*dy,mid);
+   }else{
+    dot(x,y,n%3?mid:dark);
+    if(n%5===0)dot(x+2*dx,y+2*dy,mid);
+    if(n%7===1)dot(x+4*dx,y+4*dy,shine);
+    if(n%4===0){
+     dot(x,y-2,dark);dot(x+2,y-4,lip);
+     if(dx)dot(x-2*dx,y-2,lip);
+    }
+   }
+  }
+  }finally{c.restore();}
+  return true;
+ }catch{return false;}
 }

@@ -1,6 +1,6 @@
-import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=assets318';
+import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=elias319';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
-import {banks,polygon,stroke,rect,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=assets318';
+import {banks,polygon,stroke,rect,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=elias319';
 import {freightLift} from './worldtree-mine.js?v=purpose316';
 import {hopperFrame} from './worldtree-freight-geometry.js?v=purpose316';
 import {BOW_TRIAL} from './worldtree-secret-fields.js?v=secrets313';
@@ -26,13 +26,13 @@ const equipment={
  gallery:[['desk',5.4,5.6,.76],['lamp',7.7,5.6,.83],['brace',13.2,5.4,.8],['lamp',18.45,3.4,.91]]
 };
 export function rockBed(c,id){
- const cache=id==='cache',deep=id==='gallery',base=deep?'#44565c':cache?'#48575a':'#4e5859';
+ const cache=id==='cache',deep=id==='gallery',base=deep?'#343253':cache?'#333457':'#413a5a';
  rect(c,0,0,800,544,base);
  for(let j=-1;j<13;j++)for(let i=-1;i<15;i++){
   const n=sample(i+3,j+10),x=i*63+(j%2)*27+n%18,y=j*46+(n>>>7)%17,w=27+(n>>>15)%38,h=9+(n>>>20)%16;
   const edge=[[x-w,y+5],[x-w+9,y-h+4],[x-7,y-h-3],[x+8,y-h+1],[x+w-4,y-1],[x+w,y+6],[x+13,y+13],[x-7,y+10],[x-21,y+13]];
-  polygon(c,edge,n%4===0?'#596461':deep?'#425157':'#495557');
-  stroke(c,[[x-w+5,y+1],[x-w+13,y-h+5],[x-9,y-h],[x+5,y-h+2]],n%4===0?'#6c7269':'#586461',2);
+  polygon(c,edge,n%4===0?'#504b68':deep?'#3c3858':'#393453');
+  stroke(c,[[x-w+5,y+1],[x-w+13,y-h+5],[x-9,y-h],[x+5,y-h+2]],n%4===0?'#6b6579':'#51466b',2);
   if(n%9===0){
    stroke(c,[[x-13,y+5],[x-4,y+1],[x+1,y+2],[x+10,y-2]],'#7b7868',2);
    rect(c,x+5,y-1,4,2,'#a28a71');rect(c,x-12,y+3,3,2,'#878c79');
@@ -85,8 +85,10 @@ export function foundryGround(c,map,art){
  const land=banks(c,map,(x,y)=>local(map,x,y),{dark:'#404d51',rock:'#697269',lip:'#a6a18a'},11);
  c.save();c.clip(land.clip);
  rect(c,0,0,800,544,id==='cache'?'#a09e87':id==='gallery'?'#ab9f86':'#b3a58b');
- const material=materialFill(c,art,'foundry');
+ const floor=map.secret?'relic'+map.secret[0].toUpperCase()+map.secret.slice(1):'foundry';
+ const material=materialFill(c,art,floor);
  for(const pts of paths[id]??[]){
+  if(material){wear(c,pts,56,'#ab6b57');wear(c,pts,52,materialPattern(c,art,'dirt'));continue;}
   wear(c,pts,76,id==='cache'?'#9e9e88':'#b5a78c');
   wear(c,pts,50,id==='gallery'?'#b8ab90':'#bcad91');
   wear(c,pts,29,id==='gallery'?'#bbaf94':'#c1b295');

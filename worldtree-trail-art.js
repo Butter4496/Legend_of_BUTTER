@@ -1,17 +1,20 @@
-import {masonryWall,masonryBridge} from './worldtree-environment-masonry.js?v=assets318';
-import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=assets318';
+import {environmentScenery} from './worldtree-environment-art.js?v=elias319';
+import {masonryWall,masonryBridge} from './worldtree-environment-masonry.js?v=elias319';
+import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=elias319';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
-import {banks,bankRim,craft,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=assets318';
-import {rootedScenery,sceneryVariant,twinkle,outsideRoom,roadExtensions} from './worldtree-journey-scenery.js?v=assets318';
+import {banks,bankRim,craft,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=elias319';
+import {rootedScenery,sceneryVariant,twinkle,outsideRoom,roadExtensions} from './worldtree-journey-scenery.js?v=elias319';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=secrets194b';
 import {waterways,streamWidth,streamDistance,freightGap,millDeck,orchardBridge,yardCrossing} from './worldtree-journey-trails.js?v=purpose316';
 import {clearSceneryRoot} from './worldtree-field-dressing.js?v=field315';
 import {SOUTH_FIELD} from './worldtree-openfield-layout.js?v=purpose316';
-import {openFieldFloor} from './worldtree-openfield-art.js?v=assets318';
+import {openFieldFloor} from './worldtree-openfield-art.js?v=elias319';
 
 const T=32,TAU=2*Math.PI;
 const indices={tower:0,cooling:2,pylon:3,freightBrake:4,reedBoat:6,mill:7,thorn:8,wicket:10,millCup:11};
 function piece(c,art,id,x,feet,size=1){
+ const cell={tower:'turret',cooling:'cooler',thorn:'splitSnag'}[id];
+ if(cell&&environmentScenery(c,art,cell,x,feet,size))return;
  const i=indices[id],w=Math.round(96*size);
  drawWorldObject(c,art.trail,i%4*96,Math.floor(i/4)*96,96,96,Math.round(x-w/2),Math.round(feet-85*size),w,w);
 }
@@ -123,7 +126,7 @@ function patternedFootpath(c,map,pal,art){
   }else if(n%6===2)stroke(c,[[u,v],[u+4,v-1],[u+7,v-1]],pal.spark);
  }
  const trails=[...routes[id],...roadRuns(map).map(line=>[24,line])];
- paintFootpaths(c,id,pal,trails,materialPattern(c,art,'dirt'));
+ if(!terrainEdge(c,art,'dirt',q=>{for(const [width,pts]of trails)path(q,pts,width,'black');}))paintFootpaths(c,id,pal,trails,materialPattern(c,art,'dirt'));
 }
 function wall(c,left,right,y,art){
  if(masonryWall(c,art,left,right,y))return;

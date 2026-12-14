@@ -1,16 +1,16 @@
-import {environmentRegional} from './worldtree-environment-art.js?v=assets318';
-import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=assets318';
+import {environmentRegional} from './worldtree-environment-art.js?v=elias319';
+import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=elias319';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
-import {banks,bankRim,polygon,rect,sample,stroke,sideDoor} from './worldtree-fieldcraft-art.js?v=assets318';
-import {movingSpan} from './worldtree-witch-art.js?v=assets318';
+import {banks,bankRim,polygon,rect,sample,stroke,sideDoor} from './worldtree-fieldcraft-art.js?v=elias319';
+import {movingSpan} from './worldtree-witch-art.js?v=elias319';
 import {DECKS} from './worldtree-witch.js?v=secrets313';
 import {SUMP,THROAT,VENTS,ventStage,rootGap,RETURN_RING,retreatOpening,emberContact} from './worldtree-roots.js?v=cycles308';
 import {SCENES} from './worldtree-journey-world.js?v=purpose316';
 import {urosPosition,coverBetween} from './worldtree-uros.js?v=purpose316';
 import {bossWalkFrame} from './worldtree-boss-walk.js?v=walk306';
 import {bossPose,bossScale} from './worldtree-boss-feedback.js?v=impact309';
-import {twinkle} from './worldtree-journey-scenery.js?v=assets318';
-import {frontierFrame,airborneFork,forkUnder,forkBursts,eclipse} from './worldtree-frontier-art.js?v=assets318';
+import {twinkle} from './worldtree-journey-scenery.js?v=elias319';
+import {frontierFrame,airborneFork,forkUnder,forkBursts,eclipse} from './worldtree-frontier-art.js?v=elias319';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
 import {forkPosition} from './worldtree-thorn.js?v=secrets313';
 import {foeHitAlpha} from './worldtree-foe-hurt.js?v=combat201';
@@ -22,6 +22,7 @@ const tile=p=>[(p.x+.5)*T,(p.y+.5)*T];
 const feet=p=>{const q=groundPixel(p);return [q.x,q.y];};
 function piece(c,art,key,x,y,scale=1){
  if(key==='arch'&&environmentRegional(c,art,'rootArch',x,y,scale*.72))return;
+ if((key==='stump'||key==='liveStump')&&environmentRegional(c,art,key==='stump'?'sleepingRoot':'liveRoot',x,y,scale))return;
  const i=pieces.indexOf(key),size=Math.round(96*scale);
  drawWorldObject(c,art.roots,i%4*96,Math.floor(i/4)*96,96,96,Math.round(x-size/2),Math.round(y-81*scale),size,size);
 }
@@ -43,13 +44,13 @@ function tendril(c,points,thick,bark,glint){
  polygon(c,[...a,...b.reverse()],bark,'#514850');stroke(c,a.slice(0,-1),glint,1.5);
 }
 function grotto(c,map,alive){
- const dark=alive?'#535b59':'#4f4754',stone=alive?'#777a70':'#76666e',light=alive?'#a09a85':'#988679';
+ const dark=alive?'#535b59':'#33293f',stone=alive?'#777a70':'#784958',light=alive?'#a09a85':'#be795e';
  rect(c,0,0,800,544,dark);
  // Large overlapping courses of rock carry into the dark gaps beneath the walkways.
  for(let y=-27;y<560;y+=32)for(let x=-55+(y%2)*19;x<820;x+=61){
   const k=sample(x,y),dy=k%12,w=48+k%22;
-  polygon(c,[[x,y+12+dy],[x+7,y+5+dy],[x+18,y+dy],[x+w-14,y+dy+1],[x+w-3,y+7+dy],[x+w,y+18+dy],[x+w-7,y+22+dy],[x+22,y+25+dy],[x+5,y+21+dy]],alive?['#59605d','#555d5a','#5c635e'][k%3]:['#574e59','#534b57','#594e59'][k%3]);
-  if(k%4===0)stroke(c,[[x+9,y+9+dy],[x+20,y+3+dy],[x+29,y+2+dy]],alive?'#666b64':'#655862');
+  polygon(c,[[x,y+12+dy],[x+7,y+5+dy],[x+18,y+dy],[x+w-14,y+dy+1],[x+w-3,y+7+dy],[x+w,y+18+dy],[x+w-7,y+22+dy],[x+22,y+25+dy],[x+5,y+21+dy]],alive?['#59605d','#555d5a','#5c635e'][k%3]:['#42314c','#372946','#46304c'][k%3]);
+  if(k%4===0)stroke(c,[[x+9,y+9+dy],[x+20,y+3+dy],[x+29,y+2+dy]],alive?'#666b64':'#56395c');
  }
  const cellar=map.id==='rootCellar',arena=map.id==='heartwell';
  for(let i=0;i<9;i++){

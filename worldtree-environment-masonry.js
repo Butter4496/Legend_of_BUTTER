@@ -1,8 +1,9 @@
-import {materialPattern} from './worldtree-environment-tiles.js?v=assets318';
+import {environmentSprite} from './worldtree-environment-art.js?v=elias319';
+import {materialPattern} from './worldtree-environment-tiles.js?v=elias319';
 
 // Connected, pixel-registered masonry. These paints use the existing span and
 // threshold geometry; they do not invent extra platforms, doors or collisions.
-const stone={edge:'#63584f',shade:'#94866c',face:'#c9b28a',light:'#ecd8ac',joint:'#aa9474',cap:'#dfc89b'};
+const stone={edge:'#493d59',shade:'#857994',face:'#cebdad',light:'#fff4cc',joint:'#aa9293',cap:'#eddaac'};
 const chapel={edge:'#53675f',shade:'#849587',face:'#b5c3a8',light:'#e4e4bd',joint:'#98aa93',cap:'#cbd4b1'};
 const temples={
  staff:['#454153','#706580','#a190a6','#c4b5be'],bow:['#4d433f','#85694f','#b38c60','#dec08b'],
@@ -10,10 +11,20 @@ const temples={
  shroud:['#344b4a','#567d73','#87a08c','#bdd0a9'],crown:['#5b4b50','#9f8874','#cdb992','#efdcaf']
 };
 const rect=(c,x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};
-export function templeWall(c,map,x,y,id){
+export function templeWall(c,map,x,y,id,art){
  const [edge,shade,face,light]=temples[id],left=x*32,top=y*32;
  const open=(a,b)=>map.tiles[b]?.[a]==='.';
- if(![[0,-1],[0,1],[-1,0],[1,0]].some(([a,b])=>open(x+a,y+b)))return;
+ const leftOpen=open(x-1,y),rightOpen=open(x+1,y),north=open(x,y-1),south=open(x,y+1);
+ const beside=leftOpen||rightOpen;
+ if(!north&&!south&&!beside)return;
+ const profile=beside&&(north||south)?'corner':south?(x%3===0?'trim':'wall'):north?'sill':'jamb';
+ if(art?.elias319){
+  c.save();
+  if(leftOpen&&!rightOpen&&profile==='jamb'){c.translate(2*left+32,0);c.scale(-1,1);}
+  const drawn=environmentSprite(c,art,'regional',id+'_'+profile,left+16,top+32);
+  c.restore();
+  if(drawn)return;
+ }
  rect(c,left,top,32,32,edge);rect(c,left,top+1,32,25,shade);
  rect(c,left,top+3,32,18,face);rect(c,left,top+2,32,2,light);
  rect(c,left,top+13,32,1,shade);
@@ -27,7 +38,7 @@ export function templeWall(c,map,x,y,id){
  if(open(x+1,y)){rect(c,left+29,top+4,3,28,edge);rect(c,left+29,top+2,3,2,light);}
 }
 export function masonryWall(c,art,left,right,feet,{sacred=false,height=32,battlements=true}={}){
- if(!art?.terrain318)return false;
+ if(!art?.elias319)return false;
  const p=sacred?chapel:stone,w=right-left,top=feet-height;
  rect(c,left-1,top-2,w+2,height+6,p.edge);rect(c,left,top,w,height,p.face);
  for(let row=0,y=top+4;y<feet-4;y+=9,row++){
@@ -42,14 +53,14 @@ export function masonryWall(c,art,left,right,feet,{sacred=false,height=32,battle
  return true;
 }
 export function masonryBridge(c,art,id,left,right,top,height){
- if(!art?.terrain318)return false;
+ if(!art?.elias319)return false;
  const w=right-left,bottom=top+height,wood=id!=='southwall',steel=id==='freightCut';
- rect(c,left-3,top,w+6,height+7,'#355e5b');
+ rect(c,left-3,top,w+6,height+7,'#33355a');
  if(!wood){
   rect(c,left,top,w,height,materialPattern(c,art,'paving')??stone.face);
   rect(c,left,bottom,w,10,stone.shade);rect(c,left,bottom,w,2,stone.light);
   for(let x=left+10;x<right-24;x+=43){
-   c.beginPath();c.moveTo(x,bottom+11);c.lineTo(x+1,bottom+7);c.lineTo(x+6,bottom+2);c.lineTo(x+18,bottom+2);c.lineTo(x+25,bottom+7);c.lineTo(x+26,bottom+11);c.closePath();c.fillStyle='#356d70';c.fill();
+   c.beginPath();c.moveTo(x,bottom+11);c.lineTo(x+1,bottom+7);c.lineTo(x+6,bottom+2);c.lineTo(x+18,bottom+2);c.lineTo(x+25,bottom+7);c.lineTo(x+26,bottom+11);c.closePath();c.fillStyle='#214774';c.fill();
    rect(c,x+6,bottom+1,12,2,stone.cap);rect(c,x+1,bottom+5,4,3,stone.face);rect(c,x+20,bottom+5,4,3,stone.face);
   }
   for(const y of [top-3,bottom-3]){

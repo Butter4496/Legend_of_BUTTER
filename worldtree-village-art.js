@@ -1,12 +1,12 @@
-import {environmentSprite,environmentFurniture} from './worldtree-environment-art.js?v=assets318';
-import {materialFill} from './worldtree-environment-tiles.js?v=assets318';
+import {environmentSprite,environmentFurniture} from './worldtree-environment-art.js?v=elias319';
+import {materialFill} from './worldtree-environment-tiles.js?v=elias319';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=assets318';
+import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=elias319';
 import {warmWrap} from './worldtree-pantry-art.js?v=crag76';
 
 const T=32,TAU=2*Math.PI;
-const shops={palaceGarden:[0,1.13,.76],nave:[1,.95,.95],bakery:[2,.87,.88]};
+const shops={palaceGarden:[0,1.13,.76],nave:[1,.95,.95],bakery:[2,.61,.76]};
 const counter=['bread','pastry','till','oven','chair','flour','rack'];
 export function streetFront(c,art,index,x,y,sx,sy=sx){
  if(environmentSprite(c,art,'architecture',['palaceFront','chapelFront','bakeryFront'][index],x,y,1,[160*sx,144*sy]))return;
@@ -20,17 +20,17 @@ function furnishing(c,art,key,x,y,scale=1){
 function oval(c,x,y,rx,ry,fill){c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.fillStyle=fill;c.fill();}
 function pane(c,x,base,w,h){
  const top=base-h;
- rect(c,x-4,top-4,w+8,h+8,'#81785e');rect(c,x-2,top-2,w+4,h+3,'#a5a681');rect(c,x,top,w,h,'#b9d1ad');
- polygon(c,[[x+1,base-2],[x+1,top+1],[x+w*.78,top+1],[x+w*.35,base-2]],'#dce1b4');
+ rect(c,x-4,top-4,w+8,h+8,'#493945');rect(c,x-2,top-2,w+4,h+3,'#479454');rect(c,x,top,w,h,'#b6f5ae');
+ polygon(c,[[x+1,base-2],[x+1,top+1],[x+w*.78,top+1],[x+w*.35,base-2]],'#eeffd1');
  polygon(c,[[x+w*.47,base-1],[x+w*.86,top+1],[x+w*.97,top+1],[x+w*.58,base-1]],'#eae6bc');
  const trees=['#a5be93','#aac399','#a5b990'];
  for(let i=0;i<5;i++){
   const a=x+2+i*(w-5)/5,dy=sample(i,x)%6;
   polygon(c,[[a,base-4],[a+2,base-12-dy],[a+4,base-13-dy],[a+6,base-15-dy],[a+10,base-11-dy],[a+12,base-4]],trees[i%3]);
  }
- for(let xx=x+13;xx<x+w;xx+=15){rect(c,xx,top,3,h,'#839a7e');rect(c,xx,top,1,h,'#bbcb9e');}
- for(const yy of [top+h*.43,top+h*.73]){rect(c,x,yy,w,3,'#879b7f');rect(c,x+1,yy,w-2,1,'#c9d3a3');}
- rect(c,x-5,base,w+10,5,'#8c866d');rect(c,x-5,base,w+10,2,'#c9b991');
+ for(let xx=x+13;xx<x+w;xx+=15){rect(c,xx,top,3,h,'#307255');rect(c,xx,top,1,h,'#bbcb9e');}
+ for(const yy of [top+h*.43,top+h*.73]){rect(c,x,yy,w,3,'#458a56');rect(c,x+1,yy,w-2,1,'#c9d3a3');}
+ rect(c,x-5,base,w+10,5,'#785047');rect(c,x-5,base,w+10,2,'#c9b991');
 }
 function bottles(c,x,y,n){
  for(let i=0;i<n;i++){
@@ -45,27 +45,27 @@ function vines(c,x,y){
  for(let i=1;i<pts.length;i++){const [a,b]=pts[i],v=i%2?1:-1;polygon(c,[[a,b],[a+2,b+4*v],[a+7,b+6*v],[a+6,b+2*v]],i%3?'#87a680':'#a1b28b');}
 }
 function kitchenShell(c,map){
- rect(c,0,0,800,544,'#615d53');
+ rect(c,0,0,800,544,'#382b3c');
  for(let y=-4;y<544;y+=21)for(let x=-24+(y%3)*11;x<800;x+=47){
-  const k=sample(x,y);polygon(c,[[x+2,y+2],[x+42,y],[x+46,y+3],[x+42,y+19],[x+5,y+18]],k%3?'#696356':'#6f6759');
+  const k=sample(x,y);polygon(c,[[x+2,y+2],[x+42,y],[x+46,y+3],[x+42,y+19],[x+5,y+18]],k%3?'#453246':'#483444');
  }
  const open=(x,y)=>map.tiles[y]?.[x]==='.';
  for(let y=0;y<17;y++)for(let x=0;x<25;x++){
   if(!open(x,y)||open(x,y-1))continue;
   let end=x+1;while(open(end,y)&&!open(end,y-1))end++;
   const left=x*T,base=y*T,w=(end-x)*T,h=y<7?83:39,top=base-h;
-  rect(c,left-3,top-2,w+6,h+4,'#726b5a');
-  rect(c,left,top,w,h,'#c6bc9c');rect(c,left,top,w,6,'#978e70');rect(c,left,top+2,w,2,'#d7cdab');
-  rect(c,left,base-18,w,16,'#a89070');rect(c,left,base-18,w,2,'#c4aa81');
-  for(let a=left+5;a<left+w;a+=16){rect(c,a,base-14,1,10,'#9a8167');}
-  rect(c,left,base-4,w,4,'#88765f');rect(c,left,base-5,w,1,'#d1b88e');
-  for(const a of [left+1,left+w-6]){rect(c,a,top+2,5,h-5,'#96866a');rect(c,a+1,top+4,1,h-10,'#c2ad84');}
+  rect(c,left-3,top-2,w+6,h+4,'#493047');
+  rect(c,left,top,w,h,'#edcc8f');rect(c,left,top,w,6,'#a45c40');rect(c,left,top+2,w,2,'#fff4b3');
+  rect(c,left,base-18,w,16,'#ac6441');rect(c,left,base-18,w,2,'#c4aa81');
+  for(let a=left+5;a<left+w;a+=16){rect(c,a,base-14,1,10,'#9a5145');}
+  rect(c,left,base-4,w,4,'#663749');rect(c,left,base-5,w,1,'#d1b88e');
+  for(const a of [left+1,left+w-6]){rect(c,a,top+2,5,h-5,'#884842');rect(c,a+1,top+4,1,h-10,'#c2ad84');}
   if(w>196&&y<7){
    // Windows run along the display side of Eshur's shop, as in the original bakery.
    for(const a of [left+w-134,left+w-65])pane(c,a,base-15,53,48);
    const a=left+24;
-   polygon(c,[[a,base-5],[a,top+41],[a+5,top+28],[a+17,top+21],[a+28,top+18],[a+40,top+22],[a+50,top+32],[a+53,top+43],[a+53,base-4]],'#9a9d7d','#7c7d65');
-   polygon(c,[[a+6,base-5],[a+6,top+43],[a+12,top+31],[a+27,top+24],[a+40,top+29],[a+47,top+40],[a+47,base-5]],'#7e896e');
+   polygon(c,[[a,base-5],[a,top+41],[a+5,top+28],[a+17,top+21],[a+28,top+18],[a+40,top+22],[a+50,top+32],[a+53,top+43],[a+53,base-4]],'#6aaf4d','#4a5d3e');
+   polygon(c,[[a+6,base-5],[a+6,top+43],[a+12,top+31],[a+27,top+24],[a+40,top+29],[a+47,top+40],[a+47,base-5]],'#375943');
    rect(c,a+12,top+46,29,2,'#bdab83');bottles(c,a+15,top+46,3);
    rect(c,a+12,top+60,29,2,'#b9a27d');bottles(c,a+14,top+60,3);
    vines(c,a+46,top+13);
@@ -89,8 +89,8 @@ function parquet(c,clip,art){
    if((n+k)%3===1)stroke(c,[[x0+3,y+3],[x0+4+last,y+7],[u+5,y+16]],'#d0b58e');
   }
  }
- rect(c,334,379,133,44,'#a48e75');rect(c,337,380,127,38,'#9fa482');rect(c,340,382,121,34,'#b6b998');
- rect(c,342,384,117,30,'#a6a98a');for(let a=348;a<460;a+=8)rect(c,a,416,2,5,'#bdbaa0');
+ rect(c,334,379,133,44,'#a48e75');rect(c,337,380,127,38,'#477859');rect(c,340,382,121,34,'#b6b998');
+ rect(c,342,384,117,30,'#65a456');for(let a=348;a<460;a+=8)rect(c,a,416,2,5,'#bdbaa0');
  for(const [x,w] of [[419,38],[479,36],[544,28]]){
   polygon(c,[[x,125],[x+w,125],[x+79,322],[x+23,314]],'#f6dfac40');
   polygon(c,[[x+w+2,126],[x+w+7,126],[x+93,320],[x+86,321]],'#fff0bd2a');

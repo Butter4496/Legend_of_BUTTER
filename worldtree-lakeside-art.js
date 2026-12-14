@@ -1,6 +1,6 @@
-import {environmentScenery} from './worldtree-environment-art.js?v=assets318';
+import {environmentScenery} from './worldtree-environment-art.js?v=elias319';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
-import {polygon,stroke,rect,sample} from './worldtree-fieldcraft-art.js?v=assets318';
+import {polygon,stroke,rect,sample} from './worldtree-fieldcraft-art.js?v=elias319';
 import {LAKE_CHANNEL,lakeFloodCell} from './worldtree-journey-world.js?v=purpose316';
 
 const T=32,TAU=Math.PI*2;
@@ -16,7 +16,7 @@ export function lakePiece(c,art,i,x,y,size=1){
 }
 function ribbon(c,pts,col,width){c.save();c.lineCap='round';c.lineJoin='round';stroke(c,pts,col,width);c.restore();}
 export function lakeDepth(c,id){
- const lake=id==='lake',shore=lake?'#7bb8b2':'#6da5ac',water=lake?'#72b1b3':'#6498a5',deep=lake?'#5996a4':'#497b91';
+ const lake=id==='lake',shore=lake?'#37b8d1':'#33acdb',water=lake?'#259bd2':'#258ed6',deep=lake?'#247dc3':'#306bbb';
  rect(c,0,0,800,544,shore);
  const bands=lake?[
   [[-40,86],[74,124],[179,131],[238,113],[307,137],[396,157],[522,174],[599,192],[687,181],[842,150]],
@@ -40,7 +40,7 @@ export function lakeDepth(c,id){
  for(let y=4;y<544;y+=16)for(let x=-8;x<816;x+=38){
   const n=sample(x+4,y);if(n%4===0)continue;
   const a=x+n%21,b=y+(n>>>8)%8;
-  stroke(c,[[a-5,b+1],[a,b],[a+5,b],[a+10,b-1]],n%5===0?'#c3ded1':n%2?'#96c8c0':water);
+  rect(c,a,b,6,2,n%5===0?'#d3fffc':n%2?'#69d7f5':water);if(n%5===0)rect(c,a+6,b-2,4,2,'#69d7f5');
   if(n%7===0)rect(c,a+13,b-1,4,1,'#d5e1cf');
  }
 }
@@ -48,12 +48,12 @@ export function lakeBeyond(c,left,top,width,height){
  const x=Math.floor(left*T)-2,y=Math.floor(top*T)-2,w=Math.ceil(width*T)+4,h=Math.ceil(height*T)+4;
  if(x>=0&&y>=0&&x+w<=800&&y+h<=544)return;
  c.save();c.beginPath();c.rect(x,y,w,h);c.rect(0,0,800,544);c.clip('evenodd');
- rect(c,x,y,w,h,'#7bb8b2');
+ rect(c,x,y,w,h,'#37b8d1');
  for(let yy=Math.floor(y/16)*16;yy<y+h;yy+=16)for(let xx=Math.floor(x/38)*38;xx<x+w;xx+=38){
   if(xx>=0&&xx<800&&yy>=0&&yy<544)continue;
   const n=sample(xx+4,yy);if(n%4===0)continue;
   const a=xx+n%21,b=yy+(n>>>8)%8;
-  stroke(c,[[a-5,b+1],[a,b],[a+5,b],[a+10,b-1]],n%5===0?'#c3ded1':n%2?'#96c8c0':'#72b1b3');
+  stroke(c,[[a-5,b+1],[a,b],[a+5,b],[a+10,b-1]],n%5===0?'#d3fffc':n%2?'#69d7f5':'#259bd2');
  }
  c.restore();
 }

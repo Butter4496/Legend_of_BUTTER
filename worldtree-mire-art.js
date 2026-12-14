@@ -1,7 +1,7 @@
-import {environmentScenery,environmentProp} from './worldtree-environment-art.js?v=assets318';
+import {environmentScenery,environmentProp} from './worldtree-environment-art.js?v=elias319';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {CLOTH_LINE,screenAlong} from './worldtree-drying.js?v=amberglass44';
-import {rect,stroke,polygon,sample} from './worldtree-fieldcraft-art.js?v=assets318';
+import {rect,stroke,polygon,sample} from './worldtree-fieldcraft-art.js?v=elias319';
 
 const parts=['pollard','thorn','arch','eye','mill','madder','indigo','drum','rush','clamp','shears','pedal'];
 export function mirePiece(c,art,name,x,feet,k=1){
@@ -19,14 +19,14 @@ const groves={
 function treeIsland(c,art,x,y,k,name){
  c.save();c.translate(x,y+2);c.scale(1,-.29);c.globalAlpha=.20;mirePiece(c,art,name,0,0,k);c.restore();
  const w=25*k;
- polygon(c,[[x-w,y-1],[x-w+4,y-5],[x-w*.35,y-7],[x+4,y-6],[x+w*.58,y-4],[x+w,y],[x+w-4,y+4],[x+5,y+5],[x-w*.62,y+5]],'#7e897a');
- stroke(c,[[x-w+5,y+5],[x-3,y+7],[x+5,y+6],[x+w-6,y+7]],'#adbaaa');
+ polygon(c,[[x-w,y-1],[x-w+4,y-5],[x-w*.35,y-7],[x+4,y-6],[x+w*.58,y-4],[x+w,y],[x+w-4,y+4],[x+5,y+5],[x-w*.62,y+5]],'#61a773');
+ stroke(c,[[x-w+5,y+5],[x-3,y+7],[x+5,y+6],[x+w-6,y+7]],'#7ad0c3');
  mirePiece(c,art,name,x,y,k);
 }
 export function mireBackdrop(c,map,x=0,y=0,width=800,height=544){
  if(!Object.hasOwn(groves,map.id))return false;
  const light=map.id==='hedgepath';
- rect(c,x,y,width,height,light?'#99aaa1':'#899497');
+ rect(c,x,y,width,height,light?'#548e87':'#34617a');
  const gradient=c.createLinearGradient(0,0,0,544);
  gradient.addColorStop(0,'#596c713e');gradient.addColorStop(.4,'#bfd0bb18');gradient.addColorStop(1,'#50666c34');
  c.fillStyle=gradient;c.fillRect(x,y,width,height);return true;
@@ -35,7 +35,7 @@ export function mireWater(c,map,art){
  mireBackdrop(c,map);
  for(let j=0;j<14;j++)for(let i=-1;i<10;i++){
   const n=sample(i+map.id.length,j),x=i*92+n%30,y=j*44+(n>>>6)%16,w=24+(n>>>12)%34;
-  polygon(c,[[x-w,y],[x-w*.6,y-4],[x-5,y-3],[x+8,y-6],[x+w*.73,y-5],[x+w,y-2],[x+w-7,y+1],[x+4,y+3],[x-w*.48,y+2]],n%4?'#929f9b':'#7d898b');
+  polygon(c,[[x-w,y],[x-w*.6,y-4],[x-5,y-3],[x+8,y-6],[x+w*.73,y-5],[x+w,y-2],[x+w-7,y+1],[x+4,y+3],[x-w*.48,y+2]],n%4?'#437584':'#334e6b');
   if(n%4===0)stroke(c,[[x-21,y+5],[x-7,y+5],[x-2,y+4],[x+11,y+4]],'#acb9a8');
  }
  for(const [i,[x,y,k]] of groves[map.id].entries()){

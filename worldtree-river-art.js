@@ -1,16 +1,16 @@
-import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=assets318';
+import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=elias319';
 import {OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {FIELD_SIZE,MONSTER_SCALE} from './worldtree-monster-style.js?v=actors183';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {packTell,packBody} from './worldtree-highpass-art.js?v=assets318';
-import {patrolTell,patrolBody} from './worldtree-patrol-art.js?v=assets318';
-import {lakePiece,lakeDepth,lakeBeyond,lakeBotanics,school,wetArch,lakeLock,lakeChannel} from './worldtree-lakeside-art.js?v=assets318';
+import {packTell,packBody} from './worldtree-highpass-art.js?v=elias319';
+import {patrolTell,patrolBody} from './worldtree-patrol-art.js?v=elias319';
+import {lakePiece,lakeDepth,lakeBeyond,lakeBotanics,school,wetArch,lakeLock,lakeChannel} from './worldtree-lakeside-art.js?v=elias319';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=secrets194b';
-import {craft,banks,bankRim,localDetails,refugeHouse} from './worldtree-fieldcraft-art.js?v=assets318';
+import {craft,banks,bankRim,localDetails,refugeHouse} from './worldtree-fieldcraft-art.js?v=elias319';
 import {FORD,SLUICES,LAKE_CHANNEL} from './worldtree-journey-world.js?v=purpose316';
 import {fordGap,freeWater,sluiceLift,weightPosition,weightApproach} from './worldtree-river.js?v=purpose316';
-import {rootedScenery,sceneryVariant,twinkle} from './worldtree-journey-scenery.js?v=assets318';
+import {rootedScenery,sceneryVariant,twinkle} from './worldtree-journey-scenery.js?v=elias319';
 import {foePosition} from './worldtree-journey-combat.js?v=purpose316';
 import {drawMonsterFrame} from './worldtree-monster-frame.js?v=ground205';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
@@ -21,8 +21,8 @@ import {worldSize} from './worldtree-render-density.js?v=quality314';
 
 const T=32,TAU=Math.PI*2;
 const colors={
- falls:{water:'#68a3ac',deep:'#4c8195',glint:'#a4d1c5',rock:'#768c83',dark:'#576c68',lip:'#bac3a0',land:'#adc099',grass:'#8daa88',sand:'#d1c49a'},
- lake:{water:'#77b6b1',deep:'#5793a0',glint:'#add4c7',rock:'#81968a',dark:'#626e6c',lip:'#c9c7a3',land:'#a6c19a',grass:'#8da886',sand:'#d9cc9c'},
+ falls:{water:'#68a3ac',deep:'#4c8195',glint:'#a4d1c5',rock:'#966755',dark:'#483764',lip:'#efbd77',land:'#a3db58',grass:'#8daa88',sand:'#d1c49a'},
+ lake:{water:'#77b6b1',deep:'#5793a0',glint:'#add4c7',rock:'#86605a',dark:'#493956',lip:'#eac881',land:'#a3db58',grass:'#8da886',sand:'#d9cc9c'},
  hearth:{water:'#69545a',deep:'#483e48',glint:'#876462',rock:'#8c736a',dark:'#584c52',lip:'#c09b7d',land:'#b89a83',grass:'#a48477',sand:'#ceac8a'},
  foot:{water:'#779682',deep:'#607e72',glint:'#93ac8c',rock:'#8d9d84',dark:'#606f63',lip:'#c2c49b',land:'#b3c18e',grass:'#96aa7d',sand:'#d5c5a0'},
  refuge:{water:'#524850',deep:'#433b44',glint:'#665760',rock:'#88737b',dark:'#574b55',lip:'#ba9f91',land:'#a79589',grass:'#97857f',sand:'#bdab93'}
@@ -45,12 +45,12 @@ function cliff(c,x,y,w,h,col){
 }
 function cascade(c,x,y,w,h,far=false){
  const p=colors.falls;cliff(c,x-13,y-7,w+26,24,p);
- poly(c,[[x,y],[x+w,y-2],[x+w-1,y+h*.6],[x+w+7,y+h-2],[x+w-2,y+h+2],[x+5,y+h+3],[x-5,y+h-1],[x+1,y+h*.63]],far?'#82aea8':'#9ac5ba','#6b979a');
- for(let i=3;i<w-2;i+=5){const shift=n(i,4)%11;line(c,[[x+i,y+2],[x+i+1,y+h*.4],[x+i-2,y+h-4-shift]],i%2?'#c5dbc5':'#7baab0',i%3?2:3);}
- for(let i=-2;i<=w+2;i+=7)oval(c,x+i,y+h,7,2+(i+7)%3,'#c5d9c4');
+ poly(c,[[x,y],[x+w,y-2],[x+w-1,y+h*.6],[x+w+7,y+h-2],[x+w-2,y+h+2],[x+5,y+h+3],[x-5,y+h-1],[x+1,y+h*.63]],far?'#52bfe7':'#73dcf2','#6b979a');
+ for(let i=3;i<w-2;i+=5){const shift=n(i,4)%11;line(c,[[x+i,y+2],[x+i+1,y+h*.4],[x+i-2,y+h-4-shift]],i%2?'#edfff6':'#39a9dd',i%3?2:3);}
+ for(let i=-2;i<=w+2;i+=7)oval(c,x+i,y+h,7,2+(i+7)%3,'#e2fff4');
 }
 function island(c,x,y,w,col){
- oval(c,x,y+4,w+3,8,'#8bb2a5');
+ oval(c,x,y+4,w+3,8,'#7ce8ef');
  const pts=[[-w,0],[-w+5,-5],[-8,-8],[7,-10],[w-4,-6],[w,0],[w-6,4],[3,7],[-w+9,6]];
  poly(c,pts.map(([a,b])=>[x+a,y+b+2]),col.rock,col.dark);poly(c,pts.map(([a,b])=>[x+a,y+b-2]),col.land);
  for(const k of [-1,1])line(c,[[x+k*w*.6,y+2],[x+k*w*.65,y-3],[x+k*w*.7,y-5]],col.grass,2);
@@ -140,8 +140,10 @@ export function riverFloor(c,map,art){
  const pathsHere=[...paths[id],...roadRuns(map)];
  const lines=pathsHere.map(points=>points.map(([x,y])=>[(x+.5)*T,(y+.5)*T]));
  c.lineCap='round';
+ if(!terrainEdge(c,art,'dirt',q=>{for(const pts of lines)line(q,pts,'black',52);})){
  for(const pts of lines)line(c,pts,water?'#b7b594':'#b9b68f',54);
  for(const pts of lines)line(c,pts,materialPattern(c,art,'dirt')??col.sand,52);
+ }
  c.lineCap='butt';
  if(!material)for(let y=0;y<544;y+=12)for(let x=0;x<800;x+=17){
   const k=n(x,y),xx=x+k%12,yy=y+(k>>>5)%11;if(k%5>2)continue;
@@ -163,6 +165,7 @@ export function riverFloor(c,map,art){
   const xx=(x+.5)*T,yy=(y+.93)*T;
   if(id==='lake'||id==='falls'||id==='foot'){
    const index=i%4===0?2:(id==='foot'||id==='lake')&&i%4===1?1:0;
+   if(water)island(c,xx,yy,index===2?18:28,col);
    lakePiece(c,art,index,xx,yy,.75+(i%3)*.09);
   }else{
    const kind=i%4===0?'limestone':i%3===0?'fir':'oak';
