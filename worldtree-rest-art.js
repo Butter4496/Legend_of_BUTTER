@@ -1,4 +1,4 @@
-import {restSite} from './worldtree-rest.js?v=pixel328';
+import {restSite} from './worldtree-rest.js?v=arc329';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 
 export function restEmblem(c,x,y,size=1,ready=true){

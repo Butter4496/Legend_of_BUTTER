@@ -27,7 +27,7 @@ import {firstDashContact,finishDashContact,advanceFinisher,interruptFinisher} fr
 import {touchdownContact,occupiedTouchdown,returnLanding} from './worldtree-touchdown.js?v=return262';
 import {INSPECTOR} from './worldtree-yard.js?v=circuit142';
 
-import {relicPatrols} from './worldtree-relic-dungeons.js?v=gale327';
+import {relicPatrols} from './worldtree-relic-dungeons.js?v=arc329';
 
 export const MAX_HP=BASE_HP;
 // Numbers index the approved Trickcal field cast. Patrols leave a way around each encounter.
@@ -77,7 +77,12 @@ for(const [scene,pack] of Object.entries(patrols))for(const [id,kind,[home]] of 
  prizes.set(id,{scene,gold:id===MIST_WARDEN?3:species[kind].hp>=3?2:1,home:{x:home[0],y:home[1]}});
 }
 export const prizeFor=id=>prizes.get(id);
-const fixedEncounters=new Set([SENTRY,SLUICE_STONE,MIST_WARDEN,INSPECTOR]);
+// A key remains earned across visits. Keep its two guards down too, while
+// regular patrols in the wings and on the overworld still replenish.
+const sentries=new Set(Object.entries(relicPatrols)
+ .filter(([scene])=>scene.endsWith('-entry')||scene.endsWith('-guard'))
+ .flatMap(([,pack])=>pack.map(([id])=>id)));
+const fixedEncounters=new Set([SENTRY,SLUICE_STONE,MIST_WARDEN,INSPECTOR,...sentries]);
 export const repeatableFoe=id=>prizes.has(id)&&!fixedEncounters.has(id);
 export const patrolDefeats=(raw,cleared)=>new Set((Array.isArray(raw)?raw:[...cleared]).filter(repeatableFoe));
 const absent=(s,id)=>repeatableFoe(id)?(s.patrolDown??s.cleared).has(id):s.cleared.has(id);
@@ -326,6 +331,10 @@ export function hurtFoe(s,e,power,face=s.face,cause='sword',source=s.p){
   if(bank)e.sunk=true;
   s.cleared.add(e.id);if(repeatableFoe(e.id))s.patrolDown?.add(e.id);
   s.purse.drops.set(e.id,bank?{...bank}:{x:Math.round(at.x),y:Math.round(at.y)});
+  if(sentries.has(e.id)&&s.foes.every(other=>other.hp===0)){
+   s.message=s.scene.endsWith('-entry')?'열쇠 상자의 잠금이 풀렸다.':'북쪽 보물방의 빗장이 풀렸다.';
+   s.messageUntil=s.clock+2;s.notice++;
+  }
   if(e.sentry){
    s.hp=maxHealth(s);s.events.push({type:'vigor',at:{...at},t:s.clock,life:3});
    s.message='최대 체력 +1 · 체력이 모두 회복됐다. 정비반 옆문이 열린다.';s.messageUntil=s.clock+4;s.notice++;

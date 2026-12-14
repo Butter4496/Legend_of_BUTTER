@@ -1,7 +1,7 @@
 import {RELIC_FX_COLORS as colors,relicAttackWarning,relicHazardGround,relicChargeAir,relicProjectile,relicReleaseAir,relicImpactAir} from './worldtree-relic-telegraph-art.js?v=whispers310';
-import {relicBossPosition,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=gale327';
+import {relicBossPosition,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=arc329';
 import {opalLit} from './worldtree-relic-bosses.js?v=gale327';
-import {relicCrownPulse} from './worldtree-relic-layout.js?v=layout312';
+import {relicCrownPulse} from './worldtree-relic-layout.js?v=arc329';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {arenaFixture} from './worldtree-relic-cast-art.js?v=cycles308';
 import {opalNodes,netiNodes,ropeNodes,devicesBroken,nextOpalNode} from './worldtree-boss-cycles.js?v=cycles308';
@@ -61,6 +61,13 @@ export function relicDeviceGround(c,s,device,lit,quiet){
    else{line(c,[left+5,top+26],[left+13,top+26],1,'#645666');line(c,[left+19,top+7],[left+25,top+7],1,'#645666');}
   }
   if(tool==='bow'){
+   if(!lit){
+    c.save();c.translate(x,y);c.rotate(angle);
+    c.fillStyle='#563a3b';c.fillRect(-11,-12,22,24);
+    c.fillStyle='#c38751';c.fillRect(-9,-10,18,20);
+    chevron(c,0,1,0,'#724443',7);chevron(c,0,-1,0,'#fff0a2',7);
+    c.restore();
+   }
    for(const p of [from,target]){const [a,b]=center(p);for(const side of [-1,1])line(c,[a+side*12,b-9],[a+side*12,b+9],3,lit?'#d4d8a1':'#d6b783');}
   }else if(lit)cord(c,[x,y+5],[tx,ty+5],'#e2c28d',2);
  }else if(tool==='rope'){

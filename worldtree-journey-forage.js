@@ -2,7 +2,7 @@ import {pouch} from './worldtree-cargo.js?v=pixel328';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {INSPECTOR} from './worldtree-yard.js?v=circuit142';
 import {DIRECTIONS,shift,same} from './worldtree-world.js?v=relic23';
-import {prizeFor} from './worldtree-journey-combat.js?v=pixel328';
+import {prizeFor} from './worldtree-journey-combat.js?v=arc329';
 import {SLUICE_STONE} from './worldtree-sluice.js?v=sluice82';
 import {staffReach} from './worldtree-strikes.js?v=gale327';
 
@@ -123,12 +123,18 @@ export function brushGrass(s,map,origin,face,solid,contacts,scale=1){
   s.events.push({type:'grassBrush',id:blade.id,at:{x:blade.x,y:blade.y},face,t:s.clock,life:.34,sound});
  }
 }
-export function pickGold(s,map,notify,remoteId=null){
- const blade=!remoteId&&map.props.find(p=>p.kind==='grass'&&same(p,s.p));
+// Check once, before contact creates fresh loot. A follow-up swing can
+// gather nearby drops, while the rope still reaches distant monster loot.
+export function sweepLoot(s,map,notify,origin,face,solid,scale){
+ if(!s.dungeons)return;
+ pickGold(s,map,notify,null,p=>!solid(p)&&staffReach(origin,p,face,solid,scale));
+}
+export function pickGold(s,map,notify,remoteId=null,reach=p=>same(p,s.p)){
  let n=0,battery=false,treats=0,hearts=0,stones=0;
- if(blade&&s.purse.cut.has(blade.id)&&!s.purse.gathered.has(blade.id)){
+ if(!remoteId)for(const blade of map.props){
+  if(blade.kind!=='grass'||!s.purse.cut.has(blade.id)||s.purse.gathered.has(blade.id)||!reach(blade))continue;
   const reward=grassReward(s,blade);
-  const canTake=reward==='heart'?s.hp<maxHealth(s):reward==='stone'?s.purse.stones<stoneCapacity(s):true;
+  const canTake=reward==='heart'?s.hp+hearts<maxHealth(s):reward==='stone'?s.purse.stones+stones<stoneCapacity(s):true;
   if(canTake){
    s.purse.gathered.add(blade.id);
    if(reward==='heart')hearts++;
@@ -137,7 +143,7 @@ export function pickGold(s,map,notify,remoteId=null){
   }
  }
  for(const [id,at] of s.purse.drops){
-  const prize=prizeFor(id);if(!prize||prize.scene!==map.id||(remoteId?id!==remoteId:!same(at,s.p)))continue;
+  const prize=prizeFor(id);if(!prize||prize.scene!==map.id||(remoteId?id!==remoteId:!reach(at)))continue;
   if(s.purse.treats.delete(id))treats++;
   s.purse.drops.delete(id);s.purse.paid.add(id);n+=prize.gold;if(s.dungeons)stones+=id===INSPECTOR?0:2;if(id===INSPECTOR)battery=true;
  }
@@ -152,7 +158,7 @@ export function pickGold(s,map,notify,remoteId=null){
  s.purse.gold+=n;s.revision++;
  const healed=Math.min(treats,maxHealth(s)-s.hp);s.hp+=healed;
  if(healed)s.events.push({type:'candyHeal',at:{...s.p},t:s.clock});
- const extra=battery?' · 드론의 축전지를 챙겼다.':healed?' · 사탕으로 체력 +'+healed:'';
+ const extra=health?' · 체력 +'+health:battery?' · 드론의 축전지를 챙겼다.':healed?' · 사탕으로 체력 +'+healed:'';
  s.events.push({type:'coin',at:{...s.p},t:s.clock});notify(s,'골드 +'+n+extra+(ammo?' · 짱돌 +'+ammo:''),extra?2.8:1.15);
 }
 export function buyBread(s,notify){

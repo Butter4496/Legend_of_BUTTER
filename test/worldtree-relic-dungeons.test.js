@@ -39,7 +39,10 @@ function turn(s,face){
 }
 function operate(s,device){
  const {tool,from,target}=device;
- if(tool==='staff'){go(s,{x:target.x,y:target.y+1});wait(s,.1);}
+ if(tool==='staff'){
+  go(s,{x:target.x,y:target.y+1});wait(s,.1);
+  if(SCENES[s.scene].relicDungeon.relay&&!device.relay){turn(s,'up');assert.ok(attack(s));wait(s,.45);}
+ }
  if(tool==='bow'){go(s,from);turn(s,faceToward(from,target));assert.ok(quickBow(s));wait(s,.24);}
  if(tool==='sword'){
   const face=faceToward(from,target),at=shift(target,...DIRECTIONS[face],-1);
@@ -49,7 +52,10 @@ function operate(s,device){
   const face=faceToward(from,target),at=Math.abs(from.x-target.x)+Math.abs(from.y-target.y)<=2?from:shift(target,...DIRECTIONS[face],-1);
   go(s,at);turn(s,face);assert.equal(nearby(s)?.kind,'relicRope');interact(s);
  }
- if(tool==='shroud'){assert.ok(equip(s,'shroud'));assert.ok(use(s));go(s,target);}
+ if(tool==='shroud'){
+  go(s,from);assert.ok(equip(s,'shroud'));assert.ok(use(s));
+  for(const p of [...device.hazard,target])step(s,faceToward(s.p,p));
+ }
  if(tool==='crown'){
   go(s,from);turn(s,faceToward(from,target));assert.ok(equip(s,'crown'));assert.ok(use(s));wait(s,2.1);
  }
@@ -69,7 +75,18 @@ for(const [index,id] of ids.entries())test(id+' dungeon has a guarded gift, safe
  }
  function solve(){
   // Isolate navigation/tool lessons from the separately exercised patrol AI.
-  s.foes.length=0;operate(s,SCENES[s.scene].relicDungeon.device);
+  s.foes.length=0;
+  const {device,relay}=SCENES[s.scene].relicDungeon;
+  if(relay){
+   assert.ok(blocked(s,{x:13,y:9}));
+   operate(s,relay);
+   assert.ok(s.dungeons.seals.has(id+'-relay'),s.scene+' first device');
+   assert.ok(!s.dungeons.seals.has(id+'-east'));
+   assert.ok(!blocked(s,{x:13,y:9}));
+   const saved=progress(s);s=game(saved);assert.deepEqual(progress(s),saved);
+   s.foes.length=0;assert.ok(!blocked(s,{x:13,y:9}));
+  }
+  operate(s,device);
   assert.ok(s.dungeons.seals.has(id+'-'+SCENES[s.scene].relicDungeon.part));
   if(s.focus){wait(s,.31);assert.ok(use(s));}
   if(s.worn){wait(s,.31);assert.ok(use(s));}

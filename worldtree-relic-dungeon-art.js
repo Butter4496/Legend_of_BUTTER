@@ -1,7 +1,8 @@
+import {activeDevice,bars,relayOpen,crossing} from './worldtree-relic-relay.js?v=arc329';
 import {vaultDepth,vaultInlay} from './worldtree-room-backdrop.js?v=pixel328';
 import {templeWall} from './worldtree-environment-masonry.js?v=pixel328';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=pixel328';
-import {relicConduit} from './worldtree-relic-layout.js?v=layout312';
+import {relicConduit} from './worldtree-relic-layout.js?v=arc329';
 import {environmentProp} from './worldtree-environment-art.js?v=pixel328';
 import {worldSize} from './worldtree-render-density.js?v=quality314';
 import {foeHitAlpha} from './worldtree-foe-hurt.js?v=combat201';
@@ -9,9 +10,9 @@ import {relicCastFrame,relicCastPose} from './worldtree-relic-cast-art.js?v=cycl
 import {ifritCombatFrame} from './worldtree-ifrit-art.js?v=cycles308';
 import {bossWalkFrame} from './worldtree-boss-walk.js?v=walk306';
 import {npcFrame,residentShadow} from './worldtree-npc-art.js?v=duels295';
-import {erpin} from './worldtree-journey-scenery.js?v=pixel328';
-import {RELIC_DUNGEONS,relicGiftReady,relicDeviceCleared,relicBossPosition,relicLampLifts} from './worldtree-relic-dungeons.js?v=gale327';
-import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=gale327';
+import {erpin} from './worldtree-journey-scenery.js?v=arc329';
+import {RELIC_DUNGEONS,relicGiftReady,relicDeviceCleared,relicBossPosition,relicLampLifts} from './worldtree-relic-dungeons.js?v=arc329';
+import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=arc329';
 import {bossOpen} from './worldtree-boss-cycles.js?v=cycles308';
 import {bossPose} from './worldtree-boss-feedback.js?v=impact309';
 
@@ -164,9 +165,81 @@ function device(c,at,tool,color,lit,art){
  box(c,x-1,y-8,3,8,lit?'#879280':'#4d3e50');
 }
 
+// Inlaid brass follows the floor to the lock it controls. After activation
+// a bead travels the same path, including around corners.
+function conduit(c,points,lit,clock,quiet){
+ const legs=[];let length=0;
+ c.save();c.lineJoin='round';c.beginPath();
+ for(const [i,[x,y]]of points.entries()){
+  if(!i){c.moveTo(x,y);continue;}
+  c.lineTo(x,y);
+  const [a,b]=points[i-1],d=Math.hypot(x-a,y-b);
+  if(d)legs.push({a,b,x,y,d,start:length});
+  length+=d;
+ }
+ for(const [w,color]of [[5,'#453241ac'],[3,lit?'#82a88a':'#776059'],[1,lit?'#e1efab':'#c39a71']]){
+  c.lineWidth=w;c.strokeStyle=color;c.stroke();
+ }
+ if(lit&&!quiet&&length){
+  const t=clock*85%length,leg=legs.find(l=>t<l.start+l.d);
+  const u=(t-leg.start)/leg.d,x=Math.round(leg.a+(leg.x-leg.a)*u),y=Math.round(leg.b+(leg.y-leg.b)*u);
+  box(c,x-3,y-1,7,3,'#fcdf76');box(c,x-1,y-3,3,7,'#fff6c7');
+ }
+ c.restore();
+}
+function shutter(c,s,open,quiet){
+ const lift=s.events.findLast(e=>e.type==='relayLift');
+ const u=!open?0:!lift||quiet?1:Math.min(1,(s.clock-lift.t)/.42);
+ const x=bars[0].x*T,y=bars[0].y*T,h=bars.length*T;
+ box(c,x+7,y,18,h,'#43344266');
+ for(const side of [8,22])box(c,x+side,y,2,h,'#aa805c');
+ for(let i=0;i<6;i++)box(c,x+10,y+6+i*16,12,3,'#493543');
+ const mid=Math.round((1-u)*h/2);
+ for(const bottom of [false,true]){
+  c.save();c.translate(x,bottom?y+h:y);if(bottom)c.scale(1,-1);
+  for(const dx of [6,14,22]){
+   box(c,dx-1,0,6,mid,'#322735');box(c,dx,0,4,mid,'#725564');
+   box(c,dx,0,1,mid,'#c89571');
+  }
+  box(c,2,mid-6,28,7,ink);box(c,3,mid-5,26,4,'#a96546');box(c,3,mid-5,26,1,'#ffca74');
+  for(const dx of [6,24])box(c,dx,mid-4,2,2,cream);
+  c.restore();
+ }
+ if(!open)jewel(c,x+16,y+h/2,'#ffbd5a',8);
+}
+function wardLights(c,s,map,quiet){
+ const room=map.relicDungeon,guard=room.part==='guard';
+ const lock=guard?map.exits.find(e=>e.relicGuard):map.props.find(p=>p.kind==='relicKeyChest');
+ if(!lock||!guard&&s.dungeons?.keys.has(room.id))return;
+ const [x,y]=center(lock);
+ for(let i=0;i<2;i++){
+  const id='relic-'+room.id+(guard?'-inner-guard-':'-keeper-')+i;
+  const freed=s.cleared.has(id),a=x+(i?10:-10),b=y+16;
+  jewel(c,a,b,freed?'#ceef89':'#77464a',5);
+  const e=!quiet&&s.events.findLast(ev=>ev.type==='foeDown'&&ev.id===id);
+  if(!e)continue;
+  const [ox,oy]=center(e.at),t=Math.min(1,(s.clock-e.t)/.72);
+  for(let j=3;j>=0;j--){
+   const u=Math.max(0,t-j*.04);
+   jewel(c,ox+(a-ox)*u,oy+(b-oy)*u-24*Math.sin(u*Math.PI),'#ffe08a',5-j);
+  }
+ }
+}
+function footprints(c,s,dev,lit){
+ for(const [i,p]of crossing(dev).slice(0,-1).entries()){
+  const [x,y]=center(p);
+  c.save();c.translate(x,y);if(dev.from.y===dev.target.y)c.rotate(-Math.PI/2);
+  for(const side of [-1,1]){
+   const a=side*5,b=side*4,fill=lit||i<s.relicFootstep?'#dcffb7':'#deb483';
+   box(c,a-3,b-5,7,11,'#37283f');box(c,a-2,b-4,5,3,fill);box(c,a-2,b,5,5,fill);
+  }
+  c.restore();
+ }
+}
 export function relicUnder(c,s,map,quiet,art){
  const room=map.relicDungeon;if(!room)return;
- const color=RELIC_DUNGEONS[room.id].color,dev=room.device;
+ const color=RELIC_DUNGEONS[room.id].color,dev=activeDevice(s,room);
+ if(room.part==='entry'||room.part==='guard')wardLights(c,s,map,quiet);
  for(const e of s.events){
   if(e.type!=='relicRay')continue;
   const [x,y]=center(e.from),[tx,ty]=center(e.at);
@@ -177,6 +250,8 @@ export function relicUnder(c,s,map,quiet,art){
   for(const [i,side] of ['west','east'].entries()){
    const x=i?17:7,lit=s.dungeons?.seals.has(room.id+'-'+side);
    const px=x*T+16,py=9*T+16;
+   const rail=12*T+16+(i?9:-9);
+   conduit(c,[[px,py+6],[rail,py+6],[rail,4*T+26]],lit,s.clock,quiet);
    if(!environmentProp(c,art,lit?'sealLit':'sealIdle',px,py+12)){
    box(c,px-12,py+4,24,10,'#342b3999');box(c,px-9,py+3,18,7,color);
    jewel(c,px,py,lit?'#d8e4ac':color);
@@ -187,10 +262,27 @@ export function relicUnder(c,s,map,quiet,art){
  }
  if(dev){
   const lit=relicDeviceCleared(s,room),wire=relicConduit(map);
-  if(wire.length){c.save();c.beginPath();for(const [i,p]of wire.entries()){const [x,y]=center(p);if(i)c.lineTo(x,y+11);else c.moveTo(x,y+11);}c.lineWidth=4;c.strokeStyle='#352c3e90';c.stroke();c.lineWidth=1.4;c.strokeStyle=lit?'#d5dca3':'#a18b79';c.stroke();c.restore();}
+  if(room.relay){
+   const open=relayOpen(s,room),first=room.relay;
+   const [x,y]=center(first.target),[gx,gy]=center(bars[1]);
+   conduit(c,[[x,y+8],[gx-23,y+8],[gx-23,gy],[gx,gy]],open,s.clock,quiet);
+   if(open){
+    relicDeviceGround(c,s,first,true,quiet);
+    if(first.tool==='shroud')footprints(c,s,first,true);
+    device(c,first.target,first.tool,color,true,art);
+   }
+   if(!open){
+    // Dormant pits and solid props must remain visible across the bars.
+    const far=room.device;
+    relicDeviceGround(c,s,far,false,quiet);
+    device(c,far.target,far.tool,color,false,art);
+   }
+   shutter(c,s,open,quiet);
+  }
+  if(!dev.relay&&wire.length)conduit(c,wire.map(p=>[p.x*T+16,p.y*T+24]),lit,s.clock,quiet);
   relicDeviceGround(c,s,dev,lit,quiet);
+  if(room.relay&&dev.tool==='shroud')footprints(c,s,dev,lit);
   device(c,dev.target,dev.tool,color,lit,art);
-
   return;
  }
  relicDuelGround(c,s,map,quiet,art);

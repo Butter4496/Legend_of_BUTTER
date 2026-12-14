@@ -1,3 +1,4 @@
+import {activeDevice} from './worldtree-relic-relay.js';
 import {secretComposition} from './worldtree-secret-art.js?v=purpose316';
 import {LOOM,lastEye} from './worldtree-shroud.js?v=hop244';
 import {foePosition} from './worldtree-journey-combat.js?v=purpose316';
@@ -24,7 +25,7 @@ function include(box,p,x=.75,y=.8){
 // Keep the first gap's opposite bank and the crown's actual lamp visible.
 // Lessons and a cleared wing use this shot; it reveals no other room or route.
 export function relicLessonComposition(s,p){
- const room=SCENES[s.scene].relicDungeon,device=room?.device;
+ const room=SCENES[s.scene].relicDungeon,device=activeDevice(s,room);
  if(!device||!['practice','west','east'].includes(room.part)||s.dungeons?.seals.has(room.id+'-'+room.part)||Math.hypot(p.x-device.from.x,p.y-device.from.y)>4.5)return null;
  if(room.part!=='practice'&&s.foes?.some(e=>e.hp>0))return null;
  const mark=(at,id,top=.5)=>({id,left:at.x-.2,right:at.x+1.2,top:at.y-top,bottom:at.y+1.2});

@@ -1,13 +1,14 @@
+import {lanternLit,lanternRadius} from './worldtree-lantern.js?v=gale327';
 import {environmentProp} from './worldtree-environment-art.js?v=pixel328';
 import {craft,polygon,stroke,rect} from './worldtree-fieldcraft-art.js?v=pixel328';
-import {foundryGround} from './worldtree-foundry-art.js?v=pixel328';
+import {foundryGround} from './worldtree-foundry-art.js?v=arc329';
 import {STAFF_BRIDGES,BOW_TRIAL,SWORD_SOCKETS,SHROUD_ALCOVES,SECRET_EYES,CROWN_TRIAL,CROWN_PRISM,secretId} from './worldtree-secret-fields.js?v=secrets313';
 import {bowTrialStep} from './worldtree-bow-trial.js?v=secrets313';
 import {weightSocket,trialWeightPosition,swordTrialStep} from './worldtree-sword-trial.js?v=secrets313';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
 import {secretSolid,secretSolved,eyeFacing,secretLead,secretPrismX,EYE_SIGHT} from './worldtree-secrets.js?v=gale327';
-import {glassCartActor,courtRayInAir} from './worldtree-court-art.js?v=pixel328';
-import {SCENES} from './worldtree-journey-world.js?v=pixel328';
+import {glassCartActor,courtRayInAir} from './worldtree-court-art.js?v=arc329';
+import {SCENES} from './worldtree-journey-world.js?v=arc329';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {firstCover} from './worldtree-patrol.js?v=volley252';
 import {movingDecks,cleat} from './worldtree-witch.js?v=gale327';
@@ -181,6 +182,25 @@ export function secretDoor(c,s,e,locked,art,treasure){
  for(let i=0;i<3;i++){rect(c,x-11-i,y-7+i*5,22+i*2,3,'#b6a58d');rect(c,x-10-i,y-7+i*5,20+i*2,1,'#decaa6');}
  return true;
 }
+// A return visit can reveal the existing material traces, but no new
+// journal or entrance state is inferred from looking at a wall.
+export function glintVisible(s,map,seal){
+ if(!seal||!lanternLit(s)||!s.owned.includes(seal.secret)||s.secrets.found.has(seal.secret))return false;
+ const dx=seal.x-s.p.x,dy=seal.y-s.p.y,[fx,fy]=DIRECTIONS[s.face];
+ if(dx*fx+dy*fy<=0||Math.hypot(dx,dy)>lanternRadius(s))return false;
+ return !firstCover(s.p,seal,p=>map.tiles[p.y]?.[p.x]!=='.'||map.props.some(o=>
+  !o.ground&&o.kind!=='grass'&&o.kind!=='secretSeal'&&p.x===o.x&&p.y===o.y));
+}
+function pollen(c,s,x,y,step,quiet){
+ const phase=(s.clock+step*.32)%2.25,shine=quiet?.7:Math.max(0,1-Math.abs(phase-1.1)*2.4);
+ c.save();c.globalAlpha*=.48+shine*.52;
+ const arm=1+Math.round(shine*3);
+ rect(c,x-arm,y-1,2*arm+1,3,'#aa6a34');
+ rect(c,x-1,y-arm,3,2*arm+1,'#e89f41');
+ rect(c,x-arm,y,2*arm+1,1,'#ffef81');
+ rect(c,x,y-arm,1,2*arm+1,'#fffad7');
+ rect(c,x-1,y-1,3,3,'#fff9cb');c.restore();
+}
 function groundTrace(c,o,x,y){
   const offset=o.trace===1?-6:5;
   if(o.secret==='bow'||o.secret==='shroud')for(const n of [-3,2,6])stroke(c,[[x+offset+n,y+1],[x+offset+n+3,y-3]],o.secret==='shroud'?'#8a9a78':'#91a473',1.5);
@@ -192,7 +212,9 @@ export function secretProp(c,s,art,o,x,y,treasure){
  const id=secretId(s.scene),on=id==='staff'?!!(s.secrets.lamps&(1<<o.index)):id==='crown'?!!(s.secrets.gems&(1<<o.index)):false;
  if(o.kind==='secretTrace'){groundTrace(c,o,x,y);return true;}
  if(o.kind==='secretSeal'){
-  secretMouth(c,s,art,o,x,y,treasure,false);return true;
+  secretMouth(c,s,art,o,x,y,treasure,false);
+  if(glintVisible(s,SCENES[s.scene],o))pollen(c,s,x-3,y-10,0,art.actorQuiet);
+  return true;
  }
  if(o.kind==='secretReward'){
   if(!environmentProp(c,art,'pedestal',x,y))craft(c,art,'sluiceWeight',x,y,.65);
@@ -211,8 +233,13 @@ export function secretProp(c,s,art,o,x,y,treasure){
  if(o.kind==='secretSocket'){if(environmentProp(c,art,on?'prismLit':'prismIdle',x,y))return true;craft(c,art,'ridgeCairn',x,y,.62);diamond(c,x,y-16,7,on?mint:'#8c8192');return true;}
  return true;
 }
-export function secretUnder(c,s,map){
- for(const o of map.props)if(o.kind==='secretTrace')groundTrace(c,o,(o.x+.5)*T,(o.y+.84)*T);
+export function secretUnder(c,s,map,quiet=false){
+ const glint=glintVisible(s,map,map.props.find(o=>o.kind==='secretSeal'));
+ for(const o of map.props)if(o.kind==='secretTrace'){
+  const x=(o.x+.5)*T,y=Math.round((o.y+.84)*T);
+  groundTrace(c,o,x,y);
+  if(glint)pollen(c,s,x+(o.trace===1?-6:5),y-3,o.trace,quiet);
+ }
  const id=secretId(s.scene);if(!id)return;
  if(id==='sword')for(const [i,p]of SWORD_SOCKETS.entries()){
   const filled=s.secrets.blocks.some(b=>b.x===p.x&&b.y===p.y),side=i===0?-1:1;

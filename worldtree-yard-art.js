@@ -1,4 +1,4 @@
-import {drawVerges} from './worldtree-verges.js?v=pixel328';
+import {drawVerges} from './worldtree-verges.js?v=arc329';
 import {environmentScenery} from './worldtree-environment-art.js?v=pixel328';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=pixel328';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';

@@ -39,6 +39,16 @@ export function createRoomCamera(){
   }
   const width=Math.max(1,space.right-space.left),height=Math.max(1,space.bottom-space.top),vw=width/scale,vh=height/scale;
   let x=axis(p.x+.5,bounds.left,bounds.right,vw),y=axis(p.y+.12,bounds.top,bounds.bottom,vh);
+  // A narrow portrait shot can crop the landing even on the launch tile.
+  // Slide the fixed-scale window along this gap, never ahead of ordinary
+  // walking. The offset fades over the two tiles behind each bank.
+  const room=map.relicDungeon;
+  const lane=room?.device?.tool==='bow'?room.device:room?.relay?.tool==='bow'?room.relay:null;
+  if(lane&&vw>=5.4&&vw<10&&lane.from.y===lane.target.y){
+   const a=Math.min(lane.from.x,lane.target.x),b=Math.max(lane.from.x,lane.target.x);
+   const weight=clamp(1-Math.max(Math.abs(p.y-lane.from.y),a-p.x,p.x-b,0)/2,0,1);
+   x+=(clamp(x,b+1.2-vw,a-.2)-x)*weight;
+  }
   // Reserve the same complete body at a mobile map edge, without pulling
   // back or changing the room's scale when an action button appears.
   if(space.controls.pad?.width){

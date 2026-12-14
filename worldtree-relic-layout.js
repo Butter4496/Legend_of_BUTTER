@@ -126,7 +126,7 @@ export function relicCrownPulse(clock,device){
 const conduitCache=new WeakMap();
 export function relicConduit(map){
  if(conduitCache.has(map))return conduitCache.get(map);
- const device=map.relicDungeon?.device,door=map.exits.find(e=>e.relicWing||e.relicPractice);
+ const device=map.relicDungeon?.device,door=map.exits.find(e=>e.relicWing||e.relicPractice||e.relicShortcut);
  if(!device||!door)return [];
  const key=p=>p.x+','+p.y,start=device.target,queue=[start],previous=new Map([[key(start),null]]);
  for(const p of queue){
