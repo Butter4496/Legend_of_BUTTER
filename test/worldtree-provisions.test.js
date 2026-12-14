@@ -8,7 +8,7 @@ import {fieldNotice} from '../worldtree-field-notices.js';
 const owned=['staff','bow','sword','rope'];
 const ready={high:true,water:true,print:true,clasps:3,stair:true};
 const purse={gold:13,bun:true,caches:['buried-side','freight-bank','reed-alcove'],paid:['foundry-sentry']};
-const shop=extra=>game({v:1,scene:'bakery',p:{x:14,y:9},face:'up',owned,equipped:'rope',archive:ready,cleared:['foundry-sentry'],purse,hp:3,...extra});
+const shop=extra=>game({v:1,scene:'bakery',p:{x:11,y:9},face:'up',owned,equipped:'rope',archive:ready,cleared:['foundry-sentry'],purse,hp:3,...extra});
 function pass(s,t){for(let left=t;left>1e-8;left-=1/60)tick(s,Math.min(left,1/60));}
 function step(s,face){assert.ok(walk(s,face));pass(s,.16);}
 

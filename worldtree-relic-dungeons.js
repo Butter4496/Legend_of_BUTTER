@@ -2,8 +2,8 @@ import {authorRelicLayout,relicCrownPulse} from './worldtree-relic-layout.js?v=l
 import {DIRECTIONS, same, shift} from './worldtree-world.js?v=relic23';
 import {bossTool} from './worldtree-boss-cycles.js?v=cycles308';
 import {BOSS_WHISPERS} from './worldtree-boss-whispers.js?v=whispers310';
-import {RELIC_BOSS_HOME,RELIC_BOSS_HP,OPAL_GEMS,NETI_COILS,relicBossPosition,relicBossBack,opalLit,restoreRelicBoss,packRelicBoss,relicBossSolid,relicBossAction,relicBossRopeTarget,advanceRelicBoss} from './worldtree-relic-bosses.js?v=impact309';
-export {RELIC_BOSS_HP,OPAL_GEMS,NETI_COILS,BELITA_HOOKS,relicBossPosition,packRelicBoss} from './worldtree-relic-bosses.js?v=impact309';
+import {RELIC_BOSS_HOME,RELIC_BOSS_HP,OPAL_GEMS,NETI_COILS,relicBossPosition,relicBossBack,opalLit,restoreRelicBoss,packRelicBoss,relicBossSolid,relicBossAction,relicBossRopeTarget,advanceRelicBoss} from './worldtree-relic-bosses.js?v=purpose316';
+export {RELIC_BOSS_HP,OPAL_GEMS,NETI_COILS,BELITA_HOOKS,relicBossPosition,packRelicBoss} from './worldtree-relic-bosses.js?v=purpose316';
 
 export const RELIC_DUNGEONS = {
  staff: {
@@ -201,8 +201,9 @@ export function relicHint(s, map) {
  if(room.part==='guard')return relicGuardsClear(s,room.id)?['안쪽 보물방으로','문지기와 연결된 자물쇠가 풀렸다.','북쪽 문이 열렸다.',16,4]:['보물방의 문지기','두 문지기가 보물방의 빗장을 지키고 있다.','기둥을 사이에 두고 한 마리씩 상대할 수 있다.',16,4];
  if(room.part==='treasure')return s.owned.includes(room.id)?['보물방 뒤 귀환로로','동쪽 문 너머에는 방금 받은 보물과 닮은 장치가 있다.','보물을 직접 써 보고 갈림방으로 돌아가자.',20,8]:[`${names[room.id]} 받기`,'안쪽 받침대의 봉인이 풀렸다.','서쪽 장치와 문지기를 지나 보물에 닿았다.',12,7];
  if(room.part==='ante'){
-  if(!s.dungeons.master.has(room.id))return ['큰 열쇠 상자 열기','두 문양이 상자의 자물쇠까지 이어진다.','상자와 보급품을 살피고 파수꾼에게 가자.',16,7];
-  return ['파수꾼의 문으로','북쪽 큰 열쇠 문이 열렸다.','왼쪽 보급 상자에서 체력과 돌을 채울 수 있다.',12,4];
+  const stocked=!s.dungeons.seals.has(room.id+'-supplies');
+  if(!s.dungeons.master.has(room.id))return ['큰 열쇠 상자 열기','두 문양이 상자의 자물쇠까지 이어진다.',stocked?'상자와 보급품을 살피고 파수꾼에게 가자.':'큰 열쇠를 챙기면 북쪽의 파수꾼에게 갈 수 있어.',16,7];
+  return ['파수꾼의 문으로','북쪽 큰 열쇠 문이 열렸다.',stocked?'왼쪽 보급 상자에서 체력과 돌을 채울 수 있다.':'준비는 끝났어. 열린 북쪽 문으로 올라가자.',12,4];
  }
  if(room.part==='boss')return relicRoomCleared(s,room)?['북쪽 샛문으로 귀환','파수꾼 뒤의 문이 열렸다.','북쪽 빛을 따라 나가자.',12,4]:[data.boss+' · '+data.trial,data.hint,'장치와 파수꾼이 움직이는 방향을 살피자.',12,8];
  const cleared=relicDeviceCleared(s,room),forward=map.exits.find(e=>e.relicWing||e.relicPractice)||map.exits[0];

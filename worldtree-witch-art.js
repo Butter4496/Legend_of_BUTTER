@@ -5,10 +5,10 @@ import {mireWater} from './worldtree-mire-art.js?v=quality314';
 import {banks,bankRim,craft,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=quality314';
 import {twinkle} from './worldtree-journey-scenery.js?v=field315';
 import {movingDecks,DECKS,HINGE,SHELF_FALL,deckPoint,deckOffset,cleat,ringPoint,ropeTarget,shelfCells} from './worldtree-witch.js?v=secrets313';
-import {SCENES} from './worldtree-journey-world.js?v=field315';
+import {SCENES} from './worldtree-journey-world.js?v=purpose316';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {roadVergeAt} from './worldtree-passages.js?v=secrets194b';
-import {ropeLootPosition} from './worldtree-rope-loot.js?v=field315';
+import {ropeLootPosition} from './worldtree-rope-loot.js?v=purpose316';
 
 const T=32,TAU=2*Math.PI;
 const pos=p=>[(p.x+.5)*T,(p.y+.5)*T];

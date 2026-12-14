@@ -15,7 +15,7 @@ const run=extra=>game({v:1,intro:3,scene:'southwall',p:{x:12,y:1},face:'down',ow
 function settle(s){for(let n=0;n<50;n++)tick(s,.01);}
 
 // The field has one geographic obstacle, not a cliff around every corridor.
-test('the river is continuous from city culvert to the southern forest, with exactly two authored crossings',()=>{
+test('the river is continuous from city culvert to the southern forest, with one authored crossing',()=>{
  const {terrain}=field.openField,water=(x,y)=>['W','B'].includes(terrain[y]?.[x]);
  const all=terrain.flatMap((r,y)=>r.flatMap((t,x)=>water(x,y)?[{x,y}]:[]));
  const queue=[all[0]],seen=new Set([all[0].x+','+all[0].y]);
@@ -24,7 +24,7 @@ test('the river is continuous from city culvert to the southern forest, with exa
   if(water(x,y)&&!seen.has(k)){seen.add(k);queue.push({x,y});}
  }
  assert.equal(seen.size,all.length);assert.ok(all.some(p=>p.y===0));assert.ok(all.some(p=>p.y===16));
- assert.deepEqual([...new Set(all.filter(p=>terrain[p.y][p.x]==='B').map(p=>p.y))],[8,10]);
+ assert.deepEqual([...new Set(all.filter(p=>terrain[p.y][p.x]==='B').map(p=>p.y))],[8]);
  assert.equal(terrainContours(terrain,t=>t==='W'||t==='B').length,1);
  for(const p of all)if(terrain[p.y][p.x]==='W')assert.equal(field.tiles[p.y][p.x],'#');
 });

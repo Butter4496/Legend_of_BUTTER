@@ -34,12 +34,12 @@ test('all walkable island cells lead to the same usable rim; the west bank retai
  assert.deepEqual({x:task.x,y:task.y},{x:12,y:14});assert.ok(pencilTo(west,west.scene,task));
 });
 
-test('the brake advertises the real open action and then the open state; the original interaction still opens both existing gates once',()=>{
+test('the brake offers its real opening once and quiets after both actual gates have opened',()=>{
  const s=make({p:{x:15,y:4},face:'right',trails:{wicket:false}}),before=progress(s),object=nearby(s);
  assert.equal(object.kind,'freightBrake');assert.equal(object.label,'화물 샛문 열기');
  assert.ok(exitLocked(s,SCENES.works.exits.find(e=>e.trail==='wicket')));assert.ok(exitLocked(s,SCENES.southwall.exits.find(e=>e.trail==='wicket')));
  assert.match(localTask(s).detail,/걸쇠/);assert.doesNotMatch(localTask(s).detail,/왼쪽 턱에서/);
- interact(s);assert.equal(s.trails.wicket,true);assert.equal(nearby(s).label,'열린 화물 샛문 살피기');
+ interact(s);assert.equal(s.trails.wicket,true);assert.notEqual(nearby(s)?.kind,'freightBrake');
  assert.deepEqual({...progress(s),trails:before.trails},before,'only the existing gate flag changes');
  for(const scene of ['works','southwall'])assert.equal(exitLocked(s,SCENES[scene].exits.find(e=>e.trail==='wicket')),false);
  const opened=progress(s);interact(s);assert.deepEqual(progress(s),opened);assert.equal(s.events.filter(e=>e.type==='wicket').length,1);

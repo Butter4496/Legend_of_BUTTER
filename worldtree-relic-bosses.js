@@ -1,6 +1,6 @@
 import {DIRECTIONS,same,shift} from './worldtree-world.js?v=relic23';
 import {towards} from './worldtree-facing.js?v=turn11';
-import {staffReach} from './worldtree-strikes.js?v=release291';
+import {staffReach} from './worldtree-strikes.js?v=purpose316';
 import {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
 import {foeInvulnerable,markFoeHurt} from './worldtree-foe-hurt.js?v=combat201';
 import {finishReflection} from './worldtree-glass.js?v=reflect247';

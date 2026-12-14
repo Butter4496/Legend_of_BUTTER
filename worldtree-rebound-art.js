@@ -1,4 +1,4 @@
-import {barriers,bridgeFall} from './worldtree-rebound.js?v=combat201';
+import {barriers} from './worldtree-rebound.js?v=purpose316';
 import {rect,polygon,stroke} from './worldtree-fieldcraft-art.js?v=quality314';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 
@@ -49,16 +49,6 @@ export function crossingFloor(c,s){
    }
    stroke(c,[[x+36,y+12],[x+42,y+16],[x+36,y+20]],'#e7cb8b',2);
   }
- }else{
-  for(const xx of [x+1,x+95])for(const yy of [y+3,y+26]){rect(c,xx,yy,4,6,timber);rect(c,xx,yy-1,4,2,cut);}
-  if(!open)return;
-  const width=Math.round(96*bridgeFall(s));
-  rect(c,x,y+7,width,22,timber);
-  for(let i=0;i<width;i+=8){
-   const w=Math.min(7,width-i);rect(c,x+i,y+6,w,20,i%3===0?'#bf9e71':'#cba979');rect(c,x+i,y+6,w,2,cut);
-   rect(c,x+i+2,y+12+i%5,1,5,'#b08d63');
-  }
-  for(const h of [7,25])stroke(c,[[x,y+h],[x+width*.5,y+h+1],[x+width,y+h]],'#8b7659',2);
  }
  if(open)for(const i of [-9,9]){rect(c,x+15+i,y+27,4,2,timber);rect(c,x+16+i,y+25,2,2,cut);}
 }

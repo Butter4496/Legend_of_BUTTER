@@ -1,12 +1,12 @@
 import {SECRET_RETURNS} from './worldtree-secret-fields.js?v=secrets313';
 import {REFINEMENTS,refined} from './worldtree-treasure-growth.js?v=secrets313';
-import {speechLine} from './worldtree-speech.js?v=field315';
-import {relic} from './worldtree-journey-world.js?v=field315';
-import {fitNotice,noticeZones} from './worldtree-notice-space.js?v=field315';
+import {speechLine} from './worldtree-speech.js?v=purpose316';
+import {relic} from './worldtree-journey-world.js?v=purpose316';
+import {fitNotice,noticeZones} from './worldtree-notice-space.js?v=purpose316';
 import {bowTrialStep} from './worldtree-bow-trial.js?v=secrets313';
 import {swordTrialStep} from './worldtree-sword-trial.js?v=secrets313';
 import {onSlab} from './worldtree-cave.js?v=dungeons293';
-import {freightLift} from './worldtree-mine.js?v=field315';
+import {freightLift} from './worldtree-mine.js?v=purpose316';
 import {crownReturnReady} from './worldtree-crown-return.js?v=secrets313';
 import {same} from './worldtree-world.js?v=relic23';
 

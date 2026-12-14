@@ -15,7 +15,7 @@ function savedDrop(row){
  const saved=progress(s);saved.purse.drops=[[row.id,{...row.at}]];return saved;
 }
 function advance(s,time){for(let left=time;left>1e-8;left-=.002)tick(s,Math.min(left,.002));}
-test('an unpaid drop on either destroyed barrier retains the whole earned save and its exact walkable cell on resume',()=>{
+test('an unpaid drop on the retained bank and destroyed mine barrier retains the whole earned save and its exact walkable cell on resume',()=>{
  for(const row of cases){
   const saved=savedDrop(row),s=game(saved);assert.equal(blocked(s,row.at),false);
   assert.deepEqual(s.purse.drops.get(row.id),row.at);assert.deepEqual(progress(s),saved);
@@ -23,12 +23,12 @@ test('an unpaid drop on either destroyed barrier retains the whole earned save a
  }
 });
 test('a still-standing barrier, occupied sign and water keep the existing invalid-drop fallback',()=>{
- for(const row of cases){
+ for(const row of cases.filter(row=>row.scene==='gallery')){
   const saved=savedDrop(row);saved.trails[row.key]=false;
   const s=game(saved);assert.equal(blocked(s,row.at),true);
   assert.deepEqual(s.purse.drops.get(row.id),prizeFor(row.id).home);assert.equal(s.purse.paid.has(row.id),false);
  }
- for(const at of [{x:7,y:6},{x:11,y:9}]){
+ for(const at of [{x:10,y:4},{x:11,y:10}]){
   const row=cases[0],saved=savedDrop(row);saved.purse.drops=[[row.id,at]];
   assert.deepEqual(game(saved).purse.drops.get(row.id),prizeFor(row.id).home);
  }

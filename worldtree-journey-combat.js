@@ -1,7 +1,7 @@
 import {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
 export {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
-import {dashOpening,launchFoe,rushBarrier,advanceShove,flyingPosition,rushes} from './worldtree-rebound.js?v=combat201';
-import {allowsMeleeFollow,recordMeleeContact} from './worldtree-melee-links.js?v=dungeons293';
+import {dashOpening,launchFoe,rushBarrier,advanceShove,flyingPosition,rushes} from './worldtree-rebound.js?v=purpose316';
+import {allowsMeleeFollow,recordMeleeContact} from './worldtree-melee-links.js?v=purpose316';
 import {impactGroup} from './worldtree-contact-group.js?v=volley252';
 import {rushPlan,rushPosition,rushBreaks,rushWall,helpAlly,breakWeave,flyBeads,openScree} from './worldtree-highpass.js?v=dungeons293';
 import {movingContact} from './worldtree-contact-motion.js?v=contact208';
@@ -11,7 +11,7 @@ import {WIDTH,HEIGHT,DIRECTIONS,dist,same,shift} from './worldtree-world.js?v=re
 import {towards} from './worldtree-facing.js?v=turn11';
 import {SENTRY,SENTRY_HP,sentryArmoured} from './worldtree-sentry.js?v=foundry68';
 import {BASE_HP,maxHealth} from './worldtree-health.js?v=dungeons293';
-import {staffReach,staffCounterContact,staffCounterCue} from './worldtree-strikes.js?v=release291';
+import {staffReach,staffCounterContact,staffCounterCue} from './worldtree-strikes.js?v=purpose316';
 import {staffScale,SHROUD_AMBUSH} from './worldtree-treasure-growth.js?v=secrets313';
 import {reflectFieldPulse,guardFieldPulse} from './worldtree-crown-return.js?v=secrets313';
 import {finishReflection} from './worldtree-glass.js?v=reflect247';
@@ -26,7 +26,7 @@ import {firstDashContact,finishDashContact,advanceFinisher,interruptFinisher} fr
 import {touchdownContact,occupiedTouchdown,returnLanding} from './worldtree-touchdown.js?v=return262';
 import {INSPECTOR} from './worldtree-yard.js?v=circuit142';
 
-import {relicPatrols} from './worldtree-relic-dungeons.js?v=layout312';
+import {relicPatrols} from './worldtree-relic-dungeons.js?v=purpose316';
 
 export const MAX_HP=BASE_HP;
 // Numbers index the approved Trickcal field cast. Patrols leave a way around each encounter.
@@ -47,7 +47,7 @@ const patrols={
  serviceHall:[[SENTRY,'drone',[[12,7],[12,7]]]],
  highpass:[['crag-axe','raider',[[10,8],[10,9]]],['crag-bead','wizard',[[9,10],[8,10]]]],
  basaltRun:[['cave-pebble','stone',[[7,3],[9,3]]],['cave-skewer','bear',[[20,8],[21,8]]],['cave-bead','wizard',[[20,7],[22,7]]]],
- southwall:[['fruit-fork','fork',[[7,7],[7,9]]],['wall-track','raccoon',[[15,9],[17,9]]],['orchard-run','raccoon',[[7,10],[7,11]]],['orchard-lookout','raccoon',[[12,5],[12,6]]],['fruit-pit','stone',[[9,10],[8,10]]],['apple-bear','bear',[[19,8],[19,7]]]],
+ southwall:[['fruit-fork','fork',[[7,7],[7,9]]],['wall-track','raccoon',[[15,9],[17,9]]],['orchard-run','raccoon',[[7,10],[7,11]]],['orchard-lookout','raccoon',[[12,5],[11,6]]],['fruit-pit','stone',[[9,10],[8,10]]],['apple-bear','bear',[[19,8],[19,7]]]],
  gallery:[['ore-runner','raccoon',[[18,8],[18,9]]],['ore-pebble','stone',[[20,8],[19,8]]]],
  freightCut:[['ticket-thief','raccoon',[[6,10],[6,12]]],['pier-stone','stone',[[16,11],[16,13]]],['rail-fork','fork',[[8,5],[10,5]]],['canal-drone','drone',[[14,5],[16,5]]]],
  millRace:[['mill-drop','drop',[[15,8],[17,8]]],['bank-bear','bear',[[9,12],[13,12]]],['white-fork','fork',[[5,6],[7,6]]]],

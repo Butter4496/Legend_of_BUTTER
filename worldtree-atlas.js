@@ -1,26 +1,26 @@
-import {drawExcavationMap} from './worldtree-neti-art.js?v=field315';
+import {drawExcavationMap} from './worldtree-neti-art.js?v=purpose316';
 import {FERRY,CLASPS,PRESS_DIE,ferryRow} from './worldtree-archive.js?v=dungeons293';
 import {fieldProp} from './worldtree-fieldcraft-art.js?v=quality314';
 import {carriageX} from './worldtree-glass.js?v=reflect247';
-import {passPiece} from './worldtree-highpass-art.js?v=field315';
+import {passPiece} from './worldtree-highpass-art.js?v=purpose316';
 import {pharmacyPiece} from './worldtree-apothecary-art.js?v=quality314';
 import {aidPosition} from './worldtree-relief.js?v=dungeons293';
 import {screenAlong} from './worldtree-drying.js?v=amberglass44';
 import {mirePiece} from './worldtree-mire-art.js?v=quality314';
 import {CONTACTS,yardScene} from './worldtree-yard.js?v=circuit142';
-import {yardPiece} from './worldtree-yard-art.js?v=quality314';
+import {yardPiece} from './worldtree-yard-art.js?v=purpose316';
 import {CAVES,slabPosition} from './worldtree-cave.js?v=dungeons293';
 import {DIRECTIONS,same} from './worldtree-world.js?v=relic23';
 import {alongPassage} from './worldtree-passages.js?v=secrets194b';
-import {interveningSluice,weightApproach} from './worldtree-river.js?v=field315';
-import {SCENES,YARD,SPAN,SLUICES} from './worldtree-journey-world.js?v=field315';
-import {activeProp,blocked,exitLocked,position,bowCrossing} from './worldtree-journey.js?v=field315';
+import {interveningSluice,weightApproach} from './worldtree-river.js?v=purpose316';
+import {SCENES,YARD,SPAN,SLUICES} from './worldtree-journey-world.js?v=purpose316';
+import {activeProp,blocked,exitLocked,position,bowCrossing} from './worldtree-journey.js?v=purpose316';
 import {streetFront} from './worldtree-village-art.js?v=quality314';
 import {scenery} from './worldtree-journey-scenery.js?v=field315';
-import {foundryPiece} from './worldtree-foundry-art.js?v=field315';
-import {restPlaces,restSite} from './worldtree-rest.js?v=field315';
-import {restEmblem} from './worldtree-rest-art.js?v=field315';
-import {terrainContours} from './worldtree-openfield-art.js?v=field315';
+import {foundryPiece} from './worldtree-foundry-art.js?v=purpose316';
+import {restPlaces,restSite} from './worldtree-rest.js?v=purpose316';
+import {restEmblem} from './worldtree-rest-art.js?v=purpose316';
+import {terrainContours} from './worldtree-openfield-art.js?v=purpose316';
 
 const buried=new Set(['dig','belitien','witchpalace','cellar','root']);
 export const knownRegion=(id,visited)=>!buried.has(id)||visited.has(id);
@@ -205,9 +205,6 @@ function printTerrain(c,s,map,g,colors){
   for(const [width,points]of map.openField.routes)line(c,points.map(([x,y])=>g.cell({x,y})),'#cfba90',Math.max(1,width/32*g.scale));
   c.restore();
   const a=g.cell({x:9,y:8}),b=g.cell({x:13,y:8});line(c,[a,b],'#8e8a70',g.scale*.75);line(c,[a,b],'#d0c5a0',g.scale*.5);
-  if(s.trails.orchardSpan){
-   const deck=[g.cell({x:10,y:10}),g.cell({x:12,y:10})];line(c,deck,'#91795c',g.scale*.65);line(c,deck,'#c5aa79',g.scale*.43);
-  }
   for(const [x,y]of map.openField.fence){const [a,b]=g.cell({x,y});line(c,[[a-g.scale/2,b],[a+g.scale/2,b]],'#978365',2);}
   for(const o of map.props)if(activeProp(s,o)&&!restSite(s,o)&&!['grass','secretTrace'].includes(o.kind))obstacle(c,...g.cell(o),g.scale,colors);
   return;

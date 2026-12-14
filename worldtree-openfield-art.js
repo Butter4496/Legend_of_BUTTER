@@ -1,4 +1,4 @@
-import {SOUTH_FIELD} from './worldtree-openfield-layout.js?v=field315';
+import {SOUTH_FIELD} from './worldtree-openfield-layout.js?v=purpose316';
 import {rootedScenery,sceneryVariant} from './worldtree-journey-scenery.js?v=field315';
 import {clearSceneryRoot} from './worldtree-field-dressing.js?v=field315';
 import {craft,rect,stroke,sample} from './worldtree-fieldcraft-art.js?v=quality314';

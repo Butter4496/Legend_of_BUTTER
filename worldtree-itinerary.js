@@ -1,13 +1,13 @@
 import {oldHome} from './worldtree-neti.js?v=home100';
-import {returnLineTaut} from './worldtree-mine.js?v=field315';
-import {interveningSluice} from './worldtree-river.js?v=field315';
-import {SCENES} from './worldtree-journey-world.js?v=field315';
-import {exitLocked,localTask} from './worldtree-journey.js?v=field315';
-import {pencilRoute,mapState} from './worldtree-atlas.js?v=field315';
+import {returnLineTaut} from './worldtree-mine.js?v=purpose316';
+import {interveningSluice} from './worldtree-river.js?v=purpose316';
+import {SCENES} from './worldtree-journey-world.js?v=purpose316';
+import {exitLocked,localTask} from './worldtree-journey.js?v=purpose316';
+import {pencilRoute,mapState} from './worldtree-atlas.js?v=purpose316';
 import {aidPosition,delivered,flaskStatus,FLASK_HEAL} from './worldtree-relief.js?v=dungeons293';
 import {ashBridgeGoal} from './worldtree-witch.js?v=secrets313';
 import {SLUICE_STONE} from './worldtree-sluice.js?v=sluice82';
-import {freightTask} from './worldtree-freight-status.js?v=field315';
+import {freightTask} from './worldtree-freight-status.js?v=purpose316';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 
 const directions={up:'북쪽',right:'동쪽',down:'남쪽',left:'서쪽'};
@@ -102,7 +102,6 @@ function localErrand(s,local){
  if(s.scene==='dispensary'&&flaskStatus(s)!=='full')return local;
  if(s.scene==='highpass'&&!s.trails.breach||s.scene==='switchyard'&&s.trails.contacts!==3)return local;
  if(s.scene==='freightCut'&&s.owned.includes('bow')&&!s.trails.wicket)return local;
- if(s.scene==='fenroad'&&!s.trails.lantern)return landmark(s,'ferryLamp','나루 등불의 유리 닦기','물살이 등 앞에서 일정하게 갈라져.','푸른 등 옆에서 유리를 덮은 진흙을 닦아 봐.');
  if(s.scene==='cache'&&s.returned){const freight=freightTask(s);if(freight)return freight;}
  if(s.scene==='stackroom'&&s.witch.medicine&&!delivered(s)){
   const task=s.relief.at<0?landmark(s,'posher','포셔에게 약병 건네기','포셔가 수레에 실 보자기를 펴고 있어.','서가 서쪽에서 포셔에게 말을 걸어 약병을 건네.')

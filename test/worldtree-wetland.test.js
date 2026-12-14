@@ -50,7 +50,7 @@ test('the optional cache and staff fight pay once, can fund the existing wrap an
  assert.equal(s.purse.gold,8);assert.ok(s.purse.paid.has('dye-forager'));
  const saved=progress(s),again=game(saved);assert.equal(again.purse.gold,8);assert.equal(again.foes.length,0);assert.ok(!sceneSheets(again,'dyeYard').includes('small'));
  assert.deepEqual(again.owned,owned);assert.equal(again.veil.stitches,0);assert.equal(buySupply(again,'wrap'),false);
- const shop=game({...saved,scene:'bakery',p:{x:14,y:9}}),hp=shop.hp;assert.equal(buySupply(shop,'wrap'),true);
+ const shop=game({...saved,scene:'bakery',p:{x:11,y:9}}),hp=shop.hp;assert.equal(buySupply(shop,'wrap'),true);
  assert.equal(shop.purse.gold,0);assert.ok(shop.purse.wrap);assert.equal(shop.hp,hp);assert.deepEqual(shop.owned,owned);
  assert.equal(buySupply(shop,'wrap'),false);assert.ok(game(progress(shop)).purse.wrap);
 });

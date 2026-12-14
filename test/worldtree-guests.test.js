@@ -41,16 +41,16 @@ test('owning the cloth alone keeps the workshop intact and leaves the future cou
  assert.equal(sceneSheets(opened,'loomhouse').includes('npcs'),false);
 });
 
-test('the opened water latch is an inspection on repeat, including another input in the same simulation frame',()=>{
+test('the opened water latch stops advertising a second action, including another input in the same simulation frame',()=>{
  const s=game({...ready,scene:'watchmere',p:{x:21,y:6}});interact(s);
  const saved=progress(s),revision=s.revision;
  assert.equal(s.events.filter(e=>e.type==='unbar').length,1);
- assert.match(nearby(s).label,/열린 물문/);
+ assert.notEqual(nearby(s)?.kind,'sluiceBolt');const openedMessage=s.message;
  for(const dt of [0,0,.25,1]){
   if(dt)tick(s,dt);
   const events=s.events.length;interact(s);
   assert.equal(s.events.length,events);assert.equal(s.revision,revision);
-  assert.deepEqual(progress(s),saved);assert.match(s.message,/빗장을 빼 둔/);
+  assert.deepEqual(progress(s),saved);assert.equal(s.message,openedMessage);
  }
  const resumed=game(saved);interact(resumed);
  assert.equal(resumed.events.some(e=>e.type==='unbar'),false);assert.deepEqual(progress(resumed),saved);

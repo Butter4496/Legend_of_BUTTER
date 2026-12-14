@@ -10,7 +10,6 @@ export const SOUTH_FIELD={
  routes:[
   [48,[[12,-1],[12,3.7],[10.6,4.5],[8.2,5.5],[7.8,7.4],[8.2,8],[10,8],[14,8],[15,8.8],[17,10],[19,11],[21,12],[25,12]]],
   [27,[[7.9,8],[6.7,9],[6,11],[6,13],[6,17]]],
-  [25,[[6.5,10.5],[8.3,10],[10,10],[12,10],[14.2,10],[17,10]]],
   [23,[[16.5,9.9],[17.1,8],[18.8,7.1],[19,7]]],
   [18,[[18,7],[18,5.7],[18,4]]]
  ]
@@ -48,14 +47,15 @@ export function addOpenField(scenes){
  for(const y of [2,3])for(const x of [10,14])terrain[y][x]='G';
  for(let y=11;y<=13;y++)for(let x=21;x<25;x++)terrain[y][x]='G';
  for(let y=11;y<=13;y++)for(let x=5;x<=7;x++)terrain[y][x]='G';
- // The stone bridge is always open. The lower plank still uses orchardSpan.
+ // One stone crossing carries the field road. There is no parallel crossing.
  for(let x=9;x<=13;x++)if(terrain[8][x]==='W')terrain[8][x]='B';
- for(let x=10;x<=12;x++)if(terrain[10][x]==='W')terrain[10][x]='B';
  for(const [x,y]of SOUTH_FIELD.orchardTrees)terrain[y][x]='F';
  for(const [x,y]of SOUTH_FIELD.fence)terrain[y][x]='H';
  map.tiles=terrain.map(row=>row.map(t=>t==='G'||t==='B'?'.':'#'));
  map.openField={...SOUTH_FIELD,terrain};
- map.solidCells=[...(map.solidCells??[]),...old.flatMap((row,y)=>row.flatMap((t,x)=>t==='.'&&map.tiles[y][x]==='#'?[[x,y]]:[]))];
+ // The retired plank can exist in an old save. Its cells now recover onto
+ // the nearest dry bank, without recreating a bridge from the saved flag.
+ map.solidCells=[...(map.solidCells??[]),[10,10],[11,10],[12,10],...old.flatMap((row,y)=>row.flatMap((t,x)=>t==='.'&&map.tiles[y][x]==='#'?[[x,y]]:[]))];
  map.props=map.props.filter(p=>p.kind!=='fruitCrate');
  const cityPost=map.props.find(p=>p.kind==='roadSign'&&p.x===14&&p.y===4);cityPost.x=10;
  // Move the grass as intact saved collectibles, keeping every original ID,

@@ -42,6 +42,7 @@ test('gold finish cues follow the actual direction and unobstructed route; grey 
  s.foes=[e]; // The current-route cue reads actual members of this encounter.
  const before=structuredClone(s);assert.equal(finisherBearing(s,e,e.p),'aligned','the fourth dash segment is included');
  s.face='left';assert.equal(finisherBearing(s,e,e.p),'turn');s.face='right';assert.deepEqual(s,before);
- s.p={x:18,y:10};e.p={x:20,y:10};assert.equal(finisherBearing(s,e,e.p),'turn','the real hoist at19,10 blocks the route');
+ s.p={x:18,y:10};e.p={x:20,y:10};assert.equal(finisherBearing(s,e,e.p),'aligned','the retired inert hoist no longer obstructs this dash');
+ s.scene='hub';s.p={x:10,y:7};s.face='up';e.p={x:10,y:5};assert.equal(finisherBearing(s,e,e.p),'turn','the real bread cart keeps its physical collision');
  e.hp=2;assert.equal(finisherBearing(s,e,e.p),null);e.hp=1;e.guardian=true;assert.equal(finisherBearing(s,e,e.p),null);
 });

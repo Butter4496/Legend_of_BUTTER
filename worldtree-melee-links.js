@@ -1,4 +1,4 @@
-import {STAFF} from './worldtree-strikes.js?v=release291';
+import {STAFF} from './worldtree-strikes.js?v=purpose316';
 
 const melee=weapon=>weapon==='staff'||weapon==='sword';
 const ordinary=e=>e.hp>0&&!e.sentry&&!e.guardian&&!e.warden&&!e.shove&&!e.finishAt;

@@ -544,7 +544,7 @@ test('rain lands on the marks and roots stop the advancing wave; victory ends ha
 test('public buildings have real walls, restore a former doorstep save nearby, and share the outside and inside bread stock',()=>{
  const s=local('hub',{x:11,y:2},'up',['staff','bow','sword'],{hp:2,purse:{cut:['hub/16,5'],gathered:['hub/16,5'],gold:2}});
  assert.deepEqual(s.p,{x:11,y:3});assert.ok(blocked(s,{x:11,y:2}));assert.ok(blocked(s,{x:16,y:4}));assert.ok(blocked(s,{x:9,y:5}));
- exitTo(s,'bakery');go(s,9,9);assert.equal(walk(s,'up'),false);interact(s);assert.equal(s.purse.gold,2);assert.equal(s.purse.bun,false);
+ exitTo(s,'bakery');go(s,11,9);assert.equal(walk(s,'up'),false);interact(s);assert.equal(s.purse.gold,2);assert.equal(s.purse.bun,false);
  assert.ok(buySupply(s,'bread'));assert.ok(s.purse.bun);assert.equal(s.purse.gold,0);
  const resumed=game(progress(s));assert.equal(resumed.scene,'bakery');go(resumed,8,6);interact(resumed);assert.equal(resumed.hp,5);
  go(resumed,10,7);walk(resumed,'up');interact(resumed);assert.match(resumed.message,/식기 전에/);
@@ -580,12 +580,12 @@ test('the freight drum stands across a four-cell break and opens both ends of a 
  exitTo(s,'works');exitTo(s,'southwall');assert.ok(s.trails.steps.has(roadKey('works','southwall')));exitTo(s,'works');
  const legacy=local('works',{x:4,y:8},'left',['staff','bow'],{latches:['main'],returned:true});assert.ok(legacy.trails.wicket);
 });
-test('cleaning the ferry lamp reveals permanent stepping stones while the staff only toggles its own light',()=>{
- let s=local('fenroad',{x:8,y:9},'right',['staff']);const stones=Array.from({length:5},(_,i)=>({x:10+i,y:9}));
- use(s);wait(s,.33);assert.ok(stones.every(p=>blocked(s,p)));assert.equal(s.trails.lantern,false);
- assert.equal(walk(s,'up'),false);use(s);assert.equal(s.trails.lantern,false);
- interact(s);wait(s,.6);assert.ok(s.trails.lantern);assert.ok(stones.every(p=>!blocked(s,p)));
- go(s,12,9);s=game(progress(s));assert.deepEqual(s.p,{x:12,y:9});go(s,16,9);exitTo(s,'reedgate');exitTo(s,'fenroad');assert.ok(s.trails.lantern);
+test('the blue naru lamp is a landmark, while the retired central route stays water and the Staff keeps its own light',()=>{
+ const s=local('fenroad',{x:8,y:9},'right',['staff']),water=Array.from({length:5},(_,i)=>({x:10+i,y:9}));
+ use(s);wait(s,.33);assert.ok(water.every(p=>blocked(s,p)));assert.equal(s.trails.lantern,false);
+ assert.equal(walk(s,'up'),false);const saved=progress(s);interact(s);assert.deepEqual(progress(s),saved);assert.ok(!s.events.some(e=>e.type==='ferryLight'));
+ const old=game({...saved,p:{x:12,y:9},trails:{...saved.trails,lantern:true}});assert.equal(old.scene,'fenroad');assert.ok(!blocked(old,old.p));assert.notDeepEqual(old.p,{x:12,y:9});assert.ok(water.every(p=>blocked(old,p)));assert.equal(old.trails.lantern,true);
+ exitTo(old,'reedgate');assert.equal(old.scene,'reedgate');
 });
 test('the fork passes above the near stone and the skewer sweeps clockwise across three distinct contact times',()=>{
  for(const dt of [1/120,1/30]){

@@ -15,33 +15,30 @@ const foe=(s,id)=>s.foes.find(e=>e.id===id);
 
 test('a distant stone chips, a missed tell costs a heart, and a close staff counter launches in the visible window',()=>{
  const early=game(orchard);advance(early,.92);assert.equal(catchesRush(foe(early,'orchard-run'),early.clock),false);
- shoot(early);advance(early,.3);assert.equal(foe(early,'orchard-run').hp,1);assert.equal(early.trails.orchardSpan,false);
- const missed=game(orchard);advance(missed,2.12);assert.equal(missed.hp,3);assert.equal(missed.trails.orchardSpan,false);
+ shoot(early);advance(early,.3);assert.equal(foe(early,'orchard-run').hp,1);assert.ok(blocked(early,{x:11,y:10}));
+ const missed=game(orchard);advance(missed,2.12);assert.equal(missed.hp,3);assert.ok(blocked(missed,{x:11,y:10}));
  for(const dt of [1/120,1/30,.09]){
   const s=game({...orchard,p:{x:6,y:10}});advance(s,1.36,dt);const runner=foe(s,'orchard-run');
   assert.ok(catchesRush(runner,s.clock));assert.ok(facesRush(runner,'right',s.clock));assert.ok(!facesRush(runner,'up',s.clock));
   assert.ok(attack(s));advance(s,.17,dt);assert.equal(runner.phase,'tumble');
-  assert.ok(foePosition(runner,s.clock).x>7);assert.equal(s.trails.orchardSpan,false);
-  advance(s,.46,dt);assert.ok(s.trails.orchardSpan);assert.equal(s.hp,4);
+  assert.ok(foePosition(runner,s.clock).x>7);assert.ok(blocked(s,{x:11,y:10}));
+  advance(s,.46,dt);assert.ok(blocked(s,{x:11,y:10}));assert.equal(s.hp,4);
   assert.equal(foe(s,'fruit-pit').hp,1);assert.ok(s.cleared.has('orchard-run'));assert.ok(s.purse.treats.has('orchard-run'));
-  assert.deepEqual(s.purse.drops.get('orchard-run'),{x:9,y:10});assert.equal(s.purse.gold,0);
+  assert.ok(!blocked(s,s.purse.drops.get('orchard-run')));assert.equal(s.purse.gold,0);
  }
 });
 
-test('the fall opens real ground and leaves one saved healing pickup; walking across, reloading and returning cannot pay twice',()=>{
- let s=game({...orchard,p:{x:6,y:10}});assert.ok([10,11,12].every(x=>blocked(s,{x,y:10})));assert.ok(!blocked(s,{x:11,y:8}));
- advance(s,1.36);attack(s);advance(s,.15);const interrupted=game(progress(s));
- assert.ok(!interrupted.trails.orchardSpan&&!interrupted.purse.treats.size);assert.equal(foe(interrupted,'orchard-run').phase,'rest');
- advance(s,.5);s=game(progress(s));assert.equal(foe(s,'orchard-run'),undefined);
- assert.ok([10,11,12].every(x=>!blocked(s,{x,y:10})));assert.ok(s.purse.treats.has('orchard-run'));
- for(let i=0;i<2;i++)step(s,'right');
- assert.equal(walk(s,'right'),false,'the separate pit stone still has a living body');
+test('a real counter leaves its one-time healing pickup on the bank without opening a second crossing',()=>{
+ let s=game({...orchard,p:{x:6,y:10}});advance(s,1.36);attack(s);advance(s,.65);s=game(progress(s));
+ assert.ok(s.cleared.has('orchard-run'));assert.ok(s.purse.treats.has('orchard-run'));assert.ok(blocked(s,{x:11,y:10}));
+ step(s,'right');step(s,'right');assert.equal(walk(s,'right'),false);
  for(let n=0;n<3;n++){assert.ok(attack(s));advance(s,.55);}
- assert.ok(s.cleared.has('fruit-pit'));step(s,'right');
- assert.equal(s.hp,5);assert.equal(s.purse.gold,3);assert.equal(s.purse.treats.size,0);
- s=game(progress(s));for(let i=0;i<4;i++)step(s,'right');assert.deepEqual(s.p,{x:13,y:10});
- const stale=progress(s);stale.purse.drops=[['orchard-run',{x:9,y:10}]];stale.purse.treats=['orchard-run'];
- assert.equal(game(stale).purse.treats.size,0);
+ assert.ok(s.cleared.has('fruit-pit'));
+ const drop=s.purse.drops.get('orchard-run');while(s.p.x<drop.x)step(s,'right');
+ assert.equal(s.hp,5);assert.equal(s.purse.gold,3);assert.equal(s.purse.treats.size,0);assert.ok(blocked(s,{x:11,y:10}));
+ const paid=progress(s),again=game(paid);assert.deepEqual(progress(again),paid);
+ const stale={...paid,purse:{...paid.purse,drops:[['orchard-run',drop]],treats:['orchard-run']}};
+ assert.equal(game(stale).purse.treats.size,0);assert.equal(game(stale).purse.gold,paid.purse.gold);
 });
 
 test('the first bow jump stays safe, the winch wakes both inhabitants just once, and the ordinary north stairs remain usable',()=>{
@@ -73,7 +70,7 @@ test('bow contact sweeps the active dash, pushes an open enemy through its partn
  assert.equal(runner.hp,2);assert.equal(recovering.cleared.has(runner.id),false);
 });
 
-test('late arrivals with the sword can open both obstacles after clearing the patrol, including old saves on the new footprint',()=>{
+test('late arrivals with the sword can open the mine obstacle after clearing the patrol, including old saves on the new footprint',()=>{
  for(const [scene,bar] of Object.entries(barriers)){
   const legacy=game({v:1,scene,p:{x:bar.x,y:bar.y},owned:['staff','bow','sword'],equipped:'sword',latches:['practice']});
   assert.ok(!blocked(legacy,legacy.p));assert.equal(legacy.equipped,'sword');assert.equal(legacy.trails[bar.key],false);
@@ -85,7 +82,6 @@ test('late arrivals with the sword can open both obstacles after clearing the pa
 test('one tap against a cracked surface commits on contact, including in a cleared room and without the bow',()=>{
  const cases=[
   ['gallery',{x:21,y:8},'oreChute',['staff','bow'],['ore-pebble','ore-runner']],
-  ['southwall',{x:10,y:10},'orchardSpan',['staff'],['orchard-run','orchard-lookout','fruit-pit','fruit-fork','wall-track','apple-bear']],
   ['highpass',{x:15,y:8},'breach',['staff'],['crag-axe','crag-bead']]
  ];
  for(const [scene,at,flag,owned,cleared] of cases){

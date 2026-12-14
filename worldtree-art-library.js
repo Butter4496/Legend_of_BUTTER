@@ -1,9 +1,9 @@
-import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=layout312';
+import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=purpose316';
 import {inTransit,delivered,flaskStatus} from './worldtree-relief.js?v=dungeons293';
 import {NATIVE_BUTTER,NATIVE_NPC} from './worldtree-actor-density.js?v=focus187';
 import {prepareSwingBody} from './worldtree-swing-weapon.js?v=quality314';
-import {SCENES} from './worldtree-journey-world.js?v=field315';
-import {remainingPatrol} from './worldtree-journey-combat.js?v=field315';
+import {SCENES} from './worldtree-journey-world.js?v=purpose316';
+import {remainingPatrol} from './worldtree-journey-combat.js?v=purpose316';
 import {SEAMSTRESSES,seamstressHome} from './worldtree-shroud.js?v=hop244';
 import {BOSS_WALK_SHEETS} from './worldtree-boss-walk.js?v=walk306';
 

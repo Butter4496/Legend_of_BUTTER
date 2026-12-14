@@ -106,8 +106,8 @@ export function secretPrompt(s,map){
  if(s.motion)return null;
  const front=shift(s.p,...DIRECTIONS[s.face]);
  const seal=map.props.find(p=>p.kind==='secretSeal'&&!s.secrets.found.has(p.secret)&&same(p,front));
- if(seal)return {...seal,...(s.owned.includes(seal.secret)?{useTool:seal.secret}:{}),label:s.owned.includes(seal.secret)?SECRET_CLUES[seal.secret].action:'낡은 벽 살피기'};
- const id=secretId(s.scene);if(!id)return null;
+ if(seal)return {...seal,...(s.owned.includes(seal.secret)?{useTool:seal.secret}:{}),label:s.owned.includes(seal.secret)?SECRET_CLUES[seal.secret].action:seal.secret==='bow'?'낡은 덮개 살피기':'낡은 벽 살피기'};
+ const id=secretId(s.scene);if(!id||s.upgrades.has(id))return null;
  if(id==='crown'&&prismBody(s,front))return {...front,kind:'secretPrism',useTool:'sword',label:'검으로 겹유리 수레 밀기'};
  if(id==='staff'){
   const lamp=map.props.find(p=>p.kind==='secretLamp'&&same(p,front));if(lamp)return {...lamp,useTool:'staff',label:'등불에 지팡이 빛 나누기'};
@@ -117,7 +117,7 @@ export function secretPrompt(s,map){
   const reset=map.props.find(p=>p.kind==='secretReset'&&near(s.p,p));if(reset)return {...reset,label:seatedWeights(s)?'미완성 돌추 되돌리기':'돌추 되돌리기'};
  }
  const reward=map.props.find(p=>p.kind==='secretReward'&&near(s.p,p));
- if(reward)return {...reward,label:s.upgrades.has(id)?'강화된 보물 문양 살피기':secretSolved(s)?'보물 강화하기':'꺼진 강화 문양 살피기'};
+ if(reward&&!s.upgrades.has(id))return {...reward,label:secretSolved(s)?'보물 강화하기':'꺼진 강화 문양 살피기'};
  return null;
 }
 export function secretInspect(s,obj,notify){

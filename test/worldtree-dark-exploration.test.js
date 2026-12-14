@@ -15,7 +15,7 @@ test('the actual cave branch earns a one-time cache, keeps a lit return route, a
  assert.ok(s.litLamps.has('buried-pillar'));assert.equal(nearby(s).kind,'coinChest');
  assert.ok(blocked(s,{x:19,y:7}));assert.equal(walk(s,'up'),false);interact(s);
  assert.equal(s.purse.gold,4);assert.deepEqual([...s.purse.caches],['buried-side']);
- assert.match(nearby(s).label,/빈/);interact(s);assert.equal(s.purse.gold,4);
+ assert.notEqual(nearby(s)?.kind,'coinChest');interact(s);assert.equal(s.purse.gold,4);
  s=game(progress(s));interact(s);assert.equal(s.purse.gold,4);
  assert.equal(s.events.filter(e=>e.type==='cacheOpen').length,0);
  buyBread(s,()=>{});assert.equal(s.purse.gold,2);assert.ok(s.purse.bun);

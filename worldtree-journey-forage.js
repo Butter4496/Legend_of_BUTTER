@@ -1,9 +1,9 @@
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {INSPECTOR} from './worldtree-yard.js?v=circuit142';
 import {DIRECTIONS,shift,same} from './worldtree-world.js?v=relic23';
-import {prizeFor} from './worldtree-journey-combat.js?v=field315';
+import {prizeFor} from './worldtree-journey-combat.js?v=purpose316';
 import {SLUICE_STONE} from './worldtree-sluice.js?v=sluice82';
-import {staffReach} from './worldtree-strikes.js?v=release291';
+import {staffReach} from './worldtree-strikes.js?v=purpose316';
 
 // Patches grow on the shoulder, leaving a clear route even before Butter earns the sword.
 const beds={
@@ -26,8 +26,8 @@ export const PANTRY_COUNTER={x:11,y:8},WRAP_STAND={x:14,y:8};
 export const breadHealing=s=>s.purse.wrap?3:2;
 export const breadCount=s=>s.purse.bun?(s.purse.spare?2:1):0;
 export const breadCapacity=s=>s.archive.stair?2:1;
-export const atPantry=s=>s.scene==='bakery'&&[PANTRY_COUNTER,WRAP_STAND].some(p=>Math.abs(s.p.x-p.x)+Math.abs(s.p.y-p.y)===1);
-const breadStalls={hub:{x:10,y:6},bakery:{x:9,y:8}};
+export const atPantry=s=>s.scene==='bakery'&&Math.abs(s.p.x-PANTRY_COUNTER.x)+Math.abs(s.p.y-PANTRY_COUNTER.y)===1;
+const breadStalls={hub:{x:10,y:6}};
 export function supplyVendor(s){
  if(atPantry(s))return {name:'에슈르의 진열대',wrap:true};
  const stall=breadStalls[s.scene];

@@ -1,12 +1,11 @@
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
-import {barriers,orchardBoards} from './worldtree-rebound.js?v=combat201';
 import {banks,bankRim,craft,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=quality314';
 import {rootedScenery,sceneryVariant,twinkle,outsideRoom,roadExtensions} from './worldtree-journey-scenery.js?v=field315';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=secrets194b';
-import {waterways,streamWidth,streamDistance,freightGap,lostWalk,millDeck,orchardBridge,yardCrossing} from './worldtree-journey-trails.js?v=field315';
+import {waterways,streamWidth,streamDistance,freightGap,millDeck,orchardBridge,yardCrossing} from './worldtree-journey-trails.js?v=purpose316';
 import {clearSceneryRoot} from './worldtree-field-dressing.js?v=field315';
-import {SOUTH_FIELD} from './worldtree-openfield-layout.js?v=field315';
-import {openFieldFloor} from './worldtree-openfield-art.js?v=field315';
+import {SOUTH_FIELD} from './worldtree-openfield-layout.js?v=purpose316';
+import {openFieldFloor} from './worldtree-openfield-art.js?v=purpose316';
 
 const T=32,TAU=2*Math.PI;
 const indices={tower:0,cooling:2,pylon:3,freightBrake:4,reedBoat:6,mill:7,thorn:8,wicket:10,millCup:11};
@@ -39,8 +38,7 @@ export const routes={
  ],
  fenroad:[
   [42,[[-1,11],[4.1,11],[6.7,9.3],[7,7.85],[7.6,7.1],[10.2,6.5],[13.1,6.4],[15.5,6],[18,5],[19,4.1],[21,4],[24,4]]],
-  [25,[[5.4,10.75],[6.6,11.3],[7.5,12.3],[11.3,12.5],[14.3,12.3],[15.8,11.2],[15.85,10.1],[16.02,9.25],[17.25,9.08],[18.25,7],[19,5.1],[19.2,4.1]]],
-  [17,[[7.8,9.3],[9,9],[15,9],[16.7,8.7],[18,7.7]]]
+  [25,[[5.4,10.75],[6.6,11.3],[7.5,12.3],[11.3,12.5],[14.3,12.3],[15.8,11.2],[15.85,10.1],[16.02,9.25],[17.25,9.08],[18.25,7],[19,5.1],[19.2,4.1]]]
  ]
 };
 const forest={
@@ -249,10 +247,10 @@ function mooringNotch(c,x,y,face){
   rect(c,x+side*7-1,y+dy-3,3,6,'#c29e62');rect(c,x+side*7,y+dy-3,2,2,'#f8d997');
  }
 }
-const isDeck={southwall:p=>orchardBridge(p)||orchardBoards(p)&&p.x>barriers.southwall.x,freightCut:p=>freightGap(p)||yardCrossing(p),millRace:millDeck,fenroad:lostWalk};
+const isDeck={southwall:orchardBridge,freightCut:p=>freightGap(p)||yardCrossing(p),millRace:millDeck};
 export function trailFloor(c,map,art){
  if(openFieldFloor(c,map,art,{walls:()=>sceneryBehind(c,map,art),bridge:()=>bridge(c,'southwall',9*T+5,14*T-5,8*T+1,T-1)}))return;
- const id=map.id,pal=palettes[id],land=(x,y)=>map.tiles[y]?.[x]==='.'&&!isDeck[id]({x,y});
+ const id=map.id,pal=palettes[id],land=(x,y)=>map.tiles[y]?.[x]==='.'&&!isDeck[id]?.({x,y});
  water(c,id,pal);sceneryBehind(c,map,art);
  const shore=banks(c,map,land,{rock:pal.bank,dark:pal.side,lip:pal.rim,foam:pal.ripple},id==='fenroad'?4:6,map.exits.filter(e=>e.road));
  c.save();c.clip(shore.clip);patternedFootpath(c,map,pal);if(id==='freightCut')freightRails(c);c.restore();bankRim(c,shore,pal.spark);grassEdge(c,map,shore,pal);
@@ -322,23 +320,6 @@ function waterWheel(c,clock){
   stroke(c,[[xx-3,yy-1],[xx,yy],[xx+3,yy]],i%2?'#c6d8b8':'#a4c4b1');
  }
 }
-function ferryStones(c,s){
- const e=s.events.findLast(evt=>evt.type==='ferryLight'),age=e?s.clock-e.t:5;
- for(let i=0;i<5;i++){
-  const x=(10.5+i)*T,y=9.55*T+(i%2?2:-2),t=s.trails.lantern?Math.max(0,Math.min(1,(age-i*.115)/.3)):0;
-  if(!t){
-   const drift=(s.clock*.30+i*.21)%1;
-   if(drift<.47)stroke(c,[[x-6,y+3],[x-3,y+4],[x+4,y+4],[x+7,y+2]],'#9bada2');
-   continue;
-  }
-  c.save();c.globalAlpha=t;
-  oval(c,x+1,y+3,11,5,'#6e8a81');
-  polygon(c,[[x-12,y+1],[x-9,y-4],[x-3,y-7],[x+6,y-6],[x+11,y-3],[x+12,y],[x+8,y+4],[x-2,y+5],[x-9,y+4]],'#b3b79e','#829784');
-  stroke(c,[[x-9,y-3],[x-4,y-5],[x+4,y-5],[x+8,y-3]],'#d5d5ad');
-  rect(c,x-3,y-1,3,1,'#849b85');rect(c,x+1,y-2,3,1,'#849b85');
-  if(t<1)twinkle(c,x+5,y-9,3,'#dce8c2');c.restore();
- }
-}
 const currents={
  southwall:[[11.2,6.7],[11.8,9.8],[12.1,12.4],[14.3,15.1]],
  freightCut:[[11.6,3.6],[12.2,5.6],[12.1,7.4],[11.6,10.2],[12.8,13.4]],
@@ -353,7 +334,6 @@ export function trailUnder(c,s){
   c.save();c.globalAlpha=u*.7;stroke(c,[[x-7,y],[x-3,y+1],[x+4,y+1],[x+8,y-1]],palettes[s.scene].ripple,1.5);c.restore();
  }
  if(s.scene==='millRace')waterWheel(c,s.clock);
- if(s.scene==='fenroad')ferryStones(c,s);
  if(s.scene==='freightCut'){
   for(const [x,y] of [[299,16],[553,10],[628,24],[701,29]])for(let i=0;i<3;i++){
    const t=(s.clock*.16+i/3)%1;c.save();c.globalAlpha=.30*(1-t);
@@ -416,10 +396,9 @@ export function trailDoor(c,s,art,door,locked){
 }
 export function trailProp(c,s,art,o,x,y){
  switch(o.kind){
- case 'ferryLamp':case 'marsh':{
-  const lit=o.kind==='marsh'||s.trails.lantern;
-  craft(c,art,lit?'ferryGlow':'ferryShade',x,y);
-  if(lit&&Math.sin(s.clock*4)>.64)twinkle(c,x+8,y-29,2,'#edf3c9');
+ case 'ferryLamp':{
+  craft(c,art,'ferryGlow',x,y);
+  if(Math.sin(s.clock*4)>.64)twinkle(c,x+8,y-29,2,'#edf3c9');
   return true;
  }
  case 'freightBrake':{

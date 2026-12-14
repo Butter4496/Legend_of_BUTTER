@@ -4,7 +4,6 @@ import {game,progress,attack,shoot,use,tick,blocked} from '../worldtree-journey.
 import {STAFF} from '../worldtree-strikes.js';
 
 const cases=[
- ['southwall',{x:10,y:10},'orchardSpan',['staff'],['orchard-run','orchard-lookout','fruit-pit','fruit-fork','wall-track','apple-bear'],'breakBarrier'],
  ['gallery',{x:21,y:8},'oreChute',['staff','bow'],['ore-pebble','ore-runner'],'breakBarrier'],
  ['highpass',{x:15,y:8},'breach',['staff'],['crag-axe','crag-bead'],'splitScree']
 ];
@@ -36,13 +35,13 @@ test('the staff still needs its real forward surface and ordinary pebbles do not
  }
  // Three reachable approaches to the mine board, including above/below it.
  for(const [p,face]of [[{x:20,y:8},'right'],[{x:21,y:7},'down'],[{x:21,y:9},'up']]){
-  const s=game({v:1,scene:'gallery',p,face,owned:['staff','bow'],cleared:cases[1][4]});assert.deepEqual(s.p,p);attack(s);advance(s,.5);assert.equal(s.trails.oreChute,true);
+  const s=game({v:1,scene:'gallery',p,face,owned:['staff','bow'],cleared:cases.find(row=>row[0]==='gallery')[4]});assert.deepEqual(s.p,p);attack(s);advance(s,.5);assert.equal(s.trails.oreChute,true);
  }
 });
 
 test('heavy entry rubble and the sword-levered slab keep their existing tool requirements',()=>{
  const rubble=game({v:1,scene:'witch',p:{x:11,y:4},face:'up',owned:['staff','bow']});attack(rubble);advance(rubble,.6);assert.equal(rubble.water.rubble,false);assert.ok(blocked(rubble,{x:11,y:3}));
- const slab=game({v:1,scene:'highpass',p:{x:6,y:8},face:'right',owned:['staff','bow','sword'],equipped:'sword',cleared:cases[2][4]});
+ const slab=game({v:1,scene:'highpass',p:{x:6,y:8},face:'right',owned:['staff','bow','sword'],equipped:'sword',cleared:cases.find(row=>row[0]==='highpass')[4]});
  attack(slab);advance(slab,.6);assert.equal(slab.trails.roller,false,'owning the sword must not turn Z into its lever action');
  assert.ok(use(slab));assert.equal(slab.trails.roller,false);advance(slab,.14);assert.equal(slab.trails.roller,true,'the deliberate sword action still works at its downward contact');
 });

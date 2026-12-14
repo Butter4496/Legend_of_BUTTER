@@ -13,15 +13,8 @@ export const facesRush=(e,face,t)=>e.face===opposite[face]&&catchesRush(e,t);
 export const dashOpening=(e,t,face)=>e.hp>0&&!e.warden&&!e.shove&&(
  facesRush(e,face,t)||e.kind!=='drone'&&(e.phase==='resting'||e.phase==='stun'));
 export const barriers={
- southwall:{x:10,y:10,key:'orchardSpan',label:'널다리 말뚝 밀기',opened:'말뚝이 부러지고 널다리가 개울 건너편에 걸렸다.'},
  gallery:{x:21,y:8,key:'oreChute',label:'배출구의 금 간 판자 밀기',opened:'판자가 꺾이고 돌추가 굴러떨어졌다. 아래에서 시간문 톱니가 맞물린다.'}
 };
-export const orchardBoards=p=>p.y===barriers.southwall.y&&p.x>=barriers.southwall.x&&p.x<barriers.southwall.x+3;
-export function bridgeFall(s){
- if(!s.trails.orchardSpan)return 0;
- const broken=s.events.findLast(e=>e.type==='breakBarrier'&&same(e.at,barriers.southwall));
- return broken?clamp((s.clock-broken.t)/.28):1;
-}
 export function breakBarrier(s,at,cause,face){
  const bar=barriers[s.scene];
  if(!bar||!at||!same(bar,at)||s.trails[bar.key])return false;
