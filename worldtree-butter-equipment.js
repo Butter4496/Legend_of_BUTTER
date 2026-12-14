@@ -1,6 +1,6 @@
 import {STAFF} from './worldtree-strikes.js?v=gale327';
-import {hands,model01,extraCount} from './worldtree-butter-model.js?v=stride353';
-import {butterFrame,drawButter} from './worldtree-sprites.js?v=stride353';
+import {hands,model01,extraCount} from './worldtree-butter-model.js?v=flow354';
+import {butterFrame,drawButter} from './worldtree-sprites.js?v=flow354';
 
 const cap=x=>Math.max(0,Math.min(1,x)),ease=x=>x*x*(3-2*x);
 // Decoration follows the same strike clock as the baked body contact pose.
@@ -99,14 +99,14 @@ export function drawEquipped(c,art,x,y,face,clock,options,weapon,pose){
  const supplemental=art.stroke&&pose>=extra&&pose<extra+extraCount;
  // Extra page columns 2..5 are attacks too. Never composite walking eyelids.
  const sourceLayout=supplemental?{...layout,columns:extraCount,frames:null}:layout;
- const opts={...options,sourceLayout,attack:0,moving:pose!=null||options.moving};
+ const opts={...options,sourceLayout,stepSheet:pose==null?options.stepSheet:null,attack:0,moving:pose!=null||options.moving};
  const frame=butterFrame(x,y,clock,opts);
  if(pose!=null)frame.pose=supplemental?pose-extra:pose;
  const {left,top,width,height}=frame;
  const body=()=>drawButter(c,supplemental?art.stroke:art.butter,x,y,face,clock,opts,frame);
  // Only shared two-hand strike cels may expose the blade.
  if(!weapon||(weapon==='sword'&&!supplemental&&!layout.staffFrames.includes(pose)))return body();
- const hand=hands(face,pose??frame.pose,layout.design);
+ const hand=hands(face,pose??frame.pose,layout.design,frame.sample);
  const behind=face==='up';
  if(!behind)body();
  c.save();

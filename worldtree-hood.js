@@ -1,20 +1,20 @@
 // A single garment fitted to the complete 01 cells. Face, ears, palms,
 // soles and the grip stay in the source sheet, at their original coordinates.
-import {hands,model01,strokeBody,extraCount,walkingPosture} from './worldtree-butter-model.js?v=stride353';
+import {hands,model01,strokeBody,extraCount,walkingPosture,stepFrames} from './worldtree-butter-model.js?v=flow354';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {STAFF} from './worldtree-strikes.js?v=gale327';
 
 const lined='#3e263b',cloth='#71416a',shade='#4d2c50',light='#8e577e',trim='#d295c8';
 const cache=new WeakMap();
 
-function garment(c,face,pose,fold=0,design){
+function garment(c,face,pose,fold=0,design,sample){
  const side=face==='left'||face==='right',back=face==='up';
  const lift=pose===6,impact=pose===7,rest=pose===8;
  const swing=pose>=6;
  const body=strokeBody(pose);
- const beat=body?-body.lean/2:[0,0,-1,-3,1,3,5,-3,0][pose];
+ const gait=walkingPosture(side,pose,design,sample);
+ const beat=gait?-gait.turn-3*Math.sin(gait.n*Math.PI/8)*gait.weight:body?-body.lean/2:[0,0,-1,-3,1,3,5,-3,0][pose];
  if(face==='right'){c.translate(168,0);c.scale(-1,1);}
- const gait=walkingPosture(side,pose,design);
  if(gait){
   c.translate(84+gait.x,150+gait.y);c.rotate(gait.tilt);c.translate(-84,-150);
  }
@@ -106,7 +106,7 @@ function garment(c,face,pose,fold=0,design){
  }
 }
 
-function dressPage(sheet,design,count,start){
+function dressPage(sheet,design,count,start,samples){
  const page=document.createElement('canvas');page.width=168*count;page.height=sheet.naturalHeight;
  const c=page.getContext('2d');if(!c)return null;
  if(!design)c.drawImage(sheet,0,0,page.width,page.height,0,0,page.width,page.height);
@@ -119,7 +119,8 @@ function dressPage(sheet,design,count,start){
     c.rect(0,143,168,113);c.clip();
     c.drawImage(sheet,pose*168,row*256,168,256,0,0,168,256);c.restore();
    }
-   garment(c,face,start+pose,0,design);c.restore();
+   const sample=samples?.[pose];
+   garment(c,face,sample?.pose??start+pose,0,design,sample);c.restore();
   }
  }
  return page;
@@ -133,8 +134,9 @@ export function hoodedArt(art){
  const {design}=art.butterLayout;
  const page=dressPage(sheet,design,9,0);
  if(!page)return art;
+ const steps=art.steps&&dressPage(art.steps,design,stepFrames.length,0,stepFrames);
  const stroke=art.stroke&&dressPage(art.stroke,design,extraCount,model01.columns);
- result=Object.assign(Object.create(art),{butter:page,stroke,butterLayout:{...art.butterLayout,columns:9},garment:{base:sheet}});cache.set(art,result);
+ result=Object.assign(Object.create(art),{butter:page,stroke,steps,butterLayout:{...art.butterLayout,columns:9},garment:{base:sheet}});cache.set(art,result);
  return result;
 }
 

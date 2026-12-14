@@ -82,3 +82,16 @@ test('blink uses each planted step with and without the hood, leaving attack and
   }
  }
 });
+
+test('extra walking samples never replace the attack, idle or four-pose fallback',()=>{
+ const sourceLayout={...model01,design:'G'},stepSheet={width:3024};
+ const options={sourceLayout,moving:true,walkPhase:.5,stepSheet};
+ const at=overrides=>butterFrame(10,20,.1,{...options,...overrides});
+ assert.equal(at().sample.index,1);
+ assert.equal(at({settle:.7}).sample.index,16);
+ assert.equal(at({moving:false}).sample,undefined);
+ assert.equal(at({attack:.2}).sample,undefined);
+ assert.equal(at({stepSheet:null}).sample,undefined);
+ assert.equal(at({stepSheet:null}).pose,2);
+ assert.equal(at({sourceLayout:model01}).sample,undefined);
+});

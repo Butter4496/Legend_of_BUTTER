@@ -51,42 +51,57 @@ const closeGrip={
  16:[[65,159,-.72],[68,160,-.81]]
 };
 const castGrips=[[[69,148],[54,155],[58,165],[72,168]],[[63,152],[76,172],[79,174],[67,170]]];
-// One full stride in the source drawing's left-facing coordinates. The
-// near boot leads on contact 2, so the near shoulder and fist trail it.
-// The two passing beats carry a little of the preceding shoulder turn.
-export function walkingPosture(side,pose,design){
+// Two footfalls, with contact and passing on the original four columns.
+// The last six supplemental cels gather the trailing foot after input ends.
+const cycle=Array.from({length:16},(_,n)=>({
+ pose:2+Math.floor(n/4),n,weight:1,index:n%4?n-Math.floor(n/4)-1:-1
+}));
+const stops=[.78,.46,.18].flatMap((weight,j)=>[0,8].map((n,leg)=>({
+ pose:n?4:2,n,weight,index:12+j*2+leg
+})));
+export const stepFrames=[...cycle.filter(s=>s.index>=0),...stops];
+export function stepSample(phase,settle=0){
+ if(settle>0)return stops[2*Math.min(2,Math.floor(settle*3))+(Math.round(phase/2)%2)];
+ return cycle[Math.floor(phase*4+1e-7)%16];
+}
+
+// Normal/Move reference: knee takes the weight after contact, head catches
+// up during recovery, leading foot opens out before the next plant. The
+// airborne part is absorbed by the knee so one sole stays on the ground.
+export function walkingPosture(side,pose,design,sample){
  if(!design||pose<2||pose>5)return null;
- const n=pose-2,beat=[1,0,-1,0][n],turn=[1,.15,-1,-.15][n];
+ const {n,weight}=sample??cycle[(pose-2)*4];
+ const t=n*Math.PI/8,beat=Math.cos(t),turn=Math.cos(t-.17)*weight;
+ const bob=[.7,1.65,1.2,-.25,-2,-3.1,-2.75,-1.05][n%8];
+ const tilt=side?-.058+.023*Math.cos(t-.53)+.008*Math.sin(2*t-1.1):.031*Math.cos(t-.46);
  return {
-  x:side?-1:beat*1.5,y:beat?1:-3,
-  tilt:side?-.052+turn*.024+(beat?-.006:.006):turn*.036,
-  turn
+  n,weight,turn,tilt:tilt*weight,
+  x:(side?-1.1-.48*Math.sin(t*2):1.55*beat)*weight,
+  y:weight===1?bob:weight*(2.5-1.3*weight)
  };
 }
-// Endpoints are set by swinging short, fixed-length sleeves around the
-// shoulders. In profile the far wrist comes to rest behind the apron.
-export function walkingArms(side,up,pose,design){
- const {x,y,turn}=walkingPosture(side,pose,design);
+export function walkingArms(side,up,pose,design,sample){
+ const {x,y,turn,weight}=walkingPosture(side,pose,design,sample);
  const k=design==='K';
  const arm=(sx,sy,angle,length)=>{
   sx+=x;sy+=y;
   return {sx,sy,x:Math.round(sx+Math.sin(angle)*length),y:Math.round(sy+Math.cos(angle)*length)};
  };
  if(side)return [
-  arm(k?72:75,(k?154:151)-turn,-.45-.52*turn,17),
-  arm(90+1.5*turn,(k?154:150)+turn,-.04+.78*turn,17)
+  arm(k?72:75,(k?154:151)-turn,-.38-.32*weight-.54*turn,17),
+  arm(90+turn,(k?154:150)+turn,.59-.23*weight+.66*turn,17)
  ];
  const front=sign=>{
   const reach=sign*turn;
-  return arm(84+sign*(13+reach), (k?153:149)-reach,sign*(.52+.16*reach),16+reach*3);
+  return arm(84+sign*(13+reach),(k?153:149)-reach,sign*(.51+.11*weight+.16*reach),16+reach*3);
  };
  return up?[front(1),front(-1)]:[front(-1),front(1)];
 }
-function shortHands(side,up,i,design){
+function shortHands(side,up,i,design,sample){
  if(i<6){
   const k=design==='K',angle=side?-.69:up?.68:-.54;
   if(i>=2){
-   const [{x,y}]=walkingArms(side,up,i,design);
+   const [{x,y}]=walkingArms(side,up,i,design,sample);
    return [x,y,angle];
   }
   return side?[k?66:68,k?167:165,angle]:up?[109,166,angle]:[k?61:64,k?167:164,angle];
@@ -96,10 +111,10 @@ function shortHands(side,up,i,design){
  if(i<20)return side?[58,169]:[62,171];
  return side?[66,166]:[61,169];
 }
-export function hands(face,i,design){
+export function hands(face,i,design,sample){
  const side=face==='left'||face==='right',up=face==='up',right=face==='right';
  let hand;
- if(design&&(!up||i<6))hand=shortHands(side,up,i,design);
+ if(design&&(!up||i<6))hand=shortHands(side,up,i,design,sample);
  else if(i>=model01.columns){
   const [x,y,angle]=inbetweens[i-model01.columns][side?0:up?2:1];
   hand=[x,y,angle,side?13:12];

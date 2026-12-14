@@ -4,7 +4,7 @@ import {readFile, writeFile, mkdir} from 'node:fs/promises';
 import {layout,poses} from '../butter-pose-page.mjs';
 import {paintPose} from './poses.mjs';
 const {chromium}=await import(process.env.PLAYWRIGHT_PATH||'playwright');
-const folder=process.argv.includes('--swing')?'grip352/swing':'stride353';
+const folder=process.argv.includes('--swing')?'grip352/swing':process.argv.includes('--steps')?'flow354/steps':'flow354';
 const output=new URL('../../assets/worldtree-plush/'+folder+'/',import.meta.url);
 await mkdir(output,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
@@ -56,7 +56,7 @@ try {
    c.imageSmoothingQuality='high';g.imageSmoothingQuality='high';
    for(const [r,view] of [down,left,left,up].entries())for(let i=0;i<columns;i++){
     c.clearRect(0,0,pose.width,pose.height);
-    c.save();c.scale(3,3);render(c,k,view,r,grips[r][i].body?8:i,grips[r][i]);c.restore();
+    c.save();c.scale(3,3);render(c,k,view,r,grips[r][i].body?8:grips[r][i].pose,grips[r][i]);c.restore();
     g.drawImage(pose,i*cell,r*height,cell,height);
    }
    return atlas.toDataURL().split(',')[1];

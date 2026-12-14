@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {poses} from '../tools/butter-pose-page.mjs';
 import {paintPose} from '../tools/look348/poses.mjs';
 import {createArtLibrary} from '../worldtree-art-library.js';
-import {hands,model01,strokeBody,extraCount,walkingPosture,walkingArms} from '../worldtree-butter-model.js';
+import {hands,model01,strokeBody,extraCount,stepFrames,stepSample,walkingPosture,walkingArms} from '../worldtree-butter-model.js';
 
 test('the G and K sheets are opt-in per library and never change the default layout',()=>{
  for(const design of ['G','K']){
@@ -19,7 +19,7 @@ test('the G and K sheets are opt-in per library and never change the default lay
 
 for(const design of ['G','K'])test(design+' keeps the four steps, planted feet and shared two-hand grip in every direction',()=>{
  const {cell,height,foot,columns}=model01;
- const path=fileURLToPath(new URL('../assets/worldtree-plush/stride353/'+design+'.png',import.meta.url));
+ const path=fileURLToPath(new URL('../assets/worldtree-plush/flow354/'+design+'.png',import.meta.url));
  const pixels=execFileSync('convert',[path,'-alpha','extract','-depth','8','gray:-'],{maxBuffer:8*1024*1024});
  assert.equal(pixels.length,cell*columns*height*4);
  for(const [row,face] of ['down','left','right','up'].entries()){
@@ -91,6 +91,45 @@ for(const design of ['G','K'])test(design+' alternates shoulders and wrists agai
   }else{
    assert.ok(arms[0][0].x-arms[2][0].x>7);
    assert.ok(arms[0][1].x-arms[2][1].x>7);
+  }
+ }
+});
+
+test('the fine stride retains all four contacts, loops evenly and gathers the correct foot',()=>{
+ const cycle=Array.from({length:16},(_,n)=>stepSample(n/4));
+ assert.deepEqual(cycle.map(s=>s.n),Array.from({length:16},(_,n)=>n));
+ assert.deepEqual(cycle.filter(s=>s.index<0).map(s=>s.pose),[2,3,4,5]);
+ assert.equal(stepSample(4),cycle[0]);
+ const sequence=hz=>Array.from({length:Math.round(.3*hz)},(_,i)=>stepSample(4*i/(.3*hz)).n);
+ for(const hz of [30,60,120]){
+  const frames=sequence(hz);
+  if(hz>=60)assert.equal(new Set(frames).size,16);
+  for(let i=1;i<frames.length;i++)assert.ok(frames[i]-frames[i-1]<=2);
+ }
+ for(const phase of [0,2,4]){
+  const stops=[.1,.5,.9].map(t=>stepSample(phase,t));
+  assert.deepEqual(stops.map(s=>s.n),Array(3).fill(phase%4*4));
+  assert.ok(stops[0].weight>stops[1].weight&&stops[1].weight>stops[2].weight);
+ }
+});
+
+for(const design of ['G','K'])test(design+' intermediate steps and stops stay on the floor and meet the mirrored hand',()=>{
+ const {cell,height,foot}=model01;
+ const file=fileURLToPath(new URL('../assets/worldtree-plush/flow354/steps/'+design+'.png',import.meta.url));
+ const alpha=execFileSync('convert',[file,'-alpha','extract','-depth','8','gray:-'],{maxBuffer:4*1024*1024});
+ const width=cell*stepFrames.length;
+ assert.equal(alpha.length,width*height*4);
+ for(const [row,face] of ['down','left','right','up'].entries()){
+  for(const sample of stepFrames){
+   const {index,pose}=sample;
+   assert.equal(stepFrames[index],sample);
+   const at=(x,y)=>alpha[(row*height+y)*width+index*cell+x];
+   const hand=hands(face,pose,design,sample);
+   assert.ok(at(hand.x,hand.y)>220,face+' wrist '+index);
+   if(face==='right')assert.equal(hand.x,cell-hands('left',pose,design,sample).x);
+   let bottom=0;
+   for(let y=foot-3;y<height;y++)for(let x=0;x<cell;x++)if(at(x,y)>127)bottom=y;
+   assert.ok(Math.abs(bottom-foot)<=2,face+' sole '+index+' at '+bottom);
   }
  }
 });

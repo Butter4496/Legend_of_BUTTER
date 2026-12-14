@@ -12,10 +12,9 @@ export function paintPose(c,k,v,row,i,hand){
  const wind=i===6,hit=i===7,recover=i===8;
  const hook=i>=9&&i<=12,block=i>=13&&i<=16,dash=i>=17&&i<=19,shoot=i>=20;
  const two=block||wind||hit||recover;
- const step=walk?[1,0,-1,0][i-2]:0,pass=walk&&!step;
  const body=hand.body;
  const dy=walk?walk.y:body?body.dip:wind?-4:hit?6:recover?2:hook?[-2,2,3,0][i-9]:block?[0,4,-3,1][i-13]:dash?[4,1,5][i-17]:shoot?[0,-2,1][i-20]:0;
- const dx=walk?walk.x:body?(side?body.lean:Math.round(body.lean*.38)):side?(wind?3:hit?-7:recover?-3:hook?[2,-7,-4,3][i-9]:block?[0,4,5,1][i-13]:dash?-7:shoot?[0,3,1][i-20]:0):step;
+ const dx=walk?walk.x:body?(side?body.lean:Math.round(body.lean*.38)):side?(wind?3:hit?-7:recover?-3:hook?[2,-7,-4,3][i-9]:block?[0,4,5,1][i-13]:dash?-7:shoot?[0,3,1][i-20]:0):0;
  const angle=walk?walk.tilt:body?body.tilt*(side?1:.42):side?(wind?.085:hit?-.15:recover?-.06:dash?-.18:hook?[.04,-.13,-.07,.06][i-9]:block?[0,.04,.13,.06][i-13]:shoot?[0,.055,.015][i-20]:0):0;
  const ink=k?'#4a2629':'#673634',skin='#ffede4',edge=k?2.3:1.8;
  const line=(d,color,width)=>{c.strokeStyle=color;c.lineWidth=width;c.stroke(new Path2D(d));};
@@ -27,24 +26,31 @@ export function paintPose(c,k,v,row,i,hand){
  c.lineJoin=c.lineCap='round';
  const hip=k?182:177;
  function leg(sign){
-  const stride=step*sign;
-  const raised=pass&&(i===3?sign===1:sign===-1);
   const lunge=two||hook||dash;
   const x=84+sign*(side?4:7)+dx,y=hip+dy-3;
-  // On the passing beat, bend the lifted leg back at the knee. Shorter
-  // contacts keep the leading boot under the body instead of doing splits.
-  const toe=body?84+sign*body.stance*(side?1:.8):side?(dash?(sign<0?59:112):walk?84+sign*1.5-stride*(k?10:12)+(raised?7:0):84+sign*(lunge?16:6)):
-   84+sign*(lunge?13:8);
-  // The toe corner of a sloping sock sits below its centre.
+  let toe=84+sign*(side?(lunge?16:6):(lunge?13:8)),lift=0,bend=0;
+  if(body)toe=84+sign*body.stance*(side?1:.8);
+  else if(walk){
+   // A planted boot rolls backwards. The heel tucks under the skirt
+   // before the bent knee opens. Opposite feet are half a cycle apart.
+   const n=(walk.n+(sign<0?8:0))%16,w=walk.weight;
+   const travel=[-1,-.82,-.58,-.32,0,.31,.62,.9,1,.98,.88,.61,.19,-.35,-.82,-1.04][n];
+   const heel=[0,0,0,0,0,0,0,0,0,2.3,5.5,8,9,7.8,5.4,2.2][n];
+   const idle=84+sign*(side?6:8);
+   const active=side?84+sign*1.5+travel*(k?9.6:11.4):84+sign*(8+.8*Math.sin(n*Math.PI/8));
+   toe=idle+(active-idle)*w;
+   lift=heel*w;
+   bend=side?-Math.min(5,heel*.6)*w:sign*heel*.13*w;
+  }else if(dash&&side)toe=sign<0?59:112;
   const slope=Math.abs(toe-x);
-  const floor=raised?(side?194:192):dash&&sign===1?[193,183,191][i-17]:!side&&stride<0?193:199-Math.min(2.5,slope*(k?.16:.11));
+  const floor=dash&&sign===1?[193,183,191][i-17]:199-Math.min(2.5,slope*(k?.16:.11))-lift;
   c.save();c.translate(x,y);c.rotate(-Math.atan2(toe-x,floor-y));
   const len=Math.hypot(toe-x,floor-y),base=len-4;
-  const d='M-6 -2H6L5.7 '+base+' Q5.5 '+len+' 0 '+len+' Q-5.5 '+len+' -5.7 '+base+'Z';
+  const d=bend?`M-6 -2H6 Q${6+bend} ${len*.45} 5.7 ${base} Q5.5 ${len} 0 ${len} Q-5.5 ${len} -5.7 ${base} Q${-6+bend} ${len*.45} -6 -2Z`:'M-6 -2H6L5.7 '+base+' Q5.5 '+len+' 0 '+len+' Q-5.5 '+len+' -5.7 '+base+'Z';
   fill(d,'#85554e');
   c.save();c.clip(new Path2D(d));
-  c.fillStyle='#ffe1a0';c.fillRect(-7,len*.37,14,len*.20);
-  if(!k)c.fillRect(-7,len*.69,14,len*.13);
+  c.fillStyle='#ffe1a0';c.fillRect(-7+bend*.5,len*.37,14,len*.20);
+  if(!k)c.fillRect(-7+bend*.4,len*.69,14,len*.13);
   oval(0,len-1,7,3,'#ffcfca');if(side&&sign<0)fill('M-8 0H8V42H-8Z','#62354430');
   c.restore();line(d,ink,edge);
   oval(0,1,6.7,3.7,'#fff6ee',true);

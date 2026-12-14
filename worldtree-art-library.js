@@ -1,7 +1,7 @@
 import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=weave339';
 import {inTransit,delivered,flaskStatus} from './worldtree-relief.js?v=dungeons293';
 import {NATIVE_NPC} from './worldtree-actor-density.js?v=focus187';
-import {model01,extraCount} from './worldtree-butter-model.js?v=stride353';
+import {model01,extraCount,stepFrames} from './worldtree-butter-model.js?v=flow354';
 import {SCENES} from './worldtree-journey-world.js?v=gather341';
 import {remainingPatrol} from './worldtree-journey-combat.js?v=gather341';
 import {SEAMSTRESSES,seamstressHome} from './worldtree-shroud.js?v=hop244';
@@ -84,7 +84,9 @@ async function imageAt(path,attempt,priority){
 }
 export function createArtLibrary(look){
  const design=look==='G'||look==='K'?look:null;
- const butterPath=design?'worldtree-plush/stride353/'+design+'.png':paths.butter;
+ const butterPath=design?'worldtree-plush/flow354/'+design+'.png':paths.butter;
+ const stepsPath=design&&'worldtree-plush/flow354/steps/'+design+'.png';
+ const extras=design?['eliasAtlas','stroke','steps']:['eliasAtlas','stroke'];
  const strokePath=design?'worldtree-plush/grip352/swing/'+design+'.png':'worldtree-plush/arc351/butter.png';
  const pending=new Map(),attempts=new Map(),warmFailures=new Set(),environmentFailures=new Set();
  const art={uros:null,studies:null,butterLayout:design?{...model01,design}:model01,npcLayout:NATIVE_NPC,staffGripX:20,prepare,prepareAll,warm,ensureStudies:()=>optionalImage('studies'),ensureUros:()=>optionalImage('uros')};
@@ -93,9 +95,10 @@ export function createArtLibrary(look){
    const attempt=attempts.get(key)??0;attempts.set(key,attempt+1);
    try{
     const read=path=>imageAt(path,attempt,priority);
-    const sheet=await read('./assets/'+(key==='butter'?butterPath:key==='stroke'?strokePath:paths[key]));
+    const sheet=await read('./assets/'+(key==='butter'?butterPath:key==='stroke'?strokePath:key==='steps'?stepsPath:paths[key]));
     if(key==='eliasAtlas'&&(sheet.naturalWidth!==ELIAS_SIZE[0]||sheet.naturalHeight!==ELIAS_SIZE[1]))throw Error('Invalid Elias atlas');
     if(key==='butter'&&(sheet.naturalWidth!==model01.columns*model01.cell||sheet.naturalHeight!==model01.height*4))throw Error('Invalid common Butter atlas');
+    if(key==='steps'&&(sheet.naturalWidth!==stepFrames.length*model01.cell||sheet.naturalHeight!==model01.height*4))throw Error('Invalid walk atlas');
     if(key==='stroke'&&(sheet.naturalWidth!==extraCount*model01.cell||sheet.naturalHeight!==model01.height*4))throw Error('Invalid swing atlas');
     if(key==='npcs'&&(sheet.naturalWidth!==512||sheet.naturalHeight!==3840))throw Error('Invalid native NPC atlas');
     if(key==='relicCast'&&(sheet.naturalWidth!==512||sheet.naturalHeight!==768))throw Error('Invalid resident atlas');
@@ -137,8 +140,8 @@ export function createArtLibrary(look){
  }
  function together(main,extra){return main||extra?Promise.all([main,extra]):null;}
  function prepare(s,opening=false){
-  return together(batch(sceneSheets(s,s.scene,opening)),environment(['eliasAtlas','stroke']));}
- function prepareAll(){return together(batch(Object.keys(paths).filter(key=>!optional.has(key))),environment(['eliasAtlas','stroke']));}
+  return together(batch(sceneSheets(s,s.scene,opening)),environment(extras));}
+ function prepareAll(){return together(batch(Object.keys(paths).filter(key=>!optional.has(key))),environment(extras));}
  function warm(s,scene){
   for(const key of [...sceneSheets(s,scene),'eliasAtlas']){
    if(art[key]||pending.has(key)||warmFailures.has(key)||environmentFailures.has(key))continue;

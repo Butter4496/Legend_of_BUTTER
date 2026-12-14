@@ -5,7 +5,7 @@ import {materialFill} from './worldtree-environment-tiles.js?v=petal334';
 // Story scenes are painted at native resolution. The library desk, the refuge
 // door and the fallen arch each keep one fixed contact point for their actors.
 import {frontierFrame as frontierPose} from './worldtree-frontier-art.js?v=weave339';
-import {drawButter} from './worldtree-sprites.js?v=stride353';
+import {drawButter} from './worldtree-sprites.js?v=flow354';
 import {mistletoe,scenery,twinkle} from './worldtree-journey-scenery.js?v=gather341';
 import {rect,polygon,stroke,craft} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
@@ -90,7 +90,7 @@ function hillside(c,art,t){
  groundShadow(c,143,125,13);mistletoe(c,art,143,125,55,'right',t);
  // Her grip stays on the shaft and the mallet head remains clear of her cheek.
  c.drawImage(art.staff,150,86,22,40);
- groundShadow(c,x,y,13);drawButter(c,art.butter,x,y,'left',t,{size:55,sourceLayout:art.butterLayout,quiet:art.actorQuiet,moving:walking,walkPhase:arrival*6});
+ groundShadow(c,x,y,13);drawButter(c,art.butter,x,y,'left',t,{size:55,sourceLayout:art.butterLayout,quiet:art.actorQuiet,moving:walking,stepSheet:art.steps,walkPhase:arrival*6});
  for(let i=0;i<4;i++){
   const u=(t*.10+i*.24)%1;
   if(u<.1||u>.82)continue;

@@ -1,4 +1,5 @@
-import {butterBlinks,blinkingSteps} from './worldtree-butter-blink.js?v=stride353';
+import {stepSample,stepFrames} from './worldtree-butter-model.js?v=flow354';
+import {butterBlinks,blinkingSteps} from './worldtree-butter-blink.js?v=flow354';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {propPainter} from './worldtree-sanctuary-art.js?v=ways8';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
@@ -32,15 +33,18 @@ export function drawCharacterFrame(c, sheet, columns, col, row, x, y, width, hei
 const swordFrames = [6, 7, 8];
 const staffFrames = [3, 4, 2];
 // Weapons use this same rounded origin and breathing stretch as the whole cell.
-export function butterFrame(x, feet, clock, {size = CELL, moving = false, walkPhase = clock * 10, attack = 0, attackFrames = swordFrames,sourceLayout=null} = {}) {
+export function butterFrame(x, feet, clock, {size = CELL, moving = false, walkPhase = clock * 10, stepSheet,settle,attack = 0, attackFrames = swordFrames,sourceLayout=null} = {}) {
  let pose = Number(sourceLayout?.frames?butterBlinks(clock):clock % 3.8 > 3.65);
- if (moving) pose = 2 + Math.floor(walkPhase) % 4;
+ const sample=stepSheet&&sourceLayout?.design&&moving&&attack<=0?stepSample(walkPhase,settle):null;
+ if (moving) pose = sample?.pose??(2 + Math.floor(walkPhase) % 4);
  if (attack > 0) pose = attackFrames[attack > .15 ? 0 : attack > .065 ? 1 : 2];
 
  const breathing = !moving && attack <= 0 && clock % 3.2 > 1 && clock % 3.2 < 2.15;
  const layout=sourceLayout??{cell:CELL,unit:CELL,center:CELL/2,foot:FOOT_Y},scale=size/layout.unit;
  const stretch=breathing?(CELL+1)/CELL:1,width=layout.cell*scale,height=(layout.height??layout.cell)*scale*stretch;
- return {pose,left:Math.round(x-layout.center*scale),top:Math.round(feet-layout.foot*scale*stretch),width,height};
+ const frame={pose,left:Math.round(x-layout.center*scale),top:Math.round(feet-layout.foot*scale*stretch),width,height};
+ if(sample?.index>=0)frame.sample=sample;
+ return frame;
 }
 
 export function drawButter(c, atlas, x, feet, face, clock, options={}, frame=butterFrame(x,feet,clock,options)) {
@@ -49,9 +53,11 @@ export function drawButter(c, atlas, x, feet, face, clock, options={}, frame=but
  c.save();
  if (hurt && Math.floor(clock * 12) % 2) c.globalAlpha *= .6;
  const row=facingColumn[face]??0;
+ const extra=frame.sample&&options.stepSheet;
+ const sheet=extra||atlas,columns=extra?stepFrames.length:sourceLayout?.columns??9;
  const closed=sourceLayout?.frames&&row<3&&pose>=2&&pose<=5&&butterBlinks(clock)
-  ?blinkingSteps(atlas,sourceLayout):null;
- drawCharacterFrame(c, closed??atlas, closed?4:sourceLayout?.columns??9, closed?pose-2:pose, row,
+  ?blinkingSteps(sheet,sourceLayout,atlas):null;
+ drawCharacterFrame(c, closed??sheet, closed&&!extra?4:columns, frame.sample?.index??(closed?pose-2:pose), row,
   left,top,width,height,
   sourceLayout?{clock,quiet,smooth:sourceLayout.smooth??false,sourceHeight:sourceLayout.height??sourceLayout.cell}:null);
  c.restore();
