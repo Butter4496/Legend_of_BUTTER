@@ -1,12 +1,13 @@
+import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
-import {masonryDepth} from './worldtree-room-backdrop.js?v=petal334';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=petal334';
-import {rect,stroke,polygon,sample,craft} from './worldtree-fieldcraft-art.js?v=lane336';
-import {town} from './worldtree-witch-art.js?v=lane336';
+import {rect,stroke,polygon,sample,craft} from './worldtree-fieldcraft-art.js?v=bloom337';
+import {town} from './worldtree-witch-art.js?v=bloom337';
 import {archiveRooms,archiveOpen,ARCHIVE_STAIR,STAIR_UNROLL_SECONDS,FERRY,ferryRow,CLASPS,PRESS_DIE,PRESS_IMPACT_RADIUS,pressPosition,fanX} from './worldtree-archive.js?v=dungeons293';
 import {archiveBody} from './worldtree-archive-body.js?v=dungeons293';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
-import {pageLane} from './worldtree-page-view.js?v=lane336';
+import {pageLane} from './worldtree-page-view.js?v=bloom337';
 
 const T=32,ink='#402844',wood='#98504d',oak='#de8b55',cream='#fff7cc',copper='#c47745',brass='#ffcb68',blue='#5dd1cb',red='#c8445d';
 const px=(x,y)=>[(x+.5)*T,(y+.5)*T],pnt=p=>[(p.x+.5)*T,(p.y+.85)*T];
@@ -31,9 +32,21 @@ function brassWheel(c,x,y,r,angle){
  rect(c,x-1,y-1,3,3,cream);
 }
 function copperLine(c,pts,wet=false){
- stroke(c,pts.map(([x,y])=>[x+1,y+2]),'#65575b',5);stroke(c,pts,wet?blue:copper,3);
- stroke(c,pts.map(([x,y])=>[x,y-1]),wet?'#c5d7c0':'#d1ae87');
- for(const [x,y] of pts.slice(1,-1)){rect(c,x-3,y-2,6,5,ink);rect(c,x-2,y-2,4,2,brass);}
+ c.save();const b=brush(c);
+ stroke(c,pts,'#5a394e',11);stroke(c,pts,'#d09a77',9);
+ stroke(c,pts,'#584459',6);stroke(c,pts,wet?blue:'#86625e',4);
+ stroke(c,pts.map(([x,y])=>[x,y-1]),wet?'#c5fff1':'#a68070');
+ for(const [x,y] of pts.slice(1,-1)){
+  b.oval(x,y,6,6,'#d99661',ink,1.4);
+  b.oval(x,y,3,3,wet?'#98e3e5':'#7a5566',ink,1.1);
+ }
+ c.restore();
+}
+function pressRail(c,pt,on){
+ c.save();const b=brush(c);
+ stroke(c,pt,'#543544',8);stroke(c,pt,on?'#f9c47a':'#bc8971',6);stroke(c,pt,'#694d5d',3);
+ for(const [x,y] of pt)b.box(x-4,y-5,8,10,2,on?'#e3af65':'#8c8190',ink,1.2);
+ c.restore();
 }
 function rosette(c,x,y,size,col){
  for(let i=0;i<4;i++){
@@ -252,7 +265,7 @@ export function archiveUnder(c,s,quiet,map){
  if(s.scene==='archiveHall'){
   copperLine(c,[[3.7,8.35],[6.7,8.35],[7.9,7.2],[7.9,6.4],[10,6.4],[11.5,4.5]].map(a=>px(...a)),s.archive.water);
   const pt=archiveHallLinks(map).linen.map(a=>px(...a));
-  stroke(c,pt,s.archive.print?'#bfa7a3':'#a58280',5);stroke(c,pt,'#dfc7a6',1);
+  pressRail(c,pt,s.archive.print);
   const [x,y]=px(12,4.6);
   for(const side of [-1,1]){
    const a=x+side*12;oct(c,a,y,22,15,'#806c71',brass);
@@ -282,7 +295,7 @@ export function archiveUnder(c,s,quiet,map){
    for(const k of [-1,1]){stroke(c,[[a+k*7,b-4],[a+k*7,b+3],[a+k*3,b+3]],'#796769',2);}
    rect(c,a-2,b-2,4,2,'#796769');c.restore();
   }
-  stroke(c,[[x+15,y],[x+33,y],[x+46,y-8],[18.5*T,y-8]],s.archive.print?brass:'#927771',2);
+  pressRail(c,[[x+15,y],[x+33,y],[x+46,y-8],[18.5*T,y-8]],s.archive.print);
   if(s.archive.print){for(let i=0;i<4;i++)rect(c,x-9+i*5,y+4,3,2,'#676273');}
  }
  if(s.scene==='firstLeaf'){

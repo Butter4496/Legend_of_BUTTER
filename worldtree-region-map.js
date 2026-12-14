@@ -1,7 +1,7 @@
-import {SCENES} from './worldtree-journey-world.js?v=lane336';
+import {SCENES} from './worldtree-journey-world.js?v=bloom337';
 import {RELIC_ROOM_SLOTS} from './worldtree-relic-layout.js?v=flow331';
-import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=flow331';
-import {mapExits} from './worldtree-atlas.js?v=lane336';
+import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=bloom337';
+import {mapExits} from './worldtree-atlas.js?v=bloom337';
 
 // This is a connection diagram, not a second geographical world map. Positions
 // keep the regional loops legible; every line below comes from an actual exit.
@@ -61,7 +61,7 @@ export function regionSnapshot(s,id){
  return {area,rooms,links:[...links.values()],outside};
 }
 
-export function regionMap(panel,openRoom){
+export function regionMap(panel,openRoom,stamp){
  const el=id=>panel.querySelector('#'+id),select=el('mapArea'),diagram=el('regionDiagram'),detail=el('regionDetail');
  let state,area,selected;
  function drawDetail(snapshot){
@@ -85,6 +85,7 @@ export function regionMap(panel,openRoom){
  function draw(focus=false){
   const snapshot=regionSnapshot(state,area);if(!snapshot)return;
   if(!snapshot.rooms.some(room=>room.id===selected))selected=snapshot.rooms.find(room=>room.current)?.id??snapshot.rooms[0]?.id;
+  stamp?.(selected);
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 400 400');svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
   for(const link of snapshot.links){
    const a=snapshot.rooms.find(room=>room.id===link.from),b=snapshot.rooms.find(room=>room.id===link.to);

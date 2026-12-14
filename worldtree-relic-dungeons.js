@@ -3,7 +3,7 @@ import {activeDevice,bars,relayDevice,relayOpen} from './worldtree-relic-relay.j
 import {authorRelicLayout,relicCrownPulse} from './worldtree-relic-layout.js?v=flow331';
 import {DIRECTIONS, same, shift} from './worldtree-world.js?v=relic23';
 import {bossTool} from './worldtree-boss-cycles.js?v=cycles308';
-import {BOSS_WHISPERS} from './worldtree-boss-whispers.js?v=whispers310';
+import {BOSS_WHISPERS} from './worldtree-boss-whispers.js?v=bloom337';
 import {RELIC_BOSS_HOME,RELIC_BOSS_HP,OPAL_GEMS,NETI_COILS,relicBossPosition,relicBossBack,opalLit,restoreRelicBoss,packRelicBoss,relicBossSolid,relicBossAction,relicBossRopeTarget,advanceRelicBoss} from './worldtree-relic-bosses.js?v=gale327';
 export {RELIC_BOSS_HP,OPAL_GEMS,NETI_COILS,BELITA_HOOKS,relicBossPosition,packRelicBoss} from './worldtree-relic-bosses.js?v=gale327';
 

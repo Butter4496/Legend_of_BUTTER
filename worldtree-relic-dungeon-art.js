@@ -1,7 +1,9 @@
+import {brush} from './worldtree-field-miniatures.js?v=petal334';
+import {vaultGate,watchLight,mirror,counterweight,anchorRing} from './worldtree-vault-details.js?v=bloom337';
 import {bridgeCount,energy,eyeRadius,forgeIndex,mirrors,mirrorAngles,rails,rayPath,receiver,spans,sun,trialDone,trialSolid,watchers,wisps} from './worldtree-relic-trials.js?v=flow331';
 import {activeDevice,bars,relayOpen} from './worldtree-relic-relay.js?v=var330';
-import {vaultDepth,vaultInlay} from './worldtree-room-backdrop.js?v=petal334';
-import {templeWall} from './worldtree-environment-masonry.js?v=petal334';
+import {vaultDepth,vaultInlay} from './worldtree-room-backdrop.js?v=bloom337';
+import {templeWall} from './worldtree-environment-masonry.js?v=bloom337';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=petal334';
 import {relicConduit,relicFloorPath} from './worldtree-relic-layout.js?v=flow331';
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
@@ -11,9 +13,9 @@ import {relicCastFrame,relicCastPose} from './worldtree-relic-cast-art.js?v=cycl
 import {ifritCombatFrame} from './worldtree-ifrit-art.js?v=cycles308';
 import {bossWalkFrame} from './worldtree-boss-walk.js?v=walk306';
 import {npcFrame,residentShadow} from './worldtree-npc-art.js?v=duels295';
-import {erpin} from './worldtree-journey-scenery.js?v=lane336';
-import {RELIC_DUNGEONS,relicHint,relicGiftReady,relicDeviceCleared,relicBossPosition,relicLampLifts} from './worldtree-relic-dungeons.js?v=flow331';
-import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=round333';
+import {erpin} from './worldtree-journey-scenery.js?v=bloom337';
+import {RELIC_DUNGEONS,relicHint,relicGiftReady,relicDeviceCleared,relicBossPosition,relicLampLifts} from './worldtree-relic-dungeons.js?v=bloom337';
+import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=bloom337';
 import {bossOpen} from './worldtree-boss-cycles.js?v=cycles308';
 import {bossPose} from './worldtree-boss-feedback.js?v=impact309';
 
@@ -80,22 +82,10 @@ function studs(c,x,y,color){
 }
 export function relicDoor(c,map,door,locked,art){
  if(!map.relicDungeon)return false;
- const [x,y]=center(door),color=RELIC_DUNGEONS[map.relicDungeon.id].color;
+ const [x,y]=center(door);
  c.save();c.translate(x,y);
- c.rotate({up:0,right:Math.PI/2,down:Math.PI,left:-Math.PI/2}[door.face]);
- if(environmentProp(c,art,locked?'archLocked':'archOpen',0,0)){
-  if(locked)jewel(c,0,-1,door.relicSeal?'#ffcd57':color,6);
-  c.restore();return true;
- }
- box(c,-14,-16,28,32,ink);
- box(c,-11,-13,22,27,locked?'#685157':'#453b45');
- box(c,-11,-13,22,4,color);
- box(c,-14,-14,4,24,color);box(c,10,-14,4,24,color);
- box(c,-10,12,20,3,cream);
- if(locked){
-  for(let x=-8;x<10;x+=6)box(c,x,-8,2,19,cream);
-  jewel(c,0,1,door.relicSeal?'#edb174':'#b38e81',5);
- }else path(c,[[-5,5],[0,-2],[5,5],[0,3]],cream);
+ const angle={up:0,right:Math.PI/2,down:Math.PI,left:-Math.PI/2}[door.face];
+ c.rotate(angle);vaultGate(c,map.relicDungeon.id,locked,door.relicSeal,angle);
  c.restore();
  return true;
 }
@@ -130,18 +120,18 @@ export function relicProp(c,s,map,obj,x,y,art,treasure){
  return true;
 }
 function device(c,at,tool,color,lit,art){
- const [x,y]=center(at),glow=lit?'#d0e5a1':color;
- const model={bow:lit?'bowLit':'plate',sword:'rock',rope:'cleat',crown:'prism',shroud:'eye'}[tool];
+ const [x,y]=center(at);
+ if(tool==='sword'&&!lit)return counterweight(c,x,y);
+ if(tool==='rope')return anchorRing(c,x,y,lit);
+ const model={bow:lit?'bowLit':'plate',sword:'rock',crown:'prism',shroud:'eye'}[tool];
  if(model&&environmentProp(c,art,tool==='bow'?model:model+(lit?'Lit':'Idle'),x,y+(tool==='bow'?9:13)))return;
  if(tool==='bow'){
   path(c,[[x-13,y-6],[x+13,y-6],[x+13,y+9],[x-13,y+9]],lit?'#afbb8c':'#8f7a62',ink);
   box(c,x-10,y-4,20,2,'#e3c995');box(c,x-4,y-1,8,6,lit?'#dae4b0':'#cfb48b');return;
  }
  if(tool==='sword'){
-  if(lit){for(const [dx,dy]of [[-8,3],[7,-2],[3,7]])path(c,[[x+dx-4,y+dy],[x+dx,y+dy-4],[x+dx+5,y+dy],[x+dx+2,y+dy+3]],'#bca28a',ink);return;}
-  path(c,[[x-14,y+9],[x-16,y-5],[x-9,y-17],[x+7,y-18],[x+15,y-8],[x+14,y+7],[x+5,y+13]],'#a59083',ink);
-  path(c,[[x-11,y-4],[x-6,y-13],[x+5,y-14],[x+11,y-6]],'#c4b297');
-  c.strokeStyle=ink;c.lineWidth=2;c.beginPath();c.moveTo(x+2,y-16);c.lineTo(x-3,y-6);c.lineTo(x+2,y-2);c.lineTo(x-4,y+10);c.stroke();return;
+  for(const [dx,dy]of [[-8,3],[7,-2],[3,7]])path(c,[[x+dx-4,y+dy],[x+dx,y+dy-4],[x+dx+5,y+dy],[x+dx+2,y+dy+3]],'#bca28a',ink);
+  return;
  }
  if(tool==='staff'){
   if(environmentProp(c,art,lit?'lampOn':'lampOff',x,y+9,1.1))return;
@@ -149,12 +139,6 @@ function device(c,at,tool,color,lit,art){
   path(c,[[x-9,y-8],[x-8,y-22],[x+8,y-22],[x+9,y-8]],lit?'#f1d79b':'#766677',ink);
   box(c,x-6,y-19,12,2,lit?'#fff1c2':'#9d8c9c');
   if(lit)path(c,[[x-4,y-11],[x-5,y-16],[x,y-21],[x+4,y-15],[x+3,y-11]],'#fff1bc');return;
- }
- if(tool==='rope'){
-  box(c,x-5,y-1,10,15,ink);box(c,x-3,y-1,6,11,'#ac8f79');
-  c.lineWidth=5;c.strokeStyle=ink;c.beginPath();c.ellipse(x,y-5,9,7,0,0,Math.PI*2);c.stroke();
-  c.lineWidth=2;c.strokeStyle=lit?'#f4d9a0':'#c8ac82';c.stroke();
-  if(lit){c.strokeStyle='#f2d39b';c.beginPath();c.moveTo(x-12,y+2);c.lineTo(x+12,y+2);c.stroke();}return;
  }
  if(tool==='crown'){
   path(c,[[x-9,y+9],[x-7,y-13],[x+7,y-13],[x+9,y+9]],'#a59182',ink);
@@ -233,9 +217,6 @@ function sparks(c,s,p,quiet){
   box(c,x+dir*11,y-10+dy,2,2,'#fff7b0');box(c,x+dir*8,y+dy,2,2,'#ffbd5a');
  }
 }
-function inset(c,x,y,w,h,r,color){
- c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();
-}
 function forge(c,s,quiet){
  const stops=rails.map(center),index=forgeIndex(s);
  for(const dy of [-4,4]){
@@ -244,8 +225,11 @@ function forge(c,s,quiet){
  }
  for(const [i,[x,y]] of stops.entries()){
   if(i===3){
-   inset(c,x-13,y-13,26,26,8,ink);inset(c,x-12,y-12,24,24,7,'#e87935');inset(c,x-9,y-9,18,18,6,'#753b45');
-   for(const d of [-1,1])for(const j of [-1,1])box(c,x+9*d-2,y+9*j-2,4,4,'#ffe386');
+   c.save();c.translate(x,y);const b=brush(c);
+   b.box(-16,-14,32,29,6,'#db7945',ink,1.6);
+   b.box(-13,-11,26,23,5,'#472539','#ffcd72',1.5);
+   b.path('M-11 6L-8 0L-4 -5H5L10 3L11 7Z','#78424a','#c57959');
+   c.restore();
   }else jewel(c,x,y,'#bc7a4c',4);
  }
  const clink=s.events.findLast(e=>e.type==='forgeClink');
@@ -262,10 +246,7 @@ function forge(c,s,quiet){
  const u=e?Math.min(1,(s.clock-e.t)/e.life):1;
  const block=e?{x:e.from.x+(e.at.x-e.from.x)*u,y:e.from.y+(e.at.y-e.from.y)*u}:rails[index];
  const [x,y]=center(block);
- inset(c,x-13,y-12,26,26,7,'#573d4c');inset(c,x-12,y-10,24,23,6,'#835759');
- inset(c,x-12,y-14,24,23,7,'#bb846b');inset(c,x-9,y-12,18,17,6,'#654555');
- for(const d of [-1,1])for(const j of [-1,1])box(c,x+d*10-1,y-4+j*9,3,3,'#ffd088');
- jewel(c,x,y-3,index===3?'#d6ff95':'#ff903f',7);
+ counterweight(c,x,y,index===3);
  if(index===3||e)sparks(c,s,block,quiet);
 }
 function spanArt(c,s,art,quiet){
@@ -293,10 +274,12 @@ function spanArt(c,s,art,quiet){
    c.restore();
   }
   const [x,y]=center(span.from);
-  inset(c,x-11,y-11,22,23,9,'#633f52');inset(c,x-10,y-10,20,20,8,'#e4a561');
-  inset(c,x-9,y-9,18,18,7,'#925554');box(c,x-4,y-10,7,1,'#ffdda3');
   c.save();c.translate(x,y);if(vertical)c.rotate(-Math.PI/2);
-  for(const d of [-1,1])for(let j=0;j<6;j++)box(c,2-j,d*j-1,3,3,on?'#cfdfa8':'#ffda83');
+  const b=brush(c);
+  b.box(-11,-9,23,18,3,'#b97858','#723e49',1.1);
+  b.path('M-9 -5L8 -5M-8 6H7',null,'#db9b69');
+  b.path('M-4 -5L3 0L-4 5',null,on?'#bde8ad':'#663645',3);
+  b.path('M-4 -4L2 0L-4 4',null,'#ffda8c',1.2);
   c.restore();
   device(c,span.hook,'rope','#ffdf99',on,art);
   if(i===n)sparks(c,s,span.hook,quiet);
@@ -366,8 +349,7 @@ function trialArt(c,s,map,art,quiet,hero){
   const past=quiet?null:watchers(s.clock-.18);
   for(const [i,eye] of watchers(s.clock).entries()){
    const [x,y]=center(eye),r=T*eyeRadius;
-   c.save();c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle='#f84e6e50';c.fill();
-   c.strokeStyle='#ff9d91';c.lineWidth=1.5;c.stroke();c.restore();
+   watchLight(c,x,y,r,quiet?0:s.clock);
    if(past){
     const [a,b]=center(past[i]);
     for(const f of [.65,1,1.35])box(c,Math.round(x+(a-x)*f)-1,Math.round(y+(b-y)*f)-1,3,3,'#ffcf9c');
@@ -392,9 +374,7 @@ function trialArt(c,s,map,art,quiet,hero){
   c.restore();
   for(const [i,q]of mirrors.entries()){
    const [x,y]=center(q),dy=bits&(1<<i)?-1:1;
-   inset(c,x-13,y-13,26,26,8,'#604250');inset(c,x-12,y-12,24,24,7,'#996452');
-   for(let k=-9;k<=9;k++){box(c,x+k-1,y+k*dy-3,3,7,'#4d4254');box(c,x+k-1,y+k*dy-2,3,4,'#87cced');box(c,x+k,y+k*dy-2,1,2,'#fffde5');}
-   for(const d of [-1,1])jewel(c,x+d*10,y+dy*d*10,'#ffdf9d',4);
+   mirror(c,x,y,dy,ray.some(p=>p.x===q.x&&p.y===q.y));
   }
   if(!quiet&&!done){
    const u=s.clock*5%(ray.length-1),i=Math.floor(u);
@@ -419,8 +399,9 @@ export function relicUnder(c,s,map,quiet,art,hero=s.p){
   for(const [i,side] of ['west','east'].entries()){
    const x=i?17:7,lit=s.dungeons?.seals.has(room.id+'-'+side);
    const px=x*T+16,py=9*T+16;
-   const rail=12*T+16+(i?9:-9);
-   conduit(c,[[px,py+6],[rail,py+6],[rail,4*T+26]],lit,s.clock,quiet);
+   const spread={staff:10,bow:24,sword:32,rope:19,shroud:27,crown:38}[room.id];
+   const rail=12*T+16+(i?spread:-spread);
+   conduit(c,[[px,py+6],[rail,py+6],[rail,5*T+14],[400+(i?9:-9),4*T+26]],lit,s.clock,quiet);
    if(!environmentProp(c,art,lit?'sealLit':'sealIdle',px,py+12)){
    box(c,px-12,py+4,24,10,'#342b3999');box(c,px-9,py+3,18,7,color);
    jewel(c,px,py,lit?'#d8e4ac':color);

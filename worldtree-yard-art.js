@@ -1,17 +1,20 @@
-import {drawVerges} from './worldtree-verges.js?v=lane336';
+import {cooler,terminals} from './worldtree-landmarks.js?v=bloom337';
+import {drawVerges} from './worldtree-verges.js?v=bloom337';
 import {environmentScenery} from './worldtree-environment-art.js?v=petal334';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=petal334';
 import {drawWorldObject} from './worldtree-object-ink.js?v=round333';
 import {CONTACTS,bridgeGap,bridgeTravel} from './worldtree-yard.js?v=circuit142';
 import {roadRuns} from './worldtree-passages.js?v=lane336';
-import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=lane336';
+import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=bloom337';
 
 const T=32,ink='#35304d',iron='#62668c',brass='#ffb444';
 const xy=(x,y)=>[(x+.5)*T,(y+.68)*T];
 const route=pts=>pts.map(([x,y])=>xy(x,y));
 const parts=['tower','tanks','cabinet','insulators','reel','lift','switchgear','battery'];
 export function yardPiece(c,art,key,x,feet,scale=1){
- const cell={tower:'cooler',tanks:'compressors',switchgear:'batteryBank',reel:'winchSpool'}[key];
+ if(key==='tower')return cooler(c,x,feet,scale);
+ if(key==='insulators')return terminals(c,x,feet);
+ const cell={tanks:'compressors',switchgear:'batteryBank',reel:'winchSpool'}[key];
  if(cell&&environmentScenery(c,art,cell,x,feet,scale))return;
  if(environmentScenery(c,art,key,x,feet,scale))return;
  const n=parts.indexOf(key),size=Math.round(96*scale);
@@ -31,18 +34,15 @@ function viaduct(c,x,y,w){
  for(let p=x+8;p<x+w-2;p+=16)stroke(c,[[p,y-2],[p+5,y],[p+10,y-3]],'#8fa095');
 }
 export function yardPaving(c,view){
- rect(c,view.x,view.y,view.w,view.h,'#343650');
+ rect(c,view.x,view.y,view.w,view.h,'#636982');
  for(let j=Math.floor(view.y/42);j*42<view.y+view.h;j++)for(let i=Math.floor(view.x/68)-1;i*68<view.x+view.w+34;i++){
   const n=sample(i,j),x=i*68+(j%2)*34,y=j*42;
-  rect(c,x+2,y+2,66,40,'#505474');rect(c,x+4,y+2,60,36,'#6b7390');
-  rect(c,x+6,y+4,58,32,['#787e97','#768399','#808aa0'][n%3]);
-  rect(c,x+4,y+2,56,2,'#a7bac3');rect(c,x+4,y+4,2,28,'#9aabc1');
-  for(const a of [x+8,x+56])for(const b of [y+6,y+30]){
-   rect(c,a,b,4,4,'#515372');rect(c,a,b,4,2,'#b6cece');
+  rect(c,x+1,y+1,66,40,['#787e97','#768399','#808aa0'][n%3]);
+  rect(c,x+3,y+1,58-n%26,1,'#9baabe');
+  for(const a of [x+5,x+61])for(const b of [y+5,y+36]){
+   rect(c,a,b,2,2,'#5c637f');rect(c,a,b,2,1,'#a0adc0');
   }
-  if(n%5===0)for(let a=0;a<5;a++){
-   rect(c,x+16+a*8,y+14,4,14,'#98a5ab');rect(c,x+16+a*8,y+12,4,14,'#585674');
-  }
+  if(n%3===0)stroke(c,[[x+9,y+41],[x+16,y+40],[x+24,y+42],[x+31,y+42]],'#ac997f',2);
  }
 }
 function hardstand(c,area){

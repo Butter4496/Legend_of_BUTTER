@@ -1,12 +1,13 @@
+import {writingDesk,bed} from './worldtree-interior-details.js?v=bloom337';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {strata,ledges} from './worldtree-strata.js?v=petal334';
-import {masonryDepth} from './worldtree-room-backdrop.js?v=petal334';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
 import {environmentHeritage,environmentProp} from './worldtree-environment-art.js?v=petal334';
 import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=petal334';
 import {OBJECT_EDGE} from './worldtree-object-ink.js?v=round333';
-import {rect,stroke,polygon,sample,banks,bankRim,sideDoor} from './worldtree-fieldcraft-art.js?v=lane336';
+import {rect,stroke,polygon,sample,banks,bankRim,sideDoor} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {bowShelf,compassOpening} from './worldtree-neti.js?v=home100';
-import {restingBow} from './worldtree-relic-art.js?v=lane336';
+import {restingBow} from './worldtree-relic-art.js?v=bloom337';
 
 const T=32,ink='#554846',beam='#82634e',honey='#cfaa78';
 const timber={floor:'#ad916f',edge:'#534c4a',stone:'#9b7b5f',shade:'#423e3d',light:'#c8a578'};
@@ -278,12 +279,6 @@ function oldTable(c,x,y,age,art){
  }
  rect(c,x-7,y-12,12,4,'#ac8864');rect(c,x-6,y-8,2,7,beam);rect(c,x+2,y-8,2,7,beam);
 }
-function oldBed(c,x,y){
- rect(c,x-15,y-38,30,40,ink);rect(c,x-13,y-36,26,36,'#a78161');
- rect(c,x-11,y-34,23,31,'#c3ae92');rect(c,x-9,y-32,18,8,'#dfcdb0');rect(c,x-7,y-26,14,2,'#beab91');
- rect(c,x-12,y-22,25,18,'#9b9394');rect(c,x-12,y-22,25,4,'#c8b5a7');rect(c,x+5,y-17,5,7,'#ada19b');
- rect(c,x-15,y-5,30,5,'#997452');rect(c,x-15,y,4,4,beam);rect(c,x+11,y,4,4,beam);
-}
 function shelf(c,x,y){
  rect(c,x-17,y-24,34,25,ink);rect(c,x-14,y-20,28,15,'#8d6e52');
  rect(c,x-16,y-2,5,5,beam);rect(c,x+11,y-2,5,5,beam);
@@ -357,23 +352,7 @@ function coinChest(c,s,o,x,y,quiet){
  }
 }
 function bowCupboard(c,s,x,y,art,treasure,quiet){
- if(!environmentProp(c,art,'bowDresser',x,y)){
- // The tall back reaches the wall, while the shallow pull-out tray faces Butter.
- oval(c,x+1,y+1,19,3.5,'#89715c');
- rect(c,x-16,y-61,33,58,ink);rect(c,x-14,y-59,29,53,'#97795c');
- rect(c,x-12,y-56,25,27,'#7e6652');rect(c,x-11,y-55,23,25,'#a18768');
- for(const dx of [-5,4])rect(c,x+dx,y-54,1,23,'#94785f');
- rect(c,x-18,y-61,36,4,'#ba9b76');rect(c,x-15,y-42,30,3,'#c1a17a');
- rect(c,x-11,y-47,5,5,'#bec1a9');rect(c,x-10,y-48,3,2,'#756456');
- for(const dx of [5,9])oval(c,x+dx,y-45,3,1.3,'#8e765e','#c9ae7c');
- rect(c,x-15,y-25,30,24,'#937357');rect(c,x-12,y-14,24,9,'#ab8c67');
- rect(c,x-3,y-12,7,2,'#725c4b');rect(c,x-14,y-1,4,4,beam);rect(c,x+10,y-1,4,4,beam);
- polygon(c,[[x-15,y-34],[x+14,y-34],[x+19,y-20],[x-18,y-20]],'#d1b087',ink);
- polygon(c,[[x-12,y-33],[x+11,y-33],[x+15,y-22],[x-14,y-22]],'#b29a95');
- // A lighter, gun-shaped patch on the faded lining remains after pickup.
- polygon(c,[[x-10,y-30],[x+7,y-32],[x+10,y-31],[x+12,y-25],[x+9,y-24],[x+6,y-28],[x-9,y-27]],'#d4bcb0');
- rect(c,x-18,y-20,37,3,'#977959');rect(c,x-15,y-20,30,1,'#ddbc8c');
- }
+ writingDesk(c,x,y);
  if(!s.owned.includes('bow'))restingBow(c,art,x,y,treasure);
  const age=lightAge(s,'bow');
  if(age<2.2){
@@ -396,7 +375,7 @@ export function netiProp(c,s,art,o,x,y,quiet,treasure,p=s.p){
  switch(o.kind){
  case 'surveyPillar':pillar(c,x,y,p,art);surveyNotes(c,x,y);break;
  case 'ruinPillar':pillar(c,x,y,p,art);break;
- case 'hutBed':if(!environmentProp(c,art,'starCoverlet',x,y))oldBed(c,x,y);break;
+ case 'hutBed':bed(c,x,y);break;
  case 'hutTable':oldTable(c,x,y,lightAge(s,'cups'),art);break;
  case 'hutStove':if(!environmentProp(c,art,'stove',x,y,.86))coldHearth(c,x,y);break;
  case 'relicCrate':if(!environmentProp(c,art,'oreCrate',x,y))linenChest(c,x,y);break;

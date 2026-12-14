@@ -1,11 +1,18 @@
-import {rect,stroke,polygon,sideDoor} from './worldtree-fieldcraft-art.js?v=lane336';
+import {brush} from './worldtree-field-miniatures.js?v=petal334';
+import {rect,stroke,polygon,sideDoor} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {SENTRY} from './worldtree-sentry.js?v=foundry68';
 const T=32,ink='#392944',brass='#fab349';
 export function sentryUnder(c,s){
  if(s.scene!=='serviceHall')return;
  const x=12.5*T,y=7.7*T,on=!s.cleared.has(SENTRY);
- const feed=[[x,y],[x,282],[600,282],[640,218],[688,218]];
- stroke(c,feed,ink,6);stroke(c,feed,on?'#bd6e46':'#66eaaa',2);
+ c.save();const b=brush(c);
+ const feed='M'+x+' '+y+'V268Q400 282 416 282H581Q600 282 609 266L633 229Q640 218 652 218H688';
+ b.path(feed,null,'#eed39f',10);b.path(feed,null,'#775762',8);
+ b.path(feed,null,on?'#ba6650':'#66eaaa',4);
+ for(const [a,v] of [[400,262],[426,282],[575,282],[659,218]]){
+  b.oval(a,v,5,5,'#925452',ink,1.3);b.oval(a,v-1,3,3,on?brass:'#8ef6c1');
+ }
+ c.restore();
  for(const [w,h,fill]of [[28,6,ink],[24,10,ink],[24,6,'#7a7191'],[20,8,'#c6c1bf'],[18,6,'#4b405e']])
   rect(c,x-w,y-h,w*2,2*h,fill);
  for(const d of [-1,1]){

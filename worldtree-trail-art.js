@@ -1,19 +1,20 @@
+import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {aqueduct,basin,millShed,millRotor} from './worldtree-waterside-art.js?v=petal334';
 import {strata} from './worldtree-strata.js?v=petal334';
-import {drawVerges} from './worldtree-verges.js?v=lane336';
-import {marshBanks,marshTrees} from './worldtree-mire-art.js?v=lane336';
-import {drawGrove} from './worldtree-groves.js?v=lane336';
+import {drawVerges} from './worldtree-verges.js?v=bloom337';
+import {marshBanks,marshTrees} from './worldtree-mire-art.js?v=bloom337';
+import {drawGrove} from './worldtree-groves.js?v=bloom337';
 import {environmentGrove,environmentScenery} from './worldtree-environment-art.js?v=petal334';
-import {masonryWall,masonryBridge} from './worldtree-environment-masonry.js?v=petal334';
+import {masonryWall,masonryBridge} from './worldtree-environment-masonry.js?v=bloom337';
 import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=petal334';
 import {drawWorldObject} from './worldtree-object-ink.js?v=round333';
-import {banks,bankRim,craft,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=lane336';
-import {rootedScenery,sceneryVariant,twinkle,outsideRoom,roadExtensions} from './worldtree-journey-scenery.js?v=lane336';
+import {banks,bankRim,craft,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=bloom337';
+import {rootedScenery,sceneryVariant,twinkle,outsideRoom,roadExtensions} from './worldtree-journey-scenery.js?v=bloom337';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=lane336';
-import {waterways,streamWidth,streamDistance,freightGap,millDeck,orchardBridge,yardCrossing} from './worldtree-journey-trails.js?v=lane336';
+import {waterways,streamWidth,streamDistance,freightGap,millDeck,orchardBridge,yardCrossing} from './worldtree-journey-trails.js?v=bloom337';
 import {clearSceneryRoot} from './worldtree-field-dressing.js?v=field315';
 import {SOUTH_FIELD} from './worldtree-openfield-layout.js?v=purpose316';
-import {openFieldFloor,orchardBeyond} from './worldtree-openfield-art.js?v=lane336';
+import {openFieldFloor,orchardBeyond} from './worldtree-openfield-art.js?v=bloom337';
 
 const T=32,TAU=2*Math.PI;
 const indices={tower:0,cooling:2,pylon:3,freightBrake:4,reedBoat:6,mill:7,thorn:8,wicket:10,millCup:11};
@@ -343,11 +344,22 @@ export function trailDoor(c,s,art,door,locked){
     rect(c,a+8,top+8,4,4,'#d6b77d');
    }
   }else{
-   piece(c,art,'wicket',x,y+12,.81);
-   if(locked){
-    for(let i=-15;i<=16;i+=6){rect(c,x+i,y-8,3,15,'#6c7770');rect(c,x+i,y-8,1,14,'#a7a68b');}
-    rect(c,x-16,y-5,34,3,'#88795f');rect(c,x-2,y-6,5,6,'#d3af71');
+   c.save();c.translate(x,y);const b=brush(c),ink='#53364c';
+   for(const d of [-1,1]){
+    const a=d*19;
+    b.oval(a,12,8,3,'#40203957');
+    b.box(a-4,-22,8,34,2,'#97644d','#52354d',1.5);
+    b.box(a-2,-20,2,26,1,'#e5b773');
+    for(const yy of [-23,6])b.box(a-6,yy,12,6,2,'#75828d',ink,1.25);
+    if(!locked)b.box(a-4,-11,8,16,2,'#bd8056',ink);
    }
+   if(locked){
+    for(const i of [-12,-4,4,12])b.box(i-3,-13,6,22,2,'#d58a53',ink,1.3);
+    for(const yy of [-11,3])b.box(-18,yy,36,5,2,'#925148',ink,1.2);
+    b.box(-10,-6,20,6,2,'#e39545',ink,1.5);
+    b.box(-5,-8,10,11,3,'#ffda76',ink,1.4);b.oval(0,-3,1.5,2.5,ink);
+   }
+   c.restore();
   }
   return true;
  }

@@ -1,17 +1,26 @@
-import {ATLAS,SCENES} from './worldtree-journey-world.js?v=lane336';
-import {mapExits,pencilRoute,pencilTrip,drawLocalMap} from './worldtree-atlas.js?v=lane336';
+import {ATLAS,SCENES} from './worldtree-journey-world.js?v=bloom337';
+import {mapExits,pencilRoute,pencilTrip,drawLocalMap} from './worldtree-atlas.js?v=bloom337';
 import {slabLineTo} from './worldtree-cave.js?v=dungeons293';
-import {regionMap} from './worldtree-region-map.js?v=lane336';
-import {restPlaces} from './worldtree-rest.js?v=lane336';
-import {supplyPlaces,supplyRoute} from './worldtree-resupply.js?v=lane336';
+import {regionMap} from './worldtree-region-map.js?v=bloom337';
+import {restPlaces} from './worldtree-rest.js?v=bloom337';
+import {supplyPlaces,supplyRoute} from './worldtree-resupply.js?v=bloom337';
 
 const regions=new Map(ATLAS.map(([id,name])=>[id,name]));
 const crossingText=(crossing,path,end)=>(path.length>1?'점선을 따라 금색 턱에 선 뒤 ':'여기서 ')+
  ({left:'왼쪽',right:'오른쪽',up:'위쪽',down:'아래쪽'}[crossing.face])+'으로 활을 써서 건너자. 건넌 뒤 '+end+' 길이 이어진다.';
-export function mapBook(panel,drawWorld){
+export function mapBook(panel,drawWorld,stamp){
  const el=id=>panel.querySelector('#'+id);
  const local=el('localSheet'),world=el('worldSheet'),region=el('regionSheet'),select=el('mapRoom'),suppliers=el('supplyPlaces'),canvas=el('localChart');
- const connections=regionMap(panel,showLocal);
+ function badge(host,id){
+  if(!stamp||!host||!id)return;
+  let canvas=host.querySelector('.regionStamp');
+  if(!canvas){
+   canvas=document.createElement('canvas');canvas.width=32;canvas.height=32;
+   canvas.className='regionStamp';canvas.setAttribute('aria-hidden','true');host.prepend(canvas);
+  }
+  stamp(canvas,art,SCENES[id].region);
+ }
+ const connections=regionMap(panel,showLocal,id=>badge(region.querySelector('label[for=mapArea]'),id));
  let state,art,place,view='local',selected=0,marks=[],pinned=null,supplyId=null,suppliesOpen=false;
  function focusChart(control=null){
   const chart=canvas.getBoundingClientRect(),viewport=panel.getBoundingClientRect();
@@ -48,6 +57,7 @@ export function mapBook(panel,drawWorld){
   if(focus){focusChart();canvas.focus({preventScroll:true});}
  }
  function drawPlace(){
+  badge(local.querySelector('label[for=mapRoom]'),place);
   select.value=place;el('returnToButter').hidden=place===state.scene;
   const guide=place===state.scene&&supplyId?supplyRoute(state,supplyId):null;
   local.dataset.supply=String(!!guide);
@@ -133,7 +143,7 @@ export function mapBook(panel,drawWorld){
   const known=new Map();
   for(const id of state.seen){const region=SCENES[id].region;if(!known.has(region)||id===state.scene)known.set(region,id);}
   el('charted').replaceChildren(...[...known].map(([region,id])=>{
-   const b=document.createElement('button');b.textContent=regions.get(region)||SCENES[id].name;b.onclick=()=>{showLocal(id);select.focus({preventScroll:true});};return b;
+   const b=document.createElement('button');b.textContent=regions.get(region)||SCENES[id].name;badge(b,id);b.onclick=()=>{showLocal(id);select.focus({preventScroll:true});};return b;
   }));
  }
  el('localView').onclick=()=>{view='local';draw();panel.scrollTop=0;};el('worldView').onclick=showWorld;

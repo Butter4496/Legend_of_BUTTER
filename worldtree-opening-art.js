@@ -1,12 +1,13 @@
-import {masonryDepth} from './worldtree-room-backdrop.js?v=petal334';
+import {fragments} from './worldtree-interior-details.js?v=bloom337';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
 import {materialFill} from './worldtree-environment-tiles.js?v=petal334';
 // Story scenes are painted at native resolution. The library desk, the refuge
 // door and the fallen arch each keep one fixed contact point for their actors.
-import {frontierFrame as frontierPose} from './worldtree-frontier-art.js?v=lane336';
+import {frontierFrame as frontierPose} from './worldtree-frontier-art.js?v=bloom337';
 import {drawButter} from './worldtree-sprites.js?v=grip324';
-import {mistletoe,scenery,twinkle} from './worldtree-journey-scenery.js?v=lane336';
-import {rect,polygon,stroke,craft} from './worldtree-fieldcraft-art.js?v=lane336';
+import {mistletoe,scenery,twinkle} from './worldtree-journey-scenery.js?v=bloom337';
+import {rect,polygon,stroke,craft} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
 
 const W=352,H=146,TAU=Math.PI*2;
@@ -84,7 +85,7 @@ function street(c,art,t){
 function hillside(c,art,t){
  for(const [name,x,y,k] of [['oakLean',170,64,.35],['youngOak',184,64,.28],['orchard',268,56,.37],['oakLean',334,47,.48]])scenery(c,art,name,x,y,k);
  craft(c,art,'witchGate',72,110,1.26);
- craft(c,art,'fallenLintel',72,110,1.22);
+ fragments(c,72,110,1.22);
  const arrival=unit((t-.1)/1.60),walking=arrival>0&&arrival<1,x=238-29*arrival,y=132-5*arrival;
  groundShadow(c,143,125,13);mistletoe(c,art,143,125,55,'right',t);
  // Her grip stays on the shaft and the mallet head remains clear of her cheek.

@@ -1,9 +1,10 @@
+import {skiff} from './worldtree-landmarks.js?v=bloom337';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {grotto} from './worldtree-waterside-art.js?v=petal334';
 import {environmentScenery} from './worldtree-environment-art.js?v=petal334';
 import {drawWorldObject} from './worldtree-object-ink.js?v=round333';
-import {polygon,stroke,rect,sample} from './worldtree-fieldcraft-art.js?v=lane336';
-import {LAKE_CHANNEL,lakeFloodCell} from './worldtree-journey-world.js?v=lane336';
+import {polygon,stroke,rect,sample} from './worldtree-fieldcraft-art.js?v=bloom337';
+import {LAKE_CHANNEL,lakeFloodCell} from './worldtree-journey-world.js?v=bloom337';
 
 const T=32,TAU=Math.PI*2;
 const tile=(x,y)=>[(x+.5)*T,(y+.5)*T];
@@ -71,8 +72,7 @@ export function lakeBeyond(c,left,top,width,height){
 export function lakeBotanics(c,map,art){
  const lake=map.id==='lake';
  if(lake){
-  const [x,y]=tile(17.65,7.85);lakePiece(c,art,6,x,y,.76);
-  stroke(c,[[x+21,y-14],[x+23,y-13],[x+25,y-15],[x+24,y-20]],'#817456',1.5);
+  const [x,y]=tile(17.65,7.85);skiff(c,x,y);
   for(const [i,[cx,cy]] of reeds.entries()){const [a,b]=tile(cx,cy);lakePiece(c,art,i%2?7:3,a,b,.38+(i%3)*.07);}
  }else if(map.id==='foot'){
   for(const [cx,cy] of [[4.6,8.8],[13.6,7.6],[18.4,11.8]]){const [x,y]=tile(cx,cy);lakePiece(c,art,3,x,y,.37);}

@@ -1,18 +1,20 @@
+import {brush} from './worldtree-field-miniatures.js?v=petal334';
+import {fragments} from './worldtree-interior-details.js?v=bloom337';
 import {strata} from './worldtree-strata.js?v=petal334';
-import {masonryDepth} from './worldtree-room-backdrop.js?v=petal334';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
 import {environmentScenery} from './worldtree-environment-art.js?v=petal334';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=petal334';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=round333';
 import {npcFrame,residentPose} from './worldtree-npc-art.js?v=duels295';
-import {burntBank} from './worldtree-apothecary-art.js?v=lane336';
-import {mireWater,marshTrees} from './worldtree-mire-art.js?v=lane336';
-import {banks,bankRim,craft,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=lane336';
-import {twinkle} from './worldtree-journey-scenery.js?v=lane336';
+import {burntBank} from './worldtree-apothecary-art.js?v=bloom337';
+import {mireWater,marshTrees} from './worldtree-mire-art.js?v=bloom337';
+import {banks,bankRim,craft,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=bloom337';
+import {twinkle} from './worldtree-journey-scenery.js?v=bloom337';
 import {movingDecks,DECKS,HINGE,SHELF_FALL,deckPoint,deckOffset,cleat,ringPoint,ropeTarget,shelfCells} from './worldtree-witch.js?v=gale327';
-import {SCENES} from './worldtree-journey-world.js?v=lane336';
+import {SCENES} from './worldtree-journey-world.js?v=bloom337';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {roadVergeAt,roadRuns} from './worldtree-passages.js?v=lane336';
-import {ropeLootPosition} from './worldtree-rope-loot.js?v=lane336';
+import {ropeLootPosition} from './worldtree-rope-loot.js?v=bloom337';
 
 const T=32,TAU=2*Math.PI;
 const pos=p=>[(p.x+.5)*T,(p.y+.5)*T];
@@ -225,6 +227,13 @@ function rails(c,x,y,vertical){
 export function witchFloor(c,map,art){
  if(map.id==='reedgate')mireWater(c,map,art);else{if(map.id==='belfry')strata(c,art,map,'shale');else if(map.id!=='ashmarket')groundMist(c,map.id);townBackdrop(c,map,art);}
  surface(c,map,art);
+ if(map.id==='ashmarket'||map.id==='belfry'){
+  for(const [v,row] of map.tiles.entries())for(let u=1;u<row.length-1;u++){
+   if(row[u]!=='.'||map.tiles[v+1]?.[u]==='.'||sample(u,v)%3!==1)continue;
+   if(map.exits.some(e=>Math.abs(e.x-u)+Math.abs(e.y-v)<2))continue;
+   fragments(c,u*32+14,v*32+34,.4+sample(v,u)%4*.059);
+  }
+ }
  if(map.id==='reedgate')marshTrees(c,map,art);
  if(map.id==='belfry'){
   c.save();c.translate(0,-65);
@@ -282,18 +291,27 @@ function plank(c,deck,offset,wet){
  const len=(deck.b-deck.a-.82)*T,mid=(deck.b+deck.a)/2;
  const [x,y]=pos(deckPoint(deck,mid,deck.lane+offset));c.save();c.translate(x,y);if(deck.axis==='y')c.rotate(Math.PI/2);
  const l=-Math.round(len/2);
- rect(c,l,-12,len,27,'#392844');
+ const b=brush(c);
+ b.box(l,-12,len,27,2,'#392844');
  for(let i=0;i<len;i+=10){
-  const a=l+i,w=Math.min(8,len-i),k=sample(i,6);
-  rect(c,a,-10,w,22,wet?'#a66a50':'#b96742');
-  rect(c,a,-10,w,4,wet?'#e6b86f':'#f59950');
-  rect(c,a,-10,w,2,'#ffda86');rect(c,a+2,-6,2,12,'#d9874e');
-  rect(c,a,6,w,4,'#88434b');rect(c,a,6,w,2,'#e19258');
-  if(k%3===0)rect(c,a+4,-4,2,6,'#773951');
+  const a=l+i,w=Math.min(9.8,len-i),k=sample(i,6);
+  b.box(a,-11,w,24,1.5,wet?k%2?'#996957':'#89665d':k%2?'#c27d50':'#ac6552','#603748',1.2);
+  b.box(a+1,-10,w*.38,20,1,wet?'#bc9268':'#e29560');
+  if(k%3===0)b.oval(a+5,3,1.1,3,'#72404a');
  }
- for(const yy of [-10,8]){
-  rect(c,l,yy,len,4,'#422b48');rect(c,l,yy,len,2,'#ffc475');
-  for(let i=4;i<len;i+=30){rect(c,l+i,yy-2,6,8,'#4b334b');rect(c,l+i+2,yy-2,2,6,'#ffe493');}
+ const steps=Math.ceil(len/40);
+ for(const yy of [-13,10]){
+  for(let j=0;j<steps;j++){
+   const a=l+j*len/steps,w=len/steps;
+   c.beginPath();c.moveTo(a,yy);c.quadraticCurveTo(a+w/2,yy+5,a+w,yy);
+   c.strokeStyle='#482f45';c.lineWidth=4;c.stroke();
+   c.strokeStyle=wet?'#e5b579':'#b6a7a7';c.lineWidth=1.9;c.stroke();
+  }
+  for(let j=0;j<=steps;j++){
+   const a=l+j*len/steps;
+   b.box(a-2.5,yy-3,5,8,1.4,wet?'#986045':'#786478','#513448',1.2);
+   b.oval(a,yy-3,3,1.8,wet?'#f0c680':'#d4c8b8','#513448');
+  }
  }
  c.restore();
 }

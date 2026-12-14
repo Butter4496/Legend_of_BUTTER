@@ -1,10 +1,10 @@
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
-import {drawGrove} from './worldtree-groves.js?v=lane336';
-import {masonryWall} from './worldtree-environment-masonry.js?v=petal334';
+import {drawGrove} from './worldtree-groves.js?v=bloom337';
+import {masonryWall} from './worldtree-environment-masonry.js?v=bloom337';
 import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=petal334';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=round333';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
-import {banks,bankRim,localDetails,shaft} from './worldtree-fieldcraft-art.js?v=lane336';
+import {banks,bankRim,localDetails,shaft} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {npcFrame,residentPose,residentShadow} from './worldtree-npc-art.js?v=duels295';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=lane336';
 import {worldSize} from './worldtree-render-density.js?v=quality314';
@@ -237,14 +237,12 @@ function villagePaving(c){
  }
 }
 function witchPaving(c){
- // Surviving flagstones are half buried in ash. They lead back to the collapsed arch.
- for(let row=0;row<5;row++)for(let col=0;col<4;col++){
-  const n=sample(col,row,11);if(row>2&&n%4===0)continue;
-  const x=329+col*17+(row%2)*7,y=110+row*13;
-  bx(c,x,y,16,10,'#81446a');bx(c,x+2,y,14,8,n%3?'#c97d88':'#bb718b');
-  bx(c,x+2,y,12,2,'#ffb388');bx(c,x,y+2,2,4,'#d87579');
-  if(n%4===1){bx(c,x+6,y,2,4,'#864464');bx(c,x+8,y+4,2,2,'#864464');}
+ // Shallow scars remain in the walkway even after the obstruction is removed.
+ c.save();const b=brush(c);
+ for(const [a,d,r] of [[333,125,7],[357,133,5],[382,117,6],[345,149,4],[369,152,6]]){
+  b.oval(a,d,r,2,'#75406952',null,0,-.12);b.oval(a-1,d+2,r*.7,.75,'#ebaaaa');
  }
+ c.restore();
 }
 const borders={
  witch:[[6.3,4.4],[7.2,5.5],[8,7.5],[7.1,10.2],[9.1,11.9],[13.7,4.5],[14.4,6.6],[15.3,8.1],[18.2,7.4],[17.5,10.8],[14.2,11.5]],

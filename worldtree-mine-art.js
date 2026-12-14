@@ -1,9 +1,10 @@
-import {drumStamp} from './worldtree-landmark-art.js?v=lane336';
-import {foundryPiece,foundryGround,shaftWater,hopperLoad} from './worldtree-foundry-art.js?v=lane336';
-import {craft,polygon} from './worldtree-fieldcraft-art.js?v=lane336';
+import {brush} from './worldtree-field-miniatures.js?v=petal334';
+import {drumStamp} from './worldtree-landmark-art.js?v=bloom337';
+import {foundryPiece,foundryGround,shaftWater,hopperLoad} from './worldtree-foundry-art.js?v=bloom337';
+import {craft,polygon} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {excavationMouth} from './worldtree-neti.js?v=home100';
-import {WINCH,YARD,SPAN} from './worldtree-journey-world.js?v=lane336';
-import {pit,grate,cartPosition,excavationDrive,BRIDGE_TIME,PIN_FALL} from './worldtree-mine.js?v=lane336';
+import {WINCH,YARD,SPAN} from './worldtree-journey-world.js?v=bloom337';
+import {pit,grate,cartPosition,excavationDrive,BRIDGE_TIME,PIN_FALL} from './worldtree-mine.js?v=bloom337';
 
 const T=32,TAU=2*Math.PI;
 const ink='#34343e',iron='#51545d',edge='#a9a198',copper='#bc8258',gold='#f1c880',mint='#a9d6b4';
@@ -32,9 +33,9 @@ function rail(c,path){
    stroke(c,[[a-4,b+4],[a-4,b+19]],'#424e51',4);
    stroke(c,[[a-4,b+17],[a+7,b+7]],'#777264',3);
   }
-  for(let n=0;n<d;n+=9){
-   const a=x+dx*n,b=y+dy*n;stroke(c,[[a-dy*8,b+dx*8],[a+dy*8,b-dx*8]],'#604f50',4);
-   stroke(c,[[a-dy*7,b+dx*7-1],[a+dy*7,b-dx*7-1]],'#967459',1);
+  for(let n=0;n<d;n+=13){
+   const a=x+dx*n,b=y+dy*n;stroke(c,[[a-dy*12,b+dx*12],[a+dy*12,b-dx*12]],'#6e4b4c',7);
+   stroke(c,[[a-dy*11,b+dx*11-1],[a+dy*11,b-dx*11-1]],'#c38c5c',3.5);
   }
   for(const side of [-1,1]){
    const ax=-dy*5*side,ay=dx*5*side;
@@ -44,10 +45,15 @@ function rail(c,path){
  }
 }
 function grid(c,p){
- const [x,y]=xy(p);box(c,x-15,y-16,30,32,iron);
- box(c,x-13,y-13,26,26,'#30343d');
- for(let i=-11;i<=11;i+=5){box(c,x+i,y-12,2,25,'#a5a19b');box(c,x+i+2,y-12,1,25,'#575760');}
- box(c,x-15,y-12,30,3,'#837a75');box(c,x-15,y+9,30,3,edge);
+ const [x,y]=xy(p);c.save();const b=brush(c);
+ b.box(x-15,y-16,30,32,4,'#352d41',ink,1.3);
+ for(const i of [-15,11]){
+  b.box(x+i,y-16,5,32,2,'#818897',ink,1.25);
+  b.box(x+i+1,y-14,2,24,1,'#c6c6ba');
+ }
+ for(const i of [-7,0,7])b.box(x+i-1.5,y-14,3,27,1,'#a8a8ac',ink,1);
+ for(const v of [-13,9])b.box(x-15,y+v,31,5,2,'#686479',ink,1.1);
+ c.restore();
 }
 export function mineFloor(c,map,art){
  if(map.region!=='dig')return;
@@ -121,6 +127,9 @@ function rack(c,s,art){
  const [fx,fy]=YARD.stem.at(-1).map(n=>(n+.5)*T),sign=s.rig.track==='receiving'?1:-1;
  stroke(c,[[fx-12,fy],[fx,fy],[fx+15,fy+sign*15]],'#51413d',5);
  stroke(c,[[fx-12,fy],[fx,fy],[fx+15,fy+sign*15]],gold,3);
+ c.save();const b=brush(c);
+ b.oval(fx,fy,7,7,'#d08c48',ink,1.5);b.oval(fx,fy,3,3,'#ffe299',ink,1.25);
+ b.path('M'+fx+' '+fy+'l10 '+(sign*9),null,'#ffd571',3);c.restore();
  const [lx,ly]=xy(YARD.lever);
  stroke(c,[[lx,ly-10],[lx-8,ly-18],[lx-8,fy+10],[fx,fy]],'#775e55',2);
  // The two indicators share the lever's motion and can be read from the work platform.
@@ -229,7 +238,7 @@ export function machineProp(c,s,o,art){
   const age=change?s.clock-change.t:1,tilt=side*(age<.16?Math.sin((age/.16-.5)*Math.PI):1);
   const hx=x+tilt*8,hy=y-8-Math.round((1-Math.abs(tilt))*2);
   stroke(c,[[x,y+5],[hx,hy]],ink,4);stroke(c,[[x,y+3],[hx,hy]],edge,2);
-  disk(c,hx,hy,4,'#885f57');disk(c,hx-1,hy-1,2.5,'#db987b');return true;
+  disk(c,hx,hy,6,ink);disk(c,hx,hy,4.5,'#f17c40');disk(c,hx-1,hy-2,2,'#ffe596');return true;
  }
 
  if(o.kind==='dock'){

@@ -1,9 +1,10 @@
+import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {strata,ledges} from './worldtree-strata.js?v=petal334';
 import {environmentScenery} from './worldtree-environment-art.js?v=petal334';
 import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=petal334';
 import {drawWorldObject} from './worldtree-object-ink.js?v=round333';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {banks,bankRim,rect,stroke,polygon,sample} from './worldtree-fieldcraft-art.js?v=lane336';
+import {banks,bankRim,rect,stroke,polygon,sample} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {CAVES,inScree,slideCells,slabPosition,onSlab} from './worldtree-cave.js?v=dungeons293';
 import {DIRECTIONS,same} from './worldtree-world.js?v=relic23';
 
@@ -53,13 +54,26 @@ function layers(c,id,pal,art,map){
   const channels=lava?[[[-1,9],[2,9],[4,7],[5,8],[8,6],[12,8],[13,11],[16,12],[19,10],[23,12],[26,10]],[[12,-1],[10,2],[12,3],[11,4],[13,7],[12,8]]]:
    [[[19,-2],[18,1],[18.5,2.2],[17.6,3.5],[18.2,4.2],[18.5,5]],[[22,8.9],[22.5,9.8],[23.7,9.5],[24.7,10.7],[26,11.2]]];
   for(const flow of channels){
-   path(c,flow,lava?'#854f52':'#8a5f56',lava?25:10);path(c,flow,lava?'#c57459':'#c48765',lava?11:3.4);
-   path(c,flow,lava?'#edaa69':'#daa674',lava?4:1.2);
-   if(lava){
-    for(let i=2;i<flow.length;i+=2){
-     const [x,y]=flow[i];path(c,[[x,y],[x+.8,y-.7],[x+1.1,y-.5],[x+1.5,y-1.2]],'#b86e57',3);
-    }
+   const pts=flow.map(([x,y])=>[(x+.5)*T,(y+.5)*T]);
+   c.save();const b=brush(c);
+   const p=new Path2D();p.moveTo(...pts[0]);
+   for(let i=1;i<pts.length-1;i++){
+    const [x,y]=pts[i],[a,d]=pts[i+1];
+    p.quadraticCurveTo(x,y,(x+a)/2,(y+d)/2);
    }
+   p.lineTo(...pts.at(-1));
+   for(const [w,col] of [[33,'#603247'],[26,'#aa4742'],[18,'#e66a39'],[9,'#ffa343'],[3,'#ffdf74']]){
+    c.strokeStyle=col;c.lineWidth=lava?w:w*.35;c.stroke(p);
+   }
+   if(lava)for(let i=1;i<pts.length-1;i++){
+    const [u,v]=pts[i],x=(6*u+pts[i-1][0]+pts[i+1][0])/8,y=(6*v+pts[i-1][1]+pts[i+1][1])/8;
+    c.save();c.translate(x,y);c.rotate(Math.atan2(pts[i+1][1]-v,pts[i+1][0]-u));
+    b.oval(0,0,21,13+i%6,'#e76837');
+    b.oval(0,0,16,8+i%4,'#ffac43');
+    b.path('M-19 0C-3 -17 14 -2 4 3Q-5 6 -4 0M7 3L20 1',null,'#ffe481',2.6);
+    b.oval(-7,12,5,2,'#a8413a');b.oval(7,-13,3,1.8,'#9b4248');c.restore();
+   }
+   c.restore();
   }
  }
 }
@@ -80,6 +94,14 @@ function sand(c,map,pal){
  for(let y=plan.origin[1];y<plan.origin[1]+plan.rows.length;y++)for(let x=plan.origin[0];x<plan.origin[0]+plan.rows[0].length;x++){
   if(!inScree(id,{x,y}))continue;
   const px=x*T,py=y*T;
+  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   if(inScree(id,{x:x+dx,y:y+dy}))continue;
+   const v=sample(x,y)%8,a=px+16+dx*13+dy*v,d=py+16+dy*13+dx*v;
+   c.save();const b=brush(c);
+   b.oval(a,d+2,6,2,pal.edge+'88');
+   b.path('M'+(a-6)+' '+d+'l4 -4 5 1 3 4 -9 1Z',pal.rock,pal.edge);
+   b.oval(a-1,d-2,3,1,pal.lip);b.oval(a+6,d+4,2,1,pal.rock);c.restore();
+  }
   if(!floor(map,x,y-1)){rect(c,px,py,T,5,pal.edge);rect(c,px,py+1,T,2,pal.rock);stroke(c,[[px+3,py+6],[px+10,py+7],[px+18,py+5]],pal.rill);}
   if(!floor(map,x-1,y)){rect(c,px,py,3,T,pal.rock);rect(c,px,py,1,T,pal.lip);}
   if(!floor(map,x+1,y)){rect(c,px+29,py,3,T,pal.edge);rect(c,px+30,py,1,T,pal.lip);}

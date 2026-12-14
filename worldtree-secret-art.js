@@ -1,14 +1,15 @@
+import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {lanternLit,lanternRadius} from './worldtree-lantern.js?v=gale327';
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
-import {craft,polygon,stroke,rect} from './worldtree-fieldcraft-art.js?v=lane336';
-import {foundryGround} from './worldtree-foundry-art.js?v=lane336';
+import {craft,polygon,stroke,rect} from './worldtree-fieldcraft-art.js?v=bloom337';
+import {foundryGround} from './worldtree-foundry-art.js?v=bloom337';
 import {STAFF_BRIDGES,BOW_TRIAL,SWORD_SOCKETS,SHROUD_ALCOVES,SECRET_EYES,CROWN_TRIAL,CROWN_PRISM,secretId} from './worldtree-secret-fields.js?v=secrets313';
 import {bowTrialStep} from './worldtree-bow-trial.js?v=secrets313';
 import {weightSocket,trialWeightPosition,swordTrialStep} from './worldtree-sword-trial.js?v=secrets313';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
 import {secretSolid,secretSolved,eyeFacing,secretLead,secretPrismX,EYE_SIGHT} from './worldtree-secrets.js?v=gale327';
-import {glassCartActor,courtRayInAir} from './worldtree-court-art.js?v=lane336';
-import {SCENES} from './worldtree-journey-world.js?v=lane336';
+import {glassCartActor,courtRayInAir} from './worldtree-court-art.js?v=bloom337';
+import {SCENES} from './worldtree-journey-world.js?v=bloom337';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {firstCover} from './worldtree-patrol.js?v=volley252';
 import {movingDecks,cleat} from './worldtree-witch.js?v=gale327';
@@ -217,9 +218,17 @@ export function secretProp(c,s,art,o,x,y,treasure){
   return true;
  }
  if(o.kind==='secretReward'){
-  if(!environmentProp(c,art,'pedestal',x,y))craft(c,art,'sluiceWeight',x,y,.65);
-  ring(c,x,y-14,11,secretSolved(s)?gold:'#938a81');
-  c.save();c.globalAlpha=secretSolved(s)?1:.45;treasure(c,art,id,x,y-15,20);c.restore();
+  c.save();const pen=brush(c),solved=secretSolved(s);
+  pen.oval(x,y+4,23,5,'#30213861');
+  pen.oval(x,y-23,16,16,solved?'#653d5c':'#594c68','#462f4c',1.5);
+  pen.oval(x,y-23,14,14,null,solved?gold:'#b5a2ac',1.2);
+  for(let j=0;j<3;j++){
+   const w=21-3*j;
+   pen.box(x-w,y+1-j*5,w*2,6,2,'#857190',ink,1.2);
+   pen.box(x-w+1,y+1-j*5,w*2-2,2,1,solved?'#ffd082':'#cdbfc0');
+  }
+  c.globalAlpha*=solved?1:.8;
+  treasure(c,art,id,x,y-23,22,true);c.restore();
   if(s.upgrades.has(id)){rect(c,x+11,y-27,3,9,gold);rect(c,x+8,y-24,9,3,gold);}return true;
  }
  if(o.kind==='secretLamp'){

@@ -1,8 +1,8 @@
 import {environmentGrove,environmentProp} from './worldtree-environment-art.js?v=petal334';
 import {SOUTH_FIELD} from './worldtree-openfield-layout.js?v=purpose316';
-import {rootedScenery} from './worldtree-journey-scenery.js?v=lane336';
-import {drawGrove} from './worldtree-groves.js?v=lane336';
-import {craft,rect,stroke,sample} from './worldtree-fieldcraft-art.js?v=lane336';
+import {rootedScenery} from './worldtree-journey-scenery.js?v=bloom337';
+import {drawGrove} from './worldtree-groves.js?v=bloom337';
+import {craft,rect,stroke,sample} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=petal334';
 const T=32;
 // Trace only the outside edges of a terrain region. Internal tile boundaries

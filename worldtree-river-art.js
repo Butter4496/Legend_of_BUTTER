@@ -1,20 +1,21 @@
+import {fragments} from './worldtree-interior-details.js?v=bloom337';
 import {fireStair,pier,steppingStone,boulder} from './worldtree-waterside-art.js?v=petal334';
 import {brush,miniature} from './worldtree-field-miniatures.js?v=petal334';
-import {drawGrove} from './worldtree-groves.js?v=lane336';
+import {drawGrove} from './worldtree-groves.js?v=bloom337';
 import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=petal334';
 import {OBJECT_EDGE} from './worldtree-object-ink.js?v=round333';
 import {FIELD_SIZE,MONSTER_SCALE} from './worldtree-monster-style.js?v=actors183';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {packTell,packBody} from './worldtree-highpass-art.js?v=lane336';
-import {patrolTell,patrolBody} from './worldtree-patrol-art.js?v=lane336';
-import {lakePiece,lakeDepth,lakeBeyond,lakeBotanics,school,wetArch,lakeLock,lakeChannel} from './worldtree-lakeside-art.js?v=lane336';
+import {packTell,packBody} from './worldtree-highpass-art.js?v=bloom337';
+import {patrolTell,patrolBody} from './worldtree-patrol-art.js?v=bloom337';
+import {lakePiece,lakeDepth,lakeBeyond,lakeBotanics,school,wetArch,lakeLock,lakeChannel} from './worldtree-lakeside-art.js?v=bloom337';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {roadRuns} from './worldtree-passages.js?v=lane336';
-import {craft,banks,bankRim,localDetails,refugeHouse} from './worldtree-fieldcraft-art.js?v=lane336';
-import {FORD,SLUICES,LAKE_CHANNEL} from './worldtree-journey-world.js?v=lane336';
-import {fordGap,freeWater,sluiceLift,weightPosition,weightApproach} from './worldtree-river.js?v=lane336';
-import {rootedScenery,twinkle} from './worldtree-journey-scenery.js?v=lane336';
-import {foePosition} from './worldtree-journey-combat.js?v=lane336';
+import {craft,banks,bankRim,localDetails,refugeHouse} from './worldtree-fieldcraft-art.js?v=bloom337';
+import {FORD,SLUICES,LAKE_CHANNEL} from './worldtree-journey-world.js?v=bloom337';
+import {fordGap,freeWater,sluiceLift,weightPosition,weightApproach} from './worldtree-river.js?v=bloom337';
+import {rootedScenery,twinkle} from './worldtree-journey-scenery.js?v=bloom337';
+import {foePosition} from './worldtree-journey-combat.js?v=bloom337';
 import {drawMonsterFrame} from './worldtree-monster-frame.js?v=grip324';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {stoneArmoured} from './worldtree-sluice.js?v=sluice82';
@@ -43,15 +44,19 @@ export const paths={falls:[[[23,10],[18,10],[15,10]],[[19,10],[17,8],[15,6]],[[1
 paths.lake.push([[11,9],[10,9],[10,8]]);
 function cliff(c,x,y,w,h){
  c.save();const b=brush(c);
- b.box(x,y,w,h,6,'#984c48','#713f49',.92);
- const n=Math.ceil(w/14);
- for(let j=0;j<n;j++){
-  const a=x+j*w/n,r=w/n,v=(j*3+Math.round(y))%5;
-  b.box(a+.25,y+1,r-.4,h-2-v*.55,4.3,v%2?'#b8604a':'#bb684b','#84434b',.84);
-  b.box(a+1,y+2,r-3,h*.58,3.5,'#d77a4a');
-  b.box(a+1.6,y+1,r-3,6+v,2.8,'#e99e54');
-  b.box(a+2,y+1,r-4,2,1,'#ffdc8c');
-  b.box(a+2,y+10,1.5,3+v,.75,'#eba15e');
+ b.box(x,y,w,h,6,'#914f4d','#713f49',.92);
+ for(let i=0;i<w-1;){
+  const r=Math.min(w-i,26+n(i,y)%26),v=n(i,9)%6;
+  c.save();c.translate(x+i,y);c.scale(r/40,h/32);
+  b.path('M0 3Q9 0 17 2L39 1L40 18L34 24L31 30L8 29L3 22Z',v%2?'#bf694c':'#c37854','#884746',.95);
+  b.path('M1 3Q17 -1 39 2L34 11L23 12L15 18L6 14Z','#df9258');
+  b.path('M2 4Q15 1 33 3',null,'#ffce7c',2.1);
+  b.path(v%2?'M12 29L16 17L13 13L19 7':'M25 30L21 22L29 16',null,'#944951',1.4);
+  c.restore();i+=r;
+ }
+ for(let i=8;i<w-6;i+=16+n(i,6)%19){
+  b.oval(x+i,y+h,9,2.5,'#70434b66');
+  if(h>24)b.path('M'+(x+i-6)+' '+(y+h)+'q-4 -10 4 -2q0 -13 4 -1q11 -7 5 2Z','#85b652','#567546');
  }
  c.restore();
 }
@@ -59,19 +64,23 @@ function cascade(c,x,y,w,h,far=false){
  cliff(c,x-13,y-7,w+26,24);
  c.save();const b=brush(c);
  b.box(x,y,w,h,4,far?'#42add7':'#4fbfe3');
- for(let i=0;i<w-2;i+=4){
-  const rise=n(i,4)%11,k=i%12;
-  b.box(x+i,y,4,h-rise,2,k===0?'#3696ce':far?'#5ed9eb':'#8beaf7');
-  b.box(x+i,y,4,6+rise%5,2,'#d3fff4');
-  if(k===4)b.box(x+i,y+2,2.8,h-7-rise,1.4,'#ecfff0');
-  b.box(x+i+1,y+h-17+rise/2,1.5,11,.75,'#b0fbff');
+ c.save();c.translate(x,y);
+ for(let i=0;i<w;){
+  const r=Math.min(w-i,4+n(i,4)%11),drop=h*(.46+n(i,2)%49/100);
+  c.save();c.translate(i,0);
+  b.path('M0 2Q'+r/2+' -3 '+r+' 2L'+r+' '+h+'L-1 '+h+'Z',i%3?'#68d4ef':'#378eca');
+  b.path('M0 3Q2 -2 '+r+' 1Q3 7 2 '+drop+'Z',i%2?'#ddfff6':'#a8eff6');
+  b.oval(r*.46,h*.68,1,3+n(i,11)%6,'#b4f8ff');
+  c.restore();i+=r;
  }
- for(let i=0;i<=w;i+=7){
-  const a=x+i,d=y+h-n(i,3)%4;
-  b.oval(a,d,8,5,'#7adff2');b.oval(a-2,d-1,5,3,'#c5f7f3');
-  b.oval(a+2,d-3,4,3,'#eeffef');b.oval(a+4,d-9,1.45,1.8,'#e6ffff');
-  b.oval(a+2,d+7,4,.83,'#7be6fa');
+ b.oval(w/2,h,w*.6+7,7,'#65d9f2');
+ for(let i=-3;i<=w+3;i+=5){
+  const d=h-n(i,3)%7;
+  b.oval(i,d,6,4,'#b8f5f6');b.oval(i+1,d-2,3+n(i,2)%3,3,'#eefff7');
+  b.oval(i+2,d-6-n(i,6)%9,1.2,1.8,'#edfffe');
+  b.oval(i,d+8,4,.84,'#e5ffff');
  }
+ c.restore();
  c.restore();
 }
 function ledge(c,x,y,w,h){
@@ -249,7 +258,7 @@ export function riverDoor(c,s,art,door,locked,quiet){
   const [x,y]=px(door);craft(c,art,'witchGate',x,y+12,1.18);
   if(s.water.rubble){
    const e=s.events.findLast(e=>e.type==='clear'),u=e?unit((s.clock-e.t)/.24):1;
-   for(const side of [-1,1])craft(c,art,'fallenLintel',x+side*(4+u*23),y+12-4*Math.sin(u*Math.PI),.35);
+   for(const side of [-1,1])fragments(c,x+side*(4+u*23),y+12-4*Math.sin(u*Math.PI),.35);
   }
   return true;
  }

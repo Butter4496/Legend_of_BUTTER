@@ -1,9 +1,10 @@
-import {masonryDepth} from './worldtree-room-backdrop.js?v=petal334';
+import {teaSet} from './worldtree-interior-details.js?v=bloom337';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
 import {environmentSprite,environmentFurniture} from './worldtree-environment-art.js?v=petal334';
 import {materialFill} from './worldtree-environment-tiles.js?v=petal334';
 import {drawWorldObject} from './worldtree-object-ink.js?v=round333';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=lane336';
+import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {warmWrap} from './worldtree-pantry-art.js?v=crag76';
 
 const T=32,TAU=2*Math.PI;
@@ -138,7 +139,8 @@ export function bakeryProp(c,s,art,o,x,y,face){
  }
  const key={breadDisplay:'bread',pastryTable:'pastry',bakeryTill:'till',bakeOven:'oven',flourSack:'flour',bakeryRack:'rack',teaChair:'chair',teaStand:'till'}[o.kind];
  if(!key)return false;
- furnishing(c,art,key,x,y-1,key==='oven'?1.1:key==='rack'?.83:key==='chair'?.86:.8);
+ if(o.kind==='teaStand'||key==='chair')teaSet(c,x,y,o.kind==='teaStand',o.y<10);
+ else furnishing(c,art,key,x,y-1,key==='oven'?1.1:key==='rack'?.83:.8);
  if(o.kind==='teaStand'){
   for(const [dx,dy] of [[-5,-17],[6,-19]]){
    oval(c,x+dx,y+dy,4.8,1.6,'#e2d7b6');oval(c,x+dx,y+dy-2,3,2.4,'#d7ccb0');

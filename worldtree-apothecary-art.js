@@ -1,9 +1,10 @@
-import {masonryDepth} from './worldtree-room-backdrop.js?v=petal334';
+import {bed,workshop} from './worldtree-interior-details.js?v=bloom337';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
 import {environmentScenery} from './worldtree-environment-art.js?v=petal334';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=petal334';
 import {drawWorldObject} from './worldtree-object-ink.js?v=round333';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {banks,bankRim,polygon,rect,sample,stroke,sideDoor} from './worldtree-fieldcraft-art.js?v=lane336';
+import {banks,bankRim,polygon,rect,sample,stroke,sideDoor} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {towards} from './worldtree-facing.js?v=turn11';
 import {aidPosition,delivered,flaskStatus,CLINIC_UNBAR_SECONDS} from './worldtree-relief.js?v=dungeons293';
 
@@ -11,6 +12,8 @@ const parts=['shop','stair','shelves','retort','cot','chest','press','basin','ru
 const ink='#432642',wood='#803b4d',cream='#fff2b0';
 const xy=(x,y)=>[(x+.5)*32,(y+.72)*32];
 export function pharmacyPiece(c,art,kind,x,foot,k=1){
+ if(kind==='cot')return bed(c,x,foot,true);
+ if(kind==='retort'||kind==='press')return workshop(c,x,foot,kind==='press');
  if(environmentScenery(c,art,({shop:'herbalist',cot:'quilt',chest:'phialCase',ash:'ashHeap',lamp:'mineLamp',down:'trolley_down',left:'trolley_left',right:'trolley_right',up:'trolley_up'})[kind]??kind,x,foot,k))return;
  const i=parts.indexOf(kind),size=Math.round(96*k);
  drawWorldObject(c,art.apothecary,(i%4)*96,(i>>2)*96,96,96,Math.round(x-size/2),Math.round(foot-82*k),size,size);

@@ -1,4 +1,6 @@
-import {masonryDepth} from './worldtree-room-backdrop.js?v=petal334';
+import {brush} from './worldtree-field-miniatures.js?v=petal334';
+import {bed} from './worldtree-interior-details.js?v=bloom337';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
 import {materialFill} from './worldtree-environment-tiles.js?v=petal334';
 import {environmentProp,environmentFurniture,environmentRegional} from './worldtree-environment-art.js?v=petal334';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=round333';
@@ -8,7 +10,19 @@ const T=32, CELL=64, PIVOT=58;
 const pieces='grass0 grass1 grass2 stubble daisy ashBloom bulrush lilies campCot nightdesk stove bookbay witchBanner sconce gearbox winchSpool oreCrate mineLamp sluiceWeight mooring breadCart bun coinFace coinSide witchGate fallenLintel singedBooks royalFinger orchardTag fordGauge ridgeCairn workDocket appleTrug freightCase turnoutBody trackInlay letterOpen breadServed ferryShade ferryGlow letterFold docketPaid gateMass'.split(' ');
 const index=new Map(pieces.map((key,i)=>[key,i]));
 export function craft(c,art,key,x,feet,scale=1){
- if(key==='campCot'&&environmentProp(c,art,'quilt',x,feet,scale))return;
+ if(key==='singedBooks'){
+  c.save();c.translate(x,feet);c.scale(scale,scale);const b=brush(c);
+  b.oval(0,0,18,4,'#49263952');
+  for(const [u,v,r] of [[-6,-4,.12],[7,-11,-.22]]){
+   c.save();c.translate(u,v);c.rotate(r);
+   b.box(-11,-6,22,11,2,'#753956','#46273e',1.4);
+   b.box(-8,-2,18,4,1,'#e0ad80');
+   b.box(-10,-7,20,6,1.5,'#aa5562','#603049');
+   b.oval(1,-4,3,1.5,'#edb45b');c.restore();
+  }
+  c.restore();return;
+ }
+ if(key==='campCot')return bed(c,x,feet,true);
  if(key==='bun'&&environmentProp(c,art,'bread',x,feet,scale))return;
  if(environmentProp(c,art,key,x,feet,scale)||environmentFurniture(c,art,key,x,feet,scale)||environmentRegional(c,art,key,x,feet,scale))return;
  const i=index.get(key),size=Math.round(CELL*scale);
@@ -124,7 +138,13 @@ export function bankRim(c,{edges,foam,lip},color){
    c.save();c.lineCap='round';c.lineJoin='round';
    stroke(c,pts.map(([u,v])=>[u-a*.5,v-b*.5]),lip,1.3);
    stroke(c,pts.slice(1,4).map(([u,v])=>[u-a*1.6,v-b*1.6]),color,1.05);
-   if((side===1||side===3)&&k%4===0)stroke(c,[[x+a*4-b*3,y+b*4-a*3],[x+a*4.7,y+b*4.7],[x+a*4+b*3,y+b*4+a*3]],foam,.92);
+   if(side%2){
+    const flank=pts.map(([u,v],i)=>[u+a*(i===2?2+k%3:i===0||i===pts.length-1?1.35:2),v+1.2]);
+    stroke(c,flank,'#57445694',3.5);
+    stroke(c,flank.slice(1,4),'#be8465',2.2);
+    stroke(c,pts,lip,1.4);
+    if(k%3)stroke(c,[[x+a*6,y-5],[x+a*7,y+1],[x+a*6,y+5]],foam,.92);
+   }
    c.restore();
   }
   if(k%3===0)continue;

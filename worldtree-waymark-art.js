@@ -1,5 +1,6 @@
-import {rect,stroke,polygon} from './worldtree-fieldcraft-art.js?v=lane336';
-import {journeyEmblem,enamelNames} from './worldtree-waymarks.js?v=lane336';
+import {brush} from './worldtree-field-miniatures.js?v=petal334';
+import {rect,stroke,polygon} from './worldtree-fieldcraft-art.js?v=bloom337';
+import {journeyEmblem,enamelNames} from './worldtree-waymarks.js?v=bloom337';
 import {signpostLayout} from './worldtree-signposts.js?v=sign288';
 
 // Painted destinations are shared with the notebook; the arrow belongs to the wooden arm.
@@ -74,13 +75,13 @@ const arrows={
  right:['....#..','....##.','#######','#######','....##.','....#..']
 };
 const postSprites=new WeakMap();
-function signArm(c,arm,y,live){
+function signArm(c,arm,y,live,inside){
  const west=arm.face==='left',east=arm.face==='right',x=23;
  const l=x-16,r=x+16;
  // One outer stroke for the rounded board, including its bottom lip.
- c.beginPath();c.roundRect(l,y-7,32,16,6);c.fillStyle='#aa644a';c.fill();
+ c.beginPath();c.roundRect(l,y-7,32,16,6);c.fillStyle=inside?'#805979':'#aa644a';c.fill();
  c.strokeStyle='#684250';c.lineWidth=1;c.stroke();
- c.beginPath();c.roundRect(l+.5,y-6.5,31,13,5);c.fillStyle=live?'#ffe576':'#ecab66';c.fill();
+ c.beginPath();c.roundRect(l+.5,y-6.5,31,13,5);c.fillStyle=live?'#ffe576':inside?'#ffebbb':'#ecab66';c.fill();
  stroke(c,[[l+4,y-5],[l+6,y-6],[r-7,y-6],[r-4,y-5]],live?'#fff7cd':'#ffe29b');
  rect(c,l+6,y+5,7,1,'#b57354');rect(c,r-8,y+4,3,1,'#b57354');
  const ax=west?l+3:r-11,emblemX=west?x+5:x-5;
@@ -95,24 +96,35 @@ function signArm(c,arm,y,live){
   rect(c,pin+1,y+5,1,4,'#f1c87e');rect(c,pin+1,y+2,2,2,'#f2d79e');
  }
 }
-function makePost(post,active){
+function makePost(post,active,style){
  const layout=signpostLayout(post),extra=layout.extra;
  const cv=document.createElement('canvas');cv.width=layout.width*2;cv.height=layout.height*2;
  const c=cv.getContext('2d');c.scale(2,2);c.imageSmoothingEnabled=true;
  const top=post.arms.length===1?25:8;
  // Shadow, split footing and exposed length below the planks give the post a ground plane.
  c.fillStyle='rgba(72,64,54,.30)';c.beginPath();c.ellipse(25,50+extra,10,2.5,0,0,Math.PI*2);c.fill();
+ if(style){
+  const b=brush(c),book=style==='book',stand=style==='stand',floor=50+extra;
+  b.box(12,floor-5,23,7,2,stand?'#99604d':'#856382',ink,1.4);
+  b.box(15,floor-6,17,3,1,'#ffda85',ink);
+  b.box(20,top-3,7,floor-top,2,stand?'#b67750':'#e9b651','#693448',1.2);
+  if(book)b.path('M16 '+(floor-17)+'h15v16l-8 -5 -7 5Z','#ad385e','#673753',1.2);
+  else if(stand)b.path('M9 '+(floor-15)+'l4 -9 10 2 12 -2 4 9 -15 3Z','#ffeac3','#804343',1.4);
+  else b.oval(23,top-1,4,5,'#8fcad7','#774155',1.25);
+ }else{
  polygon(c,[[19,50+extra],[21,46+extra],[20,top],[22,top-6],[25,top-7],[27,top-3],[26,46+extra],[29,50+extra],[26,51+extra]],'#be6642','#49304a');
  stroke(c,[[22,46+extra],[23,34+extra],[22,top-2]],'#ffc566',1);
  rect(c,25,37+extra,1,10,'#755749');rect(c,21,46+extra,3,2,'#b88f68');
  stroke(c,[[21,44+extra],[24,45+extra],[26,44+extra]],'#715948');
- for(const [i,arm] of post.arms.entries())signArm(c,arm,top+7+i*17,i===active);
+ }
+ for(const [i,arm] of post.arms.entries())signArm(c,arm,top+7+i*17,i===active,style);
  return cv;
 }
-export function drawSignpost(c,post,lead,x,feet){
+const indoor={throneHall:'court',sunPorch:'court',nave:'stand',witchCourt:'book',stackroom:'book',firstLeaf:'book',rainStacks:'book',letterpress:'book',archiveHall:'book',netiHut:'book',netiStore:'book',bakery:'stand',refuge:'stand',dispensary:'stand',loomhouse:'stand'};
+export function drawSignpost(c,post,lead,x,feet,scene){
  const active=lead?post.arms.findIndex(arm=>arm.door===lead.door):-1;
  let variants=postSprites.get(post);if(!variants){variants=new Map();postSprites.set(post,variants);}
- let sprite=variants.get(active);if(!sprite){sprite=makePost(post,active);variants.set(active,sprite);}
+ let sprite=variants.get(active);if(!sprite){sprite=makePost(post,active,indoor[scene]);variants.set(active,sprite);}
  const layout=signpostLayout(post);
  const smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;
  c.drawImage(sprite,Math.round(x-layout.center),Math.round(feet-layout.foot),layout.width,layout.height);c.imageSmoothingEnabled=smooth;

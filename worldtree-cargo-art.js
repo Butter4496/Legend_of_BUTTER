@@ -1,6 +1,6 @@
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
 import {spring,rollers,briar,rails,boxAt,seated,west,east,relay,mill,pouch} from './worldtree-cargo.js?v=lane336';
-import {rect,stroke} from './worldtree-fieldcraft-art.js?v=lane336';
+import {rect,stroke} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {apple} from './worldtree-orchard-art.js?v=lane336';
 
 const ink='#472844',rim='#8d5051',brass='#ed924f',gold='#ffcf63',cream='#fff1a1',

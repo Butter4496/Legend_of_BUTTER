@@ -1,5 +1,5 @@
 import {pouch,seated,west} from './worldtree-cargo.js?v=lane336';
-import {STONE_CAPACITY,STONE_PACK} from './worldtree-journey-forage.js?v=lane336';
+import {STONE_CAPACITY,STONE_PACK} from './worldtree-journey-forage.js?v=bloom337';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {contacts} from './worldtree-yard.js?v=circuit142';
 import {same,shift,DIRECTIONS} from './worldtree-world.js?v=relic23';

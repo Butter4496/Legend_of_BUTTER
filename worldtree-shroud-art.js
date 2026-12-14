@@ -1,11 +1,12 @@
+import {spires,lookout} from './worldtree-landmarks.js?v=bloom337';
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
-import {masonryDepth} from './worldtree-room-backdrop.js?v=petal334';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
 import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=petal334';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=round333';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {mireWater,marshTrees,mirePiece,millHouse,passageArch,clothRails,handwheel,openEye,pupilAt,loomFitting} from './worldtree-mire-art.js?v=lane336';
-import {banks,bankRim,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=lane336';
+import {mireWater,marshTrees,mirePiece,millHouse,passageArch,clothRails,handwheel,openEye,pupilAt,loomFitting} from './worldtree-mire-art.js?v=bloom337';
+import {banks,bankRim,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {LOOM,lastEye,seamstressHome,gazeReason} from './worldtree-shroud.js?v=hop244';
 import {roadRuns} from './worldtree-passages.js?v=lane336';
@@ -44,15 +45,7 @@ function branchForest(c,map,art){
  mireWater(c,map,art);
  const wild=map.id==='hedgepath';
  if(wild){
-  // The distant palace turrets rise just beyond the wetland's willow bank.
-  const x=108,y=113;
-  polygon(c,[[26,118],[67,104],[118,91],[171,112],[197,122],[129,127],[78,125]],'#497669');
-  polygon(c,[[33,117],[78,102],[133,98],[173,119],[80,122]],'#6a9a6c');
-  for(const [dx,dy,h] of [[-31,2,26],[0,-12,37],[27,3,25]]){
-   rect(c,x+dx-5,y+dy-h,10,h+3,'#b1b6a2');
-   polygon(c,[[x+dx-11,y+dy-h],[x+dx-5,y+dy-h-6],[x+dx,y+dy-h-20],[x+dx+6,y+dy-h-6],[x+dx+11,y+dy-h]],'#819c95');
-   rect(c,x+dx-1,y+dy-h-21,2,5,'#d9c492');
-  }
+  spires(c,108,113);
  }
 }
 export const lanes={
@@ -126,9 +119,10 @@ function threadMill(c,map,art){
  const x=(LOOM.left+.5)*32-13,y=(LOOM.top+.5)*32-14,w=(LOOM.right-LOOM.left)*32+26,h=(LOOM.bottom-LOOM.top)*32+28;
  rect(c,x-6,y-4,w+12,h+16,'#482942');
  rect(c,x,y,w,h,'#8e5774');
- for(let i=2;i<h;i+=4){
-  rect(c,x+2,y+i,w-4,2,i%3?'#a66a80':'#bd7885');
-  if(i%12===2)rect(c,x+2,y+i,w-4,2,'#d78f87');
+ for(let i=3;i<h-5;i+=14){
+  rect(c,x+2,y+i,w-4,11,'#a3627a');
+  rect(c,x+2,y+i,w-4,2,'#bd7c87');
+  for(let j=5;j<w-16;j+=24)stroke(c,[[x+j,y+i+8],[x+j+7,y+i+4],[x+j+14,y+i+8]],'#ae7083',1.4);
  }
  for(const dx of [-4,w-4]){
   rect(c,x+dx,y-4,8,h+12,'#6e3946');rect(c,x+dx+2,y-4,4,h+10,'#d9844a');
@@ -359,8 +353,9 @@ export function shroudProp(c,s,art,o,x,y,face){
   return true;
  }
  if(o.kind==='watchOak'){
-  mirePiece(c,art,'eye',x,y+1,1.02);
-  openEye(c,s,s.watches.find(v=>v.eye.x===o.x&&v.eye.y===o.y),x,y);return true;
+  const lens=s.watches.find(v=>v.eye.x===o.x&&v.eye.y===o.y);
+  lookout(c,x,y,lens?.eye.base??0);
+  openEye(c,s,lens,x,y);return true;
  }
  if(o.kind==='clothDrum'){handwheel(c,s,art,o,x,y);return true;}
  if(o.kind==='dyeScreen'){mirePiece(c,art,o.x%2?'madder':'indigo',x,y,.84);return true;}

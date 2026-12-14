@@ -1,13 +1,14 @@
+import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {peaks} from './worldtree-strata.js?v=petal334';
 import {environmentScenery} from './worldtree-environment-art.js?v=petal334';
 import {materialFill,terrainEdge} from './worldtree-environment-tiles.js?v=petal334';
 import {drawWorldObject} from './worldtree-object-ink.js?v=round333';
 import {COMPANION_SIZE,MONSTER_SCALE} from './worldtree-monster-style.js?v=actors183';
-import {banks,bankRim,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=lane336';
+import {banks,bankRim,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {SCREE,charmAnchor} from './worldtree-highpass.js?v=dungeons293';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
-import {foePosition} from './worldtree-journey-combat.js?v=lane336';
+import {foePosition} from './worldtree-journey-combat.js?v=bloom337';
 import {drawMonsterFrame} from './worldtree-monster-frame.js?v=grip324';
 import {CRAG_ROLLER,cragPosition} from './worldtree-crag.js?v=crag76';
 import {foeHitAlpha,foeHitRecoil} from './worldtree-foe-hurt.js?v=combat201';
@@ -28,12 +29,13 @@ function oval(c,x,y,rx,ry,color,line=0){
  if(line){c.strokeStyle=color;c.lineWidth=line;c.stroke();}else{c.fillStyle=color;c.fill();}
 }
 function shoulder(c,x,y,w,drop){
- polygon(c,[[x-w,y],[x-w*.77,y-6],[x-w*.38,y-10],[x+w*.33,y-11],[x+w*.77,y-5],[x+w,y+1],
-  [x+w*.90,y+7],[x+w*.50,y+drop*.71],[x+w*.17,y+drop],[x-w*.28,y+drop*.72],[x-w*.74,y+11]],'#67839f');
- polygon(c,[[x-w,y],[x-w*.77,y-6],[x-w*.40,y-11],[x+w*.29,y-13],[x+w*.75,y-6],[x+w,y+1],
-  [x+w*.52,y+4],[x+w*.18,y+3],[x-w*.18,y+5],[x-w*.66,y+3]],'#a4c6a5');
- stroke(c,[[x-w*.84,y+2],[x-w*.57,y+4],[x-w*.30,y+4]],'#d9ddc2',2);
- for(const d of [-.53,.17,.55])stroke(c,[[x+w*d,y+6],[x+w*d-2,y+drop*.43],[x+w*d-5,y+drop*.58]],'#50638b');
+ c.save();c.translate(x,y);c.scale(w/100,drop/32);
+ const b=brush(c);
+ b.path('M-99 0Q-85 12 -62 14L-49 23L-29 20L-16 31Q9 36 24 24L42 21L46 14L70 15L98 1Z','#567796');
+ b.path('M-93 0L-68 11L-54 10L-48 19L-38 8L-20 13L-8 29L11 25L19 6L35 15L56 5L63 12L90 2Z','#7594ab');
+ b.path('M-100 0Q-66 -14 -34 -10Q14 -21 48 -10Q84 -9 99 0Q70 6 36 3Q18 9 -27 4Q-68 7 -100 0Z','#95bead');
+ b.path('M-91 0Q-79 4 -58 3M-31 2Q-1 6 15 4M40 1L56 2',null,'#c7dcb9',1.8);
+ c.restore();
 }
 const backRocks=[['crag',2.3,4.7,1],['vein',10.5,5.4,1],
  ['crag',14.4,4.0,.9],['crag',22.7,9.3,1.25],['vein',19.3,11.2,.8],
@@ -51,12 +53,14 @@ export function passFloor(c,map,art){
  }
  // Junipers grow on the broad ledges below the trail, clear of the
  // climbable shelf and its lone interactive pine.
+ c.save();c.globalAlpha*=.61;
  for(const [x,y,k] of [[36,118,.76],[76,116,.51],[627,415,.88],[668,414,.59]]){
   oval(c,x+4,y,19*k,5*k,'#859f96');passPiece(c,art,'juniper',x,y,k);
  }
  for(const [part,x,y,k] of backRocks){
   const [a,b]=xy(x,y);shoulder(c,a,b-1,40*k,17*k);passPiece(c,art,part,a,b,k);
  }
+ c.restore();
  const shore=banks(c,map,(x,y)=>land(map,x,y),{dark:'#4c3e62',rock:'#8f6371',lip:'#e49862'},17,map.exits.filter(e=>e.road));
  c.save();c.clip(shore.clip);rect(c,0,0,800,544,'#c4c7ac');
  const material=materialFill(c,art,'cavern');

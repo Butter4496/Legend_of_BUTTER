@@ -117,7 +117,10 @@ export function vaultDepth(c,map,art,id,secret=false){
      rect(c,x+dx+6,y-10,16,2,p[1]);
     }
     const a=i+Math.floor((end-i-1)/2);
-    if([a-1,a,a+1].every(roomAbove))environmentProp(c,art,id+'_niche',a*32+16,y);
+    if([a-1,a,a+1].every(roomAbove)){
+     c.save();if(secret)c.globalAlpha*=.52;
+     environmentProp(c,art,id+'_niche',a*32+16,y);c.restore();
+    }
     if(w>=160)for(const at of [i,end-1]){
      if(!roomAbove(at))continue;
      const px=at*32+16;
@@ -132,12 +135,12 @@ export function vaultDepth(c,map,art,id,secret=false){
 // Each sanctuary has its own stone border. Keep the relief below the
 // brightness of usable switches. It is painted once into the room cache.
 const floorSeals={
- staff:['....##....','...####...','..#....#..','.#..##..#.','#..####..#','.##....##.','..######..','....##....','...#..#...'],
- bow:['.#......#.','..#....#..','...####...','....##....','...####...','..#.##.#..','.#..##..#.','#...##...#','...####...'],
- sword:['.....#....','....##....','...####.#.','.#.####.##','##.##.####','####..####','.##....##.','..##..##..','...####...'],
- rope:['..##..##..','.#..##..#.','#..#..#..#','#.#.##.#.#','.#.####.#.','..#....#..','...####...','..#....#..','.#......#.'],
- shroud:['...####...','..#....#..','.#......#.','#..#..#..#','#..#..#..#','#........#','#........#','#..#..#..#','.##.##.##.'],
- crown:['....##....','#...##...#','##.####.##','##########','.##.##.##.','.########.','..######..','..........','..######..']
+ staff:'M0 -25Q-6 -14 -19 -7Q-21 0 -10 3Q-9 -6 0 -6Q9 -6 10 3Q21 0 19 -7Q6 -14 0 -25ZM-4 0H4L2 22H-2Z',
+ bow:'M-23 -17Q-5 -18 0 -5Q7 -20 23 -17Q9 -14 2 1L23 17Q9 15 0 6Q-6 15 -23 17L-2 1ZM-3 8H3L5 24H-5Z',
+ sword:'M0 -26L7 -8Q15 -10 14 -17Q29 4 12 17L4 21Q11 4 1 -1Q-10 10 -4 22C-22 17 -26 1 -19 -11Q-14 0 -11 -2Z',
+ rope:'M0 0C-26 -42 -37 6 -6 4L-2 1L-16 21L-8 23L0 7L8 23L16 21L3 1C38 13 27 -41 0 0ZM-5 -3C-19 -18 -25 -1 -5 -3ZM5 -3C19 -18 25 -1 5 -3Z',
+ shroud:'M0 -24Q-27 -22 -24 18L-14 12L-8 20L0 14L8 20L15 12L24 18Q27 -22 0 -24ZM-17 -3Q0 -20 17 -3Q0 13 -17 -3ZM0 -10Q-8 -3 0 4Q8 -3 0 -10Z',
+ crown:'M-24 -15L-10 -6L0 -22L10 -6L24 -15L18 10H-18ZM-18 14H18V19H-18ZM0 -8L-5 0L0 6L5 0Z'
 };
 export function vaultInlay(c,map,id){
  const room=map.relicDungeon,open=(x,y)=>map.tiles[y]?.[x]==='.';
@@ -157,27 +160,27 @@ export function vaultInlay(c,map,id){
  const floor=new Path2D();
  for(let j=0;j<17;j++)for(let i=0;i<25;i++)if(open(i,j))floor.rect(i*32,j*32,32,32);
  c.save();c.clip(floor);c.translate(x,y);
+ c.lineJoin='round';
  for(let q=0;q<4;q++){
   c.rotate(Math.PI/2);
-  for(let a=0;a<r;a+=4){
-   const b=r-a;
-   rect(c,a,-b,4,4,shadow);rect(c,a,-b+4,4,2,light);
-   if(a%16===0){rect(c,a,-b-12,4,4,shadow);rect(c,a,-b-8,4,2,light);}
-  }
-  rect(c,-8,-r-6,16,10,edge);rect(c,-4,-r-8,8,6,shadow);rect(c,-4,-r-2,8,2,light);
-  for(let j=0;j<3;j++){
-   const a=r-8*j;
-   rect(c,a-6,-a,6,6,shadow);rect(c,a-6,6-a,6,2,light);
-   rect(c,a-20,-a,12,2,shadow);rect(c,a-2,8-a,2,12,shadow);
+  c.beginPath();c.moveTo(0,-r);c.bezierCurveTo(r*.23,-r*.63,r*.63,-r*.23,r,0);
+  c.strokeStyle=shadow;c.lineWidth=4;c.stroke();
+  c.translate(1,1);c.strokeStyle=light;c.lineWidth=1.6;c.stroke();c.translate(-1,-1);
+  c.beginPath();c.arc(0,-r,5,0,2*Math.PI);c.fillStyle=shadow;c.fill();
+  if(id!=='bow'){
+   c.beginPath();c.moveTo(3,-r+2);c.lineTo(6,-r+8);c.lineTo(4,-r+10);c.lineTo(9,-r+15);
+   c.strokeStyle=shadow;c.lineWidth=1;c.stroke();
   }
  }
- const motif=floorSeals[id];
- for(let j=0;j<motif.length;j++)for(let i=0;i<motif[j].length;i++){
-  if(motif[j][i]!== '#')continue;
-  const a=(i-5)*t,b=(j-4)*t-t/2;
-  rect(c,a,b,t,t,shadow);
-  if(motif[j+1]?.[i]!=='#')rect(c,a,b+t,t,2,light);
+ if(id==='bow')for(let i=-4;i<=4;i++){
+  const a=r-Math.abs(i)*r/5;
+  rect(c,-a-7,i*r/5,15,1.5,light);rect(c,a-13,i*r/5+4,24,1.4,shadow);
  }
+ const motif=new Path2D(floorSeals[id]);
+ c.scale(t/6,t/6);
+ c.translate(0,2);c.fillStyle=light;c.fill(motif,'evenodd');
+ c.translate(0,-2);c.fillStyle=shadow;c.fill(motif,'evenodd');
+ c.strokeStyle=shadow;c.lineWidth=1.1;c.stroke(motif);
  c.restore();
 }
 

@@ -1,9 +1,10 @@
+import {millFacade} from './worldtree-landmarks.js?v=bloom337';
 import {materialFill} from './worldtree-environment-tiles.js?v=petal334';
-import {rootedOnLand} from './worldtree-groves.js?v=lane336';
+import {rootedOnLand} from './worldtree-groves.js?v=bloom337';
 import {environmentScenery,environmentProp} from './worldtree-environment-art.js?v=petal334';
 import {drawWorldObject} from './worldtree-object-ink.js?v=round333';
 import {CLOTH_LINE,screenAlong} from './worldtree-drying.js?v=amberglass44';
-import {rect,stroke,polygon,sample} from './worldtree-fieldcraft-art.js?v=lane336';
+import {rect,stroke,polygon,sample} from './worldtree-fieldcraft-art.js?v=bloom337';
 
 const parts=['pollard','thorn','arch','eye','mill','madder','indigo','drum','rush','clamp','shears','pedal'];
 export function mirePiece(c,art,name,x,feet,k=1){
@@ -119,7 +120,7 @@ export function millHouse(c,art,x,y){
   polygon(c,[[x-13+off,yy],[x+14,yy-1],[x+14-off,yy+3],[x-14,yy+4]],j%3?'#a18b75':'#b39c80','#817970');
   if(j%2===0){rect(c,x-10,yy+1,2,1,'#cab292');rect(c,x+10,yy,1,2,'#7f7568');}
  }
- mirePiece(c,art,'mill',x,y+4,1.61);
+ millFacade(c,x,y);
 }
 export function clothRails(c){
  const left=(CLOTH_LINE.west+.5)*32,right=(CLOTH_LINE.east+.5)*32,y=(CLOTH_LINE.y+.8)*32;

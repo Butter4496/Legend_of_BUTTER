@@ -1,8 +1,8 @@
-import {RELIC_DUNGEONS,relicBossPosition} from './worldtree-relic-dungeons.js?v=flow331';
-import {position,activeProp} from './worldtree-journey.js?v=lane336';
-import {SCENES} from './worldtree-journey-world.js?v=lane336';
+import {RELIC_DUNGEONS,relicBossPosition} from './worldtree-relic-dungeons.js?v=bloom337';
+import {position,activeProp} from './worldtree-journey.js?v=bloom337';
+import {SCENES} from './worldtree-journey-world.js?v=bloom337';
 import {aidPosition} from './worldtree-relief.js?v=dungeons293';
-import {endingLandmarks,actionNoticeZones} from './worldtree-notice-space.js?v=lane336';
+import {endingLandmarks,actionNoticeZones} from './worldtree-notice-space.js?v=bloom337';
 import {bossScale} from './worldtree-boss-feedback.js?v=impact309';
 
 const speakers={겨우살이:['mistletoe'],에르핀:['erpin','royalErpin'],가비아:['gabia'],나이아:['naia'],이프리트:['ifrit'],벨리타:['belita'],포셔:['posher','wardPosher'],메죵:['maison'],사리:['sari'],베루:['veroo'],에슈르:['eshur']};
@@ -118,6 +118,21 @@ export function fitBubble(actor,size,bounds,obstacles,measure,previous){
  return original;
 }
 
+// During a duel, leave the band between Butter and the boss clear. The
+// measured HUD and touch pads define the free strips at either screen edge.
+export function whisperPosition(bounds,size,obstacles){
+ const {w,h}=size,x=Math.round((bounds.w-w)/2);
+ const across=obstacles.filter(o=>o.x<x+w+5&&o.x+o.w>x-5);
+ const fixed=across.filter(o=>o.fixed);
+ const bottom=Math.min(bounds.h,...fixed.filter(o=>o.y>=bounds.h/2).map(o=>o.y-7))-h;
+ const top=Math.max(0,...fixed.filter(o=>o.y<bounds.h/2).map(o=>o.y+o.h+7));
+ for(const y of [bottom,top]){
+  if(y<0||y+h>bounds.h||x<0||across.some(o=>o.y<y+h+4&&o.y+o.h>y-4))continue;
+  return {x,y,h,w,side:'edge',tail:0,blocked:0};
+ }
+ return null;
+}
+
 export function speechBubbles(element,field,blockers){
  const layer=element.parentElement,name=element.querySelector('[data-speaker]'),voice=element.querySelector('[data-voice]'),body=element.querySelector('[data-line]');
  let record,line,transmission,dirty=true,resetWidth=true,layout,side,transform='',tail='';
@@ -139,6 +154,10 @@ export function speechBubbles(element,field,blockers){
   if(element.hidden||!view)return;
   const actor=speechActor(s,line);
   if(!actor){element.style.visibility='hidden';return;}
+  const whisper=actor.remote&&(s.relicBoss?.hp>0||s.uros?.hp>0);
+  if(element.classList.contains('battleVoice')!==whisper){
+   element.classList.toggle('battleVoice',whisper);resetWidth=dirty=true;
+  }
   const remote=actor.remote?'전음':'';
   if(voice.textContent!==remote){voice.textContent=remote;voice.hidden=!remote;dirty=true;resetWidth=true;}
   if(dirty){
@@ -170,7 +189,8 @@ export function speechBubbles(element,field,blockers){
    obstacles.push({x:top.x-view.tile*.57,y:top.y,w:view.tile*1.14,h:other.height*view.tile,weight:12});
   }
   const width=element.style.maxWidth;
-  const at=fitBubble({x:head.x,top:head.y,bottom:feet.y,half:view.tile*.57},layout.size,layout,obstacles,max=>{
+  const edge=whisper&&whisperPosition(layout,layout.size,obstacles);
+  const at=edge||fitBubble({x:head.x,top:head.y,bottom:feet.y,half:view.tile*.57},layout.size,layout,obstacles,max=>{
    if(!layout.measurements.has(max)){
     element.style.maxWidth=max+'px';layout.measurements.set(max,{w:element.offsetWidth,h:element.offsetHeight});
    }

@@ -19,6 +19,16 @@ export function templeWall(c,map,x,y,id,art){
  const beside=leftOpen||rightOpen;
  if(!north&&!south&&!beside)return;
  const profile=beside&&(north||south)?'corner':south?(x%3===0?'trim':'wall'):north?'sill':'jamb';
+ if(profile==='corner'){
+  c.save();c.translate(left,top);const b=brush(c);
+  b.box(0,0,32,32,3,edge);b.box(3,2,26,28,3,shade);
+  b.box(6,5,20,21,2,face,edge,1.2);
+  for(const a of [9,15,21])b.box(a,7,2,15,1,light);
+  for(const a of [1,21]){
+   b.box(1,a,30,8,2,face,edge,1.3);b.box(3,a+1,26,2,1,light);
+  }
+  c.restore();return;
+ }
  if(art?.eliasAtlas){
   c.save();
   if(leftOpen&&!rightOpen&&profile==='jamb'){c.translate(2*left+32,0);c.scale(-1,1);}

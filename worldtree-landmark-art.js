@@ -1,8 +1,8 @@
 import {onSlab} from './worldtree-cave.js?v=dungeons293';
-import {returnLineTaut} from './worldtree-mine.js?v=lane336';
+import {returnLineTaut} from './worldtree-mine.js?v=bloom337';
 import {THROAT} from './worldtree-roots.js?v=cycles308';
-import {rect,stroke,polygon} from './worldtree-fieldcraft-art.js?v=lane336';
-import {SCENES,WINCH,SPAN,SLUICES,FORD} from './worldtree-journey-world.js?v=lane336';
+import {rect,stroke,polygon} from './worldtree-fieldcraft-art.js?v=bloom337';
+import {SCENES,WINCH,SPAN,SLUICES,FORD} from './worldtree-journey-world.js?v=bloom337';
 import {BELL_TREAD,REED_BELL,movingDecks,cleat,ringPoint} from './worldtree-witch.js?v=gale327';
 import {wardenPending} from './worldtree-mist-warden.js?v=hop244';
 
@@ -67,9 +67,11 @@ const refugees=[[12,11.8],[12.15,9.2],[13.5,8.2],[16.95,7.7],[17.25,5.4],[17.94,
 const woodsmoke=[[2.4,10.25],[4.6,10.3],[5.9,8.9],[6.1,6],[6.05,4.4]].map(([x,y])=>xy(x,y));
 function cartRuts(c,used){
  // A loaded cart once cut south across the main fork. The grooves fade into
- // the dirt at each end; the mosaic occupies the space between its wheels.
+ // the dirt at each end, stopping at the raised mosaic.
  const pts=[[6.8,8.13],[9,8.13],[10.6,8.2],[11.45,8.55],[12,9.15],[12,10.5],[12,13.6]].map(([x,y])=>xy(x,y));
- c.save();c.globalAlpha=used ? .38 : .63;
+ c.save();c.beginPath();c.rect(0,0,800,544);
+ c.moveTo(462,272);c.ellipse(400,272,62,33,0,0,Math.PI*2);c.clip('evenodd');
+ c.globalAlpha=used ? .38 : .63;
  for(const side of [-4,5]){
   const groove=pts.map(([x,y],i)=>[x+(i>2?side:0),y-(i<5?side:0)]);
   stroke(c,groove,'#a99370',2);stroke(c,groove.map(([x,y])=>[x+1,y+1]),'#d8c597',1);

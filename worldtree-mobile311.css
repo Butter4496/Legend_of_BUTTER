@@ -87,3 +87,43 @@
  #fieldNotice[data-kind=treasure] canvas{display:none}
  #fieldNotice[data-icon=flask]{font-size:14px}
 }
+
+/* Shared journal landmarks and the selected treasure's inset shelf. */
+.regionStamp{width:26px;height:26px;vertical-align:middle;flex:none;margin-right:3px;image-rendering:auto}
+.mapPlaces label:has(.regionStamp){display:inline-flex;align-items:center}
+#book #gearList button[aria-pressed=true] canvas{border-radius:30%;background:radial-gradient(ellipse 50% 7% at 50% 94%,#b19962 66%,#e1bd76 72%,transparent 95%)}
+#book #gearList button[data-equipped=true]::after{top:0;right:5px;border-width:8px 4px 3px;border-color:#95603e #95603e transparent}
+#book #gearList canvas{width:37px;height:37px}
+#speech.battleVoice{max-width:min(480px,100%);padding:6px 11px;border-radius:12px;font-size:15px;line-height:1.45;text-align:center;background:#363244ef;border:1px solid #edca92;color:#fff5d8;box-shadow:0 2px #41243647}
+#speech.battleVoice .speechName{display:inline-flex;gap:4px;color:#ffd68d;margin:0 7px 0 0}
+#speech.battleVoice [data-voice]{color:#b9e1ce}
+#speech.battleVoice[data-side=edge]::before,#speech.battleVoice[data-side=edge]::after{display:none}
+@media(any-pointer:coarse){
+ body:not([data-input-device=keyboard]):not([data-input-device=gamepad]) .hud .slot kbd{display:none}
+ .touch :is(.pad,.thumb) button,.hud :is(.slot,#swap,#lanternToggle),.start{
+  border:2px solid #765344;border-radius:12px;
+  box-shadow:inset 0 2px #fff6daaa,inset 0 -3px #9c62342e,0 2px 0 #52334250;
+ }
+ .touch .thumb button{border-radius:50%}
+ .touch .pad[data-direction=up] [data-face=up],.touch .pad[data-direction=down] [data-face=down],.touch .pad[data-direction=left] [data-face=left],.touch .pad[data-direction=right] [data-face=right],
+ .touch .thumb button:is(:active,[data-held=true]),.hud .slot:active,.hud #swap:active,.hud #lanternToggle:active,.start:active{
+  background-color:#f7bf78;border-color:#8c4a34;box-shadow:inset 0 3px #ad683c66;
+ }
+}
+@media(max-height:480px){
+ #book #gearList canvas{width:30px;height:30px}
+ #speech.battleVoice{font-size:14px;padding:4px 8px}
+}
+@media(any-pointer:coarse) and (orientation:landscape){
+ #bossStatus{left:auto;right:var(--right);transform:none}
+ #speech.battleVoice{max-width:min(480px,max(196px,100vw - 366px));padding:4px 7px}
+}
+@media(any-pointer:coarse) and (max-width:340px){
+ #bossStatus{left:auto;right:var(--right);transform:none;top:calc(var(--top) + 54px);width:calc(100% - 234px);min-width:70px;padding-inline:3px}
+ #speech.battleVoice{font-size:14px;padding:3px 6px;line-height:1.35}
+ #bossStatus .bossHealth{width:100%;max-width:72px}
+}
+@media(any-pointer:coarse) and (orientation:landscape) and (max-width:630px){
+ #speech.battleVoice [data-voice]{display:none}
+ #speech.battleVoice{word-break:normal}
+}

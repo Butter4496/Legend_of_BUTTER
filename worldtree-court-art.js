@@ -1,10 +1,11 @@
-import {drawVerges} from './worldtree-verges.js?v=lane336';
-import {masonryDepth} from './worldtree-room-backdrop.js?v=petal334';
+import {brush} from './worldtree-field-miniatures.js?v=petal334';
+import {drawVerges} from './worldtree-verges.js?v=bloom337';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
 import {environmentScenery} from './worldtree-environment-art.js?v=petal334';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=petal334';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=round333';
-import {rect,polygon,stroke,sample,banks,bankRim,craft,sideDoor} from './worldtree-fieldcraft-art.js?v=lane336';
-import {erpin,twinkle} from './worldtree-journey-scenery.js?v=lane336';
+import {rect,polygon,stroke,sample,banks,bankRim,craft,sideDoor} from './worldtree-fieldcraft-art.js?v=bloom337';
+import {erpin,twinkle} from './worldtree-journey-scenery.js?v=bloom337';
 import {GLASS_RAIL,carriageX} from './worldtree-glass.js?v=reflect247';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {WINDOWS,windowLive} from './worldtree-crown.js?v=dungeons293';
@@ -85,7 +86,21 @@ function galleryWall(c,art,x,y,w,h,spacing=74){
   for(let xx=x+((yy-y)%3)*13+6;xx<x+w;xx+=44)rect(c,xx,yy-8,1,8,'#938ba7');
  }
  rect(c,x,y+h-9,w,9,'#6e6389');rect(c,x,y+h-10,w,2,'#ffe8be');
- for(let xx=x+spacing/2;xx<x+w-6;xx+=spacing)courtPiece(c,art,'pane',xx,y+h-7,Math.min(1.04,(h-6)/105));
+ for(let xx=x+spacing/2,i=0;xx<x+w-6;xx+=spacing,i++){
+  stainedGlass(c,art,xx,y+h-7,Math.min(1.04,(h-6)/105),i,spacing,h);
+ }
+}
+function stainedGlass(c,art,x,y,k,index,spacing,h){
+ c.save();const b=brush(c);
+ if(index>0&&index%3===0){
+  const a=x-spacing/2;
+  b.box(a-6,y-h+9,12,h-5,2,'#d4cbe0','#706285',1.4);
+  b.box(a-4,y-h+11,4,h-10,2,'#fff3d6');
+  for(const v of [y-h+6,y-5])b.box(a-9,v,18,8,2,'#eabab0','#69537f');
+ }
+ if(Math.abs(x-400)>85&&index%3!==1)c.globalAlpha*=.72;
+ courtPiece(c,art,'pane',x,y,k);
+ c.restore();
 }
 function grass(c){
  rect(c,0,0,800,544,'#9cac87');
@@ -105,15 +120,18 @@ function eastCloister(c){
  // The northern wall stands just beyond the walkable lip. The return wall
  // contains the chapel door; the two pieces of glass belong to this gallery.
  const left=639,right=742,base=259;
- polygon(c,[[left-3,base],[left-2,218],[left+9,203],[right-11,201],[right+4,210],[right+5,base]],'#acb5ad','#87958d');
- for(let y=218;y<base;y+=9){
-  stroke(c,[[left,y],[right,y-2]],'#a1aca5');
-  for(let x=left+5+(y%3)*7;x<right-3;x+=25)rect(c,x,y-5,1,5,'#98a59c');
+ c.save();const b=brush(c);
+ b.box(left-2,208,right-left+6,base-208,3,'#d7cad4','#64587b',1.6);
+ for(let y=220;y<base;y+=12){
+  stroke(c,[[left,y],[right,y]],'#b2a2b7');
+  for(let x=left+7+(y%7)*3;x<right;x+=25)rect(c,x,y-10,1,10,'#b2a2b7');
  }
- polygon(c,[[left-11,216],[left+3,203],[left+23,194],[right-10,192],[right+12,204],[right+8,211],[left+7,212]],'#8e9e96','#7c8e87');
- for(const [x,high] of [[647,9],[670,13],[694,16],[721,12]])stroke(c,[[x,207],[x+7,207-high]],'#a8b8aa');
- stroke(c,[[left-6,217],[left+7,212],[right+7,211]],'#d0d3bd',3);
- stroke(c,[[left,255],[right+3,254]],'#d8dac6',3);
+ b.box(left-2,211,109,11,2,'#583c755f');
+ b.box(left-2,250,110,10,3,'#8b7498','#584673',1.4);
+ b.path('M628 216Q649 202 665 194L730 192L754 210Q709 220 628 216Z','#8375a2','#554870',1.6);
+ for(let i=0;i<6;i++)b.path('M'+(663+i*13)+' 196l'+(i*5-19)+' 16',null,'#b6acd0',2);
+ b.path('M630 215Q694 219 753 210M641 251H743',null,'#ffe8bc',2.5);
+ c.restore();
  // The north and south stretches end on opposite sides of the chapel threshold.
  for(const [top,bottom] of [[254,287],[325,371]]){
   polygon(c,[[732,top],[745,top-9],[748,bottom-9],[737,bottom+2],[732,bottom]],'#9daaa0','#88988f');
@@ -186,7 +204,7 @@ function cloisterShell(c,map,art){
    const count=Math.max(1,Math.floor(w/(church?76:64))),spacing=w/count;
    for(let i=0;i<count;i++){
     const a=x+spacing*(i+.5),sz=Math.min((h-9)/104,(spacing-11)/70);
-    courtPiece(c,art,'pane',a,y-6,sz);
+    stainedGlass(c,art,a,y-6,sz,i,spacing,h);
     if(church||hall){
      const yy=y-h+12;
      c.beginPath();c.moveTo(a-spacing/2,yy+18);c.quadraticCurveTo(a-spacing*.35,yy+4,a,yy-6);
