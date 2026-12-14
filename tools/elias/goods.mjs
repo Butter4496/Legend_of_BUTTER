@@ -8,7 +8,14 @@ for(let i=0;i<3;i++){
  '------4------/--5--453--54-/-453-453-453-/--454353453--/4-34545453--4/4533455543-45/-453455433453/--4345433453-/---33533453--/-43234233323-/--332232232--/----111111---',
  '--4-------4--/--54--4--54--/--453-54-453-/3--45543453--/4533455433-54/-45435434453-/--453544453--/--3453435323-/-43235333233-/--333233233--/---2221222---/-----111-----',
  '--------54---/---54--453---/----54-453-54/-54-45453453-/--453454453--/3--4545543--4/4533455433453/-45335433453-/--433543453--/---23343323--/---3223223---/-----111-----'
- ][i],['243948','204946','187552','34a441','76d53e','d8f461']);p.rim('254749');
+ ][i],['243948','356250','28845b','4cb04d','8ed957','def57f']);
+ // Three overlapping leaves with a light-catching lip above the cut line.
+ for(const [x,y] of [[3,8],[11,8],[7,9]]){
+  const rise=(x+i)%3===0?1:0;
+  p.oval(x,y-rise,2,2,'28845b');p.oval(x,y-1-rise,2,2,'4cb04d');
+  p.oval(x-1,y-2-rise,1,1,'8ed957');p.dot(x-1,y-3-rise,'def57f');
+ }
+ p.rim('2b6050');
 }
 {
  const p=sprite('stubble',14,6);
@@ -36,8 +43,8 @@ function loaf(p,x,y){
  for(const dx of [-2,1])p.line(x+dx,y-1,x+dx+1,y-3,white);
 }
 function timber(p,x,y,w,h){
- p.box(x,y,w,h,bark[0]);p.box(x+1,y+1,w-2,h-2,bark[2]);
- p.box(x+1,y+1,w-2,1,bark[4]);p.box(x+1,y+h-2,w-2,1,bark[1]);
+ p.softBox(x,y,w,h,3,bark[1]);p.softBox(x+1,y+1,w-2,h-2,2,bark[2]);
+ p.box(x+2,y+1,w-4,1,bark[4]);p.box(x+2,y+h-2,w-4,1,bark[1]);
  for(const a of [x+1,x+w-2])p.dot(a,y+2,cream[4]);
 }
 for(const name of ['breadCart','breadServed']){
@@ -45,16 +52,22 @@ for(const name of ['breadCart','breadServed']){
  for(const x of [6,22]){
   p.oval(x,22,3,3,ink);p.oval(x,22,2,2,bark[2]);p.dot(x,22,bark[4]);p.box(x-1,6,2,15,bark[1]);
  }
- timber(p,2,14,25,8);p.box(3,14,23,3,cream[4]);p.box(2,18,25,1,bark[1]);
+ timber(p,2,14,25,8);p.softBox(3,14,23,3,2,cream[4]);p.box(4,18,21,1,bark[1]);
  if(name==='breadCart'){loaf(p,9,13);loaf(p,18,12);}
  else p.box(9,13,10,3,white);
- for(let i=0;i<5;i++){
-  const x=2+i*5;
-  for(let j=0;j<7;j++){
-   const a=x+Math.round((2-i)*(6-j)*.28);
-   p.box(a,1+j,5,1,i%2?j>4?cream[4]:white:j>4?ruby:'ff7962');
+ // A single arched canvas with alternating panels and rolled hems.
+ for(let j=0;j<8;j++){
+  const span=[5,8,10,11,12,12,12,12][j];
+  for(let i=-span;i<=span;i++){
+   const stripe=Math.min(4,Math.floor((i+span)*5/(span*2+1)));
+   const lit=j<3&&i<5;
+   p.dot(14+i,j+1,stripe%2?(j>5?cream[4]:white):j>5?ruby:lit?'ffad87':'f57869');
   }
-  p.oval(x+2,8,2,1,i%2?cream[4]:ruby);
+ }
+ for(let i=0;i<5;i++){
+  const x=4+i*5;
+  p.oval(x,8,2,2,i%2?cream[3]:'bd485a');
+  p.oval(x,7,2,2,i%2?white:'fa7469');
  }
  p.rim(ink);
 }
@@ -93,14 +106,14 @@ for(const name of ['appleTrug','oreCrate','freightCase','winchSpool','sluiceWeig
 }
 for(const open of [false,true]){
  const p=sprite(open?'chestOpen':'chestClosed',17,17),y=open?1:5;
- timber(p,1,8,15,8);p.box(2,y+1,13,5,ruby);p.box(3,y,11,1,gold);
- p.box(1,y+2,15,1,'ff9560');p.box(1,y+4,15,1,ink);
+ timber(p,1,8,15,8);p.softBox(1,y,15,7,3,bark[1]);p.softBox(2,y,13,6,3,ruby);p.box(5,y,7,1,gold);
+ p.box(3,y+2,11,1,'ff9560');p.box(2,y+4,13,1,bark[1]);
  if(open)p.box(2,6,13,4,ink);
  for(const x of [2,13]){
   p.box(x,y+1,2,13-y,gold);p.box(x,y+1,1,12-y,butter);
   p.box(x,9,2,1,bark[0]);
  }
- p.box(6,9,5,5,ink);p.box(6,9,5,3,butter);p.dot(8,11,ink);p.rim(ink);
+ p.oval(8,11,3,3,bark[1]);p.oval(8,11,2,2,gold);p.oval(8,10,2,1,butter);p.box(8,10,1,3,ink);p.rim(ink);
 }
 for(const lit of [false,true]){
  const p=sprite(lit?'lampOn':'lampOff',15,19);

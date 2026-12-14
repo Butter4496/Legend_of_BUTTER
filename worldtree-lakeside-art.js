@@ -1,6 +1,6 @@
 import {environmentScenery} from './worldtree-environment-art.js?v=soft332';
-import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
-import {polygon,stroke,rect,sample} from './worldtree-fieldcraft-art.js?v=soft332';
+import {drawWorldObject} from './worldtree-object-ink.js?v=round333';
+import {polygon,stroke,rect,sample} from './worldtree-fieldcraft-art.js?v=round333';
 import {LAKE_CHANNEL,lakeFloodCell} from './worldtree-journey-world.js?v=flow331';
 
 const T=32,TAU=Math.PI*2;

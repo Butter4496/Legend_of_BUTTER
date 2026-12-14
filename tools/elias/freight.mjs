@@ -7,14 +7,14 @@ for(const [name,mark,palette] of [
  ['pressBox','1--1---/21-21--/321321-/-32321-/321321-/21-21--/1--1---',[ink,ink,'e75539',butter]],
  ['orchardBox','---1-22/---122-/-33133-/3443333/3433331/3333311/-11311-',[ink,'8c2943',leaf[4],'e63741','ffeb8b']]
 ]){
- const {box,dot,line,stamp}=sprite(name,16,18,8,13);
+ const {box,softBox,dot,line,stamp}=sprite(name,16,18,8,13);
  for(const x of [2,10]){
   box(x,13,4,5,ink);box(x+1,15,2,2,iron[2]);dot(x+1,15,iron[4]);
  }
- box(0,4,16,11,ink);box(1,2,14,13,ink);box(2,0,12,15,ink);
- box(2,1,12,3,bark[4]);box(1,3,14,1,bark[2]);box(4,2,8,1,bark[3]);
+ softBox(0,0,16,15,4,bark[0]);
+ softBox(2,1,12,3,1,bark[4]);box(1,3,14,1,bark[2]);box(4,2,8,1,bark[3]);
  for(const a of [3,7,11])line(a+1,1,a,3,bark[1]);
- box(1,5,14,9,bark[1]);
+ softBox(1,5,14,9,2,bark[1]);
  for(const x of [2,6,10]){
   box(x,5,3,8,bark[2]);box(x,6,1,6,bark[3]);dot(x+1,10,bark[3]);
  }
@@ -75,7 +75,9 @@ for(const [id,p] of Object.entries(strata))for(let i=0;i<4;i++){
  for(const [cx,cy,w,h] of [[11,17,11,12],[31,15,12,13],[19,19,10,10],[34,23,8,6],[5,24,6,6]]){
   const k=(seed+cx*13)%7,t=cy-h+k-2;
   for(let y=t;y<=cy+3;y++){
-   const j=y-t,left=cx-w+Math.max(0,6-k%3-j)+Math.floor(j/6),right=cx+w-Math.max(0,5-j)-Math.floor(j/4);
+   const j=y-t,curve=Math.sqrt(1-((j+.5)/(cy+4-t)*2-1)**2);
+   const reach=Math.round(w*(.27+.73*curve));
+   const left=cx-reach+Math.floor(j/7),right=cx+reach-Math.floor(j/8);
    const mid=cx+k-4-Math.floor(j/4);
    box(left,y,right-left,1,p[0]);
    if(j<1||y===cy+3)continue;

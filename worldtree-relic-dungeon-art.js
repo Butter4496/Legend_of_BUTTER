@@ -1,6 +1,6 @@
 import {bridgeCount,energy,eyeRadius,forgeIndex,mirrors,mirrorAngles,rails,rayPath,receiver,spans,sun,trialDone,trialSolid,watchers,wisps} from './worldtree-relic-trials.js?v=flow331';
 import {activeDevice,bars,relayOpen} from './worldtree-relic-relay.js?v=var330';
-import {vaultDepth,vaultInlay} from './worldtree-room-backdrop.js?v=soft332';
+import {vaultDepth,vaultInlay} from './worldtree-room-backdrop.js?v=round333';
 import {templeWall} from './worldtree-environment-masonry.js?v=soft332';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=soft332';
 import {relicConduit,relicFloorPath} from './worldtree-relic-layout.js?v=flow331';
@@ -11,9 +11,9 @@ import {relicCastFrame,relicCastPose} from './worldtree-relic-cast-art.js?v=cycl
 import {ifritCombatFrame} from './worldtree-ifrit-art.js?v=cycles308';
 import {bossWalkFrame} from './worldtree-boss-walk.js?v=walk306';
 import {npcFrame,residentShadow} from './worldtree-npc-art.js?v=duels295';
-import {erpin} from './worldtree-journey-scenery.js?v=soft332';
+import {erpin} from './worldtree-journey-scenery.js?v=round333';
 import {RELIC_DUNGEONS,relicHint,relicGiftReady,relicDeviceCleared,relicBossPosition,relicLampLifts} from './worldtree-relic-dungeons.js?v=flow331';
-import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=flow331';
+import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=round333';
 import {bossOpen} from './worldtree-boss-cycles.js?v=cycles308';
 import {bossPose} from './worldtree-boss-feedback.js?v=impact309';
 
@@ -56,10 +56,10 @@ export function relicFloor(c,map,art){
   box(c,l,t,T,T,floor);
   const material=materialFill(c,art,'relic'+room.id[0].toUpperCase()+room.id.slice(1),l,t,T,T);
   if(!material){box(c,l+1,t+1,30,30,(x+y)%2?'#ffffff08':'#2e1e270b');box(c,l,t+31,32,1,'#30263135');}
-  if(row[x-1]!=='.'){box(c,l,t,6,T,'#25163036');box(c,l,t,2,T,'#25163047');}
-  if(row[x+1]!=='.')box(c,l+28,t,4,T,'#25163033');
+  if(row[x-1]!=='.'){box(c,l,t,4,T,'#25163025');box(c,l,t,1,T,'#25163037');}
+  if(row[x+1]!=='.')box(c,l+29,t,3,T,'#25163028');
   if(map.tiles[y-1]?.[x]!=='.'){
-   box(c,l,t,32,5,'#30263155');box(c,l,t+5,32,1,'#ffffff28');
+   box(c,l,t,32,4,'#3026313d');
   }
   if(map.tiles[y+1]?.[x]!=='.')box(c,l,t+29,32,3,'#241c285a');
   if((x*17+y*13)%11<3){
@@ -233,6 +233,9 @@ function sparks(c,s,p,quiet){
   box(c,x+dir*11,y-10+dy,2,2,'#fff7b0');box(c,x+dir*8,y+dy,2,2,'#ffbd5a');
  }
 }
+function inset(c,x,y,w,h,r,color){
+ c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();
+}
 function forge(c,s,quiet){
  const stops=rails.map(center),index=forgeIndex(s);
  for(const dy of [-4,4]){
@@ -241,7 +244,7 @@ function forge(c,s,quiet){
  }
  for(const [i,[x,y]] of stops.entries()){
   if(i===3){
-   box(c,x-13,y-13,26,26,ink);box(c,x-11,y-11,22,22,'#e87935');box(c,x-9,y-9,18,18,'#753b45');
+   inset(c,x-13,y-13,26,26,8,ink);inset(c,x-12,y-12,24,24,7,'#e87935');inset(c,x-9,y-9,18,18,6,'#753b45');
    for(const d of [-1,1])for(const j of [-1,1])box(c,x+9*d-2,y+9*j-2,4,4,'#ffe386');
   }else jewel(c,x,y,'#bc7a4c',4);
  }
@@ -259,8 +262,8 @@ function forge(c,s,quiet){
  const u=e?Math.min(1,(s.clock-e.t)/e.life):1;
  const block=e?{x:e.from.x+(e.at.x-e.from.x)*u,y:e.from.y+(e.at.y-e.from.y)*u}:rails[index];
  const [x,y]=center(block);
- box(c,x-13,y-11,26,25,ink);box(c,x-11,y-9,22,21,'#554050');
- box(c,x-11,y-14,22,21,'#aa7363');box(c,x-9,y-12,18,17,'#654555');
+ inset(c,x-13,y-12,26,26,7,'#573d4c');inset(c,x-12,y-10,24,23,6,'#835759');
+ inset(c,x-12,y-14,24,23,7,'#bb846b');inset(c,x-9,y-12,18,17,6,'#654555');
  for(const d of [-1,1])for(const j of [-1,1])box(c,x+d*10-1,y-4+j*9,3,3,'#ffd088');
  jewel(c,x,y-3,index===3?'#d6ff95':'#ff903f',7);
  if(index===3||e)sparks(c,s,block,quiet);
@@ -290,7 +293,8 @@ function spanArt(c,s,art,quiet){
    c.restore();
   }
   const [x,y]=center(span.from);
-  box(c,x-11,y-11,22,22,ink);box(c,x-9,y-9,18,18,'#985952');
+  inset(c,x-11,y-11,22,23,9,'#633f52');inset(c,x-10,y-10,20,20,8,'#e4a561');
+  inset(c,x-9,y-9,18,18,7,'#925554');box(c,x-4,y-10,7,1,'#ffdda3');
   c.save();c.translate(x,y);if(vertical)c.rotate(-Math.PI/2);
   for(const d of [-1,1])for(let j=0;j<6;j++)box(c,2-j,d*j-1,3,3,on?'#cfdfa8':'#ffda83');
   c.restore();
@@ -388,7 +392,7 @@ function trialArt(c,s,map,art,quiet,hero){
   c.restore();
   for(const [i,q]of mirrors.entries()){
    const [x,y]=center(q),dy=bits&(1<<i)?-1:1;
-   box(c,x-13,y-13,26,26,ink);box(c,x-11,y-11,22,22,'#875554');
+   inset(c,x-13,y-13,26,26,8,'#604250');inset(c,x-12,y-12,24,24,7,'#996452');
    for(let k=-9;k<=9;k++){box(c,x+k-1,y+k*dy-3,3,7,'#4d4254');box(c,x+k-1,y+k*dy-2,3,4,'#87cced');box(c,x+k,y+k*dy-2,1,2,'#fffde5');}
    for(const d of [-1,1])jewel(c,x+d*10,y+dy*d*10,'#ffdf9d',4);
   }

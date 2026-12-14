@@ -15,7 +15,7 @@ import '../tools/elias/harvest.mjs';
 import '../tools/elias/freight.mjs';
 
 test('Elias atlas matches its authored pixel grid, including opacity, pivots and transparent packing gutters',async()=>{
- const png=await readFile(new URL('../assets/worldtree-environment/elias332.png',import.meta.url));
+ const png=await readFile(new URL('../assets/worldtree-environment/elias333.png',import.meta.url));
  const [width,height]=ELIAS_SIZE;
  assert.equal(ELIAS_DENSITY,density);assert.equal(density,2);
  assert.ok(width*height*4<=6*1024*1024);
@@ -82,4 +82,18 @@ test('corner sampling preserves isolated details and never rounds the shared sea
  const oak=finishCell('oak',corner),stone=finishCell('bow_wall',corner);
  assert.equal(oak[0]&255,72);assert.equal(oak[7]&255,255);
  assert.equal(stone[0]&255,255);assert.equal(stone[4],0);
+});
+test('only generated rims taper, especially beside an already dark silhouette',()=>{
+ const outline='362947',rim=Uint8Array.of(0,1,0,1,0,1,0,1,0);
+ for(const [color,alpha] of [['48334e',36],['efd581',82]]){
+  const data=[[null,outline,null],[outline,color,outline],[null,outline,null]];
+  const frame={w:3,h:3,data},plain=finishCell('oak',frame),soft=finishCell('oak',{...frame,rim});
+  assert.equal(soft[0],0);
+  for(const index of [2,12,17,32]){
+   assert.equal(plain[index]&255,255);
+   assert.equal(soft[index]&255,alpha);
+  }
+  for(const index of [8,13,16,26])assert.equal(soft[index]&255,255);
+  for(const index of [14,15,20,21])assert.equal(soft[index],plain[index]);
+ }
 });

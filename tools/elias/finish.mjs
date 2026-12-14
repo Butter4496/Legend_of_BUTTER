@@ -1,6 +1,6 @@
 // Two samples per authored dot let a diagonal turn halfway through a dot.
-// Only corners change. Straight lines, eyes of lamps, latches and other
-// single dots stay on the original grid. No filtering of the game canvas.
+// Preserve straight seams, lamp eyes and latches. Only the extra rim put
+// on by sprite.rim gets a tapered outer half. No game-canvas processing.
 export const density=2;
 const wall=/_(wall|jamb|trim|sill|corner)$/;
 const plant=/^(oak|alder|willow|youngOak|orchard(Low)?$|hedge|heath|roundBush|fir|ashfir|ashLean|grass|fern|boxwood|rootMass|rootArch)/;
@@ -25,7 +25,25 @@ function corner(base,other){
  const tint=k=>mix(base>>>k&255,other>>>k&255,.69);
  return ((tint(24)<<24)|(tint(16)<<16)|(tint(8)<<8)|255)>>>0;
 }
-export function finishCell(name,{w,h,data}){
+function taper(out,start,stride,src,rim,x,y,w){
+ // A dark hand-drawn border already provides most of the silhouette.
+ // Let the wood, foliage or stone show through instead of doubling it.
+ const inside=(i,j)=>src[j]?.[i]&&!rim[j*w+i]?src[j][i]:0;
+ const n=inside(x,y-1),e=inside(x+1,y),s=inside(x,y+1),wst=inside(x-1,y);
+ const color=n||e||s||wst;
+ if(!color)return;
+ const value=((color>>>24)+2*(color>>>16&255)+(color>>>8&255))/4;
+ const weight=value<96?.53:.19;
+ for(let j=0;j<2;j++)for(let i=0;i<2;i++){
+  const k=start+j*stride+i,v=out[k];
+  if(!(v&255))continue;
+  const outer=!(i?e:wst)&&!(j?s:n);
+  const component=shift=>mix(v>>>shift&255,color>>>shift&255,weight);
+  const alpha=outer?Math.round((v&255)*(value<96?.14:.32)):v&255;
+  out[k]=(component(24)<<24)|(component(16)<<16)|(component(8)<<8)|alpha;
+ }
+}
+export function finishCell(name,{w,h,data,rim}){
  const src=data.map(row=>row.map(hex=>pigment(hex,name)));
  const out=new Uint32Array(w*h*4);
  const tiled=wall.test(name);
@@ -37,6 +55,7 @@ export function finishCell(name,{w,h,data}){
   out[start+1]=bend&&a===b&&a!==v?corner(v,a):v;
   out[start+2*w]=bend&&c===d&&c!==v?corner(v,c):v;
   out[start+2*w+1]=bend&&c===b&&c!==v?corner(v,c):v;
+  if(rim?.[y*w+x])taper(out,start,2*w,src,rim,x,y,w);
  }
  return out;
 }

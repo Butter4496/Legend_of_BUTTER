@@ -1,5 +1,5 @@
-import {rect,stroke,polygon} from './worldtree-fieldcraft-art.js?v=soft332';
-import {journeyEmblem,enamelNames} from './worldtree-waymarks.js?v=soft332';
+import {rect,stroke,polygon} from './worldtree-fieldcraft-art.js?v=round333';
+import {journeyEmblem,enamelNames} from './worldtree-waymarks.js?v=round333';
 import {signpostLayout} from './worldtree-signposts.js?v=sign288';
 
 // Painted destinations are shared with the notebook; the arrow belongs to the wooden arm.
@@ -76,13 +76,14 @@ const arrows={
 const postSprites=new WeakMap();
 function signArm(c,arm,y,live){
  const west=arm.face==='left',east=arm.face==='right',x=23;
- const l=x-16,r=x+16,tip=6;
- const edge=[[l+(west?tip:2),y-7],[r-(east?tip:2),y-7],[r,y-(east?1:5)],[r,y+(east?1:5)],[r-(east?tip:2),y+7],[l+(west?tip:2),y+7],[l,y+(west?1:5)],[l,y-(west?1:5)]];
- polygon(c,edge.map(([a,b])=>[a,b+2]),'#80434a','#432740');
- polygon(c,edge,live?'#ffe576':'#e49a53','#392946');
- stroke(c,[[l+5,y-6],[x-1,y-6],[x+2,y-5],[r-5,y-6]],live?'#fff7cd':'#ffd27a');
- rect(c,l+5,y+5,8,1,'#994844');rect(c,r-7,y+4,3,1,'#994844');
- const ax=west?l+3:r-10,emblemX=west?x+5:x-5;
+ const l=x-16,r=x+16;
+ // One outer stroke for the rounded board, including its bottom lip.
+ c.beginPath();c.roundRect(l,y-7,32,16,6);c.fillStyle='#aa644a';c.fill();
+ c.strokeStyle='#684250';c.lineWidth=1;c.stroke();
+ c.beginPath();c.roundRect(l+.5,y-6.5,31,13,5);c.fillStyle=live?'#ffe576':'#ecab66';c.fill();
+ stroke(c,[[l+4,y-5],[l+6,y-6],[r-7,y-6],[r-4,y-5]],live?'#fff7cd':'#ffe29b');
+ rect(c,l+6,y+5,7,1,'#b57354');rect(c,r-8,y+4,3,1,'#b57354');
+ const ax=west?l+3:r-11,emblemX=west?x+5:x-5;
  for(const [row,line] of arrows[arm.face].entries())for(let col=0;col<line.length;col++){
   if(line[col]==='#')rect(c,ax+col,y-3+row,1,1,'#382042');
  }
@@ -96,8 +97,8 @@ function signArm(c,arm,y,live){
 }
 function makePost(post,active){
  const layout=signpostLayout(post),extra=layout.extra;
- const cv=document.createElement('canvas');cv.width=layout.width;cv.height=layout.height;
- const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
+ const cv=document.createElement('canvas');cv.width=layout.width*2;cv.height=layout.height*2;
+ const c=cv.getContext('2d');c.scale(2,2);c.imageSmoothingEnabled=true;
  const top=post.arms.length===1?25:8;
  // Shadow, split footing and exposed length below the planks give the post a ground plane.
  c.fillStyle='rgba(72,64,54,.30)';c.beginPath();c.ellipse(25,50+extra,10,2.5,0,0,Math.PI*2);c.fill();
@@ -114,7 +115,7 @@ export function drawSignpost(c,post,lead,x,feet){
  let sprite=variants.get(active);if(!sprite){sprite=makePost(post,active);variants.set(active,sprite);}
  const layout=signpostLayout(post);
  const smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;
- c.drawImage(sprite,Math.round(x-layout.center),Math.round(feet-layout.foot));c.imageSmoothingEnabled=smooth;
+ c.drawImage(sprite,Math.round(x-layout.center),Math.round(feet-layout.foot),layout.width,layout.height);c.imageSmoothingEnabled=smooth;
 }
 function thought(c,x,y,id){
  polygon(c,[[x-16,y-7],[x-12,y-11],[x+10,y-11],[x+16,y-6],[x+16,y+6],[x+11,y+10],[x-10,y+10],[x-16,y+6]],'#f6ecd0','#938877');

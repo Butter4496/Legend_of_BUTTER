@@ -30,7 +30,7 @@ function wall(p,x,y,w,h,m=stone){
 function spire(p,x,y,r,h,pal){
  // Scalloped tile courses widen towards the flared eaves.
  for(let i=0;i<h;i++){
-  const span=Math.floor(r*(i/h)**1.65)+1;
+  const span=Math.max(1,Math.round(r*Math.sin((i/h)**.82*Math.PI*.58)));
   for(let j=-span;j<=span;j++){
    const n=j/span,tone=n<-.7?3:n<-.35?4:n<.13?3:n<.65?2:1;
    const seam=(i+(j%3===0?1:0))%4===0;
@@ -42,14 +42,17 @@ function spire(p,x,y,r,h,pal){
 }
 function gable(p,x,y,r,h,pal){
  for(let i=0;i<=h;i++){
-  const span=r-Math.ceil((h-i)*.51);
+  const span=r-Math.round(h*.52*(1-Math.sqrt(1-(1-i/h)**2)));
   for(let j=-span;j<=span;j++){
    const seam=(j+64+((i>>2)%2)*3)%6,edge=(i%4===3&&seam>0)||(i%4===2&&seam===0);
    const shade=j>span-6?1:j<-span+5?3:2;
    p.dot(x+j,y+i,pal[edge?shade-1:i%4===0||seam===1?shade+1:shade]);
   }
  }
- p.box(x-r,y+h+1,r*2+1,2,ink);p.box(x-r+1,y+h+1,2*r-2,1,pal[4]);
+ p.softBox(x-r,y+h,r*2+1,4,2,pal[1]);
+ for(let u=x-r+3;u<x+r-1;u+=6){
+  p.oval(u,y+h+1,3,2,pal[1]);p.oval(u,y+h,3,2,pal[2]);p.box(u-2,y+h-1,3,1,pal[4]);
+ }
  p.box(x-r+Math.ceil(h/2),y,2*r-h,1,pal[4]);
 }
 function planter(p,x,y){
@@ -72,8 +75,13 @@ function planter(p,x,y){
  }
  wall(p,26,21,33,31);
  for(let i=0;i<17;i++){
-  p.box(42-i,5+i,1+i*2,1,jade[1]);
-  if(i>2)p.box(44-i,5+i,2*i-3,1,stone[5]);
+  const a=Math.round(16*Math.sqrt(1-(1-i/16)**2));
+  p.box(42-a,5+i,1+a*2,1,jade[1]);
+  if(i>1)p.box(44-a,5+i,2*a-3,1,stone[5]);
+ }
+ for(const d of [-1,1]){
+  p.line(42+d*6,10,42+d*11,14,stone[3]);p.line(42+d*11,14,42+d*13,20,stone[3]);
+  p.oval(42+d*11,17,1,1,gold);
  }
  p.box(24,22,37,2,stone[2]);p.box(25,22,35,1,white);
  portal(p,42,51,8,stone);
@@ -91,9 +99,13 @@ function planter(p,x,y){
  wall(p,4,31,61,34);gable(p,34,15,32,16,jade);
  for(const x of [10,58])pane(p,x,42,4,17);
  for(let i=0;i<=29;i++){
-  const r=Math.floor(21*(i/29)**1.28);
+  const r=Math.round(21*Math.sqrt(1-(1-i/29)**2));
   p.box(34-r,3+i,r*2+1,1,jade[1]);
   if(r>2)p.box(36-r,3+i,r*2-3,1,stone[4]);
+ }
+ for(const d of [-1,1]){
+  p.line(34+d*7,7,34+d*13,12,stone[3]);p.line(34+d*13,12,34+d*17,20,stone[3]);
+  p.oval(34+d*12,12,1,1,gold);
  }
  wall(p,15,31,39,35);
  for(const x of [16,52]){
@@ -125,11 +137,19 @@ for(const hut of [false,true]){
   wall(p,45,6,8,20,cream);p.box(44,5,10,3,bark[1]);p.box(44,5,10,1,bark[3]);
   gable(p,32,9,30,20,jade);
   for(let i=0;i<25;i++){
-   const r=Math.round(i*.8);p.box(32-r,2+i,2*r+1,1,bark[0]);
+   const r=Math.round(19*Math.sqrt(1-(1-i/24)**2));p.box(32-r,2+i,2*r+1,1,bark[1]);
    if(r>1)p.box(34-r,2+i,r*2-3,1,bark[2]);
    if(r>3)p.box(36-r,2+i,r*2-7,1,cream[4]);
   }
-  p.box(13,27,39,3,bark[0]);p.box(14,27,37,1,bark[3]);
+  // A paired wheat sprig in the round transom over the bakery.
+  for(const d of [-1,1]){
+   p.line(32,16,32+6*d,9,bark[3]);
+   for(let i=0;i<3;i++){
+    p.oval(32+d*(2*i+1),13-i*2,1,2,gold);
+    p.oval(32+d*(4+i*2),14-2*i,2,1,bark[3]);
+   }
+  }
+  p.softBox(13,27,39,3,2,bark[1]);p.box(15,27,35,1,bark[3]);
   p.oval(32,24,12,7,bark[0]);p.oval(32,24,11,6,bark[2]);p.oval(32,24,10,5,bark[1]);
   p.oval(32,24,8,3,gold);p.oval(31,23,7,2,butter);
   for(const x of [27,31,35])p.line(x,24,x+2,21,bark[2]);
@@ -138,16 +158,16 @@ for(const hut of [false,true]){
   }
  }else{
   for(let x=-30;x<=30;x++){
-   const y=2+Math.round(.8*Math.abs(x)),e=35+Math.round((x+32)%5*.5);
+   const y=2+Math.round(24*(1-Math.sqrt(1-(x/30)**2))),e=35+Math.round((x+32)%5*.5);
    p.box(x+32,y,1,e-y,bark[1]);p.box(x+32,y+1,1,e-y-5,gold);
    p.box(x+32,y+1,1,3+(x+32)%5,butter);
    p.box(x+32,e-8,1,3,bark[3]);if(x%3)p.box(x+32,e-4,1,3,bark[2]);
   }
   for(const x of [10,19,45,54]){
-   const t=9+Math.floor(Math.abs(x-32)*.8);p.box(x,t,2,34-t,bark[2]);p.box(x,t,1,33-t,bark[4]);
+   const t=4+Math.round(24*(1-Math.sqrt(1-((x-32)/30)**2)));p.box(x,t,2,34-t,bark[2]);p.box(x,t,1,33-t,bark[4]);
   }
   for(let i=0;i<21;i++){
-   const a=Math.round(i*.73);p.box(32-a,9+i,2*a+1,1,bark[1]);
+   const a=Math.round(15*Math.sqrt(1-(1-i/20)**2));p.box(32-a,9+i,2*a+1,1,bark[1]);
    if(a>2)p.box(34-a,9+i,2*a-3,1,white);
   }
   pane(p,32,22,3,5,cream);

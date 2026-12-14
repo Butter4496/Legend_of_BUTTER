@@ -11,13 +11,23 @@ export const plum=['493451','643960','8c4d7e','aa6396','d975a9','ffbca6'];
 export function sprite(name,w,h,px=Math.floor(w/2),py=h-1){
  const data=Array.from({length:h},()=>Array(w).fill(null));
  if(frames.has(name))throw Error(name);
- frames.set(name,{data,w,h,px,py});
+ const frame={data,w,h,px,py};
+ frames.set(name,frame);
  function dot(x,y,col){
   x=Math.round(x);y=Math.round(y);
   if(x>=0&&x<w&&y>=0&&y<h)data[y][x]=col;
  }
  function box(x,y,width,height,col){
   for(let j=0;j<height;j++)for(let i=0;i<width;i++)dot(x+i,y+j,col);
+ }
+ // Rounded silhouettes for woodwork and stone, in source coordinates.
+ function softBox(x,y,width,height,radius,col){
+  const r=Math.min(radius,Math.floor(width/2),Math.floor(height/2));
+  for(let j=0;j<height;j++){
+   const dy=Math.max(0,r-.5-Math.min(j,height-1-j));
+   const inset=Math.round(r-Math.sqrt(r*r-dy*dy));
+   box(x+inset,y+j,width-2*inset,1,col);
+  }
  }
  function line(x,y,u,v,col){
   const n=Math.max(1,Math.abs(u-x),Math.abs(v-y));
@@ -42,7 +52,9 @@ export function sprite(name,w,h,px=Math.floor(w/2),py=h-1){
   const outer=[];
   for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(!data[y][x]&&
    (data[y][x-1]||data[y][x+1]||data[y-1]?.[x]||data[y+1]?.[x]))outer.push([x,y]);
-  for(const [x,y]of outer)dot(x,y,col);
+  // Keep automatic ink separate from the hand-drawn interior accents.
+  frame.rim=new Uint8Array(w*h);
+  for(const [x,y]of outer){dot(x,y,col);frame.rim[y*w+x]=1;}
  }
- return {w,h,dot,box,line,oval,stamp,rim};
+ return {w,h,dot,box,softBox,line,oval,stamp,rim};
 }

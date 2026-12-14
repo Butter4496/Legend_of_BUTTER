@@ -63,8 +63,8 @@ export function relicDeviceGround(c,s,device,lit,quiet){
   if(tool==='bow'){
    if(!lit){
     c.save();c.translate(x,y);c.rotate(angle);
-    c.fillStyle='#563a3b';c.fillRect(-11,-12,22,24);
-    c.fillStyle='#c38751';c.fillRect(-9,-10,18,20);
+    ellipse(c,0,1,12,12,'#a66946','#68454a');
+    ellipse(c,0,-1,11,10,'#c38751','#ffd688');
     chevron(c,0,1,0,'#724443',7);chevron(c,0,-1,0,'#fff0a2',7);
     c.restore();
    }

@@ -1,7 +1,7 @@
-import {masonryDepth} from './worldtree-room-backdrop.js?v=soft332';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=round333';
 import {materialFill} from './worldtree-environment-tiles.js?v=soft332';
 import {environmentProp,environmentFurniture,environmentRegional} from './worldtree-environment-art.js?v=soft332';
-import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
+import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=round333';
 import {alongPassage,distanceToEdge} from './worldtree-passages.js?v=secrets194b';
 // All field objects share Butter's top-left light and a pivot on the collision cell.
 const T=32, CELL=64, PIVOT=58;

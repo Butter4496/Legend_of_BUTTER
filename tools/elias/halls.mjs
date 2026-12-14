@@ -28,20 +28,21 @@ for(const [id,[m,shade,main,light,stamp]]of Object.entries(halls)){
    box(0,10,16,2,m[0]);box(0,10,16,1,main);box(2,10,4,1,light);
   }
   if(face==='trim'){
-   box(2,2,12,13,m[0]);box(3,2,10,12,m[3]);box(3,2,10,1,m[5]);
-   box(4,4,8,8,shade);p.stamp(4,4,stamp,[null,shade,main,light]);
-   box(3,13,10,1,m[2]);box(2,14,12,1,m[4]);
+   p.softBox(2,1,12,14,5,m[1]);p.softBox(3,2,10,12,4,m[3]);box(6,2,4,1,m[5]);
+   p.softBox(4,4,8,8,2,shade);p.stamp(4,4,stamp,[null,shade,main,light]);
+   box(5,13,6,1,m[2]);box(4,14,8,1,m[4]);
   }else if(face==='jamb'||face==='corner'){
-   box(0,0,16,16,m[0]);box(1,0,13,16,m[2]);box(2,0,9,16,m[3]);
-   box(2,0,2,16,m[4]);box(11,0,1,16,m[1]);
-   box(1,0,13,1,m[4]);box(2,15,12,1,m[1]);
-   box(6,3,2,10,m[2]);box(8,3,1,9,m[4]);dot(7,2,m[2]);dot(6,13,m[2]);
+   // A continuous half-column, with a short collar at the join.
+   box(0,0,16,16,m[1]);box(1,0,13,16,m[2]);box(2,0,9,16,m[3]);
+   box(3,0,2,16,m[4]);box(12,0,1,16,m[1]);
+   p.softBox(1,1,13,3,1,m[3]);box(2,1,10,1,m[4]);box(3,2,4,1,m[5]);
+   box(2,15,12,1,m[2]);box(4,6,1,6,m[5]);
    if(face==='corner'){
-    // Chamfered caps with a recessed round boss.
-    box(0,0,16,16,m[0]);box(2,1,12,14,m[1]);box(1,2,14,11,m[2]);
-    box(2,2,12,10,m[3]);box(3,1,10,1,m[4]);box(1,3,1,8,m[4]);
-    box(3,2,6,1,m[5]);box(3,12,10,1,m[2]);
-    p.oval(8,7,4,4,m[2]);p.oval(8,7,3,3,m[3]);p.oval(7,6,2,2,m[4]);dot(7,5,m[5]);
+    box(0,0,16,16,null);
+    p.softBox(0,0,16,16,7,m[1]);p.softBox(0,0,16,14,7,m[2]);
+    p.softBox(1,0,14,12,6,m[3]);p.softBox(2,1,11,9,4,m[4]);
+    p.oval(8,6,4,4,m[3]);p.oval(7,5,3,3,m[4]);p.oval(6,4,1,1,m[5]);
+    box(4,11,6,1,m[4]);dot(3,10,m[4]);
    }
   }else if(face==='sill'){
    box(0,2,16,11,m[2]);box(0,2,16,7,m[3]);box(0,2,16,1,m[5]);
@@ -52,19 +53,27 @@ for(const [id,[m,shade,main,light,stamp]]of Object.entries(halls)){
 for(const name of ['archOpen','archLocked']){
  const p=sprite(name,18,18,9,9);
  const {box}=p;
- box(1,1,16,16,ink);box(3,2,12,12,'231933');
+ // Vaulted door, with a shared sill for the four rotations.
+ for(const [i,col] of [stone[1],stone[4],stone[2],'30263f'].entries()){
+  const r=8-i;
+  p.oval(9,8,r,r,col);box(9-r,8,2*r+1,8,col);
+ }
+ p.oval(9,2,2,2,gold);p.box(8,1,3,1,butter);
  if(name==='archLocked'){
-  for(const x of [4,7,10,13]){box(x,2,2,12,stone[2]);box(x,2,1,12,stone[4]);}
-  box(3,6,12,4,bark[1]);box(3,6,12,1,gold);
+  for(const x of [4,7,10,13]){
+   const y=x===4||x===13?6:4;
+   box(x,y,2,15-y,stone[2]);box(x,y,1,15-y,stone[4]);
+  }
+  p.softBox(3,8,13,3,1,bark[1]);box(4,8,11,1,gold);
  }else{
-  for(let i=0;i<3;i++)box(5-i,9+2*i,8+2*i,1,stone[i+1]);
-  p.stamp(6,3,'--11--/-1111-/11--11',[null,white]);
+  for(let i=0;i<3;i++)box(5-i,10+2*i,9+2*i,1,stone[i+1]);
+  p.stamp(6,5,'--111--/-11111-/11---11',[null,white]);
  }
- for(const x of [1,14]){
-  box(x,3,3,11,stone[2]);box(x,4,1,10,stone[4]);
-  for(const y of [2,13]){box(x-1,y,5,3,ink);box(x,y,3,2,gold);box(x,y,2,1,white);}
+ for(const x of [1,15]){
+  box(x,8,3,8,stone[2]);box(x,8,1,7,stone[4]);
+  for(const y of [7,14]){p.softBox(x-1,y,4,3,1,gold);box(x,y,2,1,white);}
  }
- box(4,15,10,1,cream[4]);
+ p.softBox(3,15,13,3,1,stone[1]);box(4,15,11,1,cream[4]);
 }
 
 // Raised back-wall niches use the same small crest as the lintel below.
@@ -72,7 +81,7 @@ for(const name of ['archOpen','archLocked']){
 for(const [id,[m,shade,main,light,stamp]] of Object.entries(halls)){
  const p=sprite(id+'_niche',24,25,12,25),{box,dot,line}=p;
  for(let y=2;y<24;y++){
-  const a=Math.max(3,12-Math.floor((y-1)*1.35));
+  const a=3+Math.round(9*(1-Math.sqrt(1-Math.max(0,1-(y-1)/9)**2)));
   box(a,y,24-a*2,1,m[0]);
   if(a<10){box(a+1,y,22-2*a,1,m[2]);dot(a+1,y,m[3]);}
   if(y>6)box(6,y,12,1,shade);
@@ -81,11 +90,11 @@ for(const [id,[m,shade,main,light,stamp]] of Object.entries(halls)){
   box(x,10,4,14,m[0]);box(x+1,10,2,13,m[2]);box(x+1,11,1,10,m[4]);
   for(const y of [9,20]){box(x-1,y,6,3,m[1]);box(x,y,4,1,m[4]);}
  }
- for(const side of [-1,1]){
-  const x=side<0?2:21;
-  line(11,1,x,8,m[0]);line(11,2,x,9,m[4]);line(11,3,x,10,m[1]);
+ for(const [i,color] of [m[1],m[4],m[2]].entries()){
+  p.oval(12,10,10-i,9-i,color);
  }
- box(8,8,8,11,m[0]);p.stamp(8,10,stamp,[null,shade,main,light]);
+ p.oval(12,11,6,6,shade);
+ p.softBox(8,8,8,11,3,shade);p.stamp(8,10,stamp,[null,shade,main,light]);
  box(5,19,14,2,m[1]);box(6,19,12,1,m[3]);box(1,23,22,2,m[0]);box(2,23,20,1,m[2]);
  dot(11,5,light);dot(12,5,main);
 }

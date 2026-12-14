@@ -6,13 +6,16 @@ const brass=['4b2c43','954249','d77335','f5ab32','ffdf6a','fff8cc'];
 const blue=['302658','444890','297bbb','4bb9db','90eff0','edffdf'];
 const red=['582340','8c2c4c','c54251','f26a55','ffb375','ffedb2'];
 const wood=[...bark,white];
-let b,l,d,o,rim;
+let b,l,d,o,soft,rim;
 function cell(name,w,h,pivot=h-1){
- ({box:b,line:l,dot:d,oval:o,rim}=sprite(name,w,h,Math.floor(w/2),pivot));
+ ({box:b,line:l,dot:d,oval:o,softBox:soft,rim}=sprite(name,w,h,Math.floor(w/2),pivot));
 }
 function panel(x,y,w,h,p){
- b(x,y,w,h,p[0]);b(x+1,y+1,w-2,h-2,p[1]);b(x+1,y+1,w-3,h-3,p[3]);
- b(x+1,y+1,w-3,1,p[4]);b(x+1,y+2,1,h-4,p[4]);b(x+2,y+h-3,w-4,1,p[2]);d(x+1,y+1,p[5]);
+ const r=Math.min(4,Math.floor(Math.min(w,h)/3));
+ soft(x,y,w,h,r,p[0]);soft(x+1,y+1,w-2,h-2,r-1,p[1]);soft(x+1,y+1,w-3,h-3,r-1,p[3]);
+ const a=Math.max(1,r-1);
+ b(x+a,y+1,w-2*a-1,1,p[4]);b(x+1,y+a+1,1,h-a-3,p[4]);
+ b(x+a+1,y+h-3,w-2*a-2,1,p[2]);d(x+a,y+1,p[5]);
 }
 function orb(x,y,a,p){
  o(x,y,a,a,p[0]);o(x,y,a-1,a-1,p[2]);o(x,y-1,a-1,a-2,p[3]);o(x-1,y-1,Math.max(0,a-2),Math.max(0,a-3),p[4]);d(x-1,y-1,white);
@@ -75,7 +78,7 @@ function leafPair(x,y,p){
 }
 function chipped(x,y,r,h,p){
  for(let j=0;j<h;j++){
-  const w=Math.round(r*Math.min(1,.43+1.5*j/h,1.48-j*.76/h));
+  const t=(j+.5)/h,w=Math.max(1,Math.round(r*Math.sqrt(1-(2*t-1)**2)));
   const a=x-w,z=x+w;
   b(a,y+j,2*w,1,p[1]);b(a+1,y+j,w+Math.floor(w*.33),1,p[2]);
   if(j<h*.65)b(a+1,y+j,w-1,1,p[3]);
@@ -362,7 +365,7 @@ for(const lit of [false,true]){
  cell('seal'+tag,17,17);drum(8,11,7,2,iron);gem(8,7,6,p);rim(ink);
  cell('eye'+tag,17,18);chipped(8,4,7,13,iron);o(8,9,6,4,ink);o(8,9,5,lit?1:3,lit?jade[4]:brass[4]);if(!lit)b(7,6,2,7,ink);rim(ink);
  cell('prism'+tag,15,21);panel(1,14,13,6,stone);gem(7,8,7,lit?brass:blue);rim(ink);
- cell('cleat'+tag,17,19);panel(5,8,7,10,wood);orb(8,6,6,p);o(8,6,3,3,ink);if(lit)for(const y of [10,12,14])b(2,y,13,1,butter);rim(ink);
+ cell('cleat'+tag,17,19);panel(5,8,7,10,wood);o(8,6,6,6,p[1]);o(8,5,6,5,p[3]);o(8,5,5,4,p[4]);o(8,6,4,4,p[1]);o(8,6,4,3,ink);b(5,1,4,1,white);if(lit)for(const y of [10,12,14])b(2,y,13,1,butter);rim(ink);
  cell('rock'+tag,19,19);
  if(lit){for(const [x,y]of [[5,11],[13,9],[11,15]])chipped(x,y,3,3,stone);}
  else{chipped(9,2,8,15,stone);l(11,2,7,8,ink);l(7,8,11,10,ink);l(11,10,8,16,ink);d(8,8,butter);}
@@ -399,7 +402,7 @@ for(const [name,p] of [['scree',stone],['slag',plum]]){
  for(let n=0;n<3;n++){
   cell(name+n,16,13);
   for(const [x,y,w,h] of [[1,11,13,3],[2+n,10,9,7+n],[8,11,6,4-n],[1,11,5,3+n]]){
-   b(x,y-h+2,w,h-1,p[1]);b(x+1,y-h+1,w-2,h-1,p[2]);
+   soft(x,y-h+2,w,h-1,3,p[1]);soft(x+1,y-h+1,w-2,h-1,3,p[2]);
    b(x+2,y-h,w-4,1,p[4]);b(x+1,y-h+1,w-3,1,p[3]);
    l(x+1,y-h+2,x,y-h+3,p[3]);d(x+3,y-1,p[1]);
   }

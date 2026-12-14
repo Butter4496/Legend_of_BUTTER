@@ -32,9 +32,14 @@ export function fruit(p,x,y){
 function tree(name,pal,lean=0,apples=false){
  const p=sprite(name,39,42),{oval,stamp,rim}=p;
  trunk(p,19,40,lean);
- oval(19,20,16,11,pal[1]);
+ oval(19,19,16,11,pal[1]);
+ // Lower lobes hang over the trunk, so the canopy reads as a cluster
+ // rather than a flat row of leaf stamps.
+ for(const [x,y,r] of [[7,22,5],[13,26,6],[23,27,6],[31,23,5]]){
+  oval(x,y,r,r,pal[1]);oval(x-1,y-1,r-1,r-1,pal[2]);
+ }
  // Clustered shoulders break the silhouette. Keep the overlap shadows cool.
- for(const [x,y,r,b,t] of [[9,24,7,6,3],[19,25,9,7,3],[29,24,7,6,3],[9,17,8,7,4],[28,17,9,8,4],[18,19,9,8,4],[12,11,8,7,4],[25,11,8,7,4],[19,8,9,7,5]]){
+ for(const [x,y,r,b,t] of [[8,23,7,7,3],[19,25,8,8,3],[30,22,7,7,3],[8,15,7,7,4],[29,15,8,8,4],[18,19,9,8,4],[11,10,7,7,4],[25,11,8,8,4],[18,8,8,7,5]]){
   bough(p,x+Math.round(lean*(20-y)/18),y,r,b,pal,t,x>17);
  }
  if(apples)for(const [x,y]of [[6,20],[15,13],[28,18],[20,26]])fruit(p,x,y);
@@ -49,7 +54,7 @@ for(const name of ['youngOak','orchardLow','hedge','hedgeBloom','heath','roundBu
  const young=name==='youngOak',fruiting=name==='orchardLow',tall=young||fruiting;
  const p=sprite(name,tall?29:27,tall?31:15),pal=name==='heath'?ash:leaf;
  if(tall)trunk(p,14,29,1);
- for(const [x,y,r,b,t]of (tall?[[9,14,8,7,3],[19,15,8,7,3],[18,10,8,6,4],[10,10,8,6,4],[14,8,8,7,5]]:[[7,9,6,4,4],[19,9,6,4,4],[13,7,7,6,5]]))bough(p,x,y,r,b,pal,Math.min(t,pal.length-1),x>14);
+ for(const [x,y,r,b,t]of (tall?[[9,14,8,7,3],[19,15,8,7,3],[18,10,8,6,4],[10,10,8,6,4],[14,8,8,7,5]]:[[7,8,6,5,4],[19,8,6,5,4],[13,7,7,6,5]]))bough(p,x,y,r,b,pal,Math.min(t,pal.length-1),x>14);
  if(fruiting){fruit(p,9,13);fruit(p,21,16);}
  if(name==='hedgeBloom')for(const x of [5,12,20])p.stamp(x-2,x===12?4:7,'--1--/-111-/11211/-111-/--1--',[null,white,gold]);
  p.rim(pal[0]);
@@ -67,6 +72,15 @@ for(const name of ['fir','firLean','ashfir','ashLean']){
    p.box(x+i,t,1,length,pal[1]);
    p.box(x+i,t,1,length-1,pal[i>3?2:3]);
    if(length>3)p.box(x+i,t,1,Math.min(length-2,i<=1?4:2),pal[i<=1?4:3]);
+  }
+  // Round off the tips of each skirt while leaving a tapered treetop.
+  if(!dead){
+   for(const j of [-1,0,1]){
+    const a=x+j*Math.round(r*.62),b=y+(j?8:7);
+    p.oval(a,b,Math.floor(r*.32),3,pal[1]);
+    p.oval(a,b-1,Math.floor(r*.32),3,pal[j>0?2:3]);
+    p.oval(a-1,b-2,Math.floor(r*.24),2,pal[j>0?3:4]);
+   }
   }
   if(!dead)for(const offset of [-r+4,-2,3]){
    const a=x+offset,b=y+Math.floor(Math.abs(offset)*.72)+1;
@@ -86,12 +100,17 @@ for(const name of ['snag','splitSnag']){
 for(const name of ['limestone','basalt','crag','basaltCrag']){
  const big=name.toLowerCase().includes('crag'),p=sprite(name,big?31:19,big?21:14),pal=name.toLowerCase().includes('basalt')?stone:['454055','786478','a58177','caaa80','f3d697','fff6c1'];
  function rock(x,y,r){
-  for(let i=-r;i<=r;i++){
-   const t=Math.floor(Math.max(Math.abs(i)-r*.44,0)*1.3);
-   p.box(x+i,y+t,1,r-t+1,pal[i>r*.45?1:2]);
-   p.box(x+i,y+t,1,Math.max(1,Math.floor(r*.32-i*.27)),pal[i>r*.45?3:4]);
+  const h=Math.ceil(r*.53);
+  p.oval(x,y+h,r,h,pal[1]);
+  p.oval(x-1,y+h-1,r-1,h-1,pal[2]);
+  p.oval(x-1,y+Math.floor(h*.68),r-2,Math.floor(h*.68),pal[3]);
+  p.oval(x-2,y+Math.floor(h*.53),Math.max(1,r-4),Math.max(1,Math.floor(h*.36)),pal[4]);
+  if(r>=7){
+   p.line(x+1,y+2,x-1,y+h,pal[2]);p.line(x-1,y+h,x+1,y+h+1,pal[2]);
+   p.box(x+3,y+h+1,2,1,pal[1]);
   }
-  p.line(x-r+2,y+3,x-1,y+1,pal[5]);p.box(x+2,y+r-2,2,2,pal[1]);
+  p.box(x-Math.floor(r*.52),y+1,Math.ceil(r*.46),1,pal[5]);
+  if(r>5){p.dot(x-2,y+2,pal[5]);p.box(x+2,y+h,2,1,pal[3]);}
  }
  if(big){rock(13,1,10);rock(22,10,7);rock(6,13,5);}else{rock(8,2,7);rock(13,7,4);}
  p.rim(pal[0]);

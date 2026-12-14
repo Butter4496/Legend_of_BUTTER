@@ -1,11 +1,11 @@
 import {strata,ledges} from './worldtree-strata.js?v=soft332';
-import {masonryDepth} from './worldtree-room-backdrop.js?v=soft332';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=round333';
 import {environmentHeritage,environmentProp} from './worldtree-environment-art.js?v=soft332';
 import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=soft332';
-import {OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
-import {rect,stroke,polygon,sample,banks,bankRim,sideDoor} from './worldtree-fieldcraft-art.js?v=soft332';
+import {OBJECT_EDGE} from './worldtree-object-ink.js?v=round333';
+import {rect,stroke,polygon,sample,banks,bankRim,sideDoor} from './worldtree-fieldcraft-art.js?v=round333';
 import {bowShelf,compassOpening} from './worldtree-neti.js?v=home100';
-import {restingBow} from './worldtree-relic-art.js?v=soft332';
+import {restingBow} from './worldtree-relic-art.js?v=round333';
 
 const T=32,ink='#554846',beam='#82634e',honey='#cfaa78';
 const timber={floor:'#ad916f',edge:'#534c4a',stone:'#9b7b5f',shade:'#423e3d',light:'#c8a578'};

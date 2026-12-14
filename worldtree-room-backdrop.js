@@ -96,9 +96,10 @@ export function vaultDepth(c,map,art,id,secret=false){
  for(const [j,row] of map.tiles.entries())for(let i=0;i<row.length;i++){
   if(!lip(i,j))continue;
   const x=i*32,y=j*32;
-  rect(c,x-4,y-4,42,54,p[0]);
+  c.beginPath();c.roundRect(x-2,y-2,36,50,10);c.fillStyle=p[0];c.fill();
   if(!lip(i,j+1)){
-   rect(c,x,y+32,32,12,p[2]);rect(c,x+2,y+34,28,6,p[3]);
+   c.beginPath();c.roundRect(x,y+29,32,14,5);c.fillStyle=p[2];c.fill();
+   rect(c,x+3,y+34,26,5,p[3]);
    rect(c,x+4,y+36,10,2,p[2]);rect(c,x,y+44,32,2,p[1]);
   }
  }
@@ -140,16 +141,14 @@ const floorSeals={
 };
 export function vaultInlay(c,map,id){
  const room=map.relicDungeon,open=(x,y)=>map.tiles[y]?.[x]==='.';
- const shadow=colors[id][0]+'32',light='#fff6c947',edge=colors[id][1]+'25';
+ const shadow=colors[id][0]+'28',light='#fff6c934',edge=colors[id][1]+'1b';
  for(let j=0;j<map.tiles.length;j++)for(let i=0;i<map.tiles[j].length;i++){
   if(!open(i,j))continue;
   for(const [dx,dy]of [[0,-1],[1,0],[0,1],[-1,0]]){
    if(open(i+dx,j+dy))continue;
    c.save();c.translate(i*32+16,j*32+16);c.rotate(Math.atan2(dx,-dy));
-   rect(c,-16,-16,32,10,edge);rect(c,-16,-8,32,2,shadow);rect(c,-16,-6,32,2,light);
-   for(const x of [-12,4]){
-    rect(c,x,-14,8,2,light);rect(c,x+2,-12,4,2,shadow);
-   }
+   rect(c,-16,-16,32,6,edge);rect(c,-16,-11,32,1,shadow);rect(c,-16,-10,32,1,light);
+   rect(c,-5,-13,10,1,light);
    c.restore();
   }
  }
