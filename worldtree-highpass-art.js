@@ -1,6 +1,8 @@
+import {environmentScenery} from './worldtree-environment-art.js?v=assets318';
+import {materialFill} from './worldtree-environment-tiles.js?v=assets318';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {COMPANION_SIZE,MONSTER_SCALE} from './worldtree-monster-style.js?v=actors183';
-import {banks,bankRim,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=quality314';
+import {banks,bankRim,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=assets318';
 import {SCREE,charmAnchor} from './worldtree-highpass.js?v=dungeons293';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
@@ -14,6 +16,8 @@ const cap=n=>Math.min(1,Math.max(0,n)),TAU=Math.PI*2;
 const xy=(x,y)=>[(x+.5)*32,(y+.78)*32];
 const land=(m,x,y)=>m.tiles[y]?.[x]==='.';
 export function passPiece(c,art,id,x,y,k=1){
+ const counterpart={stone:'limestone',juniper:'fir',crag:'crag',vein:'crystal'}[id];
+ if(counterpart&&environmentScenery(c,art,counterpart,x,y,k))return;
  const i=parts.indexOf(id),sz=Math.round(96*k);
  drawWorldObject(c,art.cloudpass,(i%4)*96,(i>>2)*96,96,96,Math.round(x-sz/2),Math.round(y-80*k),sz,sz);
 }
@@ -59,7 +63,8 @@ export function passFloor(c,map,art){
  }
  const shore=banks(c,map,(x,y)=>land(map,x,y),{dark:'#687e82',rock:'#8c9c98',lip:'#a9b6aa'},17,map.exits.filter(e=>e.road));
  c.save();c.clip(shore.clip);rect(c,0,0,800,544,'#c4c7ac');
- for(let j=0;j<24;j++)for(let i=0;i<27;i++){
+ const material=materialFill(c,art,'cavern');
+ if(!material)for(let j=0;j<24;j++)for(let i=0;i<27;i++){
   const n=sample(i,j),x=i*33+(n%9),y=j*25+((n>>>5)%8);
   if(n%4===0)stroke(c,[[x-4,y+2],[x,y],[x+5,y],[x+8,y-2]],'#adb69e');
   else if(n%5===0)rect(c,x,y,3,1,'#e1dbc0');

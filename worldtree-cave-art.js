@@ -1,6 +1,7 @@
+import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=assets318';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {banks,bankRim,rect,stroke,polygon,sample} from './worldtree-fieldcraft-art.js?v=quality314';
+import {banks,bankRim,rect,stroke,polygon,sample} from './worldtree-fieldcraft-art.js?v=assets318';
 import {CAVES,inScree,slideCells,slabPosition,onSlab} from './worldtree-cave.js?v=dungeons293';
 import {DIRECTIONS,same} from './worldtree-world.js?v=relic23';
 
@@ -127,8 +128,9 @@ export function cavernFloor(c,map,art){
  const dry=(x,y)=>floor(map,x,y)&&!inScree(id,{x,y});
  const shape=banks(c,map,dry,{dark:pal.dark,rock:pal.rock,lip:pal.lip},id==='hearth'?15:9);
  c.save();c.clip(shape.clip);rect(c,0,0,800,544,pal.dry);
+ const material=materialFill(c,art,id==='hearth'?'relicSword':'cavern');
  for(const route of routes[id]){path(c,route,pal.wash,51);path(c,route,id==='hearth'?'#c2a287':id==='gabiaHall'?'#cab28e':'#ccb094',30);}
- for(let y=4;y<548;y+=17)for(let x=2;x<813;x+=23){
+ if(!material)for(let y=4;y<548;y+=17)for(let x=2;x<813;x+=23){
   const n=sample(x+17,y),a=x+n%13,b=y+(n>>>7)%14;
   if(n%3)continue;
   stroke(c,[[a-6,b+3],[a-1,b+1],[a+3,b+1],[a+7,b-1]],n%2?pal.rill:pal.wash);

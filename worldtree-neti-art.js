@@ -1,7 +1,9 @@
+import {environmentHeritage} from './worldtree-environment-art.js?v=assets318';
+import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=assets318';
 import {OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
-import {rect,stroke,polygon,sample,banks,bankRim,sideDoor} from './worldtree-fieldcraft-art.js?v=quality314';
+import {rect,stroke,polygon,sample,banks,bankRim,sideDoor} from './worldtree-fieldcraft-art.js?v=assets318';
 import {bowShelf,compassOpening} from './worldtree-neti.js?v=home100';
-import {restingBow} from './worldtree-relic-art.js?v=purpose316';
+import {restingBow} from './worldtree-relic-art.js?v=assets318';
 
 const T=32,ink='#554846',beam='#82634e',honey='#cfaa78';
 const timber={floor:'#ad916f',edge:'#534c4a',stone:'#9b7b5f',shade:'#423e3d',light:'#c8a578'};
@@ -11,7 +13,7 @@ function oval(c,x,y,rx,ry,fill,outline){
 }
 // Planks and the north wall continue underneath the solid cupboard.
 const floor=(map,x,y)=>map.tiles[y]?.[x]==='.'||map.id==='netiStore'&&x===bowShelf.x&&y===bowShelf.y-1;
-function cave(c,map){
+function cave(c,map,art){
  rect(c,0,0,800,544,'#444846');
  // Long seams and rounded ledges run through the same cavern as the house.
  for(let row=0;row<12;row++){
@@ -29,7 +31,8 @@ function cave(c,map){
  }
  const shape=banks(c,map,(x,y)=>floor(map,x,y),{dark:'#534e44',rock:'#8b8168',lip:'#b3a582'},10);
  c.save();c.clip(shape.clip);rect(c,0,0,800,544,'#a39d81');
- for(let y=8;y<544;y+=17)for(let x=3;x<800;x+=22){
+ const material=materialFill(c,art,'cavern');
+ if(!material)for(let y=8;y<544;y+=17)for(let x=3;x<800;x+=22){
   const n=sample(x,y),xx=x+n%10,yy=y+(n>>>6)%8;
   if(n%4!==0)continue;
   polygon(c,[[xx-5,yy],[xx-2,yy-3],[xx+3,yy-3],[xx+6,yy-1],[xx+5,yy+1],[xx,yy+2]],'#979378');
@@ -79,15 +82,16 @@ function windowPane(c,x,y){
  for(const dx of [-12,-1,10])rect(c,x+dx,y-11,3,23,'#997855');
  rect(c,x-11,y-1,23,2,'#987b60');rect(c,x-15,y+11,31,4,'#ad8c69');
 }
-function interior(c,map){
+function interior(c,map,art){
  const store=map.id==='netiStore';
  rect(c,0,0,800,544,'#3f393b');
  const clip=new Path2D();
  map.tiles.forEach((row,y)=>row.forEach((_,x)=>{if(floor(map,x,y))clip.rect(x*T,y*T,T,T);}));
  c.save();c.translate(0,6);c.fillStyle='#655246';c.fill(clip);c.restore();
  c.save();c.clip(clip);rect(c,0,0,800,544,store?'#977f64':'#ad8a6a');
+ const material=materialFill(c,art,'wood');
  const planks=store?['#a38a6d','#ab9272','#a68d70','#a48e70']:['#bb9879','#bb9b7c','#c3a17e','#bd9a77'];
- for(let row=9;row<37;row++)for(let col=0;col<14;col++){
+ if(!material)for(let row=9;row<37;row++)for(let col=0;col<14;col++){
   const start=(row*17)%52,n=sample(row,col),x=col*55+start,y=row*13;
   rect(c,x,y,54,12,planks[n%4]);rect(c,x+1,y,52,1,store?'#c0a47b':'#d2b08b');
   if(n%2===0)stroke(c,[[x+8,y+8],[x+16,y+7],[x+24,y+8],[x+32,y+7]],store?'#9b866a':'#b18e6f');
@@ -130,9 +134,9 @@ function interior(c,map){
   for(const xx of [11*T+7,11*T+17])oval(c,xx,7*T-8,2.4,2.4,'#ab6257',ink);
  }
 }
-export function netiFloor(c,map){
+export function netiFloor(c,map,art){
  if(map.id==='netiCave'){
-  cave(c,map);const door=map.exits.find(e=>e.to==='netiHut');
+  cave(c,map,art);const door=map.exits.find(e=>e.to==='netiHut');
   const x=(door.x+.5)*T,y=(door.y+.6)*T+6;
   c.save();c.translate(x,y);
   // A cut into the bank exposes the gable. Earth still lies against the
@@ -142,7 +146,7 @@ export function netiFloor(c,map){
   for(const [dy,tone] of [[0,'#a6997d'],[7,'#9b8d74'],[18,'#776e59']]){
    stroke(c,[[-86,-92+dy],[-72,-99+dy],[-48,-94+dy],[-21,-100+dy],[9,-98+dy],[37,-105+dy],[64,-99+dy],[82,-102+dy]],tone,2);
   }
-  hut(c,0,0);
+  hut(c,0,0,art);
   for(const side of [-1,1]){
    c.save();c.scale(side,1);
    polygon(c,[[19,3],[28,-4],[32,-17],[40,-19],[44,-44],[53,-49],[58,-60],[65,-58],[64,-23],[51,-10],[45,-4],[34,3]],'#93866b');
@@ -151,7 +155,7 @@ export function netiFloor(c,map){
   }
   c.restore();return true;
  }
- if(map.id==='netiHut'||map.id==='netiStore'){interior(c,map);return true;}
+ if(map.id==='netiHut'||map.id==='netiStore'){interior(c,map,art);return true;}
  return false;
 }
 function wallShelf(c,x,y,w){
@@ -185,7 +189,8 @@ function pillar(c,x,y,p){
  oval(c,x,y-88,12,3.1,'#aa9c82','#7d796a');stroke(c,[[x-10,y-87],[x-4,y-88],[x+4,y-88]],'#c8b99b');
  c.restore();
 }
-function hut(c,x,y){
+function hut(c,x,y,art){
+ if(environmentHeritage(c,art,'oldHumanHouse',x,y,1))return;
  c.save();c.translate(x,y);
  oval(c,1,1,56,9,'#8c8670');
  // The event illustration shows an ivory gable and a tied straw ridge.

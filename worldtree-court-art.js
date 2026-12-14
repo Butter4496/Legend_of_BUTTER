@@ -1,6 +1,8 @@
+import {environmentScenery} from './worldtree-environment-art.js?v=assets318';
+import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=assets318';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
-import {rect,polygon,stroke,sample,banks,bankRim,craft,sideDoor} from './worldtree-fieldcraft-art.js?v=quality314';
-import {erpin,twinkle} from './worldtree-journey-scenery.js?v=field315';
+import {rect,polygon,stroke,sample,banks,bankRim,craft,sideDoor} from './worldtree-fieldcraft-art.js?v=assets318';
+import {erpin,twinkle} from './worldtree-journey-scenery.js?v=assets318';
 import {GLASS_RAIL,carriageX} from './worldtree-glass.js?v=reflect247';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {WINDOWS,windowLive} from './worldtree-crown.js?v=dungeons293';
@@ -11,6 +13,7 @@ const names='tree throne font socket fountain pane column table altar seat rose 
 const rooms=new Set(['palaceGarden','throneHall','sunPorch','nave']);
 export const courtScene=id=>rooms.has(id);
 export function courtPiece(c,art,key,x,y,scale=1){
+ if(key==='tree'&&environmentScenery(c,art,'alder',x,y,scale))return;
  const i=names.indexOf(key),size=Math.round(128*scale);
  drawWorldObject(c,art.court,i%4*128,Math.floor(i/4)*128,128,128,Math.round(x-size/2),Math.round(y-110*scale),size,size);
 }
@@ -50,9 +53,10 @@ function leaf(c,x,y,dx,dy,fill){
  polygon(c,[[x,y],[x+dx*.44-dy*.21,y+dy*.44+dx*.21],[x+dx,y+dy],[x+dx*.62+dy*.18,y+dy*.62-dx*.18]],fill);
 }
 const marble={dark:'#757983',rock:'#a5a8a7',lip:'#d9d6c7'};
-function flagstones(c,clip,light=false){
+function flagstones(c,clip,light=false,art={}){
  c.save();c.clip(clip);rect(c,0,0,800,544,light?'#d3d2c9':'#d0cdbc');
- const rows=[0,18,39,55,78];for(let base=-4;base<544;base+=78)for(let r=0;r<4;r++){
+ const material=materialFill(c,art,'marble');
+ const rows=[0,18,39,55,78];if(!material)for(let base=-4;base<544;base+=78)for(let r=0;r<4;r++){
   const y=base+rows[r],h=rows[r+1]-rows[r],offset=(Math.floor((base+4)/78)*11+r*17)%43;
   for(let x=-48+offset;x<803;x+=45){
    const k=sample(x,y);polygon(c,[[x+2,y+1],[x+42,y],[x+44,y+2],[x+43,y+h-2],[x+6,y+h-1],[x+1,y+h-3]],light?['#dbd8cd','#d4d4ca','#d5d5cb','#d2d2c9'][k%4]:['#d6d0bd','#d1ccb8','#d9d4c4','#ceccb9'][k%4]);
@@ -132,7 +136,7 @@ function royalGarden(c,map,art){
  }
  const land=(x,y)=>map.tiles[y]?.[x]==='.';
  const frame=banks(c,map,land,marble,4,map.exits.filter(e=>e.to==='hub'));
- flagstones(c,frame.clip);bankRim(c,frame,'#e2dcc6');eastCloister(c);
+ flagstones(c,frame.clip,false,art);bankRim(c,frame,'#e2dcc6');eastCloister(c);
  // The old tree sits in a raised oval of turf, as in the original inner court.
  const x=368,y=254;ellipse(c,x,y+6,83,35,'#9a9d8e');ellipse(c,x,y+1,84,34,'#e1d9bb','#a5a894');
  ellipse(c,x,y-1,77,29,'#91a581','#b4bd97');ellipse(c,x-4,y-6,64,21,'#a0b784');
@@ -209,7 +213,7 @@ function interior(c,map,art){
  const church=map.id==='nave',hall=map.id==='throneHall',porch=map.id==='sunPorch';
  cloisterShell(c,map,art);
  const field=(x,y)=>map.tiles[y]?.[x]==='.',frame=banks(c,map,field,marble,3);
- flagstones(c,frame.clip,true);bankRim(c,frame,'#e4dfc8');
+ flagstones(c,frame.clip,true,art);bankRim(c,frame,'#e4dfc8');
  c.save();c.clip(frame.clip);
  if(hall){
   carpet(c,[[400,478],[400,157]],52);

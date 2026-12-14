@@ -1,14 +1,16 @@
+import {environmentRegional} from './worldtree-environment-art.js?v=assets318';
+import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=assets318';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
-import {banks,bankRim,polygon,rect,sample,stroke,sideDoor} from './worldtree-fieldcraft-art.js?v=quality314';
-import {movingSpan} from './worldtree-witch-art.js?v=purpose316';
+import {banks,bankRim,polygon,rect,sample,stroke,sideDoor} from './worldtree-fieldcraft-art.js?v=assets318';
+import {movingSpan} from './worldtree-witch-art.js?v=assets318';
 import {DECKS} from './worldtree-witch.js?v=secrets313';
 import {SUMP,THROAT,VENTS,ventStage,rootGap,RETURN_RING,retreatOpening,emberContact} from './worldtree-roots.js?v=cycles308';
 import {SCENES} from './worldtree-journey-world.js?v=purpose316';
 import {urosPosition,coverBetween} from './worldtree-uros.js?v=purpose316';
 import {bossWalkFrame} from './worldtree-boss-walk.js?v=walk306';
 import {bossPose,bossScale} from './worldtree-boss-feedback.js?v=impact309';
-import {twinkle} from './worldtree-journey-scenery.js?v=field315';
-import {frontierFrame,airborneFork,forkUnder,forkBursts,eclipse} from './worldtree-frontier-art.js?v=quality314';
+import {twinkle} from './worldtree-journey-scenery.js?v=assets318';
+import {frontierFrame,airborneFork,forkUnder,forkBursts,eclipse} from './worldtree-frontier-art.js?v=assets318';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
 import {forkPosition} from './worldtree-thorn.js?v=secrets313';
 import {foeHitAlpha} from './worldtree-foe-hurt.js?v=combat201';
@@ -19,6 +21,7 @@ const pieces=['spring','valve','cup','grip','winch','vent','stump','liveStump','
 const tile=p=>[(p.x+.5)*T,(p.y+.5)*T];
 const feet=p=>{const q=groundPixel(p);return [q.x,q.y];};
 function piece(c,art,key,x,y,scale=1){
+ if(key==='arch'&&environmentRegional(c,art,'rootArch',x,y,scale*.72))return;
  const i=pieces.indexOf(key),size=Math.round(96*scale);
  drawWorldObject(c,art.roots,i%4*96,Math.floor(i/4)*96,96,96,Math.round(x-size/2),Math.round(y-81*scale),size,size);
 }
@@ -79,10 +82,11 @@ function grotto(c,map,alive){
  }
  return land;
 }
-function floorSkin(c,map,clip,alive){
+function floorSkin(c,map,clip,alive,art){
  const cellar=map.id==='rootCellar',arena=map.id==='heartwell',colors=cellar?['#a59c9d','#ada29e','#aaa29f','#a2999c']:alive?['#b1ae97','#b6b29b','#b5ad97','#aca991']:arena?['#b39f94','#b6a196','#af9c93','#aa9892']:['#a39089','#a79489','#9e8c87','#a89288'];
  c.save();c.clip(clip);rect(c,0,0,800,544,colors[0]);
- for(let row=0;row<29;row++){
+ const material=materialFill(c,art,alive?'mire':'roots');
+ if(!material)for(let row=0;row<29;row++){
   const y=row*20-3,offset=(row%3)*15;
   for(let x=-48+offset;x<804;x+=49){
    const k=sample(x,y),j=k%4;
@@ -190,7 +194,7 @@ function channel(c,points){
 }
 export function rootFloor(c,map,art,alive){
  const land=grotto(c,map,alive),frame=banks(c,map,land,{dark:'#524a55',rock:'#77656d',lip:'#aa998c'},map.id==='rootCellar'?4:11);
- floorSkin(c,map,frame.clip,alive);bankRim(c,frame,alive?'#c2b99d':'#bdab9a');
+ floorSkin(c,map,frame.clip,alive,art);bankRim(c,frame,alive?'#c2b99d':'#bdab9a');
  wallsAndLandings(c,map,alive);
  if(map.id==='rootCellar'){
   for(const [x,y,sx,sy] of [[172,274,23,7],[211,178,19,6],[401,136,27,6]]){

@@ -6,9 +6,16 @@ import {SCENES} from './worldtree-journey-world.js?v=purpose316';
 import {remainingPatrol} from './worldtree-journey-combat.js?v=purpose316';
 import {SEAMSTRESSES,seamstressHome} from './worldtree-shroud.js?v=hop244';
 import {BOSS_WALK_SHEETS} from './worldtree-boss-walk.js?v=walk306';
+import {FOREST_ATLAS,TERRAIN_ATLAS,ARCHITECTURE_ATLAS,PROPS_ATLAS,REGIONAL_ATLAS,HERITAGE_ATLAS} from './worldtree-environment-data.js?v=assets318';
 
 const elias='worldtree-elias/';
 const paths={
+ heritage318:'worldtree-environment/heritage318.png?v=heritage318a',
+ regional318:'worldtree-environment/regional318.png?v=regional318a',
+ architecture318:'worldtree-environment/architecture318.png?v=architecture318a',
+ props318:'worldtree-environment/props318.png?v=props318a',
+ forest318:'worldtree-environment/forest318.png?v=forest318a',
+ terrain318:'worldtree-environment/terrain318.png?v=terrain318b',
  ...Object.fromEntries(Object.entries({staff:'opal',bow:'neti',sword:'ifrit',rope:'belita',shroud:'shady',crown:'erpin',uros:'uros'}).map(([id,name])=>[BOSS_WALK_SHEETS[id],'worldtree-plush/boss-walk306/'+name+'.webp'])),
  ifritCombat:'worldtree-plush/ifrit305/atlas.webp',
  relicCast:'worldtree-plush/cast300/atlas.webp',
@@ -32,7 +39,8 @@ const regionSheets={belitien:['town'],witchpalace:['town'],palace:['court'],chap
 const characterSheets={mistletoe:'npcs',erpin:'queenHome',royalErpin:'queenHome',eshur:'npcs',gabia:'npcs',naia:'npcs',ifrit:'npcs',posher:'npcs',wardPosher:'npcs',belita:'npcs',maison:'npcs',sari:'npcs',veroo:'npcs'};
 const siteSheets={secretBow:['foundry'],highpass:['cloudpass'],dispensary:['apothecary'],refuge:['apothecary'],ashmarket:['apothecary'],stackroom:['apothecary'],belfry:['apothecary'],loomhouse:['loomwork','mire','ghosts'],reedgate:['mire','town'],watchmere:['mire'],dyeYard:['mire'],hedgepath:['mire'],lake:['lakeside'],falls:['lakeside'],foot:['lakeside','cloudpass'],hub:['village','trail'],works:['trail','yard'],switchyard:['yard'],freightCut:['foundry'],hearth:['cavern'],basaltRun:['cavern','cloudpass'],gabiaHall:['cavern']};
 const basics=['butter','treasures','scenery','craft'];
-const optional=new Set(['uros','studies','relicCast','relicNetiGear','relicShadyGear','ifritCombat',...Object.values(BOSS_WALK_SHEETS)]);
+const optional=new Set(['forest318','terrain318','architecture318','props318','regional318','heritage318','uros','studies','relicCast','relicNetiGear','relicShadyGear','ifritCombat',...Object.values(BOSS_WALK_SHEETS)]);
+const environmentKeys=(s,id=s.scene)=>[...(SCENES[id].relicDungeon||SCENES[id].secret?['terrain318','props318']:['forest318','terrain318','props318','regional318']),...(['hub','bakery','refuge'].includes(id)?['architecture318']:[]),...(id==='netiCave'?['heritage318']:[])];
 export const treasureBounds=[[11,4,33,57],[3,11,58,42],[5,3,51,57],[3,6,60,44],[3,6,59,53],[2,15,60,25]];
 
 export function sceneSheets(s,scene=s.scene,opening=false){
@@ -80,7 +88,7 @@ async function imageAt(path,attempt,priority){
  }finally{clearTimeout(timer);}
 }
 export function createArtLibrary(){
- const pending=new Map(),attempts=new Map(),warmFailures=new Set();
+ const pending=new Map(),attempts=new Map(),warmFailures=new Set(),environmentFailures=new Set();
  const art={uros:null,studies:null,butterLayout:NATIVE_BUTTER,npcLayout:NATIVE_NPC,staffGripX:20,prepare,prepareAll,warm,ensureStudies:()=>optionalImage('studies'),ensureUros:()=>optionalImage('uros')};
  async function fetchSheet(key,priority){
   for(let repeat=0;;repeat++){
@@ -88,6 +96,12 @@ export function createArtLibrary(){
    try{
     const read=path=>imageAt(path,attempt,priority);
     const sheet=key==='butter'?await read('./assets/worldtree-plush/native187/butter.png'):await read('./assets/'+paths[key]);
+    if(key==='heritage318'&&(sheet.naturalWidth!==HERITAGE_ATLAS.width||sheet.naturalHeight!==HERITAGE_ATLAS.height))throw Error('Invalid heritage house');
+    if(key==='regional318'&&(sheet.naturalWidth!==REGIONAL_ATLAS.width||sheet.naturalHeight!==REGIONAL_ATLAS.height))throw Error('Invalid regional atlas');
+    if(key==='architecture318'&&(sheet.naturalWidth!==ARCHITECTURE_ATLAS.width||sheet.naturalHeight!==ARCHITECTURE_ATLAS.height))throw Error('Invalid architecture atlas');
+    if(key==='props318'&&(sheet.naturalWidth!==PROPS_ATLAS.width||sheet.naturalHeight!==PROPS_ATLAS.height))throw Error('Invalid prop atlas');
+    if(key==='forest318'&&(sheet.naturalWidth!==FOREST_ATLAS.width||sheet.naturalHeight!==FOREST_ATLAS.height))throw Error('Invalid forest atlas');
+    if(key==='terrain318'&&(sheet.naturalWidth!==TERRAIN_ATLAS.width||sheet.naturalHeight!==TERRAIN_ATLAS.height))throw Error('Invalid material atlas');
     if(key==='butter'&&(sheet.naturalWidth!==1512||sheet.naturalHeight!==1024))throw Error('Invalid common Butter atlas');
     if(key==='npcs'&&(sheet.naturalWidth!==512||sheet.naturalHeight!==3840))throw Error('Invalid native NPC atlas');
     if(key==='relicCast'&&(sheet.naturalWidth!==512||sheet.naturalHeight!==768))throw Error('Invalid resident atlas');
@@ -123,11 +137,16 @@ export function createArtLibrary(){
   const missing=keys.filter(key=>!art[key]);
   return missing.length?Promise.all(missing.map(key=>request(key))):null;
  }
- function prepare(s,opening=false){return batch(sceneSheets(s,s.scene,opening));}
- function prepareAll(){return batch(['butter',...Object.keys(paths).filter(key=>!optional.has(key))]);}
+ function environment(keys){
+  const missing=keys.filter(key=>!art[key]&&!environmentFailures.has(key));
+  return missing.length?Promise.all(missing.map(key=>request(key).catch(()=>environmentFailures.add(key)))):null;
+ }
+ function together(main,extra){return main||extra?Promise.all([main,extra]):null;}
+ function prepare(s,opening=false){return together(batch(sceneSheets(s,s.scene,opening)),environment(environmentKeys(s)));}
+ function prepareAll(){return together(batch(['butter',...Object.keys(paths).filter(key=>!optional.has(key))]),environment(['forest318','terrain318','architecture318','props318','regional318','heritage318']));}
  function warm(s,scene){
-  for(const key of sceneSheets(s,scene)){
-   if(art[key]||pending.has(key)||warmFailures.has(key))continue;
+  for(const key of [...sceneSheets(s,scene),...environmentKeys(s,scene)]){
+   if(art[key]||pending.has(key)||warmFailures.has(key)||environmentFailures.has(key))continue;
    request(key,'low').catch(()=>warmFailures.add(key));
   }
  }

@@ -1,3 +1,5 @@
+import {materialFill} from './worldtree-environment-tiles.js?v=assets318';
+import {environmentProp,environmentFurniture,environmentRegional} from './worldtree-environment-art.js?v=assets318';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {alongPassage,distanceToEdge} from './worldtree-passages.js?v=secrets194b';
 // All field objects share Butter's top-left light and a pivot on the collision cell.
@@ -5,6 +7,7 @@ const T=32, CELL=64, PIVOT=58;
 const pieces='grass0 grass1 grass2 stubble daisy ashBloom bulrush lilies campCot nightdesk stove bookbay witchBanner sconce gearbox winchSpool oreCrate mineLamp sluiceWeight mooring breadCart bun coinFace coinSide witchGate fallenLintel singedBooks royalFinger orchardTag fordGauge ridgeCairn workDocket appleTrug freightCase turnoutBody trackInlay letterOpen breadServed ferryShade ferryGlow letterFold docketPaid gateMass'.split(' ');
 const index=new Map(pieces.map((key,i)=>[key,i]));
 export function craft(c,art,key,x,feet,scale=1){
+ if(environmentProp(c,art,key,x,feet,scale)||environmentFurniture(c,art,key,x,feet,scale)||environmentRegional(c,art,key,x,feet,scale))return;
  const i=index.get(key),size=Math.round(CELL*scale);
  // Light pools and track markings remain part of the ground/effects treatment.
  const paint=key==='ferryGlow'||key==='ferryShade'||key==='trackInlay'?(...args)=>c.drawImage(...args):(...args)=>drawWorldObject(c,...args);
@@ -153,9 +156,10 @@ export function shaft(c,map,door,locked){
  }
  c.restore();
 }
-function timber(c,clip){
+function timber(c,clip,art){
  c.save();c.clip(clip);rect(c,0,0,800,544,'#a88874');
- for(let row=0;row<46;row++){
+ const material=materialFill(c,art,'wood');
+ if(!material)for(let row=0;row<46;row++){
   const y=row*12;rect(c,0,y,800,1,'#8a7066');rect(c,0,y+1,800,1,'#b9987e');
   for(let x=(row%3)*19-57;x<800;x+=57){const k=sample(x,row);rect(c,x,y+1,1,11,'#927569');
    if(k%3===0)stroke(c,[[x+7,y+6],[x+14,y+5],[x+22,y+5],[x+27,y+6]],'#b7977f');
@@ -192,7 +196,7 @@ export function refugeHouse(c,map,art){
   if(!floor(x+1,y)){rect(c,a+32,b-2,5,34,'#65535c');rect(c,a+32,b,2,32,'#a98b77');}
   if(!floor(x,y+1)){rect(c,a,b+32,T,10,'#5f5158');rect(c,a,b+32,T,2,'#bc9b80');rect(c,a,b+36,T,2,'#82685f');}
  }
- timber(c,clip);
+ timber(c,clip,art);
  runner(c,206,176,89,55,'#a58190','#c6a38f');runner(c,470,165,91,58,'#98808b','#c3a18b');
  runner(c,12*T-5,288,42,125,'#9a7988','#c5a18c');
  for(let y=305;y<405;y+=21)polygon(c,[[400,y-5],[405,y],[400,y+5],[395,y]],'#ad9094');

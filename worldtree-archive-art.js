@@ -1,5 +1,6 @@
-import {rect,stroke,polygon,sample,craft} from './worldtree-fieldcraft-art.js?v=quality314';
-import {town} from './worldtree-witch-art.js?v=purpose316';
+import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=assets318';
+import {rect,stroke,polygon,sample,craft} from './worldtree-fieldcraft-art.js?v=assets318';
+import {town} from './worldtree-witch-art.js?v=assets318';
 import {archiveRooms,archiveOpen,ARCHIVE_STAIR,STAIR_UNROLL_SECONDS,FERRY,ferryRow,CLASPS,PRESS_DIE,PRESS_IMPACT_RADIUS,pressPosition,fanX} from './worldtree-archive.js?v=dungeons293';
 import {archiveBody} from './worldtree-archive-body.js?v=dungeons293';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
@@ -70,7 +71,8 @@ export function archiveFloor(c,map,art){
    continue;
   }
   rect(c,ax,ay,T,T,floor);
-  for(let k=0;k<2;k++){
+  const material=materialFill(c,art,'archive',ax,ay,T,T);
+  if(!material)for(let k=0;k<2;k++){
    const py=ay+k*16,l=map.id==='letterpress'?9:4,bx=ax+(y+k)%2*14;
    rect(c,ax,py,T,1,joint);rect(c,ax,py+1,T,1,light);rect(c,bx,py+2,1,14,joint);
    if((r+k)%4===0)stroke(c,[[ax+9,py+10],[ax+9+l,py+9],[ax+12+l,py+10]],light);

@@ -1,6 +1,7 @@
+import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=assets318';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {banks,bankRim,polygon,rect,sample,stroke,sideDoor} from './worldtree-fieldcraft-art.js?v=quality314';
+import {banks,bankRim,polygon,rect,sample,stroke,sideDoor} from './worldtree-fieldcraft-art.js?v=assets318';
 import {towards} from './worldtree-facing.js?v=turn11';
 import {aidPosition,delivered,flaskStatus,CLINIC_UNBAR_SECONDS} from './worldtree-relief.js?v=dungeons293';
 
@@ -41,7 +42,8 @@ export function pharmacyFloor(c,map,art,lit){
  const land=(x,y)=>map.tiles[y]?.[x]==='.',p={dark:'#6d545b',rock:'#a4847c',lip:'#c5a387'};
  const coast=banks(c,map,land,p,9);c.save();c.clip(coast.clip);
  rect(c,0,0,800,544,'#b49479');
- for(let y=0;y<544;y+=15){
+ const material=materialFill(c,art,'wood');
+ if(!material)for(let y=0;y<544;y+=15){
   rect(c,0,y,800,1,'#9b7e70');
   for(let x=(y%3===0?16:57)+(y%4)*13;x<800;x+=95){
    const k=sample(x,y);rect(c,x,y+1,1,14,'#a38472');

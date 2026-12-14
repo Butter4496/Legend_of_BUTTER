@@ -1,15 +1,19 @@
+import {environmentSprite,environmentFurniture} from './worldtree-environment-art.js?v=assets318';
+import {materialFill} from './worldtree-environment-tiles.js?v=assets318';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=quality314';
+import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=assets318';
 import {warmWrap} from './worldtree-pantry-art.js?v=crag76';
 
 const T=32,TAU=2*Math.PI;
 const shops={palaceGarden:[0,1.13,.76],nave:[1,.95,.95],bakery:[2,.87,.88]};
 const counter=['bread','pastry','till','oven','chair','flour','rack'];
 export function streetFront(c,art,index,x,y,sx,sy=sx){
+ if(environmentSprite(c,art,'architecture',['palaceFront','chapelFront','bakeryFront'][index],x,y,1,[160*sx,144*sy]))return;
  drawWorldObject(c,art.village,index*160,0,160,144,Math.round(x-80*sx),Math.round(y-130*sy),Math.round(160*sx),Math.round(144*sy));
 }
 function furnishing(c,art,key,x,y,scale=1){
+ if(environmentFurniture(c,art,key,x,y,scale))return;
  const i=counter.indexOf(key),h=Math.round(64*scale);
  drawWorldObject(c,art.village,i*64,144,64,64,Math.round(x-h/2),Math.round(y-57*scale),h,h);
 }
@@ -72,11 +76,12 @@ function kitchenShell(c,map){
  }
  return open;
 }
-function parquet(c,clip){
+function parquet(c,clip,art){
  c.save();c.clip(clip);rect(c,0,0,800,544,'#ba9a76');
+ const material=materialFill(c,art,'wood');
  // Diagonal parquet boards come in staggered blocks, with a darker border at the walls.
  const planks=['#c3a27d','#bda07e','#c7a881','#c1a17b','#ba9978'];
- for(let y=116;y<452;y+=21)for(let x=165;x<649;x+=43){
+ if(!material)for(let y=116;y<452;y+=21)for(let x=165;x<649;x+=43){
   const row=Math.floor((y-116)/21),col=Math.floor((x-165)/43),k=sample(col,row),right=(row+col)%2,last=right?1:-1;
   for(let n=0;n<3;n++){
    const x0=x+n*14.3,u=x0+(right?7:-7);
@@ -92,9 +97,9 @@ function parquet(c,clip){
  }
  c.restore();
 }
-export function bakeryFloor(c,map){
+export function bakeryFloor(c,map,art){
  const open=kitchenShell(c,map),frame=banks(c,map,open,{dark:'#746756',rock:'#907962',lip:'#b89c76'},3);
- parquet(c,frame.clip);bankRim(c,frame,'#ccae86');
+ parquet(c,frame.clip,art);bankRim(c,frame,'#ccae86');
 }
 export function villageDoor(c,s,art,e){
  const x=(e.x+.5)*T,y=(e.y+.5)*T;

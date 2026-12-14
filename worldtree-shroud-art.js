@@ -1,8 +1,9 @@
+import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=assets318';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {mireWater,mirePiece,millHouse,passageArch,clothRails,handwheel,openEye,pupilAt,loomFitting} from './worldtree-mire-art.js?v=quality314';
-import {banks,bankRim,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=quality314';
+import {mireWater,mirePiece,millHouse,passageArch,clothRails,handwheel,openEye,pupilAt,loomFitting} from './worldtree-mire-art.js?v=assets318';
+import {banks,bankRim,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=assets318';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {LOOM,lastEye,seamstressHome,gazeReason} from './worldtree-shroud.js?v=hop244';
 import {roadRuns} from './worldtree-passages.js?v=secrets194b';
@@ -60,7 +61,8 @@ function outdoor(c,map,art){
  const field=(x,y)=>map.tiles[y]?.[x]==='.';
  const frame=banks(c,map,field,{dark:'#626b65',rock:'#8b897b',lip:'#b0ac91',foam:'#b2c1ac'},6,map.exits.filter(e=>e.road));
  c.save();c.clip(frame.clip);rect(c,0,0,800,544,map.id==='hedgepath'?'#a8b191':'#a3a38b');
- for(let y=8;y<544;y+=35)for(let x=-6;x<810;x+=43){
+ const material=materialFill(c,art,'wetGrass');
+ if(!material)for(let y=8;y<544;y+=35)for(let x=-6;x<810;x+=43){
   const k=sample(x+9,y),a=x+k%19,b=y+(k>>>5)%17;
   if(k%4===0)continue;
   polygon(c,[[a-13,b],[a-9,b-4],[a-2,b-5],[a+4,b-8],[a+13,b-7],[a+15,b-3],[a+21,b-2],[a+22,b+1],[a+14,b+2],[a+9,b+6],[a,b+5],[a-6,b+7],[a-12,b+3]],k%3?'#99a084':'#ada98c');
@@ -79,7 +81,7 @@ function outdoor(c,map,art){
    }
   }
  }
- for(let y=7;y<544;y+=13)for(let x=0;x<800;x+=19){
+ if(!material)for(let y=7;y<544;y+=13)for(let x=0;x<800;x+=19){
   const k=sample(x,y);if(k%4>1)continue;const a=x+k%10,b=y+(k>>>6)%8;
   stroke(c,[[a,b],[a+4,b-1],[a+10,b-1]],k%3===0?'#92977e':'#b4b29a');
   if(k%6===0)stroke(c,[[a+1,b-1],[a,b-4],[a+3,b-2],[a+5,b-5]],'#899472');
@@ -117,7 +119,7 @@ function threadMill(c,map,art){
   stroke(c,[[x-3,159],[x+33,159]],'#ceb79a',3);
  }
  const frame=banks(c,map,(x,y)=>map.tiles[y]?.[x]==='.',{dark:'#61575d',rock:'#897871',lip:'#bba18a'},5);
- c.save();c.clip(frame.clip);planks(c,0,0,800,544);c.restore();bankRim(c,frame,'#cfb498');
+ c.save();c.clip(frame.clip);if(!materialFill(c,art,'wood'))planks(c,0,0,800,544);c.restore();bankRim(c,frame,'#cfb498');
  for(const [x,y] of [[242,157],[589,153],[652,179]]){
   rect(c,x-12,y-1,37,5,'#826e65');rect(c,x-12,y-2,37,2,'#c0a18a');
   spool(c,x,y,.72,'#a3858d');spool(c,x+12,y-1,.62,'#a3afa1');

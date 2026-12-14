@@ -1,5 +1,6 @@
+import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=assets318';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
-import {banks,polygon,stroke,rect,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=quality314';
+import {banks,polygon,stroke,rect,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=assets318';
 import {freightLift} from './worldtree-mine.js?v=purpose316';
 import {hopperFrame} from './worldtree-freight-geometry.js?v=purpose316';
 import {BOW_TRIAL} from './worldtree-secret-fields.js?v=secrets313';
@@ -84,13 +85,14 @@ export function foundryGround(c,map,art){
  const land=banks(c,map,(x,y)=>local(map,x,y),{dark:'#404d51',rock:'#697269',lip:'#a6a18a'},11);
  c.save();c.clip(land.clip);
  rect(c,0,0,800,544,id==='cache'?'#a09e87':id==='gallery'?'#ab9f86':'#b3a58b');
+ const material=materialFill(c,art,'foundry');
  for(const pts of paths[id]??[]){
   wear(c,pts,76,id==='cache'?'#9e9e88':'#b5a78c');
   wear(c,pts,50,id==='gallery'?'#b8ab90':'#bcad91');
   wear(c,pts,29,id==='gallery'?'#bbaf94':'#c1b295');
  }
  // A compacted earthen floor bleeds between the repairs. Break up the large areas in clusters.
- for(let y=5;y<545;y+=15)for(let x=5;x<800;x+=23){
+ if(!material)for(let y=5;y<545;y+=15)for(let x=5;x<800;x+=23){
   const k=sample(x,y);if(k%4>1)continue;
   const a=x+k%17,b=y+(k>>>7)%11;
   stroke(c,[[a-4,b+1],[a-2,b],[a+1,b],[a+4,b-1]],k%5===0?'#9d947f':'#b4a68b');

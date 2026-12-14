@@ -1,9 +1,12 @@
+import {environmentScenery,environmentProp} from './worldtree-environment-art.js?v=assets318';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {CLOTH_LINE,screenAlong} from './worldtree-drying.js?v=amberglass44';
-import {rect,stroke,polygon,sample} from './worldtree-fieldcraft-art.js?v=quality314';
+import {rect,stroke,polygon,sample} from './worldtree-fieldcraft-art.js?v=assets318';
 
 const parts=['pollard','thorn','arch','eye','mill','madder','indigo','drum','rush','clamp','shears','pedal'];
 export function mirePiece(c,art,name,x,feet,k=1){
+ const counterpart={pollard:'willow',thorn:'splitSnag'}[name];
+ if(counterpart&&environmentScenery(c,art,counterpart,x,feet,k)||name==='rush'&&environmentProp(c,art,'bulrush',x,feet,k))return;
  const i=parts.indexOf(name),size=Math.round(96*k);
  drawWorldObject(c,art.mire,i%4*96,(i>>2)*96,96,96,Math.round(x-48*k),Math.round(feet-84*k),size,size);
 }

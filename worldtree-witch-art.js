@@ -1,9 +1,11 @@
+import {environmentScenery} from './worldtree-environment-art.js?v=assets318';
+import {materialFill} from './worldtree-environment-tiles.js?v=assets318';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {npcFrame,residentPose} from './worldtree-npc-art.js?v=duels295';
-import {burntBank} from './worldtree-apothecary-art.js?v=quality314';
-import {mireWater} from './worldtree-mire-art.js?v=quality314';
-import {banks,bankRim,craft,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=quality314';
-import {twinkle} from './worldtree-journey-scenery.js?v=field315';
+import {burntBank} from './worldtree-apothecary-art.js?v=assets318';
+import {mireWater} from './worldtree-mire-art.js?v=assets318';
+import {banks,bankRim,craft,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=assets318';
+import {twinkle} from './worldtree-journey-scenery.js?v=assets318';
 import {movingDecks,DECKS,HINGE,SHELF_FALL,deckPoint,deckOffset,cleat,ringPoint,ropeTarget,shelfCells} from './worldtree-witch.js?v=secrets313';
 import {SCENES} from './worldtree-journey-world.js?v=purpose316';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
@@ -15,6 +17,7 @@ const pos=p=>[(p.x+.5)*T,(p.y+.5)*T];
 const ink='#554753',wood='#a78873',pale='#e3c391',pink='#d98176',darkRed='#834c55';
 const structures=['house','charred','window','bell','portal','seat','medicine','ghostBell','crooktree','eyeTree','phials','candles'];
 export function town(c,art,key,x,feet,scale=1){
+ if(key==='crooktree'&&environmentScenery(c,art,'snag',x,feet,scale))return;
  const i=structures.indexOf(key),size=Math.round(96*scale);
  drawWorldObject(c,art.town,i%4*96,Math.floor(i/4)*96,96,96,Math.round(x-size/2),Math.round(feet-83*scale),size,size);
 }
@@ -87,8 +90,8 @@ function surface(c,map,art){
  const land=(x,y)=>native(map,x,y)&&!decks.some(d=>isDeckCell(d,x,y))&&!gaps.some(q=>q.x===x&&q.y===y);
  const openings=map.exits.filter(e=>e.road);
  const shore=banks(c,map,land,p,id==='reedgate'?6:11,openings);c.save();c.clip(shore.clip);rect(c,0,0,800,544,p.floor);
- if(id==='stackroom'||id==='belfry')woodFloor(c,p);
- else if(id!=='reedgate')flagstone(c,p,800,544);
+ const material=materialFill(c,art,id==='stackroom'||id==='belfry'?'wood':id==='reedgate'?'wetGrass':'archive');
+ if(!material){if(id==='stackroom'||id==='belfry')woodFloor(c,p);else if(id!=='reedgate')flagstone(c,p,800,544);}
  if(id==='witchCourt'){
   carpet(c,[[110,337],[247,337],[247,259],[485,259],[485,189]],36,'#9c7382','#d5b398');
   carpet(c,[[488,260],[693,260]],24,'#ac8990','#ccab94');

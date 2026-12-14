@@ -1,15 +1,19 @@
+import {masonryWall} from './worldtree-environment-masonry.js?v=assets318';
+import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=assets318';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
-import {banks,bankRim,localDetails,shaft} from './worldtree-fieldcraft-art.js?v=quality314';
+import {banks,bankRim,localDetails,shaft} from './worldtree-fieldcraft-art.js?v=assets318';
 import {npcFrame,residentPose,residentShadow} from './worldtree-npc-art.js?v=duels295';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=secrets194b';
 import {worldSize} from './worldtree-render-density.js?v=quality314';
 import {clearSceneryRoot} from './worldtree-field-dressing.js?v=field315';
+import {environmentScenery,environmentGrove} from './worldtree-environment-art.js?v=assets318';
 // Native pixel units. A prop's pivot is its feet, on the tile used by the simulation.
 const T=32, CELL=96, ORIGIN=85;
 const names='palace chapel rubble sign foot marsh falls hoist orchard oak fir hedge ashfir snag heath basalt limestone witchspire tank pipes sling drum cart leverbase weight plate oakLean orchardLow youngOak firLean ashLean splitSnag alder hedgeBloom basaltLow limeLow'.split(' ');
 const cells=new Map(names.map((name,i)=>[name,[i%8*CELL,Math.floor(i/8)*CELL]]));
 export function scenery(c,art,name,x,feet,scale=1){
+ if(environmentScenery(c,art,name,x,feet,scale))return;
  const [sx,sy]=cells.get(name),size=Math.round(CELL*scale);
  drawWorldObject(c,art.scenery,sx,sy,CELL,CELL,Math.round(x-size/2),Math.round(feet-ORIGIN*scale),size,size);
 }
@@ -122,9 +126,10 @@ const stands={
  ]
 };
 
-function outside(c,map,pal,w,h,view={x:0,y:0,w,h}){
- bx(c,view.x,view.y,view.w,view.h,pal.wild);
- for(let y=Math.floor(view.y/23)*23;y<view.y+view.h;y+=23)for(let x=Math.floor(view.x/31)*31;x<view.x+view.w;x+=31){
+function outside(c,map,pal,w,h,view={x:0,y:0,w,h},art={}){
+ const forest=!!art.forest318;
+ bx(c,view.x,view.y,view.w,view.h,forest&&map.id==='hub'?(environmentGrove(c,art)??'#426d60'):pal.wild);
+ if(!forest)for(let y=Math.floor(view.y/23)*23;y<view.y+view.h;y+=23)for(let x=Math.floor(view.x/31)*31;x<view.x+view.w;x+=31){
   const n=sample(x,y,2),px=x+n%19,py=y+(n>>>8)%11;
   if(n%3===0)shape(c,[[px-15,py+3],[px-8,py-2],[px+3,py-4],[px+13,py-2],[px+17,py+2],[px+9,py+4]],pal.verge);
   if(n%4===0){line(c,[[px-5,py+6],[px,py+4],[px+4,py+4]],pal.edge);}
@@ -144,7 +149,8 @@ function outside(c,map,pal,w,h,view={x:0,y:0,w,h}){
  }
 }
 // These facades are painted behind the collision contour, on the far side of the walkable ground.
-function fairyWall(c,left,right,y,chapel=false){
+function fairyWall(c,left,right,y,chapel=false,art={}){
+ if(masonryWall(c,art,left,right,y,{sacred:chapel,height:25}))return;
  const edge=chapel?'#818e87':'#a4987d',front=chapel?'#c4c9b3':'#d6c6a3';
  bx(c,left,y-25,right-left,25,front);
  for(let row=0;row<3;row++){
@@ -171,9 +177,9 @@ function plantHall(c,x,y,w){
  }
  bx(c,x,y-9,w,9,'#8b8e79');bx(c,x,y-11,w,2,'#c3b698');
 }
-function backgroundLandmarks(c,map){
+function backgroundLandmarks(c,map,art){
  if(map.id==='hub'){
-  fairyWall(c,9*T,15*T,2*T);fairyWall(c,15*T,19*T,4*T,true);
+  fairyWall(c,9*T,15*T,2*T,false,art);fairyWall(c,15*T,19*T,4*T,true,art);
   // The spires are parts of the palace precinct beyond the approach.
   for(const [x,y] of [[9*T+13,41],[15*T+20,48]]){
    bx(c,x-8,y-21,16,22,'#d4c8ab');
@@ -301,21 +307,22 @@ function roadBrush(c,map,pal){
 export function roadExtensions(map,extra=0){
  return roadRuns(map).map(([from,to])=>[25,[from,[to[0]+Math.sign(to[0]-from[0])*extra,to[1]+Math.sign(to[1]-from[1])*extra]]]);
 }
-function paintRoads(c,map,pal,routes){
- const pathInk=roadBrush(c,map,pal);
+function paintRoads(c,map,pal,routes,art={}){
+ const pathInk=materialPattern(c,art,map.id==='hub'?'paving':'dirt')??roadBrush(c,map,pal);
  for(const [width,pts] of routes)road(c,pts,width+4,pal.bank);
  for(const [width,pts] of routes)road(c,pts,width,pathInk);
 }
-function ground(c,map,pal,w,h){
+function ground(c,map,pal,w,h,art){
  bx(c,0,0,w,h,pal.land);
- for(let y=0;y<h;y+=15)for(let x=0;x<w;x+=20){
+ const material=materialFill(c,art,map.id==='hub'?'grass':map.id==='works'?'foundry':'ash',0,0,w,h);
+ if(!material)for(let y=0;y<h;y+=15)for(let x=0;x<w;x+=20){
   const n=sample(x,y,6),px=x+n%11,py=y+(n>>>7)%10;
   if(n%6<2){
    line(c,[[px-3,py+1],[px-1,py-2],[px+1,py+1],[px+4,py-3]],pal.turf);
    if(n%11===0)bx(c,px+5,py-2,3,1,pal.turfLight);
   }else if(n%5===0){line(c,[[px,py],[px+4,py-1],[px+7,py-1]],pal.turfLight);}
  }
- paintRoads(c,map,pal,[...tracks[map.id],...roadExtensions(map)]);
+ paintRoads(c,map,pal,[...tracks[map.id],...roadExtensions(map)],art);
  vergePatches(c,map.id);
  if(map.id==='hub'){villagePaving(c);plaza(c);}else if(map.id==='works')yardDetails(c);else witchPaving(c);
 }
@@ -339,17 +346,27 @@ function bank(c,map,pal,x,y){
 }
 export function surfaceFloor(c,map,art){
  const {width:w,height:h}=worldSize(c),pal=themes[map.id];
- outside(c,map,pal,w,h);backgroundLandmarks(c,map);
+ outside(c,map,pal,w,h,undefined,art);backgroundLandmarks(c,map,art);
  const floor=(x,y)=>map.tiles[y]?.[x]==='.';
  if(map.id==='works'){
   const path=new Path2D();map.tiles.forEach((row,y)=>row.forEach((tile,x)=>{if(tile==='.')path.rect(x*T,y*T,T,T);}));
   path.rect(0,8*T,3*T,T);path.rect(0,6*T,T,T);path.rect(12*T,0,T,T);
-  c.save();c.clip(path);ground(c,map,pal,w,h);c.restore();
+  c.save();c.clip(path);ground(c,map,pal,w,h,art);c.restore();
   map.tiles.forEach((row,y)=>row.forEach((tile,x)=>{if(tile==='.')bank(c,map,pal,x,y);}));
  }else{
   const passages=map.exits.filter(e=>e.road);
-  const shore=banks(c,map,floor,{rock:pal.face,dark:pal.edge,lip:pal.light},map.id==='witch'?9:7,passages);
-  c.save();c.clip(shore.clip);ground(c,map,pal,w,h);c.restore();bankRim(c,shore,pal.turfLight);
+  const shore=banks(c,map,floor,{rock:pal.face,dark:pal.edge,lip:pal.light},map.id==='witch'?9:3,passages);
+  c.save();c.clip(shore.clip);ground(c,map,pal,w,h,art);c.restore();bankRim(c,shore,pal.turfLight);
+ }
+ if(art.forest318&&map.id==='hub'){
+  // Understory follows already-solid forest cells. Door aprons and all real
+  // road mouths stay clear; no gameplay obstacle is added by scenery.
+  for(let y=1;y<map.tiles.length-1;y++)for(let x=1;x<map.tiles[y].length-1;x++){
+   if(map.tiles[y][x]!== '#'||inRoadMouth(map,x,y)||map.exits.some(e=>Math.abs(e.x-x)+Math.abs(e.y-y)<3))continue;
+   if(![[0,-1],[0,1],[-1,0],[1,0]].some(([dx,dy])=>floor(x+dx,y+dy)))continue;
+   const xx=(x+.5)*T,feet=(y+.85)*T;
+   if(clearSceneryRoot(map.id,xx,feet,.75))rootedScenery(c,art,(x+y)%7===0?'hedgeBloom':'hedge',xx,feet,.75);
+  }
  }
  const decoration=[];
  for(const [name,positions] of stands[map.id])for(const [x,y] of positions){
@@ -375,11 +392,11 @@ export function outsideRoom(c,map,left,top,width,height,paint){
  paint(view,w,h);
  c.restore();
 }
-export function surfaceBeyond(c,map,left,top,width,height){
+export function surfaceBeyond(c,map,left,top,width,height,art={}){
  const pal=themes[map.id];if(!pal)return;
  outsideRoom(c,map,left,top,width,height,(view,w,h)=>{
-  outside(c,map,pal,w,h,view);
-  paintRoads(c,map,pal,roadExtensions(map,Math.ceil(Math.max(width,height))+2));
+  outside(c,map,pal,w,h,view,art);
+  paintRoads(c,map,pal,roadExtensions(map,Math.ceil(Math.max(width,height))+2),art);
  });
 }
 

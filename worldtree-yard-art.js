@@ -1,7 +1,8 @@
+import {materialFill} from './worldtree-environment-tiles.js?v=assets318';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {CONTACTS,bridgeGap,bridgeTravel} from './worldtree-yard.js?v=circuit142';
 import {roadRuns} from './worldtree-passages.js?v=secrets194b';
-import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=quality314';
+import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=assets318';
 
 const T=32,ink='#566765',iron='#768b87',brass='#cdad77';
 const xy=(x,y)=>[(x+.5)*T,(y+.68)*T];
@@ -79,16 +80,17 @@ function verge(c,x,y,w){
   stroke(c,[[a-3,b-3],[a,b],[a-1,b-5],[a+2,b-1],[a+4,b-4]],n%3===0?'#91a17f':'#aeb48e',1.7);
  }
 }
-function shopSurface(c,map,land){
+function shopSurface(c,map,land,art){
  c.save();c.clip(land.clip);
  rect(c,0,0,800,544,'#b4aa89');
+ const material=materialFill(c,art,'foundry');
  const paving=[...roads[map.id],...roadRuns(map)].map(route);
  c.save();c.lineCap='round';c.lineJoin='round';
  for(const [ink,size] of [['#c4b38e',76],['#d0ba92',51],['#d6c099',29]]){
   for(const road of paving)stroke(c,road,ink,size);
  }
  c.restore();
- for(let y=3;y<544;y+=12)for(let x=4;x<800;x+=18){
+ if(!material)for(let y=3;y<544;y+=12)for(let x=4;x<800;x+=18){
   const n=sample(x,y);if(n%5>1)continue;
   const a=x+n%11,b=y+(n>>>8)%8;
   stroke(c,[[a,b+1],[a+2,b],[a+5,b]],n%2?'#c1af8b':'#dcca9f');
@@ -111,7 +113,7 @@ export function yardFloor(c,map,art){
  const walk=(x,y)=>map.tiles[y]?.[x]==='.'&&(works||!bridgeGap({x,y}));
  const extend=map.exits.filter(e=>e.road);
  const land=banks(c,map,walk,{dark:'#747f71',rock:'#949d86',lip:'#b7b59a'},7,extend);
- shopSurface(c,map,land);
+ shopSurface(c,map,land,art);
  const outside=works?[[[0,154],[38,154],[50,144],[83,144]],[[258,123],[278,123],[287,113],[311,113]],[[459,137],[517,137],[535,126],[622,126]]]:[[[276,153],[381,153],[396,143],[460,143]]];
  for(const pts of outside)conduit(c,pts,5);
  const plantings=works?[[134,149,26],[286,146,18],[486,152,26],[696,155,20],[295,350,12],[422,393,20],[222,473,32],[669,468,20]]:[[259,170,21],[329,171,11],[443,166,18],[72,301,19],[384,454,24],[644,345,20],[720,341,18]];

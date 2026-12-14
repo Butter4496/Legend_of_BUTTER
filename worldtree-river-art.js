@@ -1,15 +1,16 @@
+import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=assets318';
 import {OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {FIELD_SIZE,MONSTER_SCALE} from './worldtree-monster-style.js?v=actors183';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {packTell,packBody} from './worldtree-highpass-art.js?v=purpose316';
-import {patrolTell,patrolBody} from './worldtree-patrol-art.js?v=purpose316';
-import {lakePiece,lakeDepth,lakeBeyond,lakeBotanics,school,wetArch,lakeLock,lakeChannel} from './worldtree-lakeside-art.js?v=purpose316';
+import {packTell,packBody} from './worldtree-highpass-art.js?v=assets318';
+import {patrolTell,patrolBody} from './worldtree-patrol-art.js?v=assets318';
+import {lakePiece,lakeDepth,lakeBeyond,lakeBotanics,school,wetArch,lakeLock,lakeChannel} from './worldtree-lakeside-art.js?v=assets318';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=secrets194b';
-import {craft,banks,bankRim,localDetails,refugeHouse} from './worldtree-fieldcraft-art.js?v=quality314';
+import {craft,banks,bankRim,localDetails,refugeHouse} from './worldtree-fieldcraft-art.js?v=assets318';
 import {FORD,SLUICES,LAKE_CHANNEL} from './worldtree-journey-world.js?v=purpose316';
 import {fordGap,freeWater,sluiceLift,weightPosition,weightApproach} from './worldtree-river.js?v=purpose316';
-import {rootedScenery,sceneryVariant,twinkle} from './worldtree-journey-scenery.js?v=field315';
+import {rootedScenery,sceneryVariant,twinkle} from './worldtree-journey-scenery.js?v=assets318';
 import {foePosition} from './worldtree-journey-combat.js?v=purpose316';
 import {drawMonsterFrame} from './worldtree-monster-frame.js?v=ground205';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
@@ -135,13 +136,14 @@ export function riverFloor(c,map,art){
  const passages=map.exits.filter(e=>e.road);
  const shore=banks(c,map,land,{...col,foam:water?col.glint:null},water?7:11,passages);
  c.save();c.clip(shore.clip);pixel(c,0,0,800,544,col.land);
+ const material=materialFill(c,art,water||id==='foot'?'grass':'ash');
  const pathsHere=[...paths[id],...roadRuns(map)];
  const lines=pathsHere.map(points=>points.map(([x,y])=>[(x+.5)*T,(y+.5)*T]));
  c.lineCap='round';
  for(const pts of lines)line(c,pts,water?'#b7b594':'#b9b68f',54);
- for(const pts of lines)line(c,pts,col.sand,52);
+ for(const pts of lines)line(c,pts,materialPattern(c,art,'dirt')??col.sand,52);
  c.lineCap='butt';
- for(let y=0;y<544;y+=12)for(let x=0;x<800;x+=17){
+ if(!material)for(let y=0;y<544;y+=12)for(let x=0;x<800;x+=17){
   const k=n(x,y),xx=x+k%12,yy=y+(k>>>5)%11;if(k%5>2)continue;
   if(k%4===0){line(c,[[xx-3,yy],[xx,yy-2],[xx+5,yy-2]],col.grass);if(k%3===0)pixel(c,xx+6,yy-2,2,1,col.lip);}
   else if(k%4===1&&(id==='foot'||id==='falls'||id==='lake'))line(c,[[xx-2,yy],[xx-3,yy-3],[xx,yy-1],[xx+2,yy-4]],col.grass);
