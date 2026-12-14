@@ -1,11 +1,11 @@
 import {masonryDepth} from './worldtree-room-backdrop.js?v=apple322';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=folio321';
-import {rect,stroke,polygon,sample,craft} from './worldtree-fieldcraft-art.js?v=apple322';
-import {town} from './worldtree-witch-art.js?v=weight325';
+import {rect,stroke,polygon,sample,craft} from './worldtree-fieldcraft-art.js?v=cargo326';
+import {town} from './worldtree-witch-art.js?v=cargo326';
 import {archiveRooms,archiveOpen,ARCHIVE_STAIR,STAIR_UNROLL_SECONDS,FERRY,ferryRow,CLASPS,PRESS_DIE,PRESS_IMPACT_RADIUS,pressPosition,fanX} from './worldtree-archive.js?v=dungeons293';
 import {archiveBody} from './worldtree-archive-body.js?v=dungeons293';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
-import {pageLane} from './worldtree-page-view.js?v=weight325';
+import {pageLane} from './worldtree-page-view.js?v=cargo326';
 
 const T=32,ink='#554652',wood='#997262',oak='#bd9675',cream='#ead8ac',copper='#b18865',brass='#ddbc86',blue='#78a6aa',red='#a65a61';
 const px=(x,y)=>[(x+.5)*T,(y+.5)*T],pnt=p=>[(p.x+.5)*T,(p.y+.85)*T];

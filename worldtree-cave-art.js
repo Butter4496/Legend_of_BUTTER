@@ -2,7 +2,7 @@ import {environmentScenery} from './worldtree-environment-art.js?v=apple322';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=folio321';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {banks,bankRim,rect,stroke,polygon,sample} from './worldtree-fieldcraft-art.js?v=apple322';
+import {banks,bankRim,rect,stroke,polygon,sample} from './worldtree-fieldcraft-art.js?v=cargo326';
 import {CAVES,inScree,slideCells,slabPosition,onSlab} from './worldtree-cave.js?v=dungeons293';
 import {DIRECTIONS,same} from './worldtree-world.js?v=relic23';
 

@@ -1,10 +1,10 @@
 import {MONSTER_SCALE} from './worldtree-monster-style.js?v=actors183';
 import {sentryArmoured} from './worldtree-sentry.js?v=foundry68';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
-import {foePosition} from './worldtree-journey-combat.js?v=weight325';
+import {foePosition} from './worldtree-journey-combat.js?v=cargo326';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {drawMonsterFrame} from './worldtree-monster-frame.js?v=grip324';
-import {stroke,polygon,rect} from './worldtree-fieldcraft-art.js?v=apple322';
+import {stroke,polygon,rect} from './worldtree-fieldcraft-art.js?v=cargo326';
 import {foeHitAlpha,foeHitRecoil} from './worldtree-foe-hurt.js?v=combat201';
 import {PATROL_FOOT,PATROL_SIZE,droneLift,droneFrame,droneImpactPoint} from './worldtree-patrol-geometry.js?v=volley252';
 

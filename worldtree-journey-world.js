@@ -8,15 +8,15 @@ import {yardField} from './worldtree-yard.js?v=circuit142';
 import {caveFields} from './worldtree-cave.js?v=dungeons293';
 // The campaign uses the field's existing 25 × 17 grid and four cardinal exits.
 import {WIDTH,HEIGHT,point} from './worldtree-world.js?v=relic23';
-import {trailFields} from './worldtree-journey-trails.js?v=purpose316';
-import {blades,addGrassPatches,supplyCaches,PANTRY_COUNTER,WRAP_STAND} from './worldtree-journey-forage.js?v=weight325';
+import {trailFields} from './worldtree-journey-trails.js?v=cargo326';
+import {blades,addGrassPatches,supplyCaches,PANTRY_COUNTER,WRAP_STAND} from './worldtree-journey-forage.js?v=cargo326';
 import {isFieldRoad} from './worldtree-passages.js?v=secrets194b';
 import {alignJourneyMaps} from './worldtree-map-layout.js?v=dungeons293';
 import {addRelicDungeons} from './worldtree-relic-dungeons.js?v=weight325';
 import {addSecretFields} from './worldtree-secret-fields.js?v=secrets313';
 import {addFieldDressings} from './worldtree-field-dressing.js?v=field315';
 import {addOpenField} from './worldtree-openfield-layout.js?v=purpose316';
-import {trimWorldInteractions} from './worldtree-object-purpose.js?v=weight325';
+import {trimWorldInteractions} from './worldtree-object-purpose.js?v=cargo326';
 export const TREASURES=[
  {id:'staff',name:'눈 감은 계몽의 지팡이',short:'지팡이',icon:'staff',use:'검을 얻기 전 Z로 공격한다. L 또는 지팡이를 든 채 X로 등불을 켜거나 끈다. 어두운 동굴과 집 안에서 버터 주변을 밝힌다. 연료나 제한 시간이 없고, 다른 보물을 들어도 켜진 불은 유지된다.',curse:'남들 눈에 볼품없어 보임',remedy:'crown'},
  {id:'bow',name:'낯선 자의 활',short:'활',icon:'bow',use:'바라보는 쪽으로 네 칸을 질주한다.',lore:'초대 인간이 장난삼아 만든 나무 고무줄총. 엘드르에게 고무줄을 쏠 때면 어린 란이 웃곤 했다. 인간이 떠난 뒤 엘드르는 그 집과 장난감을 함께 흙으로 덮어 간직했다.',curse:'탐욕과 흉포함',remedy:'staff'},
@@ -43,7 +43,7 @@ export const CONNECTIONS=[
  ['hub','marsh'],['hub','palace'],['hub','chapel'],['palace','chapel'],['works','dig','below'],['witch','belitien','below'],
  ['belitien','witchpalace','below'],['chapel','cellar','below'],['cellar','root','below'],['root','chapel','return']
 ];
-export {roadKey} from './worldtree-journey-trails.js?v=purpose316';
+export {roadKey} from './worldtree-journey-trails.js?v=cargo326';
 export const CHAPTERS=[
  ['벨리티엔 탈출구','겨우살이가 지상으로 가져온 마카샤의 지팡이를 받는다.'],
  ['프로스트 노바 신사옥 지하','엘드르와 초대 인간이 머물던 집을 찾는다. 안방 뒤 창고에서 인간이 장난삼아 만든 낯선 자의 활을 주워 정비교와 시간문을 건넌다.'],
@@ -130,7 +130,7 @@ export const SCENES={
  serviceHall:scene('serviceHall','모나티엄 지하 · 봉쇄된 정비실','dig',
   [[3,10,7,13],[6,4,18,11],[18,5,21,8]],
   [exit(3,12,'gallery',[21,6],'left','정비교로 돌아가기'),exit(21,6,'entry',[5,9],'right','시간문 앞 정비반 옆문',{sentry:true})],
-  [prop('railCrate',8,8),prop('railCrate',16,8)],{spawn:{x:4,y:12}}),
+  [],{spawn:{x:4,y:12}}),
  falls:scene('falls','정령산 대폭포 · 두 여울','falls',
   [[15,4,20,12],[18,8,23,13],[3,3,11,11],[1,5,6,8],[5,9,9,14],[12,6,14,6],[12,10,14,10]],
   [exit(23,10,'millRace',[3,6],'right','정령산 물레 여울'),exit(1,6,'lake',[21,10],'left','정령호수')],

@@ -4,15 +4,15 @@ import {GROUND_PAD} from './worldtree-relic-attack-plan.js?v=cycles308';
 import {PATROL_SIZE,PATROL_FOOT} from './worldtree-patrol-geometry.js?v=volley252';
 import {SENTRY} from './worldtree-sentry.js?v=foundry68';
 import {fitLandmarks} from './worldtree-reflection-view.js?v=purpose316';
-import {duelClear,advanceDuelView} from './worldtree-duel-view.js?v=weight325';
-import {blocked,DASH_STEP} from './worldtree-journey.js?v=weight325';
-import {SCENES} from './worldtree-journey-world.js?v=weight325';
+import {duelClear,advanceDuelView} from './worldtree-duel-view.js?v=cargo326';
+import {blocked,DASH_STEP} from './worldtree-journey.js?v=cargo326';
+import {SCENES} from './worldtree-journey-world.js?v=cargo326';
 import {DIRECTIONS,shift,same} from './worldtree-world.js?v=relic23';
 import {wardenOf} from './worldtree-mist-warden.js?v=hop244';
-import {foePosition} from './worldtree-journey-combat.js?v=weight325';
+import {foePosition} from './worldtree-journey-combat.js?v=cargo326';
 import {mobileFoe} from './worldtree-foe-awareness.js?v=volley252';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
-import {weightPosition} from './worldtree-river.js?v=weight325';
+import {weightPosition} from './worldtree-river.js?v=cargo326';
 import {sluicePack} from './worldtree-sluice.js?v=sluice82';
 import {bossScale,scaleBossBox} from './worldtree-boss-feedback.js?v=impact309';
 
@@ -28,6 +28,8 @@ const mark=p=>({id:'aim',left:p.x-.2,right:p.x+1.2,top:p.y+.4,bottom:p.y+1.3});
 const creature=(at,id)=>({id,left:at.x-.45,right:at.x+1.45,top:at.y-1.95,bottom:at.y+1.10});
 export function encounterArrival(s){
  const m=s.motion;if(!m)return null;
+ // A charge leans into cargo, then recoils to the same supported tile.
+ if(m.cargo)return {to:s.p,seconds:0};
  let to=m.to,seconds=Math.max(0,m.start+m.duration-s.clock);
  if(!m.dash||m.impact||m.exit)return {to,seconds:0};
  const direction=DIRECTIONS[s.dashFace??m.face],map=SCENES[s.scene];

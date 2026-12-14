@@ -1,3 +1,5 @@
+import {pouch,seated,west} from './worldtree-cargo.js?v=cargo326';
+import {STONE_CAPACITY,STONE_PACK} from './worldtree-journey-forage.js?v=cargo326';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {contacts} from './worldtree-yard.js?v=circuit142';
 import {same,shift,DIRECTIONS} from './worldtree-world.js?v=relic23';
@@ -41,16 +43,16 @@ export function trailFields(scene,exit,prop){
    [],
    {trail:true,spawn:{x:12,y:3}}),
   freightCut:scene('freightCut','모나티엄 · 화물 수로','works',
-   [[2,8,6,10],[4,7,8,10],[6,5,9,8],[8,4,10,6],[10,5,14,5],[14,4,17,5],[15,3,17,5],
+   [[2,8,6,10],[4,7,8,10],[9,9,9,9],[6,5,9,8],[8,4,10,6],[10,5,14,5],[14,4,17,5],[15,3,17,5],
     [5,9,8,12],[7,10,10,13],[10,11,14,12],[14,9,18,13],[16,8,20,10],[17,11,21,14],[20,7,21,9]],
    [exit(4,7,'switchyard',[21,3],'up','검수 선로 연락교',{yard:true}),exit(2,9,'southwall',[20,12],'left','에르피엔 남쪽 성벽길'),exit(20,14,'works',[12,2],'down','모나티엄 발굴 공사장'),exit(21,7,'cache',[5,11],'up','지하 화물 승강기',{freight:true})],
-   [prop('freightBrake',16,4,'도르래의 돌림통'),prop('railCrate',7,7),prop('railCrate',18,9),prop('workTicket',8,10,'화물차 운행표')],
+   [prop('freightBrake',16,4,'도르래의 돌림통'),prop('workTicket',8,10,'하역 작업표 살피기')],
    {trail:true,spawn:{x:3,y:9}}),
   millRace:scene('millRace','정령산 길목 · 물레 여울','works',
    [[18,8,22,11],[15,7,19,10],[13,6,16,9],[9,7,14,7],[5,5,9,8],[2,4,6,7],
     [4,8,7,11],[6,10,10,13],[9,12,15,13],[14,10,18,13],[17,9,20,11]],
    [exit(22,10,'works',[2,6],'right','모나티엄 발굴장'),exit(2,6,'falls',[21,10],'left','정령산 대폭포')],
-   [prop('millCup',6,8,'물레의 물받이'),prop('trailCairn',17,9,'대폭포를 가리키는 돌무더기'),prop('railCrate',20,8)],
+   [prop('millCup',6,8,'물레의 물받이'),prop('trailCairn',17,9,'대폭포를 가리키는 돌무더기')],
    {trail:true,spawn:{x:21,y:10}}),
   fenroad:scene('fenroad','유령 늪 외곽 · 등불 나루','hub',
    [[2,10,6,13],[5,8,9,12],[7,6,11,9],[9,6,14,7],[13,5,17,8],[16,4,21,6],[19,3,22,6],
@@ -91,9 +93,13 @@ export function trailInteract(s,o,notify){
   else notify(s,'걸쇠가 위에 물렸다. 양쪽 끝의 화물 샛문이 열려 있다.');
   return true;
  case 'millCup':s.hp=maxHealth(s);s.revision++;s.events.push({type:'millWater',at:o,t:s.clock});notify(s,'물레가 작은 홈통에 맑은 물을 부었다. 버터가 두 손에 받아 마셨다. 체력이 찼다.');return true;
- case 'workTicket':
-  if(s.latches.has('main'))notify(s,s.rig.freight?'운행표에 도장이 찍혔다. 「동쪽 승강기 운행 중. 광석 운반 수당 지급 완료.」':'운행표 밑에 의뢰가 붙었다. 「지하 광차로 상단 광석통에서 하역장까지 한 차. 화물 승강기 재가동. 수당 3골드.」');
-  else notify(s,'「↓ 발굴장 · 남쪽 중앙 철교」\n「↑ 돌림통 · 다리 끊김. 뛰어넘을 수 있는 직원만 갈 것.」');return true;
+ case 'workTicket':{
+  const bonus='짱돌 주머니  '+STONE_CAPACITY+' → '+(STONE_CAPACITY+STONE_PACK)+'개';
+  const job=pouch(s.cargo)?'하역 완료  ·  '+bonus:
+   (!seated(s.cargo,west)?'서쪽  ·  상자로 금 간 울타리 부수기':'동쪽  ·  번개 발판을 누른 뒤 하역대로 밀기')+'  /  보상 '+bonus;
+  const cart=s.rig.freight?'동쪽 승강기 운행 중  ·  운반 수당 지급 완료':'지하 광차로 상단 광석통에서 하역장까지 한 차  ·  수당 3골드';
+  notify(s,job+(s.latches.has('main')?'\n'+cart:''),s.latches.has('main')?5:3.5);return true;
+ }
  default:return false;
  }
 }

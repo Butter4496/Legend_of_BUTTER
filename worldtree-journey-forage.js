@@ -1,7 +1,8 @@
+import {pouch} from './worldtree-cargo.js?v=cargo326';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {INSPECTOR} from './worldtree-yard.js?v=circuit142';
 import {DIRECTIONS,shift,same} from './worldtree-world.js?v=relic23';
-import {prizeFor} from './worldtree-journey-combat.js?v=weight325';
+import {prizeFor} from './worldtree-journey-combat.js?v=cargo326';
 import {SLUICE_STONE} from './worldtree-sluice.js?v=sluice82';
 import {staffReach} from './worldtree-strikes.js?v=weight325';
 
@@ -16,9 +17,10 @@ const beds={
 };
 const key=(scene,p)=>scene+'/'+p.x+','+p.y;
 export const BREAD_COST=2,WRAP_COST=8,STONE_COST=2,STONE_PACK=6,STONE_CAPACITY=24;
+export const stoneCapacity=s=>STONE_CAPACITY+(pouch(s.cargo)?STONE_PACK:0);
 export const grassReward=(s,blade)=>s.dungeons?blade.reward??'coin':'coin';
 export function gatherStones(s,count){
- const gain=Math.min(count,STONE_CAPACITY-s.purse.stones);
+ const gain=Math.min(count,stoneCapacity(s)-s.purse.stones);
  if(gain>0){s.purse.stones+=gain;s.revision++;}
  return gain;
 }
@@ -73,7 +75,7 @@ const caches=[
 const cacheValues=new Map(caches.map(cache=>[cache.id,cache.gold]));
 export const supplyCaches=scene=>caches.filter(cache=>cache.scene===scene).map(cache=>({...cache,kind:'coinChest',label:cache.name+' 열기'}));
 const savedSet=(list,allow)=>new Set(Array.isArray(list)?list.filter(item=>allow.has(item)):[]);
-export function provisions(old,cleared=new Set(),onGround=()=>true,freightPay=0,extraPocket=false,ammo=false){
+export function provisions(old,cleared=new Set(),onGround=()=>true,freightPay=0,extraPocket=false,ammo=false,capacity=STONE_CAPACITY){
  const cut=savedSet(old?.cut,values),gathered=savedSet(old?.gathered,cut);
  const claimed=savedSet(old?.caches,cacheValues);
  const paid=savedSet(old?.paid,cleared),drops=new Map();
@@ -92,7 +94,7 @@ export function provisions(old,cleared=new Set(),onGround=()=>true,freightPay=0,
  const earned=huntGold+freightPay+[...claimed].reduce((sum,id)=>sum+cacheValues.get(id),0)+[...gathered].reduce((sum,id)=>sum+values.get(id),0)+[...paid].reduce((sum,id)=>sum+prizeFor(id).gold,0);
  const wrap=old?.wrap===true&&earned>=WRAP_COST,available=earned-(wrap?WRAP_COST:0);
  const gold=Number.isInteger(old?.gold)?Math.min(available,Math.max(0,old.gold)):available;
- return {...(ammo?{stones:Number.isInteger(old?.stones)?Math.max(0,Math.min(STONE_CAPACITY,old.stones)):6}:{}),cut,gathered,paid,drops,caches:claimed,treats:savedSet(old?.treats,drops),gold,huntGold,wrap,bun:old?.bun===true,spare:extraPocket&&old?.bun===true&&old?.spare===true};
+ return {...(ammo?{stones:Number.isInteger(old?.stones)?Math.max(0,Math.min(capacity,old.stones)):6}:{}),cut,gathered,paid,drops,caches:claimed,treats:savedSet(old?.treats,drops),gold,huntGold,wrap,bun:old?.bun===true,spare:extraPocket&&old?.bun===true&&old?.spare===true};
 }
 export const packProvisions=p=>({...(Number.isInteger(p.stones)?{stones:p.stones}:{}),gold:p.gold,huntGold:p.huntGold,wrap:p.wrap,bun:p.bun,spare:p.spare,caches:[...p.caches],cut:[...p.cut],gathered:[...p.gathered],paid:[...p.paid],treats:[...p.treats],drops:[...p.drops].map(([id,at])=>[id,{...at}])});
 export function openCache(s,obj,notify){
@@ -126,7 +128,7 @@ export function pickGold(s,map,notify,remoteId=null){
  let n=0,battery=false,treats=0,hearts=0,stones=0;
  if(blade&&s.purse.cut.has(blade.id)&&!s.purse.gathered.has(blade.id)){
   const reward=grassReward(s,blade);
-  const canTake=reward==='heart'?s.hp<maxHealth(s):reward==='stone'?s.purse.stones<STONE_CAPACITY:true;
+  const canTake=reward==='heart'?s.hp<maxHealth(s):reward==='stone'?s.purse.stones<stoneCapacity(s):true;
   if(canTake){
    s.purse.gathered.add(blade.id);
    if(reward==='heart')hearts++;
@@ -169,7 +171,7 @@ export function eatBread(s,notify){
 export function purchaseSupply(s,item,notify){
  const vendor=supplyVendor(s);if(!vendor)return false;
  if(item==='stone'&&s.dungeons){
-  if(s.purse.stones>=STONE_CAPACITY||s.purse.gold<STONE_COST)return false;
+  if(s.purse.stones>=stoneCapacity(s)||s.purse.gold<STONE_COST)return false;
   s.purse.gold-=STONE_COST;
   const count=gatherStones(s,STONE_PACK);notify(s,'짱돌 +'+count+' · '+STONE_COST+'골드 사용');
   return true;

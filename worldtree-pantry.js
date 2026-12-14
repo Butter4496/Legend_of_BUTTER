@@ -1,4 +1,4 @@
-import {supplyVendor,breadHealing,breadCount,breadCapacity,BREAD_COST,WRAP_COST,STONE_COST,STONE_PACK,STONE_CAPACITY} from './worldtree-journey-forage.js?v=weight325';
+import {supplyVendor,breadHealing,breadCount,breadCapacity,BREAD_COST,WRAP_COST,STONE_COST,STONE_PACK,stoneCapacity} from './worldtree-journey-forage.js?v=cargo326';
 
 export function pantryShop(dialog,{state,buy,icon,canOpen,pause,resume,changed}){
  const find=selector=>dialog.querySelector(selector),receipt=find('[data-receipt]');
@@ -7,8 +7,8 @@ export function pantryShop(dialog,{state,buy,icon,canOpen,pause,resume,changed})
   const s=state(),count=breadCount(s),capacity=breadCapacity(s);
   const vendor=supplyVendor(s);find('#pantryHeading').textContent=vendor?.name??'진열품';
   stones.closest('article').hidden=!s.dungeons;
-  find('[data-stones]').textContent='소지 '+(s.purse.stones??0)+' / '+STONE_CAPACITY+'개';
-  const available=Math.min(STONE_PACK,STONE_CAPACITY-(s.purse.stones??0));
+  find('[data-stones]').textContent='소지 '+(s.purse.stones??0)+' / '+stoneCapacity(s)+'개';
+  const available=Math.min(STONE_PACK,stoneCapacity(s)-(s.purse.stones??0));
   stones.textContent=available?STONE_COST+'골드 · 짱돌 '+available+'개':'짱돌이 가득 찼다';
   stones.disabled=!available||s.purse.gold<STONE_COST;
   wrap.closest('article').hidden=!vendor?.wrap;

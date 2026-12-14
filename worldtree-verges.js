@@ -2,7 +2,7 @@
 // grass remains open. A new road inherits exactly its usable exit lanes.
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {roadVergeAt,distanceToEdge} from './worldtree-passages.js?v=secrets194b';
-import {streamDistance,streamWidth} from './worldtree-journey-trails.js?v=purpose316';
+import {streamDistance,streamWidth} from './worldtree-journey-trails.js?v=cargo326';
 import {environmentProp} from './worldtree-environment-art.js?v=apple322';
 
 const outsideCarve={

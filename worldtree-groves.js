@@ -1,5 +1,5 @@
 import {fruitTrees} from './worldtree-orchard.js?v=apple322';
-import {drawVerges} from './worldtree-verges.js?v=apple322';
+import {drawVerges} from './worldtree-verges.js?v=cargo326';
 import {GROVES,rootedOnLand} from './worldtree-tree-layout.js?v=apple322';
 export {GROVES,rootedOnLand};
 

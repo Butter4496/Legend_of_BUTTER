@@ -1,3 +1,4 @@
+import {paired} from './worldtree-cargo.js?v=cargo326';
 import {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
 export {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
 import {dashThrow,launchFoe,rushBarrier,advanceShove,flyingPosition,rushes} from './worldtree-rebound.js?v=weight325';
@@ -288,7 +289,7 @@ function updateFoe(s,e,solid,hero,obstacle,droneSight=obstacle){
  else if(e.phase==='strike'){
   // Commit the real landing before recovery, collision and the next attack.
   if(rushes(e)&&e.tip)e.p={...e.tip};
-  phase(e,'resting',t,e.sentry?1.65:e.kind==='raider'?1.65:e.kind==='bear'?1.36:1.05);
+  phase(e,'resting',t,e.sentry?(paired(s.cargo)?3:1.65):e.kind==='raider'?1.65:e.kind==='bear'?1.36:1.05);
  }
  else {e.tip=null;e.targets=[];phase(e,'rest',t,.37);}
 }

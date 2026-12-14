@@ -1,17 +1,17 @@
-import {drawVerges} from './worldtree-verges.js?v=apple322';
-import {marshBanks,marshTrees} from './worldtree-mire-art.js?v=apple322';
-import {drawGrove} from './worldtree-groves.js?v=apple322';
+import {drawVerges} from './worldtree-verges.js?v=cargo326';
+import {marshBanks,marshTrees} from './worldtree-mire-art.js?v=cargo326';
+import {drawGrove} from './worldtree-groves.js?v=cargo326';
 import {environmentScenery} from './worldtree-environment-art.js?v=apple322';
 import {masonryWall,masonryBridge} from './worldtree-environment-masonry.js?v=apple322';
 import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=folio321';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
-import {banks,bankRim,craft,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=apple322';
-import {rootedScenery,sceneryVariant,twinkle,outsideRoom,roadExtensions} from './worldtree-journey-scenery.js?v=apple322';
+import {banks,bankRim,craft,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=cargo326';
+import {rootedScenery,sceneryVariant,twinkle,outsideRoom,roadExtensions} from './worldtree-journey-scenery.js?v=cargo326';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=secrets194b';
-import {waterways,streamWidth,streamDistance,freightGap,millDeck,orchardBridge,yardCrossing} from './worldtree-journey-trails.js?v=purpose316';
+import {waterways,streamWidth,streamDistance,freightGap,millDeck,orchardBridge,yardCrossing} from './worldtree-journey-trails.js?v=cargo326';
 import {clearSceneryRoot} from './worldtree-field-dressing.js?v=field315';
 import {SOUTH_FIELD} from './worldtree-openfield-layout.js?v=purpose316';
-import {openFieldFloor,orchardBeyond} from './worldtree-openfield-art.js?v=apple322';
+import {openFieldFloor,orchardBeyond} from './worldtree-openfield-art.js?v=cargo326';
 
 const T=32,TAU=2*Math.PI;
 const indices={tower:0,cooling:2,pylon:3,freightBrake:4,reedBoat:6,mill:7,thorn:8,wicket:10,millCup:11};
@@ -284,7 +284,7 @@ export function trailFloor(c,map,art){
   rootedScenery(c,art,sceneryVariant(kind,x,y),xx,feet,size);
  }
  const small={southwall:[['daisy',5,7],['daisy',18,7],['daisy',13,4],['daisy',17,12]],
-  freightCut:[['gearbox',5,4],['oreCrate',21,6],['gearbox',17,6]],
+  freightCut:[['gearbox',5,4],['gearbox',17,6]],
   millRace:[['bulrush',10,8],['lilies',12,10],['bulrush',13,9],['daisy',7,10]],
   fenroad:[['bulrush',7,10],['bulrush',12,8],['bulrush',15,9],['bulrush',20,7],['lilies',11,10],['lilies',4,9]]};
  for(const [key,x,y] of small[id])craft(c,art,key,(x+.5)*T,(y+.86)*T,.65);

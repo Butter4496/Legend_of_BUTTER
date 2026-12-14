@@ -1,6 +1,6 @@
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {flaskStatus} from './worldtree-relief.js?v=dungeons293';
-import {STONE_CAPACITY} from './worldtree-journey-forage.js?v=weight325';
+import {stoneCapacity} from './worldtree-journey-forage.js?v=cargo326';
 
 // These duplicated an existing sign, offered a non-existent transport/action,
 // or repeated the notebook hint while blocking an otherwise useful route.
@@ -40,7 +40,7 @@ export function inspectionAvailable(s,o,map,rest=null){
  case 'lightSocket':case 'leafSocket':return !s.court.procession;
  case 'relicKeyChest':return !s.dungeons?.keys.has(map.relicDungeon?.id);
  case 'relicMasterChest':return !s.dungeons?.master.has(map.relicDungeon?.id);
- case 'relicSupplies':return !s.dungeons?.seals.has(map.relicDungeon?.id+'-supplies')&&(s.hp<maxHealth(s)||(s.purse.stones??0)<STONE_CAPACITY);
+ case 'relicSupplies':return !s.dungeons?.seals.has(map.relicDungeon?.id+'-supplies')&&(s.hp<maxHealth(s)||(s.purse.stones??0)<stoneCapacity(s));
  case 'secretReward':case 'secretReset':case 'secretLamp':return !s.upgrades.has(map.secret);
  default:return true;
  }

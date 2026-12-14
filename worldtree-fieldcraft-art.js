@@ -17,13 +17,12 @@ export function craft(c,art,key,x,feet,scale=1){
 }
 const fieldGoods={
  sign:['royalFinger',.91],orchardPost:['orchardTag',.91],fordSign:['fordGauge',.89],falls:['fordGauge',.93],
- foot:['ridgeCairn',.92],trailCairn:['ridgeCairn',.92],fruitCrate:['appleTrug',.79],railCrate:['freightCase',.84],
- ferryRing:['mooring',.9],cot:['campCot',1],workTicket:['workDocket',.93],breadCart:['breadCart',.95]
+ foot:['ridgeCairn',.92],trailCairn:['ridgeCairn',.92],fruitCrate:['appleTrug',.79],
+ ferryRing:['mooring',.9],cot:['campCot',1],breadCart:['breadCart',.95]
 };
 export function fieldProp(c,s,art,kind,x,feet,scale){
  const prop=fieldGoods[kind];if(!prop)return false;
  let [key,size]=prop;
- if(kind==='workTicket'&&s.rig.freight)key='docketPaid';
  if(kind==='breadCart'&&s.purse.bun)key='breadServed';
  craft(c,art,key,x,feet,scale??size);return true;
 }
@@ -125,7 +124,7 @@ export function bankRim(c,{edges,foam,lip},color){
 const wildflowers={
  witch:[['ashBloom',[[8.1,4.8],[14.8,5],[7.5,9.7],[14.1,11.4],[18.2,8.55]]],['singedBooks',[[10.5,5.25],[12.45,4.65]]]],
  hub:[['daisy',[[4.3,6.8],[8.2,8.9],[10.2,4.4],[14.2,5.25],[16.3,7.15],[13.25,12.6],[20.5,6.5]]],['bulrush',[[21.9,2],[22.6,2.5]]]],
- works:[['gearbox',[[17.1,4.15],[8.45,4.2]]],['oreCrate',[[20.6,13.8],[7.85,13.8]]],['winchSpool',[[17.5,13.8],[9.2,9.45]]]],
+ works:[['gearbox',[[17.1,4.15],[8.45,4.2]]],['winchSpool',[[17.5,13.8],[9.2,9.45]]]],
  falls:[['bulrush',[[14.4,7.45],[14.2,9.25],[11.7,8.55],[11.65,10.9],[15.05,12.5],[6.5,11.25]]],['lilies',[[12.05,12.75],[11.9,9.1],[13,4.75]]],['daisy',[[16.2,5.5],[9.5,5.1],[8,10.5]]]],
  lake:[['bulrush',[[11.8,8.6],[5.55,7.4],[20.3,13.8]]],['lilies',[[9.5,7.5],[12.6,7.65],[18.1,7.9],[17.75,13.8],[4.85,8.4]]],['daisy',[[13,12.7],[8.1,10.6]]],['mooring',[[18.3,7.8]]]],
  foot:[['daisy',[[7.1,7.5],[8.2,5.4],[13.6,4.6],[15.3,7.8],[20.2,10.6]]]],
@@ -133,7 +132,7 @@ const wildflowers={
 };
 export function localDetails(c,map,art){
  for(const [piece,places] of wildflowers[map.id]||[])for(const [x,y] of places){
-  craft(c,art,piece,(x+.5)*T,(y+.79)*T,piece==='oreCrate'||piece==='winchSpool'?.83:1);
+  craft(c,art,piece,(x+.5)*T,(y+.79)*T,piece==='winchSpool'?.83:1);
  }
 }
 export function shaft(c,map,door,locked){
