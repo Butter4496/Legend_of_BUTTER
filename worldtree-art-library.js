@@ -6,11 +6,11 @@ import {SCENES} from './worldtree-journey-world.js?v=flow331';
 import {remainingPatrol} from './worldtree-journey-combat.js?v=flow331';
 import {SEAMSTRESSES,seamstressHome} from './worldtree-shroud.js?v=hop244';
 import {BOSS_WALK_SHEETS} from './worldtree-boss-walk.js?v=walk306';
-import {ELIAS_SIZE} from './worldtree-elias-cells.js?v=pixel328';
+import {ELIAS_SIZE} from './worldtree-elias-cells.js?v=soft332';
 
 const elias='worldtree-elias/';
 const paths={
- eliasAtlas:'worldtree-environment/elias328.png',
+ eliasAtlas:'worldtree-environment/elias332.png',
  ...Object.fromEntries(Object.entries({staff:'opal',bow:'neti',sword:'ifrit',rope:'belita',shroud:'shady',crown:'erpin',uros:'uros'}).map(([id,name])=>[BOSS_WALK_SHEETS[id],'worldtree-plush/boss-walk306/'+name+'.webp'])),
  ifritCombat:'worldtree-plush/ifrit305/atlas.webp',
  relicCast:'worldtree-plush/cast300/atlas.webp',

@@ -1,6 +1,6 @@
-import {environmentScenery} from './worldtree-environment-art.js?v=pixel328';
+import {environmentScenery} from './worldtree-environment-art.js?v=soft332';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
-import {polygon,stroke,rect,sample} from './worldtree-fieldcraft-art.js?v=pixel328';
+import {polygon,stroke,rect,sample} from './worldtree-fieldcraft-art.js?v=soft332';
 import {LAKE_CHANNEL,lakeFloodCell} from './worldtree-journey-world.js?v=flow331';
 
 const T=32,TAU=Math.PI*2;
@@ -16,7 +16,7 @@ export function lakePiece(c,art,i,x,y,size=1){
 }
 function ribbon(c,pts,col,width){c.save();c.lineCap='round';c.lineJoin='round';stroke(c,pts,col,width);c.restore();}
 export function lakeDepth(c,id){
- const lake=id==='lake',shore=lake?'#37b8d1':'#33acdb',water=lake?'#259bd2':'#258ed6',deep=lake?'#247dc3':'#306bbb';
+ const lake=id==='lake',shore=lake?'#54bccc':'#48afd5',water=lake?'#3ea4cf':'#3e9bce',deep=lake?'#378ac0':'#417bbe';
  rect(c,0,0,800,544,shore);
  const bands=lake?[
   [[-40,86],[74,124],[179,131],[238,113],[307,137],[396,157],[522,174],[599,192],[687,181],[842,150]],
@@ -27,12 +27,25 @@ export function lakeDepth(c,id){
   [[-48,330],[94,297],[190,307],[306,291],[354,246],[420,259],[441,333],[514,370],[613,376],[840,347]],
   [[-43,493],[88,469],[193,480],[304,450],[361,403],[402,402],[479,451],[572,475],[694,458],[843,429]]
  ];
- for(const pts of bands){ribbon(c,pts,water,lake?96:91);ribbon(c,pts,deep,lake?36:31);}
+ // Bend the depth contours between samples. A narrow intermediate band
+ // joins each pair of flat water tones without touching the shoreline.
+ for(const pts of bands){
+  c.save();c.lineCap='round';c.beginPath();c.moveTo(...pts[0]);
+  for(let i=1;i<pts.length-1;i++){
+   const [x,y]=pts[i],[a,b]=pts[i+1];
+   c.quadraticCurveTo(x,y,(x+a)/2,(y+b)/2);
+  }
+  c.lineTo(...pts.at(-1));
+  for(const [width,ink] of [[109,water+'70'],[92,water],[48,deep+'70'],[30,deep]]){
+   c.lineWidth=width-(lake?0:5);c.strokeStyle=ink;c.stroke();
+  }
+  c.restore();
+ }
  // On the open water the snowy ridge breaks into increasingly short, upside-down reflections.
  if(lake){
   const ridge=[[320,96],[344,100],[352,106],[367,102],[389,119],[413,111],[435,136],[457,145],[478,176],[494,151],[518,134],[534,139],[556,112],[573,105],[599,109],[614,96],[636,95]];
-  polygon(c,ridge,'#80bdbb');
-  polygon(c,[[420,112],[434,127],[447,132],[461,147],[478,171],[489,153],[503,144],[520,128],[505,137],[490,144],[478,159],[465,143],[455,134],[448,132],[437,120]],'#9ccfc6');
+  polygon(c,ridge,'#80bdbbb0');
+  polygon(c,[[420,112],[434,127],[447,132],[461,147],[478,171],[489,153],[503,144],[520,128],[505,137],[490,144],[478,159],[465,143],[455,134],[448,132],[437,120]],'#9ccfc6c0');
   for(const [x,y,w] of [[345,107,54],[406,118,73],[449,132,53],[476,146,34],[469,159,17],[526,119,64],[568,106,41]]){
    ribbon(c,[[x-w*.45,y],[x-4,y-1],[x+w*.4,y]],water,3);
   }
@@ -40,7 +53,7 @@ export function lakeDepth(c,id){
  for(let y=4;y<544;y+=16)for(let x=-8;x<816;x+=38){
   const n=sample(x+4,y);if(n%4===0)continue;
   const a=x+n%21,b=y+(n>>>8)%8;
-  rect(c,a,b,6,2,n%5===0?'#d3fffc':n%2?'#69d7f5':water);if(n%5===0)rect(c,a+6,b-2,4,2,'#69d7f5');
+  rect(c,a,b,6,2,n%5===0?'#d3fffc':n%2?'#88d8eb':water);if(n%5===0)rect(c,a+6,b-2,4,2,'#88d8eb');
   if(n%7===0)rect(c,a+13,b-1,4,1,'#d5e1cf');
  }
 }
@@ -48,12 +61,12 @@ export function lakeBeyond(c,left,top,width,height){
  const x=Math.floor(left*T)-2,y=Math.floor(top*T)-2,w=Math.ceil(width*T)+4,h=Math.ceil(height*T)+4;
  if(x>=0&&y>=0&&x+w<=800&&y+h<=544)return;
  c.save();c.beginPath();c.rect(x,y,w,h);c.rect(0,0,800,544);c.clip('evenodd');
- rect(c,x,y,w,h,'#37b8d1');
+ rect(c,x,y,w,h,'#54bccc');
  for(let yy=Math.floor(y/16)*16;yy<y+h;yy+=16)for(let xx=Math.floor(x/38)*38;xx<x+w;xx+=38){
   if(xx>=0&&xx<800&&yy>=0&&yy<544)continue;
   const n=sample(xx+4,yy);if(n%4===0)continue;
   const a=xx+n%21,b=yy+(n>>>8)%8;
-  stroke(c,[[a-5,b+1],[a,b],[a+5,b],[a+10,b-1]],n%5===0?'#d3fffc':n%2?'#69d7f5':'#259bd2');
+  stroke(c,[[a-5,b+1],[a,b],[a+5,b],[a+10,b-1]],n%5===0?'#d3fffc':n%2?'#88d8eb':'#3ea4cf');
  }
  c.restore();
 }

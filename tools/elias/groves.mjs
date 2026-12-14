@@ -1,8 +1,8 @@
 import {sprite,ink,white,butter,gold,bark,leaf,jade,stone,plum} from './pixel.mjs';
 
-const mint=['263550','1e5256','188269','39ac61','62d45a','a2eb66','dbff90'];
-const pond=['2e3450','2d4d66','287374','35a88b','61cb85','9de488','e4f995'];
-const ash=['362442','492c53','613862','854367','b15b73','e58979'];
+const mint=['354852','32665b','3b896c','59ad6c','81cd6b','b0e882','e2fca2'];
+const pond=['354556','385c6a','39807c','50ac90','79c593','ace19c','e4f995'];
+const ash=['46324d','563c5c','6e496e','854367','b15b73','e58979'];
 // A bough is a single curved mass. Interrupted leaf tips along the lower rim,
 // broad midtones in the centre, a few paired lights only on the sun-facing side.
 function bough(p,x,y,r,b,pal,tone,flip=false){
@@ -11,17 +11,20 @@ function bough(p,x,y,r,b,pal,tone,flip=false){
  oval(x-1,y-1,r-1,b-1,pal[tone-1]);
  oval(x-1,y-2,r-2,b-2,pal[tone]);
  const light=pal[Math.min(tone+1,pal.length-1)];
- stamp(x-r+2,y-4,'--11--/111-1-/11-11-',[null,light],flip);
- stamp(x+1,y-2,'-11-/11--',[null,light],!flip);
- for(let i=-1;i<=1;i++){
+ // Short overlapping sprays break up the round, concentric bands.
+ const wide=r>=8;
+ stamp(x-r+2,y-4,wide?'---11--/11-111-/111--1-/-1-----':'--11-/111--/11---',[null,light],flip);
+ if(tone>=4)stamp(x+1,y-2,'-11-/11--',[null,light],!flip);
+ stamp(x-r+1,y,'-11---/111-1-/--122-/---2--',[null,pal[tone],pal[tone-1]],flip);
+ for(const i of [-1,0,1]){
   const k=x+i*(r-3)-2,a=y+b-(i===0?3:5);
-  stamp(k,a,'-11--/1112-/1122-/--2--',[null,pal[tone-1],pal[tone-2]],i===1);
+  stamp(k,a,i===0?'-1---/1112-/-122-/--2--':'-112-/1122-/-22--',[null,pal[tone-1],pal[tone-2]],i===1);
  }
 }
 function trunk(p,x,y,lean=0){
  const {line,box,stamp}=p;
- for(let i=-4;i<=4;i++)line(x+i,y-1,x+i+lean,y-14,bark[[0,2,3,3,2,2,1,1,0][i+4]]);
- stamp(x-10,y-7,'------321123211------/-----33211232111-----/----3321112221111----/---332113322111111---/--33211233211122211--/-3321123321111122211-/22211-23211111--12221/11---23211--------111',bark);
+ for(let i=-4;i<=4;i++)line(x+i,y-1,x+i+lean,y-14,bark[[1,2,3,2,2,2,1,1,0][i+4]]);
+ stamp(x-10,y-7,'------222232111------/------322232111------/-----33211221111-----/----3321122211111----/---3321123211112211--/-2322112321111112211-/22111123211-----11221/------211-----------1',bark);
 }
 export function fruit(p,x,y){
  p.stamp(x-3,y-4,'---0-11/-11o11-/-23223-/2433321/2333221/1322211/-11111-/-0--0--',{0:ink,1:'9c3140',2:'f34a39',3:'ff8a48',4:white,o:bark[2]});
@@ -56,11 +59,18 @@ for(const name of ['fir','firLean','ashfir','ashLean']){
  trunk(p,15,42,0);
  for(let layer=0;layer<4;layer++){
   const y=21-layer*6,r=13-layer*2,x=15+lean*layer;
+  // Drooping tips in staggered fans. The lower tier carries the shadow.
   for(let i=-r;i<=r;i++){
-   const t=y+Math.floor(Math.abs(i)*.75),bottom=y+11-(Math.abs(i)%5===2?2:0);
-   p.box(x+i,t,1,bottom-t+1,pal[1]);p.box(x+i,t,1,bottom-t-1,pal[i>2?2:3]);
-   if(i<=0)p.box(x+i,t,1,layer===3?5:3,pal[4]);
-   if(i%4===-2)p.box(x+i,t+2,1,3,pal[5]);
+   const d=Math.abs(i),t=y+Math.floor(d*.72),tip=(d+(i>0?1:3)+layer)%6;
+   const bottom=y+10+(tip<2?1:tip===4?-1:0)-Math.max(0,d-r+2);
+   const length=bottom-t+1;if(length<1)continue;
+   p.box(x+i,t,1,length,pal[1]);
+   p.box(x+i,t,1,length-1,pal[i>3?2:3]);
+   if(length>3)p.box(x+i,t,1,Math.min(length-2,i<=1?4:2),pal[i<=1?4:3]);
+  }
+  if(!dead)for(const offset of [-r+4,-2,3]){
+   const a=x+offset,b=y+Math.floor(Math.abs(offset)*.72)+1;
+   p.stamp(a-1,b,'--1-/-11-/11--',[null,pal[offset<0?5:4]]);
   }
  }
  p.rim(pal[0]);

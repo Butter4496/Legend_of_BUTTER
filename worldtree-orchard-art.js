@@ -1,5 +1,5 @@
 import {fruitTrees,ripe} from './worldtree-orchard.js?v=apple322';
-import {environmentProp} from './worldtree-environment-art.js?v=pixel328';
+import {environmentProp} from './worldtree-environment-art.js?v=soft332';
 
 export function apple(c,art,x,y,scale=1){
  if(environmentProp(c,art,'apple',x,y,scale))return;

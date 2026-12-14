@@ -1,12 +1,12 @@
-import {masonryDepth} from './worldtree-room-backdrop.js?v=pixel328';
-import {environmentProp} from './worldtree-environment-art.js?v=pixel328';
-import {materialFill} from './worldtree-environment-tiles.js?v=pixel328';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=soft332';
+import {environmentProp} from './worldtree-environment-art.js?v=soft332';
+import {materialFill} from './worldtree-environment-tiles.js?v=soft332';
 // Story scenes are painted at native resolution. The library desk, the refuge
 // door and the fallen arch each keep one fixed contact point for their actors.
-import {frontierFrame as frontierPose} from './worldtree-frontier-art.js?v=pixel328';
+import {frontierFrame as frontierPose} from './worldtree-frontier-art.js?v=soft332';
 import {drawButter} from './worldtree-sprites.js?v=grip324';
-import {mistletoe,scenery,twinkle} from './worldtree-journey-scenery.js?v=flow331';
-import {rect,polygon,stroke,craft} from './worldtree-fieldcraft-art.js?v=pixel328';
+import {mistletoe,scenery,twinkle} from './worldtree-journey-scenery.js?v=soft332';
+import {rect,polygon,stroke,craft} from './worldtree-fieldcraft-art.js?v=soft332';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
 
 const W=352,H=146,TAU=Math.PI*2;

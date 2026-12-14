@@ -1,4 +1,4 @@
-import {ELIAS_CELLS} from './worldtree-elias-cells.js?v=pixel328';
+import {ELIAS_CELLS,ELIAS_DENSITY} from './worldtree-elias-cells.js?v=soft332';
 import {FOREST_ATLAS,ARCHITECTURE_ATLAS,PROPS_ATLAS,REGIONAL_ATLAS,HERITAGE_ATLAS} from './worldtree-environment-data.js?v=assets318';
 
 // Exclude suspended decorations, wall fixtures and moving/raised parts.
@@ -20,7 +20,8 @@ export function environmentSprite(c,art,collection,name,x,feet,scale=1,bounds=nu
    c.fillStyle='#301b4c32';c.fillRect(cx-r,y-3,2*r,5);c.fillRect(cx-r+4,y+2,2*r-8,2);
    c.fillStyle='#301b4c40';c.fillRect(cx-r+3,y-2,2*r-6,3);c.fillStyle=ink;
   }
-  c.drawImage(art.eliasAtlas,sx,sy,w,h,Math.round(x-px*k),Math.round(feet-py*k),Math.round(w*k),Math.round(h*k));
+  const d=ELIAS_DENSITY;
+  c.drawImage(art.eliasAtlas,sx*d,sy*d,w*d,h*d,Math.round(x-px*k),Math.round(feet-py*k),Math.round(w*k),Math.round(h*k));
   c.imageSmoothingEnabled=smooth;
   return true;
  }
@@ -48,12 +49,12 @@ export function environmentGrove(c,art){
  if(groves.has(sheet))return groves.get(sheet);
  try{
   const cv=document.createElement('canvas');cv.width=256;cv.height=192;const q=cv.getContext('2d');
-  q.fillStyle='#58864e';q.fillRect(0,0,256,192);
+  q.fillStyle='#658f62';q.fillRect(0,0,256,192);
   // Low ground cover, fern tips and scattered light through the canopy.
   for(let i=0;i<102;i++){
    const n=Math.imul(i+1,0x9e3779b1)>>>0;
    const x=2*((n^(n>>>15))&127),y=2*((n>>>9)%96);
-   const ink=['#63944f','#4c7d4c','#76a84f','#467949'][n%4];
+   const ink=['#719d63','#5b865e','#82ab60','#54805a'][n%4];
    for(const dx of [x,x<32?x+256:x-256])for(const dy of [y,y<16?y+192:y-192]){
     q.fillStyle=ink;
     if(i%4===0){
@@ -61,7 +62,7 @@ export function environmentGrove(c,art){
      q.fillRect(dx+14,dy-4,8,4);q.fillRect(dx-20,dy,8,2);
     }else{
      q.fillRect(dx,dy,6,2);q.fillRect(dx+6,dy-2,2,2);q.fillRect(dx-2,dy-2,2,2);
-     if(i%3===0){q.fillStyle='#91b74c';q.fillRect(dx+2,dy-4,2,4);}
+     if(i%3===0){q.fillStyle='#9cbe64';q.fillRect(dx+2,dy-4,2,4);}
     }
    }
   }

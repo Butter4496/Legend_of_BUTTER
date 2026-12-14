@@ -1,9 +1,9 @@
-import {environmentGrove,environmentProp} from './worldtree-environment-art.js?v=pixel328';
+import {environmentGrove,environmentProp} from './worldtree-environment-art.js?v=soft332';
 import {SOUTH_FIELD} from './worldtree-openfield-layout.js?v=purpose316';
-import {rootedScenery} from './worldtree-journey-scenery.js?v=flow331';
-import {drawGrove} from './worldtree-groves.js?v=flow331';
-import {craft,rect,stroke,sample} from './worldtree-fieldcraft-art.js?v=pixel328';
-import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=pixel328';
+import {rootedScenery} from './worldtree-journey-scenery.js?v=soft332';
+import {drawGrove} from './worldtree-groves.js?v=soft332';
+import {craft,rect,stroke,sample} from './worldtree-fieldcraft-art.js?v=soft332';
+import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=soft332';
 const T=32;
 // Trace only the outside edges of a terrain region. Internal tile boundaries
 // never become cliff faces, grass plinths or lines across the stream.
@@ -34,7 +34,7 @@ function shape(loops,radius=6){
  for(const loop of loops){
   const points=loop.map(([x,y])=>[x*T,y*T]);
   for(let i=0;i<points.length;i++){
-   const p=points[i],a=points[(i+points.length-1)%points.length],b=points[(i+1)%points.length],d=Math.hypot(p[0]-a[0],p[1]-a[1]),e=Math.hypot(b[0]-p[0],b[1]-p[1]),r=Math.min(radius,d/3,e/3);
+   const p=points[i],a=points[(i+points.length-1)%points.length],b=points[(i+1)%points.length],d=Math.hypot(p[0]-a[0],p[1]-a[1]),e=Math.hypot(b[0]-p[0],b[1]-p[1]),r=Math.min(radius,d*.45,e*.45);
    const before=[p[0]+(a[0]-p[0])*r/d,p[1]+(a[1]-p[1])*r/d],after=[p[0]+(b[0]-p[0])*r/e,p[1]+(b[1]-p[1])*r/e];
    if(i===0)path.moveTo(...before);else path.lineTo(...before);
    path.quadraticCurveTo(...p,...after);
@@ -62,7 +62,7 @@ export function openFieldFloor(c,map,art,{walls,bridge}){
  const {terrain}=map.openField;
  rect(c,0,0,800,544,'#a8bd83');
  const meadow=materialFill(c,art,'grass');
- const forest=shape(terrainContours(terrain,t=>t==='F'),10),water=shape(terrainContours(terrain,t=>t==='W'||t==='B'),12);
+ const forest=shape(terrainContours(terrain,t=>t==='F'),13),water=shape(terrainContours(terrain,t=>t==='W'||t==='B'),19);
  c.fillStyle=meadow?(environmentGrove(c,art)??'#426d60'):'#95ac7f';c.fill(forest);
  // A single level of grass surrounds the river. Only the shoreline has a rim.
  if(!terrainEdge(c,art,'water',q=>q.fill(water))){

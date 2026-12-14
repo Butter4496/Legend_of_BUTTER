@@ -1,6 +1,6 @@
 // Behind the playable silhouette only. Stagger short seams, then light the
 // exposed ore nearest the floor. Never paint stand-alone rocks on a path.
-import {environmentProp} from './worldtree-environment-art.js?v=pixel328';
+import {environmentProp} from './worldtree-environment-art.js?v=soft332';
 const bases={amethyst:'#211836',shale:'#28203d',magma:'#2e152a',moss:'#18323d',clay:'#583650'};
 export function strata(c,art,map,kind){
  c.fillStyle=bases[kind];c.fillRect(0,0,800,544);

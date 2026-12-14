@@ -1,9 +1,9 @@
-import {environmentSprite} from './worldtree-environment-art.js?v=pixel328';
-import {materialPattern} from './worldtree-environment-tiles.js?v=pixel328';
+import {environmentSprite} from './worldtree-environment-art.js?v=soft332';
+import {materialPattern} from './worldtree-environment-tiles.js?v=soft332';
 
 // Connected, pixel-registered masonry. These paints use the existing span and
 // threshold geometry; they do not invent extra platforms, doors or collisions.
-const stone={edge:'#493d59',shade:'#857994',face:'#cebdad',light:'#fff4cc',joint:'#aa9293',cap:'#eddaac'};
+const stone={edge:'#655774',shade:'#938599',face:'#d2c3b1',light:'#faedce',joint:'#b5a197',cap:'#ecdab7'};
 const chapel={edge:'#53675f',shade:'#849587',face:'#b5c3a8',light:'#e4e4bd',joint:'#98aa93',cap:'#cbd4b1'};
 const temples={
  staff:['#454153','#706580','#a190a6','#c4b5be'],bow:['#4d433f','#85694f','#b38c60','#dec08b'],
@@ -48,19 +48,19 @@ export function masonryWall(c,art,left,right,feet,{sacred=false,height=32,battle
  rect(c,left,feet-4,w,4,p.shade);rect(c,left,feet,w,2,p.edge);
  rect(c,left-2,top-3,w+4,6,p.shade);rect(c,left-2,top-3,w+4,2,p.light);rect(c,left,top-1,w,2,p.cap);
  if(battlements)for(let x=left+5;x<right-10;x+=22){
-  rect(c,x-1,top-10,11,9,p.edge);rect(c,x,top-9,9,8,p.face);rect(c,x,top-9,9,2,p.light);rect(c,x+7,top-7,2,6,p.shade);
+  rect(c,x-1,top-8,11,7,p.edge);rect(c,x,top-10,9,9,p.edge);rect(c,x,top-8,9,7,p.face);rect(c,x+1,top-9,7,2,p.light);rect(c,x+7,top-7,2,6,p.shade);
  }
  return true;
 }
 export function masonryBridge(c,art,id,left,right,top,height){
  if(!art?.eliasAtlas)return false;
  const w=right-left,bottom=top+height,wood=id!=='southwall',steel=id==='freightCut';
- rect(c,left-3,top,w+6,height+7,'#33355a');
+ rect(c,left-3,top,w+6,height+7,'#48476b');
  if(!wood){
   rect(c,left,top,w,height,materialPattern(c,art,'paving')??stone.face);
   rect(c,left,bottom,w,10,stone.shade);rect(c,left,bottom,w,2,stone.light);
   for(let x=left+10;x<right-24;x+=43){
-   c.beginPath();c.moveTo(x,bottom+11);c.lineTo(x+1,bottom+7);c.lineTo(x+6,bottom+2);c.lineTo(x+18,bottom+2);c.lineTo(x+25,bottom+7);c.lineTo(x+26,bottom+11);c.closePath();c.fillStyle='#214774';c.fill();
+   c.beginPath();c.moveTo(x,bottom+11);c.bezierCurveTo(x+1,bottom-2,x+25,bottom-2,x+26,bottom+11);c.closePath();c.fillStyle='#315d82';c.fill();
    rect(c,x+6,bottom+1,12,2,stone.cap);rect(c,x+1,bottom+5,4,3,stone.face);rect(c,x+20,bottom+5,4,3,stone.face);
   }
   for(const y of [top-3,bottom-3]){
@@ -68,7 +68,7 @@ export function masonryBridge(c,art,id,left,right,top,height){
    for(const x of [left,right-5]){rect(c,x-2,y-4,9,8,stone.shade);rect(c,x-2,y-5,9,3,stone.light);}
   }
  }else{
-  const p=steel?['#545476','#8c9fb5','#bde0db','#302841']:['#80434a','#cf7b43','#ffd27a','#49304a'];
+  const p=steel?['#615e7b','#94a4b7','#c3dad9','#453a50']:['#98595a','#d88d55','#ffce8a','#604359'];
   rect(c,left,top,w,height,p[0]);
   for(let x=left+1,i=0;x<right;x+=steel?16:9,i++){
    const board=Math.min(steel?14:7,right-x);rect(c,x,top+1,board,height-2,p[1]);rect(c,x,top+1,1,height-2,p[2]);

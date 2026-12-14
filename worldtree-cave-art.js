@@ -1,9 +1,9 @@
-import {strata,ledges} from './worldtree-strata.js?v=pixel328';
-import {environmentScenery} from './worldtree-environment-art.js?v=pixel328';
-import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=pixel328';
+import {strata,ledges} from './worldtree-strata.js?v=soft332';
+import {environmentScenery} from './worldtree-environment-art.js?v=soft332';
+import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=soft332';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {banks,bankRim,rect,stroke,polygon,sample} from './worldtree-fieldcraft-art.js?v=pixel328';
+import {banks,bankRim,rect,stroke,polygon,sample} from './worldtree-fieldcraft-art.js?v=soft332';
 import {CAVES,inScree,slideCells,slabPosition,onSlab} from './worldtree-cave.js?v=dungeons293';
 import {DIRECTIONS,same} from './worldtree-world.js?v=relic23';
 

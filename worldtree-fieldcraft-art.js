@@ -1,6 +1,6 @@
-import {masonryDepth} from './worldtree-room-backdrop.js?v=pixel328';
-import {materialFill} from './worldtree-environment-tiles.js?v=pixel328';
-import {environmentProp,environmentFurniture,environmentRegional} from './worldtree-environment-art.js?v=pixel328';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=soft332';
+import {materialFill} from './worldtree-environment-tiles.js?v=soft332';
+import {environmentProp,environmentFurniture,environmentRegional} from './worldtree-environment-art.js?v=soft332';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {alongPassage,distanceToEdge} from './worldtree-passages.js?v=secrets194b';
 // All field objects share Butter's top-left light and a pivot on the collision cell.
@@ -70,7 +70,7 @@ function edgePoint(x,y,side,along,inset){
  if(side===2)return [x+T-along,y+T-inset];
  return [x+inset,y+T-along];
 }
-// Corners bevel only on the exposed pair of edges. Neighbouring walkable tiles
+// Corners curve only on the exposed pair of edges. Neighbouring walkable tiles
 // still share the complete edge. The player always stands inside this silhouette.
 export function banks(c,map,solidGround,col,depth,passages=[]){
  const extensions=new Set();
@@ -88,16 +88,21 @@ export function banks(c,map,solidGround,col,depth,passages=[]){
   if(!exposed.some(Boolean)){clip.rect(x,y,T,T);continue;}
   const loop=[];
   for(let side=0;side<4;side++){
-   const k=sample(tx+side*19,ty),start=exposed[side]&&exposed[(side+3)%4]?6+k%3:0,end=exposed[side]&&exposed[(side+1)%4]?25-k%3:32;
+   const k=sample(tx+side*19,ty),start=exposed[side]&&exposed[(side+3)%4]?9+k%3:0,end=exposed[side]&&exposed[(side+1)%4]?T-9-k%3:T;
    const pts=[edgePoint(x,y,side,start,0)];
    if(exposed[side]){
-    const left=start+3+(k>>>2)%3,right=end-3-(k>>>4)%3,mid=Math.floor((left+right)/2);
-    pts.push(edgePoint(x,y,side,left,1),edgePoint(x,y,side,mid,1+(k>>>7)%3),edgePoint(x,y,side,right,(k>>>9)%2));
+    const left=start+3+(k>>>2)%2,right=end-3-(k>>>4)%2,mid=Math.floor((left+right)/2);
+    pts.push(edgePoint(x,y,side,left,1),edgePoint(x,y,side,mid,1+(k>>>7)%2),edgePoint(x,y,side,right,(k>>>9)%2));
    }
-   pts.push(edgePoint(x,y,side,end,0));loop.push(...pts);
+   pts.push(edgePoint(x,y,side,end,0));loop.push({side,pts,start});
    if(exposed[side])edges.push({pts,side,k});
   }
-  clip.moveTo(...loop[0]);for(const p of loop.slice(1))clip.lineTo(...p);clip.closePath();
+  clip.moveTo(...loop.at(-1).pts.at(-1));
+  for(const {side,pts,start} of loop){
+   if(start)clip.quadraticCurveTo(...edgePoint(x,y,side,0,0),...pts[0]);
+   for(let i=1;i<pts.length;i++)clip.lineTo(...pts[i]);
+  }
+  clip.closePath();
  }
  c.save();c.translate(0,depth+2);c.fillStyle=col.dark;c.fill(clip);c.translate(0,-2);c.fillStyle=col.rock;c.fill(clip);
  c.translate(0,-depth+2);c.fillStyle=col.lip;c.fill(clip);c.restore();

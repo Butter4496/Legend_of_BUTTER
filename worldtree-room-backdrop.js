@@ -1,4 +1,4 @@
-import {environmentProp} from './worldtree-environment-art.js?v=pixel328';
+import {environmentProp} from './worldtree-environment-art.js?v=soft332';
 
 // Four values for distant masonry, plus the local reflected light. These are
 // deliberately darker than the outlines of the playable floor.
@@ -26,8 +26,8 @@ export function masonryDepth(c,id){
   const y=j*20,offset=j%2?24:0;
   for(let i=-1;i<17;i++){
    const n=mix(i,j),x=i*48+offset,k=n%8===0?2:1;
-   rect(c,x+2,y+2,46,16,p[k]);rect(c,x+4,y,42,18,p[k]);
-   rect(c,x+4,y,40,2,p[k+1]);rect(c,x+2,y+2,2,10,p[k+1]);
+   rect(c,x+2,y+2,46,14,p[k]);rect(c,x+4,y,42,18,p[k]);
+   rect(c,x+6,y,36,2,p[k+1]+'a6');rect(c,x+2,y+4,2,8,p[k+1]+'a6');
    if(n&1)rect(c,x+12,y+14,18,2,p[0]+'60');
    if(n%5===1){rect(c,x+10,y+4,10,2,p[2]);rect(c,x+8,y+6,4,2,p[2]);}
   }
@@ -66,7 +66,7 @@ export function masonryDepth(c,id){
    continue;
   }
   for(let j=0;j<10;j++){
-   const a=20-j*2;
+   const a=[16,12,8,6,4,2,2,0,0,0][j];
    rect(c,x+a,top+j*2,44-2*a,2,p[3]);
    if(j>=3)rect(c,x+a+6,top+j*2,32-2*a,2,p[0]);
   }
@@ -140,7 +140,7 @@ const floorSeals={
 };
 export function vaultInlay(c,map,id){
  const room=map.relicDungeon,open=(x,y)=>map.tiles[y]?.[x]==='.';
- const shadow=colors[id][0]+'44',light='#fff6c95a',edge=colors[id][1]+'36';
+ const shadow=colors[id][0]+'32',light='#fff6c947',edge=colors[id][1]+'25';
  for(let j=0;j<map.tiles.length;j++)for(let i=0;i<map.tiles[j].length;i++){
   if(!open(i,j))continue;
   for(const [dx,dy]of [[0,-1],[1,0],[0,1],[-1,0]]){

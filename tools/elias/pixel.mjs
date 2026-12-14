@@ -1,13 +1,13 @@
 // Offline pixel drawing vocabulary. All coordinates are source pixels.
 // A dash is transparent. No inputs from the previous atlases or external art.
 export const frames = new Map();
-export const ink='392946', white='fff9db', butter='ffe576', gold='e89a3c';
-export const bark=['49304a','80434a','bd6445','e49a53','ffd27a'];
-export const jade=['253c50','18515b','188077','29ae89','65d596','bfed90'];
-export const leaf=['26354f','1c5854','248356','4ab447','80d441','b2ed57','e5ff86'];
-export const stone=['453657','686080','9187a0','c7bdd0','eae3dd','fffbe1'];
-export const cream=['593d57','996463','c79369','edbf81','ffe1a1','fff7cd'];
-export const plum=['382644','542952','803772','a04d91','d975a9','ffbca6'];
+export const ink='42344e', white='fff9db', butter='ffe576', gold='e89a3c';
+export const bark=['573d51','885154','b77553','dca763','fbd693'];
+export const jade=['304855','2f6266','34847b','4cab8c','81ce9c','c6ebaa'];
+export const leaf=['314753','316955','3e8b58','64b64f','94cf57','bde873','e7f999'];
+export const stone=['534766','776e8a','9b90aa','cdc4d2','eae3dd','fffbe1'];
+export const cream=['684960','a36f68','cd9c71','edc68f','ffe1a1','fff7cd'];
+export const plum=['493451','643960','8c4d7e','aa6396','d975a9','ffbca6'];
 export function sprite(name,w,h,px=Math.floor(w/2),py=h-1){
  const data=Array.from({length:h},()=>Array(w).fill(null));
  if(frames.has(name))throw Error(name);
