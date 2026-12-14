@@ -8,5 +8,9 @@ export function butterWalk(s,stride){
  const phase=stride.phase,wave=Math.sin(phase*Math.PI/2),lift=Math.abs(wave);
  const stop=s.motion?1:1-cap((s.clock-s.walkEnded)/.065),weight=stop*stop*(3-2*stop);
  const dx=s.face==='right'?1:s.face==='left'?-1:0;
- return {phase,x:(dx ? .45*dx*lift : .55*wave)*weight,y:-.45*lift*weight,angle:(.04*wave+.015*dx*lift)*weight};
+ // At an exact tile boundary tick can finish one step with no time left
+ // to begin the next. Keep the contact cel for that frame, then let only
+ // the wrist settle if the following tick really is stationary.
+ const settling=!s.motion&&s.clock>s.walkEnded;
+ return {phase,weight,settling,x:(dx ? .45*dx*lift : .55*wave)*weight,y:-.45*lift*weight,angle:(.018*wave+.009*dx*lift)*weight};
 }

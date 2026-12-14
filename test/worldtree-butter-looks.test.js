@@ -17,7 +17,7 @@ test('the G and K sheets are opt-in per library and never change the default lay
 
 for(const design of ['G','K'])test(design+' keeps the four steps, planted feet and shared two-hand grip in every direction',()=>{
  const {cell,height,foot,columns}=model01;
- const path=fileURLToPath(new URL('../assets/worldtree-plush/look348/'+design+'.png',import.meta.url));
+ const path=fileURLToPath(new URL('../assets/worldtree-plush/step349/'+design+'.png',import.meta.url));
  const pixels=execFileSync('convert',[path,'-alpha','extract','-depth','8','gray:-'],{maxBuffer:8*1024*1024});
  assert.equal(pixels.length,cell*columns*height*4);
  for(const [row,face] of ['down','left','right','up'].entries()){

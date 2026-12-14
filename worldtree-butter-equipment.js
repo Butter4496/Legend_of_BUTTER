@@ -1,6 +1,6 @@
 import {STAFF} from './worldtree-strikes.js?v=gale327';
-import {hands} from './worldtree-butter-model.js?v=look348';
-import {butterFrame,drawButter} from './worldtree-sprites.js?v=mantle340';
+import {hands} from './worldtree-butter-model.js?v=step349';
+import {butterFrame,drawButter} from './worldtree-sprites.js?v=step349';
 
 const cap=x=>Math.max(0,Math.min(1,x)),ease=x=>x*x*(3-2*x);
 // Decoration follows the same strike clock as the baked body contact pose.
@@ -22,6 +22,19 @@ export function carriesStaff(s,{offered=false,shooting=false,casting=false,tool=
   !s.motion?.dash&&!s.leap&&(!casting||tool==='staff');
 }
 
+// Rest the blade outside the silhouette. The fist is baked into each body
+// pose, but the tip follows through just after the supporting foot changes.
+export function carryAngle(face,weapon,hand,phase,weight,clock){
+ const side=face==='left'||face==='right';
+ const sign=face==='right'||face==='up'?1:-1;
+ const sword=weapon==='sword';
+ const rest=sword?sign*(side?1.56:face==='up'?1.14:1.39):hand.angle;
+ const breath=Math.sin(clock*3.1)*.019;
+ const beat=phase*Math.PI/2;
+ const arc=Math.sin(beat-.42)*(side?.095:.077)+Math.sin(beat*2-.85)*.031;
+ return rest+sign*(breath+weight*(sword?.105+arc:arc*.32));
+}
+
 // Both attacks and carry use one complete unarmed cell. Rotate the selected
 // treasure about the palm, leaving the same knuckles in front of its handle.
 export function drawEquipped(c,art,x,y,face,clock,options,weapon,pose){
@@ -37,7 +50,12 @@ export function drawEquipped(c,art,x,y,face,clock,options,weapon,pose){
  if(!behind)body();
  c.save();
  c.translate(left,top);c.scale(width/layout.cell,height/layout.height);
- c.translate(hand.x,hand.y);c.rotate(hand.angle);
+ c.translate(hand.x,hand.y);
+ const weight=options.walkWeight??(options.moving?1:0);
+ const angle=pose==null&&frame.pose<6
+  ?carryAngle(face,weapon,hand,options.walkPhase??clock*10,weight,clock)
+  :hand.angle;
+ c.rotate(angle);
  if(options.hurt&&Math.floor(clock*12)%2)c.globalAlpha*=.6;
  if(!behind){
   c.beginPath();c.rect(-150,-150,300,300);

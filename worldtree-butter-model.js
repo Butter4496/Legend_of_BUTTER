@@ -22,7 +22,7 @@ export function hands(face,i,design){
   if(design){
    const rise=i===3||i===5?-2:0,step=i===2?1:i===4?-1:0;
    const k=design==='K';
-   hand=side?[60+step*4,166+rise,-.59]:up?[115+step*2,169+rise,.68]:
+   hand=side?[58+step*3,166+rise+step,-.59]:up?[115+step*2,169+rise,.68]:
     [(k?61:63)+step, (k?168:164)+rise,-.54];
   }
  }else if(i<9){

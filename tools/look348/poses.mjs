@@ -28,11 +28,13 @@ export function paintPose(c,k,v,row,i,hand){
   const raised=pass&&(i===3?sign===1:sign===-1);
   const lunge=two||hook||dash;
   const x=84+sign*(side?4:7)+dx,y=hip+dy-3;
-  const toe=side?(dash?(sign<0?59:112):walk?84+sign*2-stride*18:84+sign*(lunge?16:6)):
+  // On the passing beat, bend the lifted leg back at the knee. Shorter
+  // contacts keep the leading boot under the body instead of doing splits.
+  const toe=side?(dash?(sign<0?59:112):walk?84+sign*1.5-stride*(k?10:12)+(raised?7:0):84+sign*(lunge?16:6)):
    84+sign*(lunge?13:8);
   // The toe corner of a sloping sock sits below its centre.
   const slope=Math.abs(toe-x);
-  const floor=raised?192:dash&&sign===1?[193,183,191][i-17]:!side&&stride<0?193:199-Math.min(2.5,slope*(k?.16:.11));
+  const floor=raised?(side?194:192):dash&&sign===1?[193,183,191][i-17]:!side&&stride<0?193:199-Math.min(2.5,slope*(k?.16:.11));
   c.save();c.translate(x,y);c.rotate(-Math.atan2(toe-x,floor-y));
   const len=Math.hypot(toe-x,floor-y),base=len-4;
   const d='M-6 -2H6L5.7 '+base+' Q5.5 '+len+' 0 '+len+' Q-5.5 '+len+' -5.7 '+base+'Z';

@@ -1,3 +1,4 @@
+import {butterBlinks,blinkingSteps} from './worldtree-butter-blink.js?v=step349';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {propPainter} from './worldtree-sanctuary-art.js?v=ways8';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
@@ -32,7 +33,7 @@ const swordFrames = [6, 7, 8];
 const staffFrames = [3, 4, 2];
 // Weapons use this same rounded origin and breathing stretch as the whole cell.
 export function butterFrame(x, feet, clock, {size = CELL, moving = false, walkPhase = clock * 10, attack = 0, attackFrames = swordFrames,sourceLayout=null} = {}) {
- let pose = Number(clock % 3.8 > 3.65);
+ let pose = Number(sourceLayout?.height===256?butterBlinks(clock):clock % 3.8 > 3.65);
  if (moving) pose = 2 + Math.floor(walkPhase) % 4;
  if (attack > 0) pose = attackFrames[attack > .15 ? 0 : attack > .065 ? 1 : 2];
 
@@ -47,7 +48,10 @@ export function drawButter(c, atlas, x, feet, face, clock, options={}, frame=but
  const {pose,left,top,width,height}=frame;
  c.save();
  if (hurt && Math.floor(clock * 12) % 2) c.globalAlpha *= .6;
- drawCharacterFrame(c, atlas, sourceLayout?.columns??9, pose, facingColumn[face] ?? 0,
+ const row=facingColumn[face]??0;
+ const closed=sourceLayout&&row<3&&pose>=2&&pose<=5&&butterBlinks(clock)
+  ?blinkingSteps(atlas,sourceLayout):null;
+ drawCharacterFrame(c, closed??atlas, closed?4:sourceLayout?.columns??9, closed?pose-2:pose, row,
   left,top,width,height,
   sourceLayout?{clock,quiet,smooth:sourceLayout.smooth??false,sourceHeight:sourceLayout.height??sourceLayout.cell}:null);
  c.restore();

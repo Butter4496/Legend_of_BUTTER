@@ -1,7 +1,7 @@
 import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=weave339';
 import {inTransit,delivered,flaskStatus} from './worldtree-relief.js?v=dungeons293';
 import {NATIVE_NPC} from './worldtree-actor-density.js?v=focus187';
-import {model01} from './worldtree-butter-model.js?v=look348';
+import {model01} from './worldtree-butter-model.js?v=step349';
 import {SCENES} from './worldtree-journey-world.js?v=gather341';
 import {remainingPatrol} from './worldtree-journey-combat.js?v=gather341';
 import {SEAMSTRESSES,seamstressHome} from './worldtree-shroud.js?v=hop244';
@@ -84,7 +84,7 @@ async function imageAt(path,attempt,priority){
 }
 export function createArtLibrary(look){
  const design=look==='G'||look==='K'?look:null;
- const butterPath=design?'worldtree-plush/look348/'+design+'.png':paths.butter;
+ const butterPath=design?'worldtree-plush/step349/'+design+'.png':paths.butter;
  const pending=new Map(),attempts=new Map(),warmFailures=new Set(),environmentFailures=new Set();
  const art={uros:null,studies:null,butterLayout:design?{...model01,design}:model01,npcLayout:NATIVE_NPC,staffGripX:20,prepare,prepareAll,warm,ensureStudies:()=>optionalImage('studies'),ensureUros:()=>optionalImage('uros')};
  async function fetchSheet(key,priority){
