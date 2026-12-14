@@ -7,7 +7,7 @@ import {pebblePile} from './worldtree-pebble-art.js?v=field315';
 import {secretFloor,secretDoor,secretProp,secretUnder,secretActors,secretOver,secretBackdrop} from './worldtree-secret-art.js?v=purpose316';
 import {stallGoods,shelterWeather} from './worldtree-return-art.js?v=quality314';
 import {ropeLootPosition} from './worldtree-rope-loot.js?v=purpose316';
-import {archiveRooms,pressPosition} from './worldtree-archive.js?v=dungeons293';
+import {archiveRooms} from './worldtree-archive.js?v=dungeons293';
 import {archiveFloor,archiveDoor,archiveProp,archiveUnder,archiveActor,archiveEffects} from './worldtree-archive-art.js?v=purpose316';
 import {roadMarks,leadingRoad,roadPhase} from './worldtree-waymarks.js?v=purpose316';
 import {drawSignpost,destinationMemory} from './worldtree-waymark-art.js?v=purpose316';
@@ -17,10 +17,10 @@ import {staffCounterCue,SLING_POSE_DURATION} from './worldtree-strikes.js?v=purp
 import {foeImpact} from './worldtree-impact-art.js?v=readable296';
 import {bossImpact} from './worldtree-boss-impact-art.js?v=impact309';
 import {bossCameraKick} from './worldtree-boss-feedback.js?v=impact309';
-import {roomComposition,fitComposition,framingOffset,unobstructedFrame,stableMobileFrame,fitExploration} from './worldtree-framing.js?v=purpose316';
+import {createRoomCamera,unobstructedFrame} from './worldtree-camera.js?v=camera317';
 import {warmWrap} from './worldtree-pantry-art.js?v=crag76';
 import {tiedBarrier,crossingFloor,wrappedCandy,catchMark,tumblePose,splinters} from './worldtree-rebound-art.js?v=purpose316';
-import {WINDOWS,windowLive} from './worldtree-crown.js?v=dungeons293';
+import {WINDOWS} from './worldtree-crown.js?v=dungeons293';
 import {passFloor,passDoor,passProp,passUnder,packEffects,cragActor} from './worldtree-highpass-art.js?v=purpose316';
 import {pharmacyDoor,pharmacyFloor,pharmacyProp,reliefCart,pharmacyEffects} from './worldtree-apothecary-art.js?v=quality314';
 import {aidPosition,delivered} from './worldtree-relief.js?v=dungeons293';
@@ -32,7 +32,6 @@ import {patrolEffects} from './worldtree-patrol-art.js?v=purpose316';
 import {createArtLibrary,treasureBounds as bounds} from './worldtree-art-library.js?v=purpose316';
 export {createArtLibrary};
 import {CAVES} from './worldtree-cave.js?v=dungeons293';
-import {slabClear} from './worldtree-slab-view.js?v=dungeons293';
 import {cavernFloor,cavernDoor,cavernUnder,cavernProp} from './worldtree-cave-art.js?v=quality314';
 import {knownRegion} from './worldtree-atlas.js?v=purpose316';
 import {foundryDoor,pressureGate} from './worldtree-foundry-art.js?v=purpose316';
@@ -43,10 +42,6 @@ import {TRAILS} from './worldtree-journey-trails.js?v=purpose316';
 import {bakeryFloor,villageDoor,bakeryProp,streetFront} from './worldtree-village-art.js?v=quality314';
 import {rootScene,rootFloor,rootDoor,rootUnder,rootProp,drawUros,forkActor,rootOver} from './worldtree-roots-art.js?v=purpose316';
 import {urosPosition} from './worldtree-uros.js?v=purpose316';
-import {fitDuel,advanceDuelView} from './worldtree-duel-view.js?v=purpose316';
-import {fieldDroneRoom,ordinaryEncounterRoom,sluiceEncounterRoom,fitSentry,advanceSentryView} from './worldtree-sentry-view.js?v=purpose316';
-import {fitPages,advancePageView} from './worldtree-page-view.js?v=purpose316';
-import {bowBankRoom,fitBank} from './worldtree-bank-view.js?v=purpose316';
 import {witchScene,witchFloor,witchDoor,witchUnder,witchPerson,lineInHand} from './worldtree-witch-art.js?v=purpose316';
 import {shroudScene,shroudFloor,shroudDoor,shroudUnder,shroudProp,wearMantle,shroudOver,yarnSpool} from './worldtree-shroud-art.js?v=quality314';
 import {courtScene,courtFloor,courtDoor,courtUnder,courtProp,prismActor,courtLight,browCrown,facetLight} from './worldtree-court-art.js?v=field315';
@@ -57,9 +52,8 @@ import {BUTTER_WORLD_SIZE,BUTTER_SCALE} from './worldtree-actor-density.js?v=foc
 import {drawHeldStaff,drawArmedButter,carriesStaff} from './worldtree-held-staff.js?v=quality314';
 import {bladeTrail,staffExtension} from './worldtree-combat-fx.js?v=secrets194b';
 import {towards} from './worldtree-facing.js?v=turn11';
-import {position,gait,gateOpen,exitLocked,has,activeProp,nearby,DOOR_SECONDS,primaryWeapon} from './worldtree-journey.js?v=purpose316';
-import {SCENES,ATLAS,CONNECTIONS,TREASURES,SLUICES,YARD,roadKey} from './worldtree-journey-world.js?v=purpose316';
-import {excavationMouth} from './worldtree-neti.js?v=home100';
+import {position,gait,gateOpen,exitLocked,has,activeProp,DOOR_SECONDS,primaryWeapon} from './worldtree-journey.js?v=purpose316';
+import {SCENES,ATLAS,CONNECTIONS,TREASURES,SLUICES,roadKey} from './worldtree-journey-world.js?v=purpose316';
 import {riverScene,riverFloor,lakeBeyond,riverDoor,riverUnder,groove,riverProp,stonePosition,stoneArt,fieldFoe,warnTiles} from './worldtree-river-art.js?v=purpose316';
 import {restMarker,restEffect} from './worldtree-rest-art.js?v=purpose316';
 import {foePosition,prizeFor,slingOpening} from './worldtree-journey-combat.js?v=purpose316';
@@ -68,10 +62,7 @@ import {screenDensity,worldSurface,uiSurface,WORLD_CACHE_BUDGET} from './worldtr
 import {netiFloor,netiDoor,netiProp} from './worldtree-neti-art.js?v=purpose316';
 import {mineFloor,mineUnderlay,machineProp} from './worldtree-mine-art.js?v=purpose316';
 import {surfaceFloor,surfaceBeyond,scenery,slingshot,mistletoe,erpin,threshold,twinkle,overhangingLeaves} from './worldtree-journey-scenery.js?v=field315';
-import {cartPosition,freightPhase} from './worldtree-mine.js?v=purpose316';
 import {sentryUnder,sentryDoor,sentryPlaque} from './worldtree-sentry-art.js?v=quality314';
-import {sentryOf} from './worldtree-sentry.js?v=foundry68';
-import {wardenOf} from './worldtree-mist-warden.js?v=hop244';
 import {drawStaffMelee} from './worldtree-staff-melee-art.js?v=purpose316';
 import {drawFinisher,finisherMark,finisherPose} from './worldtree-finisher-art.js?v=purpose316';
 import {butterWalk} from './worldtree-walk-motion.js?v=sidewalk234';
@@ -240,176 +231,32 @@ function butter(c,s,art,p,quiet,offered){
 export function renderer(canvas,art){
  const secretBackground=secretBackdrop();
  const c=canvas.getContext('2d'),cache=new Map(),motionPreference=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'),lighting=lanternLighting();
- let cacheBytes=0,currentMap,currentScene,ground,viewClock=0,routeState,routeRevision=-1,phase,lead,frameOffset=null,frameSize='',frameViewport='',frameSpace,reflectionKey='',reflectionFit,duelFit=null,duelView=null,sentryFit=null,sentryView=null,sentryAnchor=null,sentryContext='',slabFrame=null,bankKey='',bankFit=null,bankView=null,pageKey='',pageFit=null,pageView=null,mobileView=null,mobileRoom='',mobileSize='';
- return (s,trial=null)=>{
+ let cacheBytes=0,currentMap,ground,viewClock=0,routeState,routeRevision=-1,phase,lead,frameSize='',frameSpace;
+ const camera=createRoomCamera();
+ const draw=(s,trial=null,options={})=>{
   const w=canvas.clientWidth,h=canvas.clientHeight,dpr=screenDensity(w,h,devicePixelRatio||1);
   if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
   const m=SCENES[s.scene];
   const renewed=s.root.defeated&&rootScene(m.id)||m.id==='dispensary'&&delivered(s),mapKey=renewed?m.id+'-spring':m.id;
   if(mapKey!==currentMap){
-   frameOffset=null;slabFrame=null;bankKey='';bankFit=null;bankView=null;pageKey='';pageFit=null;pageView=null;if(currentScene!==m.id){duelFit=null;duelView=null;sentryFit=null;sentryView=null;sentryAnchor=null;}viewClock=s.clock;ground=cache.get(mapKey);
+   viewClock=s.clock;ground=cache.get(mapKey);
    if(!ground){ground=backdrop(m,art,renewed);cacheBytes+=ground.width*ground.height*4;}
-   cache.delete(mapKey);cache.set(mapKey,ground);currentMap=mapKey;currentScene=m.id;
+   cache.delete(mapKey);cache.set(mapKey,ground);currentMap=mapKey;
    if(s.scene==='heartwell'&&!s.root.defeated)art.ensureUros();
    while(cache.size>1&&(cache.size>4||cacheBytes>WORLD_CACHE_BUDGET)){const [old,surface]=cache.entries().next().value;cache.delete(old);cacheBytes-=surface.width*surface.height*4;surface.width=surface.height=0;}
   }
-  const quiet=!!motionPreference?.matches,p=position(s),usualTile=Math.max(w/WIDTH,h/HEIGHT,Math.min(w/7.7,h/7.9,Math.max(w/15,h/10.3)));
+  const quiet=!!motionPreference?.matches,p=position(s),touch=matchMedia('(any-pointer:coarse)').matches;
   art.actorClock=s.clock;art.actorQuiet=quiet;
-  let tile=usualTile,cx=p.x+.5,cy=p.y+.45-(s.scene==='entry'&&p.y>=8?1.5:.8);
-  if(s.scene==='witch')cy-=1.45*clamp(1-Math.abs(p.x-11)/7,0,1)*clamp(1-Math.abs(p.y-8)/6,0,1);
-  if(s.scene==='lake'&&s.owned.includes('sword')){
-   // At the bend, keep the sluice in sight over Butter's shoulder on a narrow screen.
-   const rail=SLUICES.lake,socket=rail.groove.at(-1);
-   const near=clamp((6-Math.abs(p.x-socket.x)-Math.abs(p.y-socket.y))/4,0,1);
-   const offscreen=cx-(rail.gate.x-1.5)+.7-w/(2*tile);
-   cx-=near*clamp(offscreen,0,2.8);
+  const size=w+','+h+','+touch;
+  if(size!==frameSize){
+   const origin=canvas.getBoundingClientRect(),rect=selector=>{
+    const r=document.querySelector(selector)?.getBoundingClientRect();
+    return r&&r.width&&r.height?{left:r.left-origin.left,right:r.right-origin.left,top:r.top-origin.top,bottom:r.bottom-origin.top,width:r.width}:null;
+   };
+   frameSpace=unobstructedFrame(w,h,{hud:rect('.hud'),start:rect('.start'),pad:rect('.pad'),thumb:rect('.thumb')});frameSize=size;
   }
-  if(s.scene==='netiCave'){
-   const house=m.exits.find(e=>e.to==='netiHut');
-   cx+=(house.x+.5-cx)*.29;cy+=(house.y-.6-cy)*.38;
-  }
-  if(s.scene==='cache'&&(s.cart||s.cartRest&&s.clock-s.cartRest.time<.55)){
-   const cart=s.cart?cartPosition(s):s.cartRest.p;
-   const weight=s.cart?Math.min(1,(s.clock-s.cart.start)*2):1-(s.clock-s.cartRest.time)/.55;
-   // Frame the hopper above the truck and Butter's lever hand together, even on a short screen.
-   const above=Math.min(p.y-.9,cart.y-.8-.8*clamp((6.6-cart.y)*.75,0,1)),below=Math.max(p.y+1.5,cart.y+1);
-   const fit=Math.max(w/WIDTH,h/HEIGHT,Math.min(usualTile,h/(below-above+1.1),w/(Math.abs(cart.x-p.x)+3.2)));
-   tile+=(fit-usualTile)*weight;
-   cx+=(cart.x-p.x)*.46*weight;cy+=((above+below)/2-cy)*weight;
-  }
-  if(s.scene==='cache'&&!quiet){
-   const dock=s.events.findLast(e=>e.type==='dock');
-   const arriving=s.cart?.branch==='receiving'?cartPosition(s):null;
-   const show=dock?clamp((2.1-(s.clock-dock.t))/.9,0,1):arriving?clamp(1-Math.hypot(arriving.x-YARD.dock.x,arriving.y-YARD.dock.y)/4,0,1):0;
-   if(show>0){
-    const x0=Math.min(p.x-1.25,YARD.dock.x-.7),x1=Math.max(p.x+1.7,excavationMouth.x+1.6);
-    const y0=Math.min(p.y-1.8,YARD.dock.y-2),y1=Math.max(p.y+2,excavationMouth.y+1.4);
-    const fit=clamp(Math.min(w/(x1-x0),h/(y1-y0)),Math.max(w/WIDTH,h/HEIGHT),usualTile);
-    tile+=(fit-tile)*show;cx+=((x0+x1)/2-cx)*show;cy+=((y0+y1)/2-cy)*show;
-   }
-  }
-  const window=WINDOWS[s.scene],frameDt=clamp(s.clock-viewClock,0,.1);viewClock=s.clock;
-  // Reflection landmarks below own the fit and easing. A second zoom here
-  // would turn its fading scale into the next ordinary view's permanent cap.
-  // At the entrance, show where the two wings meet. Return to close framing as Butter explores either wing.
-  if(s.scene==='archiveHall'){
-   const view=clamp(1-Math.abs(p.x-12)/6,0,1);
-   const fit=clamp(Math.min(w/14,h/13.3),Math.max(w/WIDTH,h/HEIGHT),tile);
-   tile+=(fit-tile)*view;cy+=(8.4-cy)*view;
-  }
-  if(s.scene==='rainStacks'){
-   const view=clamp(1-Math.abs(p.x-11.5)/5.5,0,1)*clamp(1-Math.abs(p.y-8)/5.5,0,1);
-   cy+=(7.8-cy)*view;
-  }
-  if(s.compositor){
-   // Follow the visible book/press. Its aim jumps to Butter when tracking
-   // starts and keeps the previous landing during the return flight.
-   const at=pressPosition(s),dx=at.x-p.x,dy=at.y-p.y;
-   const fit=clamp(Math.min(w/(Math.abs(dx)+4.4),h/(Math.abs(dy)+5.2)),Math.max(w/WIDTH,h/HEIGHT),tile);
-   tile=fit;cx+=dx*.37;cy+=dy*.28;
-  }
-  const sentry=sentryOf(s)??s.foes.find(e=>e.sentry&&s.clock-e.hitAt<.8);
-  if(sentry){
-   const weight=clamp((10.5-Math.hypot(sentry.p.x-p.x,sentry.p.y-p.y))/4,0,1)*(sentry.hp?1:1-clamp((s.clock-sentry.hitAt)/.8,0,1));
-   const fit=Math.max(w/WIDTH,h/HEIGHT,Math.min(tile,w/(Math.abs(sentry.p.x-p.x)+5.2),h/(Math.abs(sentry.p.y-p.y)+5.7)));
-   tile+=(fit-tile)*weight;cx+=(sentry.p.x-p.x)*.38*weight;cy+=((p.y+sentry.p.y)/2+.3-cy)*weight;
-  }
-  let viewW=w/tile,viewH=h/tile;
-  if(s.uros){const target=urosPosition(s);cy+=clamp((target.y-p.y)*.32,-viewH*.22,viewH*.16);cx+=clamp((target.x-p.x)*.25,-viewW*.15,viewW*.15);}
-  let left=clamp(cx-viewW/2,0,Math.max(0,WIDTH-viewW)),top=clamp(cy-viewH/2,0,Math.max(0,HEIGHT-viewH));
-  const touch=matchMedia('(any-pointer:coarse)').matches;
-  const duel=s.scene==='heartwell'&&!!s.uros,fieldRoom=fieldDroneRoom(s)||ordinaryEncounterRoom(s)||sluiceEncounterRoom(s)||!!s.relicBoss,foundry=s.scene==='serviceHall'||!!wardenOf(s)||fieldRoom,bankRoom=bowBankRoom(s.scene),pageRoom=s.scene==='firstLeaf';
-  let exploration=false,temporaryFrame=false,preferredTile;
-  if(touch||m.secret||pageRoom||bankRoom||CAVES[s.scene]||foundry||s.scene==='cache'||s.scene==='rootCellar'||s.scene==='rootLift'||s.scene==='watchmere'||s.scene==='loomhouse'||s.scene==='highpass'||s.scene==='dyeYard'||s.scene==='lake'||window||s.scene==='heartwell'){
-   const interaction=m.props.some(o=>o.kind==='coinChest'&&Math.abs(p.x-o.x)+Math.abs(p.y-o.y)<=1.25)?nearby(s):null;
-   const composition=roomComposition(s,p,interaction),cacheInspect=composition?.id==='cache-inspect';
-   const slab=!!CAVES[s.scene],sump=s.scene==='rootCellar',freight=s.scene==='cache',action=duel||foundry||slab||sump||freight||bankRoom||pageRoom||cacheInspect?document.getElementById('inspect'):null,notice=slab?document.getElementById('fieldNotice'):null,measuredBoss=pageRoom||s.relicBoss?document.getElementById('bossStatus'):null;
-   const viewport=w+','+h+','+touch+','+s.owned.length+','+!!s.purse.bun+','+!!s.relief.flask;
-   const size=viewport+','+duel+','+foundry+','+slab+','+bankRoom+','+pageRoom+','+(measuredBoss?.offsetWidth??0)+','+(measuredBoss?.offsetHeight??0)+','+(action?.offsetWidth??0)+','+(action?.offsetHeight??0)+','+(notice?.offsetWidth??0)+','+(notice?.offsetHeight??0);
-   if(size!==frameSize){
-    sentryAnchor=null;
-    if(viewport!==frameViewport){frameOffset=null;duelFit=null;duelView=null;sentryFit=null;sentryView=null;sentryAnchor=null;slabFrame=null;bankKey='';bankFit=null;bankView=null;pageKey='';pageFit=null;pageView=null;}frameViewport=viewport;
-    const origin=canvas.getBoundingClientRect(),rect=selector=>{
-     const r=document.querySelector(selector)?.getBoundingClientRect();
-     return r&&r.width&&r.height?{left:r.left-origin.left,right:r.right-origin.left,top:r.top-origin.top,bottom:r.bottom-origin.top,width:r.width}:null;
-    };
-    frameSpace=unobstructedFrame(w,h,{hud:rect('.hud'),start:rect('.start'),pad:rect('.pad'),thumb:rect('.thumb'),boss:duel||foundry||pageRoom?rect('#bossStatus'):null,inspect:duel||foundry||slab||sump||freight||bankRoom||pageRoom||cacheInspect?rect('#inspect'):null});
-    if(slab)frameSpace.controls.notice=rect('#fieldNotice');frameSize=size;
-   }
-   const base={tile,left,top};
-   exploration=touch&&!composition;
-   const key=['reflection','slab-run','sump-flow'].includes(composition?.id)?JSON.stringify([base,frameSpace,composition.landmarks]):'';
-   const riding=slab&&!!s.glide&&composition?.id==='slab-run';
-   const sentryFight=composition?.id==='sentry-fight';
-   const context=sentryFight?(composition.context??'ordinary'):'';
-   // A last ordinary foe disappearing need not move a stationary Butter.
-   // Keep the actual combat frame until she walks or another composition
-   // needs the view. One-use wide-shot returns retain their existing easing.
-   const holdFight=fieldRoom&&!composition&&sentryView&&sentryAnchor&&!s.motion&&!s.glide&&!s.finisher&&
-    Math.hypot(p.x-sentryAnchor.x,p.y-sentryAnchor.y)<1e-6&&
-    (!mobileView||!mobileView.returning&&!Object.hasOwn(mobileView,'resumeMinimum'));
-   // The slab's impact view is temporary. Keep its visual handoff, but fit
-   // the next ordinary fight anew instead of retaining the distant rock.
-   if(context!==sentryContext){sentryFit=null;sentryContext=context;}
-   // One-use views keep their widest scale through tool/armour changes.
-   // The real Sentry and the later freight job include their existing result
-   // tails, then return to exploration without retaining the one-use scale.
-   temporaryFrame=context==='crag-roll'||windowLive(s,window)||s.scene==='secretCrown'&&composition?.id==='reflection'||s.scene==='serviceHall'&&!!sentry||!!freightPhase(s)&&composition?.id==='freight-cart';
-   const bank=composition?.id==='bow-bank';
-   const pages=composition?.id==='book-pages';
-   // The last dash step also changes the ordinary follow origin. Rebase
-   // before releasing the bank view, even if the patrol notices a frame later.
-   if(fieldRoom&&!bank&&bankView)frameOffset={ratio:bankView.tile/base.tile,x:bankView.left-base.left,y:bankView.top-base.top};
-   if(!pages&&pageView)frameOffset={ratio:pageView.tile/base.tile,x:pageView.left-base.left,y:pageView.top-base.top};
-   let target;
-   if(riding)target=slabFrame&&slabClear(slabFrame,frameSpace,composition)?slabFrame:fitComposition(slabFrame??base,frameSpace,composition);
-   else if(bank){
-    if(bankKey!==composition.key){bankKey=composition.key;bankFit=null;bankView=null;}
-    bankFit=fitBank(base,frameSpace,composition,bankFit);
-    const previous=bankView??(frameOffset?{tile:base.tile*frameOffset.ratio,left:base.left+frameOffset.x,top:base.top+frameOffset.y}:null);
-    bankView=advanceDuelView(previous,bankFit,frameDt,frameSpace,composition);target=bankView;
-   }
-   else if(pages){
-    if(pageKey!==composition.key){pageKey=composition.key;pageFit=null;pageView=null;}
-    // Use the close exploration scale as the preference. A stale landing
-    // point must not keep shrinking the view during the different page attack.
-    const close={tile:usualTile,left:base.left+w/(2*base.tile)-w/(2*usualTile),top:base.top+h/(2*base.tile)-h/(2*usualTile)};
-    pageFit=fitPages(close,frameSpace,composition,pageFit);
-    const previous=pageView??(frameOffset?{tile:base.tile*frameOffset.ratio,left:base.left+frameOffset.x,top:base.top+frameOffset.y}:base);
-    pageView=advancePageView(previous,pageFit,frameDt,frameSpace,composition);target=pageView;
-   }
-   else if(duel){duelFit=fitDuel(base,frameSpace,composition,duelFit);duelView=advanceDuelView(duelView,duelFit,frameDt,frameSpace,composition);target=duelView;}
-   else if(sentryFight){
-    sentryAnchor=fieldRoom&&context==='ordinary'&&!sentry&&!wardenOf(s)?{x:p.x,y:p.y}:null;
-    sentryFit=fitSentry(base,frameSpace,composition,sentryFit);
-    // A field encounter can begin on the last frame of a bank crossing.
-    // Start from that actual view, before its offset is retired below.
-    const previous=sentryView??(fieldRoom?(bankView??(frameOffset?{tile:base.tile*frameOffset.ratio,left:base.left+frameOffset.x,top:base.top+frameOffset.y}:null)):null);
-    sentryView=advanceSentryView(previous,sentryFit,frameDt,frameSpace,composition);target=sentryView;
-   }
-   else if(holdFight){target=mobileView??sentryView;exploration=false;}
-   else if(key&&key===reflectionKey)target=reflectionFit;
-   else{target=exploration?fitExploration(base,frameSpace,p):fitComposition(base,frameSpace,composition);reflectionKey=key;reflectionFit=target;}
-   preferredTile=(sentryFight?sentryFit:target).tile;
-   if(foundry&&!sentryFight&&!holdFight){sentryFit=null;sentryView=null;sentryAnchor=null;}
-   if(!bank){bankKey='';bankFit=null;bankView=null;}
-   if(!pages){pageKey='';pageFit=null;pageView=null;}
-   // Combat already follows its real moving figures above. Ease back after
-   // victory too; the essential follow must not become a reduced-motion cut.
-   // A launched slab keeps the view established while aiming. Rebase its
-   // offset each frame so ordinary following eases back after landing.
-   frameOffset=riding||bank||pages||holdFight?{ratio:target.tile/base.tile,x:target.left-base.left,y:target.top-base.top}:framingOffset(frameOffset,base,target,frameDt,pageRoom?false:s.scene==='heartwell'?duel:foundry?sentryFight:bankRoom?false:quiet);
-   tile*=frameOffset.ratio;left+=frameOffset.x;top+=frameOffset.y;viewW=w/tile;viewH=h/tile;
-   if(slab)slabFrame={tile,left,top};
-  }
-  if(touch){
-   const size=w+','+h;
-   if(mobileRoom!==m.id||mobileSize!==size)mobileView=null;
-   mobileRoom=m.id;mobileSize=size;
-   mobileView=stableMobileFrame(mobileView,{tile,left,top},w,h,frameDt,{temporary:temporaryFrame,preferredTile:preferredTile??tile});
-   ({tile,left,top}=mobileView);viewW=w/tile;viewH=h/tile;
-   if(exploration){({left,top}=fitExploration({tile,left,top},frameSpace,p));mobileView={...mobileView,left,top};}
-  }else mobileView=null;
+  const frameDt=clamp(s.clock-viewClock,0,.1);viewClock=s.clock;
+  const {tile,left,top}=options.view??camera.read(m,p,w,h,frameSpace,frameDt),viewW=w/tile,viewH=h/tile,window=WINDOWS[s.scene];
   // A contextual view may extend beyond the 25×17 room on a tall screen.
   // Clear every pixel first; the marsh wash and the mill's wall continue there.
   c.setTransform(1,0,0,1,0,0);c.fillStyle=s.scene==='loomhouse'?'#514b54':s.scene==='highpass'?'#9dc5c2':s.scene==='lake'?'#7bb8b2':window?s.scene==='palaceGarden'?'#9cac87':'#9ba4a8':'#353745';c.fillRect(0,0,canvas.width,canvas.height);
@@ -496,7 +343,7 @@ export function renderer(canvas,art){
   }
   if(m.relicDungeon&&s.relicBoss)stack.push({y:relicBossPosition(s).y,paint:()=>relicBossArt(c,s,m,art,treasureAt,quiet)});
   const offered=s.clock-s.pickupAt<2&&s.events.findLast(e=>e.type==='acquire'&&!e.stowed&&e.id===s.equipped);
-  stack.push({y:p.y,paint:()=>butter(c,s,art,p,quiet,offered)});stack.sort((a,b)=>a.y-b.y);for(const actor of stack)actor.paint();
+  if(!options.hidePlayer)stack.push({y:p.y,paint:()=>butter(c,s,art,p,quiet,offered)});stack.sort((a,b)=>a.y-b.y);for(const actor of stack)actor.paint();
   if(s.relicBoss)relicDuelAir(c,s,m.relicDungeon,quiet,art);
   // Keep the actionable dash-finish cue above bodies, without an HP display.
   for(const {e,where,top} of foeMarks){
@@ -580,8 +427,18 @@ export function renderer(canvas,art){
    c.fillStyle='#51434e';c.fillRect(0,0,canvas.width,canvas.height);c.restore();
   }
   // DOM speech uses this same rounded camera transform, in CSS pixels.
-  return {tile,offsetX,offsetY};
+  draw.view={tile,offsetX,offsetY};return draw.view;
  };
+ // Travel uses this same whole-body painter and the existing two-step gait.
+ // The preview clock belongs only to this temporary copy, never the campaign.
+ draw.travelPlayer=(context,state,at,seconds)=>{
+  const steps=seconds/.15,part=steps%1;
+  const preview={...state,clock:state.clock+seconds,strides:(state.strides+Math.floor(steps))%2,
+   motion:{from:{x:0,y:0},to:{x:0,y:0},face:state.face,start:state.clock+seconds-part*.15,duration:.15,dash:false}};
+  context.save();context.translate(at.x-at.tile*.5,at.y-at.tile*.88);context.scale(at.tile/T,at.tile/T);
+  butter(context,preview,art,{x:0,y:0},!!motionPreference?.matches,null);context.restore();
+ };
+ return draw;
 }
 const chartIcons={hub:'orchard',works:'tank',palace:'palace',chapel:'chapel',belitien:'witchspire',witchpalace:'witchspire',root:'oak'};
 const trailMarks={witch:'witchGate',dig:'winchSpool',cellar:'gearbox',falls:'fordGauge',foot:'ridgeCairn',marsh:'ferryGlow'};

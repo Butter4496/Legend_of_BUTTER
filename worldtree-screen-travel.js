@@ -1,0 +1,83 @@
+import {DIRECTIONS} from './worldtree-world.js?v=relic23';
+
+export const TRAVEL_BUDGET=16*1024*1024;
+export function departureSnapshot(s,map,seconds=0,force=false){
+ const m=s.motion;
+ if(!force&&(!m||s.clock+seconds+1e-8<m.start+m.duration||!m.exit&&!map.exits.some(e=>Math.abs(e.x-m.to.x)+Math.abs(e.y-m.to.y)<=(m.dash?4:1))))return null;
+ return structuredClone(s);
+}
+export function travelKind(from,to,door,quiet=false){
+ if(quiet||!door||door.transfer||door.groundEntry||door.trace)return 'fade';
+ return door.road||from.relicDungeon&&from.relicDungeon.id===to.relicDungeon?.id?'slide':'fade';
+}
+export function travelOffsets(face,amount,w,h){
+ const [x,y]=DIRECTIONS[face]??[0,1];
+ return {old:{x:-x*w*amount,y:-y*h*amount},next:{x:x*w*(1-amount),y:y*h*(1-amount)}};
+}
+export function travelDensity(w,h,preferred){
+ return Math.min(preferred,Math.sqrt(TRAVEL_BUDGET/(Math.max(1,w*h)*4*3)));
+}
+// Only two captured worlds and one temporary display. No render target is
+// allocated per frame; release every backing store when the handoff completes.
+export function screenTravel(canvas,renderer,{scene,point,quiet=()=>false}){
+ const stage=canvas.parentElement;
+ let trip=null,overlay=null,old=null,next=null;
+ const surface=()=>document.createElement('canvas');
+ function release(){
+  trip=null;stage.removeAttribute('data-screen-travel');
+  if(overlay)overlay.hidden=true;
+  for(const c of [overlay,old,next])if(c)c.width=c.height=0;
+ }
+ function draw(){
+  if(!trip)return;
+  const {w,h,density,type,face,amount,ready,from,to,fromView,toView,fromPoint,toPoint,seconds}=trip;
+  const c=overlay.getContext('2d');c.setTransform(density,0,0,density,0,0);c.clearRect(0,0,w,h);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  if(type==='slide'){
+   const offset=travelOffsets(face,amount,w,h);
+   c.drawImage(old,offset.old.x,offset.old.y,w,h);
+   if(ready)c.drawImage(next,offset.next.x,offset.next.y,w,h);
+   const a={x:fromView.offsetX+(fromPoint.x+.5)*fromView.tile,y:fromView.offsetY+(fromPoint.y+.88)*fromView.tile,tile:fromView.tile};
+   const b=ready?{x:toView.offsetX+(toPoint.x+.5)*toView.tile,y:toView.offsetY+(toPoint.y+.88)*toView.tile,tile:toView.tile}:a;
+   renderer().travelPlayer(c,ready?to:from,{x:a.x+(b.x-a.x)*amount,y:a.y+(b.y-a.y)*amount,tile:a.tile+(b.tile-a.tile)*amount},ready?seconds:0);
+  }else{
+   c.drawImage(ready&&amount>=.5?next:old,0,0,w,h);
+   c.fillStyle='#353745';c.globalAlpha=ready?1-Math.abs(2*amount-1):0;c.fillRect(0,0,w,h);c.globalAlpha=1;
+  }
+ }
+ return {
+  get active(){return !!trip;},
+  capture(s,seconds=0,force=false){
+   const state=departureSnapshot(s,scene(s.scene),seconds,force),view=renderer()?.view;
+   return state&&view?{state,view:{...view},point:point(s)}:null;
+  },
+  fallback(id,p){const view=renderer()?.view;return view?{state:{scene:id},point:p,view:{...view},fallback:true}:null;},
+  depart(before,s,trial){
+   if(!before||before.state.scene===s.scene||!renderer())return;
+   release();
+   const w=canvas.clientWidth,h=canvas.clientHeight,density=travelDensity(w,h,canvas.width/w);
+   if(!overlay){overlay=surface();overlay.id='screenTravel';overlay.setAttribute('aria-hidden','true');overlay.hidden=true;canvas.after(overlay);old=surface();next=surface();}
+   for(const c of [overlay,old,next]){c.width=Math.max(1,Math.floor(w*density));c.height=Math.max(1,Math.floor(h*density));}
+   const from=before.state,map=scene(from.scene),destination=scene(s.scene),door=from.motion?.exit??map.exits.filter(e=>e.to===s.scene).sort((a,b)=>Math.hypot(a.x-before.point.x,a.y-before.point.y)-Math.hypot(b.x-before.point.x,b.y-before.point.y))[0];
+   const type=before.fallback?'fade':travelKind(map,destination,door,quiet()),face=door?.face??from.face??s.face;
+   if(type==='slide')renderer()(from,trial,{view:{tile:before.view.tile,left:-before.view.offsetX/before.view.tile,top:-before.view.offsetY/before.view.tile},hidePlayer:true});
+   old.getContext('2d').drawImage(canvas,0,0,old.width,old.height);
+   trip={w,h,density,type,face,amount:0,seconds:0,ready:false,from,to:s,fromView:before.view,fromPoint:before.point};
+   overlay.hidden=false;stage.dataset.screenTravel='loading';draw();
+  },
+  arrive(s,trial){
+   if(!trip)return renderer()(s,trial);
+   const view=renderer()(s,trial,{hidePlayer:trip.type==='slide'});
+   next.getContext('2d').drawImage(canvas,0,0,next.width,next.height);
+   Object.assign(trip,{to:s,toView:view,toPoint:point(s),ready:true,duration:trip.type==='fade'?.28:Math.max(.3,Math.min(1.15,(DIRECTIONS[trip.face]?.[0]?trip.w:trip.h)/view.tile/15))});
+   stage.dataset.screenTravel=trip.type+'-'+trip.face;draw();return view;
+  },
+  frame(seconds,trial){
+   if(!trip)return false;
+   if(trip.w!==canvas.clientWidth||trip.h!==canvas.clientHeight){release();return false;}
+   if(trip.ready){trip.seconds+=Math.max(0,Math.min(.1,seconds));trip.amount=Math.min(1,trip.seconds/trip.duration);}
+   if(trip.amount>=1){const state=trip.to;release();renderer()(state,trial);return false;}
+   draw();return true;
+  },
+  cancel:release
+ };
+}

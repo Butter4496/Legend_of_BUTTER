@@ -220,13 +220,5 @@ export function fitExploration(base,space,p){
  return left===base.left&&top===base.top?base:{...base,left,top};
 }
 
-// Rectangles are measured only after resize. Long, low touch screens leave a
-// central corridor between the controls; portrait screens leave it above them.
-export function unobstructedFrame(w,h,{hud,start,pad,thumb,boss,inspect}={}){
- const touch=!!pad&&pad.width>0;
- const measured={viewport:{width:w,height:h},controls:{hud,start,pad,thumb,...(boss?{boss}:{}),...(inspect?{inspect}:{})}};
- if(touch&&w>h*1.25){
-  return {...measured,left:pad.right+12,right:Math.min(start?.left??w,thumb?.left??w)-12,top:24,bottom:h-14,header:hud};
- }
- return {...measured,left:12,right:w-12,top:Math.max(hud?.bottom??0,start?.bottom??0)+12,bottom:touch?pad.top-12:h-30};
-}
+// Shared with the active room camera; old view helpers retain this export.
+export {unobstructedFrame} from './worldtree-camera.js?v=camera317';
