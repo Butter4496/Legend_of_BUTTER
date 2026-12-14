@@ -30,9 +30,9 @@ function viaduct(c,x,y,w){
  rect(c,x,y-7,w,13,'#788c86');rect(c,x,y-8,w,4,'#b7bdaa');rect(c,x,y+3,w,3,'#576c68');
  for(let p=x+8;p<x+w-2;p+=16)stroke(c,[[p,y-2],[p+5,y],[p+10,y-3]],'#8fa095');
 }
-function hardstand(c,area){
- rect(c,0,0,800,544,'#343650');
- for(let j=-1;j<14;j++)for(let i=-1;i<13;i++){
+export function yardPaving(c,view){
+ rect(c,view.x,view.y,view.w,view.h,'#343650');
+ for(let j=Math.floor(view.y/42);j*42<view.y+view.h;j++)for(let i=Math.floor(view.x/68)-1;i*68<view.x+view.w+34;i++){
   const n=sample(i,j),x=i*68+(j%2)*34,y=j*42;
   rect(c,x+2,y+2,66,40,'#505474');rect(c,x+4,y+2,60,36,'#6b7390');
   rect(c,x+6,y+4,58,32,['#787e97','#768399','#808aa0'][n%3]);
@@ -44,6 +44,9 @@ function hardstand(c,area){
    rect(c,x+16+a*8,y+14,4,14,'#98a5ab');rect(c,x+16+a*8,y+12,4,14,'#585674');
   }
  }
+}
+function hardstand(c,area){
+ yardPaving(c,{x:0,y:0,w:800,h:544});
  if(area){
   for(const pts of [[[0,122],[92,122],[110,111],[200,111]],[[443,99],[483,99],[505,86],[623,86]],[[0,475],[138,475],[158,482],[290,482]],[[632,455],[691,455],[717,440],[800,440]]])conduit(c,pts,8);
   viaduct(c,-12,41,278);viaduct(c,478,36,329);

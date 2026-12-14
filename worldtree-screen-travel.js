@@ -59,7 +59,7 @@ export function screenTravel(canvas,renderer,{scene,point,quiet=()=>false}){
    for(const c of [overlay,old,next]){c.width=Math.max(1,Math.floor(w*density));c.height=Math.max(1,Math.floor(h*density));}
    const from=before.state,map=scene(from.scene),destination=scene(s.scene),door=from.motion?.exit??map.exits.filter(e=>e.to===s.scene).sort((a,b)=>Math.hypot(a.x-before.point.x,a.y-before.point.y)-Math.hypot(b.x-before.point.x,b.y-before.point.y))[0];
    const type=before.fallback?'fade':travelKind(map,destination,door,quiet()),face=door?.face??from.face??s.face;
-   if(type==='slide')renderer()(from,trial,{view:{tile:before.view.tile,left:-before.view.offsetX/before.view.tile,top:-before.view.offsetY/before.view.tile},hidePlayer:true});
+   if(type==='slide')renderer()(from,trial,{view:{tile:before.view.tile,left:-before.view.offsetX/before.view.tile,top:-before.view.offsetY/before.view.tile},hidePlayer:true,exit:door});
    old.getContext('2d').drawImage(canvas,0,0,old.width,old.height);
    trip={w,h,density,type,face,amount:0,seconds:0,ready:false,from,to:s,fromView:before.view,fromPoint:before.point};
    overlay.hidden=false;stage.dataset.screenTravel='loading';draw();

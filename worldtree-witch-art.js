@@ -11,7 +11,7 @@ import {twinkle} from './worldtree-journey-scenery.js?v=petal334';
 import {movingDecks,DECKS,HINGE,SHELF_FALL,deckPoint,deckOffset,cleat,ringPoint,ropeTarget,shelfCells} from './worldtree-witch.js?v=gale327';
 import {SCENES} from './worldtree-journey-world.js?v=flow331';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
-import {roadVergeAt} from './worldtree-passages.js?v=secrets194b';
+import {roadVergeAt,roadRuns} from './worldtree-passages.js?v=secrets194b';
 import {ropeLootPosition} from './worldtree-rope-loot.js?v=flow331';
 
 const T=32,TAU=2*Math.PI;
@@ -110,7 +110,10 @@ function surface(c,map,art){
   }
  }
  if(id==='reedgate'){
-  wetRoad(c,[[-1,10],[5,10],[7,9],[9,8]],34,art);wetRoad(c,[[15,8],[17,8],[19,7],[21,7],[21,0]],30,art);
+  for(const [from,to] of roadRuns(map)){
+   if(to[0]<0)wetRoad(c,[[9,8],[7,9],[5,10],from,to],34,art);
+   else wetRoad(c,[[15,8],[17,8],[19,7],[21,7],from,to],30,art);
+  }
   for(let y=0;y<544;y+=15)for(let x=0;x<800;x+=21){
    const k=sample(x,y);if(k%4>1)continue;const a=x+k%10,b=y+(k>>>5)%8;
    stroke(c,[[a-3,b],[a-2,b-3],[a,b-1],[a+2,b-5]],'#899c82');if(k%7===0)rect(c,a+2,b-5,2,2,'#d5cba7');

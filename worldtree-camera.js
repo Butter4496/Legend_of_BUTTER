@@ -1,3 +1,4 @@
+import {roadVergeAt} from './worldtree-passages.js?v=secrets194b';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -25,10 +26,32 @@ export function unobstructedFrame(w,h,{hud,start,pad,thumb,boss,inspect}={}){
 function axis(target,min,max,span){
  return max-min<=span?(min+max-span)/2:clamp(target-span/2,min,max-span);
 }
+// Rooms use independent local coordinates. Give both ends of a road enough
+// camera margin to keep its cross-axis at the centre of the usable screen.
+// Compute this once per room so walking along a straight approach never pans
+// sideways, including when the player crosses from a walkable shoulder.
+function roadMargins(map,bounds,vw,vh){
+ for(const door of map.exits??[]){
+  if(!door.road)continue;
+  const horizontal=door.face==='left'||door.face==='right';
+  for(const d of [-1,0,1]){
+   const x=door.x+(horizontal?0:d),y=door.y+(horizontal?d:0);
+   if(d&&roadVergeAt(map,{x,y})!==door)continue;
+   if(horizontal){
+    bounds.top=Math.min(bounds.top,y+.12-vh/2);
+    bounds.bottom=Math.max(bounds.bottom,y+.12+vh/2);
+   }else{
+    bounds.left=Math.min(bounds.left,x+.5-vw/2);
+    bounds.right=Math.max(bounds.right,x+.5+vw/2);
+   }
+  }
+ }
+}
 export function createRoomCamera(){
  let key='',bounds,scale,prior=null;
  return {read(map,p,w,h,space,dt){
-  const next=map.id+','+w+','+h;
+  const width=Math.max(1,space.right-space.left),height=Math.max(1,space.bottom-space.top);
+  const next=map.id+','+w+','+h+','+width+','+height;
   if(key!==next){
    key=next;bounds=cameraBounds(map);scale=explorationScale(w,h);prior=null;
    // A boss arena is established as one fixed shot on entry. Its changing
@@ -36,8 +59,9 @@ export function createRoomCamera(){
    const fit=Math.min(scale,(space.right-space.left)/(bounds.right-bounds.left),(space.bottom-space.top)/(bounds.bottom-bounds.top));
    const small=bounds.right-bounds.left<=15&&bounds.bottom-bounds.top<=10.5&&fit>=scale*.75;
    if(small||map.relicDungeon?.part==='boss'||map.id==='heartwell')scale=fit;
+   roadMargins(map,bounds,width/scale,height/scale);
   }
-  const width=Math.max(1,space.right-space.left),height=Math.max(1,space.bottom-space.top),vw=width/scale,vh=height/scale;
+  const vw=width/scale,vh=height/scale;
   let x=axis(p.x+.5,bounds.left,bounds.right,vw),y=axis(p.y+.12,bounds.top,bounds.bottom,vh);
   // A narrow portrait shot can crop the landing even on the launch tile.
   // Slide the fixed-scale window along this gap, never ahead of ordinary
