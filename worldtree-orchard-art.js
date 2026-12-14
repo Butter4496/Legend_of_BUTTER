@@ -1,4 +1,4 @@
-import {fruitTrees,ripe} from './worldtree-orchard.js?v=apple322';
+import {fruitTrees,ripe} from './worldtree-orchard.js?v=lane336';
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
 
 export function apple(c,art,x,y,scale=1){

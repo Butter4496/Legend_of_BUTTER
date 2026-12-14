@@ -1,6 +1,6 @@
 import {DIRECTIONS,shift} from './worldtree-world.js?v=relic23';
 
-// Roads have a walkable verge on either side of the threshold. A doorway has jambs.
+// Road links describe navigation. The terrain at each end determines the exit width.
 const routes=[
  ['witch','hub','southwall','freightCut','works','millRace','falls','lake','foot','hub'],
  ['hub','fenroad','reedgate','watchmere','hedgepath','hub'],
@@ -11,14 +11,14 @@ const roads=new Set(routes.flatMap(path=>path.slice(1).map((to,i)=>link(path[i],
 export const isFieldRoad=(from,to)=>roads.has(link(from,to));
 
 const plainRoadKeys=new Set(['x','y','to','arrive','arriveFace','face','label','road','needs']);
-// The painted road has a clear verge. Let an existing floor cell beside an
-// ordinary threshold leave outward too, without carving ground or widening
-// authored gates, bridges, stairs or water returns. The first staff gate still
-// uses its normal ownership check in the journey's transition.
+// An inset road continues through the bank as one tile (see banks in
+// fieldcraft-art). Its adjacent grass is floor, never a second crossing.
+// Only real floor lanes reaching the map edge can act as extra exits.
 export function roadVergeAt(map,p){
  if(map.tiles[p.y]?.[p.x]!=='.')return null;
  return map.exits.find(door=>{
-  if(!door.road||door.needs&&door.needs!=='staff'||Object.keys(door).some(key=>!plainRoadKeys.has(key)))return false;
+  if(!door.road||distanceToEdge(map,door)!==1)return false;
+  if(door.needs&&door.needs!=='staff'||Object.keys(door).some(key=>!plainRoadKeys.has(key)))return false;
   const [dx,dy]=DIRECTIONS[door.face],x=p.x-door.x,y=p.y-door.y;
   return x*dx+y*dy===0&&Math.abs(x*dy-y*dx)===1;
  })??null;

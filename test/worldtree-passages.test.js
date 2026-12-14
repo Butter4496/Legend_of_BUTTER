@@ -4,7 +4,7 @@ import {DIRECTIONS,same,shift} from '../worldtree-world.js';
 import {SCENES,TREASURES,FORD} from '../worldtree-journey-world.js';
 import {THROAT} from '../worldtree-roots.js';
 import {alongPassage,inRoadMouth,roadVergeAt} from '../worldtree-passages.js';
-import {game,walk,progress,tick,use,shoot,interact,blocked,exitLocked} from '../worldtree-journey.js';
+import {game,walk,progress,tick,use,quickBow,shoot,interact,blocked,exitLocked} from '../worldtree-journey.js';
 import {mapExits,pencilRoute,pencilTo} from '../worldtree-atlas.js';
 import {tracks as village} from '../worldtree-journey-scenery.js';
 import {routes as trails} from '../worldtree-trail-art.js';
@@ -155,7 +155,7 @@ test('the actual south-wall road edge leaves outward and preserves an old save s
  settle(restored);assert.equal(restored.scene,'freightCut');assert.deepEqual(restored.p,{x:1,y:12});assert.equal(restored.hp,4);assert.equal(restored.purse.gold,2);
  assert.ok(restored.trails.steps.has('freightCut~southwall'));assert.deepEqual(game(progress(restored)).p,restored.p);
 });
-test('every existing clear ordinary road verge accepts an outward step with the exact central-route result',()=>{
+test('only open field edges accept an outward step on the verge with the central-route result',()=>{
  let lanes=0;
  for(const map of Object.values(SCENES))for(const door of map.exits){
   const [dx,dy]=DIRECTIONS[door.face];
@@ -172,7 +172,7 @@ test('every existing clear ordinary road verge accepts an outward step with the 
    assert.ok(walk(side,door.face),label);settle(side);assert.deepEqual(progress(side),progress(centre),label+' saved verge');lanes++;
   }
  }
- assert.ok(lanes>=30,'check a world-wide corpus of real road edges, not only the first road');
+ assert.equal(lanes,8,'both shoulders on both ends of the two wide field roads');
 });
 test('a verge remains ordinary ground sideways and never widens authored gates or bypasses the first staff requirement',()=>{
  const map=SCENES.southwall,s=game({...finished,scene:'southwall',p:{x:21,y:11},face:'down'});
@@ -190,3 +190,50 @@ test('a verge remains ordinary ground sideways and never widens authored gates o
  }
  assert.equal(JSON.stringify(Object.values(SCENES).map(m=>[m.id,m.tiles,m.exits])),footprint,'no floor, collision or authored exit is carved or rewritten');
 });
+
+test('one-tile crossings never acquire extra exits from nearby walkable banks',()=>{
+ const broad=new Set(['hub/southwall','freightCut/southwall']);
+ let roads=0;
+ for(const map of Object.values(SCENES))for(const door of map.exits){
+  if(!door.road)continue;
+  roads++;
+  const [dx,dy]=DIRECTIONS[door.face];
+  const wide=broad.has([map.id,door.to].sort().join('/'));
+  for(const sign of [-1,1]){
+   const p=shift(door,-dy,dx,sign),label=map.id+' → '+door.to+' at '+p.x+','+p.y;
+   assert.equal(roadVergeAt(map,p),wide?door:null,label);
+   if(wide||map.tiles[p.y]?.[p.x]!=='.')continue;
+   const s=game({...finished,scene:map.id,p,face:door.face});
+   if(!same(s.p,p)||blocked(s,p))continue;
+   walk(s,door.face);settle(s);assert.equal(s.scene,map.id,label);
+  }
+ }
+ assert.equal(roads,38);
+});
+
+for(const [scene,x,y,face,to] of [['fenroad',22,4,'right','reedgate'],['reedgate',2,10,'left','fenroad']]){
+ test(scene+' bridge only transfers on its central lane when walking, dashing or resuming on the bank',()=>{
+  const [dx]=DIRECTIONS[face],door=SCENES[scene].exits.find(e=>e.to===to);
+  for(const offset of [-1,0,1])for(const dash of [false,true]){
+   const s=game({v:1,intro:3,scene,p:{x:x-dx,y:y+offset},owned:['staff','bow'],face},{campaign:true});
+   const advance=state=>dash?quickBow(state):walk(state,face);
+   assert.ok(advance(s));
+   for(let i=0;i<16&&s.scene===scene;i++)tick(s,.015,face);
+   if(!offset){
+    assert.equal(s.scene,to);assert.deepEqual(s.p,door.arrive);assert.equal(s.face,face);
+    continue;
+   }
+   const bank={x,y:y+offset};
+   assert.equal(s.scene,scene);assert.deepEqual(s.p,bank);assert.ok(!s.motion);
+   const restored=game(progress(s),{campaign:true});
+   assert.deepEqual(restored.p,bank);
+   tick(restored,1);
+   assert.equal(advance(restored),false);settle(restored);
+   assert.equal(restored.scene,scene);assert.deepEqual(restored.p,bank);
+   assert.ok(walk(restored,offset<0?'down':'up'));settle(restored);
+   assert.equal(restored.scene,scene);assert.deepEqual(restored.p,{x,y});
+   assert.ok(walk(restored,face));settle(restored);
+   assert.equal(restored.scene,to);assert.deepEqual(restored.p,door.arrive);
+  }
+ });
+}

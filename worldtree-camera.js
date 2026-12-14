@@ -1,4 +1,4 @@
-import {roadVergeAt} from './worldtree-passages.js?v=secrets194b';
+import {roadVergeAt} from './worldtree-passages.js?v=lane336';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));

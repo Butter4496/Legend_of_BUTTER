@@ -1,8 +1,8 @@
 // Decorative silhouettes follow collision, never the painted path. Walkable
 // grass remains open. A new road inherits exactly its usable exit lanes.
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
-import {roadVergeAt,distanceToEdge} from './worldtree-passages.js?v=secrets194b';
-import {streamDistance,streamWidth} from './worldtree-journey-trails.js?v=flow331';
+import {roadVergeAt,distanceToEdge} from './worldtree-passages.js?v=lane336';
+import {streamDistance,streamWidth} from './worldtree-journey-trails.js?v=lane336';
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
 
 const outsideCarve={

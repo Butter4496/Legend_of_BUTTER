@@ -34,7 +34,8 @@ for(const [w,h,touch] of [[385,752,true],[390,844,true],[568,320,true],[960,640,
     }
    }
   }
-  assert.ok(centers>=38&&verges>=48);
+  assert.equal(centers,38);
+  assert.equal(verges,8,'only the two broad roads have playable shoulders in both directions');
  });
 }
 test('holding left across the reedgate landing continues west, and reversing takes the same road back',()=>{

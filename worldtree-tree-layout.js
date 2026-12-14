@@ -1,5 +1,5 @@
 import {clearSceneryRoot} from './worldtree-field-dressing.js?v=field315';
-import {inRoadMouth} from './worldtree-passages.js?v=secrets194b';
+import {inRoadMouth} from './worldtree-passages.js?v=lane336';
 import {SOUTH_FIELD} from './worldtree-openfield-layout.js?v=purpose316';
 
 // Native foot pivots, not tile centres. Each line follows a little stand or

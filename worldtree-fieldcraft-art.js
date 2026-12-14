@@ -2,7 +2,7 @@ import {masonryDepth} from './worldtree-room-backdrop.js?v=petal334';
 import {materialFill} from './worldtree-environment-tiles.js?v=petal334';
 import {environmentProp,environmentFurniture,environmentRegional} from './worldtree-environment-art.js?v=petal334';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=round333';
-import {alongPassage,distanceToEdge} from './worldtree-passages.js?v=secrets194b';
+import {alongPassage,distanceToEdge} from './worldtree-passages.js?v=lane336';
 // All field objects share Butter's top-left light and a pivot on the collision cell.
 const T=32, CELL=64, PIVOT=58;
 const pieces='grass0 grass1 grass2 stubble daisy ashBloom bulrush lilies campCot nightdesk stove bookbay witchBanner sconce gearbox winchSpool oreCrate mineLamp sluiceWeight mooring breadCart bun coinFace coinSide witchGate fallenLintel singedBooks royalFinger orchardTag fordGauge ridgeCairn workDocket appleTrug freightCase turnoutBody trackInlay letterOpen breadServed ferryShade ferryGlow letterFold docketPaid gateMass'.split(' ');

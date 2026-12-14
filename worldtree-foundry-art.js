@@ -3,9 +3,9 @@ import {vaultDepth} from './worldtree-room-backdrop.js?v=petal334';
 import {environmentScenery} from './worldtree-environment-art.js?v=petal334';
 import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=petal334';
 import {drawWorldObject} from './worldtree-object-ink.js?v=round333';
-import {banks,polygon,stroke,rect,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=petal334';
-import {freightLift} from './worldtree-mine.js?v=flow331';
-import {hopperFrame} from './worldtree-freight-geometry.js?v=flow331';
+import {banks,polygon,stroke,rect,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=lane336';
+import {freightLift} from './worldtree-mine.js?v=lane336';
+import {hopperFrame} from './worldtree-freight-geometry.js?v=lane336';
 import {BOW_TRIAL} from './worldtree-secret-fields.js?v=secrets313';
 
 const T=32,ink='#362b4a',iron='#62668c',brass='#f5ab32';

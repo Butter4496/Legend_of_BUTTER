@@ -1,7 +1,7 @@
 // A box occupies a socket on its own track. The same sockets drive the
 // floor paint, hit test, slide stops and saved position. No map mutation.
 import {DIRECTIONS,same,shift} from './worldtree-world.js?v=relic23';
-import {APPLE_CAPACITY,APPLE_REGROW_MS} from './worldtree-orchard.js?v=apple322';
+import {APPLE_CAPACITY,APPLE_REGROW_MS} from './worldtree-orchard.js?v=lane336';
 
 function track(id,cells){
  const path=cells.map(([x,y])=>({x,y}));

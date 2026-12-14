@@ -1,4 +1,4 @@
-import {GROVES,rootedOnLand} from './worldtree-tree-layout.js?v=apple322';
+import {GROVES,rootedOnLand} from './worldtree-tree-layout.js?v=lane336';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 
 export const APPLE_CAPACITY=3,APPLE_REGROW_MS=180000;
