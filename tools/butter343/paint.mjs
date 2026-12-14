@@ -1,8 +1,8 @@
 // Hand-authored shapes from the selected 01 design. All art uses the common
 // native foot anchor at (84,200). Paint a full pose for each beat of the gait.
 export function paint(c,row,i,hand){
- const ink='#502b2a',soft='#9a5950',hair='#f4bda2',glow='#ffdfc5',mid='#de9c86',deep='#b97566';
- const skin='#fff3e8',rose='#ff9891',gold='#ffd363',honey='#e9993c',white='#fffdf3';
+ const ink='#583c39',soft='#b67e70',hair='#efbfa9',glow='#ffe0c5',mid='#d89f8e';
+ const skin='#ffecdf',rose='#f8b7aa',gold='#efc16b',honey='#d8924d',white='#fff2db';
  const side=row===1||row===2,back=row===3,flip=row===2;
  const walk=i>=2&&i<=5,hit=i===7,wind=i===6,rest=i===8,rope=i>=9&&i<13,guard=i>=13&&i<17,dash=i>=17&&i<20,shoot=i>=20;
  const pulse=walk?[1,0,-1,0][i-2]:0,pass=walk&&!pulse;
@@ -10,7 +10,7 @@ export function paint(c,row,i,hand){
  const lean=side?(wind?5:hit?-7:rest?-3:dash?-8:guard?[0,5,8,3][i-13]:rope?[5,-6,-3,6][i-9]:shoot?[0,4,2][i-20]:-1):pulse*1.5;
  if(flip){c.translate(168,0);c.scale(-1,1);hand={...hand,x:168-hand.x,angle:-hand.angle};}
  c.lineCap=c.lineJoin='round';
- function path(d,fill,line=ink,w=3.25){
+ function path(d,fill,line=ink,w=2.9){
   const p=new Path2D(d);
   if(fill){c.fillStyle=fill;c.fill(p);}
   if(line){c.strokeStyle=line;c.lineWidth=w;c.stroke(p);}
@@ -76,22 +76,18 @@ export function paint(c,row,i,hand){
    path('M6 0Q12 4 14 7M19 8L21 9',null,glow,3);
   });
  }
- function eye(x,y,sign,scale){
+ function eye(x,y,sign,scale,focus){
   at(x,y,0,sign*scale,1,()=>{
    if(i===1||hit||i===14||i===21){
-    path(hit||i===14?'M-7 -4L6 1L-7 4':'M-6 0Q1 6 8 -1',null,ink,3.1);return;
+    path(hit||i===14?'M-4 -2Q0 0 5 1L-3 3':'M-4 0Q0 3 5 -1',null,ink,2.3);
+    return;
    }
-   oval(0,0,8.4,7.7,white);
-   oval(-.7,.6,5.65,6.45,'#b495ca',ink,2.1);
-   path('M-5.3 .6Q-.6 -.5 4 .6Q4 6 -.7 6Q-5 6 -5.3 .6','#a4e3ef',null);
-   oval(-2.2,-2,1.65,1.45,white);
-   path('M-8 -4 Q-1 -12 6 -6Q10 -3 8 2',null,ink,3.3);
-   path('M5 -6L8 -10L8 -6L12 -7L9 -2Z',ink,null);
+   // Keep the upper lid readable even at field scale.
+   oval(0,.2,3.7,4.8,'#503335');
+   oval(0,2.1,2.8,2.3,'#896e81');
+   oval(-1,-1.4,1,1,white);
+   path(focus?'M-4 -1Q0 -4 5 -5':'M-4 -3Q0 -5.5 4 -3.5',null,ink,2);
   });
- }
- function cheek(x,y){
-  oval(x,y,8,5.1,rose);
-  for(let n=-1;n<=1;n++)at(x+n*3,y,.65,1,1,()=>oval(0,0,.7,2.2,'#eb6969'));
  }
  function head(){
   const wave=i===1?.1:walk?[-.1,.08,.15,-.03][i-2]:dash?-.36:wind?-.19:hit?.22:0;
@@ -101,34 +97,28 @@ export function paint(c,row,i,hand){
   if(!back){
    if(side)ear(61,106,-1,.16-wave);
    at(f,0,0,1,1,()=>{
-    path(side?'M49 121Q48 126 48 133C40 136 45 146 57 147C73 150 94 152 101 146Q111 140 103 133L103 114L55 111Z':'M56 112L112 112L112 132C120 135 116 146 104 147Q84 150 64 147C51 146 47 136 56 132Z',skin);
-    path(side?'M50 129Q45 115 60 106Q90 96 104 108Q120 110 117 131Q110 146 115 150Q97 151 99 134Q108 132 103 117Q99 126 87 119Q67 124 63 118Q57 115 50 129Z':'M48 129Q44 105 76 101Q103 95 117 115L118 142Q110 152 102 152L108 146Q118 136 106 133Q111 124 100 115Q102 123 83 120Q74 122 68 116Q56 121 62 133Q49 136 63 147L66 152Q48 149 48 129',hair,soft,2.2);
-    path(side?'M73 112Q73 118 80 120M89 110Q89 118 94 120':'M78 115Q79 120 85 120M100 122L99 111M69 117L69 111',null,soft,1.8);
+    path(side?'M49 121Q49 127 45 132C38 141 47 149 59 149C73 148 94 152 101 146Q111 140 103 133L103 114L55 111Z':'M56 112L112 112Q112 127 116 133C120 144 110 150 100 148Q84 150 68 148C58 150 48 144 52 133Q56 127 56 112Z',skin);
+    path(side?'M50 129Q45 115 60 106Q90 96 104 108Q120 110 117 131Q110 146 115 150Q97 151 99 134Q108 132 103 117Q99 126 87 119Q67 124 63 118Q57 115 50 129Z':'M48 129Q44 105 76 101Q103 95 117 115Q122 146 111 149Q117 141 109 132Q112 120 101 116Q99 123 83 121Q74 123 68 117Q57 120 59 132Q51 141 57 149Q48 147 48 129',hair,soft,2.2);
+    path(side?'M73 112Q73 118 80 120M89 110Q89 118 94 120':'M78 115Q79 120 85 121M101 116L100 113M68 117L69 113',null,soft,1.8);
     path('M64 109Q78 104 94 108Q88 112 82 110L80 112L76 110L72 111Z',glow,null);
-    const l=side?57:72,r=side?81:96;
+    const l=side?57:71,r=side?80:97;
     const focus=wind||dash||guard||i===10||shoot;
     for(const [x,sign] of [[l,-1],[r,1]]){
-     at(x,118,0,sign,1,()=>path(focus?'M-6 2L5 -3':'M-5 -1Q0 -6 5 -1',null,ink,2.3));
-     eye(x,128,sign,side&&sign<0?.77:1);
+     oval(x+sign*(side&&sign<0?3:4),137,side&&sign<0?4.6:6.6,3.3,rose);
+     eye(x,130,sign,side&&sign<0?.8:1,focus);
     }
-    cheek(side?53:62,139);cheek(side?92:106,139);
-    at(side?67:84,137,0,1,1,()=>{
-     if(i===1||hit||i===14||wind||i===11||shoot)path('M-4 1Q-2 -1 0 1Q3 3 4 0',null,ink,2);
-     else{
-      path('M-5 -2Q0 1 5 -2Q5 6 0 6Q-5 6 -5 -2Z','#a5454a',ink,1.9);
-      oval(0,3.5,3.2,2.1,'#ff8c88');
-      path('M2 -.5L4 -1L3 1.5Z',white,null);
-     }
+    at(side?66:84,139,0,1,1,()=>{
+     path(hit||i===14?'M-3 1Q0 -2 3 1':focus?'M-2 0L2 0':'M-3 0Q0 2.2 3 0',null,'#91504b',1.7);
     });
    });
    if(side){
-    path('M96 129Q103 136 90 137Q87 150 105 152Q99 149 99 143Q118 148 113 123',hair,ink,2.4);
+    path('M96 129Q98 135 92 137Q90 148 105 152Q101 149 101 144Q118 148 113 123',hair,soft,2);
     path('M103 146Q98 143 101 139Q109 134 110 128Q115 143 103 146',mid,null);
    }
   }else{
-   path('M48 119Q40 143 63 143Q73 154 87 147Q104 150 110 139Q122 141 120 120',hair,ink,2.6);
+   path('M48 119Q40 143 63 143Q73 154 87 147Q104 150 110 139Q122 141 120 120',hair,soft,2);
    path('M58 122Q58 135 69 136Q76 150 94 141Q82 142 80 135Q93 134 94 118Q88 137 74 132Q62 132 58 122M107 119Q109 145 91 145Q113 146 107 119',mid,null);
-   path('M61 119Q62 134 75 135Q79 145 92 143M72 123Q72 138 83 135Q93 132 94 122M63 143Q57 139 57 134',null,soft,2.3);
+   path('M61 119Q62 134 75 135Q79 145 92 143M72 123Q72 138 83 135Q93 132 94 122M63 143Q57 139 57 134',null,soft,1.6);
    path('M63 109Q81 113 100 109Q84 119 63 109',glow,null);
   }
   const ax=84+f;

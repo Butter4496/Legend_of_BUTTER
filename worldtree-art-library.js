@@ -10,7 +10,7 @@ import {ELIAS_SIZE} from './worldtree-elias-cells.js?v=soft332';
 
 const elias='worldtree-elias/';
 const paths={
- butter:'worldtree-plush/bow343/butter.png',
+ butter:'worldtree-plush/hush344/butter.png',
  eliasAtlas:'worldtree-environment/elias333.png',
  ...Object.fromEntries(Object.entries({staff:'opal',bow:'neti',sword:'ifrit',rope:'belita',shroud:'shady',crown:'erpin',uros:'uros'}).map(([id,name])=>[BOSS_WALK_SHEETS[id],'worldtree-plush/boss-walk306/'+name+'.webp'])),
  ifritCombat:'worldtree-plush/ifrit305/atlas.webp',
