@@ -1,6 +1,7 @@
+import {puzzleId} from './worldtree-relic-trials.js?v=var330';
 import {APPLE_CAPACITY} from './worldtree-orchard.js?v=apple322';
 import {screenTravel} from './worldtree-screen-travel.js?v=camera317';
-import {relicBossView,relicTrialId,relicUseTool,RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=arc329';
+import {relicBossView,relicTrialId,relicUseTool,RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=var330';
 import {dashRecovery,REFINEMENTS} from './worldtree-treasure-growth.js?v=gale327';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {sentryOf} from './worldtree-sentry.js?v=foundry68';
@@ -8,34 +9,34 @@ import {sluiceStone} from './worldtree-sluice.js?v=sluice82';
 import {wardenOf} from './worldtree-mist-warden.js?v=hop244';
 import {SLING_RECOVERY} from './worldtree-strikes.js?v=gale327';
 import {oldHome} from './worldtree-neti.js?v=home100';
-import {speechBubbles,speechLine} from './worldtree-speech.js?v=arc329';
-import {fieldNotices} from './worldtree-field-notices.js?v=arc329';
+import {speechBubbles,speechLine} from './worldtree-speech.js?v=var330';
+import {fieldNotices} from './worldtree-field-notices.js?v=var330';
 import {sumpActionLabel} from './worldtree-sump-view.js?v=cycles308';
-import {freightActionLabel} from './worldtree-freight-status.js?v=arc329';
-import {rememberJunction} from './worldtree-waymarks.js?v=arc329';
+import {freightActionLabel} from './worldtree-freight-status.js?v=var330';
+import {rememberJunction} from './worldtree-waymarks.js?v=var330';
 import {scoreFor} from './worldtree-score.js?v=audio232';
 import {chapterMemory} from './worldtree-return.js?v=voices189';
-import {notebookSeal} from './worldtree-waymark-art.js?v=arc329';
-import {quickGear} from './worldtree-quick-gear.js?v=arc329';
+import {notebookSeal} from './worldtree-waymark-art.js?v=var330';
+import {quickGear} from './worldtree-quick-gear.js?v=var330';
 import {bindTouchControls} from './worldtree-touch.js?v=travel268';
-import {pantryShop} from './worldtree-pantry.js?v=arc329';
-import {breadHealing,breadCount,breadCapacity} from './worldtree-journey-forage.js?v=arc329';
+import {pantryShop} from './worldtree-pantry.js?v=var330';
+import {breadHealing,breadCount,breadCapacity} from './worldtree-journey-forage.js?v=var330';
 import {delivered,flaskStatus} from './worldtree-relief.js?v=dungeons293';
-import {journalEntry} from './worldtree-itinerary.js?v=arc329';
-import {practiceIndex,chapterIllustration} from './worldtree-notebook.js?v=arc329';
-import {mapBook} from './worldtree-map-book.js?v=arc329';
-import {supplyPlaces} from './worldtree-resupply.js?v=arc329';
-import {SAVE,game,progress,position,pressDirection,tick,use,quickBowState,quickBow,interact,nearby,attack,primaryWeapon,toggleLantern,shoot,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=arc329';
-import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-world.js?v=arc329';
-import {createArtLibrary,renderer,atlas,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=arc329';
+import {journalEntry} from './worldtree-itinerary.js?v=var330';
+import {practiceIndex,chapterIllustration} from './worldtree-notebook.js?v=var330';
+import {mapBook} from './worldtree-map-book.js?v=var330';
+import {supplyPlaces} from './worldtree-resupply.js?v=var330';
+import {SAVE,game,progress,position,pressDirection,tick,use,quickBowState,quickBow,interact,nearby,attack,primaryWeapon,toggleLantern,shoot,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=var330';
+import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-world.js?v=var330';
+import {createArtLibrary,renderer,atlas,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=var330';
 import {screenDensity} from './worldtree-render-density.js?v=quality314';
 import {musicFrame,binderySound,unlockSound,attuneSound,toolSound,slingSound,combatSound,foeSound,ropeSound,clothSound,glassSound,rootSound,mineSound,stoneSound,patrolSound,phialSound,passSound,thornSound} from './worldtree-sound.js?v=impact309';
 import {secondaryButtons} from './worldtree-secondary-press.js?v=touchflow102';
 import {contactPause} from './worldtree-finisher.js?v=impact309';
-import {finisherBearing} from './worldtree-finisher-art.js?v=arc329';
-import {foePosition} from './worldtree-journey-combat.js?v=arc329';
+import {finisherBearing} from './worldtree-finisher-art.js?v=var330';
+import {foePosition} from './worldtree-journey-combat.js?v=var330';
 import {bossContactPosture} from './worldtree-contact-feedback.js?v=cycles308';
-import {urosBossView} from './worldtree-uros.js?v=arc329';
+import {urosBossView} from './worldtree-uros.js?v=var330';
 import {bossWhisperId,bossWhispers} from './worldtree-boss-whispers.js?v=whispers310';
 import {bossAudioCue} from './worldtree-boss-feedback.js?v=impact309';
 import {bossSound} from './worldtree-sound.js?v=impact309';
@@ -52,6 +53,15 @@ let raw,sound=true,music=true;
 try{raw=JSON.parse(localStorage.getItem(SAVE));sound=localStorage.getItem('worldtree-sfx')!=='off';const stored=localStorage.getItem('worldtree-music');music=stored===null?sound:stored==='on';}catch{}
 const campaign=game(raw,{campaign:true});
 function trialRun(chapter){
+ const puzzle=puzzleId(chapter);
+ if(puzzle){
+  const ids=TREASURES.map(t=>t.id),owned=ids.slice(0,ids.indexOf(puzzle)+1);
+  const scene='relic-'+puzzle+'-east',down=[scene+'-patrol'];
+  return game({v:1,intro:3,scene,owned,equipped:puzzle,face:'right',p:{x:6,y:10},
+   cleared:down,patrolDown:down,lanternOn:true,seen:[scene],
+   dungeons:{keys:[puzzle],earned:[puzzle],seals:[puzzle+'-west',puzzle+'-practice']}
+  },{campaign:true});
+ }
  const trialRelic=relicTrialId(chapter);
  if(trialRelic){
   const tools=TREASURES.map(item=>item.id);
@@ -169,7 +179,7 @@ function trialRun(chapter){
 }
 const trialParam=new URLSearchParams(location.search).get('trial');
 const requestedTrial=trialParam==='neti'?'oldhome':trialParam;
-let trial=relicTrialId(requestedTrial)||['sentry','oldhome','chute','library','folio','trailhead','mine','lake','field','witch','marsh','palace','roots','uros','roads','freight','cave','patrol','yard','relief','pass','crag','thorn','glass','orchard','staff','sluice'].includes(requestedTrial)?requestedTrial:null;
+let trial=puzzleId(requestedTrial)||relicTrialId(requestedTrial)||['sentry','oldhome','chute','library','folio','trailhead','mine','lake','field','witch','marsh','palace','roots','uros','roads','freight','cave','patrol','yard','relief','pass','crag','thorn','glass','orchard','staff','sluice'].includes(requestedTrial)?requestedTrial:null;
 let s=trial?trialRun(trial):campaign;
 if(!trial)rememberJunction(s,null);
 let shownPrimary;

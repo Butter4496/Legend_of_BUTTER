@@ -27,7 +27,7 @@ import {firstDashContact,finishDashContact,advanceFinisher,interruptFinisher} fr
 import {touchdownContact,occupiedTouchdown,returnLanding} from './worldtree-touchdown.js?v=return262';
 import {INSPECTOR} from './worldtree-yard.js?v=circuit142';
 
-import {relicPatrols} from './worldtree-relic-dungeons.js?v=arc329';
+import {relicPatrols} from './worldtree-relic-dungeons.js?v=var330';
 
 export const MAX_HP=BASE_HP;
 // Numbers index the approved Trickcal field cast. Patrols leave a way around each encounter.

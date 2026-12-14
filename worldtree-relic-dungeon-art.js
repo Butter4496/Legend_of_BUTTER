@@ -1,4 +1,5 @@
-import {activeDevice,bars,relayOpen,crossing} from './worldtree-relic-relay.js?v=arc329';
+import {bridgeCount,energy,eyeRadius,forgeIndex,mirrors,mirrorAngles,rails,rayPath,receiver,spans,sun,trialDone,watchers,wisps} from './worldtree-relic-trials.js?v=var330';
+import {activeDevice,bars,relayOpen} from './worldtree-relic-relay.js?v=var330';
 import {vaultDepth,vaultInlay} from './worldtree-room-backdrop.js?v=pixel328';
 import {templeWall} from './worldtree-environment-masonry.js?v=pixel328';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=pixel328';
@@ -10,9 +11,9 @@ import {relicCastFrame,relicCastPose} from './worldtree-relic-cast-art.js?v=cycl
 import {ifritCombatFrame} from './worldtree-ifrit-art.js?v=cycles308';
 import {bossWalkFrame} from './worldtree-boss-walk.js?v=walk306';
 import {npcFrame,residentShadow} from './worldtree-npc-art.js?v=duels295';
-import {erpin} from './worldtree-journey-scenery.js?v=arc329';
-import {RELIC_DUNGEONS,relicGiftReady,relicDeviceCleared,relicBossPosition,relicLampLifts} from './worldtree-relic-dungeons.js?v=arc329';
-import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=arc329';
+import {erpin} from './worldtree-journey-scenery.js?v=var330';
+import {RELIC_DUNGEONS,relicGiftReady,relicDeviceCleared,relicBossPosition,relicLampLifts} from './worldtree-relic-dungeons.js?v=var330';
+import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=var330';
 import {bossOpen} from './worldtree-boss-cycles.js?v=cycles308';
 import {bossPose} from './worldtree-boss-feedback.js?v=impact309';
 
@@ -225,15 +226,109 @@ function wardLights(c,s,map,quiet){
   }
  }
 }
-function footprints(c,s,dev,lit){
- for(const [i,p]of crossing(dev).slice(0,-1).entries()){
-  const [x,y]=center(p);
-  c.save();c.translate(x,y);if(dev.from.y===dev.target.y)c.rotate(-Math.PI/2);
-  for(const side of [-1,1]){
-   const a=side*5,b=side*4,fill=lit||i<s.relicFootstep?'#dcffb7':'#deb483';
-   box(c,a-3,b-5,7,11,'#37283f');box(c,a-2,b-4,5,3,fill);box(c,a-2,b,5,5,fill);
+function sparks(c,s,p,quiet){
+ const [x,y]=center(p);
+ for(const dir of [-1,1]){
+  const dy=quiet?5:Math.round(4*Math.sin(s.clock*3+dir));
+  box(c,x+dir*11,y-10+dy,2,2,'#fff7b0');box(c,x+dir*8,y+dy,2,2,'#ffbd5a');
+ }
+}
+function forge(c,s,quiet){
+ const stops=rails.map(center),index=forgeIndex(s);
+ for(const dy of [-4,4]){
+  const points=stops.map(([x,y],i)=>[x+(i===1||i===2?dy:0),y+(i<2?dy:-dy)]);
+  conduit(c,points,index===3,s.clock,quiet);
+ }
+ for(const [i,[x,y]] of stops.entries()){
+  if(i===3){
+   box(c,x-13,y-13,26,26,ink);box(c,x-11,y-11,22,22,'#e87935');box(c,x-9,y-9,18,18,'#753b45');
+   for(const d of [-1,1])for(const j of [-1,1])box(c,x+9*d-2,y+9*j-2,4,4,'#ffe386');
+  }else jewel(c,x,y,'#bc7a4c',4);
+ }
+ const e=s.events.findLast(e=>e.type==='forgeSlide');
+ const u=e?Math.min(1,(s.clock-e.t)/e.life):1;
+ const block=e?{x:e.from.x+(e.at.x-e.from.x)*u,y:e.from.y+(e.at.y-e.from.y)*u}:rails[index];
+ const [x,y]=center(block);
+ box(c,x-13,y-11,26,25,ink);box(c,x-11,y-9,22,21,'#554050');
+ box(c,x-11,y-14,22,21,'#aa7363');box(c,x-9,y-12,18,17,'#654555');
+ for(const d of [-1,1])for(const j of [-1,1])box(c,x+d*10-1,y-4+j*9,3,3,'#ffd088');
+ jewel(c,x,y-3,index===3?'#d6ff95':'#ff903f',7);
+ if(index===3||e)sparks(c,s,block,quiet);
+}
+function spanArt(c,s,art,quiet){
+ const n=bridgeCount(s);
+ for(const [i,span]of spans.entries()){
+  const vertical=span.face==='up',on=i<n;
+  for(const q of span.gap){
+   const [x,y]=center(q);c.save();c.translate(x,y);if(vertical)c.rotate(-Math.PI/2);
+   box(c,-16,-16,32,32,'#271e34');
+   if(on){
+    for(let j=-16;j<16;j+=8){
+     box(c,j,-12,7,25,'#9f6247');box(c,j,-12,5,25,'#d09a68');box(c,j,-11,1,21,'#ffe0a2');
+    }
+    for(const d of [-1,1]){box(c,-16,10*d-2,32,4,'#65394a');box(c,-16,10*d-1,32,2,'#e2ba77');}
+   }else for(const d of [-1,1])box(c,-16,13*d,32,2,'#4d3453');
+   c.restore();
   }
+  const [x,y]=center(span.from);
+  box(c,x-11,y-11,22,22,ink);box(c,x-9,y-9,18,18,'#985952');
+  c.save();c.translate(x,y);if(vertical)c.rotate(-Math.PI/2);
+  for(const d of [-1,1])for(let j=0;j<6;j++)box(c,2-j,d*j-1,3,3,on?'#cfdfa8':'#ffda83');
   c.restore();
+  device(c,span.hook,'rope','#ffdf99',on,art);
+  if(i===n)sparks(c,s,span.hook,quiet);
+ }
+}
+function trialArt(c,s,map,art,quiet){
+ const room=map.relicDungeon,id=room.id,done=trialDone(s,id);
+ if(room.lanes.length){
+  for(const [i,lane] of room.lanes.entries()){
+   const lit=done||i===0&&s.dungeons.seals.has(id+'-relay');
+   relicDeviceGround(c,s,lane,lit,quiet);
+   device(c,lane.target,'bow','#dd9f63',lit,art);
+  }
+  if(id==='bow'&&!done){
+   const level=energy(s),l=room.lanes;
+   const [x,y]=center(l[0].target),[tx,ty]=center(l[1].from);
+   conduit(c,[[x,y+10],[x,ty+11],[tx,ty+11]],level>0,s.clock,quiet);
+   for(let i=0;i<10;i++){
+    box(c,tx-16+i*3,ty+10,3,6,ink);
+    box(c,tx-16+i*3,ty+11,2,4,i<level*10?'#fff589':'#715357');
+   }
+   if(level>0)sparks(c,s,l[1].from,quiet);
+   else if(s.dungeons.seals.has('bow-relay'))sparks(c,s,l[0].target,quiet);
+  }
+ }
+ if(id==='sword')forge(c,s,quiet);
+ if(id==='rope')spanArt(c,s,art,quiet);
+ if(id==='shroud'&&!done){
+  for(const eye of watchers(s.clock)){
+   const [x,y]=center(eye),r=T*eyeRadius;
+   c.save();c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle='#f84e6e50';c.fill();
+   c.strokeStyle='#ff9d91';c.lineWidth=1.5;c.stroke();c.restore();
+   device(c,eye,'shroud','#ff8878',false,art);
+  }
+  for(const [i,q] of wisps.entries()){
+   if(s.dungeons.trials.shroud&(1<<i))continue;
+   const [x,y]=center(q),dy=quiet?0:Math.round(2*Math.sin(s.clock*3+i));
+   jewel(c,x,y+dy,'#69f3df',9);box(c,x-2,y-5+dy,4,7,'#faffd6');sparks(c,s,q,quiet);
+  }
+ }
+ if(id==='crown'){
+  const bits=done?3:mirrorAngles(s.dungeons.trials.crown),ray=rayPath(map,bits);
+  const [ox,oy]=center(sun);
+  box(c,ox-11,oy-11,22,22,ink);box(c,ox-9,oy-9,18,18,'#aa6257');jewel(c,ox,oy,'#ffe995',8);
+  c.save();c.beginPath();
+  for(const [i,p] of ray.entries()){const [x,y]=center(p);if(i)c.lineTo(x,y);else c.moveTo(x,y);}
+  for(const [width,color]of [[7,'#ce643b99'],[3,'#ffcd44'],[1,'#ffffdb']]){c.strokeStyle=color;c.lineWidth=width;c.stroke();}
+  c.restore();
+  for(const [i,q]of mirrors.entries()){
+   const [x,y]=center(q),dy=bits&(1<<i)?-1:1;
+   box(c,x-13,y-13,26,26,ink);box(c,x-11,y-11,22,22,'#875554');
+   for(let k=-9;k<=9;k++){box(c,x+k-1,y+k*dy-3,3,7,'#4d4254');box(c,x+k-1,y+k*dy-2,3,4,'#87cced');box(c,x+k,y+k*dy-2,1,2,'#fffde5');}
+   for(const d of [-1,1])jewel(c,x+d*10,y+dy*d*10,'#ffdf9d',4);
+  }
+  device(c,receiver,'crown','#ffd464',done,art);
  }
 }
 export function relicUnder(c,s,map,quiet,art){
@@ -260,6 +355,7 @@ export function relicUnder(c,s,map,quiet,art){
   }
   return;
  }
+ if(room.trial&&s.dungeons){trialArt(c,s,map,art,quiet);return;}
  if(dev){
   const lit=relicDeviceCleared(s,room),wire=relicConduit(map);
   if(room.relay){
@@ -268,7 +364,6 @@ export function relicUnder(c,s,map,quiet,art){
    conduit(c,[[x,y+8],[gx-23,y+8],[gx-23,gy],[gx,gy]],open,s.clock,quiet);
    if(open){
     relicDeviceGround(c,s,first,true,quiet);
-    if(first.tool==='shroud')footprints(c,s,first,true);
     device(c,first.target,first.tool,color,true,art);
    }
    if(!open){
@@ -281,7 +376,6 @@ export function relicUnder(c,s,map,quiet,art){
   }
   if(!dev.relay&&wire.length)conduit(c,wire.map(p=>[p.x*T+16,p.y*T+24]),lit,s.clock,quiet);
   relicDeviceGround(c,s,dev,lit,quiet);
-  if(room.relay&&dev.tool==='shroud')footprints(c,s,dev,lit);
   device(c,dev.target,dev.tool,color,lit,art);
   return;
  }

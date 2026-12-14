@@ -2,7 +2,7 @@ import {pouch} from './worldtree-cargo.js?v=pixel328';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {INSPECTOR} from './worldtree-yard.js?v=circuit142';
 import {DIRECTIONS,shift,same} from './worldtree-world.js?v=relic23';
-import {prizeFor} from './worldtree-journey-combat.js?v=arc329';
+import {prizeFor} from './worldtree-journey-combat.js?v=var330';
 import {SLUICE_STONE} from './worldtree-sluice.js?v=sluice82';
 import {staffReach} from './worldtree-strikes.js?v=gale327';
 
@@ -18,7 +18,8 @@ const beds={
 const key=(scene,p)=>scene+'/'+p.x+','+p.y;
 export const BREAD_COST=2,WRAP_COST=8,STONE_COST=2,STONE_PACK=6,STONE_CAPACITY=24;
 export const stoneCapacity=s=>STONE_CAPACITY+(pouch(s.cargo)?STONE_PACK:0);
-export const grassReward=(s,blade)=>s.dungeons?blade.reward??'coin':'coin';
+export const GRASS_DROP_CHANCE=.35;
+export const grassReward=(s,blade)=>s.purse?.emptyGrass?.has(blade.id)?null:s.dungeons?blade.reward??'coin':'coin';
 export function gatherStones(s,count){
  const gain=Math.min(count,stoneCapacity(s)-s.purse.stones);
  if(gain>0){s.purse.stones+=gain;s.revision++;}
@@ -77,6 +78,8 @@ export const supplyCaches=scene=>caches.filter(cache=>cache.scene===scene).map(c
 const savedSet=(list,allow)=>new Set(Array.isArray(list)?list.filter(item=>allow.has(item)):[]);
 export function provisions(old,cleared=new Set(),onGround=()=>true,freightPay=0,extraPocket=false,ammo=false,capacity=STONE_CAPACITY){
  const cut=savedSet(old?.cut,values),gathered=savedSet(old?.gathered,cut);
+ const emptyGrass=savedSet(old?.emptyGrass,cut);
+ for(const id of gathered)emptyGrass.delete(id);
  const claimed=savedSet(old?.caches,cacheValues);
  const paid=savedSet(old?.paid,cleared),drops=new Map();
  for(const record of Array.isArray(old?.drops)?old.drops:[]){
@@ -94,9 +97,9 @@ export function provisions(old,cleared=new Set(),onGround=()=>true,freightPay=0,
  const earned=huntGold+freightPay+[...claimed].reduce((sum,id)=>sum+cacheValues.get(id),0)+[...gathered].reduce((sum,id)=>sum+values.get(id),0)+[...paid].reduce((sum,id)=>sum+prizeFor(id).gold,0);
  const wrap=old?.wrap===true&&earned>=WRAP_COST,available=earned-(wrap?WRAP_COST:0);
  const gold=Number.isInteger(old?.gold)?Math.min(available,Math.max(0,old.gold)):available;
- return {...(ammo?{stones:Number.isInteger(old?.stones)?Math.max(0,Math.min(capacity,old.stones)):6}:{}),cut,gathered,paid,drops,caches:claimed,treats:savedSet(old?.treats,drops),gold,huntGold,wrap,bun:old?.bun===true,spare:extraPocket&&old?.bun===true&&old?.spare===true};
+ return {...(ammo?{stones:Number.isInteger(old?.stones)?Math.max(0,Math.min(capacity,old.stones)):6}:{}),cut,emptyGrass,gathered,paid,drops,caches:claimed,treats:savedSet(old?.treats,drops),gold,huntGold,wrap,bun:old?.bun===true,spare:extraPocket&&old?.bun===true&&old?.spare===true};
 }
-export const packProvisions=p=>({...(Number.isInteger(p.stones)?{stones:p.stones}:{}),gold:p.gold,huntGold:p.huntGold,wrap:p.wrap,bun:p.bun,spare:p.spare,caches:[...p.caches],cut:[...p.cut],gathered:[...p.gathered],paid:[...p.paid],treats:[...p.treats],drops:[...p.drops].map(([id,at])=>[id,{...at}])});
+export const packProvisions=p=>({...(Number.isInteger(p.stones)?{stones:p.stones}:{}),gold:p.gold,huntGold:p.huntGold,wrap:p.wrap,bun:p.bun,spare:p.spare,caches:[...p.caches],cut:[...p.cut],...(p.emptyGrass.size?{emptyGrass:[...p.emptyGrass]}:{}),gathered:[...p.gathered],paid:[...p.paid],treats:[...p.treats],drops:[...p.drops].map(([id,at])=>[id,{...at}])});
 export function openCache(s,obj,notify){
  const cache=caches.find(item=>item.id===obj.id&&item.scene===s.scene&&same(item,obj));
  if(!cache||Math.abs(s.p.x-cache.x)+Math.abs(s.p.y-cache.y)>1)return false;
@@ -111,7 +114,9 @@ export function cutGrass(s,map,notify,target=null){
  const uncut=p=>p.kind==='grass'&&!s.purse.cut.has(p.id);
  const blade=map.props.find(p=>uncut(p)&&same(p,front))??(!target&&map.props.find(p=>uncut(p)&&same(p,s.p)));if(!blade)return false;
  s.purse.cut.add(blade.id);s.revision++;s.events.push({type:'snip',t:s.clock,at:{x:blade.x,y:blade.y},face:s.face});
- if(s.purse.cut.size===1)notify(s,'풀잎 사이에서 반짝이는 게 튀어나왔다.',2.1);
+ // Roll exactly once at harvest. Old saves without emptyGrass keep every loose pickup.
+ if(s.dungeons&&Math.random()>=GRASS_DROP_CHANCE){s.purse.emptyGrass.add(blade.id);return true;}
+ if(s.purse.cut.size===s.purse.emptyGrass.size+1)notify(s,'풀잎 사이에서 반짝이는 게 튀어나왔다.',2.1);
  if(same(blade,s.p))pickGold(s,map,notify);
  return true;
 }
@@ -133,7 +138,7 @@ export function pickGold(s,map,notify,remoteId=null,reach=p=>same(p,s.p)){
  let n=0,battery=false,treats=0,hearts=0,stones=0;
  if(!remoteId)for(const blade of map.props){
   if(blade.kind!=='grass'||!s.purse.cut.has(blade.id)||s.purse.gathered.has(blade.id)||!reach(blade))continue;
-  const reward=grassReward(s,blade);
+  const reward=grassReward(s,blade);if(!reward)continue;
   const canTake=reward==='heart'?s.hp+hearts<maxHealth(s):reward==='stone'?s.purse.stones+stones<stoneCapacity(s):true;
   if(canTake){
    s.purse.gathered.add(blade.id);
@@ -195,9 +200,11 @@ export function purchaseSupply(s,item,notify){
 // A new visit restores harvested patches. Keep unclaimed drops on their
 // original tiles and carry collected coin credit into the repeat-earnings ledger.
 export function regrowGrass(s,map){
- if(!s.dungeons||!s.purse.gathered.size)return;
+ if(!s.dungeons||!(s.purse.gathered.size||s.purse.emptyGrass.size))return;
  for(const o of map.props){
-  if(o.kind!=='grass'||!s.purse.gathered.delete(o.id))continue;
+  if(o.kind!=='grass')continue;
+  if(s.purse.emptyGrass.delete(o.id)){s.purse.cut.delete(o.id);continue;}
+  if(!s.purse.gathered.delete(o.id))continue;
   s.purse.cut.delete(o.id);
   if(grassReward(s,o)==='coin')s.purse.huntGold+=values.get(o.id);
  }

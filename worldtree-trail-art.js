@@ -1,18 +1,18 @@
 import {strata} from './worldtree-strata.js?v=pixel328';
-import {drawVerges} from './worldtree-verges.js?v=arc329';
-import {marshBanks,marshTrees} from './worldtree-mire-art.js?v=arc329';
-import {drawGrove} from './worldtree-groves.js?v=arc329';
+import {drawVerges} from './worldtree-verges.js?v=var330';
+import {marshBanks,marshTrees} from './worldtree-mire-art.js?v=var330';
+import {drawGrove} from './worldtree-groves.js?v=var330';
 import {environmentGrove,environmentScenery} from './worldtree-environment-art.js?v=pixel328';
 import {masonryWall,masonryBridge} from './worldtree-environment-masonry.js?v=pixel328';
 import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=pixel328';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {banks,bankRim,craft,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=pixel328';
-import {rootedScenery,sceneryVariant,twinkle,outsideRoom,roadExtensions} from './worldtree-journey-scenery.js?v=arc329';
+import {rootedScenery,sceneryVariant,twinkle,outsideRoom,roadExtensions} from './worldtree-journey-scenery.js?v=var330';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=secrets194b';
-import {waterways,streamWidth,streamDistance,freightGap,millDeck,orchardBridge,yardCrossing} from './worldtree-journey-trails.js?v=arc329';
+import {waterways,streamWidth,streamDistance,freightGap,millDeck,orchardBridge,yardCrossing} from './worldtree-journey-trails.js?v=var330';
 import {clearSceneryRoot} from './worldtree-field-dressing.js?v=field315';
 import {SOUTH_FIELD} from './worldtree-openfield-layout.js?v=purpose316';
-import {openFieldFloor,orchardBeyond} from './worldtree-openfield-art.js?v=arc329';
+import {openFieldFloor,orchardBeyond} from './worldtree-openfield-art.js?v=var330';
 
 const T=32,TAU=2*Math.PI;
 const indices={tower:0,cooling:2,pylon:3,freightBrake:4,reedBoat:6,mill:7,thorn:8,wicket:10,millCup:11};

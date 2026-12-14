@@ -1,3 +1,4 @@
+import {spans,wisps,watchers,eyeRadius} from '../worldtree-relic-trials.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SCENES,TREASURES} from '../worldtree-journey-world.js';
@@ -60,6 +61,32 @@ function operate(s,device){
   go(s,from);turn(s,faceToward(from,target));assert.ok(equip(s,'crown'));assert.ok(use(s));wait(s,2.1);
  }
 }
+function solveTrial(s,room){
+ const act=(x,y,face,kind)=>{
+  go(s,{x,y});turn(s,face);assert.equal(nearby(s)?.kind,kind,s.scene);
+  interact(s);wait(s,.51);
+ };
+ if(room.lanes.length)operate(s,room.lanes[0]);
+ switch(room.id){
+ case 'bow':operate(s,room.lanes[1]);break;
+ case 'sword':
+  act(15,10,'right','relicStone');act(18,11,'up','relicStone');act(19,7,'left','relicStone');break;
+ case 'rope':
+  for(const span of spans)act(span.from.x,span.from.y,span.face,'relicRope');
+  break;
+ case 'shroud':
+  for(const [i,q]of wisps.entries()){
+   go(s,{x:q.x,y:q.y+1});
+   const lit=(p,t)=>watchers(t).some(e=>Math.hypot(p.x-e.x,p.y-e.y)<eyeRadius+.1);
+   for(let n=0;n<160&&(lit(s.p,s.clock)||lit(q,s.clock)||lit(q,s.clock+.4));n++)wait(s,.05);
+   if(!s.worn){assert.equal(nearby(s)?.kind,'relicVeil');interact(s);wait(s,.04);}
+   step(s,'up');assert.ok(s.dungeons.trials.shroud&(1<<i),'spirit '+i);
+  }
+  break;
+ case 'crown':
+  act(10,10,'right','relicMirror');act(10,7,'right','relicMirror');act(16,7,'right','relicMirror');break;
+ }
+}
 for(const [index,id] of ids.entries())test(id+' dungeon has a guarded gift, safe first use, return loop and tool-specific guardian reward',()=>{
  const hall='relic-'+id+'-hall',prefix=ids.slice(0,index);
  const prerequisites={
@@ -86,7 +113,8 @@ for(const [index,id] of ids.entries())test(id+' dungeon has a guarded gift, safe
    const saved=progress(s);s=game(saved);assert.deepEqual(progress(s),saved);
    s.foes.length=0;assert.ok(!blocked(s,{x:13,y:9}));
   }
-  operate(s,device);
+  const room=SCENES[s.scene].relicDungeon;
+  if(room.trial)solveTrial(s,room);else operate(s,device);
   assert.ok(s.dungeons.seals.has(id+'-'+SCENES[s.scene].relicDungeon.part));
   if(s.focus){wait(s,.31);assert.ok(use(s));}
   if(s.worn){wait(s,.31);assert.ok(use(s));}
@@ -150,7 +178,8 @@ test('the main attack remains the sword with another tool selected, and a reject
  wait(s,.5);assert.ok(shoot(s));assert.equal(s.purse.stones,1);assert.equal(shoot(s),false);
  assert.equal(game(progress(s)).purse.stones,1);
 });
-test('cut grass yields a heart, and the existing vendor sells finite stones',()=>{
+test('cut grass yields a heart, and the existing vendor sells finite stones',t=>{
+ t.mock.method(Math,'random',()=>.1);
  const map=SCENES.hub,plant=map.props.find(o=>o.kind==='grass'&&o.reward==='heart'&&!o.extraPatch);
  const s=local('hub',ids.slice(0,3),{p:{x:plant.x,y:plant.y+1},face:'up',hp:2,purse:{stones:0,gold:4,caches:['crag-ledge']}});
  assert.equal(grassReward(s,plant),'heart');assert.ok(attack(s));wait(s,.5);

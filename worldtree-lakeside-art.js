@@ -1,7 +1,7 @@
 import {environmentScenery} from './worldtree-environment-art.js?v=pixel328';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {polygon,stroke,rect,sample} from './worldtree-fieldcraft-art.js?v=pixel328';
-import {LAKE_CHANNEL,lakeFloodCell} from './worldtree-journey-world.js?v=arc329';
+import {LAKE_CHANNEL,lakeFloodCell} from './worldtree-journey-world.js?v=var330';
 
 const T=32,TAU=Math.PI*2;
 const tile=(x,y)=>[(x+.5)*T,(y+.5)*T];

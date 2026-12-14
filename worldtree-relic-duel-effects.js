@@ -1,5 +1,5 @@
 import {RELIC_FX_COLORS as colors,relicAttackWarning,relicHazardGround,relicChargeAir,relicProjectile,relicReleaseAir,relicImpactAir} from './worldtree-relic-telegraph-art.js?v=whispers310';
-import {relicBossPosition,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=arc329';
+import {relicBossPosition,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=var330';
 import {opalLit} from './worldtree-relic-bosses.js?v=gale327';
 import {relicCrownPulse} from './worldtree-relic-layout.js?v=arc329';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';

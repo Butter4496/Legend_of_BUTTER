@@ -36,11 +36,12 @@ test('keepers and their chest stay solved, patrols can return, shortcut leads to
   assert.ok(repeatableFoe(name+'-east-patrol'));
   const old=begin(name+'-east',16,6,{dungeons:{seals:[id+'-east']}});
   const map=SCENES[old.scene],exit=map.exits.find(e=>e.relicShortcut);
-  assert.ok(!blocked(old,{x:13,y:9}));assert.ok(!exitLocked(old,exit));
+  assert.ok(!blocked(old,old.p));assert.ok(!exitLocked(old,exit));
   assert.deepEqual(relicHint(old,map).slice(-2),[exit.x,exit.y]);
   assert.ok(!old.dungeons.seals.has(id+'-relay'));
   const far=begin(name+'-east',16,6);
-  assert.ok(far.dungeons.seals.has(id+'-relay'));assert.ok(!far.dungeons.seals.has(id+'-east'));
+  if(['staff','sword','bow'].includes(id))assert.ok(far.dungeons.seals.has(id+'-relay'));
+  assert.ok(!far.dungeons.seals.has(id+'-east'));
   assert.ok(!blocked(far,far.p));assert.ok(exitLocked(far,exit));
  }
 });
@@ -56,20 +57,16 @@ test('wrong-way dashes never land in a pit, and saving mid-leap restores the saf
  assert.ok(!q.leap);assert.equal(nearby(q)?.kind==='jumpBank',false);
 });
 
-test('the two shadow trails require an unbroken walk, including when using the action prompt',()=>{
+test('walking the old shadow trail never skips the watch lights or the three mirrors',()=>{
  for(const id of ['shroud','crown']){
-  const s=begin('relic-'+id+'-east',id==='shroud'?17:9,id==='shroud'?7:9,{equipped:'staff',dungeons:{seals:id==='shroud'?['shroud-relay']:[]}});
-  s.foes=[];const face=id==='shroud'?'down':'right',flag=id==='shroud'?'shroud-east':'crown-relay';
-  assert.equal(nearby(s).kind,'relicVeil');interact(s);assert.ok(s.worn);
-  step(s,face);step(s,id==='shroud'?'left':'up');step(s,id==='shroud'?'right':'down');
-  step(s,face);step(s,face);assert.ok(!s.dungeons.seals.has(flag));
-  for(let i=0;i<3;i++)step(s,id==='shroud'?'up':'left');
-  for(let i=0;i<3;i++)step(s,face);
-  assert.ok(s.dungeons.seals.has(flag));
+  const s=begin('relic-'+id+'-east',17,8,{equipped:'shroud',worn:true,dungeons:{seals:[id+'-relay']}});
+  s.foes=[];step(s,'down');step(s,'down');
+  assert.ok(!s.dungeons.seals.has(id+'-east'));assert.ok(!!exitLocked(s,SCENES[s.scene].exits.find(e=>e.relicShortcut)));
  }
 });
 
-test('a second swing gathers loose loot only within reach, with no duplicate or wasted healing',()=>{
+test('a second swing gathers loose loot only within reach, with no duplicate or wasted healing',t=>{
+ t.mock.method(Math,'random',()=>.1);
  const s=begin('hub',13,10,{hp:2});s.foes=[];
  const heart='hub/14,10';assert.ok(attack(s));wait(s,30);
  assert.ok(s.purse.cut.has(heart));assert.equal(s.hp,2);

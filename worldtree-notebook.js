@@ -1,8 +1,9 @@
-import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=arc329';
+import {puzzleNames} from './worldtree-relic-trials.js?v=var330';
+import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=var330';
 import {oldHome} from './worldtree-neti.js?v=home100';
 import {frontierFrame} from './worldtree-frontier-art.js?v=pixel328';
 import {stroke,polygon} from './worldtree-fieldcraft-art.js?v=pixel328';
-import {icon} from './worldtree-journey-art.js?v=arc329';
+import {icon} from './worldtree-journey-art.js?v=var330';
 
 const groups=[
  ['모나티엄',['rehearse','mine','발굴 유적'],['sentryTrial','sentry','정비실의 폭주한 드론'],['staffTrial','staff','지팡이 등불과 어두운 동굴'],['netiTrial','oldhome',oldHome],['chuteTrial','chute','정비교 광석 배출구'],['roadTrial','roads','화물 수로 샛길'],['yardTrial','yard','화물 검수 선로'],['patrolTrial','patrol','모나티엄 순찰대'],['freightTrial','freight','광석 승강기']],
@@ -17,6 +18,11 @@ groups.push(['보물 보스전',...Object.entries(RELIC_DUNGEONS).map(([id,d])=>
  const trial='boss-'+id;
  souvenirs[trial]=id;
  return ['bossTrial-'+id,trial,d.boss+' · '+d.trial];
+})]);
+groups.push(['보물 퍼즐',...Object.entries(puzzleNames).map(([id,title])=>{
+ const trial='puzzle-'+id;
+ souvenirs[trial]=id;
+ return ['puzzleTrial-'+id,trial,title];
 })]);
 const regional={hub:4,palace:4,lake:1,falls:1,foot:1,belitien:2,witchpalace:2,witch:2,marsh:3,chapel:5,cellar:5,root:5};
 export function practiceIndex(el,launch){
