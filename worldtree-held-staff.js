@@ -19,12 +19,7 @@ export function heldWeaponPose(face,u=null,weapon='staff'){
  return {x:dx*3*weight,y:dy*1.2*weight,lean:dx*.075*weight,angle,phase:u};
 }
 
-export function carriesStaff(s,{offered=false,shooting=false,casting=false,tool=s.equipped}={}){
- // A retrieved coin can still be on the rope after the short casting pose.
- // Keep that hand occupied until the actual pull completes or is cancelled.
- return !offered&&s.owned.includes('staff')&&!s.thread&&!s.glide&&!shooting&&!s.tether&&!s.lootRope&&!s.focus&&!s.uros?.pin?.hooked&&
-  !s.motion?.dash&&!s.leap&&(!casting||tool==='staff');
-}
+export {carriesStaff} from './worldtree-butter-equipment.js?v=bow343';
 export function drawHeldStaff(c,art,x,feet,face,clock,options={},frame=heldStaffFrame(options.moving,options.walkPhase??clock*10)){
  if(frame>=5&&art.butterLayout?.staffFrames){
   const pose=art.butterLayout.staffFrames[frame-5];

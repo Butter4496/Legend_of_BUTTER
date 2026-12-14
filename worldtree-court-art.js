@@ -420,7 +420,7 @@ export function courtProp(c,s,art,o,x,y,face,p=s.p){
 }
 export function browCrown(c,s,x,y){
  const side=s.face==='left'?-1:s.face==='right'?1:0;
- const dy=s.motion?Math.round(Math.sin(s.clock*17))*.6:0,base=y-29+dy,w=side?11:15;
+ const dy=s.motion?Math.round(Math.sin(s.clock*17))*.6:0,base=y-35+dy,w=side?11:15;
  c.save();c.translate(Math.round(x+side*2),Math.round(base));
  polygon(c,[[-w,1],[-w+1,-2],[-w*.5,-2],[0,-5],[w*.46,-2],[w-1,-2],[w,0],[w-3,2],[w*.37,0],[0,-1],[-w*.5,0],[-w+3,2]],'#e2bb76','#906c54');
  stroke(c,[[-w+2,-1],[-w*.55,-1],[0,-4],[w*.45,-1]],'#f9dda0',1);diamond(c,0,-2,2,2,s.focus?'#fff2c0':'#d6d8be');

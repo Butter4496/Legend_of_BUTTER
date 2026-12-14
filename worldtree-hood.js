@@ -1,4 +1,4 @@
-// A single garment fitted to the complete native187 cells. Face, ears, palms,
+// A single garment fitted to the complete 01 cells. Face, ears, palms,
 // soles and the grip stay in the source sheet, at their original coordinates.
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {STAFF} from './worldtree-strikes.js?v=gale327';
@@ -6,14 +6,14 @@ import {STAFF} from './worldtree-strikes.js?v=gale327';
 const lined='#3e263b',cloth='#71416a',shade='#4d2c50',light='#8e577e',trim='#d295c8';
 const cache=new WeakMap();
 
-function garment(c,face,pose,sword=false,fold=0){
+function garment(c,face,pose,fold=0){
  const side=face==='left'||face==='right',back=face==='up';
  const lift=pose===6,impact=pose===7,rest=pose===8;
  const swing=pose>=6;
  const beat=[0,0,-1,-3,1,3,5,-3,0][pose];
  if(face==='right'){c.translate(168,0);c.scale(-1,1);}
- const cx=side&&impact?86:lift&&!side&&!back?90:84;
- const dy=impact?9:rest?2:lift?-4:0;
+ const cx=side?84+(lift?5:impact?-7:rest?-3:-1):84;
+ const dy=impact?7:rest?2:lift?-4:(pose===3||pose===5)?-2:0;
  // Holes in the cloth leave the original ears, face and both hands visible.
  function shape(path,fill,edge=lined,width=3.5){
   const p=new Path2D(path);
@@ -33,7 +33,7 @@ function garment(c,face,pose,sword=false,fold=0){
   hem=new Path2D();
   const rx=side?24+86*fold:22+69*fold,ry=16+(back?113:82)*fold;
   const lift=12*Math.sin(Math.PI*unit(fold/.65));
-  hem.ellipse(side?57:84,back?74:143-23*fold-lift,rx,ry+lift,side?-.35:0,0,Math.PI*2);
+  hem.ellipse(side?59:84,back?74:133-18*fold-lift,rx,ry+lift,side?-.35:0,0,Math.PI*2);
   const mask=new Path2D(hem);mask.rect(0,0,168,256);c.clip(mask,'evenodd');
  }else{
   c.save();c.globalCompositeOperation='destination-over';c.fillStyle=lined;
@@ -41,24 +41,12 @@ function garment(c,face,pose,sword=false,fold=0){
  }
  c.lineJoin=c.lineCap='round';
  if(swing&&!back){
-  if(side){
-   if(lift){
-    if(!sword)leaveOpen(face==='right'?'M57 93 L70 82 L84 78 L45 139 L34 130 Z':'M47 88 L69 94 L44 145 L33 137 Z');
-    leaveOpen('M25 150 Q24 118 48 129 L53 143 L81 157 L77 171 L40 157 Z');
-   }
-   else leaveOpen('M36 183 Q37 166 62 167 L77 170 L74 183 L57 187 L52 203 L25 201 Z');
-  }else if(lift){
-   if(!sword)leaveOpen('M23 81 L80 75 L83 152 L66 155 L57 103 L29 99 Z');
-   leaveOpen('M61 142 L83 144 Q99 152 98 165 L70 171 L60 158 Z');
-  }
-  else leaveOpen('M68 167 Q82 159 98 170 L101 186 L92 197 H64 Z');
+  if(side)leaveOpen(lift?'M30 133 L46 133 L74 146 L73 162 L32 163Z':'M30 186 L35 169 L68 158 L74 177 L45 191Z');
+  else leaveOpen(lift?'M38 141 L58 144 L73 163 L54 176 L42 164Z':'M64 199 L65 150 L94 150 L98 199Z');
  }
  c.translate(cx-84,dy);
- if(!back){
-  if(side){
-   leaveOpen(lift?'M38 137 Q68 102 96 137 Q95 159 78 158 L57 149 Z':'M37 145 Q57 110 84 137 Q100 149 81 160 Q47 175 37 145Z');
-  }else leaveOpen('M51 145 Q84 104 117 145 C118 173 51 173 51 145Z');
- }
+ const opening=side?'M34 133 Q34 110 57 110 C87 109 102 145 81 150 Q36 156 34 138Z':'M49 133 Q51 114 84 111 Q116 114 119 133 Q123 155 84 151 Q45 155 49 133Z';
+ if(!back)leaveOpen(opening);
  c.save(); c.translate(84-cx,-dy);
  // The loose hem tucks up into the departing fold.
  if(fold){
@@ -84,7 +72,7 @@ function garment(c,face,pose,sword=false,fold=0){
   shape('M44 146 Q80 177 125 145 Q110 164 84 166 Q59 165 44 146Z',shade,null);
   shape('M46 157 Q83 191 122 157',null,trim,3.5);
  }else{
-  const rim=side?(lift?'M33 140 Q49 115 68 115 Q103 125 97 153 L85 164':'M36 153 Q36 137 55 125 Q66 116 82 129 Q104 146 84 164'):'M54 160 Q41 147 68 126 Q83 114 100 126 Q128 148 113 160';
+  const rim=opening;
   shape(rim,null,lined,11);shape(rim,null,trim,6);
   if(!swing){
    const x=side?82:84;
@@ -104,18 +92,18 @@ function garment(c,face,pose,sword=false,fold=0){
 
 export function hoodedArt(art){
  const sheet=art.butter;
- if(!sheet||sheet.naturalWidth!==1512||sheet.naturalHeight!==1024||!globalThis.document?.createElement||!globalThis.Path2D)return art;
+ if(!sheet||sheet.naturalWidth!==art.butterLayout.cell*art.butterLayout.columns||sheet.naturalHeight!==1024||!globalThis.document?.createElement||!globalThis.Path2D)return art;
  let result=cache.get(art);
  if(result?.garment.base===sheet&&result.butter.width&&result.butter.height)return result;
- const page=document.createElement('canvas');page.width=sheet.naturalWidth;page.height=sheet.naturalHeight;
+ const page=document.createElement('canvas');page.width=168*9;page.height=sheet.naturalHeight;
  const c=page.getContext('2d');if(!c)return art;
- c.drawImage(sheet,0,0);
+ c.drawImage(sheet,0,0,page.width,page.height,0,0,page.width,page.height);
  for(const [face,row] of Object.entries(facingColumn)){
   for(let pose=0;pose<9;pose++){
    c.save();c.translate(pose*168,row*256);garment(c,face,pose);c.restore();
   }
  }
- result=Object.assign(Object.create(art),{butter:page,garment:{base:sheet,paint:garment}});cache.set(art,result);
+ result=Object.assign(Object.create(art),{butter:page,butterLayout:{...art.butterLayout,columns:9},garment:{base:sheet}});cache.set(art,result);
  return result;
 }
 
@@ -140,7 +128,7 @@ export function rollHood(c,art,x,feet,options,swing,fold){
  if(layout?.cell!==168||!layout.staffFrames||fold>=1||!globalThis.Path2D)return;
  const k=options.size/layout.unit;
  c.save();c.translate(Math.round(x-layout.center*k),Math.round(feet-layout.foot*k));c.scale(k,k);
- garment(c,swing.face,layout.staffFrames[2],swing.weapon==='sword',fold);
+ garment(c,swing.face,layout.staffFrames[2],fold);
  c.restore();
 }
 

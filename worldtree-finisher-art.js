@@ -1,4 +1,4 @@
-import {drawHeldStaff} from './worldtree-held-staff.js?v=mantle340';
+import {drawEquipped} from './worldtree-butter-equipment.js?v=bow343';
 import {FINISHER,canFinish,finisherWind,firstDashContact} from './worldtree-finisher.js?v=weave339';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {firstCover} from './worldtree-patrol.js?v=volley252';
@@ -17,8 +17,8 @@ export function finisherPose(f,clock){
 export function drawFinisher(c,s,art,p,x,feet,options){
  const f=s.finisher,pose=finisherPose(f,s.clock),face=f.face;
  x+=pose.sway;
- const y=feet-pose.lift,frame=pose.age<pose.windTime?5:pose.recovery<.4?6:7;
- drawHeldStaff(c,art,x,y,face,s.clock,{...options,moving:false},frame);
+ const y=feet-pose.lift,stage=pose.age<pose.windTime?0:pose.recovery<.4?1:2;
+ drawEquipped(c,art,x,y,face,s.clock,options,'staff',art.butterLayout.staffFrames[stage]);
  if(!options.quiet&&pose.age<pose.windTime){
   c.save();c.globalAlpha=.6*pose.strike;c.strokeStyle='#fff0c8';c.lineWidth=2;
   for(const dx of [-8,8]){c.beginPath();c.moveTo(x+dx,y-30);c.lineTo(x+dx,feet-5);c.stroke();}c.restore();
