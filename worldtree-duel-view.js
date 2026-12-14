@@ -1,4 +1,4 @@
-import {urosPosition} from './worldtree-uros.js?v=weave339';
+import {urosPosition} from './worldtree-uros.js?v=gather341';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
 import {forkPosition} from './worldtree-thorn.js?v=weave339';
 import {fitLandmarks} from './worldtree-reflection-view.js?v=weave339';

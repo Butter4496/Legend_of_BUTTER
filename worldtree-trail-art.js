@@ -1,20 +1,20 @@
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {aqueduct,basin,millShed,millRotor} from './worldtree-waterside-art.js?v=petal334';
 import {strata} from './worldtree-strata.js?v=petal334';
-import {drawVerges} from './worldtree-verges.js?v=weave339';
-import {marshBanks,marshTrees} from './worldtree-mire-art.js?v=weave339';
-import {drawGrove} from './worldtree-groves.js?v=weave339';
+import {drawVerges} from './worldtree-verges.js?v=gather341';
+import {marshBanks,marshTrees} from './worldtree-mire-art.js?v=gather341';
+import {drawGrove} from './worldtree-groves.js?v=gather341';
 import {environmentGrove,environmentScenery} from './worldtree-environment-art.js?v=petal334';
 import {masonryWall,masonryBridge} from './worldtree-environment-masonry.js?v=bloom337';
 import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=petal334';
 import {drawWorldObject} from './worldtree-object-ink.js?v=round333';
 import {banks,bankRim,craft,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=bloom337';
-import {rootedScenery,sceneryVariant,twinkle,outsideRoom,roadExtensions} from './worldtree-journey-scenery.js?v=weave339';
+import {rootedScenery,sceneryVariant,twinkle,outsideRoom,roadExtensions} from './worldtree-journey-scenery.js?v=gather341';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=lane336';
-import {waterways,streamWidth,streamDistance,freightGap,millDeck,orchardBridge,yardCrossing} from './worldtree-journey-trails.js?v=weave339';
+import {waterways,streamWidth,streamDistance,freightGap,millDeck,orchardBridge,yardCrossing} from './worldtree-journey-trails.js?v=gather341';
 import {clearSceneryRoot} from './worldtree-field-dressing.js?v=field315';
 import {SOUTH_FIELD} from './worldtree-openfield-layout.js?v=purpose316';
-import {openFieldFloor,orchardBeyond} from './worldtree-openfield-art.js?v=weave339';
+import {openFieldFloor,orchardBeyond} from './worldtree-openfield-art.js?v=gather341';
 
 const T=32,TAU=2*Math.PI;
 const indices={tower:0,cooling:2,pylon:3,freightBrake:4,reedBoat:6,mill:7,thorn:8,wicket:10,millCup:11};

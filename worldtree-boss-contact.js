@@ -2,7 +2,7 @@ import {DIRECTIONS,shift} from './worldtree-world.js?v=relic23';
 import {movingContact} from './worldtree-contact-motion.js?v=contact208';
 import {firstCover} from './worldtree-patrol.js?v=volley252';
 import {relicBossPosition,relicBossAction,stopRelicBossAt} from './worldtree-relic-bosses.js?v=weave339';
-import {urosPosition,stopUrosAt} from './worldtree-uros.js?v=weave339';
+import {urosPosition,stopUrosAt} from './worldtree-uros.js?v=gather341';
 import {BOSS_BODY_RADIUS as R,bodyMix,bodyPathsBlocked} from './worldtree-boss-path.js?v=body307';
 
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);

@@ -1,12 +1,12 @@
 import {fanX} from './worldtree-archive.js?v=dungeons293';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
 import {archiveBody} from './worldtree-archive-body.js?v=dungeons293';
-import {blocked,DASH_STEP} from './worldtree-journey.js?v=weave339';
-import {SCENES} from './worldtree-journey-world.js?v=weave339';
+import {blocked,DASH_STEP} from './worldtree-journey.js?v=gather341';
+import {SCENES} from './worldtree-journey-world.js?v=gather341';
 import {DIRECTIONS,shift,same} from './worldtree-world.js?v=relic23';
 import {fitLandmarks} from './worldtree-reflection-view.js?v=weave339';
-import {duelClear} from './worldtree-duel-view.js?v=weave339';
-export {advanceSentryView as advancePageView} from './worldtree-sentry-view.js?v=weave339';
+import {duelClear} from './worldtree-duel-view.js?v=gather341';
+export {advanceSentryView as advancePageView} from './worldtree-sentry-view.js?v=gather341';
 
 const hero=butterBounds;
 function pages(s){

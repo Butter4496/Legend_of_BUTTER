@@ -1,5 +1,5 @@
 import {droneImpactPoint} from './worldtree-patrol-geometry.js?v=volley252';
-import {hookedPosition} from './worldtree-rope-combat.js?v=weave339';
+import {gatherRadius,hookedPosition} from './worldtree-rope-combat.js?v=gather341';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {fragments} from './worldtree-interior-details.js?v=bloom337';
 import {strata} from './worldtree-strata.js?v=petal334';
@@ -9,14 +9,14 @@ import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=p
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=round333';
 import {npcFrame,residentPose} from './worldtree-npc-art.js?v=duels295';
 import {burntBank} from './worldtree-apothecary-art.js?v=bloom337';
-import {mireWater,marshTrees} from './worldtree-mire-art.js?v=weave339';
+import {mireWater,marshTrees} from './worldtree-mire-art.js?v=gather341';
 import {banks,bankRim,craft,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=bloom337';
-import {twinkle} from './worldtree-journey-scenery.js?v=weave339';
-import {movingDecks,DECKS,HINGE,SHELF_FALL,deckPoint,deckOffset,cleat,ringPoint,ropeTarget,shelfCells} from './worldtree-witch.js?v=weave339';
-import {SCENES} from './worldtree-journey-world.js?v=weave339';
+import {twinkle} from './worldtree-journey-scenery.js?v=gather341';
+import {movingDecks,DECKS,HINGE,SHELF_FALL,deckPoint,deckOffset,cleat,ringPoint,ropeTarget,shelfCells} from './worldtree-witch.js?v=gather341';
+import {SCENES} from './worldtree-journey-world.js?v=gather341';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {roadVergeAt,roadRuns} from './worldtree-passages.js?v=lane336';
-import {ropeLootPosition} from './worldtree-rope-loot.js?v=weave339';
+import {ropeLootPosition} from './worldtree-rope-loot.js?v=gather341';
 
 const T=32,TAU=2*Math.PI;
 const pos=p=>[(p.x+.5)*T,(p.y+.5)*T];
@@ -421,18 +421,67 @@ export function witchPerson(c,s,art,o,x,y,face,treasure){
  if(carries&&face!=='up')treasure(c,art,'rope',x+dx,y-8+(pose===2?-2:0),20);
  return true;
 }
+// The loop sweeps the ground behind the actors. Only the small knots pass
+// over their bodies, so a pull from behind never draws across Butter's face.
+function binding(c,line,at,clock,quiet){
+ if(line.drone)return droneImpactPoint(at,clock,quiet);
+ const [x,y]=pos(at);
+ return {x,y:y-6};
+}
+export function gatherUnder(c,s,p,quiet){
+ const h=s.hook,miss=!h&&s.events.findLast(e=>e.type==='throwRope'&&e.sweep);
+ if(!h&&(!miss||s.clock-miss.t>.28))return;
+ const [x,y]=pos(h?.home??miss.at),time=s.clock-(h?.start??miss.t);
+ const extend=Math.min(1,time/(h?.castTime??.11));
+ const pull=Math.max(0,(time-.11)/((h?h.end-h.start:.28)-.11));
+ const radius=(h?.radius??gatherRadius(s))*T;
+ c.save();
+ if(!quiet){
+  const r=radius*(1-(1-extend)**2)*(1-.84*pull*pull);
+  c.globalAlpha=.78*(1-pull);
+  c.beginPath();c.arc(x,y,r,0,TAU);
+  c.strokeStyle='#884831';c.lineWidth=2.5;c.stroke();
+  c.strokeStyle='#ffdf8d';c.lineWidth=1.3;c.stroke();
+  for(let i=0;i<6;i++){
+   const a=i*TAU/6+time*4;
+   oval(c,x+r*Math.cos(a),y+r*Math.sin(a),2.4,2.4,'#fff1b0','#af6336');
+  }
+ }
+ if(h){
+  const [dx,dy]=DIRECTIONS[h.face],sx=x+dx*12,sy=y-2+dy*10;
+  c.globalAlpha=.96;
+  for(const line of h.lines){
+   const at=hookedPosition(line,s.clock),tip=binding(c,line,at,s.clock,quiet);
+   const tx=sx+(tip.x-sx)*extend,ty=sy+(tip.y-sy)*extend;
+   const sag=quiet?0:Math.min(10,Math.hypot(tx-sx,ty-sy)*.08);
+   c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo((sx+tx)/2,(sy+ty)/2+sag,tx,ty);
+   c.lineWidth=3.2;c.strokeStyle=darkRed;c.stroke();
+   c.lineWidth=1.6;c.strokeStyle='#ffca71';c.stroke();
+  }
+ }
+ c.restore();
+}
 export function lineInHand(c,s,p,quiet=false){
+ const hook=s.hook;
+ if(hook){
+  if(s.clock<hook.start+hook.castTime)return;
+  c.save();
+  for(const line of hook.lines){
+   const {x,y}=binding(c,line,hookedPosition(line,s.clock),s.clock,quiet);
+   c.beginPath();c.ellipse(x,y,12,5,-.18,0,TAU);
+   c.strokeStyle=darkRed;c.lineWidth=3.6;c.stroke();
+   c.strokeStyle='#ffcd84';c.lineWidth=1.7;c.stroke();
+   oval(c,x-2,y+4,2.8,2.2,'#ffe1a0',darkRed);
+  }
+  c.restore();return;
+ }
  const cast=s.events.findLast(e=>e.type==='throwRope'||e.type==='shelfUnroll'&&e.to),age=cast?s.clock-cast.t:2;
  const pull=s.lootRope?.scene===s.scene&&!s.lootRope.cancelled?s.lootRope:null;
- const hook=s.hook;
- if(!hook&&!s.tether&&!pull&&(age>.28||cast?.loot||cast?.hook))return;
- const [x,y]=pos(p),[dx,dy]=DIRECTIONS[hook?.face??s.face];
+ if(!s.tether&&!pull&&(age>.28||cast?.loot||cast?.hook||cast?.sweep))return;
+ const [x,y]=pos(p),[dx,dy]=DIRECTIONS[s.face];
  const sx=x+dx*12,sy=y-2+dy*10;
  let to,extension=1,slack=4;
- if(hook){
-  to=hookedPosition(hook,s.clock);extension=Math.min(1,Math.max(0,((s.clock-hook.start)/hook.castTime-.42)/.58));
-  slack=extension<1?5:1;
- }else if(pull){
+ if(pull){
   to=ropeLootPosition(s,pull.id,pull.at,p);extension=Math.min(1,(s.clock-pull.start)/.1);slack=3;
  }else if(s.tether){
   const {id,end}=s.tether;to=ringPoint(s,DECKS[id],end);extension=Math.min(1,(s.clock-s.tether.t)/.13);
@@ -441,14 +490,9 @@ export function lineInHand(c,s,p,quiet=false){
  }
  const stairCast=!s.tether&&cast?.type==='shelfUnroll',lower=stairCast&&s.scene==='refuge';
  const [targetX,foot]=pos(to),tx=targetX+(lower?8:0);
- const airborne=hook&&s.foes.some(e=>e.hook===hook&&e.kind==='drone');
- const ty=airborne?droneImpactPoint(to,s.clock,quiet).y:foot+(stairCast?lower?-8:4:hook?-6:0);
+ const ty=foot+(stairCast?lower?-8:4:0);
  const xx=sx+(tx-sx)*extension,yy=sy+(ty-sy)*extension;
  const dots=[[sx,sy],[(sx+xx)/2,(sy+yy)/2+slack],[xx,yy]];
- stroke(c,dots,darkRed,3);stroke(c,dots,hook?'#f4bd65':pink,1.5);
- if(hook&&extension===1){
-  c.save();c.strokeStyle=darkRed;c.lineWidth=3.6;c.beginPath();c.ellipse(xx,yy,12,5,-.18,0,Math.PI*2);c.stroke();
-  c.strokeStyle='#ffcd84';c.lineWidth=1.7;c.stroke();c.restore();
- }
+ stroke(c,dots,darkRed,3);stroke(c,dots,pink,1.5);
  if(extension>.12){oval(c,xx,yy,5,3.5, '#d88e7840',darkRed);stroke(c,[[xx-4,yy-1],[xx-1,yy-3],[xx+2,yy-2]],'#edab87');}
 }

@@ -74,6 +74,7 @@ function bodyCells(s,e,loc,hero){
  for(const other of s.foes){
   if(other===e||other.hp<=0)continue;
   reserved.add(key(cell(loc(other,s.clock))));
+  if(other.hook)reserved.add(key(other.hook.to));
   if(other.phase==='step')reserved.add(key(other.to));
  }
  return reserved;

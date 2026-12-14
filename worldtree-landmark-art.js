@@ -1,9 +1,9 @@
 import {onSlab} from './worldtree-cave.js?v=dungeons293';
-import {returnLineTaut} from './worldtree-mine.js?v=weave339';
+import {returnLineTaut} from './worldtree-mine.js?v=gather341';
 import {THROAT} from './worldtree-roots.js?v=cycles308';
 import {rect,stroke,polygon} from './worldtree-fieldcraft-art.js?v=bloom337';
-import {SCENES,WINCH,SPAN,SLUICES,FORD} from './worldtree-journey-world.js?v=weave339';
-import {BELL_TREAD,REED_BELL,movingDecks,cleat,ringPoint} from './worldtree-witch.js?v=weave339';
+import {SCENES,WINCH,SPAN,SLUICES,FORD} from './worldtree-journey-world.js?v=gather341';
+import {BELL_TREAD,REED_BELL,movingDecks,cleat,ringPoint} from './worldtree-witch.js?v=gather341';
 import {wardenPending} from './worldtree-mist-warden.js?v=hop244';
 
 const xy=(x,y)=>[(x+.5)*32,(y+.5)*32];

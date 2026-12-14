@@ -1,6 +1,6 @@
 import {millFacade} from './worldtree-landmarks.js?v=bloom337';
 import {materialFill} from './worldtree-environment-tiles.js?v=petal334';
-import {rootedOnLand} from './worldtree-groves.js?v=weave339';
+import {rootedOnLand} from './worldtree-groves.js?v=gather341';
 import {environmentScenery,environmentProp} from './worldtree-environment-art.js?v=petal334';
 import {drawWorldObject} from './worldtree-object-ink.js?v=round333';
 import {CLOTH_LINE,screenAlong} from './worldtree-drying.js?v=amberglass44';

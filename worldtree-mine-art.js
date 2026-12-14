@@ -1,10 +1,10 @@
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
-import {drumStamp} from './worldtree-landmark-art.js?v=weave339';
-import {foundryPiece,foundryGround,shaftWater,hopperLoad} from './worldtree-foundry-art.js?v=weave339';
+import {drumStamp} from './worldtree-landmark-art.js?v=gather341';
+import {foundryPiece,foundryGround,shaftWater,hopperLoad} from './worldtree-foundry-art.js?v=gather341';
 import {craft,polygon} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {excavationMouth} from './worldtree-neti.js?v=home100';
-import {WINCH,YARD,SPAN} from './worldtree-journey-world.js?v=weave339';
-import {pit,grate,cartPosition,excavationDrive,BRIDGE_TIME,PIN_FALL} from './worldtree-mine.js?v=weave339';
+import {WINCH,YARD,SPAN} from './worldtree-journey-world.js?v=gather341';
+import {pit,grate,cartPosition,excavationDrive,BRIDGE_TIME,PIN_FALL} from './worldtree-mine.js?v=gather341';
 
 const T=32,TAU=2*Math.PI;
 const ink='#34343e',iron='#51545d',edge='#a9a198',copper='#bc8258',gold='#f1c880',mint='#a9d6b4';

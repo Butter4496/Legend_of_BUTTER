@@ -1,6 +1,6 @@
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {rect,stroke,polygon} from './worldtree-fieldcraft-art.js?v=bloom337';
-import {journeyEmblem,enamelNames} from './worldtree-waymarks.js?v=mantle340';
+import {journeyEmblem,enamelNames} from './worldtree-waymarks.js?v=gather341';
 import {signpostLayout} from './worldtree-signposts.js?v=sign288';
 
 // Painted destinations are shared with the notebook; the arrow belongs to the wooden arm.

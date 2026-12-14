@@ -1,4 +1,4 @@
-import {hookedPosition} from './worldtree-rope-combat.js?v=weave339';
+import {hookedPosition} from './worldtree-rope-combat.js?v=gather341';
 import {paired} from './worldtree-cargo.js?v=lane336';
 import {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
 export {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
@@ -17,7 +17,7 @@ import {STAFF,staffReach,staffCounterContact,staffCounterCue} from './worldtree-
 import {staffScale,SHROUD_AMBUSH,refined} from './worldtree-treasure-growth.js?v=weave339';
 import {reflectFieldPulse,guardFieldPulse} from './worldtree-crown-return.js?v=weave339';
 import {finishReflection} from './worldtree-glass.js?v=reflect247';
-import {mobileFoe,noticeFoe,observeFoe,pursuitStep,separateFoeStep} from './worldtree-foe-awareness.js?v=weave339';
+import {mobileFoe,noticeFoe,observeFoe,pursuitStep,separateFoeStep} from './worldtree-foe-awareness.js?v=gather341';
 import {advanceCrag} from './worldtree-crag.js?v=crag76';
 import {advanceWeights,WEIGHT_RAILS} from './worldtree-weight-motion.js?v=sluice82';
 import {SLUICE_STONE,SLUICE_HP,sluicePack,outsideSluice,stoneArmoured} from './worldtree-sluice.js?v=sluice82';
@@ -328,7 +328,7 @@ export function hurtFoe(s,e,power,face=s.face,cause='sword',source=s.p){
  // do not steal it from a valid body in the same sweep.
  const melee=cause==='staff'||cause==='sword';
  const ambush=melee&&s.melee?.ambush?.has(e.id);
- const hooked=melee&&s.melee?.hookStrike===e.id;
+ const hooked=melee&&s.melee?.hookStrike?.has(e.id);
  if(ambush){power*=SHROUD_AMBUSH.power;delete s.melee.ambush;}
  e.hp=Math.max(0,e.hp-power);e.hitAt=s.clock;e.hitFace=face;markFoeHurt(e,s.clock);
  recordMeleeContact(s,e,cause);
@@ -550,15 +550,24 @@ function meleeOrder(s,origin){
  const distance=e=>{const at=foePosition(e,s.clock);return (at.x-origin.x)**2+(at.y-origin.y)**2;};
  return [...s.foes].sort((a,b)=>distance(a)-distance(b));
 }
-export function swordStrike(s,front,face=s.face){
- const targets=meleeOrder(s,s.p).filter(e=>e.hp&&dist(foePosition(e,s.clock),front)<.8);
+// A gathered sweep reaches only the bodies still stunned on their assigned
+// tiles. Do not widen ordinary swings or let a closing gate be struck through.
+function gatheredContact(s,e,origin,at,solid){
+ const spot=s.melee?.hookStrike?.get(e.id);
+ return spot&&e.phase==='stun'&&same(spot,at)&&!firstCover(origin,at,solid);
+}
+export function swordStrike(s,front,face=s.face,solid=()=>false){
+ const targets=meleeOrder(s,s.p).filter(e=>{
+  const at=foePosition(e,s.clock);
+  return e.hp&&(dist(at,front)<.8||gatheredContact(s,e,s.p,at,solid));
+ });
  for(const e of targets)hurtFoe(s,e,2,face,'sword',s.p);
  return targets.length>0;
 }
 export function swordCleave(s,origin,face,solid){
  for(const e of meleeOrder(s,origin)){
   const at=foePosition(e,s.clock);
-  if(e.hp&&staffReach(origin,at,face,solid,1.18))hurtFoe(s,e,2,face,'sword',origin);
+  if(e.hp&&(staffReach(origin,at,face,solid,1.18)||gatheredContact(s,e,origin,at,solid)))hurtFoe(s,e,2,face,'sword',origin);
  }
 }
 export function staffStrike(s,origin,face,solid,contacts=null){
@@ -566,7 +575,7 @@ export function staffStrike(s,origin,face,solid,contacts=null){
  const swing=s.melee,ambush=swing?.ambush;
  for(const e of meleeOrder(s,origin)){
   const at=foePosition(e,s.clock);
-  if(!e.hp||contacts?.has(e.id)||!staffReach(origin,at,face,solid,staffScale(s)))continue;
+  if(!e.hp||contacts?.has(e.id)||!(staffReach(origin,at,face,solid,staffScale(s))||gatheredContact(s,e,origin,at,solid)))continue;
   contacts?.add(e.id);
   hit=true;
   if(foeInvulnerable(e,s.clock)&&!allowsMeleeFollow(s,e,'staff')){recoveringContact(s,e,at,face);continue;}

@@ -1,67 +1,151 @@
-import {DIRECTIONS,shift} from './worldtree-world.js?v=relic23';
+import {DIRECTIONS,shift,same} from './worldtree-world.js?v=relic23';
 import {firstCover,shieldFaces} from './worldtree-patrol.js?v=volley252';
+import {towards} from './worldtree-facing.js?v=turn11';
+import {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
 import {refined} from './worldtree-treasure-growth.js?v=weave339';
 import {foeInvulnerable} from './worldtree-foe-hurt.js?v=combat201';
 import {breakWeave} from './worldtree-highpass.js?v=dungeons293';
 
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const cell=p=>({x:Math.round(p.x),y:Math.round(p.y)});
-const castTime=.09;
-export function hookedPosition(h,t){
- const u=Math.max(0,Math.min(1,(t-h.start-castTime)/(h.end-h.start-castTime)));
- const k=u*u*(3-2*u);
- return {x:h.from.x+(h.to.x-h.from.x)*k,y:h.from.y+(h.to.y-h.from.y)*k};
+const mix=(a,b,k)=>({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k});
+const castTime=.09,stun=.56;
+export const gatherRadius=s=>refined(s,'rope')?5:4;
+
+function pullProgress(line,t){
+ const u=Math.max(0,Math.min(1,(t-line.start-castTime)/(line.end-line.start-castTime)));
+ return u*u*(3-2*u);
 }
-function occupied(s,e,p,loc){
- return s.foes.some(other=>other!==e&&other.hp>0&&
-  (gap(loc(other,s.clock),p)<.72||other.phase==='step'&&gap(other.to,p)<.72||
-   other.shove&&gap(other.shove.end,p)<.72));
+export function hookedPosition(line,t){
+ const k=pullProgress(line,t),{from,to,via,turn}=line;
+ if(!via)return mix(from,to,k);
+ return k<turn?mix(from,via,k/turn):mix(via,to,(k-turn)/(1-turn));
+}
+
+// A rear target swings around a shoulder instead of crossing Butter's feet.
+// Check the actual two segments, including closed corners, before committing.
+function route(home,from,to,dx,dy,solid){
+ const clear=(a,b)=>gap(nearestPoint(a,b,home),home)>=.66&&!firstCover(a,b,solid);
+ if(clear(from,to))return {length:gap(from,to)};
+ const side=Math.sign((from.y-home.y)*dx-(from.x-home.x)*dy)||1;
+ for(const sign of [side,-side]){
+  const via=shift(home,-dy,dx,sign);
+  if(solid(via)||!clear(from,via)||!clear(via,to))continue;
+  const a=gap(from,via),length=a+gap(via,to);
+  return {via,turn:a/length,length};
+ }
+ return null;
+}
+
+function occupied(s,p,loc,ignore){
+ return s.foes.some(e=>e.hp>0&&!ignore(e)&&
+  (gap(loc(e,s.clock),p)<.72||e.phase==='step'&&gap(e.to,p)<.72||
+   e.shove&&gap(e.shove.end,p)<.72));
+}
+
+// Fill a compact front row first. Additional rows are only needed for dense
+// packs and narrow paths. Never allocate a landing twice, or across a wall.
+function* landings(home,dx,dy,radius){
+ for(let ring=1;ring<=radius;ring++){
+  for(let forward=ring;forward>0;forward--){
+   const center=shift(home,dx,dy,forward);
+   for(let side=forward===ring?0:ring;side<=ring;side++){
+    if(Math.hypot(forward,side)>radius)break;
+    // Choose between the two shoulders by travel distance, not facing order.
+    yield side?[shift(center,-dy,dx,side),shift(center,dy,-dx,side)]:[center];
+   }
+  }
+ }
 }
 export function castHook(s,solid,loc){
  if(s.hook||s.motion||s.finisher||s.lootRope||s.clock<s.attackReady||s.clock<s.hookReady)return false;
- const [dx,dy]=DIRECTIONS[s.face],to=shift(s.p,dx,dy);
- if(solid(to))return false;
- // Pick the first actual body. Never shoot through a guard to hook its ally.
- let e,from,nearest=refined(s,'rope')?5.25:4.25;
- for(const foe of s.foes){
-  if(!foe.hp||foe.finishAt)continue;
-  const p=loc(foe,s.clock),x=p.x-s.p.x,y=p.y-s.p.y,d=x*dx+y*dy;
-  if(d<.35||d>nearest||Math.abs(x*dy-y*dx)>.65)continue;
-  e=foe;from=p;nearest=d;
+ const home={...s.p},[dx,dy]=DIRECTIONS[s.face],radius=gatherRadius(s),available=new Map();
+ for(const e of s.foes){
+  if(!e.hp||e.finishAt||e.guardian||e.sentry||e.warden||e.shove||e.finishReturn||
+     e.phase==='strike'||foeInvulnerable(e,s.clock))continue;
+  const from=loc(e,s.clock);
+  if(gap(home,from)>radius||solid(cell(from))||firstCover(home,from,solid))continue;
+  if(shieldFaces(e,towards(from.x-home.x,from.y-home.y)))continue;
+  available.set(e,{...from});
  }
- if(!e||nearest<1.45||e.guardian||e.sentry||e.warden||e.shove||e.finishReturn||e.phase==='strike'||
-    shieldFaces(e,s.face)||foeInvulnerable(e,s.clock)||solid(cell(from))||firstCover(s.p,from,solid)||
-    firstCover(from,to,solid)||occupied(s,e,to,loc))return false;
- const h={id:e.id,scene:s.scene,face:s.face,castTime,start:s.clock,end:s.clock+castTime+.09+nearest*.044,
-  from:{...from},to,home:{...s.p}};
- breakWeave(s,e);
- e.hook=h;s.hook=h;e.p=cell(from);e.tip=null;e.targets=[];e.connected=true;
- e.phase='snared';e.since=s.clock;e.until=h.end;s.hookReady=h.end+.55;
- s.events.push({type:'throwRope',hit:true,hook:true,at:h.home,to:h.from,t:s.clock});
+ const chosen=new Map();
+ for(const pair of landings(home,dx,dy,radius)){
+  if(!available.size)break;
+  const slots=pair.filter(to=>!solid(to)&&!firstCover(home,to,solid)&&
+    !occupied(s,to,loc,e=>available.has(e)||chosen.has(e)));
+  while(slots.length&&available.size){
+   let best;
+   for(const to of slots)for(const [e,from] of available){
+    const path=route(home,from,to,dx,dy,solid);
+    if(path&&(!best||path.length<best.path.length))best={e,from,to,path};
+   }
+   if(!best)break;
+   const {e,from,to,path}=best;
+   slots.splice(slots.indexOf(to),1);available.delete(e);
+   chosen.set(e,{id:e.id,drone:e.kind==='drone',from,to,via:path.via,turn:path.turn});
+  }
+ }
+ const lines=[...chosen.values()];
+ if(!lines.length)return false;
+ const start=s.clock,end=start+castTime+.09+Math.max(...lines.map(l=>gap(home,l.from)))*.044;
+ s.hook={scene:s.scene,face:s.face,start,end,castTime,home,radius,lines};
+ s.hookReady=end+.55;s.gathered=null;
+ for(const [e,line] of chosen){
+  line.start=start;line.end=end;
+  breakWeave(s,e);
+  e.hook=line;e.p=cell(line.from);e.tip=null;e.targets=[];e.connected=true;
+  e.phase='snared';e.since=start;e.until=end;
+ }
+ s.events.push({type:'throwRope',hit:true,hook:true,at:home,to:lines[0].from,t:start});
  return true;
 }
-function releaseHook(s,e,at,landed){
- const h=s.hook;s.hook=null;
- if(s.buffer?.hook){if(landed)s.buffer.readyAt=s.clock;else s.buffer=null;}
- if(!e)return;
+
+function release(s,e,landed){
+ const line=e.hook;
  delete e.hook;
- if(!e.hp||e.shove||e.finishAt)return;
- e.p=at;e.phase='stun';e.since=s.clock;e.until=s.clock+(landed?.56:.12);
- if(landed)s.events.push({type:'hookLand',id:e.id,at,face:h.face,t:s.clock,life:.24});
+ if(!e.hp||e.shove||e.finishAt||e.phase!=='snared')return;
+ if(landed)e.p=line.to;
+ e.phase='stun';e.since=s.clock;e.until=s.clock+(landed?stun:.12);
 }
 export function cancelHook(s){
  if(!s.hook)return;
- const e=s.foes.find(f=>f.hook===s.hook);
- releaseHook(s,e,e?.p,false);
+ for(const e of s.foes)if(e.hook)release(s,e,false);
+ s.hook=null;
+ if(s.buffer?.hook)s.buffer=null;
 }
+
 export function advanceHook(s,solid,loc){
  const h=s.hook;if(!h)return;
- const e=s.foes.find(f=>f.hook===h);
- if(!e?.hp||e.shove||e.phase!=='snared'||h.scene!==s.scene||gap(s.p,h.home)>0||
-    solid(h.to)||occupied(s,e,h.to,loc)||firstCover(loc(e,s.clock),h.to,solid))return cancelHook(s);
- // Keep a last legal resting point for a manual release or a moving obstruction.
- const p=cell(loc(e,s.clock));
- if(solid(p)||occupied(s,e,p,loc))return cancelHook(s);
- e.p=p;
- if(s.clock+1e-8>=h.end)releaseHook(s,e,h.to,true);
+ if(h.scene!==s.scene||!same(s.p,h.home))return cancelHook(s);
+ const done=s.clock+1e-8>=h.end;
+ for(const e of s.foes){
+  const l=e.hook;if(!l)continue;
+  const at=loc(e,s.clock),p=cell(at);
+  const bend=l.via&&pullProgress(l,l.checkedAt??l.start)<l.turn?l.via:null;
+  const prev=hookedPosition(l,l.checkedAt??l.start);
+  if(!e.hp||e.shove||e.phase!=='snared'||solid(p)||solid(l.to)||
+     occupied(s,l.to,loc,other=>!!other.hook)||firstCover(prev,bend??l.to,solid)||
+     bend&&firstCover(bend,l.to,solid)){
+   release(s,e,false);h.lines.splice(h.lines.indexOf(l),1);continue;
+  }
+  l.checkedAt=s.clock;
+  // Keep a walkable fallback if the player switches tools mid-pull.
+  if(!same(p,h.home)&&!s.foes.some(other=>other!==e&&other.hp&&same(other.p,p))&&
+     !occupied(s,p,loc,other=>other===e))e.p=p;
+ }
+ if(!h.lines.length)return cancelHook(s);
+ if(!done)return;
+ const targets=new Map();
+ for(const e of s.foes)if(e.hook){release(s,e,true);targets.set(e.id,e.p);}
+ s.hook=null;
+ if(s.buffer?.hook)s.buffer.readyAt=s.clock;
+ s.gathered={targets,face:h.face,home:h.home,scene:h.scene,until:s.clock+stun};
+ s.events.push({type:'hookLand',at:h.lines[0].to,face:h.face,count:targets.size,t:s.clock,life:.24});
+}
+
+// One follow-up only, whether tapped during the pull or just after landing.
+export function takeGathered(s,face){
+ const group=s.gathered;if(!group)return;
+ s.gathered=null;
+ if(group.scene===s.scene&&same(group.home,s.p)&&face===group.face&&s.clock<group.until)return group.targets;
 }
