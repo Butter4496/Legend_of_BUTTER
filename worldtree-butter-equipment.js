@@ -1,6 +1,6 @@
 import {STAFF} from './worldtree-strikes.js?v=gale327';
-import {hands,model01,extraCount} from './worldtree-butter-model.js?v=grip352';
-import {butterFrame,drawButter} from './worldtree-sprites.js?v=step349';
+import {hands,model01,extraCount} from './worldtree-butter-model.js?v=stride353';
+import {butterFrame,drawButter} from './worldtree-sprites.js?v=stride353';
 
 const cap=x=>Math.max(0,Math.min(1,x)),ease=x=>x*x*(3-2*x);
 // Decoration follows the same strike clock as the baked body contact pose.

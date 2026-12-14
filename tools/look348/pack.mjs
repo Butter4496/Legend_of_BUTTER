@@ -4,7 +4,7 @@ import {readFile, writeFile, mkdir} from 'node:fs/promises';
 import {layout,poses} from '../butter-pose-page.mjs';
 import {paintPose} from './poses.mjs';
 const {chromium}=await import(process.env.PLAYWRIGHT_PATH||'playwright');
-const folder=process.argv.includes('--swing')?'grip352/swing':'grip352';
+const folder=process.argv.includes('--swing')?'grip352/swing':'stride353';
 const output=new URL('../../assets/worldtree-plush/'+folder+'/',import.meta.url);
 await mkdir(output,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM});

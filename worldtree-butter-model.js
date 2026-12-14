@@ -51,12 +51,45 @@ const closeGrip={
  16:[[65,159,-.72],[68,160,-.81]]
 };
 const castGrips=[[[69,148],[54,155],[58,165],[72,168]],[[63,152],[76,172],[79,174],[67,170]]];
-function shortHands(side,up,i,k){
+// One full stride in the source drawing's left-facing coordinates. The
+// near boot leads on contact 2, so the near shoulder and fist trail it.
+// The two passing beats carry a little of the preceding shoulder turn.
+export function walkingPosture(side,pose,design){
+ if(!design||pose<2||pose>5)return null;
+ const n=pose-2,beat=[1,0,-1,0][n],turn=[1,.15,-1,-.15][n];
+ return {
+  x:side?-1:beat*1.5,y:beat?1:-3,
+  tilt:side?-.052+turn*.024+(beat?-.006:.006):turn*.036,
+  turn
+ };
+}
+// Endpoints are set by swinging short, fixed-length sleeves around the
+// shoulders. In profile the far wrist comes to rest behind the apron.
+export function walkingArms(side,up,pose,design){
+ const {x,y,turn}=walkingPosture(side,pose,design);
+ const k=design==='K';
+ const arm=(sx,sy,angle,length)=>{
+  sx+=x;sy+=y;
+  return {sx,sy,x:Math.round(sx+Math.sin(angle)*length),y:Math.round(sy+Math.cos(angle)*length)};
+ };
+ if(side)return [
+  arm(k?72:75,(k?154:151)-turn,-.45-.52*turn,17),
+  arm(90+1.5*turn,(k?154:150)+turn,-.04+.78*turn,17)
+ ];
+ const front=sign=>{
+  const reach=sign*turn;
+  return arm(84+sign*(13+reach), (k?153:149)-reach,sign*(.52+.16*reach),16+reach*3);
+ };
+ return up?[front(1),front(-1)]:[front(-1),front(1)];
+}
+function shortHands(side,up,i,design){
  if(i<6){
-  // Keep the painted hand on the hem when the opposite foot comes forward.
-  const rise=i===3||i===5?-2:0,step=i===2?1:i===4?-1:0;
-  return side?[k?66:68,(k?167:165)+rise,-.69]:up?[109+step,166+rise,.68]:
-   [(k?61:64)+step,(k?167:164)+rise,-.54];
+  const k=design==='K',angle=side?-.69:up?.68:-.54;
+  if(i>=2){
+   const [{x,y}]=walkingArms(side,up,i,design);
+   return [x,y,angle];
+  }
+  return side?[k?66:68,k?167:165,angle]:up?[109,166,angle]:[k?61:64,k?167:164,angle];
  }
  if(closeGrip[i])return [...closeGrip[i][side?0:1],12];
  if(i<13)return castGrips[side?0:1][i-9];
@@ -66,7 +99,7 @@ function shortHands(side,up,i,k){
 export function hands(face,i,design){
  const side=face==='left'||face==='right',up=face==='up',right=face==='right';
  let hand;
- if(design&&(!up||i<6))hand=shortHands(side,up,i,design==='K');
+ if(design&&(!up||i<6))hand=shortHands(side,up,i,design);
  else if(i>=model01.columns){
   const [x,y,angle]=inbetweens[i-model01.columns][side?0:up?2:1];
   hand=[x,y,angle,side?13:12];

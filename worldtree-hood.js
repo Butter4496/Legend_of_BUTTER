@@ -1,6 +1,6 @@
 // A single garment fitted to the complete 01 cells. Face, ears, palms,
 // soles and the grip stay in the source sheet, at their original coordinates.
-import {hands,model01,strokeBody,extraCount} from './worldtree-butter-model.js?v=grip352';
+import {hands,model01,strokeBody,extraCount,walkingPosture} from './worldtree-butter-model.js?v=stride353';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {STAFF} from './worldtree-strikes.js?v=gale327';
 
@@ -14,8 +14,12 @@ function garment(c,face,pose,fold=0,design){
  const body=strokeBody(pose);
  const beat=body?-body.lean/2:[0,0,-1,-3,1,3,5,-3,0][pose];
  if(face==='right'){c.translate(168,0);c.scale(-1,1);}
- const cx=body?84+(side?body.lean:Math.round(body.lean*.38)):side?84+(lift?5:impact?-7:rest?-3:-1):84;
- const dy=body?body.dip:impact?7:rest?2:lift?-4:(pose===3||pose===5)?-2:0;
+ const gait=walkingPosture(side,pose,design);
+ if(gait){
+  c.translate(84+gait.x,150+gait.y);c.rotate(gait.tilt);c.translate(-84,-150);
+ }
+ const cx=gait?84:body?84+(side?body.lean:Math.round(body.lean*.38)):side?84+(lift?5:impact?-7:rest?-3:-1):84;
+ const dy=gait?0:body?body.dip:impact?7:rest?2:lift?-4:(pose===3||pose===5)?-2:0;
  // Holes in the cloth leave the original ears, face and both hands visible.
  function shape(path,fill,edge=lined,width=3.5){
   const p=new Path2D(path);

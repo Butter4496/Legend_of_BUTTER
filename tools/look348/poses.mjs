@@ -7,14 +7,16 @@ export function paintPose(c,k,v,row,i,hand){
   c.translate(168,0);c.scale(-1,1);
   hand={...hand,x:168-hand.x,angle:-hand.angle};
  }
- const walk=i>=2&&i<=5,wind=i===6,hit=i===7,recover=i===8;
+ const {walk,arms}=hand;
+ if((i>=2&&i<=5)!==!!walk)throw Error('Missing or mismatched walking pose '+i);
+ const wind=i===6,hit=i===7,recover=i===8;
  const hook=i>=9&&i<=12,block=i>=13&&i<=16,dash=i>=17&&i<=19,shoot=i>=20;
  const two=block||wind||hit||recover;
  const step=walk?[1,0,-1,0][i-2]:0,pass=walk&&!step;
  const body=hand.body;
- const dy=body?body.dip:pass?-2:wind?-4:hit?6:recover?2:hook?[-2,2,3,0][i-9]:block?[0,4,-3,1][i-13]:dash?[4,1,5][i-17]:shoot?[0,-2,1][i-20]:0;
- const dx=body?(side?body.lean:Math.round(body.lean*.38)):side?(wind?3:hit?-7:recover?-3:hook?[2,-7,-4,3][i-9]:block?[0,4,5,1][i-13]:dash?-7:shoot?[0,3,1][i-20]:0):step;
- const angle=body?body.tilt*(side?1:.42):side?(wind?.085:hit?-.15:recover?-.06:dash?-.18:hook?[.04,-.13,-.07,.06][i-9]:block?[0,.04,.13,.06][i-13]:shoot?[0,.055,.015][i-20]:step*.016):step*.024;
+ const dy=walk?walk.y:body?body.dip:wind?-4:hit?6:recover?2:hook?[-2,2,3,0][i-9]:block?[0,4,-3,1][i-13]:dash?[4,1,5][i-17]:shoot?[0,-2,1][i-20]:0;
+ const dx=walk?walk.x:body?(side?body.lean:Math.round(body.lean*.38)):side?(wind?3:hit?-7:recover?-3:hook?[2,-7,-4,3][i-9]:block?[0,4,5,1][i-13]:dash?-7:shoot?[0,3,1][i-20]:0):step;
+ const angle=walk?walk.tilt:body?body.tilt*(side?1:.42):side?(wind?.085:hit?-.15:recover?-.06:dash?-.18:hook?[.04,-.13,-.07,.06][i-9]:block?[0,.04,.13,.06][i-13]:shoot?[0,.055,.015][i-20]:0):0;
  const ink=k?'#4a2629':'#673634',skin='#ffede4',edge=k?2.3:1.8;
  const line=(d,color,width)=>{c.strokeStyle=color;c.lineWidth=width;c.stroke(new Path2D(d));};
  const fill=(d,color)=>{c.fillStyle=color;c.fill(new Path2D(d));};
@@ -72,7 +74,24 @@ export function paintPose(c,k,v,row,i,hand){
  }
  // The back view keeps the same small grip under the hair; the hand
  // can peek out at the edge on a wide cut, never a dangling forearm.
- if(back&&i<17){
+ function walkingArm({sx,sy,x,y},far){
+  const length=Math.hypot(x-sx,y-sy);
+  if(length>20)throw Error('Walking arm out of range: '+[row,i,length]);
+  // A small tapered glove and flared cuff match the original idle outfit.
+  c.save();c.translate(sx,sy);c.rotate(Math.atan2(sx-x,y-sy));
+  // Elbow leads the wrist forward and folds back towards the waist.
+  const bend=side?Math.max(1.2,3+(sx-x)*.12):Math.sign(sx-84)*1.8;
+  const glove=`M-3.7 3 Q${-3.6+bend} 9 -4 ${length-1}
+   C-5 ${length+4.8} 5 ${length+4.8} 4 ${length-1}
+   Q${3.8+bend} 9 3.7 3Z`;
+  const cuff='M-4 -2Q0 -6 4 -2L6 4Q0 6 -6 5Z';
+  fill(glove,far?'#f7ded2':'#fff4ec');line(glove,ink,edge*.87);
+  fill(cuff,far?'#fceae1':'#fff9f3');line(cuff,ink,edge*.9);
+  c.restore();
+ }
+ if(walk&&(side&&!k||back))walkingArm(arms[0],true);
+ if(walk&&back)walkingArm(arms[1],true);
+ if(!walk&&back&&i<17){
   grip(hx,hy,true);
   if(two)grip(px,py,true);
  }
@@ -84,7 +103,7 @@ export function paintPose(c,k,v,row,i,hand){
   const cut=new Path2D();cut.rect(-20,0,230,230);
   cut.rect(l,hip,2*w,48);c.clip(cut,'evenodd');
  }
- if(side&&!k&&i>=6){
+ if(side&&!k&&walkingLegs){
   // Clip the small, resting fingers on the far side at the apron seam.
   const cut=new Path2D('M0 157 H74 L69 168 V172 H0Z');
   cut.rect(-20,0,230,230);c.clip(cut,'evenodd');
@@ -98,7 +117,7 @@ export function paintPose(c,k,v,row,i,hand){
     line('M'+(x-r*.76)+' '+y+' q'+(r*.78)+' '+(i===1?4:-4)+' '+(r*1.5)+' 0',ink,2.2);
    }
   }
-  if(i>=6){
+  if(walkingLegs){
    // Reveal the hair behind the relaxed sleeve. Keep the strap, little
    // pouch and the scalloped edge of the skirt intact.
    if(side){
@@ -111,7 +130,7 @@ export function paintPose(c,k,v,row,i,hand){
     line(k?'M97 149 Q97 165 107 172':'M96 145 Q98 164 104 167','#c38478',1.6);
     line(k?'M86 147 Q90 154 90 161 Q101 163 99 173':'M85 143 Q89 151 89 159 Q97 160 97 171',ink,edge);
    }else for(const sign of [-1,1]){
-    if(!two&&sign===1)continue;
+    if(!two&&!walk&&sign===1)continue;
     c.save();c.translate(84,0);c.scale(sign,1);
     fill(k?'M10 147Q20 148 30 165L29 173L21 174L13 164Z':'M9 142Q18 142 28 162L26 170L17 170L13 162Z',k?'#da9d89':'#dda99a');
     line(k?'M10 147L13 159 Q18 164 21 173':'M9 142L12 155 Q16 161 19 168',ink,edge);
@@ -120,7 +139,19 @@ export function paintPose(c,k,v,row,i,hand){
   }
  }
  c.restore();
- if(back||i<6)return;
+ if(back)return;
+ if(walk){
+  // K's far curl hangs in front of the shoulder. Reveal the sleeve
+  // only on the outer side of the apron and let it tuck away on return.
+  if(side&&k){
+   c.save();
+   c.clip(new Path2D('M0 149 H71 L62 169 V174 H0Z'));
+   walkingArm(arms[0],true);c.restore();
+  }else if(!side)walkingArm(arms[0],false);
+  walkingArm(arms[1],false);
+  return;
+ }
+ if(i<6)return;
  if(side){
   // In profile the visible shoulder rolls forward. The far fist peeks
   // out just above the near one. Never paint a second full arm across it.

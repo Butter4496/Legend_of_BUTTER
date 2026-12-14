@@ -1,4 +1,4 @@
-import {butterBlinks,blinkingSteps} from './worldtree-butter-blink.js?v=step349';
+import {butterBlinks,blinkingSteps} from './worldtree-butter-blink.js?v=stride353';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {propPainter} from './worldtree-sanctuary-art.js?v=ways8';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';

@@ -1,3 +1,4 @@
+import {walkingPosture} from './worldtree-butter-model.js?v=stride353';
 // A blink follows game time, even across step changes. Never consume game RNG.
 const closures=[1.54,3.66,6.97,9.61,13.28];
 export function butterBlinks(clock){
@@ -24,15 +25,15 @@ export function blinkingSteps(sheet,{cell,height,design}){
    design==='K'?(side?[66,118,29,17]:[65,118,38,17]):
    side?[44,123,36,14]:[64,123,40,14];
   for(let i=0;i<4;i++){
-   const step=[1,0,-1,0][i],lift=step?0:-2;
-   const lean=side?0:step*(design?1:1.5);
-   const pivot=design?150:130;
-   const tilt=step*(design?(side?.016:.024):(side?.02:.006));
+   const step=[1,0,-1,0][i],pivot=design?150:130;
+   const {x:lean,y:lift,tilt}=walkingPosture(side,i+2,design)??{
+    x:side?0:step*1.5,y:step?0:-2,tilt:step*(side?.02:.006)
+   };
    const sx=flip?cell-x-w:x;
    c.save();
    c.translate(i*cell,row*height);
    c.drawImage(sheet,(i+2)*cell,row*height,cell,height,0,0,cell,height);
-   c.translate(84+lean,pivot+lift);
+   c.translate(84+(flip?-lean:lean),pivot+lift);
    c.rotate(flip?-tilt:tilt);
    c.drawImage(sheet,cell+sx,row*height+y,w,h,sx-84,y-pivot,w,h);
    c.restore();
