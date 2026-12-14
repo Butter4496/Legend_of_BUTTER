@@ -896,6 +896,10 @@ function swordContact(s,face){
 function advanceStaff(s){
  const swing=s.melee;if(!swing)return;
  if(s.motion?.dash){s.melee=null;return;}
+ // Keep the loose cloth moving if a second swing takes over the recovery.
+ if(swing.fromShroud&&!swing.hit&&s.clock+1e-8>=swing.start+STAFF.wind){
+  event(s,'shedHood',{at:{...position(s)},face:swing.face,scene:s.scene});
+ }
  if(swing.weapon==='sword'){
   if(!swing.hit&&s.clock+1e-8>=swing.start+STAFF.wind){swing.hit=true;swordContact(s,swing.face);}
   if(s.clock+1e-8>=swing.start+STAFF.recovery)s.melee=null;

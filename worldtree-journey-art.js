@@ -13,9 +13,9 @@ import {secretFloor,secretDoor,secretProp,secretUnder,secretActors,secretOver} f
 import {stallGoods,shelterWeather} from './worldtree-return-art.js?v=bloom337';
 import {ropeLootPosition} from './worldtree-rope-loot.js?v=gather341';
 import {archiveRooms} from './worldtree-archive.js?v=dungeons293';
-import {archiveFloor,archiveDoor,archiveProp,archiveUnder,archiveActor,archiveEffects} from './worldtree-archive-art.js?v=gather341';
-import {roadMarks,leadingRoad,roadPhase} from './worldtree-waymarks.js?v=gather341';
-import {drawSignpost,destinationMemory} from './worldtree-waymark-art.js?v=gather341';
+import {archiveFloor,archiveDoor,archiveProp,archiveUnder,archiveActor,archiveEffects} from './worldtree-archive-art.js?v=shed342';
+import {roadMarks,leadingRoad,roadPhase} from './worldtree-waymarks.js?v=shed342';
+import {drawSignpost,destinationMemory} from './worldtree-waymark-art.js?v=shed342';
 import {localBearings,nearbyToolMark,toolRubbing,lampFootsteps} from './worldtree-landmark-art.js?v=gather341';
 import {lanternLighting,lanternFixtures} from './worldtree-lantern-art.js?v=weave339';
 import {staffCounterCue,SLING_POSE_DURATION} from './worldtree-strikes.js?v=gale327';
@@ -38,7 +38,7 @@ import {createArtLibrary,treasureBounds as bounds} from './worldtree-art-library
 export {createArtLibrary};
 import {CAVES} from './worldtree-cave.js?v=dungeons293';
 import {cavernFloor,cavernDoor,cavernUnder,cavernProp} from './worldtree-cave-art.js?v=bloom337';
-import {knownRegion} from './worldtree-atlas.js?v=gather341';
+import {knownRegion} from './worldtree-atlas.js?v=shed342';
 import {foundryDoor,pressureGate} from './worldtree-foundry-art.js?v=gather341';
 import {acquiredTreasure} from './worldtree-relic-art.js?v=gather341';
 import {slingRecoil,firingSling,slingFlight,slingImpact,openingGlint,incomingHit} from './worldtree-sling-art.js?v=petal334';
@@ -59,7 +59,7 @@ import {BUTTER_WORLD_SIZE,BUTTER_SCALE} from './worldtree-actor-density.js?v=foc
 import {drawHeldStaff,drawArmedButter,carriesStaff} from './worldtree-held-staff.js?v=mantle340';
 import {bladeTrail,staffExtension} from './worldtree-combat-fx.js?v=secrets194b';
 import {towards} from './worldtree-facing.js?v=turn11';
-import {position,gait,gateOpen,exitLocked,has,activeProp,DOOR_SECONDS,primaryWeapon} from './worldtree-journey.js?v=gather341';
+import {position,gait,gateOpen,exitLocked,has,activeProp,DOOR_SECONDS,primaryWeapon} from './worldtree-journey.js?v=shed342';
 import {SCENES,ATLAS,CONNECTIONS,TREASURES,SLUICES,roadKey} from './worldtree-journey-world.js?v=gather341';
 import {riverScene,riverFloor,lakeBeyond,riverDoor,riverUnder,groove,riverProp,stonePosition,stoneArt,fieldFoe,warnTiles} from './worldtree-river-art.js?v=gather341';
 import {restMarker,restEffect} from './worldtree-rest-art.js?v=gather341';
@@ -71,9 +71,9 @@ import {mineFloor,mineUnderlay,machineProp} from './worldtree-mine-art.js?v=gath
 import {outsideRoom,roadExtensions,surfaceFloor,surfaceBeyond,scenery,slingshot,mistletoe,erpin,threshold,twinkle,overhangingLeaves} from './worldtree-journey-scenery.js?v=gather341';
 import {sentryUnder,sentryDoor,sentryPlaque} from './worldtree-sentry-art.js?v=bloom337';
 import {drawStaffMelee} from './worldtree-staff-melee-art.js?v=mantle340';
-import {drawFinisher,finisherMark,finisherPose} from './worldtree-finisher-art.js?v=gather341';
-import {drawCombatPose} from './worldtree-butter-combat-poses.js?v=mantle340';
-import {hoodedArt,wearingHood} from './worldtree-hood.js?v=mantle340';
+import {drawFinisher,finisherMark,finisherPose} from './worldtree-finisher-art.js?v=shed342';
+import {drawCombatPose} from './worldtree-butter-combat-poses.js?v=shed342';
+import {hoodedArt,wearingHood,hoodRelease,rollHood,looseCloth} from './worldtree-hood.js?v=shed342';
 import {butterWalk} from './worldtree-walk-motion.js?v=sidewalk234';
 import {HERO_PLANT,leapHeight,heroGroundShadow} from './worldtree-hero-ground.js?v=ground205';
 import {awarenessMark,stunMark} from './worldtree-foe-awareness-art.js?v=field206';
@@ -249,9 +249,18 @@ function butter(c,s,art,p,quiet,offered){
  const crown=()=>adorn(()=>browCrown(c,s,0,0));
  if(s.worn&&s.dungeons)c.globalAlpha*=.57;
  if(!offered&&s.finisher){drawFinisher(c,s,art,p,x,y,{...options,quiet});return;}
- const hood=!offered&&!shooting&&wearingHood(s)?hoodedArt(art):null;
+ const release=!offered&&hoodRelease(s);
+ if(release){
+  const at=groundPixel(release.at);
+  looseCloth(c,release,at.x,at.y+HERO_PLANT,options.size,quiet);
+ }
+ const hood=!offered&&!shooting&&!release&&wearingHood(s)?hoodedArt(art):null;
  if(!offered&&!shooting&&drawCombatPose(c,art.treasurePoses,s,x,y,quiet))return;
- if(!offered&&s.melee){drawStaffMelee(c,hood??art,x,y,face,s.clock,options,s.melee);return;}
+ if(!offered&&s.melee){
+  drawStaffMelee(c,hood??art,x,y,face,s.clock,options,s.melee);
+  if(release&&s.melee.fromShroud)rollHood(c,art,x,y,options,s.melee,release.fold);
+  return;
+ }
  if(hood){
   drawButter(c,hood.butter,x,y,face,s.clock,{...options,attack:0});
   return;

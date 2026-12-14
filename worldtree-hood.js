@@ -1,11 +1,12 @@
 // A single garment fitted to the complete native187 cells. Face, ears, palms,
 // soles and the grip stay in the source sheet, at their original coordinates.
 import {facingColumn} from './worldtree-facing.js?v=turn11';
+import {STAFF} from './worldtree-strikes.js?v=gale327';
 
 const lined='#3e263b',cloth='#71416a',shade='#4d2c50',light='#8e577e',trim='#d295c8';
 const cache=new WeakMap();
 
-function garment(c,face,pose,sword=false){
+function garment(c,face,pose,sword=false,fold=0){
  const side=face==='left'||face==='right',back=face==='up';
  const lift=pose===6,impact=pose===7,rest=pose===8;
  const swing=pose>=6;
@@ -23,8 +24,21 @@ function garment(c,face,pose,sword=false){
   const p=new Path2D(path);
   p.rect(0,0,168,256);c.clip(p,'evenodd');
  }
- c.save();c.globalCompositeOperation='destination-over';c.fillStyle=lined;
- c.beginPath();c.ellipse(cx,132+dy,51,39,0,0,2*Math.PI);c.fill();c.restore();
+ // The front edge turns back from the brow. Clip only the garment, so
+ // the exposed bow, ears and hair come from the same whole recovery cell.
+ let hem;
+ if(fold){
+  // Open the hood from inside the face rim. The open ellipse clears
+  // the eyes first, then the crown, and finally the back of the collar.
+  hem=new Path2D();
+  const rx=side?24+86*fold:22+69*fold,ry=16+(back?113:82)*fold;
+  const lift=12*Math.sin(Math.PI*unit(fold/.65));
+  hem.ellipse(side?57:84,back?74:143-23*fold-lift,rx,ry+lift,side?-.35:0,0,Math.PI*2);
+  const mask=new Path2D(hem);mask.rect(0,0,168,256);c.clip(mask,'evenodd');
+ }else{
+  c.save();c.globalCompositeOperation='destination-over';c.fillStyle=lined;
+  c.beginPath();c.ellipse(cx,132+dy,51,39,0,0,2*Math.PI);c.fill();c.restore();
+ }
  c.lineJoin=c.lineCap='round';
  if(swing&&!back){
   if(side){
@@ -46,6 +60,12 @@ function garment(c,face,pose,sword=false){
   }else leaveOpen('M51 145 Q84 104 117 145 C118 173 51 173 51 145Z');
  }
  c.save(); c.translate(84-cx,-dy);
+ // The loose hem tucks up into the departing fold.
+ if(fold){
+  const tuck=ease(unit(fold/.74));
+  c.translate(84,143);c.scale(1-.18*tuck,1-.76*tuck);c.translate(-84,-143);
+  c.globalAlpha*=1-tuck*tuck;
+ }
  // The trailing hem moves with opposite footfalls and settles on stop.
  const left=side?52:26+beat,right=(side?150:142)+beat;
  shape(`M46 149 Q45 158 ${left} 177 Q${left+7} 190 62 187 L85 181 Q113 197 ${right} 179 Q${right-6} 153 119 137 Z`,shade);
@@ -73,6 +93,13 @@ function garment(c,face,pose,sword=false){
  }
  shape(ear,null,lined,2.5);
  if(!side)shape(otherEar,null,lined,2.5);
+ if(fold){
+  c.translate(84-cx,-dy);
+  // Rolled lining, kept inside the silhouette and away from the palms.
+  const edge=new Path2D('M32 142 C29 69 137 69 136 142 Q138 164 121 174 Q102 184 85 176 Q59 185 40 170 Q32 159 32 142Z');
+  c.clip(edge);c.strokeStyle=lined;c.lineWidth=16;c.stroke(hem);
+  c.strokeStyle=trim;c.lineWidth=10;c.stroke(hem);
+ }
 }
 
 export function hoodedArt(art){
@@ -92,6 +119,67 @@ export function hoodedArt(art){
  return result;
 }
 
-// An attack breaks stealth immediately. Keep the same clothing until the
-// committed swing has recovered, without extending the gameplay effect.
+// Stealth ends on input. The full hood stays through the contact pose.
 export const wearingHood=s=>!!(s.worn||s.melee?.fromShroud);
+
+const unit=t=>Math.max(0,Math.min(t,1));
+const ease=t=>t*t*(3-2*t);
+export function hoodRelease(s){
+ if(s.worn)return null;
+ const e=s.events.findLast(e=>e.type==='shedHood'||e.type==='veil');
+ if(e?.type!=='shedHood'||e.scene!==s.scene)return null;
+ const t=s.clock-e.t-STAFF.contactHold;
+ if(t<0||t>=.36)return null;
+ return {face:e.face,at:e.at,fold:ease(unit(t/.17)),flow:t/.36};
+}
+
+// The cloth is separate from the source body only while rolling off. The
+// previous normal/hooded walking and weapon caches remain immutable.
+export function rollHood(c,art,x,feet,options,swing,fold){
+ const layout=art.butterLayout;
+ if(layout?.cell!==168||!layout.staffFrames||fold>=1||!globalThis.Path2D)return;
+ const k=options.size/layout.unit;
+ c.save();c.translate(Math.round(x-layout.center*k),Math.round(feet-layout.foot*k));c.scale(k,k);
+ garment(c,swing.face,layout.staffFrames[2],swing.weapon==='sword',fold);
+ c.restore();
+}
+
+// Let the two ends unfurl behind the shoulder and curl up under their own
+// momentum. Anchor them at contact once free, even if the next action moves.
+export function looseCloth(c,release,x,feet,size,quiet){
+ const {face,flow:t}=release,profile=face==='left'||face==='right';
+ const span=quiet ? .62 : 1;
+ c.save();c.translate(x,feet);c.scale(size/52,size/52);
+ c.lineCap=c.lineJoin='round';
+ for(const flip of profile?[face==='left'?1:-1]:[-1,1]){
+  const lag=!profile&&flip<0 ? .11 : 0;
+  const u=unit((t-lag)/.89);
+  if(!u||u===1)continue;
+  const pull=ease(unit(u/.52)),free=ease(unit((u-.42)/.58));
+  const reach=(profile?22:16)*span,arch=Math.sin(Math.PI*u);
+  const tip=15+reach*pull+free*7*span,root=8+free*(tip-8);
+  const lift=(profile?22:flip<0?17:12)*span,peak=lift*pull;
+  const drift=free*span;
+  const base=-8-3*arch-free*lift-9*drift;
+  const tail=-6-peak+4*Math.sin(2*Math.PI*u)-19*drift;
+  const dx=tip-root,thick=arch*(profile?15:12);
+  c.save();c.scale(flip,1);
+  c.globalAlpha*=1-free*free;
+  c.beginPath();c.moveTo(root,base);
+  c.bezierCurveTo(root+dx*.64,base+7*arch,tip-10*arch,tail+thick*.45,tip,tail);
+  c.quadraticCurveTo(tip-2*arch,tail-thick*.56,tip-5*arch,tail-thick*.22);
+  c.quadraticCurveTo(tip-9*arch,tail-thick*.73,tip-12*arch,tail-thick*.12);
+  c.bezierCurveTo(tip-17*arch,tail+2*arch,root+dx*.39,base-thick*.8,root,base-thick);
+  c.closePath();c.fillStyle=cloth;c.fill();c.strokeStyle=lined;c.lineWidth=1.5;c.stroke();
+  c.beginPath();c.moveTo(root,base-2*arch);
+  c.bezierCurveTo(root+dx*.57,base+4*arch,tip-12*arch,tail+thick*.33,tip-3*arch,tail);
+  c.strokeStyle=trim;c.lineWidth=1.5;c.stroke();
+  if(!quiet&&u>.34){
+   const d=2.4*Math.sin(Math.PI*(u-.34)/.66);
+   c.translate(tip+3,tail-2);c.beginPath();c.moveTo(0,-1.5*d);c.lineTo(d,0);
+   c.lineTo(0,1.5*d);c.lineTo(-d,0);c.closePath();c.fillStyle='#ffe4a3';c.fill();
+  }
+  c.restore();
+ }
+ c.restore();
+}
