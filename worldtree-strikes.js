@@ -1,6 +1,6 @@
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {firstCover} from './worldtree-patrol.js?v=volley252';
-import {catchesRush,facesRush} from './worldtree-rebound.js?v=weight325';
+import {catchesRush,facesRush} from './worldtree-rebound.js?v=gale327';
 
 export const STAFF={wind:.12,active:.21,duration:.34,recovery:.43,reach:1.42,contactHold:.07,handoff:.04};
 export const SLING_RECOVERY=.85;

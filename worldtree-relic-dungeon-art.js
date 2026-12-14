@@ -9,9 +9,9 @@ import {relicCastFrame,relicCastPose} from './worldtree-relic-cast-art.js?v=cycl
 import {ifritCombatFrame} from './worldtree-ifrit-art.js?v=cycles308';
 import {bossWalkFrame} from './worldtree-boss-walk.js?v=walk306';
 import {npcFrame,residentShadow} from './worldtree-npc-art.js?v=duels295';
-import {erpin} from './worldtree-journey-scenery.js?v=cargo326';
-import {RELIC_DUNGEONS,relicGiftReady,relicDeviceCleared,relicBossPosition,relicLampLifts} from './worldtree-relic-dungeons.js?v=weight325';
-import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=weight325';
+import {erpin} from './worldtree-journey-scenery.js?v=gale327';
+import {RELIC_DUNGEONS,relicGiftReady,relicDeviceCleared,relicBossPosition,relicLampLifts} from './worldtree-relic-dungeons.js?v=gale327';
+import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=gale327';
 import {bossOpen} from './worldtree-boss-cycles.js?v=cycles308';
 import {bossPose} from './worldtree-boss-feedback.js?v=impact309';
 

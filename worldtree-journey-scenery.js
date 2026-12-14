@@ -1,4 +1,4 @@
-import {drawGrove} from './worldtree-groves.js?v=cargo326';
+import {drawGrove} from './worldtree-groves.js?v=gale327';
 import {masonryWall} from './worldtree-environment-masonry.js?v=apple322';
 import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=folio321';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';

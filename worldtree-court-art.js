@@ -1,14 +1,14 @@
-import {drawVerges} from './worldtree-verges.js?v=cargo326';
+import {drawVerges} from './worldtree-verges.js?v=gale327';
 import {masonryDepth} from './worldtree-room-backdrop.js?v=apple322';
 import {environmentScenery} from './worldtree-environment-art.js?v=apple322';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=folio321';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {rect,polygon,stroke,sample,banks,bankRim,craft,sideDoor} from './worldtree-fieldcraft-art.js?v=cargo326';
-import {erpin,twinkle} from './worldtree-journey-scenery.js?v=cargo326';
+import {erpin,twinkle} from './worldtree-journey-scenery.js?v=gale327';
 import {GLASS_RAIL,carriageX} from './worldtree-glass.js?v=reflect247';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {WINDOWS,windowLive} from './worldtree-crown.js?v=dungeons293';
-import {crownReturnReady} from './worldtree-crown-return.js?v=secrets313';
+import {crownReturnReady} from './worldtree-crown-return.js?v=gale327';
 
 const T=32,TAU=2*Math.PI,px=p=>[(p.x+.5)*T,(p.y+.5)*T];
 const names='tree throne font socket fountain pane column table altar seat rose lyre glassCart leafWindow seedWindow crest'.split(' ');

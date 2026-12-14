@@ -1,13 +1,13 @@
 import {SECRET_RETURNS} from './worldtree-secret-fields.js?v=secrets313';
-import {REFINEMENTS,refined} from './worldtree-treasure-growth.js?v=secrets313';
-import {speechLine} from './worldtree-speech.js?v=cargo326';
-import {relic} from './worldtree-journey-world.js?v=cargo326';
-import {fitNotice,noticeZones} from './worldtree-notice-space.js?v=cargo326';
+import {REFINEMENTS,refined} from './worldtree-treasure-growth.js?v=gale327';
+import {speechLine} from './worldtree-speech.js?v=gale327';
+import {relic} from './worldtree-journey-world.js?v=gale327';
+import {fitNotice,noticeZones} from './worldtree-notice-space.js?v=gale327';
 import {bowTrialStep} from './worldtree-bow-trial.js?v=secrets313';
 import {swordTrialStep} from './worldtree-sword-trial.js?v=secrets313';
 import {onSlab} from './worldtree-cave.js?v=dungeons293';
-import {freightLift} from './worldtree-mine.js?v=cargo326';
-import {crownReturnReady} from './worldtree-crown-return.js?v=secrets313';
+import {freightLift} from './worldtree-mine.js?v=gale327';
+import {crownReturnReady} from './worldtree-crown-return.js?v=gale327';
 import {same} from './worldtree-world.js?v=relic23';
 
 const actions={staff:'휘두르기 · X로 불 켜기/끄기',bow:'질주',sword:'기본 공격 교체 · 내려찍기 · 돌추 밀기',rope:'밧줄 던지기 · 고정',shroud:'수의 여미기',crown:'왕관 세우기'};
@@ -146,7 +146,7 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
   if(upgrade){
    const item=REFINEMENTS[upgrade.id],short=compactFeedback?.matches;
    note={kind:'treasure',icon:short?null:upgrade.id,title:short?'':relic(upgrade.id).short+' 강화 · '+item.name,
-    body:short?relic(upgrade.id).short+' 강화 · '+item.brief:item.effect,
+    body:short?relic(upgrade.id).short+' 강화 · '+item.brief:(item.feeling??item.effect),
     detail:short?'':SECRET_RETURNS[upgrade.id]?'귀환 계단 열림':'가운데 귀환 다리 열림'};activeGift=false;
   }
   note=noticeControlLabels(note,controlLabels());

@@ -1,16 +1,16 @@
 import {environmentProp} from './worldtree-environment-art.js?v=apple322';
 import {craft,polygon,stroke,rect} from './worldtree-fieldcraft-art.js?v=cargo326';
-import {foundryGround} from './worldtree-foundry-art.js?v=cargo326';
+import {foundryGround} from './worldtree-foundry-art.js?v=gale327';
 import {STAFF_BRIDGES,BOW_TRIAL,SWORD_SOCKETS,SHROUD_ALCOVES,SECRET_EYES,CROWN_TRIAL,CROWN_PRISM,secretId} from './worldtree-secret-fields.js?v=secrets313';
 import {bowTrialStep} from './worldtree-bow-trial.js?v=secrets313';
 import {weightSocket,trialWeightPosition,swordTrialStep} from './worldtree-sword-trial.js?v=secrets313';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
-import {secretSolid,secretSolved,eyeFacing,secretLead,secretPrismX,EYE_SIGHT} from './worldtree-secrets.js?v=purpose316';
-import {glassCartActor,courtRayInAir} from './worldtree-court-art.js?v=cargo326';
-import {SCENES} from './worldtree-journey-world.js?v=cargo326';
+import {secretSolid,secretSolved,eyeFacing,secretLead,secretPrismX,EYE_SIGHT} from './worldtree-secrets.js?v=gale327';
+import {glassCartActor,courtRayInAir} from './worldtree-court-art.js?v=gale327';
+import {SCENES} from './worldtree-journey-world.js?v=gale327';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {firstCover} from './worldtree-patrol.js?v=volley252';
-import {movingDecks,cleat} from './worldtree-witch.js?v=secrets313';
+import {movingDecks,cleat} from './worldtree-witch.js?v=gale327';
 const T=32,ink='#514653',gold='#ead39a',mint='#c0dbc2';
 const at=p=>[(p.x+.5)*T,(p.y+.7)*T];
 // The stone pupil starts a small preparing turn; the real light and sight

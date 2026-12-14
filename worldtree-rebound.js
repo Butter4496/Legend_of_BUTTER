@@ -15,9 +15,13 @@ export const dashOpening=(e,t,face)=>e.hp>0&&!e.warden&&!e.shove&&(
 // Weight is a game stat. A full two points of advantage are needed to
 // dislodge a patrol. A timed counter gets the full throw, never bypasses mass.
 export const BUTTER_WEIGHT=10,MIN_PUSH_GAP=2;
-export function dashThrow(e,weight,t,face){
+// Wind from the refined bow adds momentum without changing Butter's mass.
+// Even the heaviest regular patrol moves, but still travels less far.
+const WIND_FORCE=6;
+export function dashThrow(e,weight,t,face,strong=false){
  if(e.sentry||e.guardian||e.warden||e.finishReturn||e.shove&&e.phase!=='stun')return 0;
- const gap=BUTTER_WEIGHT-weight;
+ const advantage=BUTTER_WEIGHT-weight;
+ const gap=strong?Math.max(MIN_PUSH_GAP,advantage+WIND_FORCE):advantage;
  if(!Number.isFinite(gap)||gap<MIN_PUSH_GAP)return 0;
  return dashOpening(e,t,face)||gap>=6?4:gap>=4?3:2;
 }
@@ -44,7 +48,7 @@ export function flyingPosition(e,t){
  if(e.phase==='righting')return lerp(shove.end,shove.home,u);
  return e.p;
 }
-export function launchFoe(s,e,face,at,solid,cause,{distance=cause==='weight'?2:4,surface,peers}={}){
+export function launchFoe(s,e,face,at,solid,cause,{distance=cause==='weight'?2:4,surface,peers,strong=false}={}){
  const [dx,dy]=DIRECTIONS[face],cell=round(at);
  let end=cell,wall=null,bank=null;
  for(let i=1;i<=distance;i++){
@@ -64,7 +68,7 @@ export function launchFoe(s,e,face,at,solid,cause,{distance=cause==='weight'?2:4
  e.shove={from:{...at},end,home:{...end},face,wall,bank,cause,peers,touched:new Set()};
  e.phase='tumble';e.since=s.clock;e.until=s.clock+.12+.069*Math.hypot(end.x-at.x,end.y-at.y);
  e.tip=null;e.targets=[];e.connected=true;e.hitAt=s.clock;e.hitFace=face;
- s.events.push({type:'rebound',at:{...at},face,cause,t:s.clock});
+ s.events.push({type:'rebound',at:{...at},face,cause,t:s.clock,...(strong?{gust:true}:{})});
 }
 function bodyContact(a,b,p,q){
  // Closest approach of two moving bodies over this tick, including a long frame.

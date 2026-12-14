@@ -1,8 +1,8 @@
 import {paired} from './worldtree-cargo.js?v=cargo326';
 import {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
 export {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
-import {dashThrow,launchFoe,rushBarrier,advanceShove,flyingPosition,rushes} from './worldtree-rebound.js?v=weight325';
-import {allowsMeleeFollow,recordMeleeContact} from './worldtree-melee-links.js?v=weight325';
+import {dashThrow,launchFoe,rushBarrier,advanceShove,flyingPosition,rushes} from './worldtree-rebound.js?v=gale327';
+import {allowsMeleeFollow,recordMeleeContact} from './worldtree-melee-links.js?v=gale327';
 import {impactGroup} from './worldtree-contact-group.js?v=volley252';
 import {rushPlan,rushPosition,rushBreaks,rushWall,helpAlly,breakWeave,flyBeads,openScree} from './worldtree-highpass.js?v=dungeons293';
 import {movingContact} from './worldtree-contact-motion.js?v=contact208';
@@ -12,9 +12,9 @@ import {WIDTH,HEIGHT,DIRECTIONS,dist,same,shift} from './worldtree-world.js?v=re
 import {towards} from './worldtree-facing.js?v=turn11';
 import {SENTRY,SENTRY_HP,sentryArmoured} from './worldtree-sentry.js?v=foundry68';
 import {BASE_HP,maxHealth} from './worldtree-health.js?v=dungeons293';
-import {staffReach,staffCounterContact,staffCounterCue} from './worldtree-strikes.js?v=weight325';
-import {staffScale,SHROUD_AMBUSH} from './worldtree-treasure-growth.js?v=secrets313';
-import {reflectFieldPulse,guardFieldPulse} from './worldtree-crown-return.js?v=secrets313';
+import {staffReach,staffCounterContact,staffCounterCue} from './worldtree-strikes.js?v=gale327';
+import {staffScale,SHROUD_AMBUSH,refined} from './worldtree-treasure-growth.js?v=gale327';
+import {reflectFieldPulse,guardFieldPulse} from './worldtree-crown-return.js?v=gale327';
 import {finishReflection} from './worldtree-glass.js?v=reflect247';
 import {mobileFoe,noticeFoe,observeFoe,pursuitStep,separateFoeStep} from './worldtree-foe-awareness.js?v=volley252';
 import {advanceCrag} from './worldtree-crag.js?v=crag76';
@@ -27,7 +27,7 @@ import {firstDashContact,finishDashContact,advanceFinisher,interruptFinisher} fr
 import {touchdownContact,occupiedTouchdown,returnLanding} from './worldtree-touchdown.js?v=return262';
 import {INSPECTOR} from './worldtree-yard.js?v=circuit142';
 
-import {relicPatrols} from './worldtree-relic-dungeons.js?v=weight325';
+import {relicPatrols} from './worldtree-relic-dungeons.js?v=gale327';
 
 export const MAX_HP=BASE_HP;
 // Numbers index the approved Trickcal field cast. Patrols leave a way around each encounter.
@@ -394,20 +394,21 @@ function resolveDashContact(s,contact,fromHero,toHero,obstacle,t0,surface,landin
  const group=impactGroup(s,contact.target,contact.at,atContact,s.clock,obstacle);
  // The first group shares one dash hit. Only new bodies along the flight
  // path count as secondary collisions, even if one of the group stood firm.
+ const strong=refined(s,'bow');
  const peers=group.length>1?new Set(group.map(hit=>hit.target.id)):null;
  let launched=true;
  for(const {target,at} of group){
   if(foeInvulnerable(target,s.clock)){
    recoveringContact(s,target,at,m.face);launched=false;continue;
   }
-  const distance=dashThrow(target,species[target.kind]?.weight,s.clock,m.face);
-  if(!distance||shieldFaces(target,m.face)){
+  const distance=dashThrow(target,species[target.kind]?.weight,s.clock,m.face,strong);
+  if(!distance||!strong&&shieldFaces(target,m.face)){
    hurtFoe(s,target,1,m.face,'bow',fromHero);launched=false;continue;
   }
   breakWeave(s,target);
-  launchFoe(s,target,m.face,at,obstacle,'bow',{distance,surface,peers});
+  launchFoe(s,target,m.face,at,obstacle,'bow',{distance,surface,peers,strong});
   // Never let Butter finish a short shove inside a grounded survivor.
-  // A heavier member of a mixed group also stops the charge, in either order.
+  // A member that holds its ground stops the charge in either order.
   const {end,bank}=target.shove;
   if(!landing&&!bank){
    const [dx,dy]=DIRECTIONS[m.face],ahead=(end.x-m.to.x)*dx+(end.y-m.to.y)*dy;

@@ -2,7 +2,7 @@
 // cooldown display and save validation use the same rules.
 export const REFINEMENTS={
  staff:{brief:'방패 깨기',name:'깊은 등불',effect:'지팡이로 잡몹의 정면 방패를 쳐 자세를 무너뜨린다 · 사거리와 등불 범위 +25%'},
- bow:{brief:'돌진 방향 전환',name:'탄력 있는 고무줄',effect:'지상 돌진 중 방향을 한 번 꺾어 모퉁이 너머까지 닿는다'},
+ bow:{brief:'돌진에 더 힘이 실립니다.',name:'탄력 있는 고무줄',feeling:'돌진의 힘이 더 강해짐을 느낍니다.',effect:'돌진으로 무거운 적과 방패를 든 적도 밀어낸다. 지상에서는 돌진 중 방향을 한 번 꺾을 수 있다.'},
  sword:{brief:'넓게 내려찍기',name:'이프리트의 불꽃',effect:'내려찍기로 전방의 적과 풀을 넓게 벤다'},
  rope:{brief:'전리품 끌어오기',name:'긴 매듭',effect:'앞쪽 전리품에 올가미를 걸어 끌어온다 · 발판과 우로스 갈래를 붙드는 거리 +1칸'},
  shroud:{brief:'은신 기습',name:'가벼운 안감',effect:'수의를 여민 채 평소 속도로 걷기 · 들키기 전 첫 근접 공격으로 적의 자세를 무너뜨린다'},

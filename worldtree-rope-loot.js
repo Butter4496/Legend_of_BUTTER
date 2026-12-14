@@ -1,9 +1,9 @@
-import {refined,ropeRange} from './worldtree-treasure-growth.js?v=secrets313';
+import {refined,ropeRange} from './worldtree-treasure-growth.js?v=gale327';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {firstCover} from './worldtree-patrol.js?v=volley252';
-import {ropeTarget} from './worldtree-witch.js?v=secrets313';
-import {pickGold} from './worldtree-journey-forage.js?v=cargo326';
-import {prizeFor} from './worldtree-journey-combat.js?v=cargo326';
+import {ropeTarget} from './worldtree-witch.js?v=gale327';
+import {pickGold} from './worldtree-journey-forage.js?v=gale327';
+import {prizeFor} from './worldtree-journey-combat.js?v=gale327';
 
 export function ropeLootTarget(s,solid){
  if(!refined(s,'rope')||!s.owned.includes('rope')||s.tether||ropeTarget(s))return null;

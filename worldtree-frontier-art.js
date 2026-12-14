@@ -2,7 +2,7 @@ import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {polygon,stroke,rect} from './worldtree-fieldcraft-art.js?v=cargo326';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
-import {forkPosition} from './worldtree-thorn.js?v=secrets313';
+import {forkPosition} from './worldtree-thorn.js?v=gale327';
 import {bossScale} from './worldtree-boss-feedback.js?v=impact309';
 
 const TAU=Math.PI*2,cap=n=>Math.min(1,Math.max(0,n));

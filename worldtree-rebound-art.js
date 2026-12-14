@@ -1,4 +1,4 @@
-import {barriers} from './worldtree-rebound.js?v=weight325';
+import {barriers} from './worldtree-rebound.js?v=gale327';
 import {rect,polygon,stroke} from './worldtree-fieldcraft-art.js?v=cargo326';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 
@@ -73,6 +73,21 @@ export function tumblePose(c,e,at,t,quiet){
 export function splinters(c,e,age,quiet){
  if(age<0||age>.4)return;
  const x=(e.at.x+.5)*32,y=(e.at.y+.7)*32,u=age/.4,wood=e.type==='breakBarrier';
+ if(e.gust){
+  // Two short wind crests follow the launch direction, leaving the body clear.
+  const [dx,dy]=DIRECTIONS[e.face],v=Math.min(1,age/.24);
+  c.save();c.translate(x,y-6);c.rotate(Math.atan2(dy,dx));
+  c.globalAlpha*=1-v*v;
+  for(const side of [-1,1]){
+   c.save();c.scale(1,side);
+   const lead=quiet?4:Math.round(25*v),spread=quiet?12:Math.round(9+v*10);
+   const arc=[[lead-13,spread-5],[lead-7,spread],[lead+2,spread+1],[lead+10,spread-2]];
+   stroke(c,arc,'#358a93',4);stroke(c,arc,'#d6fff0',2);
+   if(!quiet)rect(c,lead-10,spread+3,6,2,'#fff0b3');
+   c.restore();
+  }
+  c.restore();return;
+ }
  if(quiet){if(age<.18)stroke(c,[[x-7,y+2],[x-3,y-4],[x,y],[x+5,y-7]],cut,2);return;}
  const [along,down]=DIRECTIONS[e.face]??[0,0];
  for(let i=0;i<6;i++){

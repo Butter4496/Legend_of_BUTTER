@@ -1,5 +1,5 @@
 import {SECRET_PORTS,SECRET_CLUES,SECRET_RETURNS,secretId,STAFF_LAMPS,STAFF_BRIDGES,SWORD_START,SWORD_SOCKETS,SHROUD_ALCOVES,SECRET_EYES,CROWN_TRIAL,CROWN_PRISM} from './worldtree-secret-fields.js?v=secrets313';
-import {REFINEMENTS} from './worldtree-treasure-growth.js?v=secrets313';
+import {REFINEMENTS} from './worldtree-treasure-growth.js?v=gale327';
 import {DIRECTIONS,same,shift} from './worldtree-world.js?v=relic23';
 import {firstCover} from './worldtree-patrol.js?v=volley252';
 import {advanceLightRay} from './worldtree-light-ray.js?v=secrets194b';
@@ -129,7 +129,7 @@ export function secretInspect(s,obj,notify){
   const upgrade=REFINEMENTS[id];
   if(s.upgrades.has(id)){notify(s,upgrade.name+' · '+upgrade.effect);return true;}
   s.upgrades.add(id);s.revision++;mark(s,'treasureUpgrade',obj,{id,life:2.2});s.focus=false;s.buffer=null;
-  notify(s,upgrade.name+' · '+upgrade.effect+(id==='staff'?'\n입구로 돌아가는 돌다리가 드러났다.':''),5);
+  notify(s,upgrade.name+' · '+(upgrade.feeling??upgrade.effect)+(id==='staff'?'\n입구로 돌아가는 돌다리가 드러났다.':''),5);
   return true;
  }
  if(obj.kind==='secretReset'){
