@@ -5,11 +5,11 @@ import {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
 import {foeInvulnerable,markFoeHurt} from './worldtree-foe-hurt.js?v=combat201';
 import {finishReflection} from './worldtree-glass.js?v=reflect247';
 import {bodyPathsBlocked,bodyMix,heroBodyAt} from './worldtree-boss-path.js?v=body307';
-import {bossLevel,bossFloor,bossOpen,restoreBossDuel,packBossDuel,openBossDuel,reformBossDuel,
- opalNodes,netiNodes,ropeNodes,devicesBroken,nextOpalNode} from './worldtree-boss-cycles.js?v=cycles308';
+import {bossLevel,bossFloor,chipBoss,bossOpen,restoreBossDuel,packBossDuel,openBossDuel,reformBossDuel,
+ opalNodes,netiNodes,ropeNodes,devicesBroken,nextOpalNode} from './worldtree-boss-cycles.js?v=weave339';
 import {RELIC_BOSS_HP,RELIC_BOSS_HOME,OPAL_GEMS,NETI_COILS,BELITA_HOOKS,RELIC_ARENA as arena,
- relicLow as low,relicArenaObstacle as obstacle,relicAttackPlan,relicShot,relicHazardRadius,RUSH_RADIUS,GROUND_PAD,SHOT_RADIUS} from './worldtree-relic-attack-plan.js?v=cycles308';
-export {RELIC_BOSS_HP,RELIC_BOSS_HOME,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-attack-plan.js?v=cycles308';
+ relicLow as low,relicArenaObstacle as obstacle,relicAttackPlan,relicShot,relicHazardRadius,RUSH_RADIUS,GROUND_PAD,SHOT_RADIUS} from './worldtree-relic-attack-plan.js?v=weave339';
+export {RELIC_BOSS_HP,RELIC_BOSS_HOME,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-attack-plan.js?v=weave339';
 
 const routes=[{x:9,y:6},{x:15,y:6},{x:15,y:11},{x:9,y:11}];
 const hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -96,7 +96,7 @@ function hit(s,b,power,at,notify,face=s.face){
  if(!bossOpen(b,s.clock)){deflect(s,b,at,face);return true;}
  if(foeInvulnerable(b,s.clock)){deflect(s,b,at,face);return true;}
  const floor=bossFloor(b);power=Math.min(1,b.hp-floor);
- b.hp-=power;b.hitAt=s.clock;markFoeHurt(b,s.clock);
+ b.hp-=power;if(b.hp===floor)b.duel.quarters=0;b.hitAt=s.clock;markFoeHurt(b,s.clock);
  b.hurtUntil=Math.max(b.hurtUntil,s.clock+.64);s.revision++;
  event(s,'relicHit',at,{id:b.id,power,face,life:.32,segment:b.hp===floor,down:b.hp===0});
  if(!b.hp){stop(s,b);finish(s,b,notify);return true;}
@@ -175,6 +175,7 @@ export function relicBossAction(s,map,action,face,notify,origin=s.p){
   if(forward>hyp(origin,at)*.45){deflect(s,b,at);return true;}
   expose(s,b);return true;
  }
+ if(action==='staff'&&chipBoss(s,b,origin,at,face))return true;
  deflect(s,b,at);return true;
 }
 export function relicBossRopeTarget(s){

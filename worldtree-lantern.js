@@ -1,4 +1,4 @@
-import {staffScale} from './worldtree-treasure-growth.js?v=gale327';
+import {staffScale} from './worldtree-treasure-growth.js?v=weave339';
 import {STAFF_LAMPS} from './worldtree-secret-fields.js?v=secrets313';
 // The first dark stretch follows the excavation into the buried house. Later,
 // Gabia's cave uses the same light while the bow moves its stone platforms.

@@ -4,9 +4,9 @@ import {environmentProp} from './worldtree-environment-art.js?v=petal334';
 import {materialFill} from './worldtree-environment-tiles.js?v=petal334';
 // Story scenes are painted at native resolution. The library desk, the refuge
 // door and the fallen arch each keep one fixed contact point for their actors.
-import {frontierFrame as frontierPose} from './worldtree-frontier-art.js?v=bloom337';
+import {frontierFrame as frontierPose} from './worldtree-frontier-art.js?v=weave339';
 import {drawButter} from './worldtree-sprites.js?v=grip324';
-import {mistletoe,scenery,twinkle} from './worldtree-journey-scenery.js?v=rush338';
+import {mistletoe,scenery,twinkle} from './worldtree-journey-scenery.js?v=weave339';
 import {rect,polygon,stroke,craft} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
 

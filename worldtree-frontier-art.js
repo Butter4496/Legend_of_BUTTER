@@ -2,8 +2,8 @@ import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {polygon,stroke,rect} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
-import {forkPosition} from './worldtree-thorn.js?v=gale327';
-import {bossScale} from './worldtree-boss-feedback.js?v=impact309';
+import {forkPosition} from './worldtree-thorn.js?v=weave339';
+import {bossScale} from './worldtree-boss-feedback.js?v=weave339';
 
 const TAU=Math.PI*2,cap=n=>Math.min(1,Math.max(0,n));
 const rgb={ink:'#74586b',ruby:'#a34059',red:'#c95d6b',light:'#edb3a4',milk:'#f6e6cf'};

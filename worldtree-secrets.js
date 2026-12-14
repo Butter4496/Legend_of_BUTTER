@@ -1,5 +1,5 @@
 import {SECRET_PORTS,SECRET_CLUES,SECRET_RETURNS,secretId,STAFF_LAMPS,STAFF_BRIDGES,SWORD_START,SWORD_SOCKETS,SHROUD_ALCOVES,SECRET_EYES,CROWN_TRIAL,CROWN_PRISM} from './worldtree-secret-fields.js?v=secrets313';
-import {REFINEMENTS} from './worldtree-treasure-growth.js?v=gale327';
+import {REFINEMENTS} from './worldtree-treasure-growth.js?v=weave339';
 import {DIRECTIONS,same,shift} from './worldtree-world.js?v=relic23';
 import {firstCover} from './worldtree-patrol.js?v=volley252';
 import {advanceLightRay} from './worldtree-light-ray.js?v=secrets194b';

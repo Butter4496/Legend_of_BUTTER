@@ -1,16 +1,35 @@
-// One encounter contract for all seven bosses. The authored mechanic opens a
-// bounded staff window; ordinary attacks and the mechanic itself never skip it.
+import {DIRECTIONS} from './worldtree-world.js?v=relic23';
+// Seven encounters share three seals. The last quarter of each seal is
+// reserved for an exposed hit. Keep integer checkpoints for older saves.
 export const BOSS_HP={staff:5,bow:5,sword:8,rope:5,shroud:8,crown:8,uros:8};
 export const OPEN_SECONDS=4.8,REFORM_SECONDS=1.1;
 const id=b=>b.id??'uros';
 export const bossLevel=b=>b.hp>Math.floor(BOSS_HP[id(b)]*2/3)?1:b.hp>Math.floor(BOSS_HP[id(b)]/3)?2:3;
 export const bossFloor=b=>Math.floor(BOSS_HP[id(b)]*(3-bossLevel(b))/3);
 export const bossOpen=(b,time)=>!!b?.hp&&b.duel?.level===bossLevel(b)&&time<b.duel.openUntil;
+export const remainingBossHealth=b=>b.hp-(b.duel?.quarters??0)/4;
+export function chipBoss(s,b,origin,at,face){
+ if(!b.hp||b.phase==='reform'||b.phase==='leap'||b.phase==='rise'||bossOpen(b,s.clock)||
+    s.clock<(b.duel.chipUntil??0)||s.clock<b.hurtUntil)return false;
+ const [dx,dy]=DIRECTIONS[b.face]??DIRECTIONS.down,x=origin.x-at.x,y=origin.y-at.y;
+ const flank=x*dx+y*dy<Math.hypot(x,y)*.45;
+ const room=(b.hp-bossFloor(b))*4-b.duel.quarters-1;
+ if(room<=0)return false;
+ const amount=Math.min(room,flank?2:1);
+ b.duel.quarters+=amount;
+ if(b.duel.quarters>=4){b.duel.quarters-=4;b.hp--;}
+ // Never cancel a cast or put a newly opened weak spot on cooldown.
+ b.duel.saved=true;b.duel.chipUntil=s.clock+.32;s.revision++;
+ if(b.id==='uros'&&b.hp<=4)s.root.marks=1;
+ s.events.push({type:'guardHit',id:id(b),at:{...at},face,t:s.clock,life:.25,power:amount/4,flank,seal:amount===room});
+ return true;
+}
 export function restoreBossDuel(b,raw,clock){
  const valid=raw?.v===1&&raw.level===bossLevel(b);
  const openLeft=valid&&Number.isFinite(raw.openLeft)?Math.max(0,Math.min(OPEN_SECONDS,raw.openLeft)):0;
  const reformLeft=valid&&Number.isFinite(raw.reformLeft)?Math.max(0,Math.min(REFORM_SECONDS,raw.reformLeft)):0;
- b.duel={saved:valid,level:bossLevel(b),openUntil:openLeft?clock+openLeft:0,
+ const quarters=valid&&Number.isInteger(raw.quarters)&&raw.quarters>0&&raw.quarters<4?raw.quarters:0;
+ b.duel={quarters,saved:valid,level:bossLevel(b),openUntil:openLeft?clock+openLeft:0,
   returns:valid&&Number.isInteger(raw.returns)?Math.max(0,Math.min(3,raw.returns)):0,
   bound:valid&&raw.bound===true,reformUntil:reformLeft?clock+reformLeft:0};
  if(valid&&raw.hurtLeft>0&&raw.hurtLeft<=.65){b.hurtUntil=clock+raw.hurtLeft;b.hurtAt=clock-Math.max(0,raw.hurtAge??0);}
@@ -21,7 +40,7 @@ export function restoreBossDuel(b,raw,clock){
 export function packBossDuel(b,clock){
  if(!b.duel?.saved)return null;
  const hurtLeft=Math.max(0,(b.hurtUntil??0)-clock);
- return {v:1,level:bossLevel(b),openLeft:Math.max(0,b.duel.openUntil-clock),returns:b.duel.returns,bound:b.duel.bound,
+ return {v:1,...(b.duel.quarters?{quarters:b.duel.quarters}:{}),level:bossLevel(b),openLeft:Math.max(0,b.duel.openUntil-clock),returns:b.duel.returns,bound:b.duel.bound,
   reformLeft:Math.max(0,b.duel.reformUntil-clock),...(hurtLeft>0?{hurtLeft,hurtAge:Math.max(0,clock-(b.hurtAt??clock))}:{})};
 }
 export function openBossDuel(s,b){
@@ -33,6 +52,8 @@ export function openBossDuel(s,b){
  return true;
 }
 export function reformBossDuel(s,b){
+ // A timeout preserves chip damage. A completed segment starts at full guard.
+ if(b.duel.level!==bossLevel(b))b.duel.quarters=0;
  Object.assign(b.duel,{saved:true,level:bossLevel(b),openUntil:0,returns:0,bound:false,reformUntil:s.clock+REFORM_SECONDS});
  b.phase='reform';b.since=s.clock;b.until=b.duel.reformUntil;
  b.shots=[];b.hazards=[];b.marks=[];b.wave=null;b.followShot=null;b.plan=null;

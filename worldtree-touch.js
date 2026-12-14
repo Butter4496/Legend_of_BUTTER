@@ -9,7 +9,7 @@ export function padDirection(rect,x,y,previous=null){
  if(previous===vertical&&ay>=ax*.78)return vertical;
  return ax>ay?horizontal:vertical;
 }
-export function bindTouchControls(pad,thumb,{direction,attack,action,release,capture,canChooseTools=()=>false,chooseTools=()=>false}){
+export function bindTouchControls(pad,thumb,{direction,attack,action,release,capture,canChooseTools=()=>false,chooseTools=()=>false,chainTool=()=>{}}){
  let mover=null,face=null;const actions=new Map(),pendingTools=new Map();
  const command=button=>button?.dataset.command;
  const buttonAt=(x,y)=>{const b=document.elementFromPoint(x,y)?.closest('button');return b&&thumb.contains(b)&&!b.disabled&&!b.hidden?b:null;};
@@ -35,7 +35,9 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
  }
  function change(id,button,point){
   const old=actions.get(id);if(old===button)return;
+  const swipe=pendingTools.has(id)&&command(button)==='attack';
   cancelTool(id);
+  if(swipe)chainTool();
   if(old)release(id,true);actions.set(id,button);paint();
   const cmd=command(button);
   if(cmd==='use'&&canChooseTools()){

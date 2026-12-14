@@ -20,17 +20,22 @@ function contact(s){
  if(s.uros)return strikeUros(s,99,urosPosition(s),notify);
  const p=relicBossPosition(s);return relicBossAction(s,SCENES[s.scene],'staff','up',notify,{x:p.x,y:p.y+1});
 }
-for(const id of ids)test(id+' real damaging contact carries weight, protected/armoured taps cannot invent it',()=>{
+for(const id of ids)test(id+' guard chip, exposed damage and protected contact have distinct feedback',()=>{
  const s=fixture(id),b=s.relicBoss??s.uros,hp=b.hp;
  contact(s);assert.equal(b.hp,hp);
- assert.equal(s.events.some(e=>bossHitKind(e)),false);
+ const chip=s.events.find(e=>bossHitKind(e)==='chip');
+ if(id==='uros')assert.equal(chip,undefined,'the entrance animation is protected');
+ else{
+  assert.equal(chip.power,.25);assert.equal(contactPause([chip],new WeakSet()),.032);
+  assert.equal(b.duel.quarters,1);assert.equal(bossAudioCue(chip),'chip');
+ }
  openBossDuel(s,b);contact(s);assert.equal(b.hp,hp-1);
  const event=s.events.findLast(e=>bossHitKind(e));assert.ok(event);assert.equal(event.id,id);
  assert.equal(bossHitKind(event),'hit');assert.equal(bossAudioCue(event),'hit');
  const seen=new WeakSet();assert.equal(contactPause([event],seen),.075);assert.equal(contactPause([event],seen),0);
  const hpAfter=b.hp,saved=progress(s),hurt=b.hurtUntil;
  contact(s);assert.equal(b.hp,hpAfter);assert.equal(b.hurtUntil,hurt);assert.deepEqual(progress(s),saved);
- assert.equal(s.events.filter(e=>bossHitKind(e)).length,1);
+ assert.equal(s.events.filter(e=>bossHitKind(e)).length,chip?2:1);
  assert.equal(contactPause(s.events.filter(e=>!bossHitKind(e)),new WeakSet()),0);
 });
 test('guard rebuild and defeat use stronger single pauses; a missed swing, parry or setup has none',()=>{

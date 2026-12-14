@@ -1,12 +1,12 @@
-import {beginFork,drawnTowardRoot,thornTime} from './worldtree-thorn.js?v=gale327';
+import {beginFork,drawnTowardRoot,thornTime} from './worldtree-thorn.js?v=weave339';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {towards} from './worldtree-facing.js?v=turn11';
-import {nearestPoint} from './worldtree-journey-combat.js?v=rush338';
+import {nearestPoint} from './worldtree-journey-combat.js?v=weave339';
 import {foeInvulnerable,markFoeHurt} from './worldtree-foe-hurt.js?v=combat201';
-import {recoveringContact} from './worldtree-contact-feedback.js?v=cycles308';
+import {recoveringContact} from './worldtree-contact-feedback.js?v=weave339';
 import {finishReflection} from './worldtree-glass.js?v=reflect247';
 import {bodyPathsBlocked,heroBodyAt} from './worldtree-boss-path.js?v=body307';
-import {BOSS_HP,bossLevel,bossFloor,bossOpen,bossTool,restoreBossDuel,packBossDuel,openBossDuel,reformBossDuel} from './worldtree-boss-cycles.js?v=cycles308';
+import {remainingBossHealth,BOSS_HP,bossLevel,bossFloor,chipBoss,bossOpen,bossTool,restoreBossDuel,packBossDuel,openBossDuel,reformBossDuel} from './worldtree-boss-cycles.js?v=weave339';
 
 export const UROS_HP=BOSS_HP.uros;
 const perches=[{x:12,y:6},{x:9,y:7},{x:15,y:7}];
@@ -49,7 +49,7 @@ export function coverBetween(map,from,to){
 function applyHit(s,power,notify){
  const b=s.uros,before=b.hp;
  const floor=bossFloor(b);power=Math.min(1,b.hp-floor);
- b.hp-=power;b.hitAt=s.clock;markFoeHurt(b,s.clock);
+ b.hp-=power;if(b.hp===floor)b.duel.quarters=0;b.hitAt=s.clock;markFoeHurt(b,s.clock);
  event(s,'urosHit',urosPosition(s),{id:'uros',face:s.melee?.face??s.face,segment:b.hp===floor,down:b.hp===0});s.revision++;
  if(!b.hp){
   s.root.defeated=true;s.root.marks=1;s.hp=Math.max(s.hp+(s.dungeons?1:0),2);s.immuneUntil=s.clock+2;s.focus=false;
@@ -66,10 +66,11 @@ export function urosOpening(s){
  const b=s.uros;
  return !!b?.hp&&bossOpen(b,s.clock)&&!foeInvulnerable(b,s.clock);
 }
-export function strikeUros(s,power,at,notify,weapon='staff'){
+export function strikeUros(s,power,at,notify,weapon='staff',origin=s.p){
  const b=s.uros;if(!b?.hp||length(urosPosition(s),at)>.86)return false;
  if(foeInvulnerable(b,s.clock)){recoveringContact(s,b,at);return true;}
  if(!urosOpening(s)||weapon!=='staff'){
+  if(weapon==='staff'&&chipBoss(s,b,origin,at,s.melee?.face??s.face))return true;
   if(s.clock-b.shieldAt>.29){b.shieldAt=s.clock;event(s,'urosShield',urosPosition(s));}
   return true;
  }
@@ -226,5 +227,5 @@ export function urosTime(s,map,hero,t0,dt,notify,injure){
 }
 export function urosBossView(s){
  const b=s.uros;
- return b?.hp?{name:'프론티어 우로스',hp:b.hp,maxHp:UROS_HP}:null;
+ return b?.hp?{name:'프론티어 우로스',hp:remainingBossHealth(b),maxHp:UROS_HP}:null;
 }

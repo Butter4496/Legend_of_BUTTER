@@ -1,5 +1,5 @@
 import {foeInvulnerable} from './worldtree-foe-hurt.js?v=combat201';
-import {bossOpen} from './worldtree-boss-cycles.js?v=cycles308';
+import {bossOpen} from './worldtree-boss-cycles.js?v=weave339';
 
 // A contact against hurt protection is audible/visible, but grants no damage,
 // flinch, pause, extra immunity or new attack window. Only the real weapon

@@ -1,4 +1,4 @@
-import {devicesBroken,bossTool} from './worldtree-boss-cycles.js?v=cycles308';
+import {devicesBroken,bossTool} from './worldtree-boss-cycles.js?v=weave339';
 
 // Observations from Mistletoe, not a second HUD for the boss state machine.
 // There are no buttons, phase counts, deadlines or exact safe positions here.

@@ -4,7 +4,7 @@ import {foeInvulnerable,FOE_HURT_SECONDS} from './worldtree-foe-hurt.js?v=combat
 import {impactGroup} from './worldtree-contact-group.js?v=volley252';
 import {movingContact} from './worldtree-contact-motion.js?v=contact208';
 import {occupiedTouchdown,returnLanding,finishLanding} from './worldtree-touchdown.js?v=return262';
-import {bossHitPause} from './worldtree-boss-feedback.js?v=impact309';
+import {bossHitPause} from './worldtree-boss-feedback.js?v=weave339';
 
 export const FINISHER={impact:.12,duration:.36,radius:.68};
 const cap=u=>Math.max(0,Math.min(1,u));
@@ -112,7 +112,7 @@ export function contactPause(events,seen){
   pause=Math.max(pause,bossHitPause(e));
   if(e.type==='finishImpact')pause=Math.max(pause,.065);
   else if(e.type==='rebound'&&e.cause==='bow')pause=Math.max(pause,.022);
-  else if((e.type==='foeHit'||e.type==='foeDown')&&e.cause!=='sling')pause=Math.max(pause,e.linked?.058:e.type==='foeDown'?.045:.032);
+  else if((e.type==='foeHit'||e.type==='foeDown')&&e.cause!=='sling')pause=Math.max(pause,e.ambush?.072:e.linked||e.hooked?.058:e.type==='foeDown'?.045:.032);
  }
  return pause;
 }

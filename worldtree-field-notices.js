@@ -1,16 +1,16 @@
 import {SECRET_RETURNS} from './worldtree-secret-fields.js?v=secrets313';
-import {REFINEMENTS,refined} from './worldtree-treasure-growth.js?v=gale327';
-import {speechLine} from './worldtree-speech.js?v=rush338';
-import {relic} from './worldtree-journey-world.js?v=rush338';
-import {fitNotice,noticeZones} from './worldtree-notice-space.js?v=rush338';
+import {REFINEMENTS,refined} from './worldtree-treasure-growth.js?v=weave339';
+import {speechLine} from './worldtree-speech.js?v=weave339';
+import {relic} from './worldtree-journey-world.js?v=weave339';
+import {fitNotice,noticeZones} from './worldtree-notice-space.js?v=weave339';
 import {bowTrialStep} from './worldtree-bow-trial.js?v=secrets313';
 import {swordTrialStep} from './worldtree-sword-trial.js?v=secrets313';
 import {onSlab} from './worldtree-cave.js?v=dungeons293';
-import {freightLift} from './worldtree-mine.js?v=rush338';
-import {crownReturnReady} from './worldtree-crown-return.js?v=gale327';
+import {freightLift} from './worldtree-mine.js?v=weave339';
+import {crownReturnReady} from './worldtree-crown-return.js?v=weave339';
 import {same} from './worldtree-world.js?v=relic23';
 
-const actions={staff:'휘두르기 · X로 불 켜기/끄기',bow:'질주',sword:'기본 공격 교체 · 내려찍기 · 돌추 밀기',rope:'밧줄 던지기 · 고정',shroud:'수의 여미기',crown:'왕관 세우기'};
+const actions={staff:'휘두르기 · X로 불 켜기/끄기',bow:'질주',sword:'기본 공격 교체 · 내려찍기 · 돌추 밀기',rope:'적 끌어오기 · 발판 고정',shroud:'은신 · 첫 근접 기습 2배',crown:'왕관 세우기'};
 const stoneRest='돌판이 멎었다. 모래가 눌린 자리에 납작한 돌이 드러났다. 내려서 걸을 수 있다.';
 const freightRising='저울의 추가 내려가며 승강기의 철창을 끌어올리고 있다.';
 const crownRaised='버터가 왕관의 보석을 세웠다. 방향으로 빛을 겨누고 X로 내릴 수 있다.';
@@ -58,6 +58,7 @@ function crownPulseNote(s){
 export function fieldNotice(text,state=null){
  const spoken=speechLine(text),plain=(spoken?spoken.aside:text).trim();
  if(!plain)return null;
+ if(plain==='수의를 여미자 버터의 발소리가 안개에 묻힌다.'&&state?.dungeons&&!state.relicBoss&&!state.uros)return {body:'은신 중 · 첫 근접 기습 2배',kind:'result'};
  if(plain===crownRaised){const counter=crownPulseNote(state);if(counter)return counter;}
  if(spoken&&/체력(?:이|을)? (?:가득|회복|찼)/.test(plain))return {body:'체력 회복',kind:'result'};
  const food=/^우유빵을 먹었다\. 체력 \+(\d+)$/.exec(plain);

@@ -1,6 +1,6 @@
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {DIRECTIONS,same,shift} from './worldtree-world.js?v=relic23';
-import {ropeRange} from './worldtree-treasure-growth.js?v=gale327';
+import {ropeRange} from './worldtree-treasure-growth.js?v=weave339';
 
 // a and b are the actual landings. The long section between them travels
 // perpendicular to the crossing. Each end carries a catch ring.
@@ -143,7 +143,7 @@ export function ropeUse(s,notify){
  }
  const target=ropeTarget(s),from={...s.p},to=target?.aligned?target.ring:shift(from,...DIRECTIONS[s.face],2.6);
  s.events.push({type:'throwRope',at:from,to:{...to},t:s.clock,hit:!!target?.aligned});
- if(!target?.aligned){notify(s,target?'고리가 비껴갔다. 끝 고리가 반짝일 때 던져 보자.':'빈 올가미가 돌아왔다. 움직이는 발판 쪽을 바라보자.',2);return true;}
+ if(!target?.aligned){notify(s,target?'고리가 비껴갔다. 끝 고리가 반짝일 때 던져 보자.':'빈 올가미가 돌아왔다. 정면의 적이나 발판 고리를 노려 보자.',2);return true;}
  const {deck,end}=target;s.tether={id:deck.id,end,t:s.clock,offset:deckOffset(s,deck)};
  notify(s,same(s.p,cleat(deck,end))?'고리를 잡았다. 발밑의 황동 고리에 밧줄을 묶자.':'고리를 잡았다. 밧줄을 당긴 채 같은 둑의 황동 고리로 걸어가자.',3.9);return true;
 }

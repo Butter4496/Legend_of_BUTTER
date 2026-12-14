@@ -57,6 +57,10 @@ export function combatSound(kind){
  if(kind==='drawSword'){brush(950,1650,.055,.055);tone(165,185,.018,.06,'triangle');return;}
  if(kind==='recover'){tone(720,460,.028,.045,'triangle');brush(2300,1400,.035,.035);return;}
  if(kind==='vault'){brush(1800,3200,.075,.09);tone(280,520,.035,.075,'sine');return;}
+ if(kind==='ambush'){
+  brush(2600,250,.24,.11);tone(155,56,.19,.15,'triangle');
+  tone(1480,920,.07,.17,'sine');tone(930,720,.06,.15,'sine',.045);return;
+ }
  if(kind==='link'){
   brush(3400,530,.20,.085);tone(195,58,.22,.10,'triangle');
   tone(730,950,.067,.11,'sine',.014);tone(1100,1460,.043,.11,'sine',.046);return;
@@ -93,6 +97,10 @@ export function combatSound(kind){
 // rather than repeating the same metallic cue for every kind of boss contact.
 export function bossSound(kind){
  if(!ctx||ctx.state!=='running')return;
+ if(kind==='chip'){
+  brush(2350,730,.09,.06);tone(235,92,.085,.085,'triangle');
+  tone(1100,860,.048,.09,'sine',.008);return;
+ }
  if(kind==='open'){
   brush(2800,700,.18,.075);tone(310,155,.11,.12,'triangle');
   tone(785,1046,.055,.18,'sine',.035);return;

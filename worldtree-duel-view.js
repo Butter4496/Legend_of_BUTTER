@@ -1,8 +1,8 @@
-import {urosPosition} from './worldtree-uros.js?v=rush338';
+import {urosPosition} from './worldtree-uros.js?v=weave339';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
-import {forkPosition} from './worldtree-thorn.js?v=gale327';
-import {fitLandmarks} from './worldtree-reflection-view.js?v=gale327';
-import {scaleBossBox} from './worldtree-boss-feedback.js?v=impact309';
+import {forkPosition} from './worldtree-thorn.js?v=weave339';
+import {fitLandmarks} from './worldtree-reflection-view.js?v=weave339';
+import {scaleBossBox} from './worldtree-boss-feedback.js?v=weave339';
 
 // Whole 83px Uros cells enlarged together, rotating fork, gems and floating bob fit
 // inside this envelope. During a committed relocation, include both ends so

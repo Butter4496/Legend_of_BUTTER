@@ -1,5 +1,5 @@
 import {DIRECTIONS,same,shift} from './worldtree-world.js?v=relic23';
-import {BOSS_HP,bossLevel,OPAL_GEMS,NETI_COILS,BELITA_HOOKS,opalNodes,netiNodes} from './worldtree-boss-cycles.js?v=cycles308';
+import {BOSS_HP,bossLevel,OPAL_GEMS,NETI_COILS,BELITA_HOOKS,opalNodes,netiNodes} from './worldtree-boss-cycles.js?v=weave339';
 
 export const RELIC_BOSS_HP=Object.fromEntries(Object.entries(BOSS_HP).filter(([id])=>id!=='uros'));
 export const RELIC_BOSS_HOME={x:12,y:7};

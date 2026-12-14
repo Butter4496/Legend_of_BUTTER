@@ -4,7 +4,7 @@ import {grotto} from './worldtree-waterside-art.js?v=petal334';
 import {environmentScenery} from './worldtree-environment-art.js?v=petal334';
 import {drawWorldObject} from './worldtree-object-ink.js?v=round333';
 import {polygon,stroke,rect,sample} from './worldtree-fieldcraft-art.js?v=bloom337';
-import {LAKE_CHANNEL,lakeFloodCell} from './worldtree-journey-world.js?v=rush338';
+import {LAKE_CHANNEL,lakeFloodCell} from './worldtree-journey-world.js?v=weave339';
 
 const T=32,TAU=Math.PI*2;
 const tile=(x,y)=>[(x+.5)*T,(y+.5)*T];

@@ -100,7 +100,17 @@ export function foeImpact(c,event,age,quiet=false,foes=null,sheet=null){
  if((!down&&!hit)||age<0||age>=duration)return;
  const u=cap(age/duration),x=(event.at.x+.5)*T,y=(event.at.y+.6)*T;
  const hull=hullPoint(event,quiet,foes),hitX=hull?.x??x,hitY=hull?.y??y-5;
- if(event.linked&&age<.21)linkContact(c,hitX,hitY,event.face??'down',age/.21,quiet);
+ if(event.ambush&&age<.22){
+  const v=age/.22,r=quiet?12:8+13*v;
+  c.save();c.translate(hitX,hitY);c.globalAlpha*=1-v*v;
+  for(let i=0;i<4;i++){
+   c.rotate(Math.PI/2);c.beginPath();c.moveTo(2,-r);c.quadraticCurveTo(r,-r,r,3);
+   c.quadraticCurveTo(r-5,-r+5,2,-r);c.fillStyle='#915ca9';c.fill();
+   c.strokeStyle='#f6d3ff';c.lineWidth=1.2;c.stroke();
+  }
+  c.restore();
+ }
+ if((event.linked||event.hooked)&&age<.21)linkContact(c,hitX,hitY,event.face??'down',age/.21,quiet);
  const dash=event.cause==='bow';
  if(dash&&age<.20)dashContact(c,hitX,hitY,event.face,age/.20,quiet);
  if(sheet){

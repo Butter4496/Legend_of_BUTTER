@@ -2,10 +2,10 @@ import {advanceTrial,restoreTrials,shapeTrial,trialAction,trialHint,trialJump,tr
 import {activeDevice,bars,relayDevice,relayOpen} from './worldtree-relic-relay.js?v=var330';
 import {authorRelicLayout,relicCrownPulse} from './worldtree-relic-layout.js?v=flow331';
 import {DIRECTIONS, same, shift} from './worldtree-world.js?v=relic23';
-import {bossTool} from './worldtree-boss-cycles.js?v=cycles308';
-import {BOSS_WHISPERS} from './worldtree-boss-whispers.js?v=bloom337';
-import {RELIC_BOSS_HOME,RELIC_BOSS_HP,OPAL_GEMS,NETI_COILS,relicBossPosition,relicBossBack,opalLit,restoreRelicBoss,packRelicBoss,relicBossSolid,relicBossAction,relicBossRopeTarget,advanceRelicBoss} from './worldtree-relic-bosses.js?v=gale327';
-export {RELIC_BOSS_HP,OPAL_GEMS,NETI_COILS,BELITA_HOOKS,relicBossPosition,packRelicBoss} from './worldtree-relic-bosses.js?v=gale327';
+import {remainingBossHealth,bossTool} from './worldtree-boss-cycles.js?v=weave339';
+import {BOSS_WHISPERS} from './worldtree-boss-whispers.js?v=weave339';
+import {RELIC_BOSS_HOME,RELIC_BOSS_HP,OPAL_GEMS,NETI_COILS,relicBossPosition,relicBossBack,opalLit,restoreRelicBoss,packRelicBoss,relicBossSolid,relicBossAction,relicBossRopeTarget,advanceRelicBoss} from './worldtree-relic-bosses.js?v=weave339';
+export {RELIC_BOSS_HP,OPAL_GEMS,NETI_COILS,BELITA_HOOKS,relicBossPosition,packRelicBoss} from './worldtree-relic-bosses.js?v=weave339';
 
 export const RELIC_DUNGEONS = {
  staff: {
@@ -333,7 +333,7 @@ export function advanceRelicRoom(s,map,p,notify,harm){
 }
 export function relicBossView(s) {
  const b=s.relicBoss;
- return b?.hp?{name:RELIC_DUNGEONS[b.id].boss,hp:b.hp,maxHp:RELIC_BOSS_HP[b.id]}:null;
+ return b?.hp?{name:RELIC_DUNGEONS[b.id].boss,hp:remainingBossHealth(b),maxHp:RELIC_BOSS_HP[b.id]}:null;
 }
 
 export const relicBossPoint=bossPoint;

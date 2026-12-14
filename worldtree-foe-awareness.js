@@ -34,7 +34,7 @@ export function observeFoe(s,e,hero,solid,at){
  if(e.kind==='wizard'&&(!a||a.mode==='return')&&distance>1.6){if(a)a.visible=false;return;}
  if(a?.mode==='return'&&distance>1.6){a.visible=false;return;}
  const forward=(hero.x-at.x)*dx+(hero.y-at.y)*dy;
- const visible=homeDistance(e,hero)<=LEASH&&(!s.worn||distance<1.1)&&
+ const visible=homeDistance(e,hero)<=LEASH&&(!s.worn||!s.dungeons&&distance<1.1)&&
   (a?.mode==='hunt'||e.kind==='drone'||distance<=2||forward>=-.2)&&clearAim(at,hero,solid,profile.sight);
  if(a)a.visible=false;
  if(!visible)return;

@@ -1,11 +1,11 @@
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {rift,anchorRing} from './worldtree-vault-details.js?v=bloom337';
-import {RELIC_FX_COLORS as colors,relicAttackWarning,relicHazardGround,relicChargeAir,relicProjectile,relicReleaseAir,relicImpactAir} from './worldtree-relic-telegraph-art.js?v=whispers310';
-import {relicBossPosition,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=bloom337';
-import {opalLit} from './worldtree-relic-bosses.js?v=gale327';
+import {RELIC_FX_COLORS as colors,relicAttackWarning,relicHazardGround,relicChargeAir,relicProjectile,relicReleaseAir,relicImpactAir} from './worldtree-relic-telegraph-art.js?v=weave339';
+import {relicBossPosition,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=weave339';
+import {opalLit} from './worldtree-relic-bosses.js?v=weave339';
 import {relicCrownPulse} from './worldtree-relic-layout.js?v=flow331';
 import {arenaFixture} from './worldtree-relic-cast-art.js?v=cycles308';
-import {opalNodes,netiNodes,ropeNodes,devicesBroken,nextOpalNode} from './worldtree-boss-cycles.js?v=cycles308';
+import {opalNodes,netiNodes,ropeNodes,devicesBroken,nextOpalNode} from './worldtree-boss-cycles.js?v=weave339';
 
 const T=32,ink='#3c303c';
 

@@ -1,20 +1,20 @@
-import {relicBossPosition,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=bloom337';
-import {opalNodes,netiNodes} from './worldtree-boss-cycles.js?v=cycles308';
-import {GROUND_PAD} from './worldtree-relic-attack-plan.js?v=cycles308';
+import {relicBossPosition,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=weave339';
+import {opalNodes,netiNodes} from './worldtree-boss-cycles.js?v=weave339';
+import {GROUND_PAD} from './worldtree-relic-attack-plan.js?v=weave339';
 import {PATROL_SIZE,PATROL_FOOT} from './worldtree-patrol-geometry.js?v=volley252';
 import {SENTRY} from './worldtree-sentry.js?v=foundry68';
-import {fitLandmarks} from './worldtree-reflection-view.js?v=gale327';
-import {duelClear,advanceDuelView} from './worldtree-duel-view.js?v=rush338';
-import {blocked,DASH_STEP} from './worldtree-journey.js?v=rush338';
-import {SCENES} from './worldtree-journey-world.js?v=rush338';
+import {fitLandmarks} from './worldtree-reflection-view.js?v=weave339';
+import {duelClear,advanceDuelView} from './worldtree-duel-view.js?v=weave339';
+import {blocked,DASH_STEP} from './worldtree-journey.js?v=weave339';
+import {SCENES} from './worldtree-journey-world.js?v=weave339';
 import {DIRECTIONS,shift,same} from './worldtree-world.js?v=relic23';
 import {wardenOf} from './worldtree-mist-warden.js?v=hop244';
-import {foePosition} from './worldtree-journey-combat.js?v=rush338';
-import {mobileFoe} from './worldtree-foe-awareness.js?v=volley252';
+import {foePosition} from './worldtree-journey-combat.js?v=weave339';
+import {mobileFoe} from './worldtree-foe-awareness.js?v=weave339';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
-import {weightPosition} from './worldtree-river.js?v=rush338';
+import {weightPosition} from './worldtree-river.js?v=weave339';
 import {sluicePack} from './worldtree-sluice.js?v=sluice82';
-import {bossScale,scaleBossBox} from './worldtree-boss-feedback.js?v=impact309';
+import {bossScale,scaleBossBox} from './worldtree-boss-feedback.js?v=weave339';
 
 const hero=butterBounds;
 // The unchanged 51px drone cell, floating rotor, armour wings and hit recoil.

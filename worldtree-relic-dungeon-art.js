@@ -13,11 +13,11 @@ import {relicCastFrame,relicCastPose} from './worldtree-relic-cast-art.js?v=cycl
 import {ifritCombatFrame} from './worldtree-ifrit-art.js?v=cycles308';
 import {bossWalkFrame} from './worldtree-boss-walk.js?v=walk306';
 import {npcFrame,residentShadow} from './worldtree-npc-art.js?v=duels295';
-import {erpin} from './worldtree-journey-scenery.js?v=rush338';
-import {RELIC_DUNGEONS,relicHint,relicGiftReady,relicDeviceCleared,relicBossPosition,relicLampLifts} from './worldtree-relic-dungeons.js?v=bloom337';
-import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=bloom337';
-import {bossOpen} from './worldtree-boss-cycles.js?v=cycles308';
-import {bossPose} from './worldtree-boss-feedback.js?v=impact309';
+import {erpin} from './worldtree-journey-scenery.js?v=weave339';
+import {RELIC_DUNGEONS,relicHint,relicGiftReady,relicDeviceCleared,relicBossPosition,relicLampLifts} from './worldtree-relic-dungeons.js?v=weave339';
+import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=weave339';
+import {bossOpen} from './worldtree-boss-cycles.js?v=weave339';
+import {bossPose} from './worldtree-boss-feedback.js?v=weave339';
 
 const T=32;
 const palette={

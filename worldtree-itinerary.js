@@ -1,13 +1,13 @@
 import {oldHome} from './worldtree-neti.js?v=home100';
-import {returnLineTaut} from './worldtree-mine.js?v=rush338';
-import {interveningSluice} from './worldtree-river.js?v=rush338';
-import {SCENES} from './worldtree-journey-world.js?v=rush338';
-import {exitLocked,localTask} from './worldtree-journey.js?v=rush338';
-import {pencilRoute,mapState} from './worldtree-atlas.js?v=rush338';
+import {returnLineTaut} from './worldtree-mine.js?v=weave339';
+import {interveningSluice} from './worldtree-river.js?v=weave339';
+import {SCENES} from './worldtree-journey-world.js?v=weave339';
+import {exitLocked,localTask} from './worldtree-journey.js?v=weave339';
+import {pencilRoute,mapState} from './worldtree-atlas.js?v=weave339';
 import {aidPosition,delivered,flaskStatus,FLASK_HEAL} from './worldtree-relief.js?v=dungeons293';
-import {ashBridgeGoal} from './worldtree-witch.js?v=gale327';
+import {ashBridgeGoal} from './worldtree-witch.js?v=weave339';
 import {SLUICE_STONE} from './worldtree-sluice.js?v=sluice82';
-import {freightTask} from './worldtree-freight-status.js?v=rush338';
+import {freightTask} from './worldtree-freight-status.js?v=weave339';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 
 const directions={up:'북쪽',right:'동쪽',down:'남쪽',left:'서쪽'};

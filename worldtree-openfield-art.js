@@ -1,7 +1,7 @@
 import {environmentGrove,environmentProp} from './worldtree-environment-art.js?v=petal334';
 import {SOUTH_FIELD} from './worldtree-openfield-layout.js?v=purpose316';
-import {rootedScenery} from './worldtree-journey-scenery.js?v=rush338';
-import {drawGrove} from './worldtree-groves.js?v=rush338';
+import {rootedScenery} from './worldtree-journey-scenery.js?v=weave339';
+import {drawGrove} from './worldtree-groves.js?v=weave339';
 import {craft,rect,stroke,sample} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=petal334';
 const T=32;

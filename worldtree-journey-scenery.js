@@ -1,5 +1,5 @@
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
-import {drawGrove} from './worldtree-groves.js?v=rush338';
+import {drawGrove} from './worldtree-groves.js?v=weave339';
 import {masonryWall} from './worldtree-environment-masonry.js?v=bloom337';
 import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=petal334';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=round333';

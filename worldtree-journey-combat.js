@@ -1,3 +1,4 @@
+import {hookedPosition} from './worldtree-rope-combat.js?v=weave339';
 import {paired} from './worldtree-cargo.js?v=lane336';
 import {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
 export {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
@@ -13,21 +14,21 @@ import {towards} from './worldtree-facing.js?v=turn11';
 import {SENTRY,SENTRY_HP,sentryArmoured} from './worldtree-sentry.js?v=foundry68';
 import {BASE_HP,maxHealth} from './worldtree-health.js?v=dungeons293';
 import {STAFF,staffReach,staffCounterContact,staffCounterCue} from './worldtree-strikes.js?v=gale327';
-import {staffScale,SHROUD_AMBUSH,refined} from './worldtree-treasure-growth.js?v=gale327';
-import {reflectFieldPulse,guardFieldPulse} from './worldtree-crown-return.js?v=gale327';
+import {staffScale,SHROUD_AMBUSH,refined} from './worldtree-treasure-growth.js?v=weave339';
+import {reflectFieldPulse,guardFieldPulse} from './worldtree-crown-return.js?v=weave339';
 import {finishReflection} from './worldtree-glass.js?v=reflect247';
-import {mobileFoe,noticeFoe,observeFoe,pursuitStep,separateFoeStep} from './worldtree-foe-awareness.js?v=volley252';
+import {mobileFoe,noticeFoe,observeFoe,pursuitStep,separateFoeStep} from './worldtree-foe-awareness.js?v=weave339';
 import {advanceCrag} from './worldtree-crag.js?v=crag76';
 import {advanceWeights,WEIGHT_RAILS} from './worldtree-weight-motion.js?v=sluice82';
 import {SLUICE_STONE,SLUICE_HP,sluicePack,outsideSluice,stoneArmoured} from './worldtree-sluice.js?v=sluice82';
 import {foeInvulnerable,markFoeHurt} from './worldtree-foe-hurt.js?v=combat201';
-import {recoveringContact} from './worldtree-contact-feedback.js?v=cycles308';
+import {recoveringContact} from './worldtree-contact-feedback.js?v=weave339';
 import {MIST_WARDEN,WARDEN_HP,wardenPending,wardenOpen,wardenArmoured,advanceWarden} from './worldtree-mist-warden.js?v=hop244';
-import {firstDashContact,finishDashContact,advanceFinisher,interruptFinisher} from './worldtree-finisher.js?v=rush338';
+import {firstDashContact,finishDashContact,advanceFinisher,interruptFinisher} from './worldtree-finisher.js?v=weave339';
 import {touchdownContact,occupiedTouchdown,returnLanding} from './worldtree-touchdown.js?v=return262';
 import {INSPECTOR} from './worldtree-yard.js?v=circuit142';
 
-import {relicPatrols} from './worldtree-relic-dungeons.js?v=bloom337';
+import {relicPatrols} from './worldtree-relic-dungeons.js?v=weave339';
 
 export const MAX_HP=BASE_HP;
 // Numbers index the approved Trickcal field cast. Patrols leave a way around each encounter.
@@ -134,6 +135,7 @@ export function enterField(s,solid=()=>false){
 const mix=(a,b,u)=>({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u});
 const unit=n=>Math.min(1,Math.max(0,n));
 export function foePosition(e,time){
+ if(e.hook)return hookedPosition(e.hook,time);
  if(e.finishAt)return e.finishAt;
  if(e.finishReturn)return mix(e.finishReturn.from,e.finishReturn.to,unit((time-e.since)/(e.until-e.since)));
  const flying=flyingPosition(e,time);if(flying)return flying;
@@ -235,6 +237,7 @@ function updateFoe(s,e,solid,hero,obstacle,droneSight=obstacle){
   return;
  }
  if(e.warden){advanceWarden(s,e,hero,obstacle);return;}
+ const hidden=s.dungeons&&s.worn&&!e.sentry&&!e.guardian;
  const navigation=sluicePack(e)?p=>obstacle(p)||outsideSluice(p):obstacle;
  observeFoe(s,e,hero,e.kind==='drone'?droneSight:obstacle,foePosition(e,t));
  if(helpAlly(s,e,hero,obstacle,foePosition))return;
@@ -246,7 +249,7 @@ function updateFoe(s,e,solid,hero,obstacle,droneSight=obstacle){
    phase(e,'step',t,clear.duration);return;
   }
   const target=e.kind==='drone'?hero:s.p;
-  const visible=!mobileFoe(e)||e.awareness?.visible;
+  const visible=!hidden&&(!mobileFoe(e)||e.awareness?.visible);
   const plan=visible?visibleStrike(e,target,e.kind==='drone'?droneSight:obstacle):null;
   if(e.kind==='wizard'&&e.awareness&&pursue(s,e,navigation,hero))return;
   if(plan){
@@ -275,6 +278,7 @@ function updateFoe(s,e,solid,hero,obstacle,droneSight=obstacle){
  }
  if(!e.catchSign&&staffCounterCue(e,t)){e.catchSign=true;s.events.push({type:'catchReady',at:{...e.p},t});}
  if(e.kind==='drone'&&e.phase==='wind'&&!e.locked){
+  if(hidden){e.tip=null;e.targets=[];phase(e,'rest',t,.42);return;}
   if(t-e.since<LOCK_TIME){
    const target=hero;
     if(!clearAim(e.p,target,droneSight,e.spec.reach)){e.tip=null;e.targets=[];phase(e,'rest',t,.42);return;}
@@ -320,12 +324,18 @@ export function hurtFoe(s,e,power,face=s.face,cause='sword',source=s.p){
   }else s.events.push({type:'guardBlock',id:e.id,at:{...at},t:s.clock});
   return true;
  }
+ // Spend stealth only on actual damage. Blocked and protected neighbours
+ // do not steal it from a valid body in the same sweep.
+ const melee=cause==='staff'||cause==='sword';
+ const ambush=melee&&s.melee?.ambush?.has(e.id);
+ const hooked=melee&&s.melee?.hookStrike===e.id;
+ if(ambush){power*=SHROUD_AMBUSH.power;delete s.melee.ambush;}
  e.hp=Math.max(0,e.hp-power);e.hitAt=s.clock;e.hitFace=face;markFoeHurt(e,s.clock);
  recordMeleeContact(s,e,cause);
  if(linked)s.melee.linkTargets.delete(e.id);
  if((e.guardian||e.warden)&&e.hp>0)s.revision++;
  const bank=cause==='collision'&&e.shove?.bank;
- s.events.push({type:e.hp?'foeHit':'foeDown',id:e.id,cause,face,power,at,t:s.clock,...(linked?{linked:true}:{}),...(bank?{surface:'water',life:.74}:{})});
+ s.events.push({type:e.hp?'foeHit':'foeDown',id:e.id,cause,face,power,at,t:s.clock,...(linked?{linked:true}:{}),...(ambush?{ambush:true}:{}),...(hooked?{hooked:true}:{}),...(bank?{surface:'water',life:.74}:{})});
  if(!e.hp){
   if(e.healing){s.events.push({type:'cutBead',at:{...at},t:s.clock});e.healing=null;}
   if(bank)e.sunk=true;
@@ -352,6 +362,9 @@ export function hurtFoe(s,e,power,face=s.face,cause='sword',source=s.p){
   s.revision++;e.p=at;e.tip=null;e.shove=null;e.phase='gone';delete e.finishReturn;delete e.finishHome;
  }
  else if(breakWeave(s,e))return true;
+ else if(ambush&&s.dungeons&&refined(s,'shroud')){
+  e.p={...at};e.tip=null;e.targets=[];phase(e,'stun',s.clock,.7);
+ }
  else if(e.sentry){e.tip=null;e.targets=[];phase(e,'rest',s.clock,.55);}
  else if(e.phase==='wind'&&cause!=='sling'&&cause!=='staff'){
   e.tip=null;e.targets=[];phase(e,'stun',s.clock,.68);
@@ -474,7 +487,7 @@ export function advanceField(s,t0,hero,solid,fall,fromHero=hero,obstacle=solid,{
  if(contact)hero=resolveDashContact(s,contact,fromHero,hero,obstacle,t0,surface);
  for(const e of s.foes){
   if(!e.hp)continue;
-  if(e.finishAt)continue;
+  if(e.finishAt||e.hook)continue;
   if(e.shove)continue;
   const was=e.phase;
   const rush=(e.kind==='raccoon'||e.kind==='raider')&&(was==='wind'||was==='strike')?{...e,p:{...e.p}}:null;
@@ -532,35 +545,26 @@ function returnedPulseHit(s,at,shot,time,solid){
  if(damaged&&s.equipped==='crown'&&facet&&facet.t===shot.crownFacet)finishReflection(s,{keepHeld:true});
 }
 const fieldPulseActions={reflect:reflectFieldPulse,returned:returnedPulseHit,guard:guardFieldPulse};
-function swordHit(s,e,face,origin){
- const ambush=s.dungeons&&s.melee?.ambush?.has(e.id);
- const before=e.hp;
- hurtFoe(s,e,2,face,'sword',origin);
- if(!ambush||e.hp>=before)return;
- delete s.melee.ambush;
- if(e.hp>0&&!e.shove){
-  e.p=foePosition(e,s.clock);
-  e.tip=null;e.targets=[];phase(e,'stun',s.clock,.7);
-  s.events.push({type:'guardBreak',id:e.id,at:{...e.p},face,t:s.clock});
- }
+function meleeOrder(s,origin){
+ if(!s.melee?.ambush)return s.foes;
+ const distance=e=>{const at=foePosition(e,s.clock);return (at.x-origin.x)**2+(at.y-origin.y)**2;};
+ return [...s.foes].sort((a,b)=>distance(a)-distance(b));
 }
 export function swordStrike(s,front,face=s.face){
- const targets=s.foes.filter(e=>e.hp&&dist(foePosition(e,s.clock),front)<.8);
- for(const e of targets)swordHit(s,e,face,s.p);
+ const targets=meleeOrder(s,s.p).filter(e=>e.hp&&dist(foePosition(e,s.clock),front)<.8);
+ for(const e of targets)hurtFoe(s,e,2,face,'sword',s.p);
  return targets.length>0;
 }
 export function swordCleave(s,origin,face,solid){
- for(const e of s.foes){
+ for(const e of meleeOrder(s,origin)){
   const at=foePosition(e,s.clock);
-  if(e.hp&&staffReach(origin,at,face,solid,1.18))swordHit(s,e,face,origin);
+  if(e.hp&&staffReach(origin,at,face,solid,1.18))hurtFoe(s,e,2,face,'sword',origin);
  }
 }
 export function staffStrike(s,origin,face,solid,contacts=null){
  let hit=false;
  const swing=s.melee,ambush=swing?.ambush;
- const distance=e=>{const at=foePosition(e,s.clock);return (at.x-origin.x)**2+(at.y-origin.y)**2;};
- const foes=ambush?[...s.foes].sort((a,b)=>distance(a)-distance(b)):s.foes;
- for(const e of foes){
+ for(const e of meleeOrder(s,origin)){
   const at=foePosition(e,s.clock);
   if(!e.hp||contacts?.has(e.id)||!staffReach(origin,at,face,solid,staffScale(s)))continue;
   contacts?.add(e.id);
@@ -570,17 +574,7 @@ export function staffStrike(s,origin,face,solid,contacts=null){
    launchFoe(s,e,face,at,solid,'staff');
    if(ambush?.has(e.id))delete swing.ambush;
   }else{
-   const opening=!!swing?.ambush?.has(e.id),before=e.hp;
-   hurtFoe(s,e,opening?SHROUD_AMBUSH.power:meleeOpening(e)?2:1,face,'staff',origin);
-   if(opening&&e.hp<before){
-    delete swing.ambush;
-    if(s.dungeons&&e.hp>0&&!e.shove){
-     e.p=foePosition(e,s.clock);e.tip=null;e.targets=[];phase(e,'stun',s.clock,.7);
-    }
-    // Mark the original contact; do not emit a second hit, sound or reward.
-    const event=s.events.findLast(a=>(a.type==='foeHit'||a.type==='foeDown')&&a.id===e.id&&a.t===s.clock);
-    if(event)event.ambush=true;
-   }
+   hurtFoe(s,e,meleeOpening(e)?2:1,face,'staff',origin);
   }
  }
  return hit;

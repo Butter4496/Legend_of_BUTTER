@@ -2,7 +2,7 @@ import {WINDOWS,windowLive} from './worldtree-crown.js?v=dungeons293';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
 import {GLASS_RAIL,carriageX} from './worldtree-glass.js?v=reflect247';
 import {CROWN_TRIAL,CROWN_PRISM} from './worldtree-secret-fields.js?v=secrets313';
-import {secretPrismX} from './worldtree-secrets.js?v=gale327';
+import {secretPrismX} from './worldtree-secrets.js?v=weave339';
 
 // Opaque bounds (alpha >=64) of the unchanged 128px journey-court.png cells.
 // Placement/rounding follows courtPiece and keeps the original whole cells.

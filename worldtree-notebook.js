@@ -1,19 +1,19 @@
 import {puzzleId,puzzleNames,nextPuzzle} from './worldtree-relic-trials.js?v=flow331';
-import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=bloom337';
+import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=weave339';
 import {oldHome} from './worldtree-neti.js?v=home100';
-import {frontierFrame} from './worldtree-frontier-art.js?v=bloom337';
+import {frontierFrame} from './worldtree-frontier-art.js?v=weave339';
 import {stroke,polygon} from './worldtree-fieldcraft-art.js?v=bloom337';
-import {icon} from './worldtree-journey-art.js?v=rush338';
+import {icon} from './worldtree-journey-art.js?v=weave339';
 
 const groups=[
- ['모나티엄',['rehearse','mine','발굴 유적'],['sentryTrial','sentry','정비실의 폭주한 드론'],['staffTrial','staff','지팡이 등불과 어두운 동굴'],['netiTrial','oldhome',oldHome],['chuteTrial','chute','정비교 광석 배출구'],['roadTrial','roads','화물 수로 샛길'],['yardTrial','yard','화물 검수 선로'],['patrolTrial','patrol','모나티엄 순찰대'],['freightTrial','freight','광석 승강기']],
+ ['모나티엄',['rehearse','mine','발굴 유적'],['sentryTrial','sentry','정비실의 폭주한 드론'],['staffTrial','staff','지팡이 등불과 어두운 동굴'],['netiTrial','oldhome',oldHome],['chuteTrial','chute','정비교 광석 배출구'],['roadTrial','roads','화물 수로 샛길'],['yardTrial','yard','화물 검수 선로'],['patrolTrial','patrol','모나티엄 순찰대'],['hookTrial','hook','밧줄로 당겨 내려치기'],['freightTrial','freight','광석 승강기']],
  ['정령산',['riverTrial','lake','정령호수'],['sluiceTrial','sluice','돌수문 · 검과 지팡이'],['caveTrial','cave','가비아의 동굴'],['passTrial','pass','정령산 고갯돌'],['cragTrial','crag','정령산 비탈 돌판']],
  ['벨리티엔',['libraryTrial','library','불탄 마녀 도서관'],['folioTrial','folio','금서 열람실'],['witchTrial','witch','마녀 왕궁'],['reliefTrial','relief','포셔의 약수레']],
  ['유령 늪',['marshTrial','marsh','유령들의 재봉소']],
- ['에르피엔',['trailheadTrial','trailhead','광장의 첫 갈림길'],['orchardTrial','orchard','과수원 널다리'],['fieldTrial','field','에슈르의 빵수레'],['palaceTrial','palace','에르핀의 왕궁'],['glassTrial','glass','안뜰의 겹유리 수레']],
+ ['에르피엔',['trailheadTrial','trailhead','광장의 첫 갈림길'],['orchardTrial','orchard','과수원 널다리'],['ambushTrial','ambush','수의로 숨어 기습하기'],['fieldTrial','field','에슈르의 빵수레'],['palaceTrial','palace','에르핀의 왕궁'],['glassTrial','glass','안뜰의 겹유리 수레']],
  ['세계수 교단',['rootsTrial','roots','교단 지하'],['urosTrial','uros','프론티어 우로스'],['thornTrial','thorn','우로스의 가시 지팡이']]
 ];
-const souvenirs={sentry:'bow',oldhome:'bow',chute:'bow',library:'rope',folio:'sword',trailhead:'staff',staff:'staff',orchard:'sling',mine:'bow',roads:'bow',yard:'staff',patrol:'bow',freight:'bow',lake:'sword',sluice:'sword',cave:'bow',pass:'sword',crag:'sword',witch:'rope',relief:'rope',marsh:'shroud',field:'sword',palace:'crown',glass:'crown',roots:'uros',uros:'uros',thorn:'uros'};
+const souvenirs={hook:'rope',ambush:'shroud',sentry:'bow',oldhome:'bow',chute:'bow',library:'rope',folio:'sword',trailhead:'staff',staff:'staff',orchard:'sling',mine:'bow',roads:'bow',yard:'staff',patrol:'bow',freight:'bow',lake:'sword',sluice:'sword',cave:'bow',pass:'sword',crag:'sword',witch:'rope',relief:'rope',marsh:'shroud',field:'sword',palace:'crown',glass:'crown',roots:'uros',uros:'uros',thorn:'uros'};
 groups.push(['보물 보스전',...Object.entries(RELIC_DUNGEONS).map(([id,d])=>{
  const trial='boss-'+id;
  souvenirs[trial]=id;
@@ -38,9 +38,10 @@ export function practiceIndex(el,launch){
  function show(){
   const next=nextPuzzle(active);
   for(const {i,b,id,title,trial} of items){
-   const replay=active===trial&&(next||trial==='patrol');
+   const combat=['patrol','hook','ambush'].includes(trial);
+   const replay=active===trial&&(next||combat);
    b.hidden=active?id!=='rehearse'&&!replay&&trial!==next:i!==select.selectedIndex;
-   if(trial==='patrol')b.textContent=replay?'반격 다시 연습하기':title;
+   if(combat)b.textContent=replay?(trial==='patrol'?'반격 다시 연습하기':'다시 연습하기'):title;
    if(puzzleId(trial))b.textContent=!next?title:trial===active?'이 방 다시 하기':'다음 퍼즐 · '+title;
    if(id==='rehearse')b.textContent=active?'원래 모험으로':title;
   }

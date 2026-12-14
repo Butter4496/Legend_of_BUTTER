@@ -1,6 +1,6 @@
-import {relicHazardRadius,GROUND_PAD} from './worldtree-relic-attack-plan.js?v=cycles308';
+import {relicHazardRadius,GROUND_PAD} from './worldtree-relic-attack-plan.js?v=weave339';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
-import {bossScale} from './worldtree-boss-feedback.js?v=impact309';
+import {bossScale} from './worldtree-boss-feedback.js?v=weave339';
 
 const T=32,tau=Math.PI*2,ink='#57404b',cream='#fff1cc';
 export const RELIC_FX_COLORS={

@@ -1,15 +1,15 @@
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
-import {drawVerges} from './worldtree-verges.js?v=rush338';
+import {drawVerges} from './worldtree-verges.js?v=weave339';
 import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
 import {environmentScenery} from './worldtree-environment-art.js?v=petal334';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=petal334';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=round333';
 import {rect,polygon,stroke,sample,banks,bankRim,craft,sideDoor} from './worldtree-fieldcraft-art.js?v=bloom337';
-import {erpin,twinkle} from './worldtree-journey-scenery.js?v=rush338';
+import {erpin,twinkle} from './worldtree-journey-scenery.js?v=weave339';
 import {GLASS_RAIL,carriageX} from './worldtree-glass.js?v=reflect247';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {WINDOWS,windowLive} from './worldtree-crown.js?v=dungeons293';
-import {crownReturnReady} from './worldtree-crown-return.js?v=gale327';
+import {crownReturnReady} from './worldtree-crown-return.js?v=weave339';
 
 const T=32,TAU=2*Math.PI,px=p=>[(p.x+.5)*T,(p.y+.5)*T];
 const names='tree throne font socket fountain pane column table altar seat rose lyre glassCart leafWindow seedWindow crest'.split(' ');
