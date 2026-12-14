@@ -1,8 +1,8 @@
-import {environmentScenery} from './worldtree-environment-art.js?v=elias319';
+import {environmentScenery} from './worldtree-environment-art.js?v=grove320';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=elias319';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
-import {rect,polygon,stroke,sample,banks,bankRim,craft,sideDoor} from './worldtree-fieldcraft-art.js?v=elias319';
-import {erpin,twinkle} from './worldtree-journey-scenery.js?v=elias319';
+import {rect,polygon,stroke,sample,banks,bankRim,craft,sideDoor} from './worldtree-fieldcraft-art.js?v=grove320';
+import {erpin,twinkle} from './worldtree-journey-scenery.js?v=grove320';
 import {GLASS_RAIL,carriageX} from './worldtree-glass.js?v=reflect247';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {WINDOWS,windowLive} from './worldtree-crown.js?v=dungeons293';
@@ -131,9 +131,12 @@ function eastCloister(c){
 function royalGarden(c,map,art){
  if(!materialFill(c,art,'grass'))grass(c);
  galleryWall(c,art,33,19,727,91);
- for(const [a,b,sc] of [[92,143,.72],[713,150,.75],[102,454,.72],[701,461,.75]]){
-  // Trees outside the colonnade share the canopy; their smaller shadows stay behind its stone curb.
+ // Formal plantings follow the colonnade. Leave a gap below the stained glass.
+ for(const [a,b,sc] of [[76,171,.72],[721,171,.72],[80,442,.83],[717,442,.83]]){
+  ellipse(c,a,b+1,39,13,'#769b58');ellipse(c,a,b-1,38,12,'#f3daa2');
+  ellipse(c,a,b-2,34,10,'#699a49');
   courtPiece(c,art,'tree',a,b,sc);
+  for(const d of [-1,1])craft(c,art,'daisy',a+d*22,b+4,.5);
  }
  const land=(x,y)=>map.tiles[y]?.[x]==='.';
  const frame=banks(c,map,land,marble,4,map.exits.filter(e=>e.to==='hub'));

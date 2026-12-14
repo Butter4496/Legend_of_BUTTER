@@ -1,16 +1,17 @@
+import {drawGrove} from './worldtree-groves.js?v=grove320';
 import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=elias319';
 import {OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {FIELD_SIZE,MONSTER_SCALE} from './worldtree-monster-style.js?v=actors183';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {packTell,packBody} from './worldtree-highpass-art.js?v=elias319';
-import {patrolTell,patrolBody} from './worldtree-patrol-art.js?v=elias319';
-import {lakePiece,lakeDepth,lakeBeyond,lakeBotanics,school,wetArch,lakeLock,lakeChannel} from './worldtree-lakeside-art.js?v=elias319';
+import {packTell,packBody} from './worldtree-highpass-art.js?v=grove320';
+import {patrolTell,patrolBody} from './worldtree-patrol-art.js?v=grove320';
+import {lakePiece,lakeDepth,lakeBeyond,lakeBotanics,school,wetArch,lakeLock,lakeChannel} from './worldtree-lakeside-art.js?v=grove320';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
-import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=secrets194b';
-import {craft,banks,bankRim,localDetails,refugeHouse} from './worldtree-fieldcraft-art.js?v=elias319';
+import {roadRuns} from './worldtree-passages.js?v=secrets194b';
+import {craft,banks,bankRim,localDetails,refugeHouse} from './worldtree-fieldcraft-art.js?v=grove320';
 import {FORD,SLUICES,LAKE_CHANNEL} from './worldtree-journey-world.js?v=purpose316';
 import {fordGap,freeWater,sluiceLift,weightPosition,weightApproach} from './worldtree-river.js?v=purpose316';
-import {rootedScenery,sceneryVariant,twinkle} from './worldtree-journey-scenery.js?v=elias319';
+import {rootedScenery,twinkle} from './worldtree-journey-scenery.js?v=grove320';
 import {foePosition} from './worldtree-journey-combat.js?v=purpose316';
 import {drawMonsterFrame} from './worldtree-monster-frame.js?v=ground205';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
@@ -48,12 +49,6 @@ function cascade(c,x,y,w,h,far=false){
  poly(c,[[x,y],[x+w,y-2],[x+w-1,y+h*.6],[x+w+7,y+h-2],[x+w-2,y+h+2],[x+5,y+h+3],[x-5,y+h-1],[x+1,y+h*.63]],far?'#52bfe7':'#73dcf2','#6b979a');
  for(let i=3;i<w-2;i+=5){const shift=n(i,4)%11;line(c,[[x+i,y+2],[x+i+1,y+h*.4],[x+i-2,y+h-4-shift]],i%2?'#edfff6':'#39a9dd',i%3?2:3);}
  for(let i=-2;i<=w+2;i+=7)oval(c,x+i,y+h,7,2+(i+7)%3,'#e2fff4');
-}
-function island(c,x,y,w,col){
- oval(c,x,y+4,w+3,8,'#7ce8ef');
- const pts=[[-w,0],[-w+5,-5],[-8,-8],[7,-10],[w-4,-6],[w,0],[w-6,4],[3,7],[-w+9,6]];
- poly(c,pts.map(([a,b])=>[x+a,y+b+2]),col.rock,col.dark);poly(c,pts.map(([a,b])=>[x+a,y+b-2]),col.land);
- for(const k of [-1,1])line(c,[[x+k*w*.6,y+2],[x+k*w*.65,y-3],[x+k*w*.7,y-5]],col.grass,2);
 }
 function boards(c,x,y,w,h){
  poly(c,[[x,y+3],[x+w,y+3],[x+w-2,y+h+5],[x+2,y+h+5]],'#756756','#615b51');
@@ -159,18 +154,18 @@ export function riverFloor(c,map,art){
    line(c,[[xx-10,yy],[xx-5,yy-3],[xx+2,yy-3]],bank?'#eee8cd':'#a9c3b2',2);
   }
  }
- // Roots sit beyond the walkable bank; the water channel and both crossing lines stay open.
- const groves={falls:[[3,2],[5,2],[8,2],[1,8],[3,12],[6,14],[9,14],[21,5],[23,7],[17,14],[20,14]],lake:[[3,4],[3,6],[9,3],[11,5],[2,9],[13,7],[18,8],[23,6],[19,14],[8,14]],hearth:[[5,5],[9,3],[12,3],[15,3],[18,3],[19,5],[14,8],[11,9],[19,11],[4,12]],foot:[[3,4],[6,4],[8,2],[10,2],[12,3],[18,4],[19,6],[13,8],[12,10],[10,11],[6,10],[21,7],[18,13],[22,13]]};
- for(const [i,[x,y]] of groves[id].entries())if(!land(x,y)&&!inRoadMouth(map,x,y)){
-  const xx=(x+.5)*T,yy=(y+.93)*T;
-  if(id==='lake'||id==='falls'||id==='foot'){
-   const index=i%4===0?2:(id==='foot'||id==='lake')&&i%4===1?1:0;
-   if(water)island(c,xx,yy,index===2?18:28,col);
-   lakePiece(c,art,index,xx,yy,.75+(i%3)*.09);
-  }else{
-   const kind=i%4===0?'limestone':i%3===0?'fir':'oak';
-   if(water)island(c,xx,yy,kind==='limestone'?20:29,col);
-   rootedScenery(c,art,sceneryVariant(kind,x,y),xx,yy,.78+(i%3)*.1);
+ if(id==='foot')drawGrove(c,map,art,rootedScenery);
+ if(water){
+  // Break the water only at the banks. Keep the ford and its approach open.
+  const margins=id==='lake'?[[108,201],[129,210],[337,136],[708,430],[742,420],[51,301]]:[[114,84],[137,78],[178,451],[201,459],[672,149],[694,146],[731,460]];
+  for(const [i,[xx,yy]] of margins.entries()){
+   if(land(Math.floor(xx/T),Math.floor(yy/T)))continue;
+   if(i%2)craft(c,art,'bulrush',xx,yy,.61);
+   else{
+    oval(c,xx,yy,14,4,'#2285b4');
+    lakePiece(c,art,2,xx,yy,.73);
+    line(c,[[xx-14,yy],[xx-9,yy+3],[xx+5,yy+3],[xx+11,yy+1]],'#9ee5ed',2);
+   }
   }
  }
  lakeBotanics(c,map,art);localDetails(c,map,art);

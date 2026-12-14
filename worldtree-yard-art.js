@@ -1,9 +1,9 @@
-import {environmentScenery} from './worldtree-environment-art.js?v=elias319';
+import {environmentScenery} from './worldtree-environment-art.js?v=grove320';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=elias319';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {CONTACTS,bridgeGap,bridgeTravel} from './worldtree-yard.js?v=circuit142';
 import {roadRuns} from './worldtree-passages.js?v=secrets194b';
-import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=elias319';
+import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=grove320';
 
 const T=32,ink='#566765',iron='#768b87',brass='#cdad77';
 const xy=(x,y)=>[(x+.5)*T,(y+.68)*T];

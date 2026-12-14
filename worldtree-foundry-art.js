@@ -1,6 +1,6 @@
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=elias319';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
-import {banks,polygon,stroke,rect,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=elias319';
+import {banks,polygon,stroke,rect,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=grove320';
 import {freightLift} from './worldtree-mine.js?v=purpose316';
 import {hopperFrame} from './worldtree-freight-geometry.js?v=purpose316';
 import {BOW_TRIAL} from './worldtree-secret-fields.js?v=secrets313';

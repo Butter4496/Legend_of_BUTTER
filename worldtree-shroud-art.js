@@ -2,8 +2,8 @@ import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {mireWater,mirePiece,millHouse,passageArch,clothRails,handwheel,openEye,pupilAt,loomFitting} from './worldtree-mire-art.js?v=elias319';
-import {banks,bankRim,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=elias319';
+import {mireWater,marshTrees,mirePiece,millHouse,passageArch,clothRails,handwheel,openEye,pupilAt,loomFitting} from './worldtree-mire-art.js?v=grove320';
+import {banks,bankRim,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=grove320';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {LOOM,lastEye,seamstressHome,gazeReason} from './worldtree-shroud.js?v=hop244';
 import {roadRuns} from './worldtree-passages.js?v=secrets194b';
@@ -44,8 +44,10 @@ function branchForest(c,map,art){
  if(wild){
   // The distant palace turrets rise just beyond the wetland's willow bank.
   const x=108,y=113;
+  polygon(c,[[26,118],[67,104],[118,91],[171,112],[197,122],[129,127],[78,125]],'#497669');
+  polygon(c,[[33,117],[78,102],[133,98],[173,119],[80,122]],'#6a9a6c');
   for(const [dx,dy,h] of [[-31,2,26],[0,-12,37],[27,3,25]]){
-   rect(c,x+dx-5,y+dy-h,10,h,'#b1b6a2');
+   rect(c,x+dx-5,y+dy-h,10,h+3,'#b1b6a2');
    polygon(c,[[x+dx-11,y+dy-h],[x+dx-5,y+dy-h-6],[x+dx,y+dy-h-20],[x+dx+6,y+dy-h-6],[x+dx+11,y+dy-h]],'#819c95');
    rect(c,x+dx-1,y+dy-h-21,2,5,'#d9c492');
   }
@@ -87,7 +89,7 @@ function outdoor(c,map,art){
   stroke(c,[[a,b],[a+4,b-1],[a+10,b-1]],k%3===0?'#92977e':'#b4b29a');
   if(k%6===0)stroke(c,[[a+1,b-1],[a,b-4],[a+3,b-2],[a+5,b-5]],'#899472');
  }
- c.restore();bankRim(c,frame,'#c2bea1');
+ c.restore();bankRim(c,frame,'#c2bea1');marshTrees(c,map,art);
  const tufts=map.id==='watchmere'?[[84,348],[238,408],[305,343],[434,419],[552,413],[705,281],[574,172],[284,169]]:
   map.id==='dyeYard'?[[126,320],[335,364],[495,340],[659,303],[312,151],[565,125],[123,173]]:
   [[165,323],[316,149],[426,324],[574,399],[627,246],[730,391]];

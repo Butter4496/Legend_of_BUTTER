@@ -1,9 +1,9 @@
-import {environmentHeritage} from './worldtree-environment-art.js?v=elias319';
+import {environmentHeritage} from './worldtree-environment-art.js?v=grove320';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=elias319';
 import {OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
-import {rect,stroke,polygon,sample,banks,bankRim,sideDoor} from './worldtree-fieldcraft-art.js?v=elias319';
+import {rect,stroke,polygon,sample,banks,bankRim,sideDoor} from './worldtree-fieldcraft-art.js?v=grove320';
 import {bowShelf,compassOpening} from './worldtree-neti.js?v=home100';
-import {restingBow} from './worldtree-relic-art.js?v=elias319';
+import {restingBow} from './worldtree-relic-art.js?v=grove320';
 
 const T=32,ink='#554846',beam='#82634e',honey='#cfaa78';
 const timber={floor:'#ad916f',edge:'#534c4a',stone:'#9b7b5f',shade:'#423e3d',light:'#c8a578'};

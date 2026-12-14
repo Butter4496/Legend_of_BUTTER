@@ -1,11 +1,11 @@
-import {environmentScenery} from './worldtree-environment-art.js?v=elias319';
+import {environmentScenery} from './worldtree-environment-art.js?v=grove320';
 import {materialFill} from './worldtree-environment-tiles.js?v=elias319';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {npcFrame,residentPose} from './worldtree-npc-art.js?v=duels295';
-import {burntBank} from './worldtree-apothecary-art.js?v=elias319';
-import {mireWater} from './worldtree-mire-art.js?v=elias319';
-import {banks,bankRim,craft,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=elias319';
-import {twinkle} from './worldtree-journey-scenery.js?v=elias319';
+import {burntBank} from './worldtree-apothecary-art.js?v=grove320';
+import {mireWater,marshTrees} from './worldtree-mire-art.js?v=grove320';
+import {banks,bankRim,craft,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=grove320';
+import {twinkle} from './worldtree-journey-scenery.js?v=grove320';
 import {movingDecks,DECKS,HINGE,SHELF_FALL,deckPoint,deckOffset,cleat,ringPoint,ropeTarget,shelfCells} from './worldtree-witch.js?v=secrets313';
 import {SCENES} from './worldtree-journey-world.js?v=purpose316';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
@@ -209,19 +209,7 @@ function townBackdrop(c,map,art){
   burntBank(c,art,map.id);
  }else if(map.id==='witchCourt'||map.id==='stackroom'){
   backHall(c,art,map.id);
- }else if(map.id==='reedgate'){
-  for(const [x,y,span] of [[66,186,37],[119,221,38],[180,165,55],[338,123,42],[498,133,42],[609,114,61],[728,135,53],[757,333,39],[627,443,50],[400,413,36],[215,439,46],[130,460,48]]){
-   const k=sample(x,y);oval(c,x+1,y+5,span+3,8,'#8fa89c');
-   polygon(c,[[x-span,y],[x-span+9,y-7],[x-6,y-11],[x+span-9,y-7],[x+span,y+1],[x+span-6,y+6],[x+2,y+9],[x-span+11,y+5]],'#929d82','#667971');
-   stroke(c,[[x-span+5,y],[x-span+12,y-4],[x-7,y-8]],'#b7b99a',2);
-   town(c,art,k%4===1?'eyeTree':'crooktree',x,y+2,.8+k%3*.1);
-  }
-  for(const [x,y,w] of [[39,238,77],[269,174,105],[491,209,71],[604,360,104],[133,421,92]]){
-   polygon(c,[[x,y],[x+w*.31,y-3],[x+w*.55,y-3],[x+w*.77,y-6],[x+w,y-5],[x+w*.81,y-2],[x+w*.42,y+1]],'#a2b6a9');
-  }
-  for(const [x,y] of [[156,258],[271,139],[342,232],[456,303],[583,306],[705,368],[144,426],[535,135]]){
-   craft(c,art,'bulrush',x,y,.93);craft(c,art,'lilies',x+8,y+11,.86);
-  }
+
  }
 }
 function rails(c,x,y,vertical){
@@ -233,6 +221,7 @@ function rails(c,x,y,vertical){
 export function witchFloor(c,map,art){
  if(map.id==='reedgate')mireWater(c,map,art);else{groundMist(c,map.id);townBackdrop(c,map,art);}
  surface(c,map,art);
+ if(map.id==='reedgate')marshTrees(c,map,art);
  if(map.id==='belfry'){
   c.save();c.translate(0,-65);
   for(const x of [336,457]){

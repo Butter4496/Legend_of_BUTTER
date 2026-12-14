@@ -1,7 +1,8 @@
-import {environmentScenery,environmentProp} from './worldtree-environment-art.js?v=elias319';
+import {rootedOnLand} from './worldtree-groves.js?v=grove320';
+import {environmentScenery,environmentProp} from './worldtree-environment-art.js?v=grove320';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {CLOTH_LINE,screenAlong} from './worldtree-drying.js?v=amberglass44';
-import {rect,stroke,polygon,sample} from './worldtree-fieldcraft-art.js?v=elias319';
+import {rect,stroke,polygon,sample} from './worldtree-fieldcraft-art.js?v=grove320';
 
 const parts=['pollard','thorn','arch','eye','mill','madder','indigo','drum','rush','clamp','shears','pedal'];
 export function mirePiece(c,art,name,x,feet,k=1){
@@ -10,21 +11,85 @@ export function mirePiece(c,art,name,x,feet,k=1){
  const i=parts.indexOf(name),size=Math.round(96*k);
  drawWorldObject(c,art.mire,i%4*96,(i>>2)*96,96,96,Math.round(x-48*k),Math.round(feet-84*k),size,size);
 }
-const groves={
- reedgate:[[34,5,1.2],[156,117,1.10],[323,122,.65],[389,116,.88],[453,110,.65],[610,108,1.12],[738,142,.75],[41,271,.83],[60,435,1.22],[167,475,.76],[240,447,.94],[371,389,1.05],[435,423,.70],[573,466,1.03],[686,467,.79]],
- watchmere:[[52,149,.84],[116,92,1.2],[294,125,.94],[360,158,1.26],[404,151,.71],[558,126,.81],[756,183,1.14],[275,190,.80],[36,373,1.03],[301,425,1.03],[372,442,.81],[449,471,1.03],[580,469,1.12],[703,421,.94]],
- dyeYard:[[66,112,1.14],[331,139,.93],[375,110,.71],[467,88,1.17],[526,97,.87],[691,70,1.05],[757,134,.79],[42,318,.72],[139,484,1.04],[252,481,.73],[374,476,1.12],[455,445,.85],[591,401,1.18],[720,377,.78]],
- hedgepath:[[35,114,1.04],[126,130,.72],[301,107,.82],[392,116,.87],[615,151,.76],[724,217,1.14],[42,358,.83],[156,350,.78],[265,383,1.08],[403,449,1.18],[508,441,.78],[718,480,1.02]]
+// One continuous peat bank per cluster. All trees share the same shoreline
+// and cast a reflection into the open channel on the low side of the bank.
+// Each bank has a centre, half-width and local (kind, x, depth, scale) pivots.
+export const MARSH_BANKS={
+ reedgate:[
+  [100,143,129,[['thorn',-68,-8,.83],['pollard',-11,0,1.16],['pollard',47,8,.75]]],
+  [533,96,103,[['pollard',-38,-3,.94],['thorn',27,4,.72]]],
+  [98,491,160,[['pollard',-55,-6,1.2],['thorn',7,4,.91],['pollard',61,8,.84]]],
+  [414,449,85,[['thorn',-48,3,.66],['pollard',21,-3,1.11]]]
+ ],
+ watchmere:[
+  [77,106,105,[['pollard',-33,-3,.98],['thorn',28,7,.73]]],
+  [423,130,130,[['thorn',-77,1,.8],['pollard',-16,-5,1.17],['pollard',47,7,.82]]],
+  [369,492,117,[['pollard',-38,-5,1.02],['thorn',32,3,.91]]],
+  [695,433,146,[['pollard',-49,3,1.18],['pollard',16,-8,.82],['thorn',74,7,.77]]]
+ ],
+ dyeYard:[
+  [37,191,76,[['pollard',-11,-8,.95],['thorn',30,7,.66]]],
+  [509,78,125,[['thorn',-47,-5,.88],['pollard',24,4,1.06]]],
+  [132,505,142,[['pollard',-57,-8,1.09],['pollard',1,5,.74],['thorn',61,1,.88]]],
+  [677,418,147,[['thorn',-68,5,.89],['pollard',-4,-6,1.15],['pollard',61,7,.81]]]
+ ],
+ hedgepath:[
+  [488,109,103,[['pollard',-31,-6,.88],['thorn',35,6,.79]]],
+  [733,199,129,[['pollard',-56,-7,1.03],['pollard',-3,7,.8],['thorn',41,-5,.72]]],
+  [340,433,131,[['thorn',-69,-3,.88],['pollard',-7,6,1.13],['pollard',50,-6,.8]]],
+  [770,480,63,[['pollard',-18,3,.86]]]
+ ],
+ fenroad:[
+  [108,153,160,[['pollard',-76,-7,1.1],['thorn',-11,6,.81],['pollard',54,-4,.97]]],
+  [390,98,120,[['pollard',-44,3,1.08],['thorn',23,-6,.84]]],
+  [765,293,102,[['thorn',-36,-4,.92],['pollard',19,5,.78]]],
+  [204,509,153,[['thorn',-55,-1,.81],['pollard',9,6,1.04],['pollard',64,-7,.74]]],
+  [636,506,169,[['pollard',-59,-6,.94],['thorn',1,5,.89],['pollard',67,-3,1.12]]]
+ ]
 };
-function treeIsland(c,art,x,y,k,name){
- c.save();c.translate(x,y+2);c.scale(1,-.29);c.globalAlpha=.20;mirePiece(c,art,name,0,0,k);c.restore();
- const w=25*k;
- polygon(c,[[x-w,y-1],[x-w+4,y-5],[x-w*.35,y-7],[x+4,y-6],[x+w*.58,y-4],[x+w,y],[x+w-4,y+4],[x+5,y+5],[x-w*.62,y+5]],'#61a773');
- stroke(c,[[x-w+5,y+5],[x-3,y+7],[x+5,y+6],[x+w-6,y+7]],'#7ad0c3');
- mirePiece(c,art,name,x,y,k);
+function bankTrees(map,x,y,trees){
+ return trees.filter(([kind,a,b,k])=>rootedOnLand(map,[kind,x+a,y+b,k])).sort((a,b)=>a[2]-b[2]);
+}
+export function marshBanks(c,map,art){
+ for(const [x,y,w,trees] of MARSH_BANKS[map.id]){
+  const rooted=bankTrees(map,x,y,trees);
+  if(!rooted.length)continue;
+  for(const [kind,a,b,k] of rooted){
+   c.save();c.translate(x+a,y+8+b);c.scale(1,-.42);c.globalAlpha=.24;
+   mirePiece(c,art,kind,0,0,k);c.restore();
+  }
+  const rim=[[-1,3],[-.92,-6],[-.65,-12],[-.56,-18],[-.2,-23],[.14,-17],[.47,-18],[.75,-10],[.77,-6],[.93,-3],[1,4],[.81,9],[.49,10],[.4,16],[.15,19],[-.14,17],[-.27,13],[-.51,12],[-.59,8],[-.84,8]];
+  const bank=h=>rim.map(([a,b],i)=>{
+   const offset=sample(x,i)%7-3;
+   return [x+Math.round(w*a),y+b+offset+h];
+  });
+  polygon(c,bank(6),'#449498');polygon(c,bank(3),'#41586a');polygon(c,bank(0),'#59916a');
+  polygon(c,bank(-3),'#65a368');
+  for(const [a,b] of [[-.83,14],[-.26,20],[.13,26],[.58,16]]){
+   const xx=x+Math.round(a*w);
+   stroke(c,[[xx,y+b],[xx+9,y+b],[xx+13,y+b-2],[xx+19,y+b-2]],'#89d9c0',2);
+  }
+  for(let i=0;i<11;i++){
+   const n=sample(x,i),u=x+Math.round((i-5)*w*.146),v=y+n%13-6;
+   rect(c,u,v,(n>>8&7)+4,2,'#4d895e');
+   rect(c,u+2,v-2,4,2,'#a1c566');
+  }
+  for(const [,a,b,k] of rooted){
+   polygon(c,[[x+a-23*k,y+b],[x+a-10,y+b-5],[x+a+20*k,y+b-4],[x+a+26*k,y+b+1],[x+a+13,y+b+4],[x+a-12,y+b+3]],'#387466');
+  }
+  if(x>w)mirePiece(c,art,'rush',x-Math.round(w*.82),y+7,.64);
+  if(y%3)mirePiece(c,art,'rush',x+Math.round(w*.71),y+12,.5);
+ }
+}
+// Reflections and peat belong behind the near bank. A willow on the near
+// side of the channel has to overlap the turf, or its top gets cut off.
+export function marshTrees(c,map,art){
+ for(const [x,y,,trees] of MARSH_BANKS[map.id]){
+  for(const [kind,a,b,k] of bankTrees(map,x,y,trees))mirePiece(c,art,kind,x+a,y+b,k);
+ }
 }
 export function mireBackdrop(c,map,x=0,y=0,width=800,height=544){
- if(!Object.hasOwn(groves,map.id))return false;
+ if(map.id==='fenroad'||!Object.hasOwn(MARSH_BANKS,map.id))return false;
  const light=map.id==='hedgepath';
  rect(c,x,y,width,height,light?'#548e87':'#34617a');
  const gradient=c.createLinearGradient(0,0,0,544);
@@ -38,11 +103,7 @@ export function mireWater(c,map,art){
   polygon(c,[[x-w,y],[x-w*.6,y-4],[x-5,y-3],[x+8,y-6],[x+w*.73,y-5],[x+w,y-2],[x+w-7,y+1],[x+4,y+3],[x-w*.48,y+2]],n%4?'#437584':'#334e6b');
   if(n%4===0)stroke(c,[[x-21,y+5],[x-7,y+5],[x-2,y+4],[x+11,y+4]],'#acb9a8');
  }
- for(const [i,[x,y,k]] of groves[map.id].entries()){
-  if(map.tiles[Math.floor(y/32)]?.[Math.floor(x/32)]==='.')continue;
-  treeIsland(c,art,x,y,k,i%3?'pollard':'thorn');
-  if(i%4===1){treeIsland(c,art,x+19,y+3,k*.64,'thorn');mirePiece(c,art,'rush',x-18,y+7,.52);}
- }
+ marshBanks(c,map,art);
  // Damp, low hummocks leave long strips of open water where the distant trees reflect.
  for(let j=1;j<11;j++)for(let i=1;i<12;i++){
   const n=sample(i*19,j*23);if(n%6!==0)continue;

@@ -1,13 +1,14 @@
-import {masonryWall} from './worldtree-environment-masonry.js?v=elias319';
+import {drawGrove} from './worldtree-groves.js?v=grove320';
+import {masonryWall} from './worldtree-environment-masonry.js?v=grove320';
 import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=elias319';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
-import {banks,bankRim,localDetails,shaft} from './worldtree-fieldcraft-art.js?v=elias319';
+import {banks,bankRim,localDetails,shaft} from './worldtree-fieldcraft-art.js?v=grove320';
 import {npcFrame,residentPose,residentShadow} from './worldtree-npc-art.js?v=duels295';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=secrets194b';
 import {worldSize} from './worldtree-render-density.js?v=quality314';
 import {clearSceneryRoot} from './worldtree-field-dressing.js?v=field315';
-import {environmentScenery,environmentGrove} from './worldtree-environment-art.js?v=elias319';
+import {environmentScenery,environmentGrove} from './worldtree-environment-art.js?v=grove320';
 // Native pixel units. A prop's pivot is its feet, on the tile used by the simulation.
 const T=32, CELL=96, ORIGIN=85;
 const names='palace chapel rubble sign foot marsh falls hoist orchard oak fir hedge ashfir snag heath basalt limestone witchspire tank pipes sling drum cart leverbase weight plate oakLean orchardLow youngOak firLean ashLean splitSnag alder hedgeBloom basaltLow limeLow'.split(' ');
@@ -102,29 +103,12 @@ export const tracks={
   [31,[[7.1,6.4],[6.3,8.4],[5.4,10.3],[5,12.2]]]
  ]
 };
-// Rooted objects are set on the inaccessible side of their own region's banks.
-const stands={
- witch:[
-  ['ashfir',[[2,3],[4,4],[7,1],[14,1],[18,2],[22,4],[1,11],[3,12],[5,16],[18,16],[22,13],[24,6]]],
-  ['snag',[[5,6],[17,5],[8,14],[20,7]]],
-  ['heath',[[3,6],[5,3],[7,2],[8,15],[9,14],[15,13],[18,13],[21,6],[22,12],[24,11]]],
-  ['basalt',[[5,5],[8,2],[10,2],[13,2],[16,2],[17,4],[3,8],[5,13],[7,13],[15,14],[18,14],[20,11]]],
-  ['witchspire',[[3,2],[20,3]]]
- ],
- hub:[
-  ['oak',[[3,2],[7,2],[9,1],[2,6],[0,10],[3,13],[7,14],[16,13],[19,12],[23,7],[24,11]]],
-  ['orchard',[[1,4],[6,2],[8,3],[3,6],[1,12],[5,12],[9,13],[15,14],[19,11],[22,10]]],
-  ['fir',[[1,2],[6,0],[9,0],[16,1],[23,2],[24,4],[3,15],[8,16],[22,13]]],
-  ['hedge',[[2,6],[8,4],[9,4],[15,3],[16,3],[6,10],[7,11],[9,12],[10,13],[14,12],[15,13],[17,10],[19,10],[22,8]]],
-  ['limestone',[[3,4],[8,2],[23,8],[16,11],[2,10]]]
- ],
- works:[
+const yardObjects=[
   ['tank',[[4,3],[15,3],[22,11],[13,14]]],
   ['pipes',[[6,4],[9,4],[20,4],[10,11],[15,13]]],
   ['limestone',[[1,7],[3,11],[8,14],[11,13],[15,12],[20,14],[23,8]]],
   ['hedge',[[2,2],[8,1],[15,1],[21,1],[1,9],[9,15],[23,14]]]
- ]
-};
+];
 
 function outside(c,map,pal,w,h,view={x:0,y:0,w,h},art={}){
  const forest=!!art.elias319;
@@ -348,9 +332,6 @@ function bank(c,map,pal,x,y){
   bx(c,left+7+sample(x,y,2)%14,top+T+3,2,4,pal.edge);
  }
 }
-function behindFacade(x,feet){
- return (x>189&&x<365&&feet>55&&feet<210)||(x>450&&x<642&&feet<172)||(x>=640&&feet<132);
-}
 export function surfaceFloor(c,map,art){
  const {width:w,height:h}=worldSize(c),pal=themes[map.id];
  outside(c,map,pal,w,h,undefined,art);backgroundLandmarks(c,map,art);
@@ -365,25 +346,19 @@ export function surfaceFloor(c,map,art){
   const shore=banks(c,map,floor,{rock:pal.face,dark:pal.edge,lip:pal.light},map.id==='witch'?9:3,passages);
   c.save();c.clip(shore.clip);ground(c,map,pal,w,h,art);c.restore();bankRim(c,shore,pal.turfLight);
  }
- if(art.elias319&&map.id==='hub'){
-  // Understory follows already-solid forest cells. Door aprons and all real
-  // road mouths stay clear; no gameplay obstacle is added by scenery.
-  for(let y=1;y<map.tiles.length-1;y++)for(let x=1;x<map.tiles[y].length-1;x++){
-   if(map.tiles[y][x]!== '#'||inRoadMouth(map,x,y)||map.exits.some(e=>Math.abs(e.x-x)+Math.abs(e.y-y)<3))continue;
-   if(![[0,-1],[0,1],[-1,0],[1,0]].some(([dx,dy])=>floor(x+dx,y+dy)))continue;
-   const xx=(x+.5)*T,feet=(y+.85)*T;
-   if(!behindFacade(xx,feet)&&clearSceneryRoot(map.id,xx,feet,.75))rootedScenery(c,art,(x+y)%7===0?'hedgeBloom':'hedge',xx,feet,.75);
-  }
+ if(map.id!=='works'){
+  drawGrove(c,map,art,rootedScenery);
+  localDetails(c,map,art);
+  return;
  }
  const decoration=[];
- for(const [name,positions] of stands[map.id])for(const [x,y] of positions){
+ for(const [name,positions] of yardObjects)for(const [x,y] of positions){
   if(map.tiles[y]?.[x]==='#'&&!inRoadMouth(map,x,y))decoration.push({name,x,y});
  }
  decoration.sort((a,b)=>a.y-b.y||a.x-b.x);
  for(const {name,x,y} of decoration){
   const n=sample(x,y,7),scale=.83+(n%5)*.065;
   const xx=(x+.5)*T+(n%7-3),feet=(y+.79)*T;
-  if(map.id==='hub'&&behindFacade(xx,feet))continue;
   if(clearSceneryRoot(map.id,xx,feet,scale))rootedScenery(c,art,sceneryVariant(name,x,y),xx,feet,scale);
  }
  localDetails(c,map,art);

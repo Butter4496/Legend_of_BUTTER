@@ -34,23 +34,30 @@ export const environmentFurniture=(c,art,name,x,feet,scale=1)=>environmentSprite
 
 const groves=new WeakMap();
 export const ENV_GROVE_BACKING_BYTES=256*192*4;
-// A finite, seamless background stand made from complete original trees.
-// The caller paints it only behind the existing ground/forest silhouette.
-// It adds neither objects nor collision, and is built once per decoded sheet.
+// A seamless forest floor. Only the planted trees above it have crowns:
+// no cut-off tree tiles under a root or across a bend in the road.
 export function environmentGrove(c,art){
  const sheet=art?.elias319;if(!sheet?.naturalWidth)return null;
  if(groves.has(sheet))return groves.get(sheet);
  try{
   const cv=document.createElement('canvas');cv.width=256;cv.height=192;const q=cv.getContext('2d');
-  q.imageSmoothingEnabled=false;q.fillStyle='#355e52';q.fillRect(0,0,256,192);
-  const wrap=(n,d)=>(n%d+d)%d;
-  for(let row=-2;row<6;row++)for(let col=-2;col<6;col++){
-   const x=wrap(col,4),y=wrap(row,4),name=['oak','oakLean','alder'][(x+y*3)%3];
-   environmentScenery(q,art,name,col*64+(y%2)*32+[0,4,-3,2][x],row*48+71,1.09);
+  q.fillStyle='#58864e';q.fillRect(0,0,256,192);
+  // Low ground cover, fern tips and scattered light through the canopy.
+  for(let i=0;i<102;i++){
+   const n=Math.imul(i+1,0x9e3779b1)>>>0;
+   const x=2*((n^(n>>>15))&127),y=2*((n>>>9)%96);
+   const ink=['#63944f','#4c7d4c','#76a84f','#467949'][n%4];
+   for(const dx of [x,x<32?x+256:x-256])for(const dy of [y,y<16?y+192:y-192]){
+    q.fillStyle=ink;
+    if(i%4===0){
+     q.fillRect(dx-14,dy-2,32,6);q.fillRect(dx-6,dy-6,16,12);
+     q.fillRect(dx+14,dy-4,8,4);q.fillRect(dx-20,dy,8,2);
+    }else{
+     q.fillRect(dx,dy,6,2);q.fillRect(dx+6,dy-2,2,2);q.fillRect(dx-2,dy-2,2,2);
+     if(i%3===0){q.fillStyle='#91b74c';q.fillRect(dx+2,dy-4,2,4);}
+    }
+   }
   }
-  // Receding canopy is quieter than the individual trees at the playable
-  // edge. This is a flat lighting layer, without blurring the source pixels.
-  q.fillStyle='#1d5656';q.globalAlpha=.13;q.fillRect(0,0,256,192);q.globalAlpha=1;
   const pattern=c.createPattern(cv,'repeat');if(pattern)groves.set(sheet,pattern);return pattern;
  }catch{return null;}
 }

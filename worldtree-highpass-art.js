@@ -1,8 +1,8 @@
-import {environmentScenery} from './worldtree-environment-art.js?v=elias319';
+import {environmentScenery} from './worldtree-environment-art.js?v=grove320';
 import {materialFill} from './worldtree-environment-tiles.js?v=elias319';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {COMPANION_SIZE,MONSTER_SCALE} from './worldtree-monster-style.js?v=actors183';
-import {banks,bankRim,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=elias319';
+import {banks,bankRim,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=grove320';
 import {SCREE,charmAnchor} from './worldtree-highpass.js?v=dungeons293';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
@@ -33,8 +33,7 @@ function horizon(c){
   polygon(c,[[x-rx,y+7],[x-rx*.77,y+1],[x-rx*.52,y+1],[x-rx*.31,y-6],[x+rx*.08,y-9],[x+rx*.29,y-6],[x+rx*.6,y-6],[x+rx*.81,y],[x+rx,y+2],[x+rx*.45,y+6],[x+rx*.15,y+5],[x-rx*.19,y+10]],'#bed6c8');
   stroke(c,[[x-rx*.75,y+3],[x-rx*.43,y+2],[x-rx*.23,y-3],[x+rx*.1,y-5]],'#d7dfc8',2);
  }
- // A single distant crown leads the eye across the snow line on Spirit Mountain.
- rect(c,433,49,4,20,'#7ba296');oval(c,435,48,16,8,'#91b394');oval(c,432,45,11,6,'#a2bc94');
+
 }
 function shoulder(c,x,y,w,drop){
  polygon(c,[[x-w,y],[x-w*.77,y-6],[x-w*.38,y-10],[x+w*.33,y-11],[x+w*.77,y-5],[x+w,y+1],
@@ -44,9 +43,9 @@ function shoulder(c,x,y,w,drop){
  stroke(c,[[x-w*.84,y+2],[x-w*.57,y+4],[x-w*.30,y+4]],'#d9ddc2',2);
  for(const d of [-.53,.17,.55])stroke(c,[[x+w*d,y+6],[x+w*d-2,y+drop*.43],[x+w*d-5,y+drop*.58]],'#7f9d9c');
 }
-const backRocks=[['crag',2.3,4.7,1],['juniper',6.9,4.3,1.05],['vein',10.5,5.4,1],
- ['crag',14.4,4.0,.9],['juniper',17.7,4.2,.84],['crag',22.7,9.3,1.25],['vein',19.3,11.2,.8],
- ['crag',13.8,12.0,.85],['juniper',5.9,13.2,1.05],['crag',2.1,11.9,.88]];
+const backRocks=[['crag',2.3,4.7,1],['vein',10.5,5.4,1],
+ ['crag',14.4,4.0,.9],['crag',22.7,9.3,1.25],['vein',19.3,11.2,.8],
+ ['crag',13.8,12.0,.85],['crag',2.1,11.9,.88]];
 export function passFloor(c,map,art){
  horizon(c);
  // These stone shoulders are below the playable shelf. Their faces recede into the gorge.
@@ -57,6 +56,11 @@ export function passFloor(c,map,art){
    polygon(c,[[a-5,b],[a-1,b-4],[a-3,b-4],[a+1,b-12-i],[a+4,b-5],[a+2,b-5],[a+7,b]],
     i%2?'#89a79a':'#91ae9f');
   }
+ }
+ // Junipers grow on the broad ledges below the trail, clear of the
+ // climbable shelf and its lone interactive pine.
+ for(const [x,y,k] of [[36,118,.76],[76,116,.51],[627,415,.88],[668,414,.59]]){
+  oval(c,x+4,y,19*k,5*k,'#859f96');passPiece(c,art,'juniper',x,y,k);
  }
  for(const [part,x,y,k] of backRocks){
   const [a,b]=xy(x,y);shoulder(c,a,b-1,40*k,17*k);passPiece(c,art,part,a,b,k);

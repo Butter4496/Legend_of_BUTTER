@@ -1,8 +1,8 @@
-import {environmentGrove} from './worldtree-environment-art.js?v=elias319';
+import {environmentGrove} from './worldtree-environment-art.js?v=grove320';
 import {SOUTH_FIELD} from './worldtree-openfield-layout.js?v=purpose316';
-import {rootedScenery,sceneryVariant} from './worldtree-journey-scenery.js?v=elias319';
-import {clearSceneryRoot} from './worldtree-field-dressing.js?v=field315';
-import {craft,rect,stroke,sample} from './worldtree-fieldcraft-art.js?v=elias319';
+import {rootedScenery} from './worldtree-journey-scenery.js?v=grove320';
+import {drawGrove} from './worldtree-groves.js?v=grove320';
+import {craft,rect,stroke,sample} from './worldtree-fieldcraft-art.js?v=grove320';
 import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=elias319';
 const T=32;
 // Trace only the outside edges of a terrain region. Internal tile boundaries
@@ -48,21 +48,6 @@ function road(c,points,width,ink){
  for(let i=1;i<p.length-1;i++)c.quadraticCurveTo(...p[i],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2);
  c.lineTo(...p.at(-1));c.lineCap='round';c.lineJoin='round';c.lineWidth=width;c.strokeStyle=ink;c.stroke();c.lineCap='butt';
 }
-function trees(c,map,art){
- const terrain=map.openField.terrain,orchard=new Set(SOUTH_FIELD.orchardTrees.map(p=>p.join(','))),stands=[];
- const nearGround=(x,y)=>{for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(['G','B'].includes(terrain[y+dy]?.[x+dx]))return true;return false;};
- for(let y=1;y<17;y++)for(let x=0;x<25;x++){
-  if(terrain[y][x]!=='F')continue;
-  const fruit=orchard.has(x+','+y);
-  if(!fruit&&((x+Math.floor(y/2))%2||y%2===0||!nearGround(x,y)))continue;
-  const xx=(x+.5)*T,feet=(y+.86)*T,scale=fruit?.88:.88+(sample(x,y)%3)*.055;
-  let kind=fruit?'orchard':sceneryVariant('oak',x,y);
-  if(kind==='youngOak'&&[[0,-1],[0,1],[1,0],[-1,0]].some(([dx,dy])=>['G','B'].includes(terrain[y+dy]?.[x+dx])))kind='oak';
-  if(clearSceneryRoot(map.id,xx,feet,scale))stands.push({x:xx,feet,scale,kind});
- }
- stands.sort((a,b)=>a.feet-b.feet||a.x-b.x);
- for(const p of stands)rootedScenery(c,art,p.kind,p.x,p.feet,p.scale);
-}
 function fences(c){
  for(const [x,y]of SOUTH_FIELD.fence){
   const left=x*T,foot=(y+.78)*T;
@@ -77,11 +62,6 @@ export function openFieldFloor(c,map,art,{walls,bridge}){
  const meadow=materialFill(c,art,'grass');
  const forest=shape(terrainContours(terrain,t=>t==='F'),10),water=shape(terrainContours(terrain,t=>t==='W'||t==='B'),12);
  c.fillStyle=meadow?(environmentGrove(c,art)??'#426d60'):'#95ac7f';c.fill(forest);
- if(meadow){
-  c.save();c.clip(forest);
-  for(let y=1;y<17;y++)for(let x=0;x<25;x++)if(terrain[y][x]==='F'&&[[0,-1],[0,1],[1,0],[-1,0]].some(([dx,dy])=>terrain[y+dy]?.[x+dx]==='G'))rootedScenery(c,art,'hedge',(x+.5)*T,(y+.85)*T,.76);
-  c.restore();
- }
  // A single level of grass surrounds the river. Only the shoreline has a rim.
  if(!terrainEdge(c,art,'water',q=>q.fill(water))){
  c.lineWidth=5;c.strokeStyle=meadow?'#b4be77':'#b4bc91';c.stroke(water);c.fillStyle='#81aa9b';c.fill(water);
@@ -111,7 +91,7 @@ export function openFieldFloor(c,map,art,{walls,bridge}){
  }
  // Parallel cart wear leads from the real crossing to the freight-road mouth.
  c.setLineDash([6,8,2,6]);for(const dy of [-.17,.17])road(c,[[16,9.8+dy],[18.2,10.8+dy],[21,12+dy],[25,12+dy]],2,'#d59b54');
- c.restore();bridge();fences(c);trees(c,map,art);return true;
+ c.restore();bridge();fences(c);drawGrove(c,map,art,rootedScenery);return true;
 }
 export function openFieldProp(c,s,art,o,x,y){
  if(o.id!=='orchard-hamper')return false;

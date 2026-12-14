@@ -1,14 +1,16 @@
-import {environmentScenery} from './worldtree-environment-art.js?v=elias319';
-import {masonryWall,masonryBridge} from './worldtree-environment-masonry.js?v=elias319';
+import {marshBanks,marshTrees} from './worldtree-mire-art.js?v=grove320';
+import {drawGrove} from './worldtree-groves.js?v=grove320';
+import {environmentScenery} from './worldtree-environment-art.js?v=grove320';
+import {masonryWall,masonryBridge} from './worldtree-environment-masonry.js?v=grove320';
 import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=elias319';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
-import {banks,bankRim,craft,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=elias319';
-import {rootedScenery,sceneryVariant,twinkle,outsideRoom,roadExtensions} from './worldtree-journey-scenery.js?v=elias319';
+import {banks,bankRim,craft,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=grove320';
+import {rootedScenery,sceneryVariant,twinkle,outsideRoom,roadExtensions} from './worldtree-journey-scenery.js?v=grove320';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=secrets194b';
 import {waterways,streamWidth,streamDistance,freightGap,millDeck,orchardBridge,yardCrossing} from './worldtree-journey-trails.js?v=purpose316';
 import {clearSceneryRoot} from './worldtree-field-dressing.js?v=field315';
 import {SOUTH_FIELD} from './worldtree-openfield-layout.js?v=purpose316';
-import {openFieldFloor} from './worldtree-openfield-art.js?v=elias319';
+import {openFieldFloor} from './worldtree-openfield-art.js?v=grove320';
 
 const T=32,TAU=2*Math.PI;
 const indices={tower:0,cooling:2,pylon:3,freightBrake:4,reedBoat:6,mill:7,thorn:8,wicket:10,millCup:11};
@@ -46,16 +48,9 @@ export const routes={
   [25,[[5.4,10.75],[6.6,11.3],[7.5,12.3],[11.3,12.5],[14.3,12.3],[15.8,11.2],[15.85,10.1],[16.02,9.25],[17.25,9.08],[18.25,7],[19,5.1],[19.2,4.1]]]
  ]
 };
-const forest={
- southwall:[
- ['oak',[[3,4],[6,3],[9,1],[19,1],[22,5],[3,9],[9,14],[15,13],[20,15]]],
- ['orchard',[[15,2],[17,2],[19,3],[21,4],[16,6],[20,5],[21,7],[22,10],[7,14],[5,14]]],
- ['hedge',[[3,7],[8,3],[14,3],[21,9],[20,14]]]],
- freightCut:[['hedge',[[2,5],[4,6],[6,2],[19,3],[22,7],[17,15]]],['limestone',[[7,3],[10,2],[17,6],[18,7],[21,15],[5,13]]]],
- millRace:[['fir',[[2,2],[4,3],[6,3],[8,1],[14,2],[17,3],[20,5],[23,6],[23,12],[19,14],[3,13]]],
- ['alder',[[7,2],[2,8],[5,12],[8,14],[12,14],[16,14],[21,12],[14,5]]],['limestone',[[1,5],[3,8],[8,9],[13,4],[15,4],[20,6],[10,14]]]],
- fenroad:[['thorn',[[3,6],[1,8],[8,4],[11,3],[14,3],[17,2],[18,2],[23,5],[21,8],[20,12],[17,14],[12,15],[6,14],[2,13]]],
- ['alder',[[2,5],[6,5],[10,4],[17,3],[23,7],[19,13],[8,14]]],['heath',[[4,8],[7,5],[14,4],[21,7],[19,12],[4,14]]]]
+const verge={
+ freightCut:[['hedge',[[2,5],[4,6],[6,2],[19,3],[22,7],[17,15]]],['limestone',[[7,3],[10,2],[17,6],[18,7],[21,15],[5,13],[9,8],[18,6],[21,11]]]],
+ millRace:[['limestone',[[8,8],[13,9],[16,6],[18,12]]]]
 };
 function path(c,coords,width,brush){
  const pts=coords.map(xy);c.beginPath();c.moveTo(...pts[0]);
@@ -202,9 +197,7 @@ function sceneryBehind(c,map,art){
   wall(c,40,10*T+10,66,art);wall(c,14*T+22,757,66,art);
   for(const x of [105,309,463,700])piece(c,art,'tower',x,70,x===309||x===463?.77:.63);
  }else if(id==='freightCut')railViaduct(c,art);
- else if(id==='fenroad'){
-  for(const [x,y,sz] of [[134,91,.62],[171,98,.49],[601,59,.79],[676,93,.59]])piece(c,art,'thorn',x,y,sz);
- }
+
 }
 function bridge(c,id,x0,x1,top,h,art){
  if(masonryBridge(c,art,id,x0,x1,top,h))return;
@@ -259,6 +252,7 @@ export function trailFloor(c,map,art){
  if(openFieldFloor(c,map,art,{walls:()=>sceneryBehind(c,map,art),bridge:()=>bridge(c,'southwall',9*T+5,14*T-5,8*T+1,T-1,art)}))return;
  const id=map.id,pal=palettes[id],land=(x,y)=>map.tiles[y]?.[x]==='.'&&!isDeck[id]?.({x,y});
  water(c,id,pal);sceneryBehind(c,map,art);
+ if(id==='fenroad')marshBanks(c,map,art);
  const shore=banks(c,map,land,{rock:pal.bank,dark:pal.side,lip:pal.rim,foam:pal.ripple},id==='fenroad'?4:6,map.exits.filter(e=>e.road));
  c.save();c.clip(shore.clip);patternedFootpath(c,map,pal,art);if(id==='freightCut')freightRails(c);c.restore();bankRim(c,shore,pal.spark);grassEdge(c,map,shore,pal);
  if(id==='southwall')bridge(c,id,9*T+5,14*T-5,8*T+1,T-1,art);
@@ -273,25 +267,19 @@ export function trailFloor(c,map,art){
   stroke(c,[[11*T-5,9*T+30],[9*T+8,9*T+22],[7*T+10,8*T+25],[6.5*T,8*T+21]],'#7a806a',6);
   stroke(c,[[11*T-5,9*T+28],[9*T+8,9*T+20],[7*T+10,8*T+23],[6.5*T,8*T+19]],'#b4b297',3);
  }
+ if(id==='fenroad')marshTrees(c,map,art);
+ if(id==='millRace')drawGrove(c,map,art,rootedScenery);
  const trees=[];
- for(const [kind,points] of forest[id])for(const [x,y] of points){
+ for(const [kind,points] of verge[id]??[])for(const [x,y] of points){
   if(map.tiles[y]?.[x]!=='.')trees.push({kind,x,y});
- }
- for(const [x,y] of {southwall:[[12,6],[16,8],[8,9],[15,12],[20,10]],freightCut:[[9,8],[18,6],[21,11]],millRace:[[8,8],[13,9],[16,6],[18,12]],fenroad:[]}[id]){
-  if(map.tiles[y]?.[x]==='#')trees.push({kind:id==='southwall'?'hedge':'limestone',x,y});
  }
  trees.sort((a,b)=>a.y-b.y||a.x-b.x);
  for(const {kind,x,y} of trees){
   if(inRoadMouth(map,x,y))continue;
   const n=sample(x,y),size=.71+n%5*.075,xx=(x+.5)*T+n%7-3,feet=(y+.85)*T;
   if(!clearSceneryRoot(id,xx,feet,size))continue;
-  if(id!=='fenroad'&&streamDistance(id,x,y)<streamWidth[id]/(2*T)+.45*size)continue;
-  if(id==='fenroad'){
-   oval(c,xx,feet+1,17*size,5*size,'#788b7f');oval(c,xx-1,feet-1,14*size,4*size,'#969d81');
-   stroke(c,[[xx-10,feet+4],[xx-4,feet+5],[xx+3,feet+5]],'#afba9f');
-  }
-  if(kind==='thorn')piece(c,art,'thorn',xx,feet,size);
-  else rootedScenery(c,art,sceneryVariant(kind,x,y),xx,feet,size);
+  if(streamDistance(id,x,y)<streamWidth[id]/(2*T)+.45*size)continue;
+  rootedScenery(c,art,sceneryVariant(kind,x,y),xx,feet,size);
  }
  const small={southwall:[['daisy',5,7],['daisy',18,7],['daisy',13,4],['daisy',17,12]],
   freightCut:[['gearbox',5,4],['oreCrate',21,6],['gearbox',17,6]],

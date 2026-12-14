@@ -4,7 +4,7 @@ import {groundPixel} from './worldtree-patrol.js?v=volley252';
 import {foePosition} from './worldtree-journey-combat.js?v=purpose316';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {drawMonsterFrame} from './worldtree-monster-frame.js?v=ground205';
-import {stroke,polygon,rect} from './worldtree-fieldcraft-art.js?v=elias319';
+import {stroke,polygon,rect} from './worldtree-fieldcraft-art.js?v=grove320';
 import {foeHitAlpha,foeHitRecoil} from './worldtree-foe-hurt.js?v=combat201';
 import {PATROL_FOOT,PATROL_SIZE,droneLift,droneFrame,droneImpactPoint} from './worldtree-patrol-geometry.js?v=volley252';
 
