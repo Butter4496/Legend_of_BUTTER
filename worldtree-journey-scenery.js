@@ -1,14 +1,14 @@
-import {drawGrove} from './worldtree-groves.js?v=grove320';
-import {masonryWall} from './worldtree-environment-masonry.js?v=grove320';
-import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=elias319';
+import {drawGrove} from './worldtree-groves.js?v=folio321';
+import {masonryWall} from './worldtree-environment-masonry.js?v=folio321';
+import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=folio321';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
-import {banks,bankRim,localDetails,shaft} from './worldtree-fieldcraft-art.js?v=grove320';
+import {banks,bankRim,localDetails,shaft} from './worldtree-fieldcraft-art.js?v=folio321';
 import {npcFrame,residentPose,residentShadow} from './worldtree-npc-art.js?v=duels295';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=secrets194b';
 import {worldSize} from './worldtree-render-density.js?v=quality314';
 import {clearSceneryRoot} from './worldtree-field-dressing.js?v=field315';
-import {environmentScenery,environmentGrove} from './worldtree-environment-art.js?v=grove320';
+import {environmentScenery,environmentGrove} from './worldtree-environment-art.js?v=folio321';
 // Native pixel units. A prop's pivot is its feet, on the tile used by the simulation.
 const T=32, CELL=96, ORIGIN=85;
 const names='palace chapel rubble sign foot marsh falls hoist orchard oak fir hedge ashfir snag heath basalt limestone witchspire tank pipes sling drum cart leverbase weight plate oakLean orchardLow youngOak firLean ashLean splitSnag alder hedgeBloom basaltLow limeLow'.split(' ');
@@ -79,9 +79,9 @@ function sample(x,y,seed=0){
  v=Math.imul(v^(v>>>13),1274126177);return (v^(v>>>16))>>>0;
 }
 const themes={
- witch:{land:'#baaaa0',wild:'#503c60',verge:'#93828a',edge:'#675c69',light:'#b3a194',face:'#83717b',turf:'#a79694',turfLight:'#c1b0a1',bank:'#aa9690',path:'#cbb39e',wear:'#d2bba6',grit:'#a7958c'},
- hub:{land:'#a9c182',wild:'#66866c',verge:'#819d77',edge:'#64745e',light:'#d8c9a2',face:'#99a087',turf:'#91a477',turfLight:'#c0cb96',bank:'#b4ac83',path:'#dbcaa3',wear:'#e4d5af',grit:'#b8aa88'},
- works:{land:'#c9b68d',wild:'#788a82',verge:'#8e9b8b',edge:'#566c69',light:'#d0c0a0',face:'#8c9180',turf:'#b19f80',turfLight:'#dfcda2',bank:'#b9a383',path:'#d8be96',wear:'#e2caa1',grit:'#b4997a'}
+ witch:{land:'#baaaa0',wild:'#392449',verge:'#93828a',edge:'#675c69',light:'#b3a194',face:'#83717b',turf:'#a79694',turfLight:'#c1b0a1',bank:'#aa9690',path:'#cbb39e',wear:'#d2bba6',grit:'#a7958c'},
+ hub:{land:'#a9c182',wild:'#66866c',verge:'#619246',edge:'#64745e',light:'#d8c9a2',face:'#99a087',turf:'#91a477',turfLight:'#c0cb96',bank:'#b4ac83',path:'#dbcaa3',wear:'#e4d5af',grit:'#b8aa88'},
+ works:{land:'#c9b68d',wild:'#676583',verge:'#8e9b8b',edge:'#566c69',light:'#d0c0a0',face:'#8c9180',turf:'#b19f80',turfLight:'#dfcda2',bank:'#b9a383',path:'#d8be96',wear:'#e2caa1',grit:'#b4997a'}
 };
 export const tracks={
  witch:[
@@ -111,7 +111,7 @@ const yardObjects=[
 ];
 
 function outside(c,map,pal,w,h,view={x:0,y:0,w,h},art={}){
- const forest=!!art.elias319;
+ const forest=!!art.eliasAtlas;
  bx(c,view.x,view.y,view.w,view.h,forest&&map.id==='hub'?(environmentGrove(c,art)??'#426d60'):pal.wild);
  if(!forest)for(let y=Math.floor(view.y/23)*23;y<view.y+view.h;y+=23)for(let x=Math.floor(view.x/31)*31;x<view.x+view.w;x+=31){
   const n=sample(x,y,2),px=x+n%19,py=y+(n>>>8)%11;
@@ -128,7 +128,7 @@ function outside(c,map,pal,w,h,view={x:0,y:0,w,h},art={}){
  }else{
   for(let i=0;i<12;i++){
    const x=35+i*69,y=20+sample(i,3)%39;
-   line(c,[[x-22,y],[x-9,y-7],[x+3,y-6],[x+14,y-12]],'#867684',2);
+   line(c,[[x-22,y],[x-9,y-7],[x+3,y-6],[x+14,y-12]],'#6e3d67',2);
   }
  }
 }

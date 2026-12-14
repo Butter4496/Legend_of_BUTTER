@@ -1,9 +1,10 @@
-import {environmentHeritage} from './worldtree-environment-art.js?v=grove320';
-import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=elias319';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=folio321';
+import {environmentHeritage} from './worldtree-environment-art.js?v=folio321';
+import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=folio321';
 import {OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
-import {rect,stroke,polygon,sample,banks,bankRim,sideDoor} from './worldtree-fieldcraft-art.js?v=grove320';
+import {rect,stroke,polygon,sample,banks,bankRim,sideDoor} from './worldtree-fieldcraft-art.js?v=folio321';
 import {bowShelf,compassOpening} from './worldtree-neti.js?v=home100';
-import {restingBow} from './worldtree-relic-art.js?v=grove320';
+import {restingBow} from './worldtree-relic-art.js?v=folio321';
 
 const T=32,ink='#554846',beam='#82634e',honey='#cfaa78';
 const timber={floor:'#ad916f',edge:'#534c4a',stone:'#9b7b5f',shade:'#423e3d',light:'#c8a578'};
@@ -84,7 +85,7 @@ function windowPane(c,x,y){
 }
 function interior(c,map,art){
  const store=map.id==='netiStore';
- rect(c,0,0,800,544,'#3f393b');
+ masonryDepth(c,'timber');
  const clip=new Path2D();
  map.tiles.forEach((row,y)=>row.forEach((_,x)=>{if(floor(map,x,y))clip.rect(x*T,y*T,T,T);}));
  c.save();c.translate(0,6);c.fillStyle='#655246';c.fill(clip);c.restore();

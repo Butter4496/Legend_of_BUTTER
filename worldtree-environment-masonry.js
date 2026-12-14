@@ -1,5 +1,5 @@
-import {environmentSprite} from './worldtree-environment-art.js?v=grove320';
-import {materialPattern} from './worldtree-environment-tiles.js?v=elias319';
+import {environmentSprite} from './worldtree-environment-art.js?v=folio321';
+import {materialPattern} from './worldtree-environment-tiles.js?v=folio321';
 
 // Connected, pixel-registered masonry. These paints use the existing span and
 // threshold geometry; they do not invent extra platforms, doors or collisions.
@@ -18,7 +18,7 @@ export function templeWall(c,map,x,y,id,art){
  const beside=leftOpen||rightOpen;
  if(!north&&!south&&!beside)return;
  const profile=beside&&(north||south)?'corner':south?(x%3===0?'trim':'wall'):north?'sill':'jamb';
- if(art?.elias319){
+ if(art?.eliasAtlas){
   c.save();
   if(leftOpen&&!rightOpen&&profile==='jamb'){c.translate(2*left+32,0);c.scale(-1,1);}
   const drawn=environmentSprite(c,art,'regional',id+'_'+profile,left+16,top+32);
@@ -38,7 +38,7 @@ export function templeWall(c,map,x,y,id,art){
  if(open(x+1,y)){rect(c,left+29,top+4,3,28,edge);rect(c,left+29,top+2,3,2,light);}
 }
 export function masonryWall(c,art,left,right,feet,{sacred=false,height=32,battlements=true}={}){
- if(!art?.elias319)return false;
+ if(!art?.eliasAtlas)return false;
  const p=sacred?chapel:stone,w=right-left,top=feet-height;
  rect(c,left-1,top-2,w+2,height+6,p.edge);rect(c,left,top,w,height,p.face);
  for(let row=0,y=top+4;y<feet-4;y+=9,row++){
@@ -53,7 +53,7 @@ export function masonryWall(c,art,left,right,feet,{sacred=false,height=32,battle
  return true;
 }
 export function masonryBridge(c,art,id,left,right,top,height){
- if(!art?.elias319)return false;
+ if(!art?.eliasAtlas)return false;
  const w=right-left,bottom=top+height,wood=id!=='southwall',steel=id==='freightCut';
  rect(c,left-3,top,w+6,height+7,'#33355a');
  if(!wood){
@@ -68,7 +68,7 @@ export function masonryBridge(c,art,id,left,right,top,height){
    for(const x of [left,right-5]){rect(c,x-2,y-4,9,8,stone.shade);rect(c,x-2,y-5,9,3,stone.light);}
   }
  }else{
-  const p=steel?['#477a7d','#9cafa0','#d2d5b2','#365c63']:['#805c3e','#bf8c52','#e0b574','#4e5141'];
+  const p=steel?['#545476','#8c9fb5','#bde0db','#302841']:['#80434a','#cf7b43','#ffd27a','#49304a'];
   rect(c,left,top,w,height,p[0]);
   for(let x=left+1,i=0;x<right;x+=steel?16:9,i++){
    const board=Math.min(steel?14:7,right-x);rect(c,x,top+1,board,height-2,p[1]);rect(c,x,top+1,1,height-2,p[2]);

@@ -1,8 +1,10 @@
-import {environmentScenery} from './worldtree-environment-art.js?v=grove320';
-import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=elias319';
+import {drawVerges} from './worldtree-verges.js?v=folio321';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=folio321';
+import {environmentScenery} from './worldtree-environment-art.js?v=folio321';
+import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=folio321';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
-import {rect,polygon,stroke,sample,banks,bankRim,craft,sideDoor} from './worldtree-fieldcraft-art.js?v=grove320';
-import {erpin,twinkle} from './worldtree-journey-scenery.js?v=grove320';
+import {rect,polygon,stroke,sample,banks,bankRim,craft,sideDoor} from './worldtree-fieldcraft-art.js?v=folio321';
+import {erpin,twinkle} from './worldtree-journey-scenery.js?v=folio321';
 import {GLASS_RAIL,carriageX} from './worldtree-glass.js?v=reflect247';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {WINDOWS,windowLive} from './worldtree-crown.js?v=dungeons293';
@@ -14,7 +16,7 @@ const rooms=new Set(['palaceGarden','throneHall','sunPorch','nave']);
 export const courtScene=id=>rooms.has(id);
 export function courtPiece(c,art,key,x,y,scale=1){
  if(key==='tree'&&environmentScenery(c,art,'alder',x,y,scale))return;
- if(['pane','column','rose','throne'].includes(key)&&environmentScenery(c,art,key,x,y,scale))return;
+ if(environmentScenery(c,art,key==='table'?'teaTable':key,x,y,scale))return;
  const i=names.indexOf(key),size=Math.round(128*scale);
  drawWorldObject(c,art.court,i%4*128,Math.floor(i/4)*128,128,128,Math.round(x-size/2),Math.round(y-110*scale),size,size);
 }
@@ -69,20 +71,20 @@ function flagstones(c,clip,light=false,art={}){
 }
 function arch(c,x,base,width,height){
  const L=x-width/2,R=x+width/2,top=base-height;
- polygon(c,[[L-5,base],[L-5,top+19],[L+1,top+11],[x-8,top+5],[x,top-3],[x+9,top+5],[R,top+13],[R+5,top+23],[R+5,base]],'#adb1b1','#828b93');
- polygon(c,[[L,base],[L,top+22],[L+5,top+14],[x,top+3],[R-6,top+13],[R,top+23],[R,base]],'#7c8790');
+ polygon(c,[[L-5,base],[L-5,top+19],[L+1,top+11],[x-8,top+5],[x,top-3],[x+9,top+5],[R,top+13],[R+5,top+23],[R+5,base]],'#c7bdd0','#544263');
+ polygon(c,[[L,base],[L,top+22],[L+5,top+14],[x,top+3],[R-6,top+13],[R,top+23],[R,base]],'#564866');
  stroke(c,[[L-4,top+24],[L+1,top+15],[x,top],[R-1,top+15],[R+4,top+23]],'#e0dcca',2);
  for(const side of [-1,1]){
   const xx=x+side*(width/2+2);rect(c,xx-4,base-5,8,4,'#c4c5b8');rect(c,xx-4,top+23,8,3,'#d3d2bf');
  }
 }
 function galleryWall(c,art,x,y,w,h,spacing=74){
- rect(c,x,y,w,h,'#a7aeb1');rect(c,x,y+3,w,3,'#d0d1c7');
+ rect(c,x,y,w,h,'#b1aed1');rect(c,x,y+3,w,3,'#fff0cf');
  for(let yy=y+13;yy<y+h-4;yy+=13){
-  stroke(c,[[x,yy],[x+w,yy]],yy%2?'#acb4b6':'#99a1a7');
-  for(let xx=x+((yy-y)%3)*13+6;xx<x+w;xx+=44)rect(c,xx,yy-8,1,8,'#a0a8ad');
+  stroke(c,[[x,yy],[x+w,yy]],yy%2?'#ccc9df':'#9187a0');
+  for(let xx=x+((yy-y)%3)*13+6;xx<x+w;xx+=44)rect(c,xx,yy-8,1,8,'#938ba7');
  }
- rect(c,x,y+h-9,w,9,'#9ba4a8');rect(c,x,y+h-10,w,2,'#d3d1c5');
+ rect(c,x,y+h-9,w,9,'#6e6389');rect(c,x,y+h-10,w,2,'#ffe8be');
  for(let xx=x+spacing/2;xx<x+w-6;xx+=spacing)courtPiece(c,art,'pane',xx,y+h-7,Math.min(1.04,(h-6)/105));
 }
 function grass(c){
@@ -139,8 +141,9 @@ function royalGarden(c,map,art){
   for(const d of [-1,1])craft(c,art,'daisy',a+d*22,b+4,.5);
  }
  const land=(x,y)=>map.tiles[y]?.[x]==='.';
- const frame=banks(c,map,land,marble,4,map.exits.filter(e=>e.to==='hub'));
+ const frame=banks(c,map,land,marble,4,map.exits.filter(e=>e.face==='down'));
  flagstones(c,frame.clip,false,art);bankRim(c,frame,'#e2dcc6');eastCloister(c);
+ drawVerges(c,map,art);
  // The old tree sits in a raised oval of turf, as in the original inner court.
  const x=368,y=254;ellipse(c,x,y+6,83,35,'#9a9d8e');ellipse(c,x,y+1,84,34,'#e1d9bb','#a5a894');
  ellipse(c,x,y-1,77,29,'#79bd55','#b4bd97');ellipse(c,x-4,y-6,64,21,'#a3db58');
@@ -157,33 +160,27 @@ function carpet(c,pts,width){
 }
 function flag(c,x,y,high){
  stroke(c,[[x-16,y],[x+16,y]],'#a09077',3);
- polygon(c,[[x-12,y+2],[x+12,y+2],[x+11,y+high-5],[x+6,y+high-6],[x,y+high],[x-6,y+high-6],[x-11,y+high-5]],'#99b0a2','#7d938a');
- stroke(c,[[x-8,y+5],[x-8,y+high-8],[x,y+high-4],[x+8,y+high-8],[x+8,y+5]],'#d5c49b');
+ polygon(c,[[x-12,y+2],[x+12,y+2],[x+11,y+high-5],[x+6,y+high-6],[x,y+high],[x-6,y+high-6],[x-11,y+high-5]],'#27968e','#3e4f68');
+ stroke(c,[[x-8,y+5],[x-8,y+high-8],[x,y+high-4],[x+8,y+high-8],[x+8,y+5]],'#ffc865');
  diamond(c,x,y+15,3,5,'#e7d2a3');
 }
 function cloisterShell(c,map,art){
  const church=map.id==='nave',hall=map.id==='throneHall',ground=(x,y)=>map.tiles[y]?.[x]==='.';
  // The playable floor meets masonry on each north edge. Windows rest on
  // those sills, including the high altar, alcoves and recessed side doors.
- rect(c,0,0,800,544,church?'#7e8991':'#888d90');
- for(let y=1;y<544;y+=16){
-  const offset=y%3*17;
-  for(let x=-52+offset;x<800;x+=49){
-   const k=sample(x,y);polygon(c,[[x+1,y+1],[x+46,y],[x+48,y+3],[x+47,y+14],[x+3,y+15],[x,y+12]],k%4===0?'#8e9698':k%4===1?'#899397':'#848f94');
-  }
- }
+ masonryDepth(c,'palace');
  for(let ty=0;ty<17;ty++)for(let tx=0;tx<25;tx++){
   if(!ground(tx,ty)||ground(tx,ty-1))continue;
   let end=tx+1;while(ground(end,ty)&&!ground(end,ty-1))end++;
   const x=tx*T,y=ty*T,w=(end-tx)*T,h=ty<=5?92:ty<=8?65:39;
-  rect(c,x-3,y-h-2,w+6,h+4,'#8b969c');rect(c,x,y-h,w,h,'#a7afb2');
+  rect(c,x-3,y-h-2,w+6,h+4,'#51436a');rect(c,x,y-h,w,h,'#b7b6d3');
   for(let yy=y-h+6;yy<y-4;yy+=13){
    const offset=Math.abs(yy)%3*11;
-   rect(c,x,yy,w,1,'#a0a9aa');
-   for(let xx=x+offset;xx<x+w;xx+=34)rect(c,xx,yy-7,1,7,'#96a1a5');
+   rect(c,x,yy,w,1,'#9d96bd');
+   for(let xx=x+offset;xx<x+w;xx+=34)rect(c,xx,yy-7,1,7,'#9187ae');
   }
-  rect(c,x,y-h,w,3,'#cbd0c5');
-  rect(c,x,y-12,w,12,'#9ca5a6');rect(c,x,y-12,w,2,'#d3d5c7');rect(c,x,y-3,w,3,'#858e91');
+  rect(c,x,y-h,w,3,'#fff7cf');
+  rect(c,x,y-12,w,12,'#7d759c');rect(c,x,y-12,w,2,'#fff1bc');rect(c,x,y-3,w,3,'#51436a');
   const width=end-tx;
   if(ty<=8&&width>=2){
    const count=Math.max(1,Math.floor(w/(church?76:64))),spacing=w/count;
@@ -193,7 +190,7 @@ function cloisterShell(c,map,art){
     if(church||hall){
      const yy=y-h+12;
      c.beginPath();c.moveTo(a-spacing/2,yy+18);c.quadraticCurveTo(a-spacing*.35,yy+4,a,yy-6);
-     c.quadraticCurveTo(a+spacing*.38,yy+4,a+spacing/2,yy+18);c.strokeStyle='#959fa5';c.lineWidth=3;c.stroke();
+     c.quadraticCurveTo(a+spacing*.38,yy+4,a+spacing/2,yy+18);c.strokeStyle='#786893';c.lineWidth=3;c.stroke();
     }
    }
   }else if(width>=2){

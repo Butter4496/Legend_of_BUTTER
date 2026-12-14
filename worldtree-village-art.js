@@ -1,8 +1,9 @@
-import {environmentSprite,environmentFurniture} from './worldtree-environment-art.js?v=grove320';
-import {materialFill} from './worldtree-environment-tiles.js?v=elias319';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=folio321';
+import {environmentSprite,environmentFurniture} from './worldtree-environment-art.js?v=folio321';
+import {materialFill} from './worldtree-environment-tiles.js?v=folio321';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=grove320';
+import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=folio321';
 import {warmWrap} from './worldtree-pantry-art.js?v=crag76';
 
 const T=32,TAU=2*Math.PI;
@@ -45,10 +46,7 @@ function vines(c,x,y){
  for(let i=1;i<pts.length;i++){const [a,b]=pts[i],v=i%2?1:-1;polygon(c,[[a,b],[a+2,b+4*v],[a+7,b+6*v],[a+6,b+2*v]],i%3?'#87a680':'#a1b28b');}
 }
 function kitchenShell(c,map){
- rect(c,0,0,800,544,'#382b3c');
- for(let y=-4;y<544;y+=21)for(let x=-24+(y%3)*11;x<800;x+=47){
-  const k=sample(x,y);polygon(c,[[x+2,y+2],[x+42,y],[x+46,y+3],[x+42,y+19],[x+5,y+18]],k%3?'#453246':'#483444');
- }
+ masonryDepth(c,'timber');
  const open=(x,y)=>map.tiles[y]?.[x]==='.';
  for(let y=0;y<17;y++)for(let x=0;x<25;x++){
   if(!open(x,y)||open(x,y-1))continue;

@@ -6,11 +6,11 @@ import {SCENES} from './worldtree-journey-world.js?v=purpose316';
 import {remainingPatrol} from './worldtree-journey-combat.js?v=purpose316';
 import {SEAMSTRESSES,seamstressHome} from './worldtree-shroud.js?v=hop244';
 import {BOSS_WALK_SHEETS} from './worldtree-boss-walk.js?v=walk306';
-import {ELIAS_SIZE} from './worldtree-elias-cells.js?v=elias319';
+import {ELIAS_SIZE} from './worldtree-elias-cells.js?v=folio321';
 
 const elias='worldtree-elias/';
 const paths={
- elias319:'worldtree-environment/elias319.png',
+ eliasAtlas:'worldtree-environment/elias321.png',
  ...Object.fromEntries(Object.entries({staff:'opal',bow:'neti',sword:'ifrit',rope:'belita',shroud:'shady',crown:'erpin',uros:'uros'}).map(([id,name])=>[BOSS_WALK_SHEETS[id],'worldtree-plush/boss-walk306/'+name+'.webp'])),
  ifritCombat:'worldtree-plush/ifrit305/atlas.webp',
  relicCast:'worldtree-plush/cast300/atlas.webp',
@@ -34,7 +34,7 @@ const regionSheets={belitien:['town'],witchpalace:['town'],palace:['court'],chap
 const characterSheets={mistletoe:'npcs',erpin:'queenHome',royalErpin:'queenHome',eshur:'npcs',gabia:'npcs',naia:'npcs',ifrit:'npcs',posher:'npcs',wardPosher:'npcs',belita:'npcs',maison:'npcs',sari:'npcs',veroo:'npcs'};
 const siteSheets={secretBow:['foundry'],highpass:['cloudpass'],dispensary:['apothecary'],refuge:['apothecary'],ashmarket:['apothecary'],stackroom:['apothecary'],belfry:['apothecary'],loomhouse:['loomwork','mire','ghosts'],reedgate:['mire','town'],watchmere:['mire'],dyeYard:['mire'],hedgepath:['mire'],lake:['lakeside'],falls:['lakeside'],foot:['lakeside','cloudpass'],hub:['village','trail'],works:['trail','yard'],switchyard:['yard'],freightCut:['foundry'],hearth:['cavern'],basaltRun:['cavern','cloudpass'],gabiaHall:['cavern']};
 const basics=['butter','treasures','scenery','craft'];
-const optional=new Set(['elias319','uros','studies','relicCast','relicNetiGear','relicShadyGear','ifritCombat',...Object.values(BOSS_WALK_SHEETS)]);
+const optional=new Set(['eliasAtlas','uros','studies','relicCast','relicNetiGear','relicShadyGear','ifritCombat',...Object.values(BOSS_WALK_SHEETS)]);
 export const treasureBounds=[[11,4,33,57],[3,11,58,42],[5,3,51,57],[3,6,60,44],[3,6,59,53],[2,15,60,25]];
 
 export function sceneSheets(s,scene=s.scene,opening=false){
@@ -90,7 +90,7 @@ export function createArtLibrary(){
    try{
     const read=path=>imageAt(path,attempt,priority);
     const sheet=key==='butter'?await read('./assets/worldtree-plush/native187/butter.png'):await read('./assets/'+paths[key]);
-    if(key==='elias319'&&(sheet.naturalWidth!==ELIAS_SIZE[0]||sheet.naturalHeight!==ELIAS_SIZE[1]))throw Error('Invalid Elias atlas');
+    if(key==='eliasAtlas'&&(sheet.naturalWidth!==ELIAS_SIZE[0]||sheet.naturalHeight!==ELIAS_SIZE[1]))throw Error('Invalid Elias atlas');
     if(key==='butter'&&(sheet.naturalWidth!==1512||sheet.naturalHeight!==1024))throw Error('Invalid common Butter atlas');
     if(key==='npcs'&&(sheet.naturalWidth!==512||sheet.naturalHeight!==3840))throw Error('Invalid native NPC atlas');
     if(key==='relicCast'&&(sheet.naturalWidth!==512||sheet.naturalHeight!==768))throw Error('Invalid resident atlas');
@@ -131,10 +131,10 @@ export function createArtLibrary(){
   return missing.length?Promise.all(missing.map(key=>request(key).catch(()=>environmentFailures.add(key)))):null;
  }
  function together(main,extra){return main||extra?Promise.all([main,extra]):null;}
- function prepare(s,opening=false){return together(batch(sceneSheets(s,s.scene,opening)),environment(['elias319']));}
- function prepareAll(){return together(batch(['butter',...Object.keys(paths).filter(key=>!optional.has(key))]),environment(['elias319']));}
+ function prepare(s,opening=false){return together(batch(sceneSheets(s,s.scene,opening)),environment(['eliasAtlas']));}
+ function prepareAll(){return together(batch(['butter',...Object.keys(paths).filter(key=>!optional.has(key))]),environment(['eliasAtlas']));}
  function warm(s,scene){
-  for(const key of [...sceneSheets(s,scene),'elias319']){
+  for(const key of [...sceneSheets(s,scene),'eliasAtlas']){
    if(art[key]||pending.has(key)||warmFailures.has(key)||environmentFailures.has(key))continue;
    request(key,'low').catch(()=>warmFailures.add(key));
   }

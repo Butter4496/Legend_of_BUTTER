@@ -1,9 +1,9 @@
-import {environmentGrove} from './worldtree-environment-art.js?v=grove320';
+import {environmentGrove} from './worldtree-environment-art.js?v=folio321';
 import {SOUTH_FIELD} from './worldtree-openfield-layout.js?v=purpose316';
-import {rootedScenery} from './worldtree-journey-scenery.js?v=grove320';
-import {drawGrove} from './worldtree-groves.js?v=grove320';
-import {craft,rect,stroke,sample} from './worldtree-fieldcraft-art.js?v=grove320';
-import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=elias319';
+import {rootedScenery} from './worldtree-journey-scenery.js?v=folio321';
+import {drawGrove} from './worldtree-groves.js?v=folio321';
+import {craft,rect,stroke,sample} from './worldtree-fieldcraft-art.js?v=folio321';
+import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=folio321';
 const T=32;
 // Trace only the outside edges of a terrain region. Internal tile boundaries
 // never become cliff faces, grass plinths or lines across the stream.
@@ -51,8 +51,8 @@ function road(c,points,width,ink){
 function fences(c){
  for(const [x,y]of SOUTH_FIELD.fence){
   const left=x*T,foot=(y+.78)*T;
-  for(const h of [12,5]){stroke(c,[[left,foot-h],[left+T,foot-h]],'#78634e',4);stroke(c,[[left,foot-h-1],[left+T,foot-h-1]],'#c2a577',2);}
-  for(const px of [left,left+T]){rect(c,px-2,foot-20,5,23,'#79644e');rect(c,px-1,foot-20,3,20,'#b5986c');rect(c,px-2,foot-22,5,3,'#d7bc89');}
+  for(const h of [12,5]){stroke(c,[[left,foot-h],[left+T,foot-h]],'#633d50',4);stroke(c,[[left,foot-h-1],[left+T,foot-h-1]],'#e69b57',2);}
+  for(const px of [left,left+T]){rect(c,px-2,foot-20,5,23,'#79644e');rect(c,px-1,foot-20,3,20,'#c7744e');rect(c,px-2,foot-22,5,3,'#ffe790');}
  }
 }
 export function openFieldFloor(c,map,art,{walls,bridge}){

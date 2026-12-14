@@ -1,17 +1,17 @@
-import {drawGrove} from './worldtree-groves.js?v=grove320';
-import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=elias319';
+import {drawGrove} from './worldtree-groves.js?v=folio321';
+import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=folio321';
 import {OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {FIELD_SIZE,MONSTER_SCALE} from './worldtree-monster-style.js?v=actors183';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {packTell,packBody} from './worldtree-highpass-art.js?v=grove320';
-import {patrolTell,patrolBody} from './worldtree-patrol-art.js?v=grove320';
-import {lakePiece,lakeDepth,lakeBeyond,lakeBotanics,school,wetArch,lakeLock,lakeChannel} from './worldtree-lakeside-art.js?v=grove320';
+import {packTell,packBody} from './worldtree-highpass-art.js?v=folio321';
+import {patrolTell,patrolBody} from './worldtree-patrol-art.js?v=folio321';
+import {lakePiece,lakeDepth,lakeBeyond,lakeBotanics,school,wetArch,lakeLock,lakeChannel} from './worldtree-lakeside-art.js?v=folio321';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {roadRuns} from './worldtree-passages.js?v=secrets194b';
-import {craft,banks,bankRim,localDetails,refugeHouse} from './worldtree-fieldcraft-art.js?v=grove320';
+import {craft,banks,bankRim,localDetails,refugeHouse} from './worldtree-fieldcraft-art.js?v=folio321';
 import {FORD,SLUICES,LAKE_CHANNEL} from './worldtree-journey-world.js?v=purpose316';
 import {fordGap,freeWater,sluiceLift,weightPosition,weightApproach} from './worldtree-river.js?v=purpose316';
-import {rootedScenery,twinkle} from './worldtree-journey-scenery.js?v=grove320';
+import {rootedScenery,twinkle} from './worldtree-journey-scenery.js?v=folio321';
 import {foePosition} from './worldtree-journey-combat.js?v=purpose316';
 import {drawMonsterFrame} from './worldtree-monster-frame.js?v=ground205';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
@@ -46,17 +46,17 @@ function cliff(c,x,y,w,h,col){
 }
 function cascade(c,x,y,w,h,far=false){
  const p=colors.falls;cliff(c,x-13,y-7,w+26,24,p);
- poly(c,[[x,y],[x+w,y-2],[x+w-1,y+h*.6],[x+w+7,y+h-2],[x+w-2,y+h+2],[x+5,y+h+3],[x-5,y+h-1],[x+1,y+h*.63]],far?'#52bfe7':'#73dcf2','#6b979a');
+ poly(c,[[x,y],[x+w,y-2],[x+w-1,y+h*.6],[x+w+7,y+h-2],[x+w-2,y+h+2],[x+5,y+h+3],[x-5,y+h-1],[x+1,y+h*.63]],far?'#40bceb':'#81e9f9','#20508c');
  for(let i=3;i<w-2;i+=5){const shift=n(i,4)%11;line(c,[[x+i,y+2],[x+i+1,y+h*.4],[x+i-2,y+h-4-shift]],i%2?'#edfff6':'#39a9dd',i%3?2:3);}
  for(let i=-2;i<=w+2;i+=7)oval(c,x+i,y+h,7,2+(i+7)%3,'#e2fff4');
 }
 function boards(c,x,y,w,h){
- poly(c,[[x,y+3],[x+w,y+3],[x+w-2,y+h+5],[x+2,y+h+5]],'#756756','#615b51');
+ poly(c,[[x,y+3],[x+w,y+3],[x+w-2,y+h+5],[x+2,y+h+5]],'#78414b','#432840');
  for(let i=0;i<h;i+=7){
-  pixel(c,x,y+i,w,6,i%3?'#b9a27c':'#c5ad83');pixel(c,x+2,y+i,w-4,1,'#d7c398');
-  if(i%2)line(c,[[x+w*.34,y+i+4],[x+w*.51,y+i+3],[x+w*.69,y+i+3]],'#9a886b');
+  pixel(c,x,y+i,w,6,i%3?'#c07a47':'#e59554');pixel(c,x+2,y+i,w-4,1,'#ffd77c');
+  if(i%2)line(c,[[x+w*.34,y+i+4],[x+w*.51,y+i+3],[x+w*.69,y+i+3]],'#9d5141');
  }
- for(const dx of [3,w-5])for(const dy of [0,h-6]){pixel(c,x+dx-2,y+dy-3,5,9,'#7c705c');oval(c,x+dx,y+dy-3,3,2,'#debc86');}
+ for(const dx of [3,w-5])for(const dy of [0,h-6]){pixel(c,x+dx-2,y+dy-3,5,9,'#613842');oval(c,x+dx,y+dy-3,3,2,'#debc86');}
 }
 function ledge(c,x,y,w,h){
  poly(c,[[x,y],[x+w*.3,y-7],[x+w*.61,y-6],[x+w*.83,y-10],[x+w,y-5],[x+w-5,y+h],[x+w*.7,y+h+3],[x+w*.32,y+h-2],[x+4,y+h+2]],'#76636a','#544c59');
@@ -173,7 +173,7 @@ export function riverFloor(c,map,art){
 function spray(c,s,x,y,w){
  for(let i=0;i<8;i++){
   const xx=x+i*w/8,phase=(s.clock*.65+i*.27)%1;
-  line(c,[[xx,y+phase*12],[xx+2,y+phase*12+3]],'#bad6c7',1);pixel(c,xx+1,y+14,3,1,'#e0e5c9');
+  line(c,[[xx,y+phase*12],[xx+2,y+phase*12+3]],'#96ebf4',1);pixel(c,xx+1,y+14,3,1,'#e0e5c9');
  }
 }
 function railGate(c,s){

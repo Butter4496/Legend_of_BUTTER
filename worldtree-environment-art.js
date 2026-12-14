@@ -1,19 +1,26 @@
-import {ELIAS_CELLS} from './worldtree-elias-cells.js?v=elias319';
+import {ELIAS_CELLS} from './worldtree-elias-cells.js?v=folio321';
 import {FOREST_ATLAS,ARCHITECTURE_ATLAS,PROPS_ATLAS,REGIONAL_ATLAS,HERITAGE_ATLAS} from './worldtree-environment-data.js?v=assets318';
 
+// Exclude suspended decorations, wall fixtures and moving/raised parts.
+const grounded=new Set(['retort','phialCase','press','witchSeat','stove','hopper','cabinet','pylon','teaTable','lyre','stoneIdol','pedestal','trolley_up','trolley_down','trolley_left','trolley_right']);
 const aliases={basaltLow:'basalt',limeLow:'limestone'};
 const collections={heritage:[HERITAGE_ATLAS,'heritage318'],regional:[REGIONAL_ATLAS,'regional318'],forest:[FOREST_ATLAS,'forest318'],architecture:[ARCHITECTURE_ATLAS,'architecture318'],props:[PROPS_ATLAS,'props318']};
 export function environmentSprite(c,art,collection,name,x,feet,scale=1,bounds=null){
  const [atlas,key]=collections[collection]??[];
  const cell=ELIAS_CELLS[name];
- if(art?.elias319?.naturalWidth&&cell){
+ if(art?.eliasAtlas?.naturalWidth&&cell){
   const [sx,sy,w,h,px,py]=cell;
   const [bw,bh]=bounds??atlas?.frames[name]?.size??[2*w,2*h];
   const k=Math.min(bw/w,bh/h)*scale;
   // Snap the endpoints independently, keeping the threshold at the same pixel.
   const smooth=c.imageSmoothingEnabled;
   c.imageSmoothingEnabled=false;
-  c.drawImage(art.elias319,sx,sy,w,h,Math.round(x-px*k),Math.round(feet-py*k),Math.round(w*k),Math.round(h*k));
+  if(grounded.has(name)){
+   const cx=Math.round(x),y=Math.round(feet),r=Math.round(w*k*.42),ink=c.fillStyle;
+   c.fillStyle='#301b4c32';c.fillRect(cx-r,y-3,2*r,5);c.fillRect(cx-r+4,y+2,2*r-8,2);
+   c.fillStyle='#301b4c40';c.fillRect(cx-r+3,y-2,2*r-6,3);c.fillStyle=ink;
+  }
+  c.drawImage(art.eliasAtlas,sx,sy,w,h,Math.round(x-px*k),Math.round(feet-py*k),Math.round(w*k),Math.round(h*k));
   c.imageSmoothingEnabled=smooth;
   return true;
  }
@@ -37,7 +44,7 @@ export const ENV_GROVE_BACKING_BYTES=256*192*4;
 // A seamless forest floor. Only the planted trees above it have crowns:
 // no cut-off tree tiles under a root or across a bend in the road.
 export function environmentGrove(c,art){
- const sheet=art?.elias319;if(!sheet?.naturalWidth)return null;
+ const sheet=art?.eliasAtlas;if(!sheet?.naturalWidth)return null;
  if(groves.has(sheet))return groves.get(sheet);
  try{
   const cv=document.createElement('canvas');cv.width=256;cv.height=192;const q=cv.getContext('2d');

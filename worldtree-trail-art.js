@@ -1,22 +1,23 @@
-import {marshBanks,marshTrees} from './worldtree-mire-art.js?v=grove320';
-import {drawGrove} from './worldtree-groves.js?v=grove320';
-import {environmentScenery} from './worldtree-environment-art.js?v=grove320';
-import {masonryWall,masonryBridge} from './worldtree-environment-masonry.js?v=grove320';
-import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=elias319';
+import {drawVerges} from './worldtree-verges.js?v=folio321';
+import {marshBanks,marshTrees} from './worldtree-mire-art.js?v=folio321';
+import {drawGrove} from './worldtree-groves.js?v=folio321';
+import {environmentScenery} from './worldtree-environment-art.js?v=folio321';
+import {masonryWall,masonryBridge} from './worldtree-environment-masonry.js?v=folio321';
+import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=folio321';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
-import {banks,bankRim,craft,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=grove320';
-import {rootedScenery,sceneryVariant,twinkle,outsideRoom,roadExtensions} from './worldtree-journey-scenery.js?v=grove320';
+import {banks,bankRim,craft,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=folio321';
+import {rootedScenery,sceneryVariant,twinkle,outsideRoom,roadExtensions} from './worldtree-journey-scenery.js?v=folio321';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=secrets194b';
 import {waterways,streamWidth,streamDistance,freightGap,millDeck,orchardBridge,yardCrossing} from './worldtree-journey-trails.js?v=purpose316';
 import {clearSceneryRoot} from './worldtree-field-dressing.js?v=field315';
 import {SOUTH_FIELD} from './worldtree-openfield-layout.js?v=purpose316';
-import {openFieldFloor} from './worldtree-openfield-art.js?v=grove320';
+import {openFieldFloor} from './worldtree-openfield-art.js?v=folio321';
 
 const T=32,TAU=2*Math.PI;
 const indices={tower:0,cooling:2,pylon:3,freightBrake:4,reedBoat:6,mill:7,thorn:8,wicket:10,millCup:11};
 function piece(c,art,id,x,feet,size=1){
  const cell={tower:'turret',cooling:'cooler',thorn:'splitSnag'}[id];
- if(cell&&environmentScenery(c,art,cell,x,feet,size))return;
+ if(environmentScenery(c,art,cell??({freightBrake:'brake',mill:'riverMill'})[id]??id,x,feet,size))return;
  const i=indices[id],w=Math.round(96*size);
  drawWorldObject(c,art.trail,i%4*96,Math.floor(i/4)*96,96,96,Math.round(x-w/2),Math.round(feet-85*size),w,w);
 }
@@ -26,9 +27,9 @@ function oval(c,x,y,rx,ry,color){
 }
 const palettes={
  southwall:{far:'#95ac7f',shadow:'#809875',meadow:'#a8bd83',grass:'#91a775',spark:'#c5cf99',rim:'#b5bd91',bank:'#87987a',side:'#6f856e',soil:'#b8aa83',path:'#d8c49a',dust:'#e3d2a9',deep:'#69958c',water:'#81aa9b',ripple:'#aec7ad'},
- freightCut:{far:'#abb19c',shadow:'#98a38e',meadow:'#c5b491',grass:'#b29e80',spark:'#d9c69e',rim:'#c0b99c',bank:'#8c9b8e',side:'#6c807b',soil:'#b19e80',path:'#d4bb94',dust:'#e0caa3',deep:'#648e90',water:'#80a3a0',ripple:'#b3c4ad'},
- millRace:{far:'#8ba18a',shadow:'#788f7c',meadow:'#a9b78d',grass:'#8fa382',spark:'#c4cda5',rim:'#bfbea0',bank:'#819388',side:'#657d75',soil:'#afa583',path:'#cec4a1',dust:'#e4d5af',deep:'#598f8c',water:'#7da99f',ripple:'#b9d2b8'},
- fenroad:{far:'#788683',shadow:'#667778',meadow:'#a7aa8c',grass:'#909b80',spark:'#c2c5a4',rim:'#b5b49a',bank:'#829286',side:'#637975',soil:'#a69c83',path:'#c2b396',dust:'#d5c7a5',deep:'#688687',water:'#809c98',ripple:'#a5b5a8'}
+ freightCut:{far:'#9a8467',shadow:'#8b715e',meadow:'#c5b491',grass:'#b29e80',spark:'#d9c69e',rim:'#c0b99c',bank:'#8c9b8e',side:'#6c807b',soil:'#b19e80',path:'#d4bb94',dust:'#e0caa3',deep:'#2b5581',water:'#3382a0',ripple:'#7ddadf'},
+ millRace:{far:'#58865a',shadow:'#4a775c',meadow:'#a9b78d',grass:'#8fa382',spark:'#c4cda5',rim:'#bfbea0',bank:'#819388',side:'#657d75',soil:'#afa583',path:'#cec4a1',dust:'#e4d5af',deep:'#22689c',water:'#329fd1',ripple:'#7be5ee'},
+ fenroad:{far:'#788683',shadow:'#667778',meadow:'#a7aa8c',grass:'#909b80',spark:'#c2c5a4',rim:'#b5b49a',bank:'#829286',side:'#637975',soil:'#a69c83',path:'#c2b396',dust:'#d5c7a5',deep:'#235675',water:'#267987',ripple:'#54b6ab'}
 };
 export const routes={
  southwall:SOUTH_FIELD.routes,
@@ -255,6 +256,7 @@ export function trailFloor(c,map,art){
  if(id==='fenroad')marshBanks(c,map,art);
  const shore=banks(c,map,land,{rock:pal.bank,dark:pal.side,lip:pal.rim,foam:pal.ripple},id==='fenroad'?4:6,map.exits.filter(e=>e.road));
  c.save();c.clip(shore.clip);patternedFootpath(c,map,pal,art);if(id==='freightCut')freightRails(c);c.restore();bankRim(c,shore,pal.spark);grassEdge(c,map,shore,pal);
+ if(id==='freightCut')drawVerges(c,map,art);
  if(id==='southwall')bridge(c,id,9*T+5,14*T-5,8*T+1,T-1,art);
  else if(id==='freightCut'){
   bridge(c,id,10*T-2,15*T+3,11*T+1,2*T-2,art);

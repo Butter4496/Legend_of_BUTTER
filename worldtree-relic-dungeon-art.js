@@ -1,14 +1,15 @@
-import {templeWall} from './worldtree-environment-masonry.js?v=grove320';
-import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=elias319';
+import {vaultDepth,vaultInlay} from './worldtree-room-backdrop.js?v=folio321';
+import {templeWall} from './worldtree-environment-masonry.js?v=folio321';
+import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=folio321';
 import {relicConduit} from './worldtree-relic-layout.js?v=layout312';
-import {environmentProp} from './worldtree-environment-art.js?v=grove320';
+import {environmentProp} from './worldtree-environment-art.js?v=folio321';
 import {worldSize} from './worldtree-render-density.js?v=quality314';
 import {foeHitAlpha} from './worldtree-foe-hurt.js?v=combat201';
 import {relicCastFrame,relicCastPose} from './worldtree-relic-cast-art.js?v=cycles308';
 import {ifritCombatFrame} from './worldtree-ifrit-art.js?v=cycles308';
 import {bossWalkFrame} from './worldtree-boss-walk.js?v=walk306';
 import {npcFrame,residentShadow} from './worldtree-npc-art.js?v=duels295';
-import {erpin} from './worldtree-journey-scenery.js?v=grove320';
+import {erpin} from './worldtree-journey-scenery.js?v=folio321';
 import {RELIC_DUNGEONS,relicGiftReady,relicDeviceCleared,relicBossPosition,relicLampLifts} from './worldtree-relic-dungeons.js?v=purpose316';
 import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=purpose316';
 import {bossOpen} from './worldtree-boss-cycles.js?v=cycles308';
@@ -31,11 +32,11 @@ const ink='#373236',cream='#f4dfad',muted='#75685d';
 export function relicFloor(c,map,art){
  const room=map.relicDungeon;if(!room)return false;
  const [wall,floor]=palette[room.id];
- const {width,height}=worldSize(c);box(c,0,0,width,height,wall);
+ const {width,height}=worldSize(c);if(art?.eliasAtlas)vaultDepth(c,map,art,room.id);else box(c,0,0,width,height,wall);
  for(const [y,row] of map.tiles.entries())for(const [x,tile] of row.entries()){
   const l=x*T,t=y*T;
   if(tile!=='.'){
-   if(art?.elias319){templeWall(c,map,x,y,room.id,art);continue;}
+   if(art?.eliasAtlas){templeWall(c,map,x,y,room.id,art);continue;}
    const adjacent=map.tiles[y+1]?.[x]==='.'||map.tiles[y-1]?.[x]==='.'||row[x-1]==='.'||row[x+1]==='.';
    if(!adjacent){
     if((x+y)%3===0)box(c,l+7,t+15,16,2,'#1b192421');
@@ -63,12 +64,8 @@ export function relicFloor(c,map,art){
    box(c,l+7,t+11,5,2,'#33283135');box(c,l+17,t+22,3,1,'#fff1ce45');
    if(room.id==='shroud'){box(c,l+8,t+22,2,7,'#526d5a');box(c,l+10,t+20,4,3,'#adc79b');}
   }
-  if(room.part==='boss'&&x>=9&&x<=15&&y>=6&&y<=11){
-   const seam='#f2d1a54c';
-   if(x===9||x===15)box(c,l+(x===9?20:11),t,2,T,seam);
-   if(y===6||y===11)box(c,l,t+(y===6?16:10),T,2,seam);
-  }
  }
+ if(art?.eliasAtlas)vaultInlay(c,map,room.id,art);
  return true;
 }
 function jewel(c,x,y,color,size=8){
@@ -117,18 +114,23 @@ export function relicProp(c,s,map,obj,x,y,art,treasure){
   return true;
  }
  if(obj.kind==='relicSign'){
+  if(environmentProp(c,art,'relicSign',x,y))return true;
   box(c,x-3,y-15,6,15,ink);box(c,x-12,y-26,24,15,ink);box(c,x-10,y-24,20,11,color);
   box(c,x-6,y-20,12,2,cream);box(c,x-6,y-16,8,1,cream);return true;
  }
  if(obj.kind!=='relicPedestal')return false;
+ if(!environmentProp(c,art,'pedestal',x,y)){
  path(c,[[x-12,y],[x-10,y-10],[x+10,y-10],[x+12,y]],muted,ink);
  studs(c,x,y-11,color);
+ }
  if(relicGiftReady(s,room))treasure(c,art,room.id,x,y-12,34);
  else jewel(c,x,y-20,'#59505c',7);
  return true;
 }
 function device(c,at,tool,color,lit,art){
  const [x,y]=center(at),glow=lit?'#d0e5a1':color;
+ const model={bow:lit?'bowLit':'plate',sword:'rock',rope:'cleat',crown:'prism',shroud:'eye'}[tool];
+ if(model&&environmentProp(c,art,tool==='bow'?model:model+(lit?'Lit':'Idle'),x,y+(tool==='bow'?9:13)))return;
  if(tool==='bow'){
   path(c,[[x-13,y-6],[x+13,y-6],[x+13,y+9],[x-13,y+9]],lit?'#afbb8c':'#8f7a62',ink);
   box(c,x-10,y-4,20,2,'#e3c995');box(c,x-4,y-1,8,6,lit?'#dae4b0':'#cfb48b');return;
@@ -175,8 +177,10 @@ export function relicUnder(c,s,map,quiet,art){
   for(const [i,side] of ['west','east'].entries()){
    const x=i?17:7,lit=s.dungeons?.seals.has(room.id+'-'+side);
    const px=x*T+16,py=9*T+16;
+   if(!environmentProp(c,art,lit?'sealLit':'sealIdle',px,py+12)){
    box(c,px-12,py+4,24,10,'#342b3999');box(c,px-9,py+3,18,7,color);
    jewel(c,px,py,lit?'#d8e4ac':color);
+   }
    for(let n=1;n<=3;n++)box(c,px+(i?1:-1)*n*10-2,py+9,4,2,lit?'#d8e4ac':color+'90');
   }
   return;

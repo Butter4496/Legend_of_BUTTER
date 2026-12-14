@@ -1,5 +1,5 @@
-import {rect,stroke,polygon} from './worldtree-fieldcraft-art.js?v=grove320';
-import {journeyEmblem,enamelNames} from './worldtree-waymarks.js?v=grove320';
+import {rect,stroke,polygon} from './worldtree-fieldcraft-art.js?v=folio321';
+import {journeyEmblem,enamelNames} from './worldtree-waymarks.js?v=folio321';
 import {signpostLayout} from './worldtree-signposts.js?v=sign288';
 
 // Painted destinations are shared with the notebook; the arrow belongs to the wooden arm.
@@ -78,10 +78,10 @@ function signArm(c,arm,y,live){
  const west=arm.face==='left',east=arm.face==='right',x=23;
  const l=x-16,r=x+16,tip=6;
  const edge=[[l+(west?tip:2),y-7],[r-(east?tip:2),y-7],[r,y-(east?1:5)],[r,y+(east?1:5)],[r-(east?tip:2),y+7],[l+(west?tip:2),y+7],[l,y+(west?1:5)],[l,y-(west?1:5)]];
- polygon(c,edge.map(([a,b])=>[a,b+2]),'#884141','#432740');
- polygon(c,edge,live?'#ffcd72':'#eeaf69','#503045');
- stroke(c,[[l+5,y-6],[x-1,y-6],[x+2,y-5],[r-5,y-6]],live?'#f5d29a':'#e5bf91');
- rect(c,l+5,y+5,8,1,'#a9795d');rect(c,r-7,y+4,3,1,'#a9795d');
+ polygon(c,edge.map(([a,b])=>[a,b+2]),'#80434a','#432740');
+ polygon(c,edge,live?'#ffe576':'#e49a53','#392946');
+ stroke(c,[[l+5,y-6],[x-1,y-6],[x+2,y-5],[r-5,y-6]],live?'#fff7cd':'#ffd27a');
+ rect(c,l+5,y+5,8,1,'#994844');rect(c,r-7,y+4,3,1,'#994844');
  const ax=west?l+3:r-10,emblemX=west?x+5:x-5;
  for(const [row,line] of arrows[arm.face].entries())for(let col=0;col<line.length;col++){
   if(line[col]==='#')rect(c,ax+col,y-3+row,1,1,'#382042');
@@ -90,7 +90,7 @@ function signArm(c,arm,y,live){
  // The ribbon is nailed to the current arm. It never trails across the player's route.
  if(live){
   const pin=west?r-4:l+3;
-  polygon(c,[[pin,y+3],[pin+4,y+3],[pin+4,y+12],[pin+2,y+10],[pin,y+12]],'#e53f4c','#875c4d');
+  polygon(c,[[pin,y+3],[pin+4,y+3],[pin+4,y+12],[pin+2,y+10],[pin,y+12]],'#e53f4c','#802942');
   rect(c,pin+1,y+5,1,4,'#f1c87e');rect(c,pin+1,y+2,2,2,'#f2d79e');
  }
 }

@@ -1,11 +1,12 @@
-import {environmentScenery} from './worldtree-environment-art.js?v=grove320';
-import {materialFill} from './worldtree-environment-tiles.js?v=elias319';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=folio321';
+import {environmentScenery} from './worldtree-environment-art.js?v=folio321';
+import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=folio321';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {npcFrame,residentPose} from './worldtree-npc-art.js?v=duels295';
-import {burntBank} from './worldtree-apothecary-art.js?v=grove320';
-import {mireWater,marshTrees} from './worldtree-mire-art.js?v=grove320';
-import {banks,bankRim,craft,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=grove320';
-import {twinkle} from './worldtree-journey-scenery.js?v=grove320';
+import {burntBank} from './worldtree-apothecary-art.js?v=folio321';
+import {mireWater,marshTrees} from './worldtree-mire-art.js?v=folio321';
+import {banks,bankRim,craft,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=folio321';
+import {twinkle} from './worldtree-journey-scenery.js?v=folio321';
 import {movingDecks,DECKS,HINGE,SHELF_FALL,deckPoint,deckOffset,cleat,ringPoint,ropeTarget,shelfCells} from './worldtree-witch.js?v=secrets313';
 import {SCENES} from './worldtree-journey-world.js?v=purpose316';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
@@ -18,6 +19,7 @@ const ink='#554753',wood='#a78873',pale='#e3c391',pink='#d98176',darkRed='#834c5
 const structures=['house','charred','window','bell','portal','seat','medicine','ghostBell','crooktree','eyeTree','phials','candles'];
 export function town(c,art,key,x,feet,scale=1){
  if(key==='crooktree'&&environmentScenery(c,art,'snag',x,feet,scale))return;
+ if(environmentScenery(c,art,({house:'herbalist',charred:'ruin',window:'witchWindow',seat:'witchSeat',eyeTree:'watchTree'})[key]??key,x,feet,scale))return;
  const i=structures.indexOf(key),size=Math.round(96*scale);
  drawWorldObject(c,art.town,i%4*96,Math.floor(i/4)*96,96,96,Math.round(x-size/2),Math.round(feet-83*scale),size,size);
 }
@@ -26,17 +28,19 @@ function oval(c,x,y,rx,ry,fill,edge){
  if(edge){c.strokeStyle=edge;c.lineWidth=OBJECT_EDGE;c.lineJoin='round';c.stroke();}
 }
 const palettes={
- ashmarket:{ground:'#514457',dark:'#634f61',rock:'#907381',lip:'#c19c97',floor:'#ad8e90',joint:'#977a81',light:'#cba599'},
+ ashmarket:{ground:'#352443',dark:'#3a283f',rock:'#804461',lip:'#ffbf8f',floor:'#ad8e90',joint:'#977a81',light:'#cba599'},
  stackroom:{ground:'#4d4250',dark:'#574853',rock:'#8c726b',lip:'#c4a184',floor:'#b2957b',joint:'#9c806e',light:'#cbae8f'},
- witchCourt:{ground:'#514751',dark:'#62505d',rock:'#9b8190',lip:'#c4a49a',floor:'#bb9f9e',joint:'#a88d92',light:'#d0b7a7'},
- belfry:{ground:'#554b59',dark:'#60505a',rock:'#957b75',lip:'#c5a58c',floor:'#bda58c',joint:'#a18a7b',light:'#d4bc98'},
+ witchCourt:{ground:'#514751',dark:'#62505d',rock:'#8f4b6a',lip:'#c4a49a',floor:'#bb9f9e',joint:'#a88d92',light:'#d0b7a7'},
+ belfry:{ground:'#392842',dark:'#60505a',rock:'#957b75',lip:'#c5a58c',floor:'#bda58c',joint:'#a18a7b',light:'#d4bc98'},
  reedgate:{ground:'#728b87',dark:'#5b6c69',rock:'#88917d',lip:'#b6b597',floor:'#acb08d',joint:'#929d83',light:'#c3c5a0',foam:'#b0c4b3'}
 };
 export const witchScene=id=>Object.hasOwn(palettes,id);
 const native=(m,x,y)=>m.tiles[y]?.[x]==='.';
 const isDeckCell=(d,x,y)=>d.axis==='x'?y===d.lane&&x>d.a&&x<d.b:x===d.lane&&y>d.a&&y<d.b;
 function groundMist(c,id){
- const p=palettes[id];rect(c,0,0,800,544,p.ground);
+ const p=palettes[id];
+ if(id==='witchCourt'||id==='stackroom'){masonryDepth(c,'rope');return;}
+ rect(c,0,0,800,544,p.ground);
  for(let y=3;y<544;y+=17)for(let x=0;x<800;x+=28){
   const k=sample(x,y);if(k%4>1)continue;const a=x+k%15,b=y+(k>>>4)%11;
   if(id==='reedgate')stroke(c,[[a,b],[a+4,b-1],[a+9+k%7,b-1]],k%2?'#7e9e95':'#527f80');
@@ -80,9 +84,9 @@ function lobby(c,x,y,w,h){
  rect(c,x+4,y+3,w-8,2,'#d9b78e');rect(c,x+4,y+h-5,w-8,2,'#c39986');
  for(let u=x+10;u<x+w-4;u+=15){polygon(c,[[u,y+6],[u+3,y+9],[u,y+12],[u-3,y+9]],'#c7a292');}
 }
-function wetRoad(c,pts,width){
+function wetRoad(c,pts,width,art){
  const points=pts.map(([x,y])=>pos({x,y}));c.save();c.lineJoin='round';c.lineCap='round';
- stroke(c,points,'#a3a88e',width+3);stroke(c,points,'#c2b99a',width);c.restore();
+ stroke(c,points,'#5aac74',width+3);stroke(c,points,materialPattern(c,art,'dirt')??'#edc370',width);c.restore();
 }
 function surface(c,map,art){
  const id=map.id,p=palettes[id],decks=movingDecks(id);
@@ -93,8 +97,8 @@ function surface(c,map,art){
  const material=materialFill(c,art,id==='stackroom'||id==='belfry'?'wood':id==='reedgate'?'wetGrass':'archive');
  if(!material){if(id==='stackroom'||id==='belfry')woodFloor(c,p);else if(id!=='reedgate')flagstone(c,p,800,544);}
  if(id==='witchCourt'){
-  carpet(c,[[110,337],[247,337],[247,259],[485,259],[485,189]],36,'#9c7382','#d5b398');
-  carpet(c,[[488,260],[693,260]],24,'#ac8990','#ccab94');
+  carpet(c,[[110,337],[247,337],[247,259],[485,259],[485,189]],36,'#9e396c','#ffc86a');
+  carpet(c,[[488,260],[693,260]],24,'#ab4879','#f5bf64');
   lobby(c,420,147,124,72);
  }
  if(id==='ashmarket'){
@@ -105,7 +109,7 @@ function surface(c,map,art){
   }
  }
  if(id==='reedgate'){
-  wetRoad(c,[[-1,10],[5,10],[7,9],[9,8]],34);wetRoad(c,[[15,8],[17,8],[19,7],[21,7],[21,0]],30);
+  wetRoad(c,[[-1,10],[5,10],[7,9],[9,8]],34,art);wetRoad(c,[[15,8],[17,8],[19,7],[21,7],[21,0]],30,art);
   for(let y=0;y<544;y+=15)for(let x=0;x<800;x+=21){
    const k=sample(x,y);if(k%4>1)continue;const a=x+k%10,b=y+(k>>>5)%8;
    stroke(c,[[a-3,b],[a-2,b-3],[a,b-1],[a+2,b-5]],'#899c82');if(k%7===0)rect(c,a+2,b-5,2,2,'#d5cba7');
@@ -115,9 +119,9 @@ function surface(c,map,art){
  if(id==='stackroom'||id==='witchCourt'){
   for(let y=0;y<map.tiles.length;y++)for(let x=0;x<map.tiles[y].length;x++){
    if(!land(x,y)||land(x,y-1)||gaps.some(q=>q.x===x&&Math.abs(q.y-y)<=1))continue;
-   const a=x*T,b=y*T;rect(c,a,b-25,T,25,id==='stackroom'?'#816770':'#a48a94');rect(c,a,b-27,T,3,'#695765');
-   rect(c,a,b-24,T,2,id==='stackroom'?'#bc9783':'#cdaba0');rect(c,a,b-5,T,5,id==='stackroom'?'#785f5c':'#9b7d80');rect(c,a,b-5,T,1,'#d9b494');
-   if(x%2===0){rect(c,a+3,b-23,4,20,'#82686d');rect(c,a+4,b-23,2,19,'#bc9c88');}
+   const a=x*T,b=y*T;rect(c,a,b-25,T,25,id==='stackroom'?'#7e4559':'#b66480');rect(c,a,b-27,T,3,'#3e274c');
+   rect(c,a,b-24,T,2,id==='stackroom'?'#bc9783':'#ffc592');rect(c,a,b-5,T,5,id==='stackroom'?'#785f5c':'#83486c');rect(c,a,b-5,T,1,'#d9b494');
+   if(x%2===0){rect(c,a+3,b-23,4,20,'#674060');rect(c,a+4,b-23,2,19,'#eca96d');}
   }
  }
  if(id==='stackroom')for(const [x,y] of [[166,188],[217,187],[260,188],[450,188],[498,188],[555,154],[657,124],[292,91],[337,91],[379,91]]){
@@ -159,7 +163,7 @@ function canal(c,near,far){
  c.restore();
 }
 function cityPavement(c){
- rect(c,0,0,800,544,'#786774');
+ rect(c,0,0,800,544,'#67415c');
  for(let y=0;y<544;y+=19)for(let x=0;x<800;x+=29){
   const k=sample(x,y),xx=x+(k>>>5)%8,yy=y+k%4;if(k%4===0)continue;
   polygon(c,[[xx,yy+7],[xx+4,yy+2],[xx+14,yy],[xx+22,yy+2],[xx+25,yy+6],[xx+19,yy+10],[xx+7,yy+11]],k%3?'#806d7b':'#85717c');

@@ -1,14 +1,17 @@
-import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=elias319';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=folio321';
+import {environmentScenery} from './worldtree-environment-art.js?v=folio321';
+import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=folio321';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {banks,bankRim,polygon,rect,sample,stroke,sideDoor} from './worldtree-fieldcraft-art.js?v=grove320';
+import {banks,bankRim,polygon,rect,sample,stroke,sideDoor} from './worldtree-fieldcraft-art.js?v=folio321';
 import {towards} from './worldtree-facing.js?v=turn11';
 import {aidPosition,delivered,flaskStatus,CLINIC_UNBAR_SECONDS} from './worldtree-relief.js?v=dungeons293';
 
 const parts=['shop','stair','shelves','retort','cot','chest','press','basin','ruin','ash','lamp','phial','down','left','right','up','bellArch','stackDoor'];
-const ink='#584554',wood='#86645e',cream='#edce99';
+const ink='#432642',wood='#803b4d',cream='#fff2b0';
 const xy=(x,y)=>[(x+.5)*32,(y+.72)*32];
 export function pharmacyPiece(c,art,kind,x,foot,k=1){
+ if(environmentScenery(c,art,({shop:'herbalist',cot:'quilt',chest:'phialCase',ash:'ashHeap',lamp:'mineLamp',down:'trolley_down',left:'trolley_left',right:'trolley_right',up:'trolley_up'})[kind]??kind,x,foot,k))return;
  const i=parts.indexOf(kind),size=Math.round(96*k);
  drawWorldObject(c,art.apothecary,(i%4)*96,(i>>2)*96,96,96,Math.round(x-size/2),Math.round(foot-82*k),size,size);
 }
@@ -35,10 +38,10 @@ function window(c,x,y,lit){
   for(let k=-10;k<=10;k+=7)stroke(c,[[x+k,y-18],[x+k,y-3]],'#745c66',2);
   stroke(c,[[x-12,y-4],[x+10,y-18]],'#b79082',3);
  }
- rect(c,x-19,y,38,4,'#c59e85');rect(c,x-16,y+4,32,2,'#87696a');
+ rect(c,x-19,y,38,4,'#c59e85');rect(c,x-16,y+4,32,2,'#583753');
 }
 export function pharmacyFloor(c,map,art,lit){
- rect(c,0,0,800,544,'#504352');
+ masonryDepth(c,'archive');
  const land=(x,y)=>map.tiles[y]?.[x]==='.',p={dark:'#6d545b',rock:'#a4847c',lip:'#c5a387'};
  const coast=banks(c,map,land,p,9);c.save();c.clip(coast.clip);
  rect(c,0,0,800,544,'#b49479');
@@ -63,16 +66,16 @@ export function pharmacyFloor(c,map,art,lit){
   if(!land(x,y)||land(x,y-1))continue;
   const a=x*32,b=y*32;
   rect(c,a,b-49,32,49,'#a87f79');rect(c,a,b-46,32,4,'#ba9286');rect(c,a,b-15,32,9,'#8c6969');
-  rect(c,a,b-52,32,5,wood);rect(c,a,b-51,32,2,'#d6b191');rect(c,a,b-5,32,5,'#ba9a83');
-  if(x%3===0){rect(c,a+1,b-46,5,41,'#8e6d69');rect(c,a+2,b-46,1,37,'#cda18b');}
+  rect(c,a,b-52,32,5,wood);rect(c,a,b-51,32,2,'#ffce83');rect(c,a,b-5,32,5,'#ad5c5d');
+  if(x%3===0){rect(c,a+1,b-46,5,41,'#89475c');rect(c,a+2,b-46,1,37,'#ecaf73');}
  }
  for(const x of [311,402,513])pharmacyPiece(c,art,'shelves',x,122,.91);
  window(c,365,114,lit);window(c,459,113,lit);
  dryingHerbs(c,246,151);dryingHerbs(c,558,150);
  // The circular lamp is suspended over the dispensary in the original Witch Hall.
  stroke(c,[[371,37],[381,61],[396,69],[416,60],[427,37]],wood,2);
- ellipse(c,399,65,39,9,'#775957',4);ellipse(c,399,63,39,9,'#d5aa7a',3);
- for(const x of [367,384,412,431]){rect(c,x-1,62,3,8,'#aa8364');ellipse(c,x,70,3,3,lit?'#ffe19a':'#cdab86');}
+ ellipse(c,399,65,39,9,'#662c4a',4);ellipse(c,399,63,39,9,'#ffbf5f',3);
+ for(const x of [367,384,412,431]){rect(c,x-1,62,3,8,'#aa8364');ellipse(c,x,70,3,3,lit?'#ffe19a':'#ee9360');}
 }
 export function burntBank(c,art,id){
  const piles=id==='belfry'?[[109,154,.9],[206,121,.6],[575,139,.88],[684,165,.7],[604,352,.74],[174,394,.95]]:

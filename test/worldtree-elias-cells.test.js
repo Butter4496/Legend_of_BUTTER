@@ -9,9 +9,10 @@ import '../tools/elias/groves.mjs';
 import '../tools/elias/town.mjs';
 import '../tools/elias/goods.mjs';
 import '../tools/elias/halls.mjs';
+import '../tools/elias/workshop.mjs';
 
 test('Elias atlas matches its authored pixel grid, including opacity, pivots and transparent packing gutters',async()=>{
- const png=await readFile(new URL('../assets/worldtree-environment/elias319.png',import.meta.url));
+ const png=await readFile(new URL('../assets/worldtree-environment/elias321.png',import.meta.url));
  const [width,height]=ELIAS_SIZE;
  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],ELIAS_SIZE);
  assert.deepEqual([...frames.keys()],Object.keys(ELIAS_CELLS));
@@ -37,7 +38,7 @@ test('Elias thresholds stay anchored to exits and nearest sampling does not leak
  const atlas={naturalWidth:ELIAS_SIZE[0]},calls=[];
  const c={imageSmoothingEnabled:true,drawImage(...args){assert.equal(this.imageSmoothingEnabled,false);calls.push(args);}};
  for(const [name,w,h]of [['palaceFront',180.8,109.44],['chapelFront',152,136.8],['bakeryFront',97.6,109.44],['oldHumanHouse',126,144]]){
-  assert.ok(environmentSprite(c,{elias319:atlas},'architecture',name,272,187,1,[w,h]));
+  assert.ok(environmentSprite(c,{eliasAtlas:atlas},'architecture',name,272,187,1,[w,h]));
   const [sheet,sx,sy,sw,sh,x,y,dw,dh]=calls.pop(),cell=ELIAS_CELLS[name];
   assert.equal(sheet,atlas);assert.deepEqual([sx,sy,sw,sh],cell.slice(0,4));
   assert.ok(Math.abs(x+dw*cell[4]/sw-272)<=1&&Math.abs(y+dh*cell[5]/sh-187)<=1);
@@ -48,10 +49,13 @@ test('all six halls have individual trim and all toggled props have paired state
  const motifs=new Set();
  for(const id of ['staff','bow','sword','rope','shroud','crown']){
   for(const profile of ['wall','jamb','sill','corner','trim'])assert.deepEqual(ELIAS_CELLS[id+'_'+profile].slice(2),[16,16,8,16]);
+  assert.deepEqual(ELIAS_CELLS[id+'_niche'].slice(2),[24,25,12,25]);
   motifs.add(JSON.stringify(frames.get(id+'_trim').data));
  }
  assert.equal(motifs.size,6);
- for(const [a,b]of [['archOpen','archLocked'],['lampOn','lampOff'],['chestClosed','chestOpen'],['breadCart','breadServed']]){
+ for(const [a,b]of [['archOpen','archLocked'],['lampOn','lampOff'],['chestClosed','chestOpen'],['breadCart','breadServed'],
+  ['letterFold','letterOpen'],['plate','bowLit'],...['seal','eye','prism','cleat','rock'].map(k=>[k+'Idle',k+'Lit']),
+  ['trolley_up','trolley_down'],['trolley_left','trolley_right']]){
   assert.deepEqual(ELIAS_CELLS[a].slice(2),ELIAS_CELLS[b].slice(2));
   assert.notDeepEqual(frames.get(a).data,frames.get(b).data);
  }

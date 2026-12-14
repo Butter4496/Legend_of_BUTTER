@@ -1,13 +1,14 @@
-import {rootedOnLand} from './worldtree-groves.js?v=grove320';
-import {environmentScenery,environmentProp} from './worldtree-environment-art.js?v=grove320';
+import {rootedOnLand} from './worldtree-groves.js?v=folio321';
+import {environmentScenery,environmentProp} from './worldtree-environment-art.js?v=folio321';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {CLOTH_LINE,screenAlong} from './worldtree-drying.js?v=amberglass44';
-import {rect,stroke,polygon,sample} from './worldtree-fieldcraft-art.js?v=grove320';
+import {rect,stroke,polygon,sample} from './worldtree-fieldcraft-art.js?v=folio321';
 
 const parts=['pollard','thorn','arch','eye','mill','madder','indigo','drum','rush','clamp','shears','pedal'];
 export function mirePiece(c,art,name,x,feet,k=1){
  const counterpart={pollard:'willow',thorn:'splitSnag'}[name];
  if(counterpart&&environmentScenery(c,art,counterpart,x,feet,k)||name==='rush'&&environmentProp(c,art,'bulrush',x,feet,k))return;
+ if(environmentScenery(c,art,({arch:'marshArch',eye:'watchTree',mill:'windmill',drum:'brake'})[name]??name,x,feet,k))return;
  const i=parts.indexOf(name),size=Math.round(96*k);
  drawWorldObject(c,art.mire,i%4*96,(i>>2)*96,96,96,Math.round(x-48*k),Math.round(feet-84*k),size,size);
 }
@@ -91,7 +92,7 @@ export function marshTrees(c,map,art){
 export function mireBackdrop(c,map,x=0,y=0,width=800,height=544){
  if(map.id==='fenroad'||!Object.hasOwn(MARSH_BANKS,map.id))return false;
  const light=map.id==='hedgepath';
- rect(c,x,y,width,height,light?'#548e87':'#34617a');
+ rect(c,x,y,width,height,light?'#238685':'#235773');
  const gradient=c.createLinearGradient(0,0,0,544);
  gradient.addColorStop(0,'#596c713e');gradient.addColorStop(.4,'#bfd0bb18');gradient.addColorStop(1,'#50666c34');
  c.fillStyle=gradient;c.fillRect(x,y,width,height);return true;
@@ -100,8 +101,8 @@ export function mireWater(c,map,art){
  mireBackdrop(c,map);
  for(let j=0;j<14;j++)for(let i=-1;i<10;i++){
   const n=sample(i+map.id.length,j),x=i*92+n%30,y=j*44+(n>>>6)%16,w=24+(n>>>12)%34;
-  polygon(c,[[x-w,y],[x-w*.6,y-4],[x-5,y-3],[x+8,y-6],[x+w*.73,y-5],[x+w,y-2],[x+w-7,y+1],[x+4,y+3],[x-w*.48,y+2]],n%4?'#437584':'#334e6b');
-  if(n%4===0)stroke(c,[[x-21,y+5],[x-7,y+5],[x-2,y+4],[x+11,y+4]],'#acb9a8');
+  polygon(c,[[x-w,y],[x-w*.6,y-4],[x-5,y-3],[x+8,y-6],[x+w*.73,y-5],[x+w,y-2],[x+w-7,y+1],[x+4,y+3],[x-w*.48,y+2]],n%4?'#237a85':'#203f63');
+  if(n%4===0)stroke(c,[[x-21,y+5],[x-7,y+5],[x-2,y+4],[x+11,y+4]],'#74cbb3');
  }
  marshBanks(c,map,art);
  // Damp, low hummocks leave long strips of open water where the distant trees reflect.
@@ -159,12 +160,12 @@ export function handwheel(c,s,art,o,x,y){
 export const pupilAt=(x,feet,angle,open)=>[x-2+Math.cos(angle)*3,feet-26+Math.sin(angle)*open];
 export function openEye(c,s,lens,x,y){
  const open=lens?.open??1,angle=lens?.angle??0,cx=x-2,cy=y-26,w=8,h=Math.max(0,open)*4.7;
- stroke(c,[[cx-w-2,cy+1],[cx-w+2,cy-3],[cx,cy-5],[cx+w-1,cy-3],[cx+w+2,cy]],'#8f7669',2);
+ stroke(c,[[cx-w-2,cy+1],[cx-w+2,cy-3],[cx,cy-5],[cx+w-1,cy-3],[cx+w+2,cy]],'#8d534a',2);
  if(open<=.2){stroke(c,[[cx-w,cy],[cx-2,cy+2],[cx+2,cy+2],[cx+w,cy-1]],'#544d52',2);return;}
  polygon(c,[[cx-w,cy],[cx-w+3,cy-h*.7],[cx-1,cy-h],[cx+4,cy-h*.78],[cx+w,cy],
-  [cx+4,cy+h*.67],[cx,cy+h],[cx-4,cy+h*.70]],s.exposedBy===lens?.eye&&s.exposure>.4?'#f1bd87':'#dfbd8f','#645659');
+  [cx+4,cy+h*.67],[cx,cy+h],[cx-4,cy+h*.70]],s.exposedBy===lens?.eye&&s.exposure>.4?'#f1bd87':'#fbd38d','#422945');
  const [xx,yy]=pupilAt(x,y,angle,open);
- rect(c,xx-1,yy-h*.62,3,Math.max(1,Math.round(h*1.2)),'#675458');
+ rect(c,xx-1,yy-h*.62,3,Math.max(1,Math.round(h*1.2)),'#392946');
  if(open>.58)rect(c,xx-1,yy-2,1,1,'#fff0c2');
 }
 

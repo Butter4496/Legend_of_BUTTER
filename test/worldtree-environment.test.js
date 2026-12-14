@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {FOREST_ATLAS,TERRAIN_ATLAS,ARCHITECTURE_ATLAS,PROPS_ATLAS,REGIONAL_ATLAS,HERITAGE_ATLAS} from '../worldtree-environment-data.js';
+import {DEPTH_BACKING_BYTES} from '../worldtree-room-backdrop.js';
 import {ENV_TILE_BACKING_BYTES,ENV_TILE_BUDGET} from '../worldtree-environment-tiles.js';
 import {ENV_GROVE_BACKING_BYTES,environmentSprite} from '../worldtree-environment-art.js';
 
@@ -30,5 +31,5 @@ test('complete environment sprites keep a uniform scale and their planted pivot 
 });
 test('all material variants and the connected canopy have a finite shared backing-store allowance',()=>{
  assert.ok(ENV_TILE_BACKING_BYTES>0&&ENV_TILE_BACKING_BYTES<=ENV_TILE_BUDGET);
- assert.ok(ENV_TILE_BACKING_BYTES+ENV_GROVE_BACKING_BYTES<=1536*1024);
+ assert.ok(ENV_TILE_BACKING_BYTES+ENV_GROVE_BACKING_BYTES+DEPTH_BACKING_BYTES<=1536*1024);
 });

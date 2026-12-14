@@ -1,23 +1,25 @@
-import {environmentScenery} from './worldtree-environment-art.js?v=grove320';
-import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=elias319';
+import {drawVerges} from './worldtree-verges.js?v=folio321';
+import {environmentScenery} from './worldtree-environment-art.js?v=folio321';
+import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=folio321';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {CONTACTS,bridgeGap,bridgeTravel} from './worldtree-yard.js?v=circuit142';
 import {roadRuns} from './worldtree-passages.js?v=secrets194b';
-import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=grove320';
+import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=folio321';
 
-const T=32,ink='#566765',iron='#768b87',brass='#cdad77';
+const T=32,ink='#35304d',iron='#62668c',brass='#ffb444';
 const xy=(x,y)=>[(x+.5)*T,(y+.68)*T];
 const route=pts=>pts.map(([x,y])=>xy(x,y));
 const parts=['tower','tanks','cabinet','insulators','reel','lift','switchgear','battery'];
 export function yardPiece(c,art,key,x,feet,scale=1){
  const cell={tower:'cooler',tanks:'compressors',switchgear:'batteryBank',reel:'winchSpool'}[key];
  if(cell&&environmentScenery(c,art,cell,x,feet,scale))return;
+ if(environmentScenery(c,art,key,x,feet,scale))return;
  const n=parts.indexOf(key),size=Math.round(96*scale);
  drawWorldObject(c,art.yard,(n%4)*96,(n>>2)*96,96,96,Math.round(x-size/2),Math.round(feet-82*scale),size,size);
 }
 function conduit(c,points,width){
- stroke(c,points,'#434262',width+3);stroke(c,points,'#677f91',width);
- stroke(c,points.map(([x,y])=>[x,y-2]),'#bfd4c5',Math.max(1,width/4));
+ stroke(c,points,'#434262',width+3);stroke(c,points,'#616785',width);
+ stroke(c,points.map(([x,y])=>[x,y-2]),'#bde0db',Math.max(1,width/4));
  for(const [x,y] of points.slice(1,-1)){rect(c,x-4,y-4,8,8,'#7c8779');rect(c,x-3,y-4,7,2,'#b7b49a');}
 }
 function viaduct(c,x,y,w){
@@ -61,7 +63,7 @@ export const roads={
  switchyard:[[[4,1],[4,6],[6,8],[8,9],[12,9],[14,8],[15,6]],[[7,9],[7,11],[10,11]],[[19,6],[21,5],[21,1]]]
 };
 const silhouettes={
- works:[['tanks',2,4,1],['tower',6,4.5,1.83],['switchgear',17.4,4.2,1.25],['tanks',20.5,4.3,1.08],['reel',8.1,3.8,.66],['tanks',10.2,12.6,1.11],['switchgear',13.5,12.7,1.22],['reel',15.2,13,.7]],
+ works:[['tanks',2,4,1],['tower',6.45,3.95,1.55],['switchgear',17.4,4.2,1.25],['tanks',20.5,4.3,1.08],['reel',8.8,3.8,.66],['tanks',10.2,12.6,1.11],['switchgear',13.5,12.7,1.22],['reel',15.2,13,.7]],
  switchyard:[['switchgear',9.2,4.7,1.15],['tanks',11.6,4.6,1],['tower',14.1,4.45,1.55],['reel',2.5,10,.9],['tanks',21.2,11.3,1.15],['switchgear',12.1,15.4,1.03]]
 };
 // Stepped service curbs follow the actual unwalkable edges. Their posts never occupy the lane.
@@ -117,12 +119,15 @@ export function yardFloor(c,map,art){
  const extend=map.exits.filter(e=>e.road);
  const land=banks(c,map,walk,{dark:'#747f71',rock:'#949d86',lip:'#b7b59a'},7,extend);
  shopSurface(c,map,land,art);
+ drawVerges(c,map,art);
  const outside=works?[[[0,154],[38,154],[50,144],[83,144]],[[258,123],[278,123],[287,113],[311,113]],[[459,137],[517,137],[535,126],[622,126]]]:[[[276,153],[381,153],[396,143],[460,143]]];
  for(const pts of outside)conduit(c,pts,5);
- const plantings=works?[[134,149,26],[286,146,18],[486,152,26],[696,155,20],[295,350,12],[422,393,20],[222,473,32],[669,468,20]]:[[259,170,21],[329,171,11],[443,166,18],[72,301,19],[384,454,24],[644,345,20],[720,341,18]];
+ const plantings=works?[[96,149,19],[286,146,18],[486,152,26],[696,155,20],[295,350,12],[422,393,20],[264,473,22],[669,468,20]]:[[259,170,21],[329,171,11],[443,166,18],[72,301,19],[384,454,24],[644,345,20],[720,341,18]];
  for(const [x,y,w] of plantings)verge(c,x,y,w);
+ if(!art.eliasAtlas){
  const fences=works?[[[299,149],[311,149],[311,80]],[[484,149],[529,149],[564,145]],[[287,338],[326,338],[349,346]],[[454,343],[492,343]]]:[[[246,175],[287,175],[313,170]],[[393,169],[437,169]],[[634,320],[681,320],[707,313]],[[329,442],[365,442],[385,446]]];
  for(const pts of fences)barrier(c,pts);
+ }
  for(const [name,x,y,size] of silhouettes[map.id]){
   const [px,py]=xy(x,y);yardPiece(c,art,name,px,py,size);
  }

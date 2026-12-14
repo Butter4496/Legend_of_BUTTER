@@ -1,8 +1,8 @@
-import {environmentScenery} from './worldtree-environment-art.js?v=grove320';
-import {materialFill} from './worldtree-environment-tiles.js?v=elias319';
+import {environmentScenery} from './worldtree-environment-art.js?v=folio321';
+import {materialFill} from './worldtree-environment-tiles.js?v=folio321';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {COMPANION_SIZE,MONSTER_SCALE} from './worldtree-monster-style.js?v=actors183';
-import {banks,bankRim,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=grove320';
+import {banks,bankRim,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=folio321';
 import {SCREE,charmAnchor} from './worldtree-highpass.js?v=dungeons293';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
@@ -18,6 +18,7 @@ const land=(m,x,y)=>m.tiles[y]?.[x]==='.';
 export function passPiece(c,art,id,x,y,k=1){
  const counterpart={stone:'limestone',juniper:'fir',crag:'crag',vein:'crystal'}[id];
  if(counterpart&&environmentScenery(c,art,counterpart,x,y,k))return;
+ if(environmentScenery(c,art,id==='mouth'?'caveMouth':id,x,y,k))return;
  const i=parts.indexOf(id),sz=Math.round(96*k);
  drawWorldObject(c,art.cloudpass,(i%4)*96,(i>>2)*96,96,96,Math.round(x-sz/2),Math.round(y-80*k),sz,sz);
 }
@@ -26,22 +27,22 @@ function oval(c,x,y,rx,ry,color,line=0){
  if(line){c.strokeStyle=color;c.lineWidth=line;c.stroke();}else{c.fillStyle=color;c.fill();}
 }
 function horizon(c){
- rect(c,0,0,800,544,'#9dc5c2');rect(c,0,0,800,62,'#95c1c8');
- polygon(c,[[-20,76],[42,55],[75,57],[118,30],[141,36],[151,46],[190,52],[238,23],[265,19],[300,44],[338,47],[382,34],[405,37],[457,64],[492,46],[526,41],[554,27],[582,31],[633,53],[671,36],[707,49],[744,33],[799,54],[810,90],[-20,90]],'#acd0c8');
- polygon(c,[[-20,82],[65,68],[123,56],[143,55],[174,68],[238,42],[263,31],[296,54],[354,61],[399,52],[435,62],[464,70],[492,62],[553,37],[582,38],[616,62],[671,52],[719,60],[751,44],[814,63],[814,88],[-20,88]],'#d3dfce');
+ rect(c,0,0,800,544,'#8eced4');rect(c,0,0,800,62,'#72c0de');
+ polygon(c,[[-20,76],[42,55],[75,57],[118,30],[141,36],[151,46],[190,52],[238,23],[265,19],[300,44],[338,47],[382,34],[405,37],[457,64],[492,46],[526,41],[554,27],[582,31],[633,53],[671,36],[707,49],[744,33],[799,54],[810,90],[-20,90]],'#a8dbe0');
+ polygon(c,[[-20,82],[65,68],[123,56],[143,55],[174,68],[238,42],[263,31],[296,54],[354,61],[399,52],[435,62],[464,70],[492,62],[553,37],[582,38],[616,62],[671,52],[719,60],[751,44],[814,63],[814,88],[-20,88]],'#e4f3db');
  for(const [x,y,rx] of [[56,151,115],[422,102,134],[706,169,101],[104,304,140],[637,324,126],[390,468,188],[756,482,104],[33,500,85]]){
-  polygon(c,[[x-rx,y+7],[x-rx*.77,y+1],[x-rx*.52,y+1],[x-rx*.31,y-6],[x+rx*.08,y-9],[x+rx*.29,y-6],[x+rx*.6,y-6],[x+rx*.81,y],[x+rx,y+2],[x+rx*.45,y+6],[x+rx*.15,y+5],[x-rx*.19,y+10]],'#bed6c8');
-  stroke(c,[[x-rx*.75,y+3],[x-rx*.43,y+2],[x-rx*.23,y-3],[x+rx*.1,y-5]],'#d7dfc8',2);
+  polygon(c,[[x-rx,y+7],[x-rx*.77,y+1],[x-rx*.52,y+1],[x-rx*.31,y-6],[x+rx*.08,y-9],[x+rx*.29,y-6],[x+rx*.6,y-6],[x+rx*.81,y],[x+rx,y+2],[x+rx*.45,y+6],[x+rx*.15,y+5],[x-rx*.19,y+10]],'#bae8df');
+  stroke(c,[[x-rx*.75,y+3],[x-rx*.43,y+2],[x-rx*.23,y-3],[x+rx*.1,y-5]],'#e2ffe8',2);
  }
 
 }
 function shoulder(c,x,y,w,drop){
  polygon(c,[[x-w,y],[x-w*.77,y-6],[x-w*.38,y-10],[x+w*.33,y-11],[x+w*.77,y-5],[x+w,y+1],
-  [x+w*.90,y+7],[x+w*.50,y+drop*.71],[x+w*.17,y+drop],[x-w*.28,y+drop*.72],[x-w*.74,y+11]],'#8da8a5');
+  [x+w*.90,y+7],[x+w*.50,y+drop*.71],[x+w*.17,y+drop],[x-w*.28,y+drop*.72],[x-w*.74,y+11]],'#67839f');
  polygon(c,[[x-w,y],[x-w*.77,y-6],[x-w*.40,y-11],[x+w*.29,y-13],[x+w*.75,y-6],[x+w,y+1],
-  [x+w*.52,y+4],[x+w*.18,y+3],[x-w*.18,y+5],[x-w*.66,y+3]],'#b9c9b3');
+  [x+w*.52,y+4],[x+w*.18,y+3],[x-w*.18,y+5],[x-w*.66,y+3]],'#a4c6a5');
  stroke(c,[[x-w*.84,y+2],[x-w*.57,y+4],[x-w*.30,y+4]],'#d9ddc2',2);
- for(const d of [-.53,.17,.55])stroke(c,[[x+w*d,y+6],[x+w*d-2,y+drop*.43],[x+w*d-5,y+drop*.58]],'#7f9d9c');
+ for(const d of [-.53,.17,.55])stroke(c,[[x+w*d,y+6],[x+w*d-2,y+drop*.43],[x+w*d-5,y+drop*.58]],'#50638b');
 }
 const backRocks=[['crag',2.3,4.7,1],['vein',10.5,5.4,1],
  ['crag',14.4,4.0,.9],['crag',22.7,9.3,1.25],['vein',19.3,11.2,.8],
@@ -65,7 +66,7 @@ export function passFloor(c,map,art){
  for(const [part,x,y,k] of backRocks){
   const [a,b]=xy(x,y);shoulder(c,a,b-1,40*k,17*k);passPiece(c,art,part,a,b,k);
  }
- const shore=banks(c,map,(x,y)=>land(map,x,y),{dark:'#687e82',rock:'#8c9c98',lip:'#a9b6aa'},17,map.exits.filter(e=>e.road));
+ const shore=banks(c,map,(x,y)=>land(map,x,y),{dark:'#4c3e62',rock:'#8f6371',lip:'#e49862'},17,map.exits.filter(e=>e.road));
  c.save();c.clip(shore.clip);rect(c,0,0,800,544,'#c4c7ac');
  const material=materialFill(c,art,'cavern');
  if(!material)for(let j=0;j<24;j++)for(let i=0;i<27;i++){

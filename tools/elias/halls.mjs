@@ -63,3 +63,26 @@ for(const name of ['archOpen','archLocked']){
  }
  box(4,15,10,1,cream[4]);
 }
+
+// Raised back-wall niches use the same small crest as the lintel below.
+// Their lower edge ends at the top of a solid wall cell.
+for(const [id,[m,shade,main,light,stamp]] of Object.entries(halls)){
+ const p=sprite(id+'_niche',24,25,12,25),{box,dot,line}=p;
+ for(let y=2;y<24;y++){
+  const a=Math.max(3,12-Math.floor((y-1)*1.35));
+  box(a,y,24-a*2,1,m[0]);
+  if(a<10){box(a+1,y,22-2*a,1,m[2]);dot(a+1,y,m[3]);}
+  if(y>6)box(6,y,12,1,shade);
+ }
+ for(const x of [2,18]){
+  box(x,10,4,14,m[0]);box(x+1,10,2,13,m[2]);box(x+1,11,1,10,m[4]);
+  for(const y of [9,20]){box(x-1,y,6,3,m[1]);box(x,y,4,1,m[4]);}
+ }
+ for(const side of [-1,1]){
+  const x=side<0?2:21;
+  line(11,1,x,8,m[0]);line(11,2,x,9,m[4]);line(11,3,x,10,m[1]);
+ }
+ box(8,8,8,11,m[0]);p.stamp(8,10,stamp,[null,shade,main,light]);
+ box(5,19,14,2,m[1]);box(6,19,12,1,m[3]);box(1,23,22,2,m[0]);box(2,23,20,1,m[2]);
+ dot(11,5,light);dot(12,5,main);
+}

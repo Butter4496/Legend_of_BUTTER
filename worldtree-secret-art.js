@@ -1,11 +1,12 @@
-import {craft,polygon,stroke,rect} from './worldtree-fieldcraft-art.js?v=grove320';
-import {foundryGround,rockBed} from './worldtree-foundry-art.js?v=grove320';
+import {environmentProp} from './worldtree-environment-art.js?v=folio321';
+import {craft,polygon,stroke,rect} from './worldtree-fieldcraft-art.js?v=folio321';
+import {foundryGround} from './worldtree-foundry-art.js?v=folio321';
 import {STAFF_BRIDGES,BOW_TRIAL,SWORD_SOCKETS,SHROUD_ALCOVES,SECRET_EYES,CROWN_TRIAL,CROWN_PRISM,secretId} from './worldtree-secret-fields.js?v=secrets313';
 import {bowTrialStep} from './worldtree-bow-trial.js?v=secrets313';
 import {weightSocket,trialWeightPosition,swordTrialStep} from './worldtree-sword-trial.js?v=secrets313';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
 import {secretSolid,secretSolved,eyeFacing,secretLead,secretPrismX,EYE_SIGHT} from './worldtree-secrets.js?v=purpose316';
-import {glassCartActor,courtRayInAir} from './worldtree-court-art.js?v=grove320';
+import {glassCartActor,courtRayInAir} from './worldtree-court-art.js?v=folio321';
 import {SCENES} from './worldtree-journey-world.js?v=purpose316';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {firstCover} from './worldtree-patrol.js?v=volley252';
@@ -53,13 +54,6 @@ function eyeLight(c,s,map){
 }
 function diamond(c,x,y,r,color){polygon(c,[[x,y-r],[x+r,y],[x,y+r],[x-r,y]],color,ink);}
 function ring(c,x,y,r,color){c.beginPath();c.ellipse(x,y,r,r*.38,0,0,Math.PI*2);c.strokeStyle=ink;c.lineWidth=4;c.stroke();c.strokeStyle=color;c.lineWidth=2;c.stroke();}
-export function secretBackdrop(){
- let pattern=null;
- return (c,left,top,width,height)=>{
-  if(!pattern){const tile=document.createElement('canvas');tile.width=800;tile.height=544;rockBed(tile.getContext('2d'),'secret');pattern=c.createPattern(tile,'repeat');}
-  c.fillStyle=pattern;c.fillRect(left,top,width,height);
- };
-}
 export function secretFloor(c,map,art){
  if(!map.secret)return false;
  foundryGround(c,map,art);
@@ -192,18 +186,20 @@ export function secretProp(c,s,art,o,x,y,treasure){
   secretMouth(c,s,art,o,x,y,treasure,false);return true;
  }
  if(o.kind==='secretReward'){
-  craft(c,art,'sluiceWeight',x,y,.65);ring(c,x,y-14,11,secretSolved(s)?gold:'#938a81');
+  if(!environmentProp(c,art,'pedestal',x,y))craft(c,art,'sluiceWeight',x,y,.65);
+  ring(c,x,y-14,11,secretSolved(s)?gold:'#938a81');
   c.save();c.globalAlpha=secretSolved(s)?1:.45;treasure(c,art,id,x,y-15,20);c.restore();
   if(s.upgrades.has(id)){rect(c,x+11,y-27,3,9,gold);rect(c,x+8,y-24,9,3,gold);}return true;
  }
  if(o.kind==='secretLamp'){
+  if(environmentProp(c,art,on?'lampOn':'lampOff',x,y))return true;
   craft(c,art,'sconce',x,y,.55);
   diamond(c,x,y-18,4,on?'#ffe5a1':'#847b82');return true;
  }
  if(o.kind==='secretReset'){craft(c,art,'winchSpool',x,y,.58);return true;}
- if(o.kind==='secretBollard'){craft(c,art,'ridgeCairn',x,y,.67);return true;}
- if(o.kind==='secretLightFont'){craft(c,art,'sluiceWeight',x,y,.6);diamond(c,x,y-16,6,gold);return true;}
- if(o.kind==='secretSocket'){craft(c,art,'ridgeCairn',x,y,.62);diamond(c,x,y-16,7,on?mint:'#8c8192');return true;}
+ if(o.kind==='secretBollard'){if(environmentProp(c,art,'cleatIdle',x,y))return true;craft(c,art,'ridgeCairn',x,y,.67);return true;}
+ if(o.kind==='secretLightFont'){if(environmentProp(c,art,'font',x,y,.62))return true;craft(c,art,'sluiceWeight',x,y,.6);diamond(c,x,y-16,6,gold);return true;}
+ if(o.kind==='secretSocket'){if(environmentProp(c,art,on?'prismLit':'prismIdle',x,y))return true;craft(c,art,'ridgeCairn',x,y,.62);diamond(c,x,y-16,7,on?mint:'#8c8192');return true;}
  return true;
 }
 export function secretUnder(c,s,map){
@@ -243,7 +239,7 @@ export function secretActors(c,s,art,quiet=false){
   }};
  });
  if(id==='shroud')return SECRET_EYES.map(eye=>({y:eye.y,paint:()=>{
-  const [x,y]=at(eye),[dx,dy]=DIRECTIONS[eyeFacing(s,eye)];craft(c,art,'ridgeCairn',x,y,.72);
+  const [x,y]=at(eye),[dx,dy]=DIRECTIONS[eyeFacing(s,eye)];if(!environmentProp(c,art,'eyeIdle',x,y))craft(c,art,'ridgeCairn',x,y,.72);
   polygon(c,[[x-10,y-18],[x-5,y-23],[x+6,y-23],[x+11,y-18],[x+5,y-13],[x-5,y-13]],'#d2b9a2',ink);
   const next=upcomingEyeFace(s,eye),[nx,ny]=next?DIRECTIONS[next]:[dx,dy],prepare=next ? .55 : 0;
   diamond(c,x+(dx*(1-prepare)+nx*prepare)*4,y-18+(dy*(1-prepare)+ny*prepare)*3,3,s.upgrades.has(id)?'#8b9a8c':'#9b6169');

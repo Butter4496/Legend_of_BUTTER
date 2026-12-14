@@ -1,17 +1,17 @@
 // Each 64 x 64 drawing repeats over four by four world cells. The pixel grid
 // matches the atlas (two world units per dot) even on high-density canvases.
 const ramps={
- grass:['a3db58','80c450','c5ed70','68b850'],wetGrass:['70c58a','55a585','98de89','45977f'],
- cinder:['ea9c95','cb7288','ffc695','ad5f80'],dirt:['efc56a','daa052','ffdc82','c78e52'],loam:['805146','693b40','a46846','996844'],
- paving:['e9d7aa','c9af8e','ffefc7','dfc598'],water:['318fd0','276bbb','7be5ee','e4fff9'],
- stone:['968ab2','746895','b9acc9','8a7aa7'],wood:['ce8652','985451','ecab65','bd734c'],
- mire:['397c84','365d79','58b491','afde96'],cavern:['c59871','ad765d','e8b980','925d55'],
- ash:['b87596','945984','d899aa','ac688f'],foundry:['d6ac79','b78562','efc78b','a8705b'],
- marble:['e5e0ce','bab6c1','fff8e7','d3d2cc'],archive:['c28b84','9b6172','e9b797','b77f78'],
- roots:['957795','775977','bd9b9f','856988'],
- relicStaff:['9684b8','746096','b3a5d2','8874a9'],relicBow:['c38953','935452','ecad63','b37a50'],
- relicSword:['bc7363','925061','df9573','af675f'],relicRope:['bd779a','8c5584','e09cac','ae6c98'],
- relicShroud:['72ac96','4b8584','a4d29f','65a197'],relicCrown:['ebce92','c39b80','ffe8b3','dfbf8a']
+ grass:['a0db5d','78bb53','ceed70','92d25a'],wetGrass:['67c98e','419f82','9ae991','5abf88'],
+ cinder:['ea9c95','cb7288','ffc695','ad5f80'],dirt:['f2c771','d99e56','ffdf8a','eabb69'],loam:['805146','693b40','a46846','996844'],
+ paving:['e9d7aa','c9af8e','ffefc7','dfc598'],water:['279dd6','1f77c2','6be3e7','e4fff9'],
+ stone:['968ab2','746895','b9acc9','8a7aa7'],wood:['d88d55','934751','ffbf75','c77952'],
+ mire:['267987','235675','54b6ab','a4efc4'],cavern:['ce945f','a85c52','f9bb71','be8259'],
+ ash:['b87596','945984','d899aa','ac688f'],foundry:['d7a16a','a9705c','ffd184','ce9462'],
+ marble:['eae6d5','aaa4bf','ffffec','dbd7d3'],archive:['c27e80','894965','ecac87','b16d77'],
+ roots:['97749c','634574','c79cae','896694'],
+ relicStaff:['9481be','5f5293','c7b1e1','846fb7'],relicBow:['c38953','935452','ecad63','b37a50'],
+ relicSword:['bd6559','873e55','ed9561','af5558'],relicRope:['c478a7','924983','fab1bf','b5679a'],
+ relicShroud:['59b29a','377485','9ee6af','54a499'],relicCrown:['ebce92','c39b80','ffe8b3','dfbf8a']
 };
 const patterns=new WeakMap();
 export const ENV_TILE_BACKING_BYTES=Object.keys(ramps).length*64*64*4;
@@ -26,6 +26,11 @@ function paint(q,name){
  }
  bar(0,0,64,64,0);
  if(name==='grass'||name==='wetGrass'){
+  // Soft, stepped clusters keep the smallest grass distinct from cuttable plants.
+  for(const [x,y,w] of [[6,12,13],[42,38,16],[12,50,10],[35,4,7]]){
+   bar(x,y,w,4,3);bar(x+3,y-2,w-6,8,3);bar(x-2,y+1,4,2,3);
+   bar(x+w-3,y-1,6,2,3);bar(x+1,y-1,3,1,2);bar(x+5,y-3,3,1,2);
+  }
   // Three kinds of low, non-interactive blades. No black rim like cuttable grass.
   for(const [x,y]of [[2,9],[28,4],[50,13],[18,23],[40,31],[1,44],[25,51],[53,54]]){
    bar(x,y,1,2,1);bar(x+1,y+1,1,2,1);bar(x+3,y,1,2,1);bar(x+4,y-1,1,2,1);
@@ -36,11 +41,19 @@ function paint(q,name){
    bar(x,y,2,1,2);bar(x+3,y-1,1,1,2);
   }
  }else if(name==='water'||name==='mire'){
+  for(const [x,y]of [[3,23],[37,48],[25,5]]){
+   bar(x,y,17,1,1);bar(x+7,y+1,14,1,1);bar(x+4,y-1,6,1,2);
+   bar(x+18,y,6,1,2);bar(x+23,y-1,3,1,2);
+  }
   for(const [x,y,n]of [[0,4,5],[33,11,8],[17,23,6],[46,30,4],[4,38,7],[26,53,5],[55,57,6]]){
    bar(x,y,n,1,1);bar(x+n,y-1,3,1,1);bar(x+1,y-1,n-2,1,2);bar(x+n+1,y-2,3,1,2);
    if(n>6){bar(x+2,y-1,3,1,3);bar(x+3,y-3,1,4,3);}
   }
  }else if(['cinder','dirt','loam','foundry','cavern'].includes(name)){
+  if(name!=='cinder')for(const [x,y]of [[3,32],[44,9],[18,54],[34,24]]){
+   bar(x,y,14,3,3);bar(x+4,y-1,7,5,3);bar(x+13,y+1,3,1,3);
+   bar(x+2,y-1,2,1,2);bar(x+6,y+1,3,1,1);
+  }
   for(const [x,y,n]of [[6,3,3],[38,8,2],[40,10,5],[14,16,2],[57,21,3],[33,26,3],[1,34,4],[40,42,2],[6,57,2],[26,59,3],[46,49,4],[55,5,2],[20,40,5]]){
    bar(x,y,n,1,1);bar(x+1,y+1,n,1,2);
    if(n>3){bar(x+1,y-1,n-2,1,1);bar(x+6,y-2,1,1,1);}
@@ -49,7 +62,9 @@ function paint(q,name){
   for(let row=0;row<8;row++){
    const x=[2,28,50,17,40,10,36,55][row],y=row*8;
    bar(0,y,64,1,1);bar(0,y+1,64,1,2);bar(x,y,1,8,1);
-   bar(x+2,y+3,1,1,1);bar((x+53)%64,y+4,6,1,3);
+   bar(x+2,y+3,1,1,1);bar((x+61)%64,y+3,1,1,1);
+   if(row%3===1){bar((x+11)%64,y+4,7,1,3);bar((x+13)%64,y+3,3,3,3);bar((x+14)%64,y+4,2,1,1);}
+   bar((x+21)%64,y+2,9,1,2);bar((x+53)%64,y+4,6,1,3);
    bar((x+32)%64,y+6,14,1,3);bar((x+39)%64,y+5,5,1,3);
   }
  }else{
@@ -61,6 +76,17 @@ function paint(q,name){
    bar(x+1,y+1,1,1,1);bar(x+15,y+step-1,1,1,1);
    if(variant===1){bar(x+10,y+step-2,5,1,3);bar(x+13,y+step-3,2,1,3);}
    if(variant===0){bar(x+4,y+3,3,1,2);bar(x+8,y+3,1,1,2);}
+   if(!paving){
+    bar(x+2,y+14,12,1,3);bar(x+14,y+3,1,11,3);
+    if(variant===3){bar(x+1,y+1,3,1,1);bar(x+1,y+2,1,2,1);bar(x+3,y+2,3,1,2);}
+    if(name==='marble'||name==='relicCrown'){
+     for(let j=0;j<4;j++){bar(x+3+j*2,y+11-j,2,1,3);bar(x+5+j*2,y+11-j,1,1,2);}
+    }
+    if(name==='roots'||name==='ash'||name==='relicSword'){
+     bar(x+10,y+1,1,2,1);bar(x+9,y+3,1,1,1);
+     if(variant===1){bar(x+8,y+4,1,2,1);bar(x+9,y+5,1,2,2);}
+    }
+   }
    if(!paving&&name!=='ash'){
     for(const [dx,dy]of [[1,1],[15,1],[1,15],[15,15]])bar(x+dx,y+dy,1,1,1);
    }
@@ -68,7 +94,7 @@ function paint(q,name){
  }
 }
 export function materialPattern(c,art,name){
- const sheet=art?.elias319;
+ const sheet=art?.eliasAtlas;
  if(!sheet?.naturalWidth||!ramps[name])return null;
  if(!patterns.has(sheet))patterns.set(sheet,new Map());
  const cache=patterns.get(sheet);

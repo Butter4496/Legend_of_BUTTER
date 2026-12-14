@@ -1,6 +1,7 @@
-import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=elias319';
-import {rect,stroke,polygon,sample,craft} from './worldtree-fieldcraft-art.js?v=grove320';
-import {town} from './worldtree-witch-art.js?v=grove320';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=folio321';
+import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=folio321';
+import {rect,stroke,polygon,sample,craft} from './worldtree-fieldcraft-art.js?v=folio321';
+import {town} from './worldtree-witch-art.js?v=folio321';
 import {archiveRooms,archiveOpen,ARCHIVE_STAIR,STAIR_UNROLL_SECONDS,FERRY,ferryRow,CLASPS,PRESS_DIE,PRESS_IMPACT_RADIUS,pressPosition,fanX} from './worldtree-archive.js?v=dungeons293';
 import {archiveBody} from './worldtree-archive-body.js?v=dungeons293';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
@@ -62,12 +63,12 @@ function mural(c,x,y){
 }
 export function archiveFloor(c,map,art){
  const [floor,joint,light]=tiles[map.id],indoor=map.id!=='rainStacks';
- rect(c,0,0,800,544,indoor?'#4a414f':'#516975');
+ if(indoor)masonryDepth(c,'archive');else if(!materialFill(c,art,'mire'))rect(c,0,0,800,544,'#34617a');
  for(let y=0;y<17;y++)for(let x=0;x<25;x++){
   const ax=x*T,ay=y*T,r=sample(x+22,y+6);
   if(map.tiles[y][x]!=='.'||pondFloor(map,x,y)){
-   if(!indoor){for(let k=0;k<2;k++){const bx=ax+(r>>>(k*8))%24,by=ay+(r>>>(k*7+3))%26;stroke(c,[[bx,by],[bx+4,by+1],[bx+9,by]],k?'#647f85':'#58727c');}}
-   else if(r%6===0)stroke(c,[[ax+3,ay+19],[ax+10,ay+17],[ax+18,ay+19]],'#514653');
+   if(!indoor){for(let k=0;k<2;k++){const bx=ax+(r>>>(k*8))%24,by=ay+(r>>>(k*7+3))%26;stroke(c,[[bx,by],[bx+4,by+1],[bx+9,by]],k?'#4c999d':'#337e87');}}
+   else if(r%6===0)stroke(c,[[ax+3,ay+19],[ax+10,ay+17],[ax+18,ay+19]],'#41253e');
    continue;
   }
   rect(c,ax,ay,T,T,floor);
@@ -77,26 +78,26 @@ export function archiveFloor(c,map,art){
    rect(c,ax,py,T,1,joint);rect(c,ax,py+1,T,1,light);rect(c,bx,py+2,1,14,joint);
    if((r+k)%4===0)stroke(c,[[ax+9,py+10],[ax+9+l,py+9],[ax+12+l,py+10]],light);
   }
-  if(x===0||map.tiles[y][x-1]!=='.')rect(c,ax,ay,2,32,'#826f70');
-  if(y===16||map.tiles[y+1]?.[x]!=='.'||pondFloor(map,x,y+1)){rect(c,ax,ay+27,T,5,'#78686a');rect(c,ax,ay+26,T,2,light);}
+  if(x===0||map.tiles[y][x-1]!=='.')rect(c,ax,ay,2,32,'#5c364d');
+  if(y===16||map.tiles[y+1]?.[x]!=='.'||pondFloor(map,x,y+1)){rect(c,ax,ay+27,T,5,'#673956');rect(c,ax,ay+26,T,2,light);}
  }
  // Shelves sit against the back of the actual walkable tiles. Their feet do
  // not cover a crossing, and the stair arches have their own clear bays.
  for(let y=1;y<16;y++)for(let x=1;x<24;x++){
   if(map.tiles[y][x]!=='.'||map.tiles[y-1][x]==='.'||pondFloor(map,x,y))continue;
   const ax=x*T,ay=y*T;
-  rect(c,ax,ay-26,T,26,'#77646b');rect(c,ax,ay-25,T,4,'#aa8d83');rect(c,ax,ay-5,T,5,'#68565e');rect(c,ax,ay-6,T,2,oak);
+  rect(c,ax,ay-26,T,26,'#76395b');rect(c,ax,ay-25,T,4,'#c27464');rect(c,ax,ay-5,T,5,'#472945');rect(c,ax,ay-6,T,2,oak);
   if(map.exits.some(e=>Math.abs(e.x-x)<=1&&Math.abs(e.y-y)<=1))continue;
   if((x+y)%3===1&&map.id!=='rainStacks')craft(c,art,'bookbay',ax+14,ay+1,.69);
   else if(x%3===0)lamp(c,ax+14,ay-12,0);
  }
  const carpet=(points,w,col)=>{
   const p=points.map(([x,y])=>px(x,y));
-  c.save();c.lineJoin='round';stroke(c,p,'#705963',w+4);stroke(c,p,brass,w+2);stroke(c,p,col,w);c.restore();
+  c.save();c.lineJoin='round';stroke(c,p,'#582946',w+4);stroke(c,p,brass,w+2);stroke(c,p,col,w);c.restore();
  };
  if(map.id==='archiveHall'){
-  carpet([[12,13.5],[12,9.5],[12,4.4]],34,'#927078');
-  carpet(archiveHallLinks(map).runner,13,'#947983');
+  carpet([[12,13.5],[12,9.5],[12,4.4]],34,'#9f3d61');
+  carpet(archiveHallLinks(map).runner,13,'#a54763');
   for(const [x,y] of [[6,6],[17.8,6],[9,10.4],[15,10.4]]){const [a,b]=px(x,y);rosette(c,a,b,7,'#c1a18a');}
   for(const x of [7,17]){const [a,b]=px(x,5);craft(c,art,'witchBanner',a,b-10,.85);}
  }else if(map.id==='rainStacks'){

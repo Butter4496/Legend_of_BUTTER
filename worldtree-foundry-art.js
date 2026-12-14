@@ -1,13 +1,16 @@
-import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=elias319';
+import {vaultDepth} from './worldtree-room-backdrop.js?v=folio321';
+import {environmentScenery} from './worldtree-environment-art.js?v=folio321';
+import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=folio321';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
-import {banks,polygon,stroke,rect,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=grove320';
+import {banks,polygon,stroke,rect,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=folio321';
 import {freightLift} from './worldtree-mine.js?v=purpose316';
 import {hopperFrame} from './worldtree-freight-geometry.js?v=purpose316';
 import {BOW_TRIAL} from './worldtree-secret-fields.js?v=secrets313';
 
-const T=32,ink='#4b5154',iron='#778782',brass='#c4a274';
+const T=32,ink='#362b4a',iron='#62668c',brass='#f5ab32';
 const plates=['lift','gate','hopper','ore','bucket','brake','gauge','lamp','brace','desk','plate'];
 export function foundryPiece(c,art,key,x,foot,scale){
+ if(environmentScenery(c,art,key==='lamp'?'hangingLamp':key,x,foot,scale))return;
  const i=plates.indexOf(key),size=Math.round(96*scale);
  drawWorldObject(c,art.foundry,(i%4)*96,(i>>2)*96,96,96,Math.round(x-48*scale),Math.round(foot-85*scale),size,size);
 }
@@ -26,16 +29,16 @@ const equipment={
  gallery:[['desk',5.4,5.6,.76],['lamp',7.7,5.6,.83],['brace',13.2,5.4,.8],['lamp',18.45,3.4,.91]]
 };
 export function rockBed(c,id){
- const cache=id==='cache',deep=id==='gallery',base=deep?'#343253':cache?'#333457':'#413a5a';
+ const cache=id==='cache',deep=id==='gallery',base=deep?'#211935':cache?'#262042':'#32214c';
  rect(c,0,0,800,544,base);
  for(let j=-1;j<13;j++)for(let i=-1;i<15;i++){
   const n=sample(i+3,j+10),x=i*63+(j%2)*27+n%18,y=j*46+(n>>>7)%17,w=27+(n>>>15)%38,h=9+(n>>>20)%16;
   const edge=[[x-w,y+5],[x-w+9,y-h+4],[x-7,y-h-3],[x+8,y-h+1],[x+w-4,y-1],[x+w,y+6],[x+13,y+13],[x-7,y+10],[x-21,y+13]];
-  polygon(c,edge,n%4===0?'#504b68':deep?'#3c3858':'#393453');
-  stroke(c,[[x-w+5,y+1],[x-w+13,y-h+5],[x-9,y-h],[x+5,y-h+2]],n%4===0?'#6b6579':'#51466b',2);
+  polygon(c,edge,n%4===0?'#513962':deep?'#32254b':'#3c2856');
+  stroke(c,[[x-w+5,y+1],[x-w+13,y-h+5],[x-9,y-h],[x+5,y-h+2]],n%4===0?'#80517a':'#5f4078',2);
   if(n%9===0){
-   stroke(c,[[x-13,y+5],[x-4,y+1],[x+1,y+2],[x+10,y-2]],'#7b7868',2);
-   rect(c,x+5,y-1,4,2,'#a28a71');rect(c,x-12,y+3,3,2,'#878c79');
+   stroke(c,[[x-13,y+5],[x-4,y+1],[x+1,y+2],[x+10,y-2]],'#976070',2);
+   rect(c,x+5,y-1,4,2,'#f3a14d');rect(c,x-12,y+3,3,2,'#878c79');
   }
  }
 }
@@ -43,14 +46,14 @@ function wear(c,points,width,tone){
  c.save();c.lineJoin='round';c.lineCap='round';stroke(c,path(points),tone,width);c.restore();
 }
 function gangway(c,left,top,width,height){
- rect(c,left,top,width,height,'#87958a');rect(c,left,top,width,3,'#677c76');rect(c,left,top+3,width,2,'#b6b9a0');
- rect(c,left,top+height-4,width,4,'#687a72');rect(c,left,top+height-4,width,1,'#bfc0a2');
+ rect(c,left,top,width,height,'#818eaa');rect(c,left,top,width,3,'#3e405f');rect(c,left,top+3,width,2,'#bde0db');
+ rect(c,left,top+height-4,width,4,'#424463');rect(c,left,top+height-4,width,1,'#bfc0a2');
  // Plates are long in the direction that ore is hauled. Repairs interrupt their regular seams.
  for(let y=top+8,j=0;y<top+height-5;y+=16,j++){
   const offset=(j%2)*31;
   stroke(c,[[left,y],[left+width,y]],'#879187');
   for(let x=left+14+offset;x<left+width-5;x+=72){
-   rect(c,x,y-4,1,13,'#73837b');rect(c,x+3,y-2,2,2,'#697e75');rect(c,x+3,y-2,1,1,'#c2c3a3');
+   rect(c,x,y-4,1,13,'#555877');rect(c,x+3,y-2,2,2,'#697e75');rect(c,x+3,y-2,1,1,'#c2c3a3');
    if((x+j)%3===0)stroke(c,[[x+11,y+2],[x+16,y],[x+23,y]],'#a6ae98');
   }
  }
@@ -81,7 +84,8 @@ function lanternPools(c,map,land){
  c.restore();
 }
 export function foundryGround(c,map,art){
- const id=map.id;rockBed(c,id);
+ const id=map.id;
+ if(map.secret&&art?.eliasAtlas)vaultDepth(c,map,art,map.secret,true);else rockBed(c,id);
  const land=banks(c,map,(x,y)=>local(map,x,y),{dark:'#404d51',rock:'#697269',lip:'#a6a18a'},11);
  c.save();c.clip(land.clip);
  rect(c,0,0,800,544,id==='cache'?'#a09e87':id==='gallery'?'#ab9f86':'#b3a58b');

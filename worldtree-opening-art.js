@@ -1,9 +1,12 @@
+import {masonryDepth} from './worldtree-room-backdrop.js?v=folio321';
+import {environmentProp} from './worldtree-environment-art.js?v=folio321';
+import {materialFill} from './worldtree-environment-tiles.js?v=folio321';
 // Story scenes are painted at native resolution. The library desk, the refuge
 // door and the fallen arch each keep one fixed contact point for their actors.
-import {frontierFrame as frontierPose} from './worldtree-frontier-art.js?v=grove320';
+import {frontierFrame as frontierPose} from './worldtree-frontier-art.js?v=folio321';
 import {drawButter} from './worldtree-sprites.js?v=ground205';
-import {mistletoe,scenery,twinkle} from './worldtree-journey-scenery.js?v=grove320';
-import {rect,polygon,stroke,craft} from './worldtree-fieldcraft-art.js?v=grove320';
+import {mistletoe,scenery,twinkle} from './worldtree-journey-scenery.js?v=folio321';
+import {rect,polygon,stroke,craft} from './worldtree-fieldcraft-art.js?v=folio321';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
 
 const W=352,H=146,TAU=Math.PI*2;
@@ -94,11 +97,65 @@ function hillside(c,art,t){
   stroke(c,[[px,py],[px+2,py-1],[px+3,py-1]],i%2?'#a2ae7f':'#c4c99a');
  }
 }
+const plates=new WeakMap();
+function storyPlate(art,part){
+ const atlas=art.eliasAtlas;
+ if(!plates.has(atlas))plates.set(atlas,[]);
+ const cached=plates.get(atlas);
+ if(cached[part])return cached[part];
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+ const q=cv.getContext('2d');q.imageSmoothingEnabled=false;
+ const paint=(key,x,y,k=.5)=>environmentProp(q,art,key,x,y,k);
+ const floor=(name,at=0)=>{
+  q.save();q.scale(.5,.5);materialFill(q,art,name,0,at*2,W*2,(H-at)*2);q.restore();
+ };
+ if(part===0){
+  q.save();q.scale(.5,.5);masonryDepth(q,'archive');q.restore();
+  floor('archive',66);
+  for(const x of [19,64,109,245,290,335]){
+   paint('shelves',x,46);paint('shelves',x,72);
+  }
+  paint('leafWindow',177,56,1.08);
+  for(const x of [133,220])paint('goldLantern',x,51,.67);
+  rect(q,0,66,W,9,'#28163050');
+  for(const [size,ink] of [[50,'#4e2748'],[48,'#d79765'],[46,'#892f52'],[43,'#ef9954'],[42,'#902d53']])rect(q,178-size,76,size*2,H-76,ink);
+  for(const x of [14,42,313,341])paint('bookbay',x,137,.62);
+  rect(q,0,0,W,H,'#25134140');
+  rect(q,164,110,79,13,'#33173874');
+  // Reading desk. Its top meets the turning book at (202,105).
+  for(const [x,y,w,h,col] of [[166,101,72,21,'#40233d'],[169,105,66,14,'#7e3942'],[173,106,58,9,'#a75744'],[163,96,78,14,'#512745'],[165,97,74,10,'#df8956'],[165,97,74,2,'#ffca6e'],[165,106,74,2,'#ae5045']])rect(q,x,y,w,h,col);
+  for(const x of [171,232])paint('candles',x,101,.4);
+ }else if(part===1){
+  for(const [y,col] of [[0,'#3c254c'],[13,'#65305c'],[23,'#a84667'],[35,'#e37262'],[43,'#ffaf65']])rect(q,0,y,W,80,col);
+  for(let i=0;i<15;i++)paint('witchspire',12+i*24,56-(i*7)%14,.42);
+  floor('ash',52);
+  for(const [x,y,key] of [[4,77,'stackDoor'],[49,79,'herbalist'],[96,83,'ruin'],[234,78,'stackDoor'],[284,76,'herbalist'],[333,70,'bellArch']])paint(key,x,y,.57);
+  for(let i=0;i<9;i++)paint('slag'+i%3,(i*83+7)%W,88+(i*41)%51,.45);
+  for(const x of [12,48,294,344])paint('ruin',x,148,.75);
+  rect(q,0,0,W,H,'#48173250');rect(q,0,51,W,24,'#ff734224');
+ }else{
+  floor('grass');
+  for(const [y,col] of [[0,'#72cddd'],[19,'#a2ead9'],[26,'#fff1b3']])rect(q,0,y,W,34-y,col);
+  for(let i=0;i<17;i++)paint(i%3?'oakLean':'alder',i*23,52+(7*i)%16,.39);
+  rect(q,0,0,W,57,'#6fb99b42');
+  q.save();q.beginPath();
+  for(let y=96;y<H;y++){
+   const x=Math.floor((y-96)*1.65);
+   q.rect(64+x,y,91+x*2,1);
+  }
+  q.clip();floor('dirt');q.restore();
+  for(const x of [9,36,285,313,340])paint(x<40?'fir':'alder',x,96+x%17,.68);
+  for(let i=0;i<8;i++)paint('bramble'+i%3,16+i*19,72+(i*17)%15,.7);
+  for(const [x,y] of [[27,115],[58,141],[267,114],[309,129],[323,127]])paint('daisy',x,y,.49);
+ }
+ return cached[part]=cv;
+}
 const scenes=[library,street,hillside],poster=[2.16,1.78,2.05];
 export function prologueArt(canvas,art,part,elapsed=0,quiet=false){
  const c=canvas.getContext('2d'),age=quiet?poster[part]:elapsed;
  art.actorClock=age;art.actorQuiet=quiet;
  c.imageSmoothingEnabled=false;
- c.drawImage(art.opening,0,part*H,W,H,0,0,W,H);
+ if(art.eliasAtlas)c.drawImage(storyPlate(art,part),0,0);
+ else c.drawImage(art.opening,0,part*H,W,H,0,0,W,H);
  scenes[part](c,art,age);
 }

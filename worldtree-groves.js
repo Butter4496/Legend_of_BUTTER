@@ -1,3 +1,4 @@
+import {drawVerges} from './worldtree-verges.js?v=folio321';
 import {clearSceneryRoot} from './worldtree-field-dressing.js?v=field315';
 import {inRoadMouth} from './worldtree-passages.js?v=secrets194b';
 import {SOUTH_FIELD} from './worldtree-openfield-layout.js?v=purpose316';
@@ -108,6 +109,7 @@ export function drawGrove(c,map,art,draw){
   if(!['fir','firLean','ashfir','ashLean','oak','oakLean','alder','snag'].includes(kind))continue;
   if(rootedOnLand(map,[kind,x,y,2.25]))litter(c,x,y,burnt);
  }
+ drawVerges(c,map,art,stand);
  for(const [kind,x,y,k=1] of stand){
   const small=['limestone','basalt','basaltLow','heath','hedge','hedgeBloom'].includes(kind);
   const r=Math.round((small?17:29)*k);

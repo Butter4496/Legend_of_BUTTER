@@ -1,9 +1,10 @@
-import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=elias319';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=folio321';
+import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=folio321';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {mireWater,marshTrees,mirePiece,millHouse,passageArch,clothRails,handwheel,openEye,pupilAt,loomFitting} from './worldtree-mire-art.js?v=grove320';
-import {banks,bankRim,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=grove320';
+import {mireWater,marshTrees,mirePiece,millHouse,passageArch,clothRails,handwheel,openEye,pupilAt,loomFitting} from './worldtree-mire-art.js?v=folio321';
+import {banks,bankRim,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=folio321';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {LOOM,lastEye,seamstressHome,gazeReason} from './worldtree-shroud.js?v=hop244';
 import {roadRuns} from './worldtree-passages.js?v=secrets194b';
@@ -61,7 +62,7 @@ export const lanes={
 function outdoor(c,map,art){
  branchForest(c,map,art);
  const field=(x,y)=>map.tiles[y]?.[x]==='.';
- const frame=banks(c,map,field,{dark:'#626b65',rock:'#8b897b',lip:'#b0ac91',foam:'#b2c1ac'},6,map.exits.filter(e=>e.road));
+ const frame=banks(c,map,field,{dark:'#30425c',rock:'#8b5150',lip:'#d99053',foam:'#8ce2ba'},6,map.exits.filter(e=>e.road));
  c.save();c.clip(frame.clip);rect(c,0,0,800,544,map.id==='hedgepath'?'#a8b191':'#a3a38b');
  const material=materialFill(c,art,'wetGrass');
  if(!material)for(let y=8;y<544;y+=35)for(let x=-6;x<810;x+=43){
@@ -100,14 +101,14 @@ function outdoor(c,map,art){
   for(const [l,r,h] of [[454,536,167],[354,416,113]]){
    for(const a of [l,r]){stroke(c,[[a,h+15],[a-1,h-18]],bark,4);rect(c,a-3,h-19,5,3,oak);}
    stroke(c,[[l,h-15],[(l+r)/2,h-11],[r,h-16]],'#776b67',2);
-   const cols=['#9d7884','#a8b2a3','#c6aca6'];for(let i=0;i<3;i++){
+   const cols=['#b24b86','#60c0ae','#ffc374'];for(let i=0;i<3;i++){
     const xx=l+6+i*18;polygon(c,[[xx,h-14],[xx+13,h-12],[xx+11,h+7-i],[xx+7,h+5],[xx+1,h+6]],cols[i],null);
    }
   }
  }
 }
 function threadMill(c,map,art){
- rect(c,0,0,800,544,'#514b54');
+ masonryDepth(c,'shroud');
  // Continuous house shell, with the door aligned with the exterior stair.
  polygon(c,[[109,418],[109,204],[173,190],[180,139],[292,117],[565,117],[652,138],[684,186],[703,217],[703,348],[667,379],[667,422],[216,422],[210,452],[135,452],[135,425]],'#77676a','#5f535a');
  for(let y=123;y<420;y+=16)for(let x=120;x<698;x+=29){

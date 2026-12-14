@@ -1,6 +1,6 @@
-import {environmentScenery} from './worldtree-environment-art.js?v=grove320';
+import {environmentScenery} from './worldtree-environment-art.js?v=folio321';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
-import {polygon,stroke,rect,sample} from './worldtree-fieldcraft-art.js?v=grove320';
+import {polygon,stroke,rect,sample} from './worldtree-fieldcraft-art.js?v=folio321';
 import {LAKE_CHANNEL,lakeFloodCell} from './worldtree-journey-world.js?v=purpose316';
 
 const T=32,TAU=Math.PI*2;
@@ -10,7 +10,7 @@ const swim=[[18.3,8.2],[16.6,8.02],[14.2,7.7],[11.65,7.42],[11.12,5.6],[11.14,3.
 const lengths=swim.slice(1).map(([x,y],i)=>Math.hypot(x-swim[i][0],y-swim[i][1]));
 const swimLength=lengths.reduce((a,b)=>a+b);
 export function lakePiece(c,art,i,x,y,size=1){
- if(i<3&&environmentScenery(c,art,['alder','oakLean','limestone'][i],x,y,size))return;
+ if(environmentScenery(c,art,['alder','oakLean','limestone','bulrush','sluicePost','sluiceBoard','reedBoat','bulrush'][i],x,y,size*(i===3||i===7?1.75:1)))return;
  const w=Math.round(96*size);
  drawWorldObject(c,art.lakeside,i%4*96,Math.floor(i/4)*96,96,96,Math.round(x-size*48),Math.round(y-size*82),w,w);
 }

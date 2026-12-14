@@ -1,17 +1,19 @@
-import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=elias319';
+import {environmentScenery} from './worldtree-environment-art.js?v=folio321';
+import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=folio321';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {banks,bankRim,rect,stroke,polygon,sample} from './worldtree-fieldcraft-art.js?v=grove320';
+import {banks,bankRim,rect,stroke,polygon,sample} from './worldtree-fieldcraft-art.js?v=folio321';
 import {CAVES,inScree,slideCells,slabPosition,onSlab} from './worldtree-cave.js?v=dungeons293';
 import {DIRECTIONS,same} from './worldtree-world.js?v=relic23';
 
 const T=32,TAU=Math.PI*2;
 const palette={
- gabiaHall:{void:'#423b46',layer:'#574b4e',band:'#705b55',vein:'#846c5c',edge:'#79685e',rock:'#94806d',lip:'#c5ab89',dry:'#b6a080',wash:'#c4aa88',dark:'#77665c',soft:'#a28b71',rill:'#b9a584'},
- basaltRun:{void:'#433b46',layer:'#58474c',band:'#775a55',vein:'#97725e',edge:'#685858',rock:'#92786c',lip:'#c4a184',dry:'#b19780',wash:'#c4a78a',dark:'#705a57',soft:'#aa957f',rill:'#c6af93'},
- hearth:{void:'#43343f',layer:'#573b45',band:'#795052',vein:'#9b6558',edge:'#554850',rock:'#806465',lip:'#af8a79',dry:'#ac8a78',wash:'#bf9c82',dark:'#5d4e52',soft:'#b19175',rill:'#c9a788'}
+ gabiaHall:{void:'#262139',layer:'#3e2e50',band:'#5a3c5b',vein:'#7e5263',edge:'#79685e',rock:'#94806d',lip:'#c5ab89',dry:'#b6a080',wash:'#c4aa88',dark:'#53354c',soft:'#a28b71',rill:'#b9a584'},
+ basaltRun:{void:'#251e37',layer:'#41304e',band:'#643c57',vein:'#996268',edge:'#685858',rock:'#92786c',lip:'#c4a184',dry:'#b19780',wash:'#c4a78a',dark:'#53314c',soft:'#aa957f',rill:'#c6af93'},
+ hearth:{void:'#291831',layer:'#451e37',band:'#78324c',vein:'#a54c50',edge:'#48223c',rock:'#7b3a4d',lip:'#f0925c',dry:'#c57058',wash:'#da7b52',dark:'#421f37',soft:'#b19175',rill:'#c9a788'}
 };
 export function cavePiece(c,art,i,x,feet,scale=1){
+ if(environmentScenery(c,art,['stoneIdol','stoneIdol','basaltPillar','hotPillar','mountainSpring','flatSlab','caveMouth','fireMouth','basaltGroup'][i],x,feet,scale))return;
  const size=Math.round(scale*96);
  drawWorldObject(c,art.cavern,(i%3)*96,Math.floor(i/3)*96,96,96,Math.round(x-scale*48),Math.round(feet-scale*85),size,size);
 }
@@ -36,7 +38,7 @@ function layers(c,id,pal){
    polygon(c,[[x-3,y+4],[x+11,y-3],[x+wide*.6,y-5],[x+wide,y+2],[x+wide-3,y+10],[tip+4,y+drop-4],[tip,y+drop],[x+7,y+drop-9],[x+4,y+13]],pal.band);
    polygon(c,[[tip,y+drop],[tip+5,y+8],[x+wide*.65,y-2],[x+wide,y+2],[x+wide-3,y+9],[tip+5,y+drop-4]],pal.layer);
    if(n%3===0)stroke(c,[[x+4,y+6],[x+11,y+1],[x+wide*.6,y-2],[x+wide*.75,y]],pal.vein,2);
-   if(basalt&&n%5===0)stroke(c,[[x+11,y+4],[x+15,y+10],[x+13,y+16],[x+18,y+23]],'#955f55',2);
+   if(basalt&&n%5===0)stroke(c,[[x+11,y+4],[x+15,y+10],[x+13,y+16],[x+18,y+23]],'#f1773e',2);
   }
  }
  if(basalt){
@@ -129,7 +131,7 @@ export function cavernFloor(c,map,art){
  const shape=banks(c,map,dry,{dark:pal.dark,rock:pal.rock,lip:pal.lip},id==='hearth'?15:9);
  c.save();c.clip(shape.clip);rect(c,0,0,800,544,pal.dry);
  const material=materialFill(c,art,id==='hearth'?'relicSword':'cavern');
- for(const route of routes[id]){path(c,route,pal.wash,51);path(c,route,id==='hearth'?'#c2a287':id==='gabiaHall'?'#cab28e':'#ccb094',30);}
+ for(const route of routes[id]){path(c,route,pal.wash,51);path(c,route,id==='hearth'?'#eea154':id==='gabiaHall'?'#cab28e':'#ccb094',30);}
  if(!material)for(let y=4;y<548;y+=17)for(let x=2;x<813;x+=23){
   const n=sample(x+17,y),a=x+n%13,b=y+(n>>>7)%14;
   if(n%3)continue;

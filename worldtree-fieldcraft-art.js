@@ -1,5 +1,5 @@
-import {materialFill} from './worldtree-environment-tiles.js?v=elias319';
-import {environmentProp,environmentFurniture,environmentRegional} from './worldtree-environment-art.js?v=grove320';
+import {materialFill} from './worldtree-environment-tiles.js?v=folio321';
+import {environmentProp,environmentFurniture,environmentRegional} from './worldtree-environment-art.js?v=folio321';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {alongPassage,distanceToEdge} from './worldtree-passages.js?v=secrets194b';
 // All field objects share Butter's top-left light and a pivot on the collision cell.
@@ -7,6 +7,8 @@ const T=32, CELL=64, PIVOT=58;
 const pieces='grass0 grass1 grass2 stubble daisy ashBloom bulrush lilies campCot nightdesk stove bookbay witchBanner sconce gearbox winchSpool oreCrate mineLamp sluiceWeight mooring breadCart bun coinFace coinSide witchGate fallenLintel singedBooks royalFinger orchardTag fordGauge ridgeCairn workDocket appleTrug freightCase turnoutBody trackInlay letterOpen breadServed ferryShade ferryGlow letterFold docketPaid gateMass'.split(' ');
 const index=new Map(pieces.map((key,i)=>[key,i]));
 export function craft(c,art,key,x,feet,scale=1){
+ if(key==='campCot'&&environmentProp(c,art,'quilt',x,feet,scale))return;
+ if(key==='bun'&&environmentProp(c,art,'bread',x,feet,scale))return;
  if(environmentProp(c,art,key,x,feet,scale)||environmentFurniture(c,art,key,x,feet,scale)||environmentRegional(c,art,key,x,feet,scale))return;
  const i=index.get(key),size=Math.round(CELL*scale);
  // Light pools and track markings remain part of the ground/effects treatment.
@@ -96,12 +98,25 @@ export function banks(c,map,solidGround,col,depth,passages=[]){
   if(k%3===1)stroke(c,[[x+5,y+3],[x+9,y+2],[x+13,y+3]],col.lip);
   if(col.foam&&k%4!==0)stroke(c,[[x-9,y+depth+4],[x-4,y+depth+5],[x+2+(k>>>3)%8,y+depth+5]],col.foam);
  }
- return {clip,edges};
+ return {clip,edges,foam:col.foam,lip:col.lip};
 }
-export function bankRim(c,{edges},color){
+export function bankRim(c,{edges,foam,lip},color){
  for(const {pts,side,k} of edges){
-  if(k%3===0)continue;
   const [x,y]=pts[2],[a,b]=sides[side];
+  // Trace the actual bevel in two-pixel steps. The raised turf sits inland,
+  // leaving the bridge mouth and waterline clear.
+  if(foam){
+   for(let i=1;i<pts.length;i++){
+    const [px,py]=pts[i-1],[ex,ey]=pts[i],n=Math.ceil(Math.hypot(ex-px,ey-py)/2);
+    for(let j=0;j<n;j++){
+     const X=Math.floor((px+(ex-px)*j/n-a)/2)*2,Y=Math.floor((py+(ey-py)*j/n-b)/2)*2;
+     rect(c,X,Y,2,2,lip);
+     if((j+k+i)%5<3)rect(c,X-2*a,Y-2*b,2,2,color);
+    }
+   }
+   if(side!==2&&k%4===0)rect(c,x+a*4,y+b*4,a?2:6,b?2:6,foam);
+  }
+  if(k%3===0)continue;
   const sx=x-a*2,sy=y-b*2;
   if(side%2===0)stroke(c,[[sx-5,sy],[sx-1,sy-1],[sx+3,sy-1]],color);
   else stroke(c,[[sx,sy-3],[sx,sy],[sx+1,sy+2]],color);
