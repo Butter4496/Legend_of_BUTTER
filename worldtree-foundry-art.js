@@ -1,7 +1,7 @@
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {banks,polygon,stroke,rect,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=quality314';
-import {freightLift} from './worldtree-mine.js?v=quality314';
-import {hopperFrame} from './worldtree-freight-geometry.js?v=quality314';
+import {freightLift} from './worldtree-mine.js?v=field315';
+import {hopperFrame} from './worldtree-freight-geometry.js?v=field315';
 import {BOW_TRIAL} from './worldtree-secret-fields.js?v=secrets313';
 
 const T=32,ink='#4b5154',iron='#778782',brass='#c4a274';

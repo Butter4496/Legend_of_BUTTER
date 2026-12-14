@@ -147,12 +147,12 @@ test('older saves on a new building or planter footprint resume beside it with t
  }
 });
 test('the actual south-wall road edge leaves outward and preserves an old save standing on the verge',()=>{
- const data={v:1,intro:3,scene:'southwall',p:{x:21,y:11},face:'right',owned:['staff'],equipped:'staff',hp:4,
+ const data={v:1,intro:3,scene:'southwall',p:{x:24,y:11},face:'right',owned:['staff'],equipped:'staff',hp:4,
   cleared:['orchard-lookout','wall-track'],purse:{gold:2,paid:['orchard-lookout','wall-track']}};
  const s=game(data),saved=progress(s);assert.deepEqual(s.p,data.p);assert.equal(roadVergeAt(SCENES.southwall,s.p).to,'freightCut');
  const restored=game(saved);assert.deepEqual(progress(restored),saved);assert.ok(walk(restored,'right'));
- assert.deepEqual(restored.motion.to,{x:21.5,y:11},'leave straight along the verge, without snapping diagonally to its centre');
- settle(restored);assert.equal(restored.scene,'freightCut');assert.deepEqual(restored.p,{x:3,y:9});assert.equal(restored.hp,4);assert.equal(restored.purse.gold,2);
+ assert.deepEqual(restored.motion.to,{x:24.5,y:11},'leave straight along the verge, without snapping diagonally to its centre');
+ settle(restored);assert.equal(restored.scene,'freightCut');assert.deepEqual(restored.p,{x:1,y:12});assert.equal(restored.hp,4);assert.equal(restored.purse.gold,2);
  assert.ok(restored.trails.steps.has('freightCut~southwall'));assert.deepEqual(game(progress(restored)).p,restored.p);
 });
 test('every existing clear ordinary road verge accepts an outward step with the exact central-route result',()=>{

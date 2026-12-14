@@ -1,16 +1,16 @@
 import {OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {FIELD_SIZE,MONSTER_SCALE} from './worldtree-monster-style.js?v=actors183';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {packTell,packBody} from './worldtree-highpass-art.js?v=quality314';
-import {patrolTell,patrolBody} from './worldtree-patrol-art.js?v=quality314';
-import {lakePiece,lakeDepth,lakeBeyond,lakeBotanics,school,wetArch,lakeLock,lakeChannel} from './worldtree-lakeside-art.js?v=quality314';
+import {packTell,packBody} from './worldtree-highpass-art.js?v=field315';
+import {patrolTell,patrolBody} from './worldtree-patrol-art.js?v=field315';
+import {lakePiece,lakeDepth,lakeBeyond,lakeBotanics,school,wetArch,lakeLock,lakeChannel} from './worldtree-lakeside-art.js?v=field315';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=secrets194b';
 import {craft,banks,bankRim,localDetails,refugeHouse} from './worldtree-fieldcraft-art.js?v=quality314';
-import {FORD,SLUICES,LAKE_CHANNEL} from './worldtree-journey-world.js?v=quality314';
-import {fordGap,freeWater,sluiceLift,weightPosition,weightApproach} from './worldtree-river.js?v=quality314';
-import {rootedScenery,sceneryVariant,twinkle} from './worldtree-journey-scenery.js?v=quality314';
-import {foePosition} from './worldtree-journey-combat.js?v=secrets313';
+import {FORD,SLUICES,LAKE_CHANNEL} from './worldtree-journey-world.js?v=field315';
+import {fordGap,freeWater,sluiceLift,weightPosition,weightApproach} from './worldtree-river.js?v=field315';
+import {rootedScenery,sceneryVariant,twinkle} from './worldtree-journey-scenery.js?v=field315';
+import {foePosition} from './worldtree-journey-combat.js?v=field315';
 import {drawMonsterFrame} from './worldtree-monster-frame.js?v=ground205';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {stoneArmoured} from './worldtree-sluice.js?v=sluice82';
@@ -289,48 +289,34 @@ export function riverProp(c,s,art,o,x,y,face,heldRelic){
 }
 export function warnTiles(c,s,e,quiet=false){
  if(packTell(c,s,e,quiet)||patrolTell(c,s,e,quiet))return;
- if(e.phase!=='wind'&&e.phase!=='strike')return;
- const wind=e.phase==='wind',u=unit((s.clock-e.since)/(e.until-e.since));
- if(e.warden){
-  const points=[e.p,...e.targets].map(p=>{const [x,y]=px(p);return [x,y+3];});
-  c.save();c.globalAlpha=e.locked?1:.6;c.setLineDash([3,4]);
-  line(c,points,e.fooled?'#c8dbd0':e.locked?'#edbe96':'#a77c76',1);c.restore();
+ if(!e.hp||e.phase!=='wind'&&e.phase!=='strike')return;
+ const wind=e.phase==='wind',u=unit((s.clock-e.since)/(e.until-e.since)),at=foePosition(e,s.clock),[fx,fy]=px(at);
+ // The creature loads its actual feet, then moves. No future cell, direction
+ // arrow, dotted route or countdown circle is painted onto the ground.
+ if(wind&&e.kind!=='drop'&&u>.42&&!quiet){
+  const dx=e.face==='left'?-1:e.face==='right'?1:0,dy=dx?0:e.face==='up'?-1:1;
+  for(const side of [-1,1]){
+   const spread=3+(1-u)*5,x=fx-dx*5+dy*side*spread,y=fy+2-dy*4-dx*side*spread*.4;
+   line(c,[[x-2,y],[x,y-1],[x+2,y]],'#b5ad85',1.2);
+  }
  }
- for(const p of e.targets){const [x,y]=px(p),r=wind?13-Math.round(u*4):10;
-  c.save();c.globalAlpha=wind?.7:.9;oval(c,x,y+3,r,r*.48,wind?'#874e585c':'#f1c19b9c');
-  c.strokeStyle=e.warden&&e.fooled?'#c8dbd0':wind?'#a65d52':'#ffe1ae';c.lineWidth=e.warden&&e.locked?3:2;c.beginPath();c.ellipse(x,y+3,r,r*.48,0,0,TAU);c.stroke();
-  if(e.kind==='fork'){
-   for(const dx of [-4,0,4])line(c,[[x+dx-1,y+4],[x+dx-1,y+1],[x+dx+1,y-1]],'#ffe0a7');
-  }else if(e.kind==='bear'){
-   const index=e.targets.indexOf(p),front=(index+.5)/e.targets.length;
-   const lit=!wind&&Math.abs(u-front)<.15;
-   line(c,[[x-5,y+3],[x-2,y],[x+3,y-1],[x+5,y-3]],lit?'#fff2c7':'#f0ba8c',2);
-  }else if(e.kind==='pumpkin'){
-   const n=e.targets.indexOf(p)+1;for(let i=0;i<n;i++)pixel(c,x-(n-1)*2+i*4-1,y+1,2,3,'#ffe3ad');
-  }else if(e.kind==='stone'){line(c,[[x-5,y+4],[x-1,y+2],[x+2,y+4],[x+5,y+1]],'#f3d59f');}
-  else if(e.kind==='drop'){pixel(c,x-1,y-4,2,5,'#ffdfad');pixel(c,x-1,y+3,2,2,'#ffdfad');}
-  else{const dx=e.face==='left'?-1:e.face==='right'?1:0,dy=dx?0:e.face==='up'?-1:1;line(c,[[x-dx*4+dy*3,y+2-dy*4-dx*3],[x+dx*2,y+2+dy*2],[x-dx*4-dy*3,y+2-dy*4+dx*3]],'#f9dcab',2);}
-  c.restore();
- }
- if(e.kind==='drop'){
+ if(e.kind==='drop'&&e.tip){
   const [x,y]=px(e.tip);
   if(wind&&u>.45){
    const [fromX,fromY]=px(e.p),q=(u-.45)/.55;
    const bx=fromX+(x-fromX)*q,by=fromY-12+(y+12-fromY)*q-23*Math.sin(q*Math.PI);
    oval(c,bx,by,4,5,'#59919d');oval(c,bx,by-1,3,4,'#b8dad0');pixel(c,bx-1,by-3,2,2,'#f3ead4');
-  }else if(!wind){
-   for(const dx of [-1,1])line(c,[[x+dx*3,y+3],[x+dx*(5+u*9),y-3-5*Math.sin(u*Math.PI)]],'#bfdfd0',2);
-  }
+  }else if(!wind)for(const dx of [-1,1])line(c,[[x+dx*3,y+3],[x+dx*(5+u*9),y-3-5*Math.sin(u*Math.PI)]],'#bfdfd0',2);
  }else if(e.kind==='bear'&&!wind){
-  const [x,y]=px(e.p),face={right:0,down:Math.PI/2,left:Math.PI,up:-Math.PI/2}[e.face];
-  const sweep=face-.9+u*1.8;
-  c.save();c.strokeStyle='#f4c78f';c.lineWidth=2;c.beginPath();c.ellipse(x,y,25,19,0,sweep-.31,sweep+.06);c.stroke();c.restore();
- }else if(!wind&&e.kind==='fork'&&u>.65){
-  const [x,y]=px(e.tip);for(const d of [-1,1])line(c,[[x+d*4,y+2],[x+d*(6+u*5),y-3]],'#ebc89a',2);
+  const face={right:0,down:Math.PI/2,left:Math.PI,up:-Math.PI/2}[e.face],sweep=face-.9+u*1.8;
+  c.save();c.strokeStyle='#eed9ac';c.lineWidth=2;c.lineCap='round';c.beginPath();c.ellipse(fx,fy-6,24,17,0,sweep-.25,sweep+.10);c.stroke();c.restore();
+ }else if(!wind&&e.kind==='fork'&&u>.65&&e.tip){
+  const [x,y]=px(e.tip);for(const d of [-1,1])line(c,[[x+d*4,y+2],[x+d*(6+u*5),y-3]],'#d9c69b',1.4);
  }else if(!wind&&e.kind==='stone'){
-  for(const tile of e.targets){const [x,y]=px(tile);for(const dx of [-1,1])pixel(c,x+dx*(3+u*9),y-6*Math.sin(u*Math.PI),3,2,'#dec5a1');}
+  for(const dx of [-1,1])pixel(c,fx+dx*(3+u*9),fy-6*Math.sin(u*Math.PI),2,2,'#c5b995');
  }
 }
+
 const fieldSize=FIELD_SIZE;
 export function fieldFoe(c,s,art,e,quiet=false){
  if(e.spec.sheet==='companions')return packBody(c,s,art,e,quiet);

@@ -4,7 +4,7 @@ import {banks,bankRim,rect,polygon,stroke,sample,sideDoor} from './worldtree-fie
 import {SCREE,charmAnchor} from './worldtree-highpass.js?v=dungeons293';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
-import {foePosition} from './worldtree-journey-combat.js?v=secrets313';
+import {foePosition} from './worldtree-journey-combat.js?v=field315';
 import {drawMonsterFrame} from './worldtree-monster-frame.js?v=ground205';
 import {CRAG_ROLLER,cragPosition} from './worldtree-crag.js?v=crag76';
 import {foeHitAlpha,foeHitRecoil} from './worldtree-foe-hurt.js?v=combat201';
@@ -186,24 +186,20 @@ export function packBody(c,s,art,e,quiet){
 }
 export function packTell(c,s,e,quiet){
  if(e.kind!=='raider')return false;
- if(!e.hp||!e.tip||!['wind','strike'].includes(e.phase))return true;
- const start=groundPixel(e.p),end=groundPixel(e.tip),u=cap((s.clock-e.since)/(e.until-e.since));
- const dx=Math.sign(end.x-start.x),dy=Math.sign(end.y-start.y),normal=[-dy,dx];
- c.save();c.globalAlpha=e.phase==='wind'?.62:.8;
- for(const sign of [-1,1])stroke(c,[[start.x+normal[0]*sign*5,start.y+normal[1]*sign*4],[end.x+normal[0]*sign*5,end.y+normal[1]*sign*4]],'#997361',1.4);
- for(let z=0;z<e.targets.length;z++){
-  const p=groundPixel(e.targets[z]),on=e.phase==='strike'||z/e.targets.length<u;
-  stroke(c,[[p.x-dx*3+normal[0]*3,p.y-dy*3+normal[1]*3],[p.x+dx*3,p.y+dy*3],[p.x-dx*3-normal[0]*3,p.y-dy*3-normal[1]*3]],on?'#f6d8a3':'#b49d87',1.6);
- }
- if(e.phase==='strike'&&!quiet){
-  const at=groundPixel(foePosition(e,s.clock));
-  for(let i=0;i<3;i++){const f=(u*2.6+i/3)%1,q=3+f*12;
-   const x=at.x-dx*q+normal[0]*(i-1)*3,y=at.y-dy*q+normal[1]*(i-1)*2;
-   stroke(c,[[x-dx*3,y-dy*3],[x,y-2]],'#e2d1a9',1.8);
+ if(!e.hp||!['wind','strike'].includes(e.phase))return true;
+ const u=cap((s.clock-e.since)/(e.until-e.since)),at=groundPixel(foePosition(e,s.clock));
+ const dx=e.face==='left'?-1:e.face==='right'?1:0,dy=dx?0:e.face==='up'?-1:1,normal=[-dy,dx];
+ if(e.phase==='wind'&&u>.5&&!quiet){
+  for(const side of [-1,1])stroke(c,[[at.x-dx*5+normal[0]*side*5,at.y-dy*3+normal[1]*side*3],[at.x-dx*7+normal[0]*side*6,at.y-dy*3+normal[1]*side*4]],'#b5a585',1.2);
+ }else if(e.phase==='strike'&&!quiet){
+  for(let i=0;i<3;i++){
+   const f=(u*2.6+i/3)%1,q=3+f*12,x=at.x-dx*q+normal[0]*(i-1)*3,y=at.y-dy*q+normal[1]*(i-1)*2;
+   stroke(c,[[x-dx*3,y-dy*3],[x,y-2]],'#d9cba8',1.6);
   }
  }
- c.restore();return true;
+ return true;
 }
+
 function healingCross(c,x,y,r,width){
  rect(c,x-r,y-width/2,r*2,width,'#fff0bd');
  rect(c,x-width/2,y-r,width,r*2,'#fff0bd');

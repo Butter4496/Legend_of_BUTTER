@@ -2,6 +2,7 @@ import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {barriers,orchardBoards,bridgeFall} from './worldtree-rebound.js?v=combat201';
 import {contacts} from './worldtree-yard.js?v=circuit142';
 import {same,shift,DIRECTIONS} from './worldtree-world.js?v=relic23';
+import {SOUTH_FIELD,distanceToCourse} from './worldtree-openfield-layout.js?v=field315';
 
 export const roadKey=(a,b)=>a<b?a+'~'+b:b+'~'+a;
 export const TRAILS=[
@@ -22,19 +23,13 @@ export const orchardBridge=p=>p.y===8&&p.x>=9&&p.x<=13;
 export const yardCrossing=p=>p.y>=11&&p.y<=12&&p.x>=10&&p.x<=14;
 
 export const waterways={
- southwall:[[-2,2],[4,1],[10.3,3.1],[11.3,6.7],[11.6,9.5],[12.2,13.5],[15.1,17.6]],
+ southwall:SOUTH_FIELD.river,
  freightCut:[[11,-2],[12.1,3.1],[11.8,6.5],[12.4,9],[12,12.7],[12.7,18.8]],
  millRace:[[-1,5.7],[5.5,8.6],[9.2,9.1],[11.6,10.2],[13.4,10.2],[18.5,7.7],[26,5.8]]
 };
-export const streamWidth={southwall:94,freightCut:111,millRace:132};
+export const streamWidth={southwall:SOUTH_FIELD.width,freightCut:111,millRace:132};
 export function streamDistance(id,x,y){
- const pts=waterways[id];let closest=Infinity;
- for(let i=1;i<pts.length;i++){
-  const [a,b]=pts[i-1],[xx,yy]=pts[i],dx=xx-a,dy=yy-b;
-  const t=Math.max(0,Math.min(1,((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy)));
-  closest=Math.min(closest,Math.hypot(x-a-dx*t,y-b-dy*t));
- }
- return closest;
+ return distanceToCourse(waterways[id],x,y);
 }
 
 export function trailFields(scene,exit,prop){
@@ -137,7 +132,7 @@ export function trailLead(s){
  switch(s.scene){
  case 'southwall':{
   const clue=orchardClue(s);
-  return ['남쪽 성벽 아래 과수원을 지나 화물 수로로',clue.observe,clue.detail,21,12];
+  return ['남쪽 성벽 아래 돌다리를 건너 화물 수로로',clue.observe,clue.detail,SOUTH_FIELD.exits.freight.x,SOUTH_FIELD.exits.freight.y];
  }
  case 'freightCut':{
   const bow=s.owned.includes('bow'),island=s.p.x>=14&&s.p.y<=5;

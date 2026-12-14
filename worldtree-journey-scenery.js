@@ -4,7 +4,7 @@ import {banks,bankRim,localDetails,shaft} from './worldtree-fieldcraft-art.js?v=
 import {npcFrame,residentPose,residentShadow} from './worldtree-npc-art.js?v=duels295';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=secrets194b';
 import {worldSize} from './worldtree-render-density.js?v=quality314';
-import {clearSceneryRoot} from './worldtree-field-dressing.js?v=quality314';
+import {clearSceneryRoot} from './worldtree-field-dressing.js?v=field315';
 // Native pixel units. A prop's pivot is its feet, on the tile used by the simulation.
 const T=32, CELL=96, ORIGIN=85;
 const names='palace chapel rubble sign foot marsh falls hoist orchard oak fir hedge ashfir snag heath basalt limestone witchspire tank pipes sling drum cart leverbase weight plate oakLean orchardLow youngOak firLean ashLean splitSnag alder hedgeBloom basaltLow limeLow'.split(' ');
@@ -391,6 +391,7 @@ export function erpin(c,art,x,feet,size,face,clock,role='worn',calm=0){
  drawActorFrame(c,art.queenHome,dir*64,row*64,64,64,Math.round(x-size/2),Math.round(feet-size*59/64),size,size,{clock,quiet:art.actorQuiet??true});
 }
 export function threshold(c,map,door,locked){
+ if(door.road&&!locked)return;
  const [x,y]=tileXY([door.x,door.y]);
  const surface=map.region!=='dig'&&door.to!=='entry';
  c.save();c.translate(x,y);

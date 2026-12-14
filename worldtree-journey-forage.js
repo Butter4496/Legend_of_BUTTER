@@ -1,7 +1,7 @@
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {INSPECTOR} from './worldtree-yard.js?v=circuit142';
 import {DIRECTIONS,shift,same} from './worldtree-world.js?v=relic23';
-import {prizeFor} from './worldtree-journey-combat.js?v=secrets313';
+import {prizeFor} from './worldtree-journey-combat.js?v=field315';
 import {SLUICE_STONE} from './worldtree-sluice.js?v=sluice82';
 import {staffReach} from './worldtree-strikes.js?v=release291';
 
@@ -62,6 +62,7 @@ export function addGrassPatches(scenes, reserved){
  }
 }
 const caches=[
+ {id:'orchard-hamper',scene:'southwall',x:19,y:6,gold:3,name:'과수원 수확함'},
  {id:'sluice-bank',scene:'lake',x:9,y:8,gold:4,name:'돌수문의 동전함',requires:SLUICE_STONE},
  {id:'buried-side',scene:'netiCave',x:19,y:7,gold:4,name:'낡은 동전함'},
  {id:'freight-bank',scene:'freightCut',x:16,y:3,gold:3,name:'수로 위 동전함'},

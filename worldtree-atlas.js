@@ -1,8 +1,8 @@
-import {drawExcavationMap} from './worldtree-neti-art.js?v=quality314';
+import {drawExcavationMap} from './worldtree-neti-art.js?v=field315';
 import {FERRY,CLASPS,PRESS_DIE,ferryRow} from './worldtree-archive.js?v=dungeons293';
 import {fieldProp} from './worldtree-fieldcraft-art.js?v=quality314';
 import {carriageX} from './worldtree-glass.js?v=reflect247';
-import {passPiece} from './worldtree-highpass-art.js?v=quality314';
+import {passPiece} from './worldtree-highpass-art.js?v=field315';
 import {pharmacyPiece} from './worldtree-apothecary-art.js?v=quality314';
 import {aidPosition} from './worldtree-relief.js?v=dungeons293';
 import {screenAlong} from './worldtree-drying.js?v=amberglass44';
@@ -12,14 +12,15 @@ import {yardPiece} from './worldtree-yard-art.js?v=quality314';
 import {CAVES,slabPosition} from './worldtree-cave.js?v=dungeons293';
 import {DIRECTIONS,same} from './worldtree-world.js?v=relic23';
 import {alongPassage} from './worldtree-passages.js?v=secrets194b';
-import {interveningSluice,weightApproach} from './worldtree-river.js?v=quality314';
-import {SCENES,YARD,SPAN,SLUICES} from './worldtree-journey-world.js?v=quality314';
-import {activeProp,blocked,exitLocked,position,bowCrossing} from './worldtree-journey.js?v=quality314';
+import {interveningSluice,weightApproach} from './worldtree-river.js?v=field315';
+import {SCENES,YARD,SPAN,SLUICES} from './worldtree-journey-world.js?v=field315';
+import {activeProp,blocked,exitLocked,position,bowCrossing} from './worldtree-journey.js?v=field315';
 import {streetFront} from './worldtree-village-art.js?v=quality314';
-import {scenery} from './worldtree-journey-scenery.js?v=quality314';
-import {foundryPiece} from './worldtree-foundry-art.js?v=quality314';
-import {restPlaces,restSite} from './worldtree-rest.js?v=quality314';
-import {restEmblem} from './worldtree-rest-art.js?v=quality314';
+import {scenery} from './worldtree-journey-scenery.js?v=field315';
+import {foundryPiece} from './worldtree-foundry-art.js?v=field315';
+import {restPlaces,restSite} from './worldtree-rest.js?v=field315';
+import {restEmblem} from './worldtree-rest-art.js?v=field315';
+import {terrainContours} from './worldtree-openfield-art.js?v=field315';
 
 const buried=new Set(['dig','belitien','witchpalace','cellar','root']);
 export const knownRegion=(id,visited)=>!buried.has(id)||visited.has(id);
@@ -189,6 +190,28 @@ function obstacle(c,x,y,scale,colors){
  line(c,[[x-w,y+w],[x-w,y],[x,y-w],[x+w,y],[x+w,y+w],[x-w,y+w]],colors[2],1);
 }
 function printTerrain(c,s,map,g,colors){
+ if(map.openField){
+  const path=test=>{
+   const p=new Path2D();
+   for(const loop of terrainContours(map.openField.terrain,test)){
+    loop.forEach(([x,y],i)=>p[i?'lineTo':'moveTo'](...g.screen(x,y)));p.closePath();
+   }
+   return p;
+  };
+  c.fillStyle='#b6c39e';c.fill(path(t=>t==='F'));
+  c.fillStyle='#e9ddba';c.fill(path(t=>t==='G'||t==='H'));
+  c.fillStyle='#93b4a5';c.fill(path(t=>t==='W'||t==='B'));
+  c.save();c.clip(path(t=>t==='G'));
+  for(const [width,points]of map.openField.routes)line(c,points.map(([x,y])=>g.cell({x,y})),'#cfba90',Math.max(1,width/32*g.scale));
+  c.restore();
+  const a=g.cell({x:9,y:8}),b=g.cell({x:13,y:8});line(c,[a,b],'#8e8a70',g.scale*.75);line(c,[a,b],'#d0c5a0',g.scale*.5);
+  if(s.trails.orchardSpan){
+   const deck=[g.cell({x:10,y:10}),g.cell({x:12,y:10})];line(c,deck,'#91795c',g.scale*.65);line(c,deck,'#c5aa79',g.scale*.43);
+  }
+  for(const [x,y]of map.openField.fence){const [a,b]=g.cell({x,y});line(c,[[a-g.scale/2,b],[a+g.scale/2,b]],'#978365',2);}
+  for(const o of map.props)if(activeProp(s,o)&&!restSite(s,o)&&!['grass','secretTrace'].includes(o.kind))obstacle(c,...g.cell(o),g.scale,colors);
+  return;
+ }
  c.save();c.translate(0,3);c.fillStyle=colors[1];c.strokeStyle=colors[1];c.lineWidth=4;c.fill(g.contour);c.stroke(g.contour);c.restore();
  c.fillStyle='#f4e6c5';c.strokeStyle=colors[4];c.lineWidth=2;c.fill(g.contour);c.stroke(g.contour);
  const props=new Map(map.props.filter(o=>activeProp(s,o)).map(o=>[key(o),o])),doors=new Set(map.exits.map(key));
@@ -211,8 +234,12 @@ function landmarks(c,map,g,s,art){
  const at=(x,y)=>g.cell({x,y});
  c.save();c.imageSmoothingEnabled=true;c.globalAlpha=.86;
  drawExcavationMap(c,g,map);
+ if(map.openField){
+  const trees=map.openField.orchardTrees;
+  for(const [x,y]of trees){const [a,b]=at(x,y);scenery(c,art,'orchardLow',a,b+3,.17);}
+ }
  for(const p of map.props.filter(o=>o.fieldEdge)){const [x,y]=at(p.x,p.y);scenery(c,art,p.kind,x,y+3,.15);}
- if(!CAVES[map.id]&&art.scenery&&['hub','witch','works','falls','lake','foot','marsh'].includes(map.region)&&!['bakery','hearth','highpass','freightCut','works','switchyard','watchmere','loomhouse','dyeYard','reedgate','hedgepath'].includes(map.id)){
+ if(!map.openField&&!CAVES[map.id]&&art.scenery&&['hub','witch','works','falls','lake','foot','marsh'].includes(map.region)&&!['bakery','hearth','highpass','freightCut','works','switchyard','watchmere','loomhouse','dyeYard','reedgate','hedgepath'].includes(map.id)){
   const keys=map.region==='witch'?['ashfir','splitSnag']:map.region==='marsh'?['alder','heath']:['orchardLow','oakLean','fir'];
   for(let y=g.top;y<g.bottom;y+=2)for(let x=g.left;x<g.right;x+=2){
    if((x+y*3)%7>2||map.tiles[y]?.[x]!== '#'||map.tiles[y-1]?.[x]!== '#'||map.tiles[y+1]?.[x]!== '#')continue;

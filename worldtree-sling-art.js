@@ -2,6 +2,7 @@
 // Muzzle and projectile share the same point in native 32 px world coordinates.
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {SLING_GRIP as grip} from './worldtree-sling-origin.js?v=bindery105';
+import {pebble} from './worldtree-pebble-art.js?v=field315';
 
 const T=32,TAU=Math.PI*2,unit=n=>Math.min(1,Math.max(0,n));
 function block(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);}
@@ -44,8 +45,8 @@ export function slingFlight(c,shot,age){
  if((ex-ax)*dx+(ey-ay)*dy<3){ax=ex-dx*3;ay=ey-dy*3;}
  const x=ax+(ex-ax)*u,y=ay+(ey-ay)*u-Math.sin(Math.PI*u)*2;
  if(Math.hypot(ex-ax,ey-ay)>35&&u>.16&&u<.9)block(c,x-2,y+7+Math.sin(u*Math.PI)*2,4,1,'#746e5d65');
- thread(c,x-dx*8,y-dy*8,x-dx*3,y-dy*3,'#e6cea2');
- block(c,x-2,y-2,5,4,'#725e50');block(c,x-2,y-2,3,2,'#d4ab73');block(c,x-1,y-2,2,1,'#ffe5a3');
+ c.save();c.lineCap='round';c.lineWidth=1.2;c.strokeStyle='#c8c8ad';c.beginPath();c.moveTo(x-dx*7,y-dy*7);c.lineTo(x-dx*2,y-dy*2);c.stroke();c.restore();
+ pebble(c,x,y,4.8);
 }
 function ripple(c,x,y,r,color){
  c.strokeStyle=color;c.lineWidth=1;c.beginPath();c.ellipse(x,y,r,r*.37,0,0,TAU);c.stroke();
@@ -124,7 +125,8 @@ export function slingImpact(c,e,age,quiet=false){
   for(let i=0;i<n;i++){
    const side=i%2?1:-1,v=2+(i+1)*u*2.8,xx=x-dx*v+dy*side*v,yy=y-dy*v-dx*side*v-Math.sin(u*Math.PI)*(i%3+2);
    if(wood)thread(c,xx,yy,xx+side*(2+i%2),yy-2,i%2?'#ccae80':'#a58865');
-   else{block(c,xx,yy,i%2?2:3,2,stone?'#9b9e88':'#b6a582');if(i%2===0)block(c,xx,yy,2,1,stone?'#ddcfac':'#d4c199');}
+   else if(stone)pebble(c,xx,yy,2.5+i%2);
+   else{block(c,xx,yy,i%2?2:3,2,'#b6a582');if(i%2===0)block(c,xx,yy,2,1,'#d4c199');}
   }
  }
  if(!water&&e.surface!=='cloth'&&e.surface!=='earth'&&u<.23){

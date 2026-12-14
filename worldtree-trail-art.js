@@ -1,10 +1,12 @@
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {barriers,orchardBoards} from './worldtree-rebound.js?v=combat201';
 import {banks,bankRim,craft,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=quality314';
-import {rootedScenery,sceneryVariant,twinkle,outsideRoom,roadExtensions} from './worldtree-journey-scenery.js?v=quality314';
+import {rootedScenery,sceneryVariant,twinkle,outsideRoom,roadExtensions} from './worldtree-journey-scenery.js?v=field315';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=secrets194b';
-import {waterways,streamWidth,streamDistance,freightGap,lostWalk,millDeck,orchardBridge,yardCrossing} from './worldtree-journey-trails.js?v=dungeons293';
-import {clearSceneryRoot} from './worldtree-field-dressing.js?v=quality314';
+import {waterways,streamWidth,streamDistance,freightGap,lostWalk,millDeck,orchardBridge,yardCrossing} from './worldtree-journey-trails.js?v=field315';
+import {clearSceneryRoot} from './worldtree-field-dressing.js?v=field315';
+import {SOUTH_FIELD} from './worldtree-openfield-layout.js?v=field315';
+import {openFieldFloor} from './worldtree-openfield-art.js?v=field315';
 
 const T=32,TAU=2*Math.PI;
 const indices={tower:0,cooling:2,pylon:3,freightBrake:4,reedBoat:6,mill:7,thorn:8,wicket:10,millCup:11};
@@ -23,15 +25,9 @@ const palettes={
  fenroad:{far:'#788683',shadow:'#667778',meadow:'#a7aa8c',grass:'#909b80',spark:'#c2c5a4',rim:'#b5b49a',bank:'#829286',side:'#637975',soil:'#a69c83',path:'#c2b396',dust:'#d5c7a5',deep:'#688687',water:'#809c98',ripple:'#a5b5a8'}
 };
 export const routes={
- southwall:[
-  [58,[[12,-1],[12,4],[10.3,4.7],[9.05,5.7],[8.1,6.4],[7.9,7.9],[10,8],[14,8],[15,9.7],[18.4,10.6],[19,12],[24,12]]],
-  [25,[[10.6,4.8],[12.4,4.5],[14.6,4.5],[18.5,4.6],[20.1,5.05],[20.1,6.75],[18.9,8.3],[18,10.6]]],
-  [24,[[7.95,8],[6,10.1],[6,14.1]]],
-  [17,[[6.1,10.05],[7.5,10.05],[9.47,10]]],
-  [17,[[13,10],[14.1,10],[15.5,9.9]]]
- ],
+ southwall:SOUTH_FIELD.routes,
  freightCut:[
-  [48,[[-1,9],[4.7,9],[6.5,9.6],[7.2,11.5],[10.8,11.5],[15,11.5],[18.5,12],[13.5,12],[12,14.6],[12,17]]],
+  [48,[[-1,12],[2.5,12],[4.7,10],[6.5,9.6],[7.2,11.5],[10.8,11.5],[15,11.5],[18.5,12],[13.5,12],[12,14.6],[12,17]]],
   [24,[[5.5,9.2],[6.05,7.8],[6.05,6.5],[7.25,5.65],[8.8,5.1],[10.2,5]]],
   [20,[[13.6,5],[15.1,5],[16,4.9]]],
   [23,[[4.8,9.1],[4,11],[4,14],[4,17]]],
@@ -255,6 +251,7 @@ function mooringNotch(c,x,y,face){
 }
 const isDeck={southwall:p=>orchardBridge(p)||orchardBoards(p)&&p.x>barriers.southwall.x,freightCut:p=>freightGap(p)||yardCrossing(p),millRace:millDeck,fenroad:lostWalk};
 export function trailFloor(c,map,art){
+ if(openFieldFloor(c,map,art,{walls:()=>sceneryBehind(c,map,art),bridge:()=>bridge(c,'southwall',9*T+5,14*T-5,8*T+1,T-1)}))return;
  const id=map.id,pal=palettes[id],land=(x,y)=>map.tiles[y]?.[x]==='.'&&!isDeck[id]({x,y});
  water(c,id,pal);sceneryBehind(c,map,art);
  const shore=banks(c,map,land,{rock:pal.bank,dark:pal.side,lip:pal.rim,foam:pal.ripple},id==='fenroad'?4:6,map.exits.filter(e=>e.road));
@@ -400,6 +397,7 @@ export function trailDoor(c,s,art,door,locked){
   return true;
  }
  if(!currents[s.scene])return false;
+ if(door.road&&!locked)return true;
  // Paths continue past the boundary. A differently worn pair of edge marks is
  // enough to frame them without putting a freestanding shrine on every exit.
  const across=door.face==='left'||door.face==='right';

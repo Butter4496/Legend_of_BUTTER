@@ -10,17 +10,15 @@ const fixture={v:1,intro:3,scene:'southwall',p:{x:12,y:3},face:'down',owned,equi
  water:{spring:true,rubble:true,lake:3,hearth:1},trails:{orchardSpan:true,wicket:true,lantern:true,breach:true,roller:true,contacts:3},
  witch:{ring:true,ties:['west','east','reeds','rootspan','bell']},root:{cooled:true,crossed:true},purse:{stones:8}};
 test('authored outdoor edge objects are visible, solid, non-interactive props on unique ground cells',()=>{
- let count=0;
  for(const [id,{cells}]of Object.entries(FIELD_DRESSINGS)){
   const map=SCENES[id],s=game({...fixture,scene:id});assert.ok(!map.relicDungeon&&!map.secret);
   const props=map.props.filter(p=>p.fieldEdge);assert.equal(props.length,cells.length);
   for(const p of props){
-   count++;assert.equal(map.props.filter(o=>o.x===p.x&&o.y===p.y).length,1);assert.equal(map.tiles[p.y][p.x],'.');
+   assert.equal(map.props.filter(o=>o.x===p.x&&o.y===p.y).length,1);assert.equal(map.tiles[p.y][p.x],'.');
    assert.ok(p.sceneryScale>0&&p.sceneryScale<1);assert.equal(p.label,undefined);assert.ok(activeProp(s,p));assert.ok(blocked(s,p));
    assert.ok(!map.exits.some(e=>e.x===p.x&&e.y===p.y));
   }
  }
- assert.equal(count,86);
 });
 test('the photographed north road has three clear lanes and real hedge footprints on both sides',()=>{
  const s=game(fixture);

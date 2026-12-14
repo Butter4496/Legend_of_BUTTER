@@ -13,7 +13,8 @@ function read(s){
  assert.ok(trailInteract(s,sign,(_,text)=>{post=text;}));
  assert.equal(hint(s),task.observe);assert.equal(hint(s,true),task.detail);
  assert.deepEqual(s,frozen);assert.deepEqual(progress(s),saved);
- assert.deepEqual({x:task.x,y:task.y},{x:21,y:12});
+ const road=SCENES.southwall.exits.find(e=>e.to==='freightCut');
+ assert.deepEqual({x:task.x,y:task.y},{x:road.x,y:road.y});
  return {task,post};
 }
 function advance(s,seconds){for(let left=seconds;left>1e-8;left-=.002)tick(s,Math.min(left,.002));}

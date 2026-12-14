@@ -1,12 +1,12 @@
 import {craft,polygon,stroke,rect} from './worldtree-fieldcraft-art.js?v=quality314';
-import {foundryGround,rockBed} from './worldtree-foundry-art.js?v=quality314';
+import {foundryGround,rockBed} from './worldtree-foundry-art.js?v=field315';
 import {STAFF_BRIDGES,BOW_TRIAL,SWORD_SOCKETS,SHROUD_ALCOVES,SECRET_EYES,CROWN_TRIAL,CROWN_PRISM,secretId} from './worldtree-secret-fields.js?v=secrets313';
 import {bowTrialStep} from './worldtree-bow-trial.js?v=secrets313';
 import {weightSocket,trialWeightPosition,swordTrialStep} from './worldtree-sword-trial.js?v=secrets313';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
 import {secretSolid,secretSolved,eyeFacing,secretLead,secretPrismX,EYE_SIGHT} from './worldtree-secrets.js?v=secrets313';
-import {glassCartActor,courtRayInAir} from './worldtree-court-art.js?v=quality314';
-import {SCENES} from './worldtree-journey-world.js?v=quality314';
+import {glassCartActor,courtRayInAir} from './worldtree-court-art.js?v=field315';
+import {SCENES} from './worldtree-journey-world.js?v=field315';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {firstCover} from './worldtree-patrol.js?v=volley252';
 import {movingDecks,cleat} from './worldtree-witch.js?v=secrets313';
@@ -93,7 +93,26 @@ function coverStone(c,x,y,stone,edge){
  stroke(c,[[x-17,y-19],[x-11,y-33],[x+3,y-36],[x+14,y-26]],edge,2);
  stroke(c,[[x-17,y+1],[x+15,y+1]],'#6f7664',3);
 }
+function orchardHatch(c,x,y,opened){
+ c.save();c.translate(x,y);c.lineJoin='round';
+ polygon(c,[[-17,1],[-16,-10],[-3,-16],[16,-11],[17,2],[-3,8]],'#8a7357','#6d614e');
+ polygon(c,[[-15,-10],[-3,-15],[14,-10],[14,0],[-3,6],[-15,0]],opened?'#454a40':'#b39a70','#77664e');
+ if(opened){
+  for(const y of [-3,1])stroke(c,[[-10,y],[0,y+3],[11,y-1]],'#b4a17a',1.5);
+ }else{
+  for(const d of [-7,0,7])stroke(c,[[d-7,-12+(d+7)*.18],[d-7,2+(d+7)*.18]],'#806d52',1);
+  stroke(c,[[-12,-10],[-3,-13],[11,-10]],'#d4bd8b',1.3);
+  for(const x of [-10,4])stroke(c,[[x,-10],[x+3,-9]],'#d1b582',2);
+  c.beginPath();c.ellipse(7,-1,3,1.5,-.18,0,Math.PI*2);c.lineWidth=1.3;c.strokeStyle='#5f5e4c';c.stroke();
+ }
+ for(const dx of [-16,14])stroke(c,[[dx,4],[dx+2,0],[dx+4,1]],'#789363',1.3);
+ c.restore();
+}
 function secretCover(c,s,art,id,x,y){
+ if(id==='bow'){
+  // A low wooden cellar hatch sits on its actual collision cell.
+  orchardHatch(c,x,y,false);return;
+ }
  const quiet=art.actorQuiet,ash=s.scene==='belfry',pale=s.scene==='sunPorch',green=['southwall','hedgepath'].includes(s.scene);
  const stone=pale?'#afb39d':ash?'#9c8581':green?'#98a087':'#9b9c89',edge=pale?'#ddd6b4':ash?'#d2b399':'#c9c4a2';
  coverStone(c,x,y,stone,edge);
@@ -101,14 +120,6 @@ function secretCover(c,s,art,id,x,y){
   stroke(c,[[x+2,y-35],[x-2,y-25],[x+1,y-19],[x-3,y-10],[x-1,y]],'#676f69',3);
   stroke(c,[[x,y-28],[x-1,y-24],[x,y-19],[x-2,y-12]],'#e9c98b',1.5);
   rect(c,x-2,y-21,2,3,'#f6ddb0');
- }else if(id==='bow'){
-  polygon(c,[[x-12,y],[x-14,y-27],[x-8,y-32],[x+11,y-29],[x+13,y+1]],'#93795a',ink);
-  for(const dx of [-5,3])stroke(c,[[x+dx,y-30],[x+dx+1,y]],'#625947',2);
-  stroke(c,[[x-10,y-24],[x+10,y-15]],'#c1a078',4);
-  polygon(c,[[x+8,y-24],[x+13,y-26],[x+16,y-21],[x+11,y-19]],'#b8ad87',ink);
-  rect(c,x+12,y-23,2,2,'#ece0af');
-  const lean=quiet?0:Math.sin(s.clock*2.1)*1.2;
-  for(const dx of [-17,-11,14])stroke(c,[[x+dx,y+5],[x+dx+2+lean,y-3],[x+dx+5+lean,y-5]],'#6f8b65',2);
  }else if(id==='sword'){
   stroke(c,[[x+4,y-36],[x-2,y-23],[x+2,y-17],[x-5,y-7],[x-3,y+1]],'#5d625e',2.5);
   stroke(c,[[x-2,y-23],[x-9,y-25]],'#6b7067',1.5);
@@ -136,6 +147,11 @@ function secretCover(c,s,art,id,x,y){
 function secretMouth(c,s,art,o,x,y,treasure,opened){
  if(!opened){secretCover(c,s,art,o.secret,x,y);return;}
  const event=s.events.findLast(e=>e.type==='secretOpen'&&e.id===o.secret),age=event?s.clock-event.t:Infinity,u=Math.min(1,age/.38);
+ if(o.secret==='bow'){
+  orchardHatch(c,x,y,true);
+  if(u<1){c.save();c.globalAlpha*=1-u;c.translate(0,u*3);secretCover(c,s,art,o.secret,x,y);c.restore();}
+  return;
+ }
  const ash=s.scene==='belfry',pale=s.scene==='sunPorch',stone=pale?'#afb39d':ash?'#9c8581':'#99a087';
  polygon(c,[[x-19,y+4],[x-21,y-20],[x-15,y-34],[x-6,y-40],[x+8,y-39],[x+18,y-29],[x+21,y-15],[x+18,y+4]],stone,ink);
  polygon(c,[[x-12,y+3],[x-13,y-21],[x-7,y-31],[x+6,y-32],[x+12,y-21],[x+13,y+3]],'#383943',ink);

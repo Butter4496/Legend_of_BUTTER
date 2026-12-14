@@ -1,7 +1,7 @@
 import {MONSTER_SCALE} from './worldtree-monster-style.js?v=actors183';
 import {sentryArmoured} from './worldtree-sentry.js?v=foundry68';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
-import {foePosition} from './worldtree-journey-combat.js?v=secrets313';
+import {foePosition} from './worldtree-journey-combat.js?v=field315';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {drawMonsterFrame} from './worldtree-monster-frame.js?v=ground205';
 import {stroke,polygon,rect} from './worldtree-fieldcraft-art.js?v=quality314';
@@ -20,26 +20,17 @@ function muzzle(cell,face,barrel,time,quiet){
 }
 export function patrolTell(c,s,e,quiet){
  if(e.kind!=='drone')return false;
- if(!e.hp||!e.tip||e.phase!=='wind'&&e.phase!=='strike')return true;
- for(const target of e.sentry&&e.targets.length>1?e.targets:[e.tip]){
- const p=groundPixel(target),locked=e.locked,fire=e.phase==='strike',r=locked?14:17;
- const ink=locked?'#985758':'#517f83',glint=locked?'#ffd499':'#c7e3d0';
- c.save();
- if(!fire){
-  const a=muzzle(e.p,e.face,0,s.clock,quiet);c.setLineDash(locked?[2,5]:[1,7]);c.globalAlpha=locked?.48:.30;stroke(c,[[a.x,a.y],[p.x,p.y]],ink);c.setLineDash([]);c.globalAlpha=1;
+ if(!e.hp||e.phase!=='wind')return true;
+ const u=clamp((s.clock-e.since)/(e.until-e.since));
+ // Charge the real barrels, not a reticle at the shot's future destination.
+ for(const barrel of [0,1]){
+  const p=muzzle(e.p,e.face,barrel,s.clock,quiet),r=1.2+u*1.2;
+  oval(c,p.x,p.y,r+.8,r*.8,e.locked?'#aa806e':'#71958a');
+  oval(c,p.x,p.y-.3,r,r*.65,u>.7?'#f1d9a3':'#b7d7bd');
  }
- for(let i=0;i<4;i++){
-  const start=i*Math.PI/2+.14;
-  c.beginPath();c.ellipse(p.x,p.y,r,r*.53,0,start,start+1.05);c.lineWidth=2.7;c.strokeStyle=ink;c.stroke();
-  c.beginPath();c.ellipse(p.x,p.y-1,r,r*.53,0,start+.04,start+.88);c.lineWidth=1;c.strokeStyle=glint;c.stroke();
- }
- for(const sign of [-1,1]){
-  stroke(c,[[p.x+sign*(r+4),p.y],[p.x+sign*(r-.7),p.y]],ink,2);
-  stroke(c,[[p.x,p.y+sign*(r*.53+3)],[p.x,p.y+sign*(r*.53-.3)]],ink,2);
- }
- oval(c,p.x,p.y,1.25,1,glint);c.restore();}
  return true;
 }
+
 export function patrolBody(c,s,art,e,quiet){
  const age=s.clock-e.hitAt;if(!e.hp&&age>.32)return;
  const t=s.clock,p=groundPixel(foePosition(e,t)),u=clamp((t-e.since)/(e.until-e.since)),drone=e.kind==='drone',size=drone?PATROL_SIZE.drone:PATROL_SIZE.guard;
@@ -67,21 +58,7 @@ export function patrolBody(c,s,art,e,quiet){
  c.restore();return top+recoil.y;
 }
 export function patrolEffects(c,s,quiet){
- // The foreground edge meets Butter's soles. Her body can cover the rear of the ring.
- for(const e of s.foes){
-  if(e.kind!=='drone'||!e.hp||!e.tip||e.phase!=='wind'&&e.phase!=='strike')continue;
-  for(const target of e.sentry&&e.targets.length>1?e.targets:[e.tip]){
-  const p=groundPixel(target),r=e.locked?14:17;
-  c.save();c.strokeStyle=e.locked?'#985758':'#517f83';c.lineWidth=2.4;
-  c.beginPath();c.ellipse(p.x,p.y,r,r*.53,0,.16*Math.PI,.84*Math.PI);c.stroke();
-  c.lineWidth=1;c.strokeStyle=e.locked?'#ffe0a1':'#d4ead6';
-  c.beginPath();c.ellipse(p.x,p.y-1,r,r*.53,0,.21*Math.PI,.79*Math.PI);c.stroke();
-  if(e.locked){
-   stroke(c,[[p.x-2.4,p.y],[p.x,p.y+1.4],[p.x+2.4,p.y]],'#a45f54',2);
-   rect(c,p.x-1,p.y-.5,2,1,'#ffe2a4');
-  }
-  c.restore();}
- }
+ // Only rounds that have actually fired and contact particles belong here.
  for(const shot of s.pulses??[]){
   if(!shot.fired)continue;
   const u=clamp((s.clock-shot.start)/shot.duration),a=shot.returned?groundPixel(shot.from):muzzle(shot.base,shot.face,shot.barrel,shot.start,quiet),b=shot.returned?droneImpactPoint(shot.to,s.clock,quiet):groundPixel(shot.to);

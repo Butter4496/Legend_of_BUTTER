@@ -80,7 +80,7 @@ test('same hub points to each of the five destinations when its chapter is reach
 test('an unarmed newcomer can walk the whole cart rut, and old cut or collected grass keeps its value',()=>{
  const s=run('hub',1,{p:{x:2,y:8},face:'right'});
  for(let i=2;i<12;i++)walkOne(s,'right');
- for(let i=8;i<15;i++)walkOne(s,'down');
+ for(let y=8;y<SCENES.hub.exits.find(e=>e.to==='southwall').y;y++)walkOne(s,'down');
  assert.equal(s.scene,'southwall');
  const id='hub/8,8',blade=SCENES.hub.props.find(o=>o.id===id);
  assert.deepEqual([blade.x,blade.y],[8,10]);
