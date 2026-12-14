@@ -1,6 +1,6 @@
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {flaskStatus} from './worldtree-relief.js?v=dungeons293';
-import {STONE_CAPACITY} from './worldtree-journey-forage.js?v=apple322';
+import {STONE_CAPACITY} from './worldtree-journey-forage.js?v=weight325';
 
 // These duplicated an existing sign, offered a non-existent transport/action,
 // or repeated the notebook hint while blocking an otherwise useful route.

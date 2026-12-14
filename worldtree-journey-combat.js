@@ -1,7 +1,7 @@
 import {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
 export {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
-import {dashOpening,launchFoe,rushBarrier,advanceShove,flyingPosition,rushes} from './worldtree-rebound.js?v=purpose316';
-import {allowsMeleeFollow,recordMeleeContact} from './worldtree-melee-links.js?v=purpose316';
+import {dashThrow,launchFoe,rushBarrier,advanceShove,flyingPosition,rushes} from './worldtree-rebound.js?v=weight325';
+import {allowsMeleeFollow,recordMeleeContact} from './worldtree-melee-links.js?v=weight325';
 import {impactGroup} from './worldtree-contact-group.js?v=volley252';
 import {rushPlan,rushPosition,rushBreaks,rushWall,helpAlly,breakWeave,flyBeads,openScree} from './worldtree-highpass.js?v=dungeons293';
 import {movingContact} from './worldtree-contact-motion.js?v=contact208';
@@ -11,7 +11,7 @@ import {WIDTH,HEIGHT,DIRECTIONS,dist,same,shift} from './worldtree-world.js?v=re
 import {towards} from './worldtree-facing.js?v=turn11';
 import {SENTRY,SENTRY_HP,sentryArmoured} from './worldtree-sentry.js?v=foundry68';
 import {BASE_HP,maxHealth} from './worldtree-health.js?v=dungeons293';
-import {staffReach,staffCounterContact,staffCounterCue} from './worldtree-strikes.js?v=purpose316';
+import {staffReach,staffCounterContact,staffCounterCue} from './worldtree-strikes.js?v=weight325';
 import {staffScale,SHROUD_AMBUSH} from './worldtree-treasure-growth.js?v=secrets313';
 import {reflectFieldPulse,guardFieldPulse} from './worldtree-crown-return.js?v=secrets313';
 import {finishReflection} from './worldtree-glass.js?v=reflect247';
@@ -26,21 +26,21 @@ import {firstDashContact,finishDashContact,advanceFinisher,interruptFinisher} fr
 import {touchdownContact,occupiedTouchdown,returnLanding} from './worldtree-touchdown.js?v=return262';
 import {INSPECTOR} from './worldtree-yard.js?v=circuit142';
 
-import {relicPatrols} from './worldtree-relic-dungeons.js?v=purpose316';
+import {relicPatrols} from './worldtree-relic-dungeons.js?v=weight325';
 
 export const MAX_HP=BASE_HP;
 // Numbers index the approved Trickcal field cast. Patrols leave a way around each encounter.
 const species={
- raider:{name:'수인 광전사',sheet:'companions',row:1,hp:4,reach:4,wind:1.02,attack:.62},
- wizard:{name:'지원할레용',sheet:'companions',row:0,hp:2,reach:1,wind:.83,attack:.27},
- fork:{name:'불효자손',row:0,hp:2,reach:2,wind:.74,attack:.46},
- raccoon:{name:'라쿤아치',row:1,hp:2,reach:3,wind:.76,attack:.32},
- stone:{name:'동석',row:2,hp:3,reach:1,wind:1.02,attack:.24},
- bear:{name:'머곰',row:4,hp:3,reach:2,wind:1.04,attack:.63},
- drop:{name:'루파루',row:5,hp:2,reach:3,wind:.9,attack:.22},
- drone:{name:'드론 S형',sheet:'patrols',row:0,hp:3,reach:4.65,wind:1.06,attack:.98},
- guard:{name:'막을레용',sheet:'patrols',row:1,hp:3,reach:1,wind:.85,attack:.34},
- pumpkin:{name:'호바깅',row:3,hp:2,reach:2,wind:.89,attack:.66}
+ raider:{weight:11,name:'수인 광전사',sheet:'companions',row:1,hp:4,reach:4,wind:1.02,attack:.62},
+ wizard:{weight:5,name:'지원할레용',sheet:'companions',row:0,hp:2,reach:1,wind:.83,attack:.27},
+ fork:{weight:5,name:'불효자손',row:0,hp:2,reach:2,wind:.74,attack:.46},
+ raccoon:{weight:6,name:'라쿤아치',row:1,hp:2,reach:3,wind:.76,attack:.32},
+ stone:{weight:14,name:'동석',row:2,hp:3,reach:1,wind:1.02,attack:.24},
+ bear:{weight:12,name:'머곰',row:4,hp:3,reach:2,wind:1.04,attack:.63},
+ drop:{weight:4,name:'루파루',row:5,hp:2,reach:3,wind:.9,attack:.22},
+ drone:{weight:9,name:'드론 S형',sheet:'patrols',row:0,hp:3,reach:4.65,wind:1.06,attack:.98},
+ guard:{weight:10,name:'막을레용',sheet:'patrols',row:1,hp:3,reach:1,wind:.85,attack:.34},
+ pumpkin:{weight:7,name:'호바깅',row:3,hp:2,reach:2,wind:.89,attack:.66}
 };
 const patrols={
  ...relicPatrols,
@@ -318,10 +318,13 @@ export function hurtFoe(s,e,power,face=s.face,cause='sword',source=s.p){
  recordMeleeContact(s,e,cause);
  if(linked)s.melee.linkTargets.delete(e.id);
  if((e.guardian||e.warden)&&e.hp>0)s.revision++;
- s.events.push({type:e.hp?'foeHit':'foeDown',id:e.id,cause,face,power,at,t:s.clock,...(linked?{linked:true}:{})});
+ const bank=cause==='collision'&&e.shove?.bank;
+ s.events.push({type:e.hp?'foeHit':'foeDown',id:e.id,cause,face,power,at,t:s.clock,...(linked?{linked:true}:{}),...(bank?{surface:'water',life:.74}:{})});
  if(!e.hp){
   if(e.healing){s.events.push({type:'cutBead',at:{...at},t:s.clock});e.healing=null;}
-  s.cleared.add(e.id);if(repeatableFoe(e.id))s.patrolDown?.add(e.id);s.purse.drops.set(e.id,{x:Math.round(at.x),y:Math.round(at.y)});
+  if(bank)e.sunk=true;
+  s.cleared.add(e.id);if(repeatableFoe(e.id))s.patrolDown?.add(e.id);
+  s.purse.drops.set(e.id,bank?{...bank}:{x:Math.round(at.x),y:Math.round(at.y)});
   if(e.sentry){
    s.hp=maxHealth(s);s.events.push({type:'vigor',at:{...at},t:s.clock,life:3});
    s.message='최대 체력 +1 · 체력이 모두 회복됐다. 정비반 옆문이 열린다.';s.messageUntil=s.clock+4;s.notice++;
@@ -383,17 +386,33 @@ function fieldHit(s,hero,fall,kind,from){
 }
 // Both a grounded sweep and an actual supported touchdown use this one contact
 // resolver: same bounded group, damage, shields, counter and hurt protection.
-function resolveDashContact(s,contact,fromHero,toHero,obstacle,t0,landing=false){
- const e=contact.target,m=s.motion;
+function resolveDashContact(s,contact,fromHero,toHero,obstacle,t0,surface,landing=false){
+ const m=s.motion;
  if(finishDashContact(s,fromHero,toHero,foePosition,obstacle,t0,contact))return s.finisher.from;
  const atContact=other=>mix(foePosition(other,t0),foePosition(other,s.clock),contact.u);
- const group=impactGroup(s,e,contact.at,atContact,s.clock,obstacle);let launched=false;
- for(const hit of group){
-  const target=hit.target;
-  if(!foeInvulnerable(target,s.clock)&&dashOpening(target,s.clock,m.face)&&!shieldFaces(target,m.face)){
-   launchFoe(s,target,m.face,hit.at,obstacle,'bow');if(target===e)launched=true;
-  }else if(foeInvulnerable(target,s.clock))recoveringContact(s,target,hit.at,m.face);
-  else hurtFoe(s,target,1,m.face,'bow',fromHero);
+ const group=impactGroup(s,contact.target,contact.at,atContact,s.clock,obstacle);
+ // The first group shares one dash hit. Only new bodies along the flight
+ // path count as secondary collisions, even if one of the group stood firm.
+ const peers=group.length>1?new Set(group.map(hit=>hit.target.id)):null;
+ let launched=true;
+ for(const {target,at} of group){
+  if(foeInvulnerable(target,s.clock)){
+   recoveringContact(s,target,at,m.face);launched=false;continue;
+  }
+  const distance=dashThrow(target,species[target.kind]?.weight,s.clock,m.face);
+  if(!distance||shieldFaces(target,m.face)){
+   hurtFoe(s,target,1,m.face,'bow',fromHero);launched=false;continue;
+  }
+  breakWeave(s,target);
+  launchFoe(s,target,m.face,at,obstacle,'bow',{distance,surface,peers});
+  // Never let Butter finish a short shove inside a grounded survivor.
+  // A heavier member of a mixed group also stops the charge, in either order.
+  const {end,bank}=target.shove;
+  if(!landing&&!bank){
+   const [dx,dy]=DIRECTIONS[m.face],ahead=(end.x-m.to.x)*dx+(end.y-m.to.y)*dy;
+   if(ahead<=0)launched=false;
+   else s.dashLeft=Math.min(s.dashLeft,ahead-1);
+  }
  }
  if(!launched&&!landing){
   s.motion={from:{...contact.hero},to:{...s.p},face:m.face,dash:false,impact:true,recoil:true,start:s.clock,duration:.10};
@@ -403,9 +422,9 @@ function resolveDashContact(s,contact,fromHero,toHero,obstacle,t0,landing=false)
  // hero's actual end of this tick, not the earlier point of contact.
  return launched?toHero:contact.hero;
 }
-export function settleDashLanding(s,at,obstacle){
+export function settleDashLanding(s,at,obstacle,surface){
  const home={...s.leap},face=s.motion.face,contact=touchdownContact(s,at,foePosition,obstacle);
- if(contact)resolveDashContact(s,contact,at,at,obstacle,s.clock,true);
+ if(contact)resolveDashContact(s,contact,at,at,obstacle,s.clock,surface,true);
  if(s.finisher){
   // Keep the departure as the only resumable position until damage actually
   // clears the bank. The ordinary finisher still takes place at the contact.
@@ -414,7 +433,7 @@ export function settleDashLanding(s,at,obstacle){
  if(occupiedTouchdown(s,at,foePosition,obstacle)){returnLanding(s,at,home,face);return true;}
  return false;
 }
-export function advanceField(s,t0,hero,solid,fall,fromHero=hero,obstacle=solid,{projectile=solid,droneSight=obstacle}={}){
+export function advanceField(s,t0,hero,solid,fall,fromHero=hero,obstacle=solid,{projectile=solid,droneSight=obstacle,surface}={}){
  advanceCrag(s,t0,foePosition,launchFoe,obstacle,openScree);
  advanceWeights(s,t0,foePosition,launchFoe,obstacle);
  if(!s.foes.length){advanceFinisher(s,hurtFoe,foePosition,obstacle);return;}
@@ -425,7 +444,7 @@ export function advanceField(s,t0,hero,solid,fall,fromHero=hero,obstacle=solid,{
  // frame can reverse those contacts and make the combo depend on frame rate.
  for(const e of s.foes)if(e.hp&&e.shove&&!e.finishAt)advanceShove(s,e,t0,foePosition,hurtFoe);
  const contact=firstDashContact(s,fromHero,hero,foePosition,obstacle,t0);
- if(contact)hero=resolveDashContact(s,contact,fromHero,hero,obstacle,t0);
+ if(contact)hero=resolveDashContact(s,contact,fromHero,hero,obstacle,t0,surface);
  for(const e of s.foes){
   if(!e.hp)continue;
   if(e.finishAt)continue;
