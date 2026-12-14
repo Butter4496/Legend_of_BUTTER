@@ -1,5 +1,5 @@
 import {STAFF} from './worldtree-strikes.js?v=gale327';
-import {hands} from './worldtree-butter-model.js?v=step349';
+import {hands} from './worldtree-butter-model.js?v=draw350';
 import {butterFrame,drawButter} from './worldtree-sprites.js?v=step349';
 
 const cap=x=>Math.max(0,Math.min(1,x)),ease=x=>x*x*(3-2*x);
@@ -22,17 +22,19 @@ export function carriesStaff(s,{offered=false,shooting=false,casting=false,tool=
   !s.motion?.dash&&!s.leap&&(!casting||tool==='staff');
 }
 
-// Rest the blade outside the silhouette. The fist is baked into each body
-// pose, but the tip follows through just after the supporting foot changes.
-export function carryAngle(face,weapon,hand,phase,weight,clock){
+// The final lockout is combat timing only. Return to the ordinary body
+// after the follow-through, without changing buffered attack inputs.
+export function visibleMelee(s){
+ const m=s.melee;
+ return m?.weapon==='sword'&&s.clock-m.start>=STAFF.duration?null:m;
+}
+
+function staffCarryAngle(face,hand,phase,weight,clock){
  const side=face==='left'||face==='right';
  const sign=face==='right'||face==='up'?1:-1;
- const sword=weapon==='sword';
- const rest=sword?sign*(side?1.56:face==='up'?1.14:1.39):hand.angle;
- const breath=Math.sin(clock*3.1)*.019;
  const beat=phase*Math.PI/2;
  const arc=Math.sin(beat-.42)*(side?.095:.077)+Math.sin(beat*2-.85)*.031;
- return rest+sign*(breath+weight*(sword?.105+arc:arc*.32));
+ return hand.angle+sign*(Math.sin(clock*3.1)*.019+weight*arc*.32);
 }
 
 // Both attacks and carry use one complete unarmed cell. Rotate the selected
@@ -44,7 +46,8 @@ export function drawEquipped(c,art,x,y,face,clock,options,weapon,pose){
  if(pose!=null)frame.pose=pose;
  const {left,top,width,height}=frame;
  const body=()=>drawButter(c,art.butter,x,y,face,clock,opts,frame);
- if(!weapon)return body();
+ // Only the three shared two-hand strike cels may expose the blade.
+ if(!weapon||(weapon==='sword'&&!layout.staffFrames.includes(pose)))return body();
  const hand=hands(face,frame.pose,layout.design);
  const behind=face==='up';
  if(!behind)body();
@@ -53,7 +56,7 @@ export function drawEquipped(c,art,x,y,face,clock,options,weapon,pose){
  c.translate(hand.x,hand.y);
  const weight=options.walkWeight??(options.moving?1:0);
  const angle=pose==null&&frame.pose<6
-  ?carryAngle(face,weapon,hand,options.walkPhase??clock*10,weight,clock)
+  ?staffCarryAngle(face,hand,options.walkPhase??clock*10,weight,clock)
   :hand.angle;
  c.rotate(angle);
  if(options.hurt&&Math.floor(clock*12)%2)c.globalAlpha*=.6;
@@ -67,8 +70,11 @@ export function drawEquipped(c,art,x,y,face,clock,options,weapon,pose){
  const fine=art.studies?.naturalWidth===768,r=fine?2:1,sheet=fine?art.studies:art.treasures;
  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
  if(weapon==='sword'){
-  c.rotate(-Math.atan2(30,37));
-  c.scale(1.48,1.48);c.drawImage(sheet,133*r,3*r,51*r,57*r,-18,-40,51,57);
+  // Align the grip (13.25,39.65) → (4.25,52.65) to the line between
+  // the palms. Shrinking around the old icon centre missed the lower fist.
+  if(face==='right')c.scale(-1,1);
+  c.rotate(-Math.atan2(9,13));
+  c.scale(1.15,1.15);c.drawImage(sheet,133*r,3*r,51*r,57*r,-13.25,-39.65,51,57);
  }else{
   if(face==='right'||face==='up')c.scale(-1,1);
   const grip=hand.d?43:37;

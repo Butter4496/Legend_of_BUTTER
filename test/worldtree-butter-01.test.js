@@ -9,7 +9,7 @@ import {BUTTER_WORLD_SIZE} from '../worldtree-actor-density.js';
 
 const faces=['down','left','right','up'];
 const {cell,height,foot,columns}=model01;
-const atlas=fileURLToPath(new URL('../assets/worldtree-plush/hush344/butter.png',import.meta.url));
+const atlas=fileURLToPath(new URL('../assets/worldtree-plush/draw350/butter.png',import.meta.url));
 test('01 uses a single complete sheet with room for the hair, shoes, tail and both wrists',()=>{
  assert.deepEqual(createArtLibrary().butterLayout,model01);
  assert.deepEqual(Object.values(frames),[6,9,13,17,20]);
@@ -55,7 +55,7 @@ test('carry and two-handed attacks share the same grounded body on every facing 
    const noop=()=>{};
    const ctx={save:noop,restore:noop,rotate:noop,translate:noop,scale:noop,clip:noop,ellipse:noop,moveTo:noop,beginPath:noop,rect:noop,drawImage(...args){draws.push(args);}};
    drawEquipped(ctx,art,160,210,face,i===1?3.7:1.1,{...options,moving:i>1&&i<6,walkPhase:i-2},weapon,i>=6?i:undefined);
-   assert.equal(draws.length,2);
+   assert.equal(draws.length,weapon==='sword'&&i<6?1:2);
    const body=draws.find(args=>args[0]===art.butter);
    assert.deepEqual(body.slice(1,5),[i*cell,row*height,cell,height]);
    assert.ok(Math.abs(body[6]+body[8]*foot/height-210)<=.51);

@@ -61,7 +61,11 @@ export function paintPose(c,k,v,row,i,hand){
   const sleeve='M'+x+' '+y+' L'+(x*.73+X*.27)+' '+(y*.73+Y*.27+elbow*.33);
   line(sleeve,ink,13);line(sleeve,'#fff8ef',9);
  }
- if(back&&(two||hook||i<=5)){reach(103+dx,149+dy,hx,hy);grip(hx,hy)}
+ if(back&&(two||hook||i<=5)){
+  // Both palms close on the same grip before the hair occludes them.
+  if(two){reach(72+dx,151+dy,px,py);grip(px,py)}
+  reach(103+dx,149+dy,hx,hy);grip(hx,hy);
+ }
  c.save();c.translate(84+dx,150+dy);c.rotate(angle);c.translate(-84,-150);
  if(walkingLegs){
   const w=side?(k?15:11):k?16:14;

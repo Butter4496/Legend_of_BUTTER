@@ -24,5 +24,5 @@ try{
   }));
   return sheet.toDataURL().split(',')[1];
  },{draw:paint.toString(),layout:model01,points:['down','left','right','up'].map(face=>Array.from({length:model01.columns},(_,i)=>hands(face,i)))});
- await writeFile(new URL('../../assets/worldtree-plush/hush344/butter.png',import.meta.url),Buffer.from(data,'base64'));
+ await writeFile(new URL('../../assets/worldtree-plush/draw350/butter.png',import.meta.url),Buffer.from(data,'base64'));
 }finally{await browser.close();}

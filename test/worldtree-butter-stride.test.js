@@ -4,7 +4,8 @@ import {game,tick,gait} from '../worldtree-journey.js';
 import {butterWalk} from '../worldtree-walk-motion.js';
 import {butterFrame,drawButter} from '../worldtree-sprites.js';
 import {hands,model01} from '../worldtree-butter-model.js';
-import {carryAngle} from '../worldtree-butter-equipment.js';
+import {drawEquipped,visibleMelee} from '../worldtree-butter-equipment.js';
+import {STAFF} from '../worldtree-strikes.js';
 import {butterBlinks} from '../worldtree-butter-blink.js';
 
 test('exact step boundaries never insert idle legs between successive contacts',()=>{
@@ -25,16 +26,28 @@ test('exact step boundaries never insert idle legs between successive contacts',
  }
 });
 
-test('the relaxed blade mirrors across sides and follows the wrist between body cels',()=>{
- for(const design of [undefined,'G','K']){
-  const sample=(face,phase,weight=1)=>carryAngle(face,'sword',hands(face,2,design),phase,weight,1);
-  const left=sample('left',0);
-  assert.ok(left < -1.45 && left > -1.9);
-  assert.notEqual(left,sample('left',.5));
-  for(let p=0;p<=4;p+=.125){
-   assert.equal(sample('left',p),-sample('right',p));
-   assert.ok(Math.abs(sample('left',p)-sample('left',p+.125))<.04);
-   assert.equal(sample('left',p,0),sample('left',0,0));
+test('sword is visible only in two-hand strikes and clears before input recovery ends',()=>{
+ const melee={weapon:'sword',start:0};
+ assert.equal(visibleMelee({melee,clock:STAFF.duration-.01}),melee);
+ assert.equal(visibleMelee({melee,clock:STAFF.duration}),null);
+ assert.equal(visibleMelee({melee,clock:STAFF.recovery-.01}),null);
+ for(const design of [undefined,'G','K'])for(const face of ['down','left','right','up']){
+  const art={butterLayout:{...model01,design},butter:{naturalWidth:model01.columns*168},treasures:{}};
+  for(const pose of [undefined,...Array(model01.columns).keys()]){
+   const noop=()=>{},holes=[],blades=[];
+   const c={save:noop,restore:noop,beginPath:noop,moveTo:noop,rect:noop,clip:noop,
+    rotate:noop,translate:noop,scale:noop,ellipse:(x,y)=>holes.push([x,y]),
+    drawImage:(sheet,...args)=>{if(sheet===art.treasures)blades.push(args)}};
+   drawEquipped(c,art,0,0,face,.3,{size:52,moving:true},'sword',pose);
+   if(!model01.staffFrames.includes(pose)){
+    assert.equal(blades.length,0);
+    continue;
+   }
+   assert.equal(blades.length,1);
+   assert.deepEqual(blades[0].slice(0,4),[133,3,51,57]);
+   const {d}=hands(face,pose,design);
+   assert.ok(d>=12);
+   assert.deepEqual(holes,face==='up'?[]:[[0,0],[0,d]]);
   }
  }
 });

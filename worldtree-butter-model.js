@@ -16,13 +16,13 @@ export function hands(face,i,design){
  let hand;
  if(i<6){
   const [a,b]=ready[i];
-  hand=side?[46+a,168+b,-.58,0]:up?[116+a,171+b,.79,0]:[56+a,168+b,-.49,0];
+  hand=side?[59+2*a,172+b,-.68,0]:up?[116+a,171+b,.79,0]:[56+a,168+b,-.49,0];
   // The candidate sheets use their drawn fists at rest. The grip moves
   // with the alternating planted foot and is shared by both weapons.
   if(design){
    const rise=i===3||i===5?-2:0,step=i===2?1:i===4?-1:0;
    const k=design==='K';
-   hand=side?[58+step*3,166+rise+step,-.59]:up?[115+step*2,169+rise,.68]:
+   hand=side?[65+step*4,172+rise-Math.abs(step),-.69]:up?[115+step*2,169+rise,.68]:
     [(k?61:63)+step, (k?168:164)+rise,-.54];
   }
  }else if(i<9){

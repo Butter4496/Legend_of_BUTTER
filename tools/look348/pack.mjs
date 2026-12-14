@@ -58,6 +58,6 @@ try {
    }
    return atlas.toDataURL().split(',')[1];
   },{board:await source(name),back,name,layout:model01,grips:faces.map(f=>Array.from({length:model01.columns},(_,i)=>hands(f,i,name))),paint:paintPose.toString()});
-  await writeFile(new URL('../../assets/worldtree-plush/step349/'+name+'.png',import.meta.url),Buffer.from(png,'base64'));
+  await writeFile(new URL('../../assets/worldtree-plush/draw350/'+name+'.png',import.meta.url),Buffer.from(png,'base64'));
  }
 }finally{await browser.close()}
