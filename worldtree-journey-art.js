@@ -288,7 +288,18 @@ function butter(c,s,art,p,quiet,offered){
   if(s.thread){
    c.save();c.translate(hx,hy);c.rotate(side*.38);rect(c,-7,-4,13,4,'#79635e');rect(c,-5,-5,9,4,'#c69871');rect(c,-3,-5,5,3,'#f2deba');c.restore();
   }else if(dh||s.leap||s.glide||held==='bow'){
-   c.save();c.translate(...(palm??[hx,hy+2]));if(s.face==='right')c.scale(-1,1);treasureAt(c,art,'bow',0,0,23);c.restore();
+   c.save();c.translate(...(palm??[hx,hy+2]));
+   if(s.face==='right')c.scale(-1,1);
+   if(palm){
+    // The grip is 16px across and 10px down in the 20×14 icon.
+    // Keep the painted knuckles above it, with the barrel below the eyes.
+    if(face!=='up'){
+     c.beginPath();c.rect(-24,-18,48,36);c.moveTo(1.9,0);c.arc(0,0,1.9,0,Math.PI*2);
+     c.clip('evenodd');
+    }
+    drawTreasure(c,art,'bow',-6,-10,20);
+   }else treasureAt(c,art,'bow',0,0,23);
+   c.restore();
   }else if(held==='rope'){
    treasureAt(c,art,'rope',hx,hy+2,s.tether?15:20);
   }else if(held==='shroud'){
