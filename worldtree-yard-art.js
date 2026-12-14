@@ -1,10 +1,10 @@
-import {drawVerges} from './worldtree-verges.js?v=gale327';
-import {environmentScenery} from './worldtree-environment-art.js?v=apple322';
-import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=folio321';
+import {drawVerges} from './worldtree-verges.js?v=pixel328';
+import {environmentScenery} from './worldtree-environment-art.js?v=pixel328';
+import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=pixel328';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {CONTACTS,bridgeGap,bridgeTravel} from './worldtree-yard.js?v=circuit142';
 import {roadRuns} from './worldtree-passages.js?v=secrets194b';
-import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=cargo326';
+import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=pixel328';
 
 const T=32,ink='#35304d',iron='#62668c',brass='#ffb444';
 const xy=(x,y)=>[(x+.5)*T,(y+.68)*T];
@@ -31,12 +31,18 @@ function viaduct(c,x,y,w){
  for(let p=x+8;p<x+w-2;p+=16)stroke(c,[[p,y-2],[p+5,y],[p+10,y-3]],'#8fa095');
 }
 function hardstand(c,area){
- rect(c,0,0,800,544,'#586077');
- for(let j=-1;j<11;j++)for(let i=-1;i<12;i++){
-  const n=sample(i,j),x=i*81+(j%2)*38,y=j*56;
-  rect(c,x+1,y+1,79,54,['#7c8c9d','#8299a4','#8393a5','#7d92a1'][n%4]);
-  stroke(c,[[x+2,y+52],[x+51,y+52],[x+68,y+54]],'#a6b9b9');
-  if(n%7===0)stroke(c,[[x+68,y+1],[x+66,y+7],[x+60,y+9],[x+58,y+16]],'#919c8d');
+ rect(c,0,0,800,544,'#343650');
+ for(let j=-1;j<14;j++)for(let i=-1;i<13;i++){
+  const n=sample(i,j),x=i*68+(j%2)*34,y=j*42;
+  rect(c,x+2,y+2,66,40,'#505474');rect(c,x+4,y+2,60,36,'#6b7390');
+  rect(c,x+6,y+4,58,32,['#787e97','#768399','#808aa0'][n%3]);
+  rect(c,x+4,y+2,56,2,'#a7bac3');rect(c,x+4,y+4,2,28,'#9aabc1');
+  for(const a of [x+8,x+56])for(const b of [y+6,y+30]){
+   rect(c,a,b,4,4,'#515372');rect(c,a,b,4,2,'#b6cece');
+  }
+  if(n%5===0)for(let a=0;a<5;a++){
+   rect(c,x+16+a*8,y+14,4,14,'#98a5ab');rect(c,x+16+a*8,y+12,4,14,'#585674');
+  }
  }
  if(area){
   for(const pts of [[[0,122],[92,122],[110,111],[200,111]],[[443,99],[483,99],[505,86],[623,86]],[[0,475],[138,475],[158,482],[290,482]],[[632,455],[691,455],[717,440],[800,440]]])conduit(c,pts,8);

@@ -1,5 +1,5 @@
-import {pouch,seated,west} from './worldtree-cargo.js?v=cargo326';
-import {STONE_CAPACITY,STONE_PACK} from './worldtree-journey-forage.js?v=gale327';
+import {pouch,seated,west} from './worldtree-cargo.js?v=pixel328';
+import {STONE_CAPACITY,STONE_PACK} from './worldtree-journey-forage.js?v=pixel328';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {contacts} from './worldtree-yard.js?v=circuit142';
 import {same,shift,DIRECTIONS} from './worldtree-world.js?v=relic23';
@@ -96,7 +96,7 @@ export function trailInteract(s,o,notify){
  case 'workTicket':{
   const bonus='짱돌 주머니  '+STONE_CAPACITY+' → '+(STONE_CAPACITY+STONE_PACK)+'개';
   const job=pouch(s.cargo)?'하역 완료  ·  '+bonus:
-   (!seated(s.cargo,west)?'서쪽  ·  상자로 금 간 울타리 부수기':'동쪽  ·  번개 발판을 누른 뒤 하역대로 밀기')+'  /  보상 '+bonus;
+   (!seated(s.cargo,west)?'서쪽  ·  상자로 금 간 울타리 부수기':'동쪽  ·  남쪽 부두의 상자를 번개 발판에 올린 뒤 하역대로')+'  /  보상 '+bonus;
   const cart=s.rig.freight?'동쪽 승강기 운행 중  ·  운반 수당 지급 완료':'지하 광차로 상단 광석통에서 하역장까지 한 차  ·  수당 3골드';
   notify(s,job+(s.latches.has('main')?'\n'+cart:''),s.latches.has('main')?5:3.5);return true;
  }

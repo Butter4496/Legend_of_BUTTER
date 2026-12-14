@@ -1,10 +1,11 @@
-import {vaultDepth} from './worldtree-room-backdrop.js?v=apple322';
-import {environmentScenery} from './worldtree-environment-art.js?v=apple322';
-import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=folio321';
+import {strata,ledges} from './worldtree-strata.js?v=pixel328';
+import {vaultDepth} from './worldtree-room-backdrop.js?v=pixel328';
+import {environmentScenery} from './worldtree-environment-art.js?v=pixel328';
+import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=pixel328';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
-import {banks,polygon,stroke,rect,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=cargo326';
-import {freightLift} from './worldtree-mine.js?v=gale327';
-import {hopperFrame} from './worldtree-freight-geometry.js?v=gale327';
+import {banks,polygon,stroke,rect,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=pixel328';
+import {freightLift} from './worldtree-mine.js?v=pixel328';
+import {hopperFrame} from './worldtree-freight-geometry.js?v=pixel328';
 import {BOW_TRIAL} from './worldtree-secret-fields.js?v=secrets313';
 
 const T=32,ink='#362b4a',iron='#62668c',brass='#f5ab32';
@@ -28,20 +29,6 @@ const equipment={
  cache:[['lamp',5.75,9.5,.68],['brace',6.7,3.7,.95],['lamp',8.2,3.7,.9],['brace',11.8,2.55,.96],['desk',20.3,4.8,.8],['lamp',19.2,5.5,.84]],
  gallery:[['desk',5.4,5.6,.76],['lamp',7.7,5.6,.83],['brace',13.2,5.4,.8],['lamp',18.45,3.4,.91]]
 };
-export function rockBed(c,id){
- const cache=id==='cache',deep=id==='gallery',base=deep?'#211935':cache?'#262042':'#32214c';
- rect(c,0,0,800,544,base);
- for(let j=-1;j<13;j++)for(let i=-1;i<15;i++){
-  const n=sample(i+3,j+10),x=i*63+(j%2)*27+n%18,y=j*46+(n>>>7)%17,w=27+(n>>>15)%38,h=9+(n>>>20)%16;
-  const edge=[[x-w,y+5],[x-w+9,y-h+4],[x-7,y-h-3],[x+8,y-h+1],[x+w-4,y-1],[x+w,y+6],[x+13,y+13],[x-7,y+10],[x-21,y+13]];
-  polygon(c,edge,n%4===0?'#513962':deep?'#32254b':'#3c2856');
-  stroke(c,[[x-w+5,y+1],[x-w+13,y-h+5],[x-9,y-h],[x+5,y-h+2]],n%4===0?'#80517a':'#5f4078',2);
-  if(n%9===0){
-   stroke(c,[[x-13,y+5],[x-4,y+1],[x+1,y+2],[x+10,y-2]],'#976070',2);
-   rect(c,x+5,y-1,4,2,'#f3a14d');rect(c,x-12,y+3,3,2,'#878c79');
-  }
- }
-}
 function wear(c,points,width,tone){
  c.save();c.lineJoin='round';c.lineCap='round';stroke(c,path(points),tone,width);c.restore();
 }
@@ -58,21 +45,6 @@ function gangway(c,left,top,width,height){
   }
  }
 }
-function retaining(c,map){
- for(let y=1;y<map.tiles.length;y++)for(let x=0;x<map.tiles[y].length;x++){
-  if(!local(map,x,y)||local(map,x,y-1))continue;
-  const px=x*T,py=y*T;
-  // Cut stone behind the path, with brick and braced repairs on alternate shelves.
-  polygon(c,[[px,py+1],[px,py-14],[px+5,py-19],[px+20,py-21],[px+31,py-17],[px+32,py+1]],'#69716d');
-  stroke(c,[[px,py-14],[px+5,py-18],[px+17,py-19],[px+27,py-16],[px+31,py-16]],'#939384',2);
-  const k=sample(x,y);
-  stroke(c,[[px+1,py-6],[px+8,py-8],[px+16,py-7],[px+24,py-11],[px+31,py-11]],'#7f8175',2);
-  stroke(c,[[px+9,py-16],[px+13,py-12],[px+11,py-8]],'#586663');
-  if(k%3===0){
-   rect(c,px+4,py-20,6,21,'#715f5d');rect(c,px+5,py-19,2,18,'#af7c6c');rect(c,px+3,py-20,8,3,'#bd9276');rect(c,px+6,py-7,2,2,'#ccaa83');
-  }
- }
-}
 function lanternPools(c,map,land){
  c.save();c.clip(land.clip);
  for(const [key,col,row] of equipment[map.id]??[]){
@@ -85,13 +57,14 @@ function lanternPools(c,map,land){
 }
 export function foundryGround(c,map,art){
  const id=map.id;
- if(map.secret&&art?.eliasAtlas)vaultDepth(c,map,art,map.secret,true);else rockBed(c,id);
+ if(map.secret&&art?.eliasAtlas)vaultDepth(c,map,art,map.secret,true);else strata(c,art,map,'amethyst');
  const land=banks(c,map,(x,y)=>local(map,x,y),{dark:'#404d51',rock:'#697269',lip:'#a6a18a'},11);
  c.save();c.clip(land.clip);
  rect(c,0,0,800,544,id==='cache'?'#a09e87':id==='gallery'?'#ab9f86':'#b3a58b');
  const floor=map.secret?'relic'+map.secret[0].toUpperCase()+map.secret.slice(1):'foundry';
  const material=materialFill(c,art,floor);
- for(const pts of paths[id]??[]){
+ const routes=paths[id]??[];
+ if(routes.length&&!terrainEdge(c,art,'haul',q=>{for(const pts of routes)wear(q,pts,49,'black');}))for(const pts of routes){
   if(material){wear(c,pts,56,'#ab6b57');wear(c,pts,52,materialPattern(c,art,'dirt'));continue;}
   wear(c,pts,76,id==='cache'?'#9e9e88':'#b5a78c');
   wear(c,pts,50,id==='gallery'?'#b8ab90':'#bcad91');
@@ -110,18 +83,13 @@ export function foundryGround(c,map,art){
   gangway(c,382,110,36,212);
   for(let y=164;y<306;y+=24)for(const x of [385,412])rect(c,x,y,3,7,'#c4ae80');
  }
- // Worn paving survives in patches around the old machinery. The path winds through it.
- const remnants={entry:[[357,392],[424,371],[520,404],[659,359],[185,294],[397,94]],
-  cache:[[254,398],[439,385],[621,304],[582,400]],gallery:[[179,315],[210,224],[496,312],[582,284],[630,219]],serviceHall:[[226,342],[347,315],[455,199]]};
- for(const [cx,cy] of remnants[id]??[]){
-  for(const [ox,oy,w] of [[-18,-1,20],[6,-3,18],[-5,9,18],[-19,15,13]]){
-   const x=cx+ox,y=cy+oy;
-   polygon(c,[[x-2,y+1],[x+2,y-4],[x+w-3,y-5],[x+w+2,y-1],[x+w-1,y+4],[x+3,y+6]],'#aaa28b');
-   stroke(c,[[x,y],[x+3,y-3],[x+w-5,y-4]],'#d2c2a2');
-   stroke(c,[[x+4,y+5],[x+w-3,y+3],[x+w,y+1]],'#9a9682');
-  }
+ // Loose ochre fragments along the lip, away from the central rails.
+ for(const {pts,side,k}of land.edges){
+  if(side===2||k%3)continue;
+  const [a,b]=pts[2],x=2*Math.floor(a/2)+(side===1?-10:6),y=2*Math.floor(b/2)+6;
+  rect(c,x,y,6,4,'#b46c4f');rect(c,x,y,4,2,'#ffce79');rect(c,x-6,y+4,4,2,'#c48852');
  }
- c.restore();retaining(c,map);lanternPools(c,map,land);
+ c.restore();if(!map.secret)ledges(c,map,art,'mine');lanternPools(c,map,land);
  for(const [key,x,y,scale] of equipment[id]??[]){
   const col=Math.floor(x+.5),row=Math.floor(y+.8);
   if(!local(map,col,row))foundryPiece(c,art,key,(x+.5)*T,(y+.8)*T,scale);

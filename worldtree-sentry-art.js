@@ -1,14 +1,16 @@
-import {rect,stroke,polygon,sideDoor} from './worldtree-fieldcraft-art.js?v=cargo326';
+import {rect,stroke,polygon,sideDoor} from './worldtree-fieldcraft-art.js?v=pixel328';
 import {SENTRY} from './worldtree-sentry.js?v=foundry68';
-const T=32,ink='#4b5154',brass='#c4a274';
+const T=32,ink='#392944',brass='#fab349';
 export function sentryUnder(c,s){
  if(s.scene!=='serviceHall')return;
  const x=12.5*T,y=7.7*T,on=!s.cleared.has(SENTRY);
- stroke(c,[[x,y-4],[18.8*T,y-4],[20*T,6.6*T],[21.5*T,6.6*T]],'#555d59',5);
- stroke(c,[[x,y-4],[18.8*T,y-4],[20*T,6.6*T],[21.5*T,6.6*T]],on?'#aa8970':'#b0c89e',2);
- c.beginPath();c.ellipse(x,y,26,10,0,0,Math.PI*2);c.fillStyle='#747a6c';c.fill();
- c.beginPath();c.ellipse(x,y-1,21,7,0,0,Math.PI*2);c.strokeStyle='#b1ad8d';c.lineWidth=2;c.stroke();
- for(const d of [-1,1]){rect(c,x+d*24-3,y-4,6,6,ink);rect(c,x+d*24-2,y-3,4,2,on?'#d39c82':'#c2d1a3');}
+ const feed=[[x,y],[x,282],[600,282],[640,218],[688,218]];
+ stroke(c,feed,ink,6);stroke(c,feed,on?'#bd6e46':'#66eaaa',2);
+ for(const [w,h,fill]of [[28,6,ink],[24,10,ink],[24,6,'#7a7191'],[20,8,'#c6c1bf'],[18,6,'#4b405e']])
+  rect(c,x-w,y-h,w*2,2*h,fill);
+ for(const d of [-1,1]){
+  rect(c,x+d*22-4,y-4,8,8,ink);rect(c,x+d*22-2,y-2,4,4,on?brass:'#83fbc0');
+ }
 }
 export function sentryDoor(c,s,door,locked){
  if(!door.sentry&&door.to!=='serviceHall'&&s.scene!=='serviceHall')return false;

@@ -1,10 +1,11 @@
-import {masonryDepth} from './worldtree-room-backdrop.js?v=apple322';
-import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=folio321';
+import {environmentProp} from './worldtree-environment-art.js?v=pixel328';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=pixel328';
+import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=pixel328';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {mireWater,marshTrees,mirePiece,millHouse,passageArch,clothRails,handwheel,openEye,pupilAt,loomFitting} from './worldtree-mire-art.js?v=gale327';
-import {banks,bankRim,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=cargo326';
+import {mireWater,marshTrees,mirePiece,millHouse,passageArch,clothRails,handwheel,openEye,pupilAt,loomFitting} from './worldtree-mire-art.js?v=pixel328';
+import {banks,bankRim,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=pixel328';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {LOOM,lastEye,seamstressHome,gazeReason} from './worldtree-shroud.js?v=hop244';
 import {roadRuns} from './worldtree-passages.js?v=secrets194b';
@@ -115,13 +116,7 @@ function threadMill(c,map,art){
   const k=sample(x,y);if(k%5!==0)continue;
   stroke(c,[[x,y],[x+8,y+1],[x+16,y]],'#867474');
  }
- // A single arc of glazed mullions makes the mill loft visible through its working floor.
- for(let x=227;x<612;x+=61){
-  polygon(c,[[x,159],[x,128],[x+7,117],[x+16,112],[x+24,115],[x+31,126],[x+31,160]],'#a1978f','#645b60');
-  polygon(c,[[x+4,156],[x+4,130],[x+10,121],[x+16,118],[x+23,121],[x+27,129],[x+27,156]],'#b8c4b5');
-  stroke(c,[[x+15,118],[x+17,155]],'#7f8680',3);stroke(c,[[x+4,138],[x+27,136]],'#8f9588',2);
-  stroke(c,[[x-3,159],[x+33,159]],'#ceb79a',3);
- }
+ for(let x=227;x<612;x+=61)environmentProp(c,art,'leafWindow',x+16,162,.72);
  const frame=banks(c,map,(x,y)=>map.tiles[y]?.[x]==='.',{dark:'#61575d',rock:'#897871',lip:'#bba18a'},5);
  c.save();c.clip(frame.clip);if(!materialFill(c,art,'wood'))planks(c,0,0,800,544);c.restore();bankRim(c,frame,'#cfb498');
  for(const [x,y] of [[242,157],[589,153],[652,179]]){
@@ -129,11 +124,23 @@ function threadMill(c,map,art){
   spool(c,x,y,.72,'#a3858d');spool(c,x+12,y-1,.62,'#a3afa1');
  }
  const x=(LOOM.left+.5)*32-13,y=(LOOM.top+.5)*32-14,w=(LOOM.right-LOOM.left)*32+26,h=(LOOM.bottom-LOOM.top)*32+28;
- rect(c,x-4,y+6,w+8,h+4,'#796761');
- for(const dx of [-3,w-3]){rect(c,x+dx,y-5,7,h+15,'#887368');rect(c,x+dx+1,y-5,2,h+11,'#ccb499');}
- rect(c,x,y,w,h,'#a99287');
- for(let i=1;i<h;i+=4)stroke(c,[[x+2,y+i],[x+w-2,y+i]],i%3?'#b59f93':'#baa59c');
- for(const dy of [0,h]){rect(c,x-7,y+dy-3,w+14,6,'#7d6762');rect(c,x-7,y+dy-3,w+14,2,'#c4a485');}
+ rect(c,x-6,y-4,w+12,h+16,'#482942');
+ rect(c,x,y,w,h,'#8e5774');
+ for(let i=2;i<h;i+=4){
+  rect(c,x+2,y+i,w-4,2,i%3?'#a66a80':'#bd7885');
+  if(i%12===2)rect(c,x+2,y+i,w-4,2,'#d78f87');
+ }
+ for(const dx of [-4,w-4]){
+  rect(c,x+dx,y-4,8,h+12,'#6e3946');rect(c,x+dx+2,y-4,4,h+10,'#d9844a');
+  rect(c,x+dx+2,y-4,2,h+10,'#ffc968');
+ }
+ for(const dy of [0,h]){
+  rect(c,x-8,y+dy-4,w+16,10,'#482942');rect(c,x-6,y+dy-2,w+12,6,'#a25b4a');
+  rect(c,x-6,y+dy-2,w+12,2,'#ffd57e');
+  for(let a=12;a<w-6;a+=12){
+   rect(c,x+a,y+dy-4,4,10,'#713648');rect(c,x+a,y+dy-4,2,8,'#ffca86');
+  }
+ }
  for(const [a,b] of [[x,y],[x+w,y],[x,y+h],[x+w,y+h]])patch(c,a,b,3,3,'#dabb8d',bark);
  millFrame(c);
  for(const [dx,dy,col] of [[0,0,'#ceb79d'],[12,3,'#9a8390'],[22,-1,'#99a798']])spool(c,126+dx,212+dy,.67,col);

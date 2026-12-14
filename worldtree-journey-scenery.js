@@ -1,14 +1,14 @@
-import {drawGrove} from './worldtree-groves.js?v=gale327';
-import {masonryWall} from './worldtree-environment-masonry.js?v=apple322';
-import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=folio321';
+import {drawGrove} from './worldtree-groves.js?v=pixel328';
+import {masonryWall} from './worldtree-environment-masonry.js?v=pixel328';
+import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=pixel328';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
-import {banks,bankRim,localDetails,shaft} from './worldtree-fieldcraft-art.js?v=cargo326';
+import {banks,bankRim,localDetails,shaft} from './worldtree-fieldcraft-art.js?v=pixel328';
 import {npcFrame,residentPose,residentShadow} from './worldtree-npc-art.js?v=duels295';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=secrets194b';
 import {worldSize} from './worldtree-render-density.js?v=quality314';
 import {clearSceneryRoot} from './worldtree-field-dressing.js?v=field315';
-import {environmentScenery,environmentGrove} from './worldtree-environment-art.js?v=apple322';
+import {environmentScenery,environmentGrove} from './worldtree-environment-art.js?v=pixel328';
 // Native pixel units. A prop's pivot is its feet, on the tile used by the simulation.
 const T=32, CELL=96, ORIGIN=85;
 const names='palace chapel rubble sign foot marsh falls hoist orchard oak fir hedge ashfir snag heath basalt limestone witchspire tank pipes sling drum cart leverbase weight plate oakLean orchardLow youngOak firLean ashLean splitSnag alder hedgeBloom basaltLow limeLow'.split(' ');
@@ -235,7 +235,9 @@ function witchPaving(c){
  for(let row=0;row<5;row++)for(let col=0;col<4;col++){
   const n=sample(col,row,11);if(row>2&&n%4===0)continue;
   const x=329+col*17+(row%2)*7,y=110+row*13;
-  shape(c,[[x+2,y],[x+15,y-1],[x+16,y+6],[x+10,y+9],[x,y+8]],n%3?'#b5a199':'#c0aa9c','#a1918a');
+  bx(c,x,y,16,10,'#81446a');bx(c,x+2,y,14,8,n%3?'#c97d88':'#bb718b');
+  bx(c,x+2,y,12,2,'#ffb388');bx(c,x,y+2,2,4,'#d87579');
+  if(n%4===1){bx(c,x+6,y,2,4,'#864464');bx(c,x+8,y+4,2,2,'#864464');}
  }
 }
 const borders={
@@ -334,7 +336,19 @@ function bank(c,map,pal,x,y){
 }
 export function surfaceFloor(c,map,art){
  const {width:w,height:h}=worldSize(c),pal=themes[map.id];
- outside(c,map,pal,w,h,undefined,art);backgroundLandmarks(c,map,art);
+ outside(c,map,pal,w,h,undefined,art);
+ if(map.id==='witch'){
+  // Cinders and shallow cracks under the burnt grove, behind the actual bank.
+  for(let i=0;i<110;i++){
+   const a=sample(i,7,4),x=a%396*2,y=(a>>>10)%270*2;
+   for(let b=0;b<6;b++){
+    const u=x+b*4,v=y+((a>>>(b+3))%3)*2;
+    bx(c,u,v,6,2,'#57294f');bx(c,u,v+2,6,2,'#2d1c3f');
+   }
+   if(i%3===0){bx(c,x+4,y,4,2,'#d55859');bx(c,x+6,y-2,2,2,'#ffa151');}
+  }
+ }
+ backgroundLandmarks(c,map,art);
  const floor=(x,y)=>map.tiles[y]?.[x]==='.';
  if(map.id==='works'){
   const path=new Path2D();map.tiles.forEach((row,y)=>row.forEach((tile,x)=>{if(tile==='.')path.rect(x*T,y*T,T,T);}));

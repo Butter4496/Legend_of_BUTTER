@@ -1,9 +1,9 @@
-import {environmentGrove,environmentProp} from './worldtree-environment-art.js?v=apple322';
+import {environmentGrove,environmentProp} from './worldtree-environment-art.js?v=pixel328';
 import {SOUTH_FIELD} from './worldtree-openfield-layout.js?v=purpose316';
-import {rootedScenery} from './worldtree-journey-scenery.js?v=gale327';
-import {drawGrove} from './worldtree-groves.js?v=gale327';
-import {craft,rect,stroke,sample} from './worldtree-fieldcraft-art.js?v=cargo326';
-import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=folio321';
+import {rootedScenery} from './worldtree-journey-scenery.js?v=pixel328';
+import {drawGrove} from './worldtree-groves.js?v=pixel328';
+import {craft,rect,stroke,sample} from './worldtree-fieldcraft-art.js?v=pixel328';
+import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=pixel328';
 const T=32;
 // Trace only the outside edges of a terrain region. Internal tile boundaries
 // never become cliff faces, grass plinths or lines across the stream.

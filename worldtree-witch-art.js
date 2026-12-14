@@ -1,17 +1,18 @@
-import {masonryDepth} from './worldtree-room-backdrop.js?v=apple322';
-import {environmentScenery} from './worldtree-environment-art.js?v=apple322';
-import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=folio321';
+import {strata} from './worldtree-strata.js?v=pixel328';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=pixel328';
+import {environmentScenery} from './worldtree-environment-art.js?v=pixel328';
+import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=pixel328';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {npcFrame,residentPose} from './worldtree-npc-art.js?v=duels295';
-import {burntBank} from './worldtree-apothecary-art.js?v=cargo326';
-import {mireWater,marshTrees} from './worldtree-mire-art.js?v=gale327';
-import {banks,bankRim,craft,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=cargo326';
-import {twinkle} from './worldtree-journey-scenery.js?v=gale327';
+import {burntBank} from './worldtree-apothecary-art.js?v=pixel328';
+import {mireWater,marshTrees} from './worldtree-mire-art.js?v=pixel328';
+import {banks,bankRim,craft,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=pixel328';
+import {twinkle} from './worldtree-journey-scenery.js?v=pixel328';
 import {movingDecks,DECKS,HINGE,SHELF_FALL,deckPoint,deckOffset,cleat,ringPoint,ropeTarget,shelfCells} from './worldtree-witch.js?v=gale327';
-import {SCENES} from './worldtree-journey-world.js?v=gale327';
+import {SCENES} from './worldtree-journey-world.js?v=pixel328';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {roadVergeAt} from './worldtree-passages.js?v=secrets194b';
-import {ropeLootPosition} from './worldtree-rope-loot.js?v=gale327';
+import {ropeLootPosition} from './worldtree-rope-loot.js?v=pixel328';
 
 const T=32,TAU=2*Math.PI;
 const pos=p=>[(p.x+.5)*T,(p.y+.5)*T];
@@ -146,7 +147,7 @@ function canal(c,near,far){
  const a=near,b=far;
  const banks=[[a-28,-7],[b+20,-7],[b+9,73],[b+13,136],[b-3,210],[b,294],[b+6,357],[b+3,411],[b+31,550],
   [a-21,550],[a+5,433],[a-4,367],[a+5,291],[a-2,208],[a+7,149],[a-8,78]];
- polygon(c,banks,'#494155','#645569');
+ polygon(c,banks,'#332547','#6e4764');
  c.save();const path=new Path2D();path.moveTo(...banks[0]);for(const q of banks.slice(1))path.lineTo(...q);path.closePath();c.clip(path);
  for(let y=7;y<544;y+=13)for(let x=a-23;x<b+27;x+=29){
   const k=sample(x,y);if(k%3===0)continue;const xx=x+k%8,yy=y+(k>>>3)%7;
@@ -163,11 +164,7 @@ function canal(c,near,far){
  c.restore();
 }
 function cityPavement(c){
- rect(c,0,0,800,544,'#67415c');
- for(let y=0;y<544;y+=19)for(let x=0;x<800;x+=29){
-  const k=sample(x,y),xx=x+(k>>>5)%8,yy=y+k%4;if(k%4===0)continue;
-  polygon(c,[[xx,yy+7],[xx+4,yy+2],[xx+14,yy],[xx+22,yy+2],[xx+25,yy+6],[xx+19,yy+10],[xx+7,yy+11]],k%3?'#806d7b':'#85717c');
- }
+ masonryDepth(c,'rope');
  canal(c,257,383);canal(c,480,603);
  for(const [x,y,w] of [[126,165,63],[385,127,52],[541,198,56],[77,415,66],[684,414,74]]){
   stroke(c,[[x-w,y],[x-w*.5,y-6],[x+3,y-5],[x+w*.48,y-11],[x+w,y-8]],'#675a69',6);
@@ -223,7 +220,7 @@ function rails(c,x,y,vertical){
  }c.restore();
 }
 export function witchFloor(c,map,art){
- if(map.id==='reedgate')mireWater(c,map,art);else{groundMist(c,map.id);townBackdrop(c,map,art);}
+ if(map.id==='reedgate')mireWater(c,map,art);else{if(map.id==='belfry')strata(c,art,map,'shale');else if(map.id!=='ashmarket')groundMist(c,map.id);townBackdrop(c,map,art);}
  surface(c,map,art);
  if(map.id==='reedgate')marshTrees(c,map,art);
  if(map.id==='belfry'){
@@ -281,16 +278,19 @@ export function witchDoor(c,s,art,door,locked){
 function plank(c,deck,offset,wet){
  const len=(deck.b-deck.a-.82)*T,mid=(deck.b+deck.a)/2;
  const [x,y]=pos(deckPoint(deck,mid,deck.lane+offset));c.save();c.translate(x,y);if(deck.axis==='y')c.rotate(Math.PI/2);
- rect(c,-len/2,-9,len,22,wet?'#5c756d':'#695965');
- for(let i=0;i<len;i+=9){
-  const left=Math.round(-len/2+i),w=Math.min(8,Math.round(len-i)),v=sample(i,6);
-  rect(c,left,-10,w,21,wet?(v%3?'#a59779':'#b1a484'):(v%3?'#af8b77':'#bc9e82'));
-  rect(c,left,-10,w-1,2,wet?'#ccbea0':'#d2ae8b');rect(c,left+1,8,w-1,2,wet?'#827d68':'#8e7166');
-  if(v%3===0)stroke(c,[[left+3,-5],[left+4,-1],[left+3,4]],wet?'#8b896f':'#9a7b6c');
+ const l=-Math.round(len/2);
+ rect(c,l,-12,len,27,'#392844');
+ for(let i=0;i<len;i+=10){
+  const a=l+i,w=Math.min(8,len-i),k=sample(i,6);
+  rect(c,a,-10,w,22,wet?'#a66a50':'#b96742');
+  rect(c,a,-10,w,4,wet?'#e6b86f':'#f59950');
+  rect(c,a,-10,w,2,'#ffda86');rect(c,a+2,-6,2,12,'#d9874e');
+  rect(c,a,6,w,4,'#88434b');rect(c,a,6,w,2,'#e19258');
+  if(k%3===0)rect(c,a+4,-4,2,6,'#773951');
  }
- for(const sign of [-1,1]){
-  const yy=sign*10;stroke(c,[[-len/2+2,yy],[0,yy+2],[len/2-2,yy]],'#6e5d59',2);
-  for(let i=5;i<len;i+=36)rect(c,-len/2+i,yy-2,3,5,'#d1ad86');
+ for(const yy of [-10,8]){
+  rect(c,l,yy,len,4,'#422b48');rect(c,l,yy,len,2,'#ffc475');
+  for(let i=4;i<len;i+=30){rect(c,l+i,yy-2,6,8,'#4b334b');rect(c,l+i+2,yy-2,2,6,'#ffe493');}
  }
  c.restore();
 }

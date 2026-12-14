@@ -1,4 +1,4 @@
-import {environmentProp} from './worldtree-environment-art.js?v=apple322';
+import {environmentProp} from './worldtree-environment-art.js?v=pixel328';
 
 // Four values for distant masonry, plus the local reflected light. These are
 // deliberately darker than the outlines of the playable floor.
@@ -45,6 +45,10 @@ export function masonryDepth(c,id){
    for(let i=0;i<6;i++){
     const a=x+i*6,r=mix(a,y),height=16+2*(r%24);
     rect(c,a,top,4,height,p[0]);rect(c,a+2,top,2,height-4,p[2]);
+    if(i%3===0){
+     rect(c,a,top+6,2,height-8,p[4]+'56');
+     rect(c,a-2,top+height,6,4,p[3]);rect(c,a,top+height,2,2,p[4]+'91');
+    }
     if(i%2)rect(c,a-2,top+height-6,4,4,p[3]);
    }
    continue;
@@ -68,6 +72,10 @@ export function masonryDepth(c,id){
   }
   rect(c,x,top+20,44,56,p[3]);rect(c,x+4,top+20,36,56,p[0]);
   rect(c,x+8,top+26,28,48,p[1]);rect(c,x+20,top+14,4,60,p[0]);
+  for(const a of [x+10,x+26]){
+   rect(c,a,top+28,8,40,p[3]);rect(c,a+2,top+30,4,36,p[4]+'30');
+   rect(c,a,top+46,8,4,p[0]);rect(c,a+2,top+30,2,8,p[4]+'44');
+  }
   rect(c,x-4,top+76,52,6,p[0]);rect(c,x-2,top+76,48,2,p[3]);
  }
 }
@@ -120,38 +128,63 @@ export function vaultDepth(c,map,art,id,secret=false){
  }
 }
 
-// Inlaid, flush stonework. It uses the room tint, no item silhouette or
-// lit trigger colour. Keep the mechanism and battle layers above it.
-export function vaultInlay(c,map,id,art){
+// Each sanctuary has its own stone border. Keep the relief below the
+// brightness of usable switches. It is painted once into the room cache.
+const floorSeals={
+ staff:['....##....','...####...','..#....#..','.#..##..#.','#..####..#','.##....##.','..######..','....##....','...#..#...'],
+ bow:['.#......#.','..#....#..','...####...','....##....','...####...','..#.##.#..','.#..##..#.','#...##...#','...####...'],
+ sword:['.....#....','....##....','...####.#.','.#.####.##','##.##.####','####..####','.##....##.','..##..##..','...####...'],
+ rope:['..##..##..','.#..##..#.','#..#..#..#','#.#.##.#.#','.#.####.#.','..#....#..','...####...','..#....#..','.#......#.'],
+ shroud:['...####...','..#....#..','.#......#.','#..#..#..#','#..#..#..#','#........#','#........#','#..#..#..#','.##.##.##.'],
+ crown:['....##....','#...##...#','##.####.##','##########','.##.##.##.','.########.','..######..','..........','..######..']
+};
+export function vaultInlay(c,map,id){
  const room=map.relicDungeon,open=(x,y)=>map.tiles[y]?.[x]==='.';
- const p=colors[id];
- const wide=room.part==='boss'||room.part==='hall';
- if(!wide&&room.part!=='treasure')return;
- const floor=new Path2D();
- for(let y=0;y<17;y++)for(let x=0;x<25;x++)if(open(x,y))floor.rect(x*32,y*32,32,32);
- c.save();c.clip(floor);
- const x=400,y=272,r=room.part==='boss'?96:room.part==='hall'?64:48;
- // Fragmented corners, deliberately flat and low contrast. No circle or
- // outline suggesting a hit box, target or timing cue.
- for(const sx of [-1,1])for(const sy of [-1,1]){
-  c.save();c.translate(x,y);c.scale(sx,sy);
-  rect(c,0,0,r,r,p[0]+'0f');
-  for(let a=0;a<r;a+=16){
-   rect(c,a,r-6,12,2,p[0]+'38');rect(c,r-6,a,2,12,p[0]+'38');
-   rect(c,a,r-4,12,2,'#fff6c846');rect(c,r-4,a,2,12,'#fff6c846');
+ const shadow=colors[id][0]+'44',light='#fff6c95a',edge=colors[id][1]+'36';
+ for(let j=0;j<map.tiles.length;j++)for(let i=0;i<map.tiles[j].length;i++){
+  if(!open(i,j))continue;
+  for(const [dx,dy]of [[0,-1],[1,0],[0,1],[-1,0]]){
+   if(open(i+dx,j+dy))continue;
+   c.save();c.translate(i*32+16,j*32+16);c.rotate(Math.atan2(dx,-dy));
+   rect(c,-16,-16,32,10,edge);rect(c,-16,-8,32,2,shadow);rect(c,-16,-6,32,2,light);
+   for(const x of [-12,4]){
+    rect(c,x,-14,8,2,light);rect(c,x+2,-12,4,2,shadow);
+   }
+   c.restore();
   }
-  rect(c,r-20,r-20,16,16,p[0]+'39');
-  rect(c,r-18,r-18,12,12,'#ffe7ad36');rect(c,r-14,r-14,4,4,p[0]+'45');
-  c.restore();
  }
- c.globalAlpha=.16;
- environmentProp(c,art,id+'_trim',x,y+18,1.12);
+ if(!['boss','hall','treasure','ante'].includes(room.part))return;
+ const x=400,y=272,t=room.part==='boss'?6:4,r=room.part==='boss'?76:48;
+ const floor=new Path2D();
+ for(let j=0;j<17;j++)for(let i=0;i<25;i++)if(open(i,j))floor.rect(i*32,j*32,32,32);
+ c.save();c.clip(floor);c.translate(x,y);
+ for(let q=0;q<4;q++){
+  c.rotate(Math.PI/2);
+  for(let a=0;a<r;a+=4){
+   const b=r-a;
+   rect(c,a,-b,4,4,shadow);rect(c,a,-b+4,4,2,light);
+   if(a%16===0){rect(c,a,-b-12,4,4,shadow);rect(c,a,-b-8,4,2,light);}
+  }
+  rect(c,-8,-r-6,16,10,edge);rect(c,-4,-r-8,8,6,shadow);rect(c,-4,-r-2,8,2,light);
+  for(let j=0;j<3;j++){
+   const a=r-8*j;
+   rect(c,a-6,-a,6,6,shadow);rect(c,a-6,6-a,6,2,light);
+   rect(c,a-20,-a,12,2,shadow);rect(c,a-2,8-a,2,12,shadow);
+  }
+ }
+ const motif=floorSeals[id];
+ for(let j=0;j<motif.length;j++)for(let i=0;i<motif[j].length;i++){
+  if(motif[j][i]!== '#')continue;
+  const a=(i-5)*t,b=(j-4)*t-t/2;
+  rect(c,a,b,t,t,shadow);
+  if(motif[j+1]?.[i]!=='#')rect(c,a,b+t,t,2,light);
+ }
  c.restore();
 }
 
 const interiors={
  archiveHall:'archive',letterpress:'archive',firstLeaf:'archive',dispensary:'archive',
- bakery:'timber',netiStore:'timber',netiHut:'timber',
+ refuge:'timber',bakery:'timber',netiStore:'timber',netiHut:'timber',
  throneHall:'palace',sunPorch:'palace',nave:'palace',
  stackroom:'rope',witchCourt:'rope',loomhouse:'shroud'
 };

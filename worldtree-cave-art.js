@@ -1,8 +1,9 @@
-import {environmentScenery} from './worldtree-environment-art.js?v=apple322';
-import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=folio321';
+import {strata,ledges} from './worldtree-strata.js?v=pixel328';
+import {environmentScenery} from './worldtree-environment-art.js?v=pixel328';
+import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=pixel328';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {banks,bankRim,rect,stroke,polygon,sample} from './worldtree-fieldcraft-art.js?v=cargo326';
+import {banks,bankRim,rect,stroke,polygon,sample} from './worldtree-fieldcraft-art.js?v=pixel328';
 import {CAVES,inScree,slideCells,slabPosition,onSlab} from './worldtree-cave.js?v=dungeons293';
 import {DIRECTIONS,same} from './worldtree-world.js?v=relic23';
 
@@ -22,25 +23,9 @@ const floor=(map,x,y)=>map.tiles[y]?.[x]==='.';
 function path(c,pts,color,width){
  c.save();c.lineCap='round';c.lineJoin='round';stroke(c,pts.map(([x,y])=>[(x+.5)*T,(y+.5)*T]),color,width);c.restore();
 }
-function layers(c,id,pal){
- rect(c,0,0,800,544,pal.void);
- // Interlocking sweeps of stone share an edge; the darker seams open into the depth of the wall.
+function layers(c,id,pal,art,map){
  const basalt=id==='hearth';
- for(let row=-1;row<9;row++){
-  const y=row*78,lip=[];
-  for(let x=-96;x<=904;x+=24){
-   const grain=sample(x+row*29,row+13),height=Math.round(12*Math.sin(x/84+row*1.2))+((grain>>>4)%15);
-   lip.push([x,y+height]);
-  }
-  polygon(c,[...lip,...lip.slice().reverse().map(([x,y])=>[x,y+43+sample(x,row)%12])],pal.layer);
-  for(let i=1;i<lip.length-2;i+=2+sample(i,row)%3){
-   const [x,y]=lip[i],n=sample(i+7,row+9),wide=27+n%37,drop=15+(n>>>5)%31,tip=x+7+(n>>>13)%19;
-   polygon(c,[[x-3,y+4],[x+11,y-3],[x+wide*.6,y-5],[x+wide,y+2],[x+wide-3,y+10],[tip+4,y+drop-4],[tip,y+drop],[x+7,y+drop-9],[x+4,y+13]],pal.band);
-   polygon(c,[[tip,y+drop],[tip+5,y+8],[x+wide*.65,y-2],[x+wide,y+2],[x+wide-3,y+9],[tip+5,y+drop-4]],pal.layer);
-   if(n%3===0)stroke(c,[[x+4,y+6],[x+11,y+1],[x+wide*.6,y-2],[x+wide*.75,y]],pal.vein,2);
-   if(basalt&&n%5===0)stroke(c,[[x+11,y+4],[x+15,y+10],[x+13,y+16],[x+18,y+23]],'#f1773e',2);
-  }
- }
+ strata(c,art,map,basalt?'magma':'shale');
  if(basalt){
   // Broad pockets of molten rock run along the outside of Ifrit's dry walkways.
   const pools=[
@@ -111,34 +96,21 @@ const faces={
  basaltRun:[[0,6.85,1.9,.65],[1,9.85,4.5,.64],[1,4.8,5.1,.88],[0,13.1,5.35,.86],[1,16.7,11.2,.76],[0,21.9,1.3,.68]],
  hearth:[[8,6.2,5.2,.9],[8,11.4,3.4,.95],[3,15.7,3.1,1.07],[8,19.1,4.8,1],[3,13,9.2,.82],[8,18.7,12.5,.89]]
 };
-function lintels(c,map,pal){
- for(let y=1;y<map.tiles.length;y++)for(let x=0;x<map.tiles[y].length;x++){
-  if(!floor(map,x,y)||floor(map,x,y-1))continue;
-  const a=x*T,b=y*T,n=sample(x,y),h=13+n%13,crest=b-h;
-  polygon(c,[[a-2,b+1],[a-2,crest+8],[a+4,crest],[a+10,crest-4],[a+21,crest-4],[a+30,crest-1],[a+T+2,crest+4],[a+T+2,b+1]],pal.rock);
-  polygon(c,[[a+1,b-1],[a+6,crest+6],[a+12,crest+2],[a+22,crest+1],[a+27,crest+4],[a+18,crest+7],[a+14,b-3]],pal.edge);
-  stroke(c,[[a,crest+7],[a+6,crest+1],[a+11,crest-2],[a+20,crest-3],[a+27,crest]],pal.lip,2);
-  if(n%3!==0)stroke(c,[[a+24,crest+1],[a+24,crest+6],[a+20,crest+12],[a+21,crest+16]],pal.edge);
-  const chip=3+n%8;
-  polygon(c,[[a+1,b+1],[a+4,b-4],[a+chip,b-6],[a+chip+6,b-4],[a+chip+8,b],[a+chip+2,b+3],[a+3,b+2]],pal.rock,pal.edge);
-  stroke(c,[[a+4,b-3],[a+chip,b-5],[a+chip+4,b-4]],pal.lip);
- }
-}
 export function cavernFloor(c,map,art){
- const id=map.id,pal=palette[id];layers(c,id,pal);
+ const id=map.id,pal=palette[id];layers(c,id,pal,art,map);
  if(CAVES[id])sand(c,map,pal);
  const dry=(x,y)=>floor(map,x,y)&&!inScree(id,{x,y});
  const shape=banks(c,map,dry,{dark:pal.dark,rock:pal.rock,lip:pal.lip},id==='hearth'?15:9);
  c.save();c.clip(shape.clip);rect(c,0,0,800,544,pal.dry);
  const material=materialFill(c,art,id==='hearth'?'relicSword':'cavern');
- for(const route of routes[id]){path(c,route,pal.wash,51);path(c,route,id==='hearth'?'#eea154':id==='gabiaHall'?'#cab28e':'#ccb094',30);}
+ if(!terrainEdge(c,art,id==='hearth'?'fired':'haul',q=>{for(const route of routes[id])path(q,route,'black',38);}))for(const route of routes[id]){path(c,route,pal.wash,51);path(c,route,id==='hearth'?'#eea154':id==='gabiaHall'?'#cab28e':'#ccb094',30);}
  if(!material)for(let y=4;y<548;y+=17)for(let x=2;x<813;x+=23){
   const n=sample(x+17,y),a=x+n%13,b=y+(n>>>7)%14;
   if(n%3)continue;
   stroke(c,[[a-6,b+3],[a-1,b+1],[a+3,b+1],[a+7,b-1]],n%2?pal.rill:pal.wash);
   if(n%3===0){polygon(c,[[a-2,b],[a,b-2],[a+4,b-1],[a+5,b+1],[a+2,b+2]],pal.rock);rect(c,a,b-1,3,1,pal.lip);}
  }
- c.restore();bankRim(c,shape,pal.lip);lintels(c,map,pal);
+ c.restore();bankRim(c,shape,pal.lip);ledges(c,map,art,id==='hearth'?'cinder':'basalt');
  for(const [i,x,y,k] of faces[id]){
   if(!floor(map,Math.floor(x+.5),Math.floor(y+.8)))cavePiece(c,art,i,(x+.5)*T,(y+.8)*T,k);
  }

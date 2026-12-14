@@ -1,5 +1,6 @@
-import {materialFill} from './worldtree-environment-tiles.js?v=folio321';
-import {environmentProp,environmentFurniture,environmentRegional} from './worldtree-environment-art.js?v=apple322';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=pixel328';
+import {materialFill} from './worldtree-environment-tiles.js?v=pixel328';
+import {environmentProp,environmentFurniture,environmentRegional} from './worldtree-environment-art.js?v=pixel328';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {alongPassage,distanceToEdge} from './worldtree-passages.js?v=secrets194b';
 // All field objects share Butter's top-left light and a pivot on the collision cell.
@@ -31,16 +32,26 @@ export function rect(c,x,y,w,h,fill){c.fillStyle=fill;c.fillRect(Math.round(x),M
 // at the lip of the wall in the same direction as the step that crosses it.
 export function sideDoor(c,x,y,face,locked,pal){
  c.save();c.translate(Math.round(x),Math.round(y));c.scale(face==='left'?-1:1,1);
- polygon(c,[[-20,7],[1,-2],[15,-8],[19,5],[3,15],[-17,17]],pal.floor,pal.edge);
- polygon(c,[[0,-4],[1,-22],[6,-29],[15,-33],[23,-30],[24,0],[16,8],[16,-23],[12,-24],[8,-20],[7,-7]],pal.stone,pal.edge);
- polygon(c,[[6,-7],[7,-19],[12,-26],[17,-27],[17,3],[9,7],[-1,9]],pal.shade);
- for(const a of [-13,-6,1])stroke(c,[[a,4],[a+1,13]],pal.light,1.5);
- stroke(c,[[0,-6],[2,-22],[7,-28],[15,-32],[21,-30]],pal.light,2);
- polygon(c,[[15,5],[23,0],[24,11],[17,16],[13,15]],pal.stone,pal.edge);
- stroke(c,[[14,7],[22,2]],pal.light,2);
+ const ink='#3b2948';
+ for(let i=0;i<10;i++){
+  const a=i*4-18,b=4-2*Math.floor(i/2);
+  rect(c,a,b,4,14,ink);rect(c,a,b+2,4,10,pal.floor);
+  if(i%2)rect(c,a,b+2,2,10,pal.edge);
+  rect(c,a,b+2,4,2,'#ffda92');
+ }
+ for(let i=0;i<11;i++){
+  const a=2*i,t=[-16,-22,-26,-28,-30,-32,-34,-34,-34,-32,-30][i],b=6-2*Math.floor(i/2);
+  rect(c,a,t,2,b-t,ink);
+  if(i>0&&i<10){rect(c,a,t+2,2,8,pal.stone);rect(c,a,t+2,2,2,'#ffde98');}
+  if(i>=3&&i<9)rect(c,a,t+12,2,b-t-12,'#291f38');
+ }
+ for(const [a,b] of [[0,4],[16,0]]){
+  rect(c,a,b-22,8,28,ink);rect(c,a+2,b-20,4,22,pal.stone);rect(c,a+2,b-20,2,20,pal.light);
+  for(const h of [-22,-2]){rect(c,a-2,b+h,12,8,ink);rect(c,a,b+h+2,8,4,'#d48443');rect(c,a,b+h+2,6,2,'#ffe88a');}
+ }
  if(locked){
-  for(const a of [2,8,14])stroke(c,[[a,-14-(a>>2)],[a,8-(a>>1)]],pal.stone,3);
-  stroke(c,[[0,1],[15,-7]],pal.edge,4);rect(c,6,-5,4,5,'#dec189');
+  for(const a of [8,12])rect(c,a,-20,2,22,'#b6adc4');
+  rect(c,4,-10,16,6,ink);rect(c,6,-10,12,4,'#d25042');rect(c,10,-10,4,4,'#ffdf79');
  }
  c.restore();
 }
@@ -189,11 +200,7 @@ function runner(c,x,y,w,h,color,trim){
 }
 export function refugeHouse(c,map,art){
  const floor=(x,y)=>map.tiles[y]?.[x]==='.',clip=new Path2D();
- rect(c,0,0,800,544,'#514750');
- for(let row=0;row<16;row++)for(let col=0;col<19;col++){
-  const k=sample(col,row);if(k%4)continue;const x=col*45+(k>>>5)%21,y=row*37+(k>>>9)%21;
-  stroke(c,[[x-8,y+1],[x-3,y-2],[x+7,y-4],[x+12,y-3]],'#665862',2);
- }
+ masonryDepth(c,'timber');
  for(let y=0;y<map.tiles.length;y++)for(let x=0;x<map.tiles[0].length;x++)if(floor(x,y)){
   const a=x*T,b=y*T;clip.rect(a,b,T,T);
   if(!floor(x,y-1)){

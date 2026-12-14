@@ -1,17 +1,18 @@
-import {environmentScenery} from './worldtree-environment-art.js?v=apple322';
-import {environmentRegional} from './worldtree-environment-art.js?v=apple322';
-import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=folio321';
+import {strata} from './worldtree-strata.js?v=pixel328';
+import {environmentScenery} from './worldtree-environment-art.js?v=pixel328';
+import {environmentRegional} from './worldtree-environment-art.js?v=pixel328';
+import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=pixel328';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
-import {banks,bankRim,polygon,rect,sample,stroke,sideDoor} from './worldtree-fieldcraft-art.js?v=cargo326';
-import {movingSpan} from './worldtree-witch-art.js?v=gale327';
+import {banks,bankRim,polygon,rect,sample,stroke,sideDoor} from './worldtree-fieldcraft-art.js?v=pixel328';
+import {movingSpan} from './worldtree-witch-art.js?v=pixel328';
 import {DECKS} from './worldtree-witch.js?v=gale327';
 import {SUMP,THROAT,VENTS,ventStage,rootGap,RETURN_RING,retreatOpening,emberContact} from './worldtree-roots.js?v=cycles308';
-import {SCENES} from './worldtree-journey-world.js?v=gale327';
-import {urosPosition,coverBetween} from './worldtree-uros.js?v=gale327';
+import {SCENES} from './worldtree-journey-world.js?v=pixel328';
+import {urosPosition,coverBetween} from './worldtree-uros.js?v=pixel328';
 import {bossWalkFrame} from './worldtree-boss-walk.js?v=walk306';
 import {bossPose,bossScale} from './worldtree-boss-feedback.js?v=impact309';
-import {twinkle} from './worldtree-journey-scenery.js?v=gale327';
-import {frontierFrame,airborneFork,forkUnder,forkBursts,eclipse} from './worldtree-frontier-art.js?v=gale327';
+import {twinkle} from './worldtree-journey-scenery.js?v=pixel328';
+import {frontierFrame,airborneFork,forkUnder,forkBursts,eclipse} from './worldtree-frontier-art.js?v=pixel328';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
 import {forkPosition} from './worldtree-thorn.js?v=gale327';
 import {foeHitAlpha} from './worldtree-foe-hurt.js?v=combat201';
@@ -45,15 +46,9 @@ function tendril(c,points,thick,bark,glint){
  }
  polygon(c,[...a,...b.reverse()],bark,'#514850');stroke(c,a.slice(0,-1),glint,1.5);
 }
-function grotto(c,map,alive){
- const dark=alive?'#193d42':'#21172e',stone=alive?'#777a70':'#8c3d56',light=alive?'#a09a85':'#eb944c';
- rect(c,0,0,800,544,dark);
- // Large overlapping courses of rock carry into the dark gaps beneath the walkways.
- for(let y=-27;y<560;y+=32)for(let x=-55+(y%2)*19;x<820;x+=61){
-  const k=sample(x,y),dy=k%12,w=48+k%22;
-  polygon(c,[[x,y+12+dy],[x+7,y+5+dy],[x+18,y+dy],[x+w-14,y+dy+1],[x+w-3,y+7+dy],[x+w,y+18+dy],[x+w-7,y+22+dy],[x+22,y+25+dy],[x+5,y+21+dy]],alive?['#204847','#204343','#234e4d'][k%3]:['#352047','#2a1b3b','#41234a'][k%3]);
-  if(k%4===0)stroke(c,[[x+9,y+9+dy],[x+20,y+3+dy],[x+29,y+2+dy]],alive?'#666b64':'#663260');
- }
+function grotto(c,map,alive,art){
+ const stone=alive?'#777a70':'#8c3d56',light=alive?'#a09a85':'#eb944c';
+ strata(c,art,map,alive?'moss':'amethyst');
  const cellar=map.id==='rootCellar',arena=map.id==='heartwell';
  for(let i=0;i<9;i++){
   const x=-40+i*109,y=i%2===0?-14:7,k=sample(i,4),flow=i%2?-1:1;
@@ -196,7 +191,7 @@ function channel(c,points){
  }
 }
 export function rootFloor(c,map,art,alive){
- const land=grotto(c,map,alive),frame=banks(c,map,land,{dark:'#524a55',rock:'#77656d',lip:'#aa998c'},map.id==='rootCellar'?4:11);
+ const land=grotto(c,map,alive,art),frame=banks(c,map,land,{dark:'#524a55',rock:'#77656d',lip:'#aa998c'},map.id==='rootCellar'?4:11);
  floorSkin(c,map,frame.clip,alive,art);bankRim(c,frame,alive?'#c2b99d':'#bdab9a');
  wallsAndLandings(c,map,alive);
  if(map.id==='rootCellar'){

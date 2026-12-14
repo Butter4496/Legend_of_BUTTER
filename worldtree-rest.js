@@ -1,4 +1,4 @@
-import {SCENES} from './worldtree-journey-world.js?v=gale327';
+import {SCENES} from './worldtree-journey-world.js?v=pixel328';
 
 // Existing recovery sources only. This table never grants health,
 // reveals an unvisited room or changes the main chapter's destination.

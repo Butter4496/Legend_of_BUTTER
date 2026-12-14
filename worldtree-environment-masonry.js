@@ -1,5 +1,5 @@
-import {environmentSprite} from './worldtree-environment-art.js?v=apple322';
-import {materialPattern} from './worldtree-environment-tiles.js?v=folio321';
+import {environmentSprite} from './worldtree-environment-art.js?v=pixel328';
+import {materialPattern} from './worldtree-environment-tiles.js?v=pixel328';
 
 // Connected, pixel-registered masonry. These paints use the existing span and
 // threshold geometry; they do not invent extra platforms, doors or collisions.
@@ -72,7 +72,14 @@ export function masonryBridge(c,art,id,left,right,top,height){
   rect(c,left,top,w,height,p[0]);
   for(let x=left+1,i=0;x<right;x+=steel?16:9,i++){
    const board=Math.min(steel?14:7,right-x);rect(c,x,top+1,board,height-2,p[1]);rect(c,x,top+1,1,height-2,p[2]);
-   if(i%3===1)rect(c,x+3,top+9,1,Math.max(1,height-17),p[0]);
+   if(steel){
+    for(const row of [top+10,bottom-18]){
+     rect(c,x+2,row,board-4,8,p[0]);rect(c,x+2,row,board-6,6,'#7282a1');
+     rect(c,x+2,row+8,board-4,2,p[2]);
+    }
+    rect(c,x+2,top+26,board-4,8,'#737f9e');
+    for(const a of [2,8])rect(c,x+a,top+28,4,4,p[2]);
+   }else if(i%3===1)rect(c,x+3,top+9,1,Math.max(1,height-17),p[0]);
    for(const y of [top+3,bottom-5])rect(c,x+2,y,2,2,p[3]);
   }
   for(const y of [top-2,bottom-2]){

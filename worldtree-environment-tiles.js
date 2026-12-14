@@ -1,6 +1,7 @@
 // Each 64 x 64 drawing repeats over four by four world cells. The pixel grid
 // matches the atlas (two world units per dot) even on high-density canvases.
 const ramps={
+ haul:['efbd70','bd8052','ffe18b','e9af60'],fired:['e9854f','b23f45','ffd36a','de7947'],
  grass:['a0db5d','78bb53','ceed70','92d25a'],wetGrass:['67c98e','419f82','9ae991','5abf88'],
  cinder:['ea9c95','cb7288','ffc695','ad5f80'],dirt:['f2c771','d99e56','ffdf8a','eabb69'],loam:['805146','693b40','a46846','996844'],
  paving:['e9d7aa','c9af8e','ffefc7','dfc598'],water:['279dd6','1f77c2','6be3e7','e4fff9'],
@@ -31,6 +32,10 @@ function paint(q,name){
    bar(x,y,w,4,3);bar(x+3,y-2,w-6,8,3);bar(x-2,y+1,4,2,3);
    bar(x+w-3,y-1,6,2,3);bar(x+1,y-1,3,1,2);bar(x+5,y-3,3,1,2);
   }
+  // Low clover and scattered light flecks share the turf palette.
+  for(const [x,y] of [[9,16],[45,40],[32,25],[18,57]]){
+   bar(x,y,2,2,1);bar(x+2,y-1,2,2,3);bar(x,y-1,2,1,2);bar(x+3,y-2,2,1,2);
+  }
   // Three kinds of low, non-interactive blades. No black rim like cuttable grass.
   for(const [x,y]of [[2,9],[28,4],[50,13],[18,23],[40,31],[1,44],[25,51],[53,54]]){
    bar(x,y,1,2,1);bar(x+1,y+1,1,2,1);bar(x+3,y,1,2,1);bar(x+4,y-1,1,2,1);
@@ -49,7 +54,7 @@ function paint(q,name){
    bar(x,y,n,1,1);bar(x+n,y-1,3,1,1);bar(x+1,y-1,n-2,1,2);bar(x+n+1,y-2,3,1,2);
    if(n>6){bar(x+2,y-1,3,1,3);bar(x+3,y-3,1,4,3);}
   }
- }else if(['cinder','dirt','loam','foundry','cavern'].includes(name)){
+ }else if(['haul','fired','cinder','dirt','loam','foundry','cavern'].includes(name)){
   if(name!=='cinder')for(const [x,y]of [[3,32],[44,9],[18,54],[34,24]]){
    bar(x,y,14,3,3);bar(x+4,y-1,7,5,3);bar(x+13,y+1,3,1,3);
    bar(x+2,y-1,2,1,2);bar(x+6,y+1,3,1,1);
@@ -79,6 +84,15 @@ function paint(q,name){
    if(!paving){
     bar(x+2,y+14,12,1,3);bar(x+14,y+3,1,11,3);
     if(variant===3){bar(x+1,y+1,3,1,1);bar(x+1,y+2,1,2,1);bar(x+3,y+2,3,1,2);}
+    if(name==='relicStaff'||name==='relicRope'||name==='relicShroud'){
+     const vines=name==='relicShroud',ribbon=name==='relicRope';
+     const len=ribbon?5:vines?3:2;
+     for(let i=0;i<len;i++){
+      bar(x+2+i,y+2+len-i,1,1,3);bar(x+14-i,y+14-len+i,1,1,3);
+      if(ribbon){bar(x+13-i,y+2+len-i,1,1,3);bar(x+2+i,y+14-len+i,1,1,3);}
+     }
+     if(vines&&variant<2){bar(x+10,y+3,3,2,3);bar(x+9,y+5,2,2,3);bar(x+11,y+3,1,1,2);}
+    }
     if(name==='marble'||name==='relicCrown'){
      for(let j=0;j<4;j++){bar(x+3+j*2,y+11-j,2,1,3);bar(x+5+j*2,y+11-j,1,1,2);}
     }
@@ -126,6 +140,8 @@ export function terrainEdge(c,art,name,trace){
   const water=name==='water',paved=name==='paving',witch=name==='cinder';
   const [lip,dark,mid,shine]=water?['#b6eb61','#443853','#946051','#94edff']:
    paved?['#fff3c7','#9e806d','#d3b48f','#f6d48c']:
+   name==='haul'?['#e8ae62','#ab5d49','#d18848','#ffe78d']:
+   name==='fired'?['#f9ad46','#8b3644','#b74740','#ffcd50']:
    witch?['#ffbf99','#aa5884','#dc7980','#ffc89e']:['#d4ef6b','#88c64b','#d9ac52','#ffdf82'];
   const band=new Path2D(),spots=[];
   for(let y=0;y<h;y++){

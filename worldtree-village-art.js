@@ -1,9 +1,9 @@
-import {masonryDepth} from './worldtree-room-backdrop.js?v=apple322';
-import {environmentSprite,environmentFurniture} from './worldtree-environment-art.js?v=apple322';
-import {materialFill} from './worldtree-environment-tiles.js?v=folio321';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=pixel328';
+import {environmentSprite,environmentFurniture} from './worldtree-environment-art.js?v=pixel328';
+import {materialFill} from './worldtree-environment-tiles.js?v=pixel328';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=cargo326';
+import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=pixel328';
 import {warmWrap} from './worldtree-pantry-art.js?v=crag76';
 
 const T=32,TAU=2*Math.PI;
@@ -35,9 +35,10 @@ function pane(c,x,base,w,h){
 }
 function bottles(c,x,y,n){
  for(let i=0;i<n;i++){
-  const a=x+i*8,h=5+sample(i,x)%5;rect(c,a+1,y-h-4,3,5,'#89796a');
-  polygon(c,[[a-1,y],[a-1,y-h+2],[a+1,y-h],[a+3,y-h],[a+5,y-h+2],[a+5,y]],['#8b9f86','#b38e76','#a68a87'][i%3],'#766e60');
-  rect(c,a,y-h+3,2,2,'#d3c39a');
+  const a=x+i*9,h=6+sample(i,x)%3;
+  rect(c,a+1,y-h-4,4,6,'#492f48');rect(c,a-1,y-h,8,h,'#492f48');
+  rect(c,a+1,y-h-4,4,2,'#ffc267');rect(c,a,y-h+1,6,h-2,['#44b487','#d84b51','#a55693'][i%3]);
+  rect(c,a+1,y-h+2,2,2,'#fff4b3');
  }
 }
 function vines(c,x,y){
@@ -54,6 +55,11 @@ function kitchenShell(c,map){
   const left=x*T,base=y*T,w=(end-x)*T,h=y<7?83:39,top=base-h;
   rect(c,left-3,top-2,w+6,h+4,'#493047');
   rect(c,left,top,w,h,'#edcc8f');rect(c,left,top,w,6,'#a45c40');rect(c,left,top+2,w,2,'#fff4b3');
+  // Small stepped arches under the cornice, with a baked wheat border.
+  for(let a=left+8;a<left+w-10;a+=16){
+   rect(c,a,top+6,12,6,'#b95243');rect(c,a+2,top+12,8,2,'#b95243');
+   rect(c,a,top+6,10,4,'#ef8743');rect(c,a+4,top+8,4,4,'#ffe292');
+  }
   rect(c,left,base-18,w,16,'#ac6441');rect(c,left,base-18,w,2,'#c4aa81');
   for(let a=left+5;a<left+w;a+=16){rect(c,a,base-14,1,10,'#9a5145');}
   rect(c,left,base-4,w,4,'#663749');rect(c,left,base-5,w,1,'#d1b88e');
@@ -89,6 +95,10 @@ function parquet(c,clip,art){
  }
  rect(c,334,379,133,44,'#a48e75');rect(c,337,380,127,38,'#477859');rect(c,340,382,121,34,'#b6b998');
  rect(c,342,384,117,30,'#65a456');for(let a=348;a<460;a+=8)rect(c,a,416,2,5,'#bdbaa0');
+ for(let a=352;a<=448;a+=16){
+  rect(c,a-4,397,10,4,'#367552');rect(c,a-2,395,6,8,'#367552');
+  rect(c,a,397,2,4,'#ffe993');
+ }
  for(const [x,w] of [[419,38],[479,36],[544,28]]){
   polygon(c,[[x,125],[x+w,125],[x+79,322],[x+23,314]],'#f6dfac40');
   polygon(c,[[x+w+2,126],[x+w+7,126],[x+93,320],[x+86,321]],'#fff0bd2a');

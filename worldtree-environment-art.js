@@ -1,4 +1,4 @@
-import {ELIAS_CELLS} from './worldtree-elias-cells.js?v=apple322';
+import {ELIAS_CELLS} from './worldtree-elias-cells.js?v=pixel328';
 import {FOREST_ATLAS,ARCHITECTURE_ATLAS,PROPS_ATLAS,REGIONAL_ATLAS,HERITAGE_ATLAS} from './worldtree-environment-data.js?v=assets318';
 
 // Exclude suspended decorations, wall fixtures and moving/raised parts.

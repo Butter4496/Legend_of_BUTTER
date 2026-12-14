@@ -1,10 +1,11 @@
-import {masonryDepth} from './worldtree-room-backdrop.js?v=apple322';
-import {environmentHeritage} from './worldtree-environment-art.js?v=apple322';
-import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=folio321';
+import {strata,ledges} from './worldtree-strata.js?v=pixel328';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=pixel328';
+import {environmentHeritage,environmentProp} from './worldtree-environment-art.js?v=pixel328';
+import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=pixel328';
 import {OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
-import {rect,stroke,polygon,sample,banks,bankRim,sideDoor} from './worldtree-fieldcraft-art.js?v=cargo326';
+import {rect,stroke,polygon,sample,banks,bankRim,sideDoor} from './worldtree-fieldcraft-art.js?v=pixel328';
 import {bowShelf,compassOpening} from './worldtree-neti.js?v=home100';
-import {restingBow} from './worldtree-relic-art.js?v=gale327';
+import {restingBow} from './worldtree-relic-art.js?v=pixel328';
 
 const T=32,ink='#554846',beam='#82634e',honey='#cfaa78';
 const timber={floor:'#ad916f',edge:'#534c4a',stone:'#9b7b5f',shade:'#423e3d',light:'#c8a578'};
@@ -15,21 +16,7 @@ function oval(c,x,y,rx,ry,fill,outline){
 // Planks and the north wall continue underneath the solid cupboard.
 const floor=(map,x,y)=>map.tiles[y]?.[x]==='.'||map.id==='netiStore'&&x===bowShelf.x&&y===bowShelf.y-1;
 function cave(c,map,art){
- rect(c,0,0,800,544,'#444846');
- // Long seams and rounded ledges run through the same cavern as the house.
- for(let row=0;row<12;row++){
-  const ridge=[],yy=row*43-8;
-  for(let x=-36;x<=840;x+=39){
-   const n=sample(x,row);ridge.push([x,yy+(n%22)],[x+18,yy+(n%22)-2]);
-  }
-  polygon(c,[...ridge,[841,555],[-38,555]],['#454c4a','#4d5450','#515951','#4a514c'][row%4]);
-  stroke(c,ridge,'#60685c',3);
-  for(let x=row%3*46-38;x<832;x+=122){
-   const n=sample(x,row);stroke(c,[[x,yy+9],[x+3,yy+18],[x-4,yy+23],[x-3,yy+33]],'#424a47',2);
-   stroke(c,[[x+13,yy+25],[x+28,yy+24],[x+44,yy+27]],'#555e55');
-   if(n%2===0)stroke(c,[[x+32,yy+12],[x+53,yy+14],[x+67,yy+11]],'#657063');
-  }
- }
+ strata(c,art,map,'moss');
  const shape=banks(c,map,(x,y)=>floor(map,x,y),{dark:'#534e44',rock:'#8b8168',lip:'#b3a582'},10);
  c.save();c.clip(shape.clip);rect(c,0,0,800,544,'#a39d81');
  const material=materialFill(c,art,'cavern');
@@ -39,38 +26,16 @@ function cave(c,map,art){
   polygon(c,[[xx-5,yy],[xx-2,yy-3],[xx+3,yy-3],[xx+6,yy-1],[xx+5,yy+1],[xx,yy+2]],'#979378');
   rect(c,xx-2,yy-3,4,1,'#b7b093');
  }
- // Shallow rings of mineral deposits and little scatter at the edges.
- for(const [xx,yy,w] of [[200,275,43],[316,365,47],[531,326,38],[592,221,34],[377,254,23]]){
-  for(let i=0;i<3;i++)stroke(c,[[xx-w+i*7,yy+i*4],[xx-9+i*5,yy-4+i*4],[xx+14,yy-3+i*3],[xx+w,yy+1+i*3]],i===1?'#b1aa8e':'#97947b');
- }
  const trail=[[108,333],[174,333],[231,327],[278,318],[319,312],[357,303],[399,290],[429,270],[432,251]];
- for(const [color,width] of [['#979279',43],['#baae8e',39],['#c0b395',28]])stroke(c,trail,color,width);
- for(const [x,y] of [[166,331],[203,329],[251,323],[287,317],[321,310],[365,300],[399,286]]){
-  stroke(c,[[x-5,y+2],[x-2,y+3],[x+1,y+2]],'#a7997c');stroke(c,[[x+7,y-4],[x+10,y-3]],'#a7997c');
- }
- // A narrower worn branch goes around the pillar to a real optional find.
  const branch=[[401,304],[451,329],[508,336],[560,336],[623,336],[624,298],[624,273]];
- stroke(c,branch,'#ada486',23);stroke(c,branch,'#b7ac8d',12);
- for(const [x,y] of [[457,330],[491,334],[535,336],[577,337],[613,324],[624,290]]){
-  oval(c,x-4,y+1,3,1.5,'#c9bd9b');oval(c,x+5,y-3,2,1,'#8d8b73');
- }
- c.restore();bankRim(c,shape,'#c4b996');
- const boundary=shape.edges.filter(edge=>edge.side===0);
- for(const [i,edge] of boundary.entries()){
-  const [a,b]=edge.pts[2],n=sample(i,29);
-  if(n%3===0||a>355&&a<506)continue;
-  for(let j=0;j<3;j++){
-   const cx=a-7+j*9,h=3+(n>>>(j*3))%7;
-   polygon(c,[[cx-8,b+1],[cx-7,b-h+2],[cx-2,b-h-1],[cx+3,b-h],[cx+7,b-3],[cx+8,b],[cx+3,b+2]],j===1?'#828370':'#95947d','#686e5f');
-   stroke(c,[[cx-6,b-h+2],[cx-2,b-h],[cx+2,b-h+1]],'#b2aa8c');
-  }
- }
+ terrainEdge(c,art,'haul',q=>{stroke(q,trail,'black',40);stroke(q,branch,'black',22);});
+ c.restore();bankRim(c,shape,'#ffc478');ledges(c,map,art,'basalt');
 }
 function logWall(c,x,y,n){
  rect(c,x,y-36,T,37,ink);
  for(let j=0;j<4;j++){
-  const yy=y-34+j*8;rect(c,x,yy,32,7,['#987658','#a07b5b','#927055'][(n+j)%3]);
-  rect(c,x,yy+1,32,1,'#b6906a');rect(c,x,yy+6,32,1,'#795e4e');
+  const yy=y-34+j*8;rect(c,x,yy,32,7,['#98494c','#a94f44','#a15941'][(n+j)%3]);
+  rect(c,x,yy+1,32,1,'#e59651');rect(c,x,yy+6,32,1,'#795e4e');
  }
  if(n%3===0){rect(c,x,y-37,5,37,'#6f584c');rect(c,x+1,y-37,2,36,'#b08b64');}
  rect(c,x,y-3,32,4,'#685549');
@@ -100,8 +65,8 @@ function interior(c,map,art){
  }
  if(!store){
   const x=9*T-8,y=9*T+2;
-  rect(c,x,y,110,39,'#9e806e');rect(c,x+1,y-1,108,37,'#9a7e8b');rect(c,x+5,y+3,100,29,'#bc9ca0');rect(c,x+7,y+5,96,25,'#a68a95');
-  for(let k=0;k<9;k++)stroke(c,[[x+9+k*10,y+17],[x+13+k*10,y+14],[x+17+k*10,y+17],[x+13+k*10,y+20],[x+9+k*10,y+17]],'#c6aaa4');
+  rect(c,x,y,110,39,'#7f3c50');rect(c,x+1,y-1,108,37,'#8a3857');rect(c,x+5,y+3,100,29,'#ffc77d');rect(c,x+7,y+5,96,25,'#b24361');
+  for(let k=0;k<9;k++)stroke(c,[[x+9+k*10,y+17],[x+13+k*10,y+14],[x+17+k*10,y+17],[x+13+k*10,y+20],[x+9+k*10,y+17]],'#ffb675');
  }
  // Dust is worn off the route to the sliding door and the return passage.
  // These are marks on the actual floor, clipped away from walls and furniture.
@@ -140,12 +105,9 @@ export function netiFloor(c,map,art){
   cave(c,map,art);const door=map.exits.find(e=>e.to==='netiHut');
   const x=(door.x+.5)*T,y=(door.y+.6)*T+6;
   c.save();c.translate(x,y);
-  // A cut into the bank exposes the gable. Earth still lies against the
-  // side walls, with a clear gap exactly where the working doorway stands.
-  polygon(c,[[-122,-97],[-101,-119],[-68,-126],[-44,-123],[-7,-134],[23,-129],[53,-132],[71,-124],[108,-123],[128,-106],[119,-92],[89,-82],[77,-63],[57,-52],[-54,-39],[-75,-60],[-86,-81],[-107,-83]],'#77745f');
-  polygon(c,[[-100,-94],[-78,-108],[-43,-103],[-22,-111],[9,-110],[39,-115],[63,-108],[97,-109],[114,-102],[88,-90],[73,-76],[64,-53],[45,-42],[-45,-41],[-68,-62],[-77,-76]],'#8e8269');
-  for(const [dy,tone] of [[0,'#a6997d'],[7,'#9b8d74'],[18,'#776e59']]){
-   stroke(c,[[-86,-92+dy],[-72,-99+dy],[-48,-94+dy],[-21,-100+dy],[9,-98+dy],[37,-105+dy],[64,-99+dy],[82,-102+dy]],tone,2);
+  for(const a of [-1,1]){
+   environmentProp(c,art,'moss2',a*62,-68);
+   environmentProp(c,art,'moss1',a*36,-86);
   }
   hut(c,0,0,art);
   for(const side of [-1,1]){
@@ -177,8 +139,9 @@ function pillarOpacity(p,x,y){
  // keeps Butter readable through those faces without a new image buffer.
  return 1-.8*Math.min(1,w*h/(30*34*.5));
 }
-function pillar(c,x,y,p){
+function pillar(c,x,y,p,art){
  c.save();c.globalAlpha*=pillarOpacity(p,x,y);
+ if(environmentProp(c,art,'column',x,y)){c.restore();return;}
  // The excavation exposes tall limestone columns beside the buried roof.
  oval(c,x+4,y,18,5,'#898574');
  polygon(c,[[x-14,y-3],[x-12,y-15],[x-13,y-62],[x-12,y-87],[x-8,y-91],[x+7,y-92],[x+13,y-88],[x+12,y-54],[x+13,y-15],[x+15,y-4],[x+10,y],[x-4,y+2]],'#a49983','#6a6b60');
@@ -288,7 +251,15 @@ function surveyNotes(c,x,y){
  stroke(c,[[x-10,y-15],[x-7,y-18],[x-4,y-15],[x-4,y-12],[x-9,y-12]],'#86755e');
  for(const dx of [4,8])for(const dy of [-17,-14,-11])rect(c,x+dx,y+dy,2,2,'#987e5e');
 }
-function oldTable(c,x,y,age){
+function oldTable(c,x,y,age,art){
+ if(environmentProp(c,art,'cupStand',x,y)){
+  if(age<2.2){
+   c.save();c.globalAlpha=Math.min(.9,age*4,(2.2-age)*2);
+   for(const a of [-8,6]){rect(c,x+a-4,y-29,10,2,'#ffee96');rect(c,x+a-2,y-31,6,2,'#ffbe6b');}
+   c.restore();
+  }
+  return;
+ }
  oval(c,x+1,y+1,18,4,'#987b64');
  rect(c,x-13,y-27,4,29,ink);rect(c,x+10,y-27,4,29,ink);
  rect(c,x-12,y-24,2,24,beam);rect(c,x+11,y-24,2,24,beam);
@@ -362,6 +333,7 @@ function coinChest(c,s,o,x,y,quiet){
  }
 }
 function bowCupboard(c,s,x,y,art,treasure,quiet){
+ if(!environmentProp(c,art,'bowDresser',x,y)){
  // The tall back reaches the wall, while the shallow pull-out tray faces Butter.
  oval(c,x+1,y+1,19,3.5,'#89715c');
  rect(c,x-16,y-61,33,58,ink);rect(c,x-14,y-59,29,53,'#97795c');
@@ -377,6 +349,7 @@ function bowCupboard(c,s,x,y,art,treasure,quiet){
  // A lighter, gun-shaped patch on the faded lining remains after pickup.
  polygon(c,[[x-10,y-30],[x+7,y-32],[x+10,y-31],[x+12,y-25],[x+9,y-24],[x+6,y-28],[x-9,y-27]],'#d4bcb0');
  rect(c,x-18,y-20,37,3,'#977959');rect(c,x-15,y-20,30,1,'#ddbc8c');
+ }
  if(!s.owned.includes('bow'))restingBow(c,art,x,y,treasure);
  const age=lightAge(s,'bow');
  if(age<2.2){
@@ -397,14 +370,15 @@ function bowCupboard(c,s,x,y,art,treasure,quiet){
 }
 export function netiProp(c,s,art,o,x,y,quiet,treasure,p=s.p){
  switch(o.kind){
- case 'surveyPillar':pillar(c,x,y,p);surveyNotes(c,x,y);break;
- case 'ruinPillar':pillar(c,x,y,p);break;
- case 'hutBed':oldBed(c,x,y);break;
- case 'hutTable':oldTable(c,x,y,lightAge(s,'cups'));break;
- case 'hutStove':coldHearth(c,x,y);break;
- case 'relicCrate':linenChest(c,x,y);break;
+ case 'surveyPillar':pillar(c,x,y,p,art);surveyNotes(c,x,y);break;
+ case 'ruinPillar':pillar(c,x,y,p,art);break;
+ case 'hutBed':if(!environmentProp(c,art,'starCoverlet',x,y))oldBed(c,x,y);break;
+ case 'hutTable':oldTable(c,x,y,lightAge(s,'cups'),art);break;
+ case 'hutStove':if(!environmentProp(c,art,'stove',x,y,.86))coldHearth(c,x,y);break;
+ case 'relicCrate':if(!environmentProp(c,art,'oreCrate',x,y))linenChest(c,x,y);break;
  case 'coinChest':coinChest(c,s,o,x,y,quiet);break;
  case 'relicRack':
+  if(environmentProp(c,art,'bookbay',x,y,.85))break;
   shelf(c,x,y);oval(c,x-7,y-30,5,6,'#78958d',ink);rect(c,x-9,y-37,4,3,'#c5ad81');
   rect(c,x+2,y-32,10,6,'#9e7374');rect(c,x+4,y-34,7,3,'#d0b78b');break;
  case 'bowShelf':bowCupboard(c,s,x,y,art,treasure,quiet);break;

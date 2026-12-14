@@ -1,18 +1,18 @@
-import {drawGrove} from './worldtree-groves.js?v=gale327';
-import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=folio321';
+import {drawGrove} from './worldtree-groves.js?v=pixel328';
+import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=pixel328';
 import {OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {FIELD_SIZE,MONSTER_SCALE} from './worldtree-monster-style.js?v=actors183';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {packTell,packBody} from './worldtree-highpass-art.js?v=gale327';
-import {patrolTell,patrolBody} from './worldtree-patrol-art.js?v=gale327';
-import {lakePiece,lakeDepth,lakeBeyond,lakeBotanics,school,wetArch,lakeLock,lakeChannel} from './worldtree-lakeside-art.js?v=gale327';
+import {packTell,packBody} from './worldtree-highpass-art.js?v=pixel328';
+import {patrolTell,patrolBody} from './worldtree-patrol-art.js?v=pixel328';
+import {lakePiece,lakeDepth,lakeBeyond,lakeBotanics,school,wetArch,lakeLock,lakeChannel} from './worldtree-lakeside-art.js?v=pixel328';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {roadRuns} from './worldtree-passages.js?v=secrets194b';
-import {craft,banks,bankRim,localDetails,refugeHouse} from './worldtree-fieldcraft-art.js?v=cargo326';
-import {FORD,SLUICES,LAKE_CHANNEL} from './worldtree-journey-world.js?v=gale327';
-import {fordGap,freeWater,sluiceLift,weightPosition,weightApproach} from './worldtree-river.js?v=gale327';
-import {rootedScenery,twinkle} from './worldtree-journey-scenery.js?v=gale327';
-import {foePosition} from './worldtree-journey-combat.js?v=gale327';
+import {craft,banks,bankRim,localDetails,refugeHouse} from './worldtree-fieldcraft-art.js?v=pixel328';
+import {FORD,SLUICES,LAKE_CHANNEL} from './worldtree-journey-world.js?v=pixel328';
+import {fordGap,freeWater,sluiceLift,weightPosition,weightApproach} from './worldtree-river.js?v=pixel328';
+import {rootedScenery,twinkle} from './worldtree-journey-scenery.js?v=pixel328';
+import {foePosition} from './worldtree-journey-combat.js?v=pixel328';
 import {drawMonsterFrame} from './worldtree-monster-frame.js?v=grip324';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {stoneArmoured} from './worldtree-sluice.js?v=sluice82';
@@ -40,15 +40,30 @@ const px=p=>[(p.x+.5)*T,(p.y+.5)*T];
 export const paths={falls:[[[23,10],[18,10],[15,10]],[[19,10],[17,8],[15,6]],[[11,10],[8,10],[5,8],[2,6]],[[11,6],[6,6],[1,6]]],lake:[[[23,10],[20,10],[18,11],[11,12],[7,11],[1,11]],[[8,11],[7,9],[7,5],[7,3]]],hearth:[[[7,15],[7,11],[8,6],[13,6],[16,6],[17,8],[17,13]]],foot:[[[22,5],[17,5],[16,7],[16,10],[21,10],[22,9]],[[16,10],[17.4,10.25],[18,11],[18,12]]]};
 paths.lake.push([[11,9],[10,9],[10,8]]);
 function cliff(c,x,y,w,h,col){
- poly(c,[[x,y+6],[x+6,y],[x+w-9,y-3],[x+w,y+3],[x+w-2,y+h-4],[x+w*.73,y+h+2],[x+9,y+h],[x-2,y+h-5]],col.rock,col.dark);
- poly(c,[[x,y+4],[x+6,y-1],[x+w-9,y-4],[x+w,y+2],[x+w-8,y+6],[x+11,y+8]],col.lip);
- line(c,[[x+9,y+12],[x+w*.43,y+9],[x+w*.7,y+10],[x+w-6,y+7]],col.dark);
+ for(let i=0;i<w;i+=2){
+  const k=i%18,top=y+2*Math.max(0,3-Math.floor(Math.min(i,w-i)/2)),bottom=y+h-(k===0?2:0);
+  pixel(c,x+i,top,2,bottom-top+2,'#55314d');
+  pixel(c,x+i,top+2,2,bottom-top-2,k===0?'#71354b':k<=6?'#c46b46':'#9d4946');
+  pixel(c,x+i,top+2,2,6,k===0?'#bb754c':'#e59c54');
+  pixel(c,x+i,top,2,2,'#ffd985');
+  if(k>6&&k<16)pixel(c,x+i,top+10,2,2,'#783e47');
+  if(k===4&&h>22)pixel(c,x+i,top+14,2,6,'#eb9856');
+ }
 }
 function cascade(c,x,y,w,h,far=false){
- const p=colors.falls;cliff(c,x-13,y-7,w+26,24,p);
- poly(c,[[x,y],[x+w,y-2],[x+w-1,y+h*.6],[x+w+7,y+h-2],[x+w-2,y+h+2],[x+5,y+h+3],[x-5,y+h-1],[x+1,y+h*.63]],far?'#40bceb':'#81e9f9','#20508c');
- for(let i=3;i<w-2;i+=5){const shift=n(i,4)%11;line(c,[[x+i,y+2],[x+i+1,y+h*.4],[x+i-2,y+h-4-shift]],i%2?'#edfff6':'#39a9dd',i%3?2:3);}
- for(let i=-2;i<=w+2;i+=7)oval(c,x+i,y+h,7,2+(i+7)%3,'#e2fff4');
+ cliff(c,x-13,y-7,w+26,24);
+ for(let i=0;i<w;i+=2){
+  const shift=n(i,4)%11,k=i%12;
+  pixel(c,x+i,y,2,h,k===0?'#248cd1':far?'#44c9ee':'#73e4f8');
+  pixel(c,x+i,y,2,4+shift%3*2,'#d3fff4');
+  if(k===4||k===6)pixel(c,x+i,y+4,2,h-6-shift,'#ecfff0');
+  if(k===10)pixel(c,x+i,y+h-14,2,12,'#b0fbff');
+ }
+ for(let i=-4;i<=w;i+=8){
+  const a=x+i,b=y+h-n(i,3)%4*2;
+  pixel(c,a,b,10,10,'#7adff2');pixel(c,a-2,b+2,12,4,'#d6fff5');pixel(c,a,b,6,4,'#f2ffef');
+  pixel(c,a+4,b-6,2,4,'#e6ffff');pixel(c,a+2,b+12,6,2,'#7be6fa');
+ }
 }
 function boards(c,x,y,w,h){
  poly(c,[[x,y+3],[x+w,y+3],[x+w-2,y+h+5],[x+2,y+h+5]],'#78414b','#432840');

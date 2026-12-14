@@ -1,8 +1,9 @@
-import {rootedOnLand} from './worldtree-groves.js?v=gale327';
-import {environmentScenery,environmentProp} from './worldtree-environment-art.js?v=apple322';
+import {materialFill} from './worldtree-environment-tiles.js?v=pixel328';
+import {rootedOnLand} from './worldtree-groves.js?v=pixel328';
+import {environmentScenery,environmentProp} from './worldtree-environment-art.js?v=pixel328';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {CLOTH_LINE,screenAlong} from './worldtree-drying.js?v=amberglass44';
-import {rect,stroke,polygon,sample} from './worldtree-fieldcraft-art.js?v=cargo326';
+import {rect,stroke,polygon,sample} from './worldtree-fieldcraft-art.js?v=pixel328';
 
 const parts=['pollard','thorn','arch','eye','mill','madder','indigo','drum','rush','clamp','shears','pedal'];
 export function mirePiece(c,art,name,x,feet,k=1){
@@ -98,12 +99,7 @@ export function mireBackdrop(c,map,x=0,y=0,width=800,height=544){
  c.fillStyle=gradient;c.fillRect(x,y,width,height);return true;
 }
 export function mireWater(c,map,art){
- mireBackdrop(c,map);
- for(let j=0;j<14;j++)for(let i=-1;i<10;i++){
-  const n=sample(i+map.id.length,j),x=i*92+n%30,y=j*44+(n>>>6)%16,w=24+(n>>>12)%34;
-  polygon(c,[[x-w,y],[x-w*.6,y-4],[x-5,y-3],[x+8,y-6],[x+w*.73,y-5],[x+w,y-2],[x+w-7,y+1],[x+4,y+3],[x-w*.48,y+2]],n%4?'#237a85':'#203f63');
-  if(n%4===0)stroke(c,[[x-21,y+5],[x-7,y+5],[x-2,y+4],[x+11,y+4]],'#74cbb3');
- }
+ if(!materialFill(c,art,'mire'))mireBackdrop(c,map);
  marshBanks(c,map,art);
  // Damp, low hummocks leave long strips of open water where the distant trees reflect.
  for(let j=1;j<11;j++)for(let i=1;i<12;i++){

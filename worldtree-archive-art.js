@@ -1,13 +1,14 @@
-import {masonryDepth} from './worldtree-room-backdrop.js?v=apple322';
-import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=folio321';
-import {rect,stroke,polygon,sample,craft} from './worldtree-fieldcraft-art.js?v=cargo326';
-import {town} from './worldtree-witch-art.js?v=gale327';
+import {environmentProp} from './worldtree-environment-art.js?v=pixel328';
+import {masonryDepth} from './worldtree-room-backdrop.js?v=pixel328';
+import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=pixel328';
+import {rect,stroke,polygon,sample,craft} from './worldtree-fieldcraft-art.js?v=pixel328';
+import {town} from './worldtree-witch-art.js?v=pixel328';
 import {archiveRooms,archiveOpen,ARCHIVE_STAIR,STAIR_UNROLL_SECONDS,FERRY,ferryRow,CLASPS,PRESS_DIE,PRESS_IMPACT_RADIUS,pressPosition,fanX} from './worldtree-archive.js?v=dungeons293';
 import {archiveBody} from './worldtree-archive-body.js?v=dungeons293';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
-import {pageLane} from './worldtree-page-view.js?v=gale327';
+import {pageLane} from './worldtree-page-view.js?v=pixel328';
 
-const T=32,ink='#554652',wood='#997262',oak='#bd9675',cream='#ead8ac',copper='#b18865',brass='#ddbc86',blue='#78a6aa',red='#a65a61';
+const T=32,ink='#402844',wood='#98504d',oak='#de8b55',cream='#fff7cc',copper='#c47745',brass='#ffcb68',blue='#5dd1cb',red='#c8445d';
 const px=(x,y)=>[(x+.5)*T,(y+.5)*T],pnt=p=>[(p.x+.5)*T,(p.y+.85)*T];
 // The cloth branch and floor runner share the real doorway. Its move to the
 // north stair must not leave either visual clue pointing at the old east wall.
@@ -87,13 +88,21 @@ export function archiveFloor(c,map,art){
   if(map.tiles[y][x]!=='.'||map.tiles[y-1][x]==='.'||pondFloor(map,x,y))continue;
   const ax=x*T,ay=y*T;
   rect(c,ax,ay-26,T,26,'#76395b');rect(c,ax,ay-25,T,4,'#c27464');rect(c,ax,ay-5,T,5,'#472945');rect(c,ax,ay-6,T,2,oak);
+  for(const a of [ax+2,ax+26]){
+   rect(c,a,ay-24,4,22,'#532747');rect(c,a,ay-24,2,19,'#a44858');
+   rect(c,a-2,ay-6,8,4,'#442742');rect(c,a,ay-6,4,2,'#ffbc63');
+  }
+  rect(c,ax+8,ay-20,16,12,'#512541');rect(c,ax+10,ay-18,12,8,'#8c3e54');
+  rect(c,ax+14,ay-16,4,4,'#dd8754');
   if(map.exits.some(e=>Math.abs(e.x-x)<=1&&Math.abs(e.y-y)<=1))continue;
   if((x+y)%3===1&&map.id!=='rainStacks')craft(c,art,'bookbay',ax+14,ay+1,.69);
   else if(x%3===0)lamp(c,ax+14,ay-12,0);
  }
  const carpet=(points,w,col)=>{
   const p=points.map(([x,y])=>px(x,y));
-  c.save();c.lineJoin='round';stroke(c,p,'#582946',w+4);stroke(c,p,brass,w+2);stroke(c,p,col,w);c.restore();
+  c.save();c.lineJoin='round';stroke(c,p,'#582946',w+4);stroke(c,p,brass,w+2);stroke(c,p,col,w);
+  c.setLineDash([4,8]);stroke(c,p,'#ffca7960',w-4);stroke(c,p,col,w-8);
+  c.restore();
  };
  if(map.id==='archiveHall'){
   carpet([[12,13.5],[12,9.5],[12,4.4]],34,'#9f3d61');
@@ -134,7 +143,7 @@ function grate(c,x,y,vertical=false){
  c.save();c.translate(x,y);if(vertical)c.rotate(Math.PI/2);
  oct(c,0,0,32,24,'#554b56','#b19c86');for(const dx of [-10,-4,3,10]){rect(c,dx,-9,3,18,'#9a8580');rect(c,dx,-9,1,18,'#c6ac91');}c.restore();
 }
-export function archiveDoor(c,s,e,locked,quiet){
+export function archiveDoor(c,s,e,locked,quiet,art){
  if(!archiveRooms.has(s.scene)&&!archiveRooms.has(e.to)&&!e.archive)return false;
  const [x,y]=px(e.x,e.y);const horizontal=e.face==='left'||e.face==='right';
  if(e.archive==='stair'){
@@ -151,19 +160,13 @@ export function archiveDoor(c,s,e,locked,quiet){
   // the landing, so do not advertise a second unusable ring on that door.
   if(s.scene==='refuge'){oval(c,x+8,y-8,4,4,copper);oval(c,x+8,y-8,2,2,ink);}return true;
  }
- if(!locked){
-  // Recessed arch, separated jambs and a continuous runner leave a visible gap to walk through.
-  const side=e.face==='left'?-1:e.face==='right'?1:0,up=e.face==='up'?-1:1;
-  c.save();c.translate(x,y);if(side)c.rotate(side===1?-Math.PI/2:Math.PI/2);else if(up<0)c.rotate(Math.PI);
-  polygon(c,[[-14,-10],[14,-10],[14,10],[10,17],[-10,17],[-14,10]],'#534c58');
-  for(const d of [-1,1]){
-   rect(c,d*15-2,-12,4,25,ink);rect(c,d*15-1,-11,2,21,'#c5ac8e');
-   rect(c,d*15-3,-13,6,4,brass);rect(c,d*15-2,9,5,4,wood);
-  }
-  polygon(c,[[-9,-15],[9,-15],[7,11],[-7,11]],'#95817f');
-  for(const v of [0,6,11]){rect(c,-7,v,14,2,'#c4af94');rect(c,-7,v+2,14,1,'#786b6a');}
-  c.restore();
- }else oct(c,x,y+1,horizontal?30:38,horizontal?34:27,'#695c66',ink);
+ c.save();c.translate(x,y);c.rotate({up:0,down:Math.PI,left:-Math.PI/2,right:Math.PI/2}[e.face]);
+ if(!environmentProp(c,art,locked?'archLocked':'archOpen',0,0)){
+  rect(c,-16,-16,32,32,ink);
+  for(const j of [1,6,11])rect(c,-10,j,20,2,oak);
+  for(const dx of [-16,12])rect(c,dx,-14,4,28,brass);
+ }
+ c.restore();
  if(locked){
   if(e.archive==='ready'||e.archive==='sealed'){
    grate(c,x,y,horizontal);const t=quiet?0:s.clock;

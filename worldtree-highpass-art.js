@@ -1,12 +1,13 @@
-import {environmentScenery} from './worldtree-environment-art.js?v=apple322';
-import {materialFill} from './worldtree-environment-tiles.js?v=folio321';
+import {peaks} from './worldtree-strata.js?v=pixel328';
+import {environmentScenery} from './worldtree-environment-art.js?v=pixel328';
+import {materialFill,terrainEdge} from './worldtree-environment-tiles.js?v=pixel328';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {COMPANION_SIZE,MONSTER_SCALE} from './worldtree-monster-style.js?v=actors183';
-import {banks,bankRim,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=cargo326';
+import {banks,bankRim,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=pixel328';
 import {SCREE,charmAnchor} from './worldtree-highpass.js?v=dungeons293';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
-import {foePosition} from './worldtree-journey-combat.js?v=gale327';
+import {foePosition} from './worldtree-journey-combat.js?v=pixel328';
 import {drawMonsterFrame} from './worldtree-monster-frame.js?v=grip324';
 import {CRAG_ROLLER,cragPosition} from './worldtree-crag.js?v=crag76';
 import {foeHitAlpha,foeHitRecoil} from './worldtree-foe-hurt.js?v=combat201';
@@ -26,16 +27,6 @@ function oval(c,x,y,rx,ry,color,line=0){
  c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);
  if(line){c.strokeStyle=color;c.lineWidth=line;c.stroke();}else{c.fillStyle=color;c.fill();}
 }
-function horizon(c){
- rect(c,0,0,800,544,'#8eced4');rect(c,0,0,800,62,'#72c0de');
- polygon(c,[[-20,76],[42,55],[75,57],[118,30],[141,36],[151,46],[190,52],[238,23],[265,19],[300,44],[338,47],[382,34],[405,37],[457,64],[492,46],[526,41],[554,27],[582,31],[633,53],[671,36],[707,49],[744,33],[799,54],[810,90],[-20,90]],'#a8dbe0');
- polygon(c,[[-20,82],[65,68],[123,56],[143,55],[174,68],[238,42],[263,31],[296,54],[354,61],[399,52],[435,62],[464,70],[492,62],[553,37],[582,38],[616,62],[671,52],[719,60],[751,44],[814,63],[814,88],[-20,88]],'#e4f3db');
- for(const [x,y,rx] of [[56,151,115],[422,102,134],[706,169,101],[104,304,140],[637,324,126],[390,468,188],[756,482,104],[33,500,85]]){
-  polygon(c,[[x-rx,y+7],[x-rx*.77,y+1],[x-rx*.52,y+1],[x-rx*.31,y-6],[x+rx*.08,y-9],[x+rx*.29,y-6],[x+rx*.6,y-6],[x+rx*.81,y],[x+rx,y+2],[x+rx*.45,y+6],[x+rx*.15,y+5],[x-rx*.19,y+10]],'#bae8df');
-  stroke(c,[[x-rx*.75,y+3],[x-rx*.43,y+2],[x-rx*.23,y-3],[x+rx*.1,y-5]],'#e2ffe8',2);
- }
-
-}
 function shoulder(c,x,y,w,drop){
  polygon(c,[[x-w,y],[x-w*.77,y-6],[x-w*.38,y-10],[x+w*.33,y-11],[x+w*.77,y-5],[x+w,y+1],
   [x+w*.90,y+7],[x+w*.50,y+drop*.71],[x+w*.17,y+drop],[x-w*.28,y+drop*.72],[x-w*.74,y+11]],'#67839f');
@@ -48,7 +39,7 @@ const backRocks=[['crag',2.3,4.7,1],['vein',10.5,5.4,1],
  ['crag',14.4,4.0,.9],['crag',22.7,9.3,1.25],['vein',19.3,11.2,.8],
  ['crag',13.8,12.0,.85],['crag',2.1,11.9,.88]];
 export function passFloor(c,map,art){
- horizon(c);
+ peaks(c);
  // These stone shoulders are below the playable shelf. Their faces recede into the gorge.
  for(const [x,y,w,h] of [[52,122,93,27],[348,137,106,24],[642,107,122,31],[118,408,108,36],[573,420,138,34],[777,357,100,29]]){
   shoulder(c,x,y,w,h);
@@ -76,7 +67,8 @@ export function passFloor(c,map,art){
  }
  const route=pts=>pts.map(q=>xy(...q));
  c.save();c.lineCap='round';c.lineJoin='round';
- for(const [points,size] of [[[[5,-1],[5,6],[7,8],[10,9],[12,8],[15,8],[18,8],[21,6],[22,5]],33],[[[5,9],[6,11],[9,11],[12,9]],23]]){
+ const roads=[[[[5,-1],[5,6],[7,8],[10,9],[12,8],[15,8],[18,8],[21,6],[22,5]],33],[[[5,9],[6,11],[9,11],[12,9]],23]];
+ if(!terrainEdge(c,art,'haul',q=>{for(const [pts,w]of roads)stroke(q,route(pts),'black',w);}))for(const [points,size]of roads){
   const line=route(points);stroke(c,line,'#abb59e',size+6);stroke(c,line,'#d3c4a5',size);
  }
  c.restore();

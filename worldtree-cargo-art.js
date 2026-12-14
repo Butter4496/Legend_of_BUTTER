@@ -1,32 +1,16 @@
-import {rails,boxAt,seated,west,east,relay,mill,pouch} from './worldtree-cargo.js?v=cargo326';
-import {rect,stroke} from './worldtree-fieldcraft-art.js?v=cargo326';
-import {apple} from './worldtree-orchard-art.js?v=apple322';
-import {same} from './worldtree-world.js?v=relic23';
+import {environmentProp} from './worldtree-environment-art.js?v=pixel328';
+import {spring,rollers,briar,rails,boxAt,seated,west,east,relay,mill,pouch} from './worldtree-cargo.js?v=pixel328';
+import {rect,stroke} from './worldtree-fieldcraft-art.js?v=pixel328';
+import {apple} from './worldtree-orchard-art.js?v=pixel328';
 
 const ink='#472844',rim='#8d5051',brass='#ed924f',gold='#ffcf63',cream='#fff1a1',
- steel='#596080',shine='#9ebed0',dark='#343049',mint='#70edaa',teal='#29858a';
+ steel='#596080',shine='#9ebed0',mint='#70edaa',teal='#29858a';
 const x=p=>Math.round((p.x+.5)*32),y=p=>Math.round((p.y+.58)*32);
-function bolt(c,u,v,live){
- for(const [a,b,w] of [[0,-5,4],[-1,-3,4],[-3,-1,7],[0,1,3],[-1,3,3],[-2,5,2]])
-  rect(c,u+a,v+b,w,2,live?cream:gold);
-}
-function socket(c,p,on,kind){
- c.save();c.translate(x(p),y(p));
- const edge=on?mint:gold;
- for(const [w,h,color] of [[26,16,ink],[22,20,ink],[22,14,steel],[18,17,steel],[18,12,on?teal:dark]]){
-  rect(c,-w/2,-h/2,w,h,color);
- }
- for(const sign of [-1,1]){
-  rect(c,sign*10-1,-6,2,12,edge);rect(c,sign*6-2,-8,4,2,shine);
- }
- if(kind==='bolt')bolt(c,0,-1,on);
- else if(on){
-  for(let i=0;i<4;i++)rect(c,-5+i,-1+i,2,2,cream);
-  for(let i=0;i<7;i++)rect(c,-2+i,2-i,2,2,cream);
- }else{
-  rect(c,-5,-5,10,10,edge);rect(c,-3,-3,6,6,ink);
- }
- c.restore();
+function socket(c,art,p,on,kind='dock'){
+ const state=on?(kind==='relay'?'power':'done'):kind;
+ if(environmentProp(c,art,'rail_'+state,x(p),y(p)))return;
+ rect(c,x(p)-12,y(p)-10,24,20,ink);
+ rect(c,x(p)-8,y(p)-6,16,12,on?mint:gold);
 }
 function rail(c,a,b){
  c.save();c.translate(x(a),y(a));
@@ -41,49 +25,38 @@ function rail(c,a,b){
  c.restore();
 }
 function tracks(c,r){
- // On the shunting square, countersunk rollers mark free horizontal and
- // vertical travel. Narrow tracks elsewhere only allow one axis per run.
- if(r===east){
-  for(const p of r.path){
-   rect(c,x(p)-13,y(p)-11,26,23,'#ac7859');rect(c,x(p)-12,y(p)-10,24,20,'#d69762');
-   for(const i of [-7,0,7]){
-    rect(c,x(p)+i-1,y(p)-7,3,14,'#99705c');rect(c,x(p)+i-1,y(p)-6,2,11,'#f5c780');
+ // Draw only actual connections. Adjacent switchback lanes cannot cross.
+ const spur=r.path,stop=r===east?spur.indexOf(rollers[0]):r.last;
+ for(let i=1;i<=stop;i++){
+  const a=spur[i-1],b=spur[i];
+  rail(c,a.x<b.x||a.y<b.y?a:b,a.x<b.x||a.y<b.y?b:a);
+  if(i<stop){
+   const d=spur[i+1];
+   if(a.x!==d.x&&a.y!==d.y){
+    rect(c,x(b)-8,y(b)-8,16,16,ink);rect(c,x(b)-6,y(b)-6,12,12,steel);
+    rect(c,x(b)-4,y(b)-4,8,2,shine);rect(c,x(b)-2,y(b)-2,4,4,gold);
    }
   }
-  return;
  }
- for(const a of r.path)for(const b of r.path)if(a.x+1===b.x&&a.y===b.y||a.x===b.x&&a.y+1===b.y)rail(c,a,b);
+ if(r!==east)return;
+ for(const p of rollers){
+  rect(c,x(p)-14,y(p)-12,28,24,'#79414c');rect(c,x(p)-12,y(p)-10,24,20,'#ad6852');
+  for(const i of [-8,0,8]){
+   rect(c,x(p)+i-2,y(p)-8,6,16,'#774856');rect(c,x(p)+i-2,y(p)-8,4,14,'#d78b59');
+   rect(c,x(p)+i-2,y(p)-8,2,12,'#ffce7a');
+  }
+ }
 }
 function wire(c,points,on){
  stroke(c,points,ink,5);stroke(c,points,on?mint:'#b26b4c',2);
 }
-function box(c,u,v,fruit){
+function box(c,art,u,v,r){
+ rect(c,u-15,v+4,30,6,'#54244566');
  c.save();c.translate(Math.round(u),Math.round(v));
- rect(c,-15,4,30,6,'#73374977');
- for(const a of [-10,5]){
-  rect(c,a,3,6,7,ink);rect(c,a+1,5,4,3,shine);rect(c,a+2,5,2,2,steel);
- }
- rect(c,-15,-18,30,24,ink);rect(c,-12,-22,24,5,ink);
- rect(c,-12,-19,24,4,gold);rect(c,-13,-16,26,18,rim);
- for(const a of [-10,-3,4]){
-  rect(c,a,-15,6,16,brass);rect(c,a,-14,2,13,'#cf6542');
- }
- for(const a of [-16,0]){
-  rect(c,-13,a,26,4,steel);rect(c,-13,a,26,1,shine);
-  for(const i of [-11,9])rect(c,i,a+1,2,2,cream);
- }
- for(const a of [-13,10]){
-  rect(c,a,-16,3,19,steel);rect(c,a,-16,1,18,shine);
- }
- if(!fruit){
-  for(let i=0;i<9;i++){
-   const w=2*Math.min(i+1,9-i);
-   rect(c,-w/2-1,i-11,w+2,2,ink);rect(c,-w/2,i-11,w,1,i<5?cream:gold);
-  }
-  rect(c,-2,-8,4,4,rim);
- }else{
-  rect(c,-6,-10,12,6,rim);rect(c,-4,-12,8,10,rim);rect(c,-5,-10,10,5,'#e43849');
-  rect(c,-3,-8,6,5,'#e43849');rect(c,-3,-10,3,2,cream);rect(c,0,-13,5,3,mint);
+ if(spring(r)&&r.id==='left')c.scale(-1,1);
+ if(!environmentProp(c,art,r===mill?'orchardBox':spring(r)?'pressBox':'oreBox',0,0)){
+  rect(c,-15,-18,30,24,ink);rect(c,-13,-16,26,20,brass);
+  for(const j of [-13,0])rect(c,-13,j,26,3,steel);
  }
  c.restore();
 }
@@ -103,7 +76,8 @@ export function docket(c,s,x,feet){
  if(s.rig.freight){rect(c,6,-17,4,4,'#e24642');rect(c,7,-16,2,2,cream);}
  c.restore();
 }
-function fence(c,p){
+function fence(c,art,p){
+ if(environmentProp(c,art,'barredPlanks',x(p),y(p)))return;
  c.save();c.translate(x(p),y(p));
  for(const a of [-15,9]){
   rect(c,a,-21,7,31,ink);rect(c,a+2,-19,3,27,steel);rect(c,a+1,-19,5,4,gold);
@@ -149,9 +123,12 @@ export function cargoLayer(c,s,art,stack,quiet){
   if(r===east){
    const lit=state.live&&(!move?.live||u>=1);
    wire(c,[[x(relay),y(relay)],[x(relay)-16,y(relay)],[x(relay)-16,y(r.end)],[x(r.end),y(r.end)]],lit);
-   socket(c,relay,lit,'bolt');
+   socket(c,art,relay,lit,'relay');
   }
-  if(at&&u>=1&&r!==east){
+  if(r===mill&&!state.cut){
+   if(!environmentProp(c,art,'brambleRail',x(briar),y(briar)))rect(c,x(briar)-12,y(briar)-4,24,8,'#5d8841');
+  }
+  if(at&&u>=1&&!rollers.includes(at)){
    const next=r.path[(state[r.id]??0)+1];
    // The inset chevron rotates at the elbow, even if the player never reads the board.
    c.save();c.translate(x(at),y(at));c.rotate(Math.atan2(next.y-at.y,next.x-at.x));
@@ -163,11 +140,14 @@ export function cargoLayer(c,s,art,stack,quiet){
    c.restore();
   }
   if(r===west){
-   if(!done)stack.push({y:r.end.y,paint:()=>fence(c,r.end)});
+   if(!done)stack.push({y:r.end.y,paint:()=>fence(c,art,r.end)});
    else for(const i of [-14,11])rect(c,x(r.end)+i,y(r.end)-6,3,11,rim);
   }else{
-   if(s.scene==='serviceHall')wire(c,[[x(r.end),y(r.end)],[400,y(r.end)],[400,239]],done);
-   socket(c,r.end,done);
+   if(spring(r)){
+    const u=r.id==='left'?392:408;
+    wire(c,[[x(r.end),y(r.end)],[x(r.end),y(r.end)-22],[u,y(r.end)-22],[u,239]],done);
+   }
+   socket(c,art,r.end,done,spring(r)?'spring':'dock');
    if(r===mill){
     if(done){
      const a=x(r.end),b=y(r.end);
@@ -180,12 +160,19 @@ export function cargoLayer(c,s,art,stack,quiet){
   }
   if(u<1){
    const t=move.dash?u*(2-u):u,a=x(move.from)+(x(move.at)-x(move.from))*t,b=y(move.from)+(y(move.at)-y(move.from))*t;
-   stack.push({y:b/32-.58,paint:()=>box(c,a,b-(quiet?0:Math.sin(Math.PI*u)*2),r===mill)});
-  }else if(at)stack.push({y:at.y,paint:()=>box(c,x(at),y(at),r===mill)});
+   stack.push({y:b/32-.58,paint:()=>box(c,art,a,b-(quiet?0:Math.sin(Math.PI*u)*2),r)});
+  }else if(at)stack.push({y:at.y,paint:()=>box(c,art,x(at),y(at),r)});
   if(move?.done)stack.push({y:r.end.y+.1,paint:()=>fragments(c,r.end,now-move.t-move.duration,quiet)});
  }
  for(const e of s.events){
   const age=now-e.t;
+  if(e.type==='cargoCut'&&age<e.life){
+   const t=age/e.life;
+   for(let i=0;i<(quiet?4:10);i++){
+    const a=x(e.at)+(i%2?1:-1)*(5+t*(10+i)),b=y(e.at)+t*14-(i%4+2)*6*Math.sin(t*Math.PI);
+    rect(c,a,b,5,4,i%3?'#298450':'#b63763');rect(c,a,b,3,2,i%3?'#c3ec63':cream);
+   }
+  }
   if(e.type==='cargoReset')fragments(c,e.from,age,quiet);
   if(e.type==='cargoShort')discharge(c,e.at,age/e.life,quiet);
   if(e.type==='cargoFruit')apple(c,art,x(e.at),y(e.at)-10-20*Math.sin(Math.PI*age/e.life),.8);

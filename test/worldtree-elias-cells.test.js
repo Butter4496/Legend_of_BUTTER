@@ -11,9 +11,10 @@ import '../tools/elias/goods.mjs';
 import '../tools/elias/halls.mjs';
 import '../tools/elias/workshop.mjs';
 import '../tools/elias/harvest.mjs';
+import '../tools/elias/freight.mjs';
 
 test('Elias atlas matches its authored pixel grid, including opacity, pivots and transparent packing gutters',async()=>{
- const png=await readFile(new URL('../assets/worldtree-environment/elias322.png',import.meta.url));
+ const png=await readFile(new URL('../assets/worldtree-environment/elias328.png',import.meta.url));
  const [width,height]=ELIAS_SIZE;
  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],ELIAS_SIZE);
  assert.deepEqual([...frames.keys()],Object.keys(ELIAS_CELLS));

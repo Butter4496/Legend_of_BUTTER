@@ -1,17 +1,18 @@
-import {drawVerges} from './worldtree-verges.js?v=gale327';
-import {marshBanks,marshTrees} from './worldtree-mire-art.js?v=gale327';
-import {drawGrove} from './worldtree-groves.js?v=gale327';
-import {environmentScenery} from './worldtree-environment-art.js?v=apple322';
-import {masonryWall,masonryBridge} from './worldtree-environment-masonry.js?v=apple322';
-import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=folio321';
+import {strata} from './worldtree-strata.js?v=pixel328';
+import {drawVerges} from './worldtree-verges.js?v=pixel328';
+import {marshBanks,marshTrees} from './worldtree-mire-art.js?v=pixel328';
+import {drawGrove} from './worldtree-groves.js?v=pixel328';
+import {environmentGrove,environmentScenery} from './worldtree-environment-art.js?v=pixel328';
+import {masonryWall,masonryBridge} from './worldtree-environment-masonry.js?v=pixel328';
+import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=pixel328';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
-import {banks,bankRim,craft,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=cargo326';
-import {rootedScenery,sceneryVariant,twinkle,outsideRoom,roadExtensions} from './worldtree-journey-scenery.js?v=gale327';
+import {banks,bankRim,craft,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=pixel328';
+import {rootedScenery,sceneryVariant,twinkle,outsideRoom,roadExtensions} from './worldtree-journey-scenery.js?v=pixel328';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=secrets194b';
-import {waterways,streamWidth,streamDistance,freightGap,millDeck,orchardBridge,yardCrossing} from './worldtree-journey-trails.js?v=gale327';
+import {waterways,streamWidth,streamDistance,freightGap,millDeck,orchardBridge,yardCrossing} from './worldtree-journey-trails.js?v=pixel328';
 import {clearSceneryRoot} from './worldtree-field-dressing.js?v=field315';
 import {SOUTH_FIELD} from './worldtree-openfield-layout.js?v=purpose316';
-import {openFieldFloor,orchardBeyond} from './worldtree-openfield-art.js?v=gale327';
+import {openFieldFloor,orchardBeyond} from './worldtree-openfield-art.js?v=pixel328';
 
 const T=32,TAU=2*Math.PI;
 const indices={tower:0,cooling:2,pylon:3,freightBrake:4,reedBoat:6,mill:7,thorn:8,wicket:10,millCup:11};
@@ -41,7 +42,7 @@ export const routes={
   [22,[[17.3,11.5],[19,12],[21,12],[21,14]]]
  ],
  millRace:[
-  [46,[[24,10],[20.3,10],[18.3,9.9],[17.8,8.55],[17,8],[15.5,7.6],[13.4,7],[9.1,7],[6.8,6.2],[4.5,6],[0,6]]],
+  [46,[[24,10],[20.3,10],[18.7,9.9],[17.6,9.05],[16.1,9.05],[15.5,7.6],[13.4,7],[9.1,7],[6.8,6.2],[4.5,6],[0,6]]],
   [23,[[18,9.5],[16.4,11.4],[14,12.6],[10.3,12.5],[7.5,11.6],[5.05,9.6],[5.05,7.65],[4.8,6.2]]]
  ],
  fenroad:[
@@ -81,16 +82,18 @@ function trailInk(c,id,pal,kind){
  }
  const ink=c.createPattern(layer,'repeat');inks.set(key,ink);return ink;
 }
-function water(c,id,pal,beyond){
+function water(c,id,pal,beyond,art,map){
  const view=beyond??{x:0,y:0,w:800,h:544};
- rect(c,view.x,view.y,view.w,view.h,pal.far);
- for(let y=Math.floor(view.y/20)*20+3;y<view.y+view.h;y+=20)for(let x=Math.floor((view.x+15)/32)*32-15;x<view.x+view.w;x+=32){
+ const forest=id==='millRace'&&environmentGrove(c,art);
+ rect(c,view.x,view.y,view.w,view.h,forest||pal.far);
+ if(!forest)for(let y=Math.floor(view.y/20)*20+3;y<view.y+view.h;y+=20)for(let x=Math.floor((view.x+15)/32)*32-15;x<view.x+view.w;x+=32){
   const n=sample(x,y),a=x+n%17,b=y+(n>>>5)%13;
   if(n%4!==2)continue;
   polygon(c,[[a-10,b+3],[a-5,b-2],[a+1,b-3],[a+9,b-2],[a+14,b],[a+11,b+2],[a,b+3]],pal.shadow);
  }
- const waterInk=trailInk(c,id,pal,'water');
- if(id==='fenroad'){rect(c,view.x,view.y,view.w,view.h,waterInk);}
+ if(!beyond&&id==='freightCut')strata(c,art,map,'clay');
+ const waterInk=materialPattern(c,art,id==='fenroad'?'mire':'water')??trailInk(c,id,pal,'water');
+ if(id==='fenroad'){c.save();c.imageSmoothingEnabled=false;rect(c,view.x,view.y,view.w,view.h,waterInk);c.restore();}
  else{
   const span=streamWidth[id],course=waterways[id],courses=[course];
   if(beyond){
@@ -103,7 +106,7 @@ function water(c,id,pal,beyond){
   }
   for(const line of courses)path(c,line,span+12,pal.shadow);
   for(const line of courses)path(c,line,span+4,pal.rim);
-  for(const line of courses)path(c,line,span,waterInk);
+  c.save();c.imageSmoothingEnabled=false;for(const line of courses)path(c,line,span,waterInk);c.restore();
  }
 }
 function paintFootpaths(c,id,pal,trails,material=null){
@@ -122,7 +125,7 @@ function patternedFootpath(c,map,pal,art){
   }else if(n%6===2)stroke(c,[[u,v],[u+4,v-1],[u+7,v-1]],pal.spark);
  }
  const trails=[...routes[id],...roadRuns(map).map(line=>[24,line])];
- if(!terrainEdge(c,art,'dirt',q=>{for(const [width,pts]of trails)path(q,pts,width,'black');}))paintFootpaths(c,id,pal,trails,materialPattern(c,art,'dirt'));
+ if(!terrainEdge(c,art,id==='freightCut'?'haul':'dirt',q=>{for(const [width,pts]of trails)path(q,pts,width,'black');}))paintFootpaths(c,id,pal,trails,materialPattern(c,art,'dirt'));
 }
 function wall(c,left,right,y,art){
  if(masonryWall(c,art,left,right,y))return;
@@ -175,21 +178,6 @@ function craftReeds(c,x,y,k){
   const a=x-6+i*4,b=y+1+(i%2)*2,h=7+(k>>>i)%7;
   stroke(c,[[a,b],[a-1,b-3],[a+i-2,b-h]],i%2?'#879b81':'#758a79',2);
   if(i===1||i===3)stroke(c,[[a+i-2,b-h],[a+i-2,b-h-3]],'#a89978',2);
- }
-}
-function freightRails(c){
- const line=[[5,9],[7.5,10.7],[9,11.48],[15.5,11.48],[18.4,12],[19.6,13.9],[20,16.6]].map(xy);
- for(let i=1;i<line.length;i++){
-  const [ax,ay]=line[i-1],[bx,by]=line[i],dx=bx-ax,dy=by-ay,length=Math.hypot(dx,dy);
-  const nx=-dy/length,ny=dx/length;
-  for(let n=3;n<length;n+=13){
-   const x=ax+n*dx/length,y=ay+n*dy/length;
-   stroke(c,[[x-nx*10,y-ny*10],[x+nx*10,y+ny*10]],'#ae9674',3);
-  }
-  for(const d of [-6,6]){
-   stroke(c,[[ax+d*nx,ay+d*ny],[bx+d*nx,by+d*ny]],'#888879',2);
-   stroke(c,[[ax+d*nx,ay+d*ny-1],[bx+d*nx,by+d*ny-1]],'#c2b99a');
-  }
  }
 }
 function sceneryBehind(c,map,art){
@@ -252,10 +240,10 @@ const isDeck={southwall:orchardBridge,freightCut:p=>freightGap(p)||yardCrossing(
 export function trailFloor(c,map,art){
  if(openFieldFloor(c,map,art,{walls:()=>sceneryBehind(c,map,art),bridge:()=>bridge(c,'southwall',9*T+5,14*T-5,8*T+1,T-1,art)}))return;
  const id=map.id,pal=palettes[id],land=(x,y)=>map.tiles[y]?.[x]==='.'&&!isDeck[id]?.({x,y});
- water(c,id,pal);sceneryBehind(c,map,art);
+ water(c,id,pal,null,art,map);sceneryBehind(c,map,art);
  if(id==='fenroad')marshBanks(c,map,art);
  const shore=banks(c,map,land,{rock:pal.bank,dark:pal.side,lip:pal.rim,foam:pal.ripple},id==='fenroad'?4:6,map.exits.filter(e=>e.road));
- c.save();c.clip(shore.clip);patternedFootpath(c,map,pal,art);if(id==='freightCut')freightRails(c);c.restore();bankRim(c,shore,pal.spark);grassEdge(c,map,shore,pal);
+ c.save();c.clip(shore.clip);patternedFootpath(c,map,pal,art);c.restore();bankRim(c,shore,pal.spark);grassEdge(c,map,shore,pal);
  if(id==='freightCut')drawVerges(c,map,art);
  if(id==='southwall')bridge(c,id,9*T+5,14*T-5,8*T+1,T-1,art);
  else if(id==='freightCut'){
@@ -266,8 +254,13 @@ export function trailFloor(c,map,art){
  }else if(id==='millRace'){
   bridge(c,id,9*T,15*T-3,7*T+2,T-4,art);
   piece(c,art,'mill',11*T+14,10*T+16,1.12);
-  stroke(c,[[11*T-5,9*T+30],[9*T+8,9*T+22],[7*T+10,8*T+25],[6.5*T,8*T+21]],'#7a806a',6);
-  stroke(c,[[11*T-5,9*T+28],[9*T+8,9*T+20],[7*T+10,8*T+23],[6.5*T,8*T+19]],'#b4b297',3);
+  // The trough runs from the wheel to the usable water cup.
+  for(let i=0;i<125;i+=2){
+   const x=211+i,y=274+2*Math.round(i/11);
+   rect(c,x,y,2,10,'#482a46');rect(c,x,y+2,2,6,'#da874e');rect(c,x,y+2,2,4,'#53cde7');
+   if(i%24<4){rect(c,x,y-2,2,14,'#78404a');rect(c,x,y,2,2,'#ffdf72');}
+   else if(i%16===8)rect(c,x,y+2,6,2,'#e2fffe');
+  }
  }
  if(id==='fenroad')marshTrees(c,map,art);
  if(id==='millRace')drawGrove(c,map,art,rootedScenery);
@@ -293,29 +286,19 @@ export function trailBeyond(c,map,left,top,width,height,art){
  const pal=palettes[map.id];if(!pal)return;
  outsideRoom(c,map,left,top,width,height,view=>{
   if(map.openField&&art?.eliasAtlas)return orchardBeyond(c,art,map,view);
-  water(c,map.id,pal,view);
+  water(c,map.id,pal,view,art,map);
   const exits=roadExtensions(map,Math.ceil(Math.max(width,height))+2).map(([,line])=>[24,line]);
   paintFootpaths(c,map.id,pal,[...routes[map.id],...exits]);
  });
 }
-function waterWheel(c,clock){
- const x=11*T+14,y=10*T-13,phase=clock*.74;
- oval(c,x+1,y+2,23,27,'#796e5a');oval(c,x,y,22,26,'#baa078');oval(c,x,y,19,22,'#697c70');
- for(let i=0;i<8;i++){
-  const a=phase+i*TAU/8,xx=Math.round(x+Math.cos(a)*20),yy=Math.round(y+Math.sin(a)*24);
-  stroke(c,[[x,y],[xx,yy]],'#b39368',3);stroke(c,[[x,y-1],[xx,yy-1]],'#cbb088');
-  const dx=Math.round(Math.sin(a)*5),dy=Math.round(Math.cos(a)*4);
-  stroke(c,[[xx-dx,yy+dy],[xx+dx,yy-dy]],'#796e59',5);
-  stroke(c,[[xx-dx,yy+dy-1],[xx+dx,yy-dy-1]],'#c7b287',2);
-  if(yy>y+8){
-   const drop=(clock*1.8+i*.31)%1;
-   rect(c,xx+2,yy+2+drop*8,2,2,'#d1d9b7');
-  }
+function waterWheel(c,clock,art){
+ const x=11*T+14,y=10*T-13;
+ if(!environmentScenery(c,art,'millWheel'+(Math.floor(clock*8)%8),x,y)){
+  oval(c,x,y,21,24,'#653650');oval(c,x,y,14,17,'#d0824c');
  }
- oval(c,x+1,y,5,5,'#776f60');oval(c,x,y-1,3,3,'#cfb585');
- for(let i=0;i<5;i++){
-  const u=(clock*.6+i*.19)%1,xx=x+6+u*29,yy=y+26+u*8+i%2*2;
-  stroke(c,[[xx-3,yy-1],[xx,yy],[xx+3,yy]],i%2?'#c6d8b8':'#a4c4b1');
+ for(let i=0;i<6;i++){
+  const t=(clock*.9+i/6)%1,a=x-12+i*5+Math.round(t*18),b=y+26+Math.round(t*8-4*Math.sin(t*Math.PI));
+  rect(c,a,b,6,2,'#76eef3');rect(c,a+2,b-2,4,2,'#effff1');
  }
 }
 const currents={
@@ -324,14 +307,14 @@ const currents={
  millRace:[[2,4],[8.5,8.4],[9.9,10],[12.1,10.6],[13.5,10],[19.1,7.3]],
  fenroad:[[3,9],[5.4,6.5],[9.4,10.4],[12,8],[13.7,11.2],[18.7,3]]
 };
-export function trailUnder(c,s){
+export function trailUnder(c,s,art){
  if(!currents[s.scene])return;
  for(const [i,spot] of currents[s.scene].entries()){
   const [a,b]=xy(spot),t=(s.clock*.48+i*.24)%1,u=Math.sin(t*Math.PI);
   const x=a+t*8,y=b+t*3;
   c.save();c.globalAlpha=u*.7;stroke(c,[[x-7,y],[x-3,y+1],[x+4,y+1],[x+8,y-1]],palettes[s.scene].ripple,1.5);c.restore();
  }
- if(s.scene==='millRace')waterWheel(c,s.clock);
+ if(s.scene==='millRace')waterWheel(c,s.clock,art);
  if(s.scene==='freightCut'){
   for(const [x,y] of [[299,16],[553,10],[628,24],[701,29]])for(let i=0;i<3;i++){
    const t=(s.clock*.16+i/3)%1;c.save();c.globalAlpha=.30*(1-t);
