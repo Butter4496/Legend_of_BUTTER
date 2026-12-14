@@ -1,11 +1,11 @@
 import {drawHeldStaff} from './worldtree-held-staff.js?v=grip324';
-import {FINISHER,canFinish,finisherWind,firstDashContact} from './worldtree-finisher.js?v=impact309';
+import {FINISHER,canFinish,finisherWind,firstDashContact} from './worldtree-finisher.js?v=rush338';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {firstCover} from './worldtree-patrol.js?v=volley252';
 import {bowMovesSlab} from './worldtree-cave.js?v=dungeons293';
 import {touchdownContact} from './worldtree-touchdown.js?v=return262';
-import {foePosition} from './worldtree-journey-combat.js?v=bloom337';
-import {canQuickBow,position,blocked,bowCrossing,DASH_TILES} from './worldtree-journey.js?v=bloom337';
+import {foePosition} from './worldtree-journey-combat.js?v=rush338';
+import {canQuickBow,position,blocked,bowCrossing,DASH_TILES} from './worldtree-journey.js?v=rush338';
 
 const cap=u=>Math.max(0,Math.min(1,u)),ease=u=>u*u*(3-2*u);
 export function finisherPose(f,clock){

@@ -1,5 +1,5 @@
 import {cooler,terminals} from './worldtree-landmarks.js?v=bloom337';
-import {drawVerges} from './worldtree-verges.js?v=bloom337';
+import {drawVerges} from './worldtree-verges.js?v=rush338';
 import {environmentScenery} from './worldtree-environment-art.js?v=petal334';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=petal334';
 import {drawWorldObject} from './worldtree-object-ink.js?v=round333';

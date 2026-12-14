@@ -46,7 +46,9 @@ export function takeMeleeFollow(s){
  return null;
 }
 export function meleeBeat(s){
- let next=Infinity;
+ // Resolve the throw before the downward hit even on a long phone frame.
+ const land=s.melee?.landing;
+ let next=land>s.clock+1e-8?land:Infinity;
  if(s.melee)for(const offset of [STAFF.wind,STAFF.active,STAFF.recovery]){
   const at=s.melee.start+offset;if(at>s.clock+1e-8)next=Math.min(next,at);
  }
@@ -59,7 +61,13 @@ export function meleeBeat(s){
 }
 export function cancelMeleeFollow(s){if(s.lastMelee){s.lastMelee.follow=null;s.lastMelee.after=null;}}
 export function allowsMeleeFollow(s,e,weapon){
- return ordinary(e)&&s.melee?.weapon===weapon&&s.melee.linkTargets?.has(e.id)===true;
+ const swing=s.melee;
+ if(swing?.weapon!==weapon||!swing.linkTargets?.has(e.id))return false;
+ if(!swing.pursuit?.has(e.id))return ordinary(e);
+ // A floor impact has already spent its own hit. Only its surviving, stunned
+ // owner is eligible. A second throw or a different attacker cannot inherit it.
+ return e.hp>0&&e.phase==='stun'&&!!e.shove&&swing.pursuit?.get(e.id)===e.shove&&
+  e.hurtAt===e.since&&!e.sentry&&!e.guardian&&!e.warden&&!e.finishAt;
 }
 export function recordMeleeContact(s,e,weapon){
  if(!ordinary(e))return;

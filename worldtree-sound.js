@@ -57,6 +57,10 @@ export function combatSound(kind){
  if(kind==='drawSword'){brush(950,1650,.055,.055);tone(165,185,.018,.06,'triangle');return;}
  if(kind==='recover'){tone(720,460,.028,.045,'triangle');brush(2300,1400,.035,.035);return;}
  if(kind==='vault'){brush(1800,3200,.075,.09);tone(280,520,.035,.075,'sine');return;}
+ if(kind==='link'){
+  brush(3400,530,.20,.085);tone(195,58,.22,.10,'triangle');
+  tone(730,950,.067,.11,'sine',.014);tone(1100,1460,.043,.11,'sine',.046);return;
+ }
  if(kind==='finish'){
   brush(2400,260,.3,.14);tone(160,48,.20,.12,'triangle');
   tone(620,930,.065,.17,'sine',.055);return;

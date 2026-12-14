@@ -31,6 +31,40 @@ function dashContact(c,x,y,face,u,quiet){
  }
  c.restore();
 }
+// Stay behind the actual body. The short wake rotates with each ground joint
+// and ends immediately on recoil, so it never points through an obstacle.
+export function rushWake(c,x,y,face,phase,quiet){
+ const [dx,dy]=DIRECTIONS[face],u=quiet?0:cap(phase);
+ c.save();c.translate(x,y-10);c.rotate(Math.atan2(dy,dx));
+ for(const side of [-1,1]){
+  const span=quiet?21:(side<0?37:31)+5*u,edge=side*(quiet?7:10);
+  c.beginPath();c.moveTo(-5,edge*.45);
+  c.quadraticCurveTo(-16,edge*1.4,-span,edge*.8);
+  c.quadraticCurveTo(-20,edge*.68,-9,edge*.22);c.closePath();
+  c.fillStyle=side<0?'#fff5cce0':'#baf7eac9';c.fill();
+  if(!quiet){
+   c.beginPath();c.moveTo(-span+6,edge*1.28);c.lineTo(-span-4,edge*1.2);
+   c.lineCap='round';c.lineWidth=1.5;c.strokeStyle='#fff4bc';c.stroke();
+  }
+ }
+ c.restore();
+}
+function linkContact(c,x,y,face,u,quiet){
+ const [dx,dy]=DIRECTIONS[face],spread=quiet?0:1-(1-u)**3;
+ c.save();c.translate(x,y);c.rotate(Math.atan2(dy,dx));c.globalAlpha*=1-u*u;
+ // Two split gold edges open in the strike direction. Leave the centre
+ // clear for the existing source hit cell and the enemy's own silhouette.
+ for(const sign of [-1,1]){
+  c.save();c.scale(1,sign);c.translate(3+spread*7,3+spread*8);
+  c.beginPath();c.moveTo(-4,1);c.quadraticCurveTo(2,0,quiet?5:11,quiet?4:10);
+  c.quadraticCurveTo(1,5,-4,4);c.closePath();
+  c.fillStyle='#ffd16a';c.fill();c.lineWidth=1;c.strokeStyle='#914439';c.stroke();
+  c.beginPath();c.moveTo(-2,2);c.lineTo(5,5);c.strokeStyle='#fffad2';c.lineWidth=1.6;c.stroke();
+  c.restore();
+ }
+ if(!quiet&&u<.46)contactStar(c,0,0,8*(1-u));
+ c.restore();
+}
 export function foeImpact(c,event,age,quiet=false,foes=null,sheet=null){
  if(event.type==='recoverContact'){
   if(age<0||age>=.16)return;
@@ -66,6 +100,7 @@ export function foeImpact(c,event,age,quiet=false,foes=null,sheet=null){
  if((!down&&!hit)||age<0||age>=duration)return;
  const u=cap(age/duration),x=(event.at.x+.5)*T,y=(event.at.y+.6)*T;
  const hull=hullPoint(event,quiet,foes),hitX=hull?.x??x,hitY=hull?.y??y-5;
+ if(event.linked&&age<.21)linkContact(c,hitX,hitY,event.face??'down',age/.21,quiet);
  const dash=event.cause==='bow';
  if(dash&&age<.20)dashContact(c,hitX,hitY,event.face,age/.20,quiet);
  if(sheet){

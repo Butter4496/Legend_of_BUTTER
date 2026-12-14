@@ -1,8 +1,8 @@
-import {SCENES} from './worldtree-journey-world.js?v=bloom337';
-import {mapExits,pencilTrip,pencilTo} from './worldtree-atlas.js?v=bloom337';
-import {BREAD_COST,breadCount,breadCapacity} from './worldtree-journey-forage.js?v=bloom337';
+import {SCENES} from './worldtree-journey-world.js?v=rush338';
+import {mapExits,pencilTrip,pencilTo} from './worldtree-atlas.js?v=rush338';
+import {BREAD_COST,breadCount,breadCapacity} from './worldtree-journey-forage.js?v=rush338';
 import {delivered,flaskStatus} from './worldtree-relief.js?v=dungeons293';
-import {restPlaces} from './worldtree-rest.js?v=bloom337';
+import {restPlaces} from './worldtree-rest.js?v=rush338';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 
 // Existing, visited suppliers only. Planning never purchases or moves Butter.

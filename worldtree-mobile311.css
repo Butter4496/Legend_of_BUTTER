@@ -127,3 +127,9 @@
  #speech.battleVoice [data-voice]{display:none}
  #speech.battleVoice{word-break:normal}
 }
+
+#thumbAttackHint{display:block;margin-top:3px;font:12px/1 pop,sans-serif;color:#803b28}
+#thumbAttackHint:empty{display:none}
+#attack[data-chain=rush],#thumbAttack[data-chain=rush]{
+ border-color:#b76934;box-shadow:inset 0 0 0 3px #fff2b1,0 0 0 2px #e89a40;
+}

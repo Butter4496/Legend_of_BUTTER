@@ -2,7 +2,7 @@ import {paired} from './worldtree-cargo.js?v=lane336';
 import {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
 export {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
 import {dashThrow,launchFoe,rushBarrier,advanceShove,flyingPosition,rushes} from './worldtree-rebound.js?v=gale327';
-import {allowsMeleeFollow,recordMeleeContact} from './worldtree-melee-links.js?v=gale327';
+import {allowsMeleeFollow,recordMeleeContact} from './worldtree-melee-links.js?v=rush338';
 import {impactGroup} from './worldtree-contact-group.js?v=volley252';
 import {rushPlan,rushPosition,rushBreaks,rushWall,helpAlly,breakWeave,flyBeads,openScree} from './worldtree-highpass.js?v=dungeons293';
 import {movingContact} from './worldtree-contact-motion.js?v=contact208';
@@ -23,7 +23,7 @@ import {SLUICE_STONE,SLUICE_HP,sluicePack,outsideSluice,stoneArmoured} from './w
 import {foeInvulnerable,markFoeHurt} from './worldtree-foe-hurt.js?v=combat201';
 import {recoveringContact} from './worldtree-contact-feedback.js?v=cycles308';
 import {MIST_WARDEN,WARDEN_HP,wardenPending,wardenOpen,wardenArmoured,advanceWarden} from './worldtree-mist-warden.js?v=hop244';
-import {firstDashContact,finishDashContact,advanceFinisher,interruptFinisher} from './worldtree-finisher.js?v=impact309';
+import {firstDashContact,finishDashContact,advanceFinisher,interruptFinisher} from './worldtree-finisher.js?v=rush338';
 import {touchdownContact,occupiedTouchdown,returnLanding} from './worldtree-touchdown.js?v=return262';
 import {INSPECTOR} from './worldtree-yard.js?v=circuit142';
 
@@ -430,6 +430,8 @@ function resolveDashContact(s,contact,fromHero,toHero,obstacle,t0,surface,landin
   }
   breakWeave(s,target);
   launchFoe(s,target,m.face,at,obstacle,'bow',{distance,surface,peers,strong});
+  // Only this ground rush's own launches can be caught by the landing swing.
+  if(!landing&&!s.dashAirborne&&!target.shove.bank)s.dashTargets?.set(target.id,target.shove);
   // Never let Butter finish a short shove inside a grounded survivor.
   // A member that holds its ground stops the charge in either order.
   const {end,bank}=target.shove;
@@ -440,7 +442,7 @@ function resolveDashContact(s,contact,fromHero,toHero,obstacle,t0,surface,landin
   }
  }
  if(!launched&&!landing){
-  s.motion={from:{...contact.hero},to:{...s.p},face:m.face,dash:false,impact:true,recoil:true,start:s.clock,duration:.10};
+  s.motion={from:{...contact.hero},to:{...s.p},face:m.face,dash:false,impact:true,recoil:true,rushStop:true,start:s.clock,duration:.10};
   s.dashLeft=0;
  }
  // A countered foe leaves the dash moving. Other attacks must still see the
