@@ -1,5 +1,5 @@
-import {frames,hands,model01} from './worldtree-butter-model.js?v=arc351';
-import {combatCell} from './worldtree-butter-combat-poses.js?v=arc351';
+import {frames,hands,model01} from './worldtree-butter-model.js?v=grip352';
+import {combatCell} from './worldtree-butter-combat-poses.js?v=grip352';
 import {BUTTER_WORLD_SIZE} from './worldtree-actor-density.js?v=focus187';
 import {HERO_PLANT} from './worldtree-hero-ground.js?v=ground205';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
@@ -433,17 +433,17 @@ function binding(c,line,at,clock,quiet){
  const [x,y]=pos(at);
  return {x,y:y-6};
 }
-function ropeGrip(s,p){
+function ropeGrip(s,p,design){
  const pose=combatCell(s),face=s.hook?.face??s.face;
  const point=groundPixel(p);
  if(pose?.action==='hook'){
-  const hand=hands(face,frames.hook+pose.frame),k=BUTTER_WORLD_SIZE/model01.unit;
+  const hand=hands(face,frames.hook+pose.frame,design),k=BUTTER_WORLD_SIZE/model01.unit;
   return [Math.round(point.x-model01.center*k)+hand.x*k,Math.round(point.y+HERO_PLANT-model01.foot*k)+(hand.y+4)*k];
  }
  const [dx,dy]=DIRECTIONS[face],[x,y]=pos(p);
  return [x+dx*12,y-2+dy*10];
 }
-export function gatherUnder(c,s,p,quiet){
+export function gatherUnder(c,s,p,quiet,design){
  const h=s.hook,miss=!h&&s.events.findLast(e=>e.type==='throwRope'&&e.sweep);
  if(!h&&(!miss||s.clock-miss.t>.28))return;
  const [x,y]=pos(h?.home??miss.at),time=s.clock-(h?.start??miss.t);
@@ -463,7 +463,7 @@ export function gatherUnder(c,s,p,quiet){
   }
  }
  if(h){
-  const [sx,sy]=ropeGrip(s,h.home);
+  const [sx,sy]=ropeGrip(s,h.home,design);
   c.globalAlpha=.96;
   for(const line of h.lines){
    const at=hookedPosition(line,s.clock),tip=binding(c,line,at,s.clock,quiet);
@@ -476,7 +476,7 @@ export function gatherUnder(c,s,p,quiet){
  }
  c.restore();
 }
-export function lineInHand(c,s,p,quiet=false){
+export function lineInHand(c,s,p,quiet=false,design){
  const hook=s.hook;
  if(hook){
   if(s.clock<hook.start+hook.castTime)return;
@@ -493,7 +493,7 @@ export function lineInHand(c,s,p,quiet=false){
  const cast=s.events.findLast(e=>e.type==='throwRope'||e.type==='shelfUnroll'&&e.to),age=cast?s.clock-cast.t:2;
  const pull=s.lootRope?.scene===s.scene&&!s.lootRope.cancelled?s.lootRope:null;
  if(!s.tether&&!pull&&(age>.28||cast?.loot||cast?.hook||cast?.sweep))return;
- const [sx,sy]=ropeGrip(s,p);
+ const [sx,sy]=ropeGrip(s,p,design);
  let to,extension=1,slack=4;
  if(pull){
   to=ropeLootPosition(s,pull.id,pull.at,p);extension=Math.min(1,(s.clock-pull.start)/.1);slack=3;

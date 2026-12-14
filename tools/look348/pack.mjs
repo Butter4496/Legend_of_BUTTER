@@ -1,9 +1,12 @@
 // Pack whole field frames from the two approved-for-preview boards.
 // Inputs (G.png, K.png, back.png) and build instructions are in the atlas notes.
-import {readFile, writeFile} from 'node:fs/promises';
-import {folder,layout,poses} from '../butter-pose-page.mjs';
+import {readFile, writeFile, mkdir} from 'node:fs/promises';
+import {layout,poses} from '../butter-pose-page.mjs';
 import {paintPose} from './poses.mjs';
 const {chromium}=await import(process.env.PLAYWRIGHT_PATH||'playwright');
+const folder=process.argv.includes('--swing')?'grip352/swing':'grip352';
+const output=new URL('../../assets/worldtree-plush/'+folder+'/',import.meta.url);
+await mkdir(output,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
 const source=async name=>'data:image/png;base64,'+(await readFile('tools/sprite-sources/look348/'+name+'.png')).toString('base64');
 const faces=['down','left','right','up'];
@@ -58,6 +61,6 @@ try {
    }
    return atlas.toDataURL().split(',')[1];
   },{board:await source(name),back,name,layout,grips:faces.map(f=>poses(f,name)),paint:paintPose.toString()});
-  await writeFile(new URL('../../assets/worldtree-plush/'+folder+'/'+name+'.png',import.meta.url),Buffer.from(png,'base64'));
+  await writeFile(new URL(name+'.png',output),Buffer.from(png,'base64'));
  }
 }finally{await browser.close()}

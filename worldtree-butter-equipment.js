@@ -1,5 +1,5 @@
 import {STAFF} from './worldtree-strikes.js?v=gale327';
-import {hands,model01,extraCount} from './worldtree-butter-model.js?v=arc351';
+import {hands,model01,extraCount} from './worldtree-butter-model.js?v=grip352';
 import {butterFrame,drawButter} from './worldtree-sprites.js?v=step349';
 
 const cap=x=>Math.max(0,Math.min(1,x)),ease=x=>x*x*(3-2*x);
@@ -121,8 +121,9 @@ export function drawEquipped(c,art,x,y,face,clock,options,weapon,pose){
  if(options.hurt&&Math.floor(clock*12)%2)c.globalAlpha*=.6;
  if(!behind){
   c.beginPath();c.rect(-150,-150,300,300);
+  const radius=layout.design?(hand.d?4.85:3.8):5.8;
   for(const offset of hand.d?[0,hand.d]:[0]){
-   c.moveTo(5.8,offset);c.ellipse(0,offset,5.8,5.7,0,0,Math.PI*2);
+   c.moveTo(radius,offset);c.ellipse(0,offset,radius,radius-.1,0,0,Math.PI*2);
   }
   c.clip('evenodd');
  }

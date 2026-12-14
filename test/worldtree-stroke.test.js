@@ -20,7 +20,8 @@ test('swing winds, commits once at impact, then settles without skipping the dra
  assert.deepEqual([.03,.14,.24].map(t=>at(t,false)),[6,7,8]);
 });
 for(const design of [undefined,'G','K'])test((design??'default')+' whole swing poses preserve ground and cover both hand anchors',()=>{
- const url=new URL('../assets/worldtree-plush/arc351/'+(design??'butter')+'.png',import.meta.url);
+ const file=design?'grip352/swing/'+design:'arc351/butter';
+ const url=new URL('../assets/worldtree-plush/'+file+'.png',import.meta.url);
  const alpha=execFileSync('convert',[fileURLToPath(url),'-alpha','extract','-depth','8','gray:-'],{maxBuffer:2e6});
  assert.equal(alpha.length,extraCount*cell*height*4);
  for(const [row,face] of faces.entries())for(let i=0;i<extraCount;i++){

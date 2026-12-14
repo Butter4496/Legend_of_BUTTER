@@ -52,27 +52,42 @@ export function paintPose(c,k,v,row,i,hand){
  if(walkingLegs){leg(-1);leg(1);}
  const {x:hx,y:hy,angle:a,d}=hand;
  const px=hx-d*Math.sin(a),py=hy+d*Math.cos(a);
- function grip(x,y){
-  oval(x,y,6.3,6.25,skin,true);oval(x-1.3,y+2.6,3.7,1.4,'#fbd0bf');
+ // Work in sleeve space. The back arm disappears behind the dress, and
+ // the near sleeve overlaps both wrists as the shoulders turn into the cut.
+ function grip(x,y,far=false){
+  oval(x,y,5.15,5.05,far?'#ffe5dd':skin,true);
+  oval(x-.7,y+2.2,3.1,1.25,'#fbd0bf');
  }
- function reach(x,y,X,Y){
-  const elbow=Math.min(9,Math.hypot(X-x,Y-y)*.19);
-  const stroke='M'+x+' '+y+' Q'+((X+x)*.5)+' '+((y+Y)*.5+elbow)+' '+X+' '+Y;
-  line(stroke,ink,11);line(stroke,skin,7.5);
-  const sleeve='M'+x+' '+y+' L'+(x*.73+X*.27)+' '+(y*.73+Y*.27+elbow*.33);
-  line(sleeve,ink,13);line(sleeve,'#fff8ef',9);
+ function sleeve(x,y,X,Y,far=false){
+  const span=Math.hypot(X-x,Y-y);
+  if(span>25)throw Error('Grip outside sleeve reach: '+[row,i,x,y,X,Y,span]);
+  c.save();c.translate(x,y);c.rotate(Math.atan2(Y-y,X-x));
+  const bend=Math.sign(X-x)*Math.min(5,(26-span)*.52);
+  const end=span-2;
+  const forearm='M2 -4 Q'+(span*.52)+' '+(bend-4)+' '+end+' -3.6 L'+end+' 3.6 Q'+(span*.54)+' '+(bend+5)+' 2 4Z';
+  const cuff='M-3 -4 Q0 -6.6 8 -6 L9 5 Q2 7 -3 4 Q-6 0 -3 -4Z';
+  fill(forearm,far?'#f6d6ce':'#fff3eb');line(forearm,ink,edge);
+  fill(cuff,far?'#f2d7d1':'#fff9f3');line(cuff,ink,edge);
+  c.restore();
  }
- if(back&&(two||hook||i<=5)){
-  // Both palms close on the same grip before the hair occludes them.
-  if(two){reach(72+dx,151+dy,px,py);grip(px,py)}
-  reach(103+dx,149+dy,hx,hy);grip(hx,hy);
+ // The back view keeps the same small grip under the hair; the hand
+ // can peek out at the edge on a wide cut, never a dangling forearm.
+ if(back&&i<17){
+  grip(hx,hy,true);
+  if(two)grip(px,py,true);
  }
+ if(side&&two)sleeve(73+dx,152+dy,hx,hy,true);
  c.save();c.translate(84+dx,150+dy);c.rotate(angle);c.translate(-84,-150);
  if(walkingLegs){
   const w=side?(k?15:11):k?16:14;
   const l=84-w,r=84+w;
   const cut=new Path2D();cut.rect(-20,0,230,230);
   cut.rect(l,hip,2*w,48);c.clip(cut,'evenodd');
+ }
+ if(side&&!k&&i>=6){
+  // Clip the small, resting fingers on the far side at the apron seam.
+  const cut=new Path2D('M0 157 H74 L69 168 V172 H0Z');
+  cut.rect(-20,0,230,230);c.clip(cut,'evenodd');
  }
  c.drawImage(v.tile,v.x,v.y,v.w,v.h);
  if(!back){
@@ -83,36 +98,38 @@ export function paintPose(c,k,v,row,i,hand){
     line('M'+(x-r*.76)+' '+y+' q'+(r*.78)+' '+(i===1?4:-4)+' '+(r*1.5)+' 0',ink,2.2);
    }
   }
-  // Let a raised arm clear the tunic, retaining the original sleeve cap.
   if(i>=6){
+   // Reveal the hair behind the relaxed sleeve. Keep the strap, little
+   // pouch and the scalloped edge of the skirt intact.
    if(side){
-    const path=k?'M89 152Q94 152 99 154L109 161L108 176L96 176L96 169L90 166Z':
-     'M91 153Q97 155 100 151L105 155L106 169L96 169L96 162Z';
-    fill(path,k?'#d99b87':'#dda99a');
-    line(k?'M98 155Q100 167 106 171':'M98 155Q99 163 104 166','#c38478',1.7);
+    if(k){
+     fill('M59 164Q65 159 69 152L73 151L64 171L59 171Z','#d79482');
+     line('M73 151Q67 162 63 173',ink,2);
+    }else line('M74 157L69 168L69 170',ink,1.8);
+    fill(k?'M86 146 Q98 146 107 158 L111 170 Q106 175 100 173 L98 165 L89 159Z':
+     'M86 142 Q98 142 104 156 L107 168 Q103 172 99 170 L96 162 L88 158Z',k?'#e0a08d':'#e3b1a2');
+    line(k?'M97 149 Q97 165 107 172':'M96 145 Q98 164 104 167','#c38478',1.6);
+    line(k?'M86 147 Q90 154 90 161 Q101 163 99 173':'M85 143 Q89 151 89 159 Q97 160 97 171',ink,edge);
    }else for(const sign of [-1,1]){
     if(!two&&sign===1)continue;
     c.save();c.translate(84,0);c.scale(sign,1);
-    fill(k?'M12 156L18 152L29 164L28 173L18 175L16 168Z':'M11 153L18 151L26 162L25 170L16 169Z',k?'#da9d89':'#dda99a');
+    fill(k?'M10 147Q20 148 30 165L29 173L21 174L13 164Z':'M9 142Q18 142 28 162L26 170L17 170L13 162Z',k?'#da9d89':'#dda99a');
+    line(k?'M10 147L13 159 Q18 164 21 173':'M9 142L12 155 Q16 161 19 168',ink,edge);
     c.restore();
    }
   }
  }
  c.restore();
- if(back)return;
- if(two||hook||dash||shoot){
-  if(side&&two)reach(71+dx,151+dy,hx,hy);
-  if(side)reach((hook||block?83:89)+dx,153+dy,two?px:hx,two?py:hy);
-  else{
-   reach(69+dx,152+dy,hx,hy);
-   if(two)reach(99+dx,152+dy,px,py);
-  }
-  if(two)grip(px,py);
-  if(hook){oval(hx,hy+4,7,5,'#e5ae67',true);oval(hx,hy+4,4.5,2.5,'#895645')}
-  grip(hx,hy);
- }else if(side){
-  // The near hand is on the bag. The lead hand comes out from behind
-  // the apron, with the opposite stride to the advancing foot.
-  reach(72,156+dy,hx,hy);grip(hx,hy);
+ if(back||i<6)return;
+ if(side){
+  // In profile the visible shoulder rolls forward. The far fist peeks
+  // out just above the near one. Never paint a second full arm across it.
+  sleeve(81+dx,153+dy,two?px:hx,two?py:hy);
+ }else{
+  sleeve(71+dx,153+dy,hx,hy);
+  if(two)sleeve(93+dx,153+dy,px,py);
  }
+ if(hook){oval(hx,hy+4,6,5,'#e5ae67',true);oval(hx,hy+4,3.8,2.5,'#895645')}
+ grip(hx,hy,side&&two);
+ if(two)grip(px,py);
 }

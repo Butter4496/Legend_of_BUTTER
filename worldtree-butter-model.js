@@ -30,27 +30,50 @@ const swing={
  up:[[120,146,.47,12],[125,155,.88,13],[119,157,.51,12]]
 };
 const recoil=[[45,151,-.5,12],[43,164,-1.36,11],[50,158,-.83,12],[47,165,-.62,11]];
+// G/K have narrower shoulders and a much shorter sleeve-to-palm distance.
+// Stage the hands around the collar, leaving the broad arc to the blade.
+// Each pair is side / front. Rear grips are hidden by the hair.
+const closeGrip={
+ 6:[[65,146,-.37],[66,150,-.65]],
+ 7:[[51,166,-1.94],[81,176,-3.06]],
+ 8:[[61,170,-2.32],[78,172,-2.79]],
+ 23:[[67,156,-.68],[67,157,-.88]],
+ 24:[[66,138,-.14],[67,144,-.62]],
+ 25:[[61,140,-.68],[63,147,-1.04]],
+ 26:[[54,153,-1.32],[68,161,-2.04]],
+ 27:[[51,172,-2.21],[84,177,-3.42]],
+ 28:[[63,168,-2.02],[74,171,-2.53]],
+ 29:[[64,166,-1.81],[70,169,-2.22]],
+ 30:[[65,165,-1.49],[67,166,-1.95]],
+ 13:[[63,151,-.6],[66,155,-.72]],
+ 14:[[58,163,-1.36],[69,168,-1.41]],
+ 15:[[67,149,-.83],[67,154,-.87]],
+ 16:[[65,159,-.72],[68,160,-.81]]
+};
+const castGrips=[[[69,148],[54,155],[58,165],[72,168]],[[63,152],[76,172],[79,174],[67,170]]];
+function shortHands(side,up,i,k){
+ if(i<6){
+  // Keep the painted hand on the hem when the opposite foot comes forward.
+  const rise=i===3||i===5?-2:0,step=i===2?1:i===4?-1:0;
+  return side?[k?66:68,(k?167:165)+rise,-.69]:up?[109+step,166+rise,.68]:
+   [(k?61:64)+step,(k?167:164)+rise,-.54];
+ }
+ if(closeGrip[i])return [...closeGrip[i][side?0:1],12];
+ if(i<13)return castGrips[side?0:1][i-9];
+ if(i<20)return side?[58,169]:[62,171];
+ return side?[66,166]:[61,169];
+}
 export function hands(face,i,design){
  const side=face==='left'||face==='right',up=face==='up',right=face==='right';
  let hand;
- if(i>=model01.columns){
+ if(design&&(!up||i<6))hand=shortHands(side,up,i,design==='K');
+ else if(i>=model01.columns){
   const [x,y,angle]=inbetweens[i-model01.columns][side?0:up?2:1];
-  hand=[x+(side&&design?9:0),y,angle,side?13:12];
+  hand=[x,y,angle,side?13:12];
  }else if(i<6){
   const [a,b]=ready[i];
   hand=side?[59+2*a,172+b,-.68,0]:up?[116+a,171+b,.79,0]:[56+a,168+b,-.49,0];
-  // The candidate sheets use their drawn fists at rest. The grip moves
-  // with the alternating planted foot and is shared by both weapons.
-  if(design){
-   const rise=i===3||i===5?-2:0,step=i===2?1:i===4?-1:0;
-   const k=design==='K';
-   hand=side?[65+step*4,172+rise-Math.abs(step),-.69]:up?[115+step*2,169+rise,.68]:
-    [(k?61:63)+step, (k?168:164)+rise,-.54];
-  }
- }else if(i<9){
-  hand=swing[right?'left':face][i-6];
-  if(design&&side)hand=[hand[0]+9,...hand.slice(1)];
- }
+ }else if(i<9)hand=swing[right?'left':face][i-6];
  else if(i<13){
   const t=i-9;
   hand=side?[[55,154],[34,157],[38,165],[56,171]][t]:up?[[112,157],[122,140],[119,150],[110,161]][t]:[[63,152],[77,179],[81,182],[67,170]][t];

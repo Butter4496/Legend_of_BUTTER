@@ -1,6 +1,6 @@
 // A single garment fitted to the complete 01 cells. Face, ears, palms,
 // soles and the grip stay in the source sheet, at their original coordinates.
-import {hands,model01,strokeBody,extraCount} from './worldtree-butter-model.js?v=arc351';
+import {hands,model01,strokeBody,extraCount} from './worldtree-butter-model.js?v=grip352';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {STAFF} from './worldtree-strikes.js?v=gale327';
 

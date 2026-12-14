@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {paintPose} from '../tools/look348/poses.mjs';
 import {createArtLibrary} from '../worldtree-art-library.js';
-import {hands,model01} from '../worldtree-butter-model.js';
+import {hands,model01,strokeBody,extraCount} from '../worldtree-butter-model.js';
 
 test('the G and K sheets are opt-in per library and never change the default layout',()=>{
  for(const design of ['G','K']){
@@ -17,7 +18,7 @@ test('the G and K sheets are opt-in per library and never change the default lay
 
 for(const design of ['G','K'])test(design+' keeps the four steps, planted feet and shared two-hand grip in every direction',()=>{
  const {cell,height,foot,columns}=model01;
- const path=fileURLToPath(new URL('../assets/worldtree-plush/draw350/'+design+'.png',import.meta.url));
+ const path=fileURLToPath(new URL('../assets/worldtree-plush/grip352/'+design+'.png',import.meta.url));
  const pixels=execFileSync('convert',[path,'-alpha','extract','-depth','8','gray:-'],{maxBuffer:8*1024*1024});
  assert.equal(pixels.length,cell*columns*height*4);
  for(const [row,face] of ['down','left','right','up'].entries()){
@@ -39,5 +40,29 @@ for(const design of ['G','K'])test(design+' keeps the four steps, planted feet a
    if(d&&face!=='up')assert.ok(at(Math.round(x-d*Math.sin(angle)),Math.round(y+d*Math.cos(angle)))>220,label);
   }
   assert.equal(steps.size,4,face);
+ }
+});
+
+// Run the real cel author (including its shoulder-to-palm reach limit).
+// The two painted arms must be the only arms while walking. Any new stroke
+// or fill after the source body would put an extra limb on the silhouette.
+for(const design of ['G','K'])test(design+' leaves walking arms intact and stays within sleeve reach for every action',t=>{
+ const {center,columns}=model01;
+ const old=globalThis.Path2D;
+ globalThis.Path2D=class{rect(){}};
+ t.after(()=>{if(old)globalThis.Path2D=old;else delete globalThis.Path2D});
+ for(let i=0;i<columns+extraCount;i++){
+  const {x,y,d,angle}=hands('left',i,design);
+  assert.deepEqual(hands('right',i,design),{x:2*center-x,y,d,angle:-angle});
+  for(const [row,face] of ['down','left','right','up'].entries()){
+   let painted=false,overlay=false;
+   const noop=()=>{},mark=()=>{if(painted)overlay=true};
+   const c={save:noop,restore:noop,translate:noop,rotate:noop,scale:noop,beginPath:noop,
+    ellipse:noop,clip:noop,fillRect:noop,drawImage(){painted=true},stroke:mark,fill:mark};
+   const body=strokeBody(i);
+   paintPose(c,design==='K',{},row,body?8:i,{...hands(face,i,design),body});
+   assert.ok(painted);
+   if(i>=2&&i<=5)assert.equal(overlay,false,face+' '+i);
+  }
  }
 });
