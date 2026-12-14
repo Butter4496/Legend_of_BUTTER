@@ -5,7 +5,7 @@ import {materialFill} from './worldtree-environment-tiles.js?v=pixel328';
 // door and the fallen arch each keep one fixed contact point for their actors.
 import {frontierFrame as frontierPose} from './worldtree-frontier-art.js?v=pixel328';
 import {drawButter} from './worldtree-sprites.js?v=grip324';
-import {mistletoe,scenery,twinkle} from './worldtree-journey-scenery.js?v=var330';
+import {mistletoe,scenery,twinkle} from './worldtree-journey-scenery.js?v=flow331';
 import {rect,polygon,stroke,craft} from './worldtree-fieldcraft-art.js?v=pixel328';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
 

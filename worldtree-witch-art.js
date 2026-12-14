@@ -5,14 +5,14 @@ import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=p
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=quality314';
 import {npcFrame,residentPose} from './worldtree-npc-art.js?v=duels295';
 import {burntBank} from './worldtree-apothecary-art.js?v=pixel328';
-import {mireWater,marshTrees} from './worldtree-mire-art.js?v=var330';
+import {mireWater,marshTrees} from './worldtree-mire-art.js?v=flow331';
 import {banks,bankRim,craft,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=pixel328';
-import {twinkle} from './worldtree-journey-scenery.js?v=var330';
+import {twinkle} from './worldtree-journey-scenery.js?v=flow331';
 import {movingDecks,DECKS,HINGE,SHELF_FALL,deckPoint,deckOffset,cleat,ringPoint,ropeTarget,shelfCells} from './worldtree-witch.js?v=gale327';
-import {SCENES} from './worldtree-journey-world.js?v=var330';
+import {SCENES} from './worldtree-journey-world.js?v=flow331';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {roadVergeAt} from './worldtree-passages.js?v=secrets194b';
-import {ropeLootPosition} from './worldtree-rope-loot.js?v=var330';
+import {ropeLootPosition} from './worldtree-rope-loot.js?v=flow331';
 
 const T=32,TAU=2*Math.PI;
 const pos=p=>[(p.x+.5)*T,(p.y+.5)*T];

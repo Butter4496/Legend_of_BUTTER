@@ -128,16 +128,21 @@ export function relicConduit(map){
  if(conduitCache.has(map))return conduitCache.get(map);
  const device=map.relicDungeon?.device,door=map.exits.find(e=>e.relicWing||e.relicPractice||e.relicShortcut);
  if(!device||!door)return [];
- const key=p=>p.x+','+p.y,start=device.target,queue=[start],previous=new Map([[key(start),null]]);
+ const path=relicFloorPath(map,device.target,door);
+ conduitCache.set(map,path);return path;
+}
+// Door light and floor wiring both follow the physical walkable floor.
+export function relicFloorPath(map,start,door,blocks=()=>false){
+ const key=p=>p.x+','+p.y,queue=[start],previous=new Map([[key(start),null]]);
  for(const p of queue){
   if(p.x===door.x&&p.y===door.y){
-   const path=[];for(let q=p;q;q=previous.get(key(q)))path.push(q);path.reverse();conduitCache.set(map,path);return path;
+   const path=[];for(let q=p;q;q=previous.get(key(q)))path.push(q);return path.reverse();
   }
   for(const [dx,dy]of [[0,-1],[1,0],[0,1],[-1,0]]){
    const q={x:p.x+dx,y:p.y+dy},name=key(q);
-   if(previous.has(name)||map.tiles[q.y]?.[q.x]!=='.'||map.props.some(o=>o.x===q.x&&o.y===q.y))continue;
+   if(previous.has(name)||blocks(q)||map.tiles[q.y]?.[q.x]!=='.'||map.props.some(o=>o.x===q.x&&o.y===q.y))continue;
    previous.set(name,p);queue.push(q);
   }
  }
- conduitCache.set(map,[]);return [];
+ return [];
 }

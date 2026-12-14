@@ -1,9 +1,9 @@
-import {puzzleNames} from './worldtree-relic-trials.js?v=var330';
-import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=var330';
+import {puzzleId,puzzleNames,nextPuzzle} from './worldtree-relic-trials.js?v=flow331';
+import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=flow331';
 import {oldHome} from './worldtree-neti.js?v=home100';
 import {frontierFrame} from './worldtree-frontier-art.js?v=pixel328';
 import {stroke,polygon} from './worldtree-fieldcraft-art.js?v=pixel328';
-import {icon} from './worldtree-journey-art.js?v=var330';
+import {icon} from './worldtree-journey-art.js?v=flow331';
 
 const groups=[
  ['모나티엄',['rehearse','mine','발굴 유적'],['sentryTrial','sentry','정비실의 폭주한 드론'],['staffTrial','staff','지팡이 등불과 어두운 동굴'],['netiTrial','oldhome',oldHome],['chuteTrial','chute','정비교 광석 배출구'],['roadTrial','roads','화물 수로 샛길'],['yardTrial','yard','화물 검수 선로'],['patrolTrial','patrol','모나티엄 순찰대'],['freightTrial','freight','광석 승강기']],
@@ -32,12 +32,16 @@ export function practiceIndex(el,launch){
   const option=document.createElement('option');option.value=String(i);option.textContent=area;select.append(option);
   for(const [id,trial,title] of places){
    const b=document.createElement('button');b.id=id;b.type='button';b.textContent=title;choices.append(b);
-   b.onclick=()=>launch(active&&id==='rehearse'?null:trial);items.push({i,id,title,b});
+   b.onclick=()=>launch(active&&id==='rehearse'?null:trial);items.push({i,id,title,b,trial});
   }
  }
  function show(){
-  for(const {i,b,id,title} of items){
-   b.hidden=active?id!=='rehearse':i!==select.selectedIndex;
+  const next=nextPuzzle(active);
+  for(const {i,b,id,title,trial} of items){
+   const replay=active===trial&&(next||trial==='patrol');
+   b.hidden=active?id!=='rehearse'&&!replay&&trial!==next:i!==select.selectedIndex;
+   if(trial==='patrol')b.textContent=replay?'반격 다시 연습하기':title;
+   if(puzzleId(trial))b.textContent=!next?title:trial===active?'이 방 다시 하기':'다음 퍼즐 · '+title;
    if(id==='rehearse')b.textContent=active?'원래 모험으로':title;
   }
  }

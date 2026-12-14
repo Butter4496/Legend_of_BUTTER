@@ -1,6 +1,6 @@
-import {advanceTrial,restoreTrials,shapeTrial,trialAction,trialHint,trialJump,trialPrompt,trialSolid} from './worldtree-relic-trials.js?v=var330';
+import {advanceTrial,restoreTrials,shapeTrial,trialAction,trialHint,trialJump,trialPrompt,trialSolid} from './worldtree-relic-trials.js?v=flow331';
 import {activeDevice,bars,relayDevice,relayOpen} from './worldtree-relic-relay.js?v=var330';
-import {authorRelicLayout,relicCrownPulse} from './worldtree-relic-layout.js?v=arc329';
+import {authorRelicLayout,relicCrownPulse} from './worldtree-relic-layout.js?v=flow331';
 import {DIRECTIONS, same, shift} from './worldtree-world.js?v=relic23';
 import {bossTool} from './worldtree-boss-cycles.js?v=cycles308';
 import {BOSS_WHISPERS} from './worldtree-boss-whispers.js?v=whispers310';
@@ -57,12 +57,14 @@ const residents={
 };
 export const relicGuardIds=id=>[0,1].map(i=>`relic-${id}-inner-guard-${i}`);
 export const relicGuardsClear=(s,id)=>relicGuardIds(id).every(key=>s.cleared.has(key));
+// Keep both patrol endpoints off the crossing and leave run-up space.
+const eastPatrol={bow:[[8,12],[7,12]],rope:[[9,12],[8,12]]};
 const keyPacks=id=>residents[id].map((kind,i)=>[`relic-${id}-keeper-${i}`,kind,i===0?[[8,8],[9,8]]:[[16,10],[17,10]]]);
 export const relicPatrols=Object.fromEntries(Object.entries(residents).flatMap(([id,[a,b]])=>[
  [roomId(id,'entry'),keyPacks(id)],
  ...(id==='staff'?[]:[[roomId(id,'guard'),relicGuardIds(id).map((key,i)=>[key,i?b:a,i?[[15,8],[16,8]]:[[10,8],[10,9]]])]]),
- [roomId(id,'west'),[[`relic-${id}-west-patrol`,a,[[14,6],[15,6]]]]],
- [roomId(id,'east'),[[`relic-${id}-east-patrol`,b,[[9,12],[10,12]]]]]
+ [roomId(id,'west'),[[`relic-${id}-west-patrol`,a,id==='bow'?[[15,6],[16,6]]:[[14,6],[15,6]]]]],
+ [roomId(id,'east'),[[`relic-${id}-east-patrol`,b,eastPatrol[id]??[[9,12],[10,12]]]]]
 ]));
 const point = (x,y) => ({x,y});
 const distance = (a,b) => Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
@@ -271,6 +273,8 @@ function lightSeal(s,room,at,notify) {
   s.events.push({type:'relayLift',at:bars[1],t:s.clock,life:.75});
   notify(s,'가운데 철문이 올라갔다.',1.6);return true;
  }
+ if(room.trial)s.events.push({type:'sealPath',from:{...s.p},t:s.clock,life:3.6});
+ if(room.part==='east'&&s.nextPuzzleName){notify(s,'북쪽 샛길 · 다음 방은 '+s.nextPuzzleName,3);return true;}
  notify(s,room.part==='east'?'북쪽 샛길이 열렸다.':room.part==='practice'?'귀환로의 빗장이 올라갔다.':'장치가 맞물렸다. 문 위 자물쇠가 풀린다.',2.4);
  return true;
 }

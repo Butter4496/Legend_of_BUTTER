@@ -7,6 +7,10 @@ export const puzzleNames={
  rope:'공중에 매달린 나루',shroud:'빛을 피해 숨은 혼불',crown:'세 거울의 회랑'
 };
 export const puzzleId=key=>Object.keys(puzzleNames).find(id=>key==='puzzle-'+id);
+export function nextPuzzle(chapter){
+ const ids=Object.keys(puzzleNames),id=puzzleId(chapter);
+ return id?'puzzle-'+ids[(ids.indexOf(id)+1)%ids.length]:null;
+}
 const point=(x,y)=>({x,y});
 const shapes={
  bow:[[5,9,8,12],[8,10,12,10],[12,9,14,12],[14,11,17,12],[17,7,17,11],[15,6,19,7],[16,5,17,5]],
@@ -55,10 +59,27 @@ const available=(s,id)=>s.owned.includes(id)&&!trialDone(s,id);
 export const energy=s=>Math.max(0,((s.springUntil??0)-s.clock)/BOW_TIME);
 export const forgeIndex=s=>trialDone(s,'sword')?3:s.dungeons.trials.sword;
 export const bridgeCount=s=>trialDone(s,'rope')?3:s.dungeons.trials.rope;
-export function trialJump(s,room,dir){
- if(!s.dungeons)return false;
+// Only correct the turn into a dead end. An intentional retreat or attack
+// along open ground stays under the player's control.
+function launchPlate(s,room){
+ if(!s.dungeons||!room?.lanes?.length||!available(s,room.id)||!s.owned.includes('bow'))return null;
  const l=room.lanes[crossed(s,room.id)?1:0];
- return !!l&&!trialDone(s,room.id)&&(l!==spring||energy(s)>0)&&same(s.p,l.from)&&same(shift(s.p,...dir),l.hazard[0]);
+ return l&&same(s.p,l.from)&&(l!==spring||energy(s)>0)?l:null;
+}
+export function trialAim(s,room,tool){
+ if(tool==='bow'){
+  const l=launchPlate(s,room);
+  if(l===spring&&s.face==='right')return 'up';
+ }
+ if(tool==='rope'&&room?.trial==='rope'&&s.dungeons&&available(s,'rope')){
+  const n=bridgeCount(s),span=spans[n];
+  if(n>0&&same(s.p,span.from)&&s.face===spans[n-1].face)return span.face;
+ }
+ return s.face;
+}
+export function trialJump(s,room,dir){
+ const l=launchPlate(s,room);
+ return !!l&&same(shift(s.p,...dir),l.hazard[0]);
 }
 export function trialSolid(s,room,p,airborne){
  const id=room.id;
@@ -105,13 +126,18 @@ export function trialAction(s,map,action,face,notify,finish){
    if(id==='bow')s.springUntil=s.clock+BOW_TIME;
    return true;
   }
+  // Landing a running dash exactly on the charged corner earns a
+  // second launch immediately. Never refresh mid-flight or after expiry.
+  if(id==='bow'&&same(s.p,spring.from)&&energy(s)>0&&s.dashLeft===0&&s.face==='right'){
+   s.dashReady=s.clock;burst(s,s.p);
+  }
   // Validate at take-off, so the last fraction of a second is always fair.
   if(id==='bow'&&same(s.relicRun,spring.from)&&same(s.p,spring.target)&&crossed(s,id))return finish(s,room,s.p,notify);
  }
  if(id==='sword'&&action==='sword'&&same(ahead,rails[state.sword])){
   const i=state.sword,[dx,dy]=DIRECTIONS[face];
   const next=[i+1,i-1].find(n=>rails[n]&&Math.sign(rails[n].x-ahead.x)===dx&&Math.sign(rails[n].y-ahead.y)===dy);
-  if(next===undefined){notify(s,'돌추 밑에 홈이 파여 있다. 홈을 따라 밀어 보자.',2);return true;}
+  if(next===undefined){s.events.push({type:'forgeClink',at:ahead,t:s.clock,life:.8});notify(s,'돌추 밑에 홈이 파여 있다. 홈을 따라 밀어 보자.',2);return true;}
   if(s.clock<(s.forgeUntil??0))return true;
   s.forgeUntil=s.clock+.29;
   s.events.push({type:'forgeSlide',from:ahead,at:rails[next],t:s.clock,life:.29});
@@ -153,7 +179,7 @@ export function advanceTrial(s,room,p,notify,finish){
    s.springUntil=s.clock+BOW_TIME;
   }else if(s.springUntil&&!energy(s)&&!s.leap){
    s.springUntil=0;
-   notify(s,'잔광이 꺼졌다. 첫 착지판에 서면 다시 빛난다.',2);
+   notify(s,'잔광이 꺼졌다. 왼쪽 착지판을 다시 밟자.',2);
   }
  }
  if(room.id!=='shroud'||!s.worn)return;
@@ -166,10 +192,12 @@ export function advanceTrial(s,room,p,notify,finish){
 export function trialPrompt(s,room){
  const id=room.id,ahead=shift(s.p,...DIRECTIONS[s.face]);
  if(!available(s,id))return null;
+ const lane=launchPlate(s,room);
+ if(lane&&trialJump(s,room,DIRECTIONS[trialAim(s,room,'bow')]))return {...lane.hazard[0],kind:'jumpBank',useTool:'bow',label:lane===spring?'활로 북쪽 건너기':'활로 맞은편 건너기'};
  if(id==='sword'&&same(ahead,rails[forgeIndex(s)]))return {...ahead,kind:'relicStone',useTool:id,label:'검으로 돌추 밀기'};
  if(id==='rope'){
   const span=spans[bridgeCount(s)];
-  if(same(s.p,span.from)&&s.face===span.face)return {...span.hook,kind:'relicRope',label:'밧줄로 건너편 다리 당기기'};
+  if(same(s.p,span.from)&&trialAim(s,room,'rope')===span.face)return {...span.hook,kind:'relicRope',useTool:'rope',label:'밧줄로 건너편 다리 당기기'};
  }
  if(id==='shroud'&&!s.worn&&!seen(s.p,s.clock)&&!wisps.some(q=>same(s.p,q)))return {...s.p,kind:'relicVeil',useTool:id,label:'수의 여미기'};
  if(id==='crown'&&mirrors.some(m=>same(m,ahead)))return {...ahead,kind:'relicMirror',useTool:id,label:'왕관으로 거울 돌리기'};

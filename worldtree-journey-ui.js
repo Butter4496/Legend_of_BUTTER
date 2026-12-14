@@ -1,7 +1,7 @@
-import {puzzleId} from './worldtree-relic-trials.js?v=var330';
+import {puzzleId,nextPuzzle,puzzleNames} from './worldtree-relic-trials.js?v=flow331';
 import {APPLE_CAPACITY} from './worldtree-orchard.js?v=apple322';
 import {screenTravel} from './worldtree-screen-travel.js?v=camera317';
-import {relicBossView,relicTrialId,relicUseTool,RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=var330';
+import {relicBossView,relicTrialId,relicUseTool,RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=flow331';
 import {dashRecovery,REFINEMENTS} from './worldtree-treasure-growth.js?v=gale327';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {sentryOf} from './worldtree-sentry.js?v=foundry68';
@@ -9,34 +9,34 @@ import {sluiceStone} from './worldtree-sluice.js?v=sluice82';
 import {wardenOf} from './worldtree-mist-warden.js?v=hop244';
 import {SLING_RECOVERY} from './worldtree-strikes.js?v=gale327';
 import {oldHome} from './worldtree-neti.js?v=home100';
-import {speechBubbles,speechLine} from './worldtree-speech.js?v=var330';
-import {fieldNotices} from './worldtree-field-notices.js?v=var330';
+import {speechBubbles,speechLine} from './worldtree-speech.js?v=flow331';
+import {fieldNotices} from './worldtree-field-notices.js?v=flow331';
 import {sumpActionLabel} from './worldtree-sump-view.js?v=cycles308';
-import {freightActionLabel} from './worldtree-freight-status.js?v=var330';
-import {rememberJunction} from './worldtree-waymarks.js?v=var330';
+import {freightActionLabel} from './worldtree-freight-status.js?v=flow331';
+import {rememberJunction} from './worldtree-waymarks.js?v=flow331';
 import {scoreFor} from './worldtree-score.js?v=audio232';
 import {chapterMemory} from './worldtree-return.js?v=voices189';
-import {notebookSeal} from './worldtree-waymark-art.js?v=var330';
-import {quickGear} from './worldtree-quick-gear.js?v=var330';
+import {notebookSeal} from './worldtree-waymark-art.js?v=flow331';
+import {quickGear} from './worldtree-quick-gear.js?v=flow331';
 import {bindTouchControls} from './worldtree-touch.js?v=travel268';
-import {pantryShop} from './worldtree-pantry.js?v=var330';
-import {breadHealing,breadCount,breadCapacity} from './worldtree-journey-forage.js?v=var330';
+import {pantryShop} from './worldtree-pantry.js?v=flow331';
+import {breadHealing,breadCount,breadCapacity} from './worldtree-journey-forage.js?v=flow331';
 import {delivered,flaskStatus} from './worldtree-relief.js?v=dungeons293';
-import {journalEntry} from './worldtree-itinerary.js?v=var330';
-import {practiceIndex,chapterIllustration} from './worldtree-notebook.js?v=var330';
-import {mapBook} from './worldtree-map-book.js?v=var330';
-import {supplyPlaces} from './worldtree-resupply.js?v=var330';
-import {SAVE,game,progress,position,pressDirection,tick,use,quickBowState,quickBow,interact,nearby,attack,primaryWeapon,toggleLantern,shoot,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=var330';
-import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-world.js?v=var330';
-import {createArtLibrary,renderer,atlas,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=var330';
+import {journalEntry} from './worldtree-itinerary.js?v=flow331';
+import {practiceIndex,chapterIllustration} from './worldtree-notebook.js?v=flow331';
+import {mapBook} from './worldtree-map-book.js?v=flow331';
+import {supplyPlaces} from './worldtree-resupply.js?v=flow331';
+import {SAVE,game,progress,position,pressDirection,tick,use,quickBowState,quickBow,interact,nearby,attack,primaryWeapon,toggleLantern,shoot,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=flow331';
+import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-world.js?v=flow331';
+import {createArtLibrary,renderer,atlas,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=flow331';
 import {screenDensity} from './worldtree-render-density.js?v=quality314';
 import {musicFrame,binderySound,unlockSound,attuneSound,toolSound,slingSound,combatSound,foeSound,ropeSound,clothSound,glassSound,rootSound,mineSound,stoneSound,patrolSound,phialSound,passSound,thornSound} from './worldtree-sound.js?v=impact309';
 import {secondaryButtons} from './worldtree-secondary-press.js?v=touchflow102';
 import {contactPause} from './worldtree-finisher.js?v=impact309';
-import {finisherBearing} from './worldtree-finisher-art.js?v=var330';
-import {foePosition} from './worldtree-journey-combat.js?v=var330';
+import {finisherBearing} from './worldtree-finisher-art.js?v=flow331';
+import {foePosition} from './worldtree-journey-combat.js?v=flow331';
 import {bossContactPosture} from './worldtree-contact-feedback.js?v=cycles308';
-import {urosBossView} from './worldtree-uros.js?v=var330';
+import {urosBossView} from './worldtree-uros.js?v=flow331';
 import {bossWhisperId,bossWhispers} from './worldtree-boss-whispers.js?v=whispers310';
 import {bossAudioCue} from './worldtree-boss-feedback.js?v=impact309';
 import {bossSound} from './worldtree-sound.js?v=impact309';
@@ -57,10 +57,13 @@ function trialRun(chapter){
  if(puzzle){
   const ids=TREASURES.map(t=>t.id),owned=ids.slice(0,ids.indexOf(puzzle)+1);
   const scene='relic-'+puzzle+'-east',down=[scene+'-patrol'];
-  return game({v:1,intro:3,scene,owned,equipped:puzzle,face:'right',p:{x:6,y:10},
+  const run=game({v:1,intro:3,scene,owned,equipped:puzzle,face:'right',p:{x:6,y:10},
    cleared:down,patrolDown:down,lanternOn:true,seen:[scene],
    dungeons:{keys:[puzzle],earned:[puzzle],seals:[puzzle+'-west',puzzle+'-practice']}
   },{campaign:true});
+  run.nextPuzzleName=puzzleNames[puzzleId(nextPuzzle(chapter))];
+  run.message=puzzleNames[puzzle];run.messageUntil=1.6;
+  return run;
  }
  const trialRelic=relicTrialId(chapter);
  if(trialRelic){
@@ -119,9 +122,10 @@ function trialRun(chapter){
   run.message='검수반의 계기 두 개가 가라앉았다. 수로 위에 철교가 반쯤 접혀 있다.';run.messageUntil=4.1;return run;
  }
  if(chapter==='patrol'){
-  const run=game({v:1,scene:'works',p:{x:14,y:8},face:'right',owned:['staff','bow','sword'],equipped:'bow',water:{spring:true},latches:['practice','main'],returned:true,
-   cleared:['yard'],seen:['hub','works','freightCut','falls','lake']});
-  run.message='동쪽 철로에서 드론의 렌즈가 켜졌다. 서쪽 적재장에선 막을레용이 방패를 들고 순찰한다.';run.messageUntil=4.7;return run;
+  const run=game({v:1,intro:3,scene:'works',p:{x:15,y:7},face:'right',owned:['staff','bow','sword'],equipped:'bow',water:{spring:true},latches:['practice','main'],returned:true,
+   cleared:['yard'],patrolDown:['yard'],seen:['hub','works','freightCut','falls','lake']},{campaign:true});
+  const drone=run.foes.find(e=>e.id==='yard-drone');if(drone)drone.until=2.6;
+  run.message='조준이 멎는 순간 새총을 쏘자. 금빛이 뜨면 가까이서 공격!';run.messageUntil=4.7;return run;
  }
  if(chapter==='cave'){
   const run=game({v:1,scene:'gabiaHall',p:{x:5,y:11},face:'up',owned:['staff','bow'],equipped:'bow',water:{spring:true},latches:['practice','main'],returned:true,
@@ -607,7 +611,9 @@ function rehearse(chapter){
  travel.cancel();
  if(!trial)save();
  trial=chapter;s=trial?trialRun(trial):campaign;
- if(!trial&&new URLSearchParams(location.search).has('trial')){const url=new URL(location.href);url.searchParams.delete('trial');history.replaceState(null,'',url);}
+ const url=new URL(location.href);
+ if(trial)url.searchParams.set('trial',trial);else url.searchParams.delete('trial');
+ if(url.href!==location.href)history.replaceState(null,'',url);
  equipment=undefined;clear();book.close();prepareView();
 }
 tabs.forEach((t,i)=>t.onclick=()=>selectTab(i,true));
@@ -762,6 +768,11 @@ function loop(now){
   if(crownRest&&crownRest!==lastCrownRest){lastCrownRest=crownRest;if(!crownRest.keepHeld)clear();}
   if(scene!==s.scene){
    if(!trial)rememberJunction(s,scene);
+   // A puzzle rehearsal advances only through its solved northern return.
+   // Retreat and campaign doors keep their normal destinations.
+   if(s.nextPuzzleName&&scene==='relic-'+puzzleId(trial)+'-east'&&SCENES[scene].exits.some(d=>d.relicShortcut&&d.to===s.scene&&d.arrive.x===s.p.x&&d.arrive.y===s.p.y)){
+    impactPause=0;rehearse(nextPuzzle(trial));requestAnimationFrame(loop);return;
+   }
    // Keep physically held input on a straight exit. A stair that redirects
    // facing still stops on arrival, rather than walking straight back out.
    const keepHeld=held.size>0&&[...held.values()].at(-1)===s.face;
@@ -844,7 +855,7 @@ function loop(now){
     else if(e.type==='foeDown')combatSound(e.cause==='finisher'?'finish':'defeat');
     else if(e.type==='foeHit'&&e.cause!=='sling')combatSound('hit');
     else if(e.type==='recoverContact')combatSound('recover');
-    else if(e.type==='slingImpact'&&!e.boss)slingSound(e.surface);
+    else if(e.type==='slingImpact'&&!e.boss){slingSound(e.surface);if(e.counter)patrolSound('block');}
     else if(e.type==='droneLock')patrolSound('lock');
     else if(e.type==='wardenLock')patrolSound('lock');
     else if(e.type==='wardenLost'||e.type==='wardenFall')clothSound('unbar');

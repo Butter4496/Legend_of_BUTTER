@@ -4,8 +4,8 @@ import {environmentScenery} from './worldtree-environment-art.js?v=pixel328';
 import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=pixel328';
 import {drawWorldObject} from './worldtree-object-ink.js?v=quality314';
 import {banks,polygon,stroke,rect,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=pixel328';
-import {freightLift} from './worldtree-mine.js?v=var330';
-import {hopperFrame} from './worldtree-freight-geometry.js?v=var330';
+import {freightLift} from './worldtree-mine.js?v=flow331';
+import {hopperFrame} from './worldtree-freight-geometry.js?v=flow331';
 import {BOW_TRIAL} from './worldtree-secret-fields.js?v=secrets313';
 
 const T=32,ink='#362b4a',iron='#62668c',brass='#f5ab32';

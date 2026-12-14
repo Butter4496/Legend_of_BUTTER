@@ -12,7 +12,7 @@ import {WIDTH,HEIGHT,DIRECTIONS,dist,same,shift} from './worldtree-world.js?v=re
 import {towards} from './worldtree-facing.js?v=turn11';
 import {SENTRY,SENTRY_HP,sentryArmoured} from './worldtree-sentry.js?v=foundry68';
 import {BASE_HP,maxHealth} from './worldtree-health.js?v=dungeons293';
-import {staffReach,staffCounterContact,staffCounterCue} from './worldtree-strikes.js?v=gale327';
+import {STAFF,staffReach,staffCounterContact,staffCounterCue} from './worldtree-strikes.js?v=gale327';
 import {staffScale,SHROUD_AMBUSH,refined} from './worldtree-treasure-growth.js?v=gale327';
 import {reflectFieldPulse,guardFieldPulse} from './worldtree-crown-return.js?v=gale327';
 import {finishReflection} from './worldtree-glass.js?v=reflect247';
@@ -27,7 +27,7 @@ import {firstDashContact,finishDashContact,advanceFinisher,interruptFinisher} fr
 import {touchdownContact,occupiedTouchdown,returnLanding} from './worldtree-touchdown.js?v=return262';
 import {INSPECTOR} from './worldtree-yard.js?v=circuit142';
 
-import {relicPatrols} from './worldtree-relic-dungeons.js?v=var330';
+import {relicPatrols} from './worldtree-relic-dungeons.js?v=flow331';
 
 export const MAX_HP=BASE_HP;
 // Numbers index the approved Trickcal field cast. Patrols leave a way around each encounter.
@@ -382,7 +382,21 @@ function advancePellet(s,t0,obstacle){
   const guarded=shieldFaces(first,shot.face);
   shot.counter=false;
   const group=impactGroup(s,first,foePosition(first,s.clock),foePosition,s.clock,obstacle,{grounded:false});
-  for(const {target} of group)hurtFoe(s,target,1,shot.face,'sling',shot.from);
+  for(const {target} of group){
+   const hp=target.hp;
+   hurtFoe(s,target,1,shot.face,'sling',shot.from);
+   // Interrupt only on an actual, nonlethal pellet hit in the last beat
+   // before release. Armor, invulnerability and boss windows take priority.
+   if(!s.dungeons||target.hp===hp||!target.hp||target.sentry||target.warden||target.guardian||
+      target.phase!=='wind'||target.until<=s.clock||
+      (target.kind==='drone'?s.clock-target.since<LOCK_TIME:target.until-s.clock>.42))continue;
+   target.tip=null;target.targets=[];target.locked=false;target.connected=false;
+   phase(target,'resting',s.clock,1.45);
+   shot.counter=true;
+   // Keep the pellet recovery and enemy immunity. Let Z start in time
+   // to land as protection ends, even if Butter was already in reach.
+   s.attackReady=Math.min(s.attackReady,target.hurtUntil-STAFF.wind+.01);
+  }
   shot.surface=guarded||first.kind==='drone'?'metal':first.kind==='stone'?'stone':first.kind==='drop'?'water':'foe';
   if(s.pending?.shot===shot)s.pending=null;
   shot.to=point;shot.flight=Math.max(.001,Math.hypot(point.x-shot.from.x,point.y-shot.from.y)*.038);s.pellet=null;
