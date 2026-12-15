@@ -1,10 +1,14 @@
+import {dangerGround} from './worldtree-danger-art.js?v=ink368';
+import {unit,out,wash,glint,flick,parry,settle,mint,steel,rose,honey} from './worldtree-effect-ink.js?v=ink368';
+import {lockClick} from './worldtree-device-art.js?v=ink368';
+import {chime} from './worldtree-tether-art.js?v=ink368';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
 import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=petal334';
 import {rect,stroke,polygon,sample,craft} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {town} from './worldtree-witch-art.js?v=bounce356';
-import {archiveRooms,archiveOpen,ARCHIVE_STAIR,STAIR_UNROLL_SECONDS,FERRY,ferryRow,CLASPS,PRESS_DIE,PRESS_IMPACT_RADIUS,pressPosition,fanX} from './worldtree-archive.js?v=dungeons293';
+import {archiveRooms,archiveOpen,ARCHIVE_STAIR,STAIR_UNROLL_SECONDS,FERRY,ferryRow,CLASPS,PRESS_DIE,PRESS_IMPACT_RADIUS,PAGE_SWEEP,pressPosition,fanX} from './worldtree-archive.js?v=dungeons293';
 import {archiveBody} from './worldtree-archive-body.js?v=dungeons293';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {pageLane} from './worldtree-page-view.js?v=shed342';
@@ -216,15 +220,9 @@ function floatingShelf(c,s,quiet){
  const sx=x+31;stroke(c,[[sx-5,y-5],[sx,y],[sx+5,y-5]],ink,2);rect(c,sx-1,y,2,6,ink);
  if(!s.archive.water){for(let i=0;i<3;i++)rect(c,sx-1,y-10-i*6,2,2,i===Math.floor(t*3)%3?cream:'#bc9e7c');}
 }
-function sight(c,q,locked,u,quiet){
+function sight(c,q,locked,u,left,quiet){
  const [x,y]=pnt(q),r=locked?17:19+Math.round((1-u)*8);
- if(locked){
-  // Mark the actual foot-position danger radius, including the adjacent step.
-  // The inner brackets still identify where the plate/book will land.
-  c.save();c.beginPath();c.arc(x,y,PRESS_IMPACT_RADIUS*T,0,Math.PI*2);
-  c.fillStyle='#a65a6126';c.fill();c.strokeStyle=ink;c.lineWidth=2.5;c.stroke();
-  c.strokeStyle='#d99186';c.lineWidth=1.25;c.stroke();c.restore();
- }
+ if(locked)dangerGround(c,[{at:q,radius:PRESS_IMPACT_RADIUS,left}],quiet);
  const col=locked?'#965c63':'#a78474';
  oval(c,x,y+4,locked?17:12,5,'#8c767b');
  for(const dx of [-1,1])for(const dy of [-1,1]){
@@ -232,11 +230,52 @@ function sight(c,q,locked,u,quiet){
   stroke(c,[[sx-dx*7,sy],[sx,sy],[sx,sy-dy*5]],ink,3);
   stroke(c,[[sx-dx*7,sy-1],[sx,sy-1],[sx,sy-dy*5-1]],locked?cream:col,1.5);
  }
- if(locked){stroke(c,[[x-4,y],[x+4,y]],'#f5d5a2',2);if(!quiet&&u>.78)rect(c,x-1,y-4,2,9,'#f6dfae');}
+ if(locked)glint(c,x,y,3.6,honey);
 }
 function sheet(c,x,y,tilt,shade){
- polygon(c,[[x-7,y+tilt],[x-1,y-3+tilt],[x+7,y-2],[x+5,y+3],[x-4,y+5],[x-8,y+3]],shade,ink);
- stroke(c,[[x-4,y+1],[x+2,y-1]],'#ab8981');
+ c.save();c.translate(x,y);c.rotate(-.15+tilt*.12);
+ c.beginPath();c.moveTo(-8,1);c.quadraticCurveTo(-3,-4,6,-3);c.lineTo(8,1);
+ c.quadraticCurveTo(3,6,-5,4);c.closePath();wash(c,shade,ink,.85);
+ c.beginPath();c.moveTo(-5,1);c.quadraticCurveTo(1,-1,4,-1);wash(c,null,'#ae8068',.85);
+ c.beginPath();c.moveTo(4,-2);c.lineTo(5,1);c.lineTo(7,1);wash(c,cream);
+ c.restore();
+}
+// The warning stays at the launch edge until the actual sweep starts.
+// After the one hit is spent the pages travel without the danger rim.
+const sweepX=s=>s.compositor.phase==='fan'?fanX(s):s.archive.clasps===1?5:19;
+export function pageStrips(s){
+ const e=s.compositor;
+ if(!e||e.swept||!['ruffle','fan'].includes(e.phase))return [];
+ const {low,high,opening,reach}=PAGE_SWEEP;
+ const x=sweepX(s)+.5;
+ return [[low,e.gap-opening],[e.gap+opening,high]].map(([a,b])=>({
+  left:x-reach,right:x+reach,top:a+.88,bottom:b+.88
+ }));
+}
+function paperWave(c,s,u,quiet){
+ const e=s.compositor,live=e.phase==='fan',side=s.archive.clasps===1?1:-1;
+ const x=(sweepX(s)+.5)*T;
+ c.save();
+ for(const band of pageStrips(s)){
+  const left=band.left*T,right=band.right*T,y=band.top*T,bottom=band.bottom*T;
+  const a=side===1?right:left;
+  c.beginPath();c.rect(left,y,right-left,bottom-y);
+  wash(c,live?'#cf425349':'#cf42532e',live?'#88414da8':'#99566ca1',.85);
+  c.beginPath();c.moveTo(a-side*10,y);c.lineTo(a,y);c.lineTo(a,bottom);c.lineTo(a-side*10,bottom);
+  wash(c,null,rose[0],2.7);wash(c,null,live?'#ffc26f':'#ff9090',1.35);
+  const size=quiet?5:live?7:3+4*u;
+  for(const h of [y+.27*(bottom-y),y+.73*(bottom-y)]){
+   flick(c,a-side*size,h,side*size,0,2.35,rose[2],rose[0],.8);
+  }
+ }
+ if(e.swept)c.globalAlpha*=.52;
+ for(let row=5;row<=11;row++){
+  if(row===e.gap)continue;
+  const y=(row+.88)*T;
+  if(!quiet)flick(c,x-side*6,y,-side*(live?13:7*u),2,1.5,cream,'#99586b',.7);
+  sheet(c,x,y,quiet?0:Math.sin(s.clock*6+row)*2,'#ffe6b5');
+ }
+ c.restore();
 }
 const clampEcho=age=>Math.max(0,Math.min(.9,age*5,(2.2-age)*2));
 export function archiveUnder(c,s,quiet,map){
@@ -309,16 +348,8 @@ export function archiveUnder(c,s,quiet,map){
  if(e){
   const loc=pressPosition(s),[x,y]=pnt(loc);oval(c,x,y+3,e.book?20:16,7,'#796672');
   const u=Math.min(1,(s.clock-e.since)/(e.until-e.since));
-  if(['track','poise'].includes(e.phase))sight(c,e.aim,e.phase==='poise',u,quiet);
-  if(['ruffle','fan'].includes(e.phase)){
-   const left=s.archive.clasps===1,front=fanX(s),[a]=px(left?5:19,0);
-   for(let row=5;row<=11;row++){
-    if(row===e.gap){const b=(row+.85)*T;stroke(c,[[a-6,b-4],[a,b],[a-6,b+4]],'#c7c6a4',2);continue;}
-    const [x,y]=px(e.phase==='fan'?front:left?5:19,row);
-    if(e.phase==='ruffle'){stroke(c,[[a+(left?-7:7),y+3],[a,y],[a+(left?12:-12)*u,y]],'#c99c81',2);}
-    sheet(c,x,y-1,Math.round(Math.sin(s.clock*6+row)*2),'#e6cfa5');if(e.phase==='fan')stroke(c,[[x+(left?-11:11),y],[x+(left?-20:20),y+2]],'#cfb59a');
-   }
-  }
+  if(['track','poise'].includes(e.phase))sight(c,e.aim,e.phase==='poise',u,e.until-s.clock,quiet);
+  if(['ruffle','fan'].includes(e.phase))paperWave(c,s,u,quiet);
  }
 }
 function codex(c,x,y,open,flap,mask,tap=false,spread=16+open*11,arch=4+flap*6){
@@ -415,32 +446,46 @@ export function archiveProp(c,s,art,o,x,y,quiet){
   default:return false;
  }
 }
+function spill(c,x,y,t,quiet){
+ if(t<0||t>=.72)return;
+ const u=t/.72,k=quiet?.52:out(u),h=quiet?6:Math.sin(u*Math.PI)*11;
+ c.save();c.globalAlpha*=unit((1-u)*2.5);
+ for(const side of [-1,1]){
+  const dx=side*(5+8*k);
+  c.beginPath();c.moveTo(x+side*2,y);c.quadraticCurveTo(x+dx,y-h,x+1.35*dx,y+4);
+  c.quadraticCurveTo(x+dx,y-h+5,x+side*2,y+5);c.closePath();wash(c,mint[1],mint[0],.79);
+  flick(c,x+dx,y-h*.43,side*3,-3,1.25,mint[2]);
+ }
+ c.restore();
+}
 export function archiveEffects(c,s,quiet){
  for(const e of s.events){
-  if(e.type==='archiveHit'){
-   const age=s.clock-e.t;if(age<0||age>=.3)continue;
-   const x=(e.at.x+.5)*T,y=(e.at.y+e.height)*T,[dx,dy]=DIRECTIONS[e.face];
-   c.save();c.globalAlpha=Math.min(1,(.3-age)*8);
-   for(const side of [-1,1]){
-    const r=quiet?5:3+age*22,xx=x-dx*r+dy*side*r,yy=y-dy*r-dx*side*r;
-    if(e.book)polygon(c,[[xx-2,yy],[xx+2,yy-1],[xx+3,yy+2],[xx-1,yy+3]],cream,ink);
-    else stroke(c,[[xx,yy],[xx+dx*3-dy*side*2,yy+dy*3+dx*side*2]],'#fff0b3',2);
+  const age=s.clock-e.t;
+  if(age<0||!e.at)continue;
+  const [x,y]=pnt(e.at);
+  if(e.type==='archiveHit'&&e.cause!=='sling'&&age<.23){
+   // Projectiles already have a surface contact at this height.
+   parry(c,x,(e.at.y+e.height)*T,...DIRECTIONS[e.face],age/.23,quiet,e.book);
+  }else if(e.type==='pressFall'&&age<.32){
+   settle(c,x,y+2,age/.32,quiet,23,steel);
+  }else if(e.type==='shelfBell')chime(c,x+2,y-14,age,quiet);
+  else if(e.type==='runoff')spill(c,x,y-8,age,quiet);
+  else if(e.type==='shelfUnroll')lockClick(c,x,y-9,age-STAIR_UNROLL_SECONDS,quiet);
+  else if(e.type==='bookSnag'||e.type==='unspool')lockClick(c,x,y+8,age,quiet,true,e.type==='unspool'?17:23);
+  else if(e.type==='cutBinding'&&age<.32){
+   const u=age/.32,dx=quiet?6:out(u)*11;
+   c.save();c.globalAlpha*=unit((1-u)*2);
+   for(const d of [-1,1])flick(c,x+dx*d,y+2,-4*d,-10,2.58,rose[1],rose[0],.78);
+   glint(c,x,y-4,4*(1-u),honey);c.restore();
+  }else if(e.type==='bookShut'&&age<1.1){
+   const u=age/1.1,dy=quiet?0:Math.sin(Math.min(1,age/.7)*Math.PI)*9;
+   c.save();c.globalAlpha*=unit((1-u)*5);
+   codex(c,x,y-dy,Math.max(0,1-age*2),0,3);
+   if(!quiet)for(const side of [-1,1]){
+    const f=out(u);
+    sheet(c,x+side*(16+f*17),y-7-18*Math.sin(Math.PI*u),side*4*u,'#f2dbb1');
    }
-   stroke(c,[[x-3,y],[x+3,y]],e.book?'#f3b49a':'#fff0b3',2);c.restore();continue;
-  }
-  if(!['pressFall','cutBinding','bookShut','unspool','runoff','shelfUnroll'].includes(e.type))continue;
-  const time=s.clock-e.t,[x,y]=pnt(e.at);
-  if(e.type==='runoff'||e.type==='shelfUnroll'||e.type==='unspool'){
-   if(time<1.4)for(let i=0;i<5;i++){const f=(time+i*.16)%1;rect(c,x+i*2-4,y+f*14,2,3,e.type==='runoff'?'#b7d5c4':cream);}continue;
-  }
-  if(e.type==='bookShut'){
-   if(time<1.4){const dy=quiet?0:Math.sin(Math.min(1,time/.7)*Math.PI)*12;codex(c,x,y-dy,Math.max(0,1-time*2),0,3);}
-   for(let i=0;i<6;i++){if(time>2.4)break;const a=i*2.4;const r=10+time*16;sheet(c,x+Math.cos(a)*r,y-10-Math.sin(a)*r*.4-time*7,i%3,'#e9d8b1');}continue;
-  }
-  if(time>.69)continue;
-  for(let i=0;i<7;i++){
-   const a=i*.897,r=5+time*(e.type==='pressFall'?31:22),xx=x+Math.cos(a)*r,yy=y+Math.sin(a)*r*.6-Math.sin(time*5)*4;
-   rect(c,xx,yy,3,2,i%2?cream:e.type==='cutBinding'?'#c77c78':'#967f78');
+   c.restore();
   }
  }
 }

@@ -5,6 +5,7 @@ export const archiveRooms=new Set(['archiveHall','rainStacks','letterpress','fir
 export const FERRY={left:10,right:12,low:10,high:6,bell:{x:12,y:5},time:1.18};
 export const PRESS_DIE={x:15,y:7},CLASPS=[{x:8,y:8},{x:16,y:8}];
 export const PRESS_IMPACT_RADIUS=1.05;
+export const PAGE_SWEEP={low:4.6,high:11.5,opening:.67,reach:.89};
 // The upper winch, its landing and the lower doorway describe one shortcut.
 // Layout, interaction and feedback use these same physical anchors.
 export const ARCHIVE_STAIR={
@@ -164,8 +165,14 @@ export function archiveTime(s,map,hero,notify,harm){
   s.ferryTrip=null;s.revision++;tag(s,'shelfMoor',{x:11,y:f.to});
  }
  const e=s.compositor;if(!e)return;
- if(e.phase==='fan'&&!e.swept&&hero.y>=4.6&&hero.y<11.5&&Math.abs(hero.y-e.gap)>.67){
-  const edge=fanX(s);if(Math.abs(hero.x-edge)<.89){e.swept=true;harm(s,hero,'낱장이 한 줄 비워 둔 곳으로 몸을 피하자.','ink',e.at);if(s.compositor!==e)return;}
+ if(e.phase==='fan'&&!e.swept&&hero.y>=PAGE_SWEEP.low&&hero.y<PAGE_SWEEP.high&&Math.abs(hero.y-e.gap)>PAGE_SWEEP.opening){
+  const edge=fanX(s);
+  if(Math.abs(hero.x-edge)<PAGE_SWEEP.reach){
+   e.swept=true;
+   // Record the incoming sheet at the struck row, not the distant lectern.
+   harm(s,hero,'낱장이 한 줄 비워 둔 곳으로 몸을 피하자.','ink',{x:edge,y:hero.y});
+   if(s.compositor!==e)return;
+  }
  }
  if(e.phase==='track'){
   const aim={x:Math.round(hero.x),y:Math.round(hero.y)};

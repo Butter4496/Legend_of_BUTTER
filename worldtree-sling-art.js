@@ -60,7 +60,9 @@ export function incomingHit(c,e,age,quiet){
  // Keep the struck side just outside Butter's silhouette. A downward hit
  // reads at ground level even when its source is directly overhead.
  c.translate(x,feet-14);c.rotate(a);
- const r=16+v*3;
+ // A strike coming from the north clears the top of the head. At other
+ // angles hug the shoulder or boot instead of rotating across the face.
+ const r=16+v*3+14*Math.max(0,-Math.sin(a));
  c.beginPath();c.moveTo(r-4,-14);c.quadraticCurveTo(r+8,0,r-4,14);
  c.quadraticCurveTo(r+2,0,r-4,-14);wash(c,rose[1],rose[0],1);
  for(const s of [-1,1])flick(c,r+2,s*6,5,s*5,1.5,rose[2],rose[0],.86);
