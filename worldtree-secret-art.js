@@ -1,7 +1,7 @@
 import {corona} from './worldtree-reward-art.js?v=ink368';
 import {sealResponse,lockClick} from './worldtree-device-art.js?v=ink368';
-import {exposedEye,veilFold} from './worldtree-gear-light.js?v=ink368';
-import {glint,settle,mint as jade,rose} from './worldtree-effect-ink.js?v=ink368';
+import {veilFold} from './worldtree-gear-light.js?v=ink368';
+import {glint,flick,settle,mint as jade,rose} from './worldtree-effect-ink.js?v=ink368';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {lanternLit,lanternRadius} from './worldtree-lantern.js?v=weave339';
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
@@ -306,18 +306,28 @@ export function secretActors(c,s,art,quiet=false){
  }}));
  return [];
 }
-export function secretOver(c,s,quiet,art,treasure){
+export function secretOver(c,s,quiet,art,treasure,flight){
  courtRayInAir(c,s.secretRay,s.events,s.p,quiet);courtRayInAir(c,s.secretLeafRay,s.events,s.p,quiet);
  const id=secretId(s.scene);
  if(id==='shroud'&&s.secretCharge>0&&s.secretCharge<.7){const [x,y]=at(s.p);quietThread(c,x,y+2,s.secretCharge/.7);}
  for(const e of s.events){
   const age=s.clock-e.t;
-  if(e.type==='secretCaught'&&age>=0&&age<.65){
-   if(e.from&&Math.hypot(e.from.x-e.at.x,e.from.y-e.at.y)>.25){
-    const [x,y]=at(e.from);exposedEye(c,x,y-21,age,quiet);
-    settle(c,x,y+4,age/.65,quiet,11,rose);
+  if(flight&&e===flight.event){
+   if(age<.23&&e.eye){
+    const [x,y]=at(e.eye),pulse=quiet?0:Math.sin(age*Math.PI/.23);
+    c.save();c.globalAlpha*=Math.min(1,(.23-age)*10);
+    for(const side of [-1,1])flick(c,x+side*(8+pulse),y-20-pulse,side*3,-3-pulse*2,1.26,rose[2],rose[0],.88);
+    c.restore();
    }
-   const [x,y]=at(e.at);settle(c,x,y+4,age/.65,quiet,17,jade);continue;
+   if(age<.19){
+    const [x,y]=at(e.from);
+    if(e.worn&&!quiet)veilFold(c,x,y+6,age*2.2,false,false);
+    else settle(c,x,y+6,age/.19,quiet,10,rose);
+   }
+   if(flight.after>=0&&flight.after<.2){
+    const [x,y]=at(e.at);settle(c,x,y+6,flight.after/.2,quiet,13,jade);
+   }
+   continue;
   }
   if(age<0||!['secretOpen','secretQuiet','treasureUpgrade'].includes(e.type)||age>e.life)continue;
   const [x,y]=at(e.at);

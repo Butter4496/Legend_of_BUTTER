@@ -84,6 +84,7 @@ import {sentryUnder,sentryDoor,sentryPlaque} from './worldtree-sentry-art.js?v=b
 import {drawFinisher,finisherMark,finisherPose} from './worldtree-finisher-art.js?v=bounce356';
 import {combatCell} from './worldtree-butter-combat-poses.js?v=bounce356';
 import {hoodedArt,wearingHood,hoodRelease,rollHood,looseCloth} from './worldtree-hood.js?v=bounce356';
+import {eyeReturn,tiltReturningHero} from './worldtree-eye-return.js?v=return371';
 import {butterWalk} from './worldtree-walk-motion.js?v=step349';
 import {HERO_PLANT,leapHeight,heroGroundShadow} from './worldtree-hero-ground.js?v=ground205';
 import {awarenessMark,stunMark} from './worldtree-foe-awareness-art.js?v=field206';
@@ -241,12 +242,13 @@ function object(c,s,art,o,quiet,lead,p){
  scenery(c,art,o.kind,x,y,o.sceneryScale??1);
 }
 
-function butter(c,s,art,p,quiet,offered){
+function butter(c,s,art,p,quiet,offered,flight){
+ const airborne=flight?.active&&flight.after<0;
  const age=s.clock-s.shotAt,shooting=age<SLING_POSE_DURATION,casting=s.clock-s.castAt<.23,tool=relicUseTool(s);
  const swing=visibleMelee(s);
  const face=s.finisher?.face??swing?.face??(shooting?s.slingFace:s.face);
  const [aimX,aimY]=DIRECTIONS[face],kick=shooting?slingRecoil(age)*(quiet?.25:1):0;
- const ground=groundPixel(p),air=leapHeight(s,p),x=ground.x-aimX*kick,y=ground.y+HERO_PLANT-aimY*kick-air;
+ const ground=groundPixel(p),air=leapHeight(s,p)+(flight?.lift??0),x=ground.x-aimX*kick,y=ground.y+HERO_PLANT-aimY*kick-air;
  const dh=s.motion?.dash;
  if(dh&&!s.motion.recoil){
   const phase=(DASH_TILES-1-s.dashLeft+(s.clock-s.motion.start)/s.motion.duration)/DASH_TILES;
@@ -254,8 +256,9 @@ function butter(c,s,art,p,quiet,offered){
  }
  heroGroundShadow(c,ground.x,ground.y,s.finisher?finisherPose(s.finisher,s.clock).lift+air:air);
  const stride=gait(s);
- const step=butterWalk(s,stride,!!(art.swingSteps&&art.passing&&art.stroke));
+ const step=!airborne&&butterWalk(s,stride,!!(art.swingSteps&&art.passing&&art.stroke));
  c.save();
+ if(flight?.active)tiltReturningHero(c,x,y,flight);
  if(step){c.translate(x+step.x,y+step.y);c.rotate(step.angle);c.translate(-x,-y);}
  try{
  const options={size:BUTTER_WORLD_SIZE,sourceLayout:art.butterLayout,quiet,focus:s.focus,moving:stride.moving&&!step?.settling,walkPhase:step?.phase??stride.phase,walkWeight:step?.weight??0,attack:shooting?SLING_POSE_DURATION-age:casting?.23-(s.clock-s.castAt):0,attackFrames:emptyPoses};
@@ -263,10 +266,21 @@ function butter(c,s,art,p,quiet,offered){
  options.expression=butterExpression(s,{offered,action:swing||shooting||casting,moving:stride.moving});
  // Fade the whole pose once, including the item and facial layer. A steady
  // silhouette under the hood stays visible even during recovery.
- if(s.worn&&s.dungeons)c.globalAlpha*=.79;
+ if((s.worn||flight?.unfold)&&s.dungeons)c.globalAlpha*=.79;
  else if(s.clock<s.immuneUntil){
   const left=s.immuneUntil-s.clock;
   c.globalAlpha*=1-(quiet?.13:.16+.055*Math.sin(13*left))*Math.min(1,left/.18);
+ }
+ if(flight?.active&&!swing&&!shooting&&!casting&&!s.worn&&!offered&&!s.finisher&&!dh&&!s.hook){
+  options.expression=flight.braced?'ouch':airborne?'wow':'worried';
+  if(flight.unfold){
+   const wrapped=hoodedArt(art);
+   return drawButter(c,wrapped.butter,x,y,flight.face,s.clock,{...options,sourceLayout:wrapped.butterLayout,moving:false});
+  }
+  if(airborne||flight.braced&&!s.motion){
+   options.moving=false;
+   return drawCarry(c,art,x,y,flight.face,s.clock,options,carryItem(s,tool),frames.guard+(flight.braced?1:0));
+  }
  }
  if(!offered&&s.finisher){drawFinisher(c,s,art,p,x,y,{...options,quiet});return;}
  const release=!offered&&hoodRelease(s);
@@ -386,7 +400,8 @@ export function renderer(canvas,art){
    if(s.scene==='heartwell'&&!s.root.defeated)art.ensureUros();
    trimRooms();lastView=paintedView=strip=null;
   }
-  const quiet=!!motionPreference?.matches,p=position(s),touch=!!coarse?.matches;
+  const quiet=!!motionPreference?.matches,live=position(s),touch=!!coarse?.matches;
+  const flight=eyeReturn(s,live,quiet),p=flight?.point??live;
   art.actorClock=s.clock;art.actorQuiet=quiet;
   const size=w+','+h+','+touch;
   if(size!==frameSize){
@@ -522,7 +537,7 @@ export function renderer(canvas,art){
   if(m.relicDungeon&&s.relicBoss)stack.push({y:relicBossPosition(s).y,paint:()=>relicBossArt(c,s,m,art,treasureAt,quiet)});
   const offered=s.clock-s.pickupAt<2&&s.events.findLast(e=>e.type==='acquire'&&!e.stowed&&e.id===s.equipped);
   let ropePalm;
-  if(!options.hidePlayer)stack.push({y:p.y,paint:()=>{ropePalm=butter(c,s,art,p,quiet,offered);}});
+  if(!options.hidePlayer)stack.push({y:p.y,paint:()=>{ropePalm=butter(c,s,art,p,quiet,offered,flight);}});
   stack.sort((a,b)=>a.y-b.y);for(const actor of stack)actor.paint();
   if(s.relicBoss)relicDuelAir(c,s,m.relicDungeon,quiet,art);
   // Keep the actionable dash-finish cue above bodies, without an HP display.
@@ -534,7 +549,7 @@ export function renderer(canvas,art){
   }
   shelterWeather(c,s,quiet);
   if(archiveRooms.has(s.scene)||s.scene==='refuge'&&s.events.some(e=>e.type==='shelfUnroll'))archiveEffects(c,s,quiet);
-  secretOver(c,s,quiet,art,treasureAt);courtLight(c,s,p,quiet);pharmacyEffects(c,s,art,p,quiet);
+  secretOver(c,s,quiet,art,treasureAt,flight);courtLight(c,s,p,quiet);pharmacyEffects(c,s,art,p,quiet);
   overhangingLeaves(c,art,ground,p);
   packEffects(c,s,quiet);patrolEffects(c,s,quiet);lineInHand(c,s,p,quiet,art.butterLayout.design,ropePalm);shroudOver(c,s,p,quiet);facetLight(c,s,p,quiet);if(rootScene(s.scene))rootOver(c,s,quiet,p,ropePalm);
   const picked=s.events.findLast(e=>e.type==='coin'||e.type==='supplyPickup'||e.type==='weigh');

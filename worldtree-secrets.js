@@ -171,6 +171,10 @@ export function secretTime(s,map,hero,dt,notify){
  if(s.secretMove&&s.clock>=s.secretMove.t+.2)s.secretMove=null;
  if(s.secretPrismMove&&s.clock>=s.secretPrismMove.start+s.secretPrismMove.duration)s.secretPrismMove=null;
  if(id==='shroud'&&!s.upgrades.has(id)){
+  if(s.motion&&s.clock<s.secretCaughtUntil){
+   const flight=s.events.findLast(e=>e.type==='secretCaught');
+   if(flight)flight.resume??=s.motion.start;
+  }
   const i=SHROUD_ALCOVES.findIndex(p=>same(s.p,p)),still=s.worn&&!s.motion;
   if(still&&i>=0){
    s.secretSafe={...s.p};s.secretCharge+=dt;
@@ -179,8 +183,8 @@ export function secretTime(s,map,hero,dt,notify){
   }else s.secretCharge=0;
   if(s.clock>=s.secretCaughtUntil&&!(still&&i>=0))for(const eye of SECRET_EYES){
    if(!eyeSees(s,eye,hero,map))continue;
-   const from={...hero};s.p={...s.secretSafe};s.motion=null;s.buffer=null;s.turn=null;s.dashLeft=0;s.leap=null;s.worn=false;s.secretCharge=0;s.secretCaughtUntil=s.clock+.85;s.revision++;
-   mark(s,'secretCaught',s.p,{from});notify(s,'시야에 닿았다. '+(SHROUD_ALCOVES.some(p=>same(p,s.secretSafe))?'마지막 천 문양으로 돌아왔다.':'입구 계단으로 돌아왔다.'),2);break;
+   const from={...hero},worn=s.worn,face=s.motion?.face??s.face;s.p={...s.secretSafe};s.motion=null;s.buffer=null;s.turn=null;s.dashLeft=0;s.leap=null;s.worn=false;s.secretCharge=0;s.secretCaughtUntil=s.clock+.85;s.revision++;
+   mark(s,'secretCaught',s.p,{from,face,worn,eye:{x:eye.x,y:eye.y}});notify(s,'시야에 닿았다. '+(SHROUD_ALCOVES.some(p=>same(p,s.secretSafe))?'마지막 천 문양으로 돌아왔다.':'입구 계단으로 돌아왔다.'),2);break;
   }
  }
  if(id==='crown'&&!secretSolved(s)){

@@ -10,6 +10,7 @@ import {wardenOf} from './worldtree-mist-warden.js?v=hop244';
 import {SLING_RECOVERY} from './worldtree-strikes.js?v=gale327';
 import {oldHome} from './worldtree-neti.js?v=home100';
 import {speechBubbles,speechLine} from './worldtree-speech.js?v=shed342';
+import {eyeReturnTiming} from './worldtree-eye-return.js?v=return371';
 import {fieldNotices} from './worldtree-field-notices.js?v=shed342';
 import {sumpActionLabel} from './worldtree-sump-view.js?v=cycles308';
 import {freightActionLabel} from './worldtree-freight-status.js?v=gather341';
@@ -402,7 +403,9 @@ function refresh(){
  const paused=book.open||intro.open||quick.isOpen()||pantry.isOpen()||!ready;
  const fighting=bossWhisperId(s),voice=whispers(s,paused),spoken=speechLine(text);
  const dialogue=spoken?text:voice?.text??'';
- notices.show(s,fighting?'':text,paused||!!fighting);
+ // The saved tile is already the refuge while the sprite is in the air.
+ const returning=eyeReturnTiming(s);
+ notices.show(s,fighting?'':text,paused||!!fighting||returning?.after<.11);
  speech.say(s,fighting?dialogue:text,paused,fighting&&!spoken&&voice?voice:{});
 }
 function selectTab(i,focus=false){
@@ -846,6 +849,7 @@ function loop(now){
     else if(e.type==='stoneRest')stoneSound('rest');
     else if(e.type==='shelfLand')mineSound('bridgeJoin');
     else if(e.type==='relayContact')mineSound(e.final?'bridgeJoin':'contact');
+    else if(e.type==='secretCaught')clothSound('spotted');
     else if(e.type==='clothStop')clothSound(e.type);
     else if(e.type==='foeCover'&&e.surface==='cloth')clothSound('clothStop');
     else if(e.type==='caveDrink')combatSound('heal');
