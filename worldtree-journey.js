@@ -191,7 +191,7 @@ export function game(raw,{campaign=false}={}){
   motion:null,turn:null,strides:0,walkEnded:-1,dashLeft:0,dashFace:null,buffer:null,dashReady:0,shotReady:0,attackReady:0,melee:null,finisher:null,recoveryUntil:0,flashUntil:0,castAt:-5,shotAt:-5,pickupAt:-8,events:[],
   water,earth,relief:reliefState(data.relief,witch,owned.includes('sword')),drying:dryingLine(data.drying),railMove:null,glide:null,slabTurnUntil:0,witch,tether:null,veil,court,root,rig,trails,thread:null,worn:owned.includes('shroud')&&(data.equipped==='shroud'||!!(dungeons&&map.relicDungeon?.id==='shroud'&&map.relicDungeon.part==='boss'&&!dungeons.cleared.has('shroud')))&&data.worn===true,orchard:restoreOrchard(data.orchard,SCENES),purse:provisions(data.purse,cleared,validDrop,rig.freight?FREIGHT_PAY:0,archive.stair,!!dungeons,stoneCapacity({cargo})),hp:Number.isInteger(data.hp)&&data.hp>0?Math.min(data.hp,vitality):vitality,cleared,immuneUntil:0,checkpoint:{...spawn}};
  // Older saves retain their equipped tool. Put the last other acquired treasure in the return slot.
- secretEntry(s,scene===data.scene?data.checkpoint:undefined);
+ secretEntry(s);
  s.previous=owned.includes(data.previous)&&data.previous!==s.equipped?data.previous:owned.findLast(id=>id!==s.equipped)??null;
  s.pending=null;s.pinAt=null;s.bridgeAt=null;s.cart=null;s.cartRest=null;s.leap=null;s.inFlight=null;s.slingFace=s.face;
  s.guardianHp=scene==='lake'&&Number.isInteger(data.guardianHp)&&data.guardianHp>0&&data.guardianHp<=SLUICE_HP?data.guardianHp:null;

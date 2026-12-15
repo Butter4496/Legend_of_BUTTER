@@ -16,9 +16,13 @@ function caught(s){
 }
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 
-test('a sight reset saves instantly and the body reaches the refuge once, with a single apex',()=>{
- for(const [start,end,lens] of [[{x:10,y:10},entrance,0],[{x:14,y:7},SHROUD_ALCOVES[0],1],[{x:11,y:4},SHROUD_ALCOVES[1],2]]){
-  const s=run(start,end),before=progress(s),event=caught(s),saved=progress(s);
+test('a sight reset saves instantly and all three eyes throw the body to the entrance, with a single apex',()=>{
+ for(const [lens,start] of SHROUD_ALCOVES.entries()){
+  const end=entrance;
+  const s=run(start,start);
+  s.secrets.quiet=(1<<(lens+1))-1;
+  const before=progress(s),event=caught(s),saved=progress(s);
+  assert.deepEqual(event.at,entrance);assert.deepEqual(saved.checkpoint,entrance);
   assert.deepEqual(event.eye,{x:SECRET_EYES[lens].x,y:SECRET_EYES[lens].y});
   assert.deepEqual(saved.p,end);assert.equal(saved.hp,before.hp);
   assert.deepEqual(saved.secrets,before.secrets);
@@ -45,7 +49,10 @@ test('a sight reset saves instantly and the body reaches the refuge once, with a
    previous=normal;
   }
   assert.ok(rising>=6&&falling>=6);
-  assert.ok(!previous.active);
+  // From the north cloth the full arc + landing takes .740 s of the .750 s event.
+  tick(s,.025);
+  const settled=eyeReturn(s,position(s));
+  assert.ok(!settled.active);assert.deepEqual(settled.point,end);
   assert.deepEqual(progress(s),saved);
   tick(s,.05);assert.equal(eyeReturn(s,position(s)),null);
  }
@@ -83,11 +90,12 @@ test('holding a direction keeps the actual steps and lands on the safe tile befo
  assert.deepEqual(prior,position(s));
 });
 
-test('a catch on the current refuge recoils in place, and cannot follow the player out of this room',()=>{
+test('a catch on the current cloth leaves it for the entrance, without following into another room',()=>{
  const s=run(SHROUD_ALCOVES[0],SHROUD_ALCOVES[0]);
  caught(s);tick(s,.12);
  const f=eyeReturn(s,s.p);
- assert.ok(f.lift>0&&f.lift<=6);
- assert.deepEqual(f.point,s.p);
+ assert.ok(f.lift>0);
+ assert.ok(f.point.x>10&&f.point.x<12&&f.point.y>10&&f.point.y<13);
+ assert.deepEqual(s.p,entrance);
  assert.equal(eyeReturn({...s,scene:'hub'},s.p),null);
 });

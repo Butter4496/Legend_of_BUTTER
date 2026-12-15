@@ -20,9 +20,9 @@ export function secretState(raw,owned,upgrades){
  return {found,lamps:upgrades.has('staff')?7:found.has('staff')?mask(raw?.lamps):0,blocks,quiet:upgrades.has('shroud')?7:found.has('shroud')?mask(raw?.quiet):0,gems:upgrades.has('crown')?7:found.has('crown')?mask(raw?.gems):0,...prism};
 }
 export const packSecrets=s=>({...s,found:[...s.found],blocks:s.blocks.map(p=>({...p}))});
-export function secretEntry(s,checkpoint){
- const id=secretId(s.scene),refuge=id==='shroud'&&SHROUD_ALCOVES.find(p=>checkpoint&&same(p,checkpoint));
- s.secretRay=null;s.secretLeafRay=null;s.secretPrismMove=null;s.secretNextRay=s.clock+.7;s.secretCharge=0;s.secretMove=null;s.secretCaughtUntil=0;s.secretSafe=refuge?{...refuge}:{x:12,y:13};
+export function secretEntry(s){
+ const id=secretId(s.scene);
+ s.secretRay=null;s.secretLeafRay=null;s.secretPrismMove=null;s.secretNextRay=s.clock+.7;s.secretCharge=0;s.secretMove=null;s.secretCaughtUntil=0;
  if(id)s.secrets.found.add(id);
  if(id==='crown'&&!s.upgrades.has(id)&&s.secrets.gems!==7&&s.secrets.prism===undefined){
   // Add the new prop without putting an old saved player inside its body.
@@ -177,14 +177,19 @@ export function secretTime(s,map,hero,dt,notify){
   }
   const i=SHROUD_ALCOVES.findIndex(p=>same(s.p,p)),still=s.worn&&!s.motion;
   if(still&&i>=0){
-   s.secretSafe={...s.p};s.secretCharge+=dt;
+   s.secretCharge+=dt;
    if(!same(s.checkpoint,s.p)){s.checkpoint={...s.p};s.revision++;}
    if(s.secretCharge>=.7&&!(s.secrets.quiet&(1<<i))){s.secrets.quiet|=1<<i;s.revision++;mark(s,'secretQuiet',s.p,{id:'shroud'});notify(s,s.secrets.quiet===7?'세 천 조각이 잠잠해졌다. 북쪽 틈이 열린다.':'움직임이 잦아들자 천의 문양이 남았다.',2.2);}
   }else s.secretCharge=0;
   if(s.clock>=s.secretCaughtUntil&&!(still&&i>=0))for(const eye of SECRET_EYES){
    if(!eyeSees(s,eye,hero,map))continue;
-   const from={...hero},worn=s.worn,face=s.motion?.face??s.face;s.p={...s.secretSafe};s.motion=null;s.buffer=null;s.turn=null;s.dashLeft=0;s.leap=null;s.worn=false;s.secretCharge=0;s.secretCaughtUntil=s.clock+.85;s.revision++;
-   mark(s,'secretCaught',s.p,{from,face,worn,eye:{x:eye.x,y:eye.y}});notify(s,'시야에 닿았다. '+(SHROUD_ALCOVES.some(p=>same(p,s.secretSafe))?'마지막 천 문양으로 돌아왔다.':'입구 계단으로 돌아왔다.'),2);break;
+   const from={...hero},worn=s.worn,face=s.motion?.face??s.face;
+   // The cloth is shelter while worn. Every throw ends one tile inside
+   // the entrance, even if a prior save recorded a cloth as its checkpoint.
+   s.p={...map.spawn};s.checkpoint={...map.spawn};
+   s.motion=null;s.buffer=null;s.turn=null;s.dashLeft=0;s.leap=null;s.worn=false;s.secretCharge=0;s.secretCaughtUntil=s.clock+.85;s.revision++;
+   mark(s,'secretCaught',s.p,{from,face,worn,eye:{x:eye.x,y:eye.y}});
+   notify(s,'시야에 닿았다. 입구 계단으로 돌아왔다.',2);break;
   }
  }
  if(id==='crown'&&!secretSolved(s)){
@@ -221,7 +226,7 @@ export function secretLead(s){
  if(s.upgrades.has(id)){const back=SECRET_RETURNS[id];return back?['새로 열린 계단으로 귀환','보물 받침대 옆 빗장이 올라갔다.','가까운 계단으로 나가 모험을 이어가자.',back.x,back.y]:['강화한 보물로 모험 계속하기','빛이 닿자 가운데 돌다리가 드러났다.','새로 드러난 다리로 입구에 돌아가자.',12,14];}
  if(secretSolved(s))return ['깨어난 문양에서 보물 강화하기','북쪽 받침대에 빛이 들어왔다.','받침대 옆에서 조사해 보물을 강화한다.',...goal];
  if(id==='bow'){const step=bowTrialStep(s);return [...step.text,step.target.x,step.target.y];}
- const text={staff:['지팡이 빛으로 세 등불 잇기','꺼진 등불 옆에 끊어진 돌다리가 있다. 지팡이 빛을 나누면 다음 길이 드러난다.','등불 앞에서 도구를 쓴다. 지팡이 불은 켜 둔 채 건넌다.',7,10],rope:['흔들리는 두 발판에 매듭 짓기','움직이는 끝 고리가 반짝일 때 잡아 둑의 고리에 묶는다. 먼저 옆으로 건넌 뒤 북쪽으로 올라간다.','움직이는 고리를 붙들고 둑의 황동 고리에서 다시 도구를 써 묶는다.',7,9],shroud:['세 그늘에서 천의 문양 깨우기','돌눈은 번갈아 방향을 바꾼다. 천 문양이 있는 그늘은 멈춰 숨을 자리다.','수의를 여미고 문양 위에서 잠시 멈춘다. 들키면 마지막 그늘로 돌아간다.',10,10],crown:['겹유리 수레로 세 보석에 볕 나누기','북쪽 보석의 홈이 가로 바퀴 선로까지 내려온다. 겹유리는 빛을 두 갈래로 나눈다.','검으로 수레를 북쪽 보석 아래에 맞춘다. 가운데 홈에서 왕관으로 동쪽에 볕을 보내고, 서쪽 보석도 비춘다.',12,8]}[id];
+ const text={staff:['지팡이 빛으로 세 등불 잇기','꺼진 등불 옆에 끊어진 돌다리가 있다. 지팡이 빛을 나누면 다음 길이 드러난다.','등불 앞에서 도구를 쓴다. 지팡이 불은 켜 둔 채 건넌다.',7,10],rope:['흔들리는 두 발판에 매듭 짓기','움직이는 끝 고리가 반짝일 때 잡아 둑의 고리에 묶는다. 먼저 옆으로 건넌 뒤 북쪽으로 올라간다.','움직이는 고리를 붙들고 둑의 황동 고리에서 다시 도구를 써 묶는다.',7,9],shroud:['세 그늘에서 천의 문양 깨우기','돌눈은 번갈아 방향을 바꾼다. 천 문양이 있는 그늘은 멈춰 숨을 자리다.','수의를 여미고 문양 위에서 잠시 멈춘다. 들키면 입구 계단으로 돌아간다. 깨운 문양은 그대로 남는다.',10,10],crown:['겹유리 수레로 세 보석에 볕 나누기','북쪽 보석의 홈이 가로 바퀴 선로까지 내려온다. 겹유리는 빛을 두 갈래로 나눈다.','검으로 수레를 북쪽 보석 아래에 맞춘다. 가운데 홈에서 왕관으로 동쪽에 볕을 보내고, 서쪽 보석도 비춘다.',12,8]}[id];
  if(id==='crown'){
   const x=secretPrism(s);
   if(!(s.secrets.gems&2)&&x!==CROWN_PRISM.leaf.x){

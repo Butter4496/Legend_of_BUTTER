@@ -794,7 +794,8 @@ function loop(now){
   const departure=travel.capture(s,elapsed-heldTime);
   tick(s,elapsed-heldTime,[...held.values()].at(-1));
   impactPause=Math.max(impactPause,contactPause(s.events,pausedContacts));
-  const recovery=s.events.findLast(e=>e.type==='recover');
+  // Don't carry a held direction through the throw and out the entrance.
+  const recovery=s.events.findLast(e=>e.type==='recover'||e.type==='secretCaught');
   if(recovery&&recovery!==lastRecovery){lastRecovery=recovery;clear();}
   const crownRest=s.events.findLast(e=>e.type==='crownRest');
   if(crownRest&&crownRest!==lastCrownRest){lastCrownRest=crownRest;if(!crownRest.keepHeld)clear();}

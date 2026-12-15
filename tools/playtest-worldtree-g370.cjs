@@ -1,4 +1,4 @@
-// Run against the candidate and optionally a V369 server. Both builds get
+// Run against the candidate and optionally an older server. Both builds get
 // the same disposable expedition, clock, camera sizes and real inputs.
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -7,7 +7,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {glass2}=require('../test/fixtures/worldtree-g367-effects.json');
 
 const save='butter.elias-treasures.v1',shots=process.env.G370_SHOTS;
-const start={...glass2,scene:'secretShroud',face:'down',p:{x:10,y:13},checkpoint:{x:10,y:13},
+const start={...glass2,scene:'secretShroud',face:'down',p:{x:10,y:13},checkpoint:{x:12,y:13},
  equipped:'shroud',worn:false,lanternOn:false,upgrades:[],
  secrets:{...glass2.secrets,found:['shroud'],quiet:0}};
 const screens={landscape:[844,322],portrait:[390,844],pc:[952,652]};
@@ -35,13 +35,13 @@ async function play(browser,base,build,mode,uncovered=false){
    await page.locator('main[aria-busy=false]').waitFor({state:'attached'});
    await page.evaluate(()=>document.fonts.ready);await wait(500);
   }
-  async function press(key){
+  async function press(key,duration=32){
    if(mobile){
     const selector=key==='x'?'#thumbUse':'[data-face='+key.slice(5).toLowerCase()+']';
     const r=await page.locator(selector).boundingBox();
     await dev.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2}]});
    }else await page.keyboard.down(key);
-   await wait(32);
+   await wait(duration);
    if(mobile)await dev.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
    else await page.keyboard.up(key);
    await wait(240);
@@ -79,8 +79,23 @@ async function play(browser,base,build,mode,uncovered=false){
    await wait(3350);await move('uuullll');await wait(820);await check('third',10,4,7);
    await move('uu');await check('through',10,2,7);
   }
+  const shared={...states};
+  if(build==='candidate'&&!uncovered){
+   // Replay a real cloth save. Holding down through detection used to
+   // take the stairs out of the room before the throw could finish.
+   await page.evaluate(([key,lit])=>localStorage.setItem(key,JSON.stringify(lit)),[save,states.quiet]);
+   await page.reload();await ready();
+   assert.deepEqual(await check('sheltered',10,10,1),states.quiet);
+   await wait(820);await press('ArrowDown',1100);
+   const landed=await check('stairs',12,13,1);
+   assert.deepEqual(landed.checkpoint,landed.p);
+   assert.equal(landed.worn,false);assert.equal(landed.hp,states.quiet.hp);
+   await page.reload();await ready();
+   assert.deepEqual(await check('at-entry',12,13,1),landed);
+   await press('ArrowUp');await check('retry',12,12,1);
+  }
   console.log(build,mode,uncovered?'caught':'gate',Object.keys(states).length);
-  return states;
+  return shared;
  }finally{await context.close();}
 }
 (async()=>{
