@@ -2,11 +2,11 @@ import {exposedArcs} from './worldtree-danger-zones.js?v=ink368';
 import {unit,flick,oval,wash,rose,honey,mint} from './worldtree-effect-ink.js?v=ink368';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
 const T=32,tau=Math.PI*2;
-const edge='#702e4e',tip='#ffedbd';
+const edge='#562740',tip='#fff0be';
 const heat=left=>unit(1-left/.81);
 function rim(c,active){
- wash(c,null,edge,active?3:2.75);
- wash(c,null,active?'#ff994e':'#ff8591',active?1.48:1.28);
+ wash(c,null,edge,active?3.1:2.95);
+ wash(c,null,active?'#ffb154':'#ff9293',active?1.62:1.25);
 }
 function discs(c,items,active,quiet){
  if(!items.length)return;
@@ -16,7 +16,7 @@ function discs(c,items,active,quiet){
   const {x,y}=groundPixel(at),r=radius*T;
   c.moveTo(x+r,y);c.arc(x,y,r,0,tau);
  }
- wash(c,active?'#ff68375e':'#d7325b46');
+ wash(c,active?'#ff782a61':'#8d154d70');
  if(!active){
   // One continuous pattern across the union. Low contrast against the
   // ground, but still identifiable in a desaturated or red-lit arena.
@@ -29,7 +29,7 @@ function discs(c,items,active,quiet){
   for(let x=Math.floor((x0+y0)/11)*11;x<x1+y1;x+=11){
    c.moveTo(x-y0,y0);c.lineTo(x-y1,y1);
   }
-  wash(c,null,'#ffddb82e',2.2);c.restore();
+  wash(c,null,'#ffddb835',1.85);c.restore();
  }
  // The dark, thin outer lip stays fixed. The pale inlay closes along it as
  // the release approaches, independent of decorative motion preferences.
@@ -43,7 +43,7 @@ function discs(c,items,active,quiet){
  rim(c,active);
  for(const [i,item] of items.entries()){
   const {x,y}=groundPixel(item.at),r=item.radius*T;
-  const u=active?1:heat(item.left),gap=active?.025:.08+(1-u)*.65;
+  const u=active?1:heat(item.left),gap=active?.025:.035+(1-u)*.80;
   for(const [a,b] of arcs[i]){
    if((b-a)*r<4)continue;
    // One tooth per exposed quarter. Their points always face the danger.
@@ -51,10 +51,10 @@ function discs(c,items,active,quiet){
    for(let n=0;n<count;n++){
     const p=a+(n+.5)*step,dx=Math.cos(p),dy=Math.sin(p),v=(1-gap)*step/2;
     c.beginPath();c.arc(x,y,r-2.25,p-v,p+v);
-    wash(c,null,active?'#ffea9c':tip,active?1.3:1.15);
+    wash(c,null,active?'#fff4ad':tip,active?1.5:1+u*.72);
     if(step*r>11){
-     const d=r-2.2,length=active?5:quiet?4:3+u*3;
-     flick(c,x+dx*d,y+dy*d,-dx*length,-dy*length,1.9,active?tip:rose[1],edge,.76);
+     const d=r-2.2,length=active?6:quiet?5:3.8+u*4;
+     flick(c,x+dx*d,y+dy*d,-dx*length,-dy*length,2.45,active||u>.74?tip:'#ffac90',edge,.88);
     }
    }
   }
@@ -65,11 +65,11 @@ function lane(c,{at,to,radius,active,left}){
  c.save();c.translate(x,y);c.rotate(Math.atan2(dy,dx));
  c.beginPath();c.arc(0,0,r,Math.PI/2,Math.PI*1.5);
  c.arc(l,0,r,-Math.PI/2,Math.PI/2);c.closePath();
- wash(c,active?'#ff603c39':'#db486926');rim(c,active);
+ wash(c,active?'#ff7b354b':'#931b514d');rim(c,active);
  const fraction=active?1:.16+.84*heat(left);
  for(const side of [-1,1]){
-  c.beginPath();c.moveTo(0,side*(r-2));c.lineTo(l*fraction,side*(r-2));wash(c,null,tip,1);
-  flick(c,l*fraction,side*(r-2),-4,-side*4,1.5,tip,edge,.7);
+  c.beginPath();c.moveTo(0,side*(r-2));c.lineTo(l*fraction,side*(r-2));wash(c,null,tip,1.55);
+  flick(c,l*fraction,side*(r-2),-5,-side*5,2.1,tip,edge,.8);
  }
  c.restore();
 }
@@ -88,17 +88,24 @@ export function dangerGround(c,zones,quiet=false){
 // when the target is off screen or another body covers most of its footprint.
 export function chargeBud(c,at,left,quiet=false,high=false){
  if(left<0)return;
- const p=groundPixel(at),u=heat(left),wide=quiet?8:6+(1-u)*6;
- const x=p.x,y=p.y-(high?105:78);
- c.save();c.translate(x,y);
+ const p=groundPixel(at),u=heat(left),ready=left<=.205;
+ c.save();c.translate(p.x,p.y-(high?105:78));
+ // The two petals fold in towards the warning, even when the footprint
+ // below the caster is covered. Keep only the colour change in quiet mode.
  for(const side of [-1,1]){
-  flick(c,side*5,3,side*wide,-5,1.75,rose[1],edge,.84);
+  c.save();c.scale(side,1);c.translate(4,3);
+  c.rotate(quiet?-.68:-.16-u*u*1.03);
+  c.beginPath();c.moveTo(0,0);
+  c.quadraticCurveTo(3,-6,14,-3.5);c.quadraticCurveTo(9,3,0,0);
+  wash(c,ready?tip:rose[1],edge,1);
+  c.beginPath();c.moveTo(2,-.6);c.quadraticCurveTo(4,-2.6,10,-3);
+  wash(c,null,ready?'#ff9c58':tip,1);c.restore();
  }
- c.beginPath();c.moveTo(0,2);c.quadraticCurveTo(-8,-9,0,-12);
- c.quadraticCurveTo(8,-9,0,2);wash(c,'#d84859',edge,1);
- c.beginPath();c.moveTo(0,-1);c.lineTo(-1.5,-7);c.lineTo(0,-9);c.lineTo(1.5,-7);c.closePath();
- wash(c,tip);
- oval(c,0,5,2.2,2.2,tip,edge,.9);
+ c.beginPath();c.moveTo(0,2);c.bezierCurveTo(-4,1,-10,-12,0,-14);
+ c.bezierCurveTo(10,-12,4,1,0,2);wash(c,ready?tip:'#de4557',edge,1.2);
+ c.beginPath();c.moveTo(0,-.8);c.quadraticCurveTo(-4,-10,0,-11);
+ c.quadraticCurveTo(4,-10,0,-.8);wash(c,ready?'#b82349':tip);
+ oval(c,0,5,2.45,2.45,tip,edge,1);
  c.restore();
 }
 // A short taper leaves the actual emitter at the shot angle. No long sight

@@ -28,3 +28,42 @@ test('G uses her own open eyes through both steps and stops, without covering a 
   assert.deepEqual(read(4,row,null,false,undefined,{...layout,design:'K'}),[]);
  }
 });
+
+import {chargeBud,dangerGround} from '../worldtree-danger-art.js';
+import {bossImpact} from '../worldtree-boss-impact-art.js';
+
+function pen(draw){
+ const marks=[];
+ const c=new Proxy({globalAlpha:1},{
+  get:(o,k)=>k in o?o[k]:(...args)=>marks.push([k,...args]),
+  set:(o,k,v)=>{marks.push([k,v]);o[k]=v;return true;}
+ });
+ draw(c);return marks;
+}
+test('danger has a late visual cue with reduced motion, keeping the same outer radius',()=>{
+ const at={x:4,y:6};
+ for(const quiet of [true,false]){
+  const bud=left=>pen(c=>chargeBud(c,at,left,quiet));
+  assert.notDeepEqual(bud(.65),bud(.1));
+  assert.deepEqual(bud(-.05),[]);
+  for(const left of [.75,.13,0]){
+   const marks=pen(c=>dangerGround(c,[{at,left,radius:1.4,active:left===0}],quiet));
+   const arcs=marks.filter(m=>m[0]==='arc');
+   assert.ok(arcs.length>1);
+   assert.equal(Math.max(...arcs.map(m=>m[3])),1.4*32);
+  }
+ }
+});
+test('a blocked hit, partial damage and a direct blow leave distinct silhouettes at contact',()=>{
+ for(const quiet of [true,false])for(const face of ['down','up','left','right']){
+  const shape=(type,age)=>pen(c=>bossImpact(c,{type,at:{x:3,y:5},face},age,quiet))
+   .filter(([key])=>['lineTo','moveTo','quadraticCurveTo'].includes(key));
+  const results=['guardHit','relicDeflect','relicHit'].map(type=>{
+   assert.deepEqual(shape(type,.4),[]);
+   const mark=shape(type,0);
+   assert.ok(mark.length);
+   return JSON.stringify(mark);
+  });
+  assert.equal(new Set(results).size,3);
+ }
+});
