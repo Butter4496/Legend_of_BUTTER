@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="768" height="128" viewBox="0 0 384 64">
+ <g stroke="#532f38" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Ash fork, leather pocket, wrapped grip -->
+  <path d="M17 14 Q32 24 48 12" fill="none"/>
+  <path fill="#8a5150" d="M27 17l10 -1 -2 5 -6 1z"/>
+  <path fill="#bc794a" d="M28 54L28 39Q16 30 12 14Q12 8 19 10Q22 24 32 30Q42 23 44 9Q50 6 52 12Q49 29 36 39L36 54Q32 57 28 54Z"/>
+  <path stroke="#ffdb8f" d="M17 15Q21 28 31 34M36 31Q45 23 47 13" fill="none"/>
+  <path stroke="#743f35" d="M13 15l7 -2M44 12l7 1M28 42l8 -2M28 47l8 -2M28 52l8 -2"/>
+  <path stroke="#ffe18c" d="M29 39l6 -1M29 52l6 -1"/>
+  <!-- Coiled rope with binding, free end and brass ferrule -->
+  <g transform="translate(64)" fill="none">
+   <path d="M31 14Q47 12 45 43Q44 51 52 53" stroke-width="7"/>
+   <path d="M31 14Q47 12 45 43Q44 51 52 53" stroke="#d56e4d" stroke-width="3.5"/>
+   <ellipse cx="29" cy="32" rx="15" ry="20" stroke-width="14"/>
+   <ellipse cx="29" cy="32" rx="15" ry="20" stroke="#bf513d" stroke-width="10"/>
+   <ellipse cx="29" cy="32" rx="16" ry="21" stroke="#ffac69" stroke-width="4" stroke-dasharray="4 5"/>
+   <ellipse cx="29" cy="32" rx="12" ry="17" stroke="#7d3831" stroke-width="1.5"/>
+   <path fill="#edb460" d="M21 6h15v13H22zM48 49l7 1 -1 7 -7 -2z"/>
+   <path stroke="#ffeba7" d="M25 8v8M29 8v8"/>
+  </g>
+  <!-- Folded mantle -->
+  <g transform="translate(128)">
+   <path fill="#734669" d="M27 10L40 13Q48 26 54 49L43 47L40 56L23 51L11 54Q13 28 27 10Z"/>
+   <path fill="#a86891" d="M28 19L17 47L25 43ZM35 20L32 47L41 50Z" stroke="none"/>
+   <path fill="#fff0d5" d="M12 29L15 18L23 12L25 7L39 8L49 17L51 30L45 26L41 30L33 19L23 29L20 25Z"/>
+   <path fill="#e9a74a" d="M27 19l6 -5 6 5 -6 7z"/>
+  </g>
+  <!-- Weaving bobbin -->
+  <g transform="translate(192)">
+   <path fill="#dfaf74" d="M11 16Q32 5 53 16L53 21L46 23V41L53 44V49Q32 58 11 49V44L18 41V23L11 21Z"/>
+   <path fill="#ffe9c7" d="M16 21Q32 26 48 21V44Q32 49 16 44Z"/>
+   <path fill="none" stroke="#c78d77" d="M18 27L46 32M18 32L46 37M18 37L46 42"/>
+   <ellipse cx="32" cy="16" rx="5" ry="2" fill="#714235"/>
+  </g>
+  <!-- Thumb and folded fingers, over the handle -->
+  <g transform="translate(256)">
+   <path fill="#ffd5bc" stroke-width="6" d="M11 30Q6 17 21 14Q29 3 40 13Q54 11 54 26V40Q51 55 33 54Q12 54 11 30Z"/>
+   <path fill="#fff1d5" stroke="none" d="M14 26Q16 12 30 17L40 24L28 31Z"/>
+   <path fill="none" stroke="#b46960" stroke-width="4" d="M14 28Q23 37 36 28M43 20V28"/>
+  </g>
+ </g>
+ <g transform="translate(320)" stroke="#754237" stroke-width="1.6" stroke-linejoin="round">
+  <path d="M3 24Q32 33 61 24L59 31Q32 41 5 31Z" fill="#e9af64"/>
+  <path d="M7 27Q32 34 57 27" fill="none" stroke="#ffedb2"/>
+  <path d="M26 32L32 25L38 32L32 39Z" fill="#fff0b9"/>
+ </g>
+</svg>

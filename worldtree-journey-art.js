@@ -34,7 +34,7 @@ import {yardScene,INSPECTOR} from './worldtree-yard.js?v=circuit142';
 import {yardPaving,yardFloor,yardDoor,yardUnder,yardProp,yardPiece} from './worldtree-yard-art.js?v=gather341';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
 import {patrolEffects} from './worldtree-patrol-art.js?v=bounce356';
-import {createArtLibrary,treasureBounds as bounds} from './worldtree-art-library.js?v=swish357';
+import {createArtLibrary,treasureBounds as bounds} from './worldtree-art-library.js?v=carry358';
 export {createArtLibrary};
 import {CAVES} from './worldtree-cave.js?v=dungeons293';
 import {cavernFloor,cavernDoor,cavernUnder,cavernProp} from './worldtree-cave-art.js?v=bloom337';
@@ -47,20 +47,21 @@ import {TRAILS} from './worldtree-journey-trails.js?v=gather341';
 import {bakeryFloor,villageDoor,bakeryProp,streetFront} from './worldtree-village-art.js?v=bloom337';
 import {rootScene,rootFloor,rootDoor,rootUnder,rootProp,drawUros,forkActor,rootOver} from './worldtree-roots-art.js?v=bounce356';
 import {urosPosition} from './worldtree-uros.js?v=gather341';
-import {witchScene,witchFloor,witchDoor,witchUnder,witchPerson,gatherUnder,lineInHand} from './worldtree-witch-art.js?v=bounce356';
+import {witchScene,witchFloor,witchDoor,witchUnder,witchPerson,gatherUnder,lineInHand} from './worldtree-witch-art.js?v=carry358';
 import {shroudScene,shroudFloor,shroudDoor,shroudUnder,shroudProp,shroudOver,yarnSpool} from './worldtree-shroud-art.js?v=gather341';
-import {courtScene,courtFloor,courtDoor,courtUnder,courtProp,prismActor,courtLight,browCrown,facetLight} from './worldtree-court-art.js?v=bow343';
+import {courtScene,courtFloor,courtDoor,courtUnder,courtProp,prismActor,courtLight,facetLight} from './worldtree-court-art.js?v=bow343';
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=petal334';
 import {fieldProp,craft,stroke} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {WIDTH,HEIGHT,DIRECTIONS,same} from './worldtree-world.js?v=relic23';
 import {drawButter} from './worldtree-sprites.js?v=bounce356';
 import {BUTTER_WORLD_SIZE,BUTTER_SCALE} from './worldtree-actor-density.js?v=focus187';
-import {carriesStaff,drawEquipped,strokePose,visibleMelee} from './worldtree-butter-equipment.js?v=bounce356';
+import {carryItem,drawCarry} from './worldtree-carry.js?v=carry358';
+import {drawEquipped,strokePose,visibleMelee} from './worldtree-butter-equipment.js?v=bounce356';
 import {frames,hands} from './worldtree-butter-model.js?v=bounce356';
 import {bladeTrail,staffExtension} from './worldtree-combat-fx.js?v=secrets194b';
 import {towards} from './worldtree-facing.js?v=turn11';
-import {position,gait,gateOpen,exitLocked,has,activeProp,DOOR_SECONDS,DASH_TILES,primaryWeapon} from './worldtree-journey.js?v=shed342';
+import {position,gait,gateOpen,exitLocked,has,activeProp,DOOR_SECONDS,DASH_TILES} from './worldtree-journey.js?v=shed342';
 import {SCENES,ATLAS,CONNECTIONS,TREASURES,SLUICES,roadKey} from './worldtree-journey-world.js?v=gather341';
 import {riverScene,riverFloor,lakeBeyond,riverDoor,riverUnder,groove,riverProp,stonePosition,stoneArt,fieldFoe,warnTiles} from './worldtree-river-art.js?v=bounce356';
 import {restMarker,restEffect} from './worldtree-rest-art.js?v=gather341';
@@ -237,7 +238,7 @@ function butter(c,s,art,p,quiet,offered){
  const face=s.finisher?.face??swing?.face??(shooting?s.slingFace:s.face);
  const [aimX,aimY]=DIRECTIONS[face],kick=shooting?slingRecoil(age)*(quiet?.25:1):0;
  const ground=groundPixel(p),air=leapHeight(s,p),x=ground.x-aimX*kick,y=ground.y+HERO_PLANT-aimY*kick-air;
- const dh=s.motion?.dash,side=face==='right'||face==='up'?1:-1;
+ const dh=s.motion?.dash;
  if(dh&&!s.motion.recoil)rushWake(c,x,y,s.motion.face,(s.clock-s.motion.start)/s.motion.duration,quiet);
  heroGroundShadow(c,ground.x,ground.y,s.finisher?finisherPose(s.finisher,s.clock).lift+air:air);
  const stride=gait(s);
@@ -245,9 +246,7 @@ function butter(c,s,art,p,quiet,offered){
  c.save();
  if(step){c.translate(x+step.x,y+step.y);c.rotate(step.angle);c.translate(-x,-y);}
  try{
- const options={size:BUTTER_WORLD_SIZE,sourceLayout:art.butterLayout,quiet,moving:stride.moving&&!step?.settling,walkPhase:step?.phase??stride.phase,walkWeight:step?.weight??0,hurt:s.clock<s.immuneUntil,attack:shooting?SLING_POSE_DURATION-age:casting?.23-(s.clock-s.castAt):0,attackFrames:emptyPoses};
- const adorn=paint=>{c.save();c.translate(x,y);c.scale(BUTTER_SCALE,BUTTER_SCALE);paint();c.restore();};
- const crown=()=>adorn(()=>browCrown(c,s,0,0));
+ const options={size:BUTTER_WORLD_SIZE,sourceLayout:art.butterLayout,quiet,focus:s.focus,moving:stride.moving&&!step?.settling,walkPhase:step?.phase??stride.phase,walkWeight:step?.weight??0,hurt:s.clock<s.immuneUntil,attack:shooting?SLING_POSE_DURATION-age:casting?.23-(s.clock-s.castAt):0,attackFrames:emptyPoses};
  if(s.worn&&s.dungeons)c.globalAlpha*=.57;
  if(!offered&&s.finisher){drawFinisher(c,s,art,p,x,y,{...options,quiet});return;}
  const release=!offered&&hoodRelease(s);
@@ -283,51 +282,33 @@ function butter(c,s,art,p,quiet,offered){
   drawButter(c,hood.butter,x,y,face,s.clock,{...options,sourceLayout:hood.butterLayout,attack:0});
   return;
  }
- if(carriesStaff(s,{offered,shooting,casting,tool})){
-  drawEquipped(c,art,x,y,s.face,s.clock,options,casting?'staff':primaryWeapon(s));
-  if(tool==='crown')crown();
-  return;
- }
- const handheld=()=>{
-  if(offered)return;
-  const {design,unit,center,foot}=art.butterLayout;
-  const grip=design&&(shooting||dh)?hands(face,shooting?frames.sling:frames.dash,design):null;
-  const scale=BUTTER_WORLD_SIZE/unit;
-  const palm=grip&&[x+(grip.x-center)*scale,y+(grip.y-foot)*scale];
-  if(shooting){firingSling(c,x,y,face,age,BUTTER_SCALE,palm);return;}
-  const hx=x+side*11*BUTTER_SCALE,hy=y-6*BUTTER_SCALE+(stride.moving?Math.round(Math.sin(stride.phase*Math.PI/2)):0);
-  const held=s.lootRope&&!s.lootRope.cancelled?'rope':tool;
-  if(s.thread){
-   c.save();c.translate(hx,hy);c.rotate(side*.38);rect(c,-7,-4,13,4,'#79635e');rect(c,-5,-5,9,4,'#c69871');rect(c,-3,-5,5,3,'#f2deba');c.restore();
-  }else if(dh||s.leap||s.glide||held==='bow'){
-   c.save();c.translate(...(palm??[hx,hy+2]));
-   if(s.face==='right')c.scale(-1,1);
-   if(palm){
-    // The grip is 16px across and 10px down in the 20×14 icon.
-    // Keep the painted knuckles above it, with the barrel below the eyes.
-    if(face!=='up'){
-     c.beginPath();c.rect(-24,-18,48,36);c.moveTo(1.9,0);c.arc(0,0,1.9,0,Math.PI*2);
-     c.clip('evenodd');
-    }
-    drawTreasure(c,art,'bow',-6,-10,20);
-   }else treasureAt(c,art,'bow',0,0,23);
-   c.restore();
-  }else if(held==='rope'){
-   treasureAt(c,art,'rope',hx,hy+2,s.tether?15:20);
-  }else if(held==='shroud'){
-   if(!s.worn)treasureAt(c,art,'shroud',hx,hy+2,17);
-  }else if(held!=='crown'&&held!=='sword')slingshot(c,art,hx,hy+2,19,side);
- };
- if(face==='up')handheld();
+ if(offered)return drawButter(c,art.butter,x,y,face,s.clock,options);
  if(shooting||dh){
-  // Each rush spans multiple tile steps. Play its anticipation and landing
-  // once across the entire move instead of restarting at each tile.
   const progress=shooting?age/SLING_POSE_DURATION:
    (DASH_TILES-1-s.dashLeft+(s.clock-s.motion.start)/s.motion.duration)/DASH_TILES;
   const beat=Math.min(2,Math.max(0,Math.floor(progress*3)));
-  drawEquipped(c,art,x,y,face,s.clock,options,null,(shooting?frames.sling:frames.dash)+beat);
- }else drawButter(c,art.butter,x,y,face,s.clock,options);
- if(face!=='up')handheld();
+  if(dh&&!shooting){
+   drawCarry(c,art,x,y,face,s.clock,options,'bow',frames.dash+beat);
+   return;
+  }
+  const pose=frames.sling+beat;
+  const {design,unit,center,foot}=art.butterLayout;
+  const hand=hands(face,pose,design),k=BUTTER_WORLD_SIZE/unit;
+  const palm=[Math.round(x-center*k)+hand.x*k,Math.round(y-foot*k)+hand.y*k];
+  const fire=()=>firingSling(c,x,y,face,age,BUTTER_SCALE,palm);
+  if(face==='up')fire();
+  drawEquipped(c,art,x,y,face,s.clock,options,null,pose);
+  if(face!=='up')fire();
+  return;
+ }
+ const id=carryItem(s,tool);
+ const palm=drawCarry(c,art,x,y,face,s.clock,options,id);
+ if(id==='rope'&&palm){
+  if(!step)return palm;
+  const dx=palm[0]-x,dy=palm[1]-y;
+  return [x+step.x+dx*Math.cos(step.angle)-dy*Math.sin(step.angle),
+          y+step.y+dx*Math.sin(step.angle)+dy*Math.cos(step.angle)];
+ }
  }finally{c.restore();}
 }
 export function renderer(canvas,art){
@@ -453,7 +434,9 @@ export function renderer(canvas,art){
   }
   if(m.relicDungeon&&s.relicBoss)stack.push({y:relicBossPosition(s).y,paint:()=>relicBossArt(c,s,m,art,treasureAt,quiet)});
   const offered=s.clock-s.pickupAt<2&&s.events.findLast(e=>e.type==='acquire'&&!e.stowed&&e.id===s.equipped);
-  if(!options.hidePlayer)stack.push({y:p.y,paint:()=>butter(c,s,art,p,quiet,offered)});stack.sort((a,b)=>a.y-b.y);for(const actor of stack)actor.paint();
+  let ropePalm;
+  if(!options.hidePlayer)stack.push({y:p.y,paint:()=>{ropePalm=butter(c,s,art,p,quiet,offered);}});
+  stack.sort((a,b)=>a.y-b.y);for(const actor of stack)actor.paint();
   if(s.relicBoss)relicDuelAir(c,s,m.relicDungeon,quiet,art);
   // Keep the actionable dash-finish cue above bodies, without an HP display.
   for(const {e,where,top} of foeMarks){
@@ -464,7 +447,7 @@ export function renderer(canvas,art){
   if(archiveRooms.has(s.scene)||s.scene==='refuge'&&s.events.some(e=>e.type==='shelfUnroll'))archiveEffects(c,s,quiet);
   secretOver(c,s,quiet,art,treasureAt);courtLight(c,s);pharmacyEffects(c,s,art);
   overhangingLeaves(c,art,ground,p);
-  packEffects(c,s,quiet);patrolEffects(c,s,quiet);lineInHand(c,s,p,quiet,art.butterLayout.design);shroudOver(c,s,p);facetLight(c,s,p);if(rootScene(s.scene))rootOver(c,s,quiet);
+  packEffects(c,s,quiet);patrolEffects(c,s,quiet);lineInHand(c,s,p,quiet,art.butterLayout.design,ropePalm);shroudOver(c,s,p);facetLight(c,s,p);if(rootScene(s.scene))rootOver(c,s,quiet);
   for(const e of s.events){
    const age=s.clock-e.t;
    if(e.type==='restHeal')restEffect(c,s,e,quiet);

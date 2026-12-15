@@ -476,7 +476,7 @@ export function gatherUnder(c,s,p,quiet,design){
  }
  c.restore();
 }
-export function lineInHand(c,s,p,quiet=false,design){
+export function lineInHand(c,s,p,quiet=false,design,palm){
  const hook=s.hook;
  if(hook){
   if(s.clock<hook.start+hook.castTime)return;
@@ -493,7 +493,7 @@ export function lineInHand(c,s,p,quiet=false,design){
  const cast=s.events.findLast(e=>e.type==='throwRope'||e.type==='shelfUnroll'&&e.to),age=cast?s.clock-cast.t:2;
  const pull=s.lootRope?.scene===s.scene&&!s.lootRope.cancelled?s.lootRope:null;
  if(!s.tether&&!pull&&(age>.28||cast?.loot||cast?.hook||cast?.sweep))return;
- const [sx,sy]=ropeGrip(s,p,design);
+ const [sx,sy]=palm??ropeGrip(s,p,design);
  let to,extension=1,slack=4;
  if(pull){
   to=ropeLootPosition(s,pull.id,pull.at,p);extension=Math.min(1,(s.clock-pull.start)/.1);slack=3;
