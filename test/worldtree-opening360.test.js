@@ -8,7 +8,7 @@ import {maxHealth} from '../worldtree-health.js';
 import {areaFor} from '../worldtree-region-map.js';
 
 const road=SCENES.witch.exits.find(e=>e.to==='hub');
-test('Mistletoe hands over the staff once and the road opens immediately',()=>{
+test('Mistletoe hands over the staff once, then its light opens the thicket',()=>{
  const s=loadCampaign({v:1,intro:99,p:{x:11,y:8},face:'up',scene:'witch'});
  assert.ok(exitLocked(s,road));
  assert.equal(nearby(s).kind,'mistletoe');
@@ -16,12 +16,18 @@ test('Mistletoe hands over the staff once and the road opens immediately',()=>{
  assert.equal(s.scene,'witch');assert.deepEqual(s.owned,['staff']);
  assert.ok(s.lanternOn);assert.equal(s.equipped,'staff');
  assert.equal(s.events.filter(e=>e.type==='acquire').length,1);
- assert.equal(exitLocked(s,road),false);
+ assert.ok(exitLocked(s,road));
  interact(s);assert.equal(s.scene,'witch');assert.deepEqual(s.owned,['staff']);
  assert.equal(s.dungeons.cleared.size,0);
  const saved=progress(s);
  assert.deepEqual(progress(loadCampaign(saved)),saved);
- const approach=loadCampaign({...saved,p:{x:road.x-1,y:road.y},face:'right'});
+ const short=loadCampaign({...saved,p:{x:22,y:9},checkpoint:{x:19,y:10}});
+ assert.ok(short.p.x<17&&short.checkpoint.x<17);
+ const hedge=loadCampaign({...saved,p:{x:16,y:9},face:'right'});
+ assert.equal(walk(hedge,'right'),false);
+ assert.equal(nearby(hedge).useTool,'staff');interact(hedge);
+ assert.ok(hedge.expedition.bloom&&!exitLocked(hedge,road));
+ const approach=loadCampaign({...progress(hedge),p:{x:road.x-1,y:road.y},face:'right'});
  assert.ok(walk(approach,'right'));tick(approach,.1);tick(approach,.1);
  assert.equal(approach.scene,'hub');
 });
@@ -35,7 +41,7 @@ test('legacy lighthouse saves return beside Mistletoe without losing rewards or 
   assert.equal(areaFor(scene),undefined);
   assert.ok(s.dungeons.keys.has('bow')&&s.dungeons.seals.has('bow-west'));
   assert.deepEqual(s.owned,owned);interact(s);assert.ok(s.owned.includes('staff'));
-  assert.equal(exitLocked(s,road),false);
+  assert.equal(exitLocked(s,road),owned.length<2);
  }
 });
 test('no retired entrance or rehearsal remains in the campaign',()=>{

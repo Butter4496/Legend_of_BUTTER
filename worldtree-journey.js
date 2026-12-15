@@ -1,3 +1,4 @@
+import {restoreExpedition,briars,behindThicket,fireflower,bloom} from './worldtree-expedition.js?v=grove367';
 import {castHook,cancelHook,advanceHook,takeGathered} from './worldtree-rope-combat.js?v=gather341';
 import {resumeRelay} from './worldtree-relic-relay.js?v=var330';
 import {packCargo,shearBriar,restoreCargo,cargoAt,cargoSolid,cargoPrompt,cargoHint,resetBox,pushBox,pouch,paired,west,east,mill,millApple} from './worldtree-cargo.js?v=lane336';
@@ -105,7 +106,7 @@ export function progress(s){
  // its settled latch; live geometry still waits for the original PIN_FALL.
  const pinReleased=Number.isFinite(s.pinAt),revealed=[...s.revealed],urosState=packUros(s);
  if(pinReleased&&!s.revealed.has('entry'))revealed.push('entry');
- return {v:1,...packCargo(s.cargo),...(s.dungeons?{dungeons:packDungeons(s.dungeons),...(s.relicBoss?.hp?{relicBossHp:s.relicBoss.hp,relicBossState:packRelicBoss(s)}:{})}:{}),scene:s.scene,checkpoint:{...s.checkpoint},p:{...(s.leap||s.p)},face:s.face,owned:[...s.owned],equipped:s.equipped,previous:s.previous,intro:s.intro,lanternOn:s.lanternOn,litLamps:[...s.litLamps],
+ return {v:1,...(s.expedition?{expedition:{...s.expedition}}:{}),...packCargo(s.cargo),...(s.dungeons?{dungeons:packDungeons(s.dungeons),...(s.relicBoss?.hp?{relicBossHp:s.relicBoss.hp,relicBossState:packRelicBoss(s)}:{})}:{}),scene:s.scene,checkpoint:{...s.checkpoint},p:{...(s.leap||s.p)},face:s.face,owned:[...s.owned],equipped:s.equipped,previous:s.previous,intro:s.intro,lanternOn:s.lanternOn,litLamps:[...s.litLamps],
   upgrades:[...s.upgrades],secrets:packSecrets(s.secrets),patrolDown:[...s.patrolDown],...(s.latches.has('main')&&!s.latches.has('practice')?{bridgeFolded:true}:{}),
   ...(s.scene==='watchmere'&&s.foes.some(e=>e.warden&&e.hp>0)?{wardenHp:s.foes.find(e=>e.warden&&e.hp>0).hp}:{}),
   latches:[...s.latches],heard:[...s.heard],seen:[...s.seen],roads:[...s.roads],revealed,trails:packTrails(s.trails),returned:s.returned,archive:{...s.archive},rig:{...s.rig,open:s.rig.open||pinReleased},water:{...s.water},earth:packGeology(s.earth),drying:{...s.drying},witch:packRigging(s.witch),veil:{...s.veil},seams:s.seams.map(path=>path.map(p=>({...p}))),thread:s.thread?.map(p=>({...p}))??null,worn:s.worn,court:{...s.court},root:{...s.root},relief:{...s.relief},battleHp:s.uros?.hp||null,...(urosState?{urosState}:{}),guardianHp:s.scene==='lake'?s.foes.find(e=>e.id===SLUICE_STONE&&e.hp>0)?.hp??null:null,purse:packProvisions(s.purse),...packOrchard(s.orchard),hp:s.hp,cleared:[...s.cleared],...packSupport(s)};
@@ -124,7 +125,8 @@ export function loadCampaign(raw){
 }
 export function game(raw,{campaign=false}={}){
  const data=raw?.v===1?raw:{};
- const dungeons=campaign||data.dungeons?restoreDungeonProgress(data.dungeons):null;
+ const expedition=campaign||!!data.expedition;
+ const dungeons=expedition||data.dungeons?restoreDungeonProgress(data.dungeons):null;
  const owned=[];
  for(const {id} of TREASURES){if(!Array.isArray(data.owned)||!data.owned.includes(id))break;owned.push(id);}
  const upgrades=refinements(data.upgrades,owned),secrets=secretState(data.secrets,owned,upgrades);
@@ -164,7 +166,8 @@ export function game(raw,{campaign=false}={}){
  if(scene==='rootCellar'&&!root.altar)scene='nave';
  if(scene==='palaceGarden'||scene==='throneHall')court.inside=true;
  if(secretId(scene)&&!owned.includes(secretId(scene)))scene=START.scene;
- const map=SCENES[scene],spawn=map.spawn??defaultSpawn[scene];
+ const fresh=expedition&&raw?.v!==1;
+ const map=SCENES[scene],spawn=fresh?{x:14,y:9}:map.spawn??defaultSpawn[scene];
  const savedPoint=scene===data.scene&&Number.isInteger(data.p?.x)&&Number.isInteger(data.p?.y)?data.p:null;
  const p=savedPoint&&floor(map,savedPoint)?{...savedPoint}:null;
  const cleared=clearedFoes(data.cleared),patrolDown=patrolDefeats(data.patrolDown,cleared),vitality=maxHealth({cleared,dungeons,root});
@@ -177,7 +180,7 @@ export function game(raw,{campaign=false}={}){
   const ground=!prop||prop.ground===true||prop.kind==='grass'||prop.kind==='shoveBarrier'&&!activeProp({scene:id,trails},prop);
   return floor(SCENES[id],at)&&ground&&(id!=='switchyard'||batteryInReach(at,trails));
  };
- const s={scene,cargo,dungeons,p:p??{...spawn},upgrades,secrets,patrolDown,face:validFace(data.face)?data.face:START.face,owned,equipped:owned.includes(data.equipped)?data.equipped:owned[0]??null,
+ const s={scene,cargo,dungeons,expedition:expedition?restoreExpedition(data,owned):null,p:p??{...spawn},upgrades,secrets,patrolDown,face:fresh?'right':validFace(data.face)?data.face:START.face,owned,equipped:owned.includes(data.equipped)?data.equipped:owned[0]??null,
   intro:owned.length?PROLOGUE.length:Math.max(0,Math.min(PROLOGUE.length,Number.isInteger(data.intro)?data.intro:0)),
   lanternOn:owned.includes('staff')&&data.lanternOn!==false,litLamps:restoreLamps(data.litLamps),
   latches,heard:known(data.heard,Object.keys(TRANSMISSIONS)),seen:known(data.seen,Object.keys(SCENES)),revealed:known(data.revealed,Object.keys(SCENES)),
@@ -215,9 +218,9 @@ export function game(raw,{campaign=false}={}){
   const clear=Object.values(DIRECTIONS).map(dir=>shift(p,...dir)).find(q=>!blocked(s,q)&&!doorAt(map,q));
   if(clear)s.p=clear;
  }
- if(blocked(s,s.p)||s.scene==='entry'&&s.p.y<6&&!s.latches.has('main'))s.p={...spawn};
+ if(blocked(s,s.p)||behindThicket(s,s.p)||s.scene==='entry'&&s.p.y<6&&!s.latches.has('main'))s.p={...spawn};
  const cp=data.checkpoint;
- if(scene===data.scene&&Number.isInteger(cp?.x)&&Number.isInteger(cp?.y)&&!blocked(s,cp)&&!doorAt(map,cp))s.checkpoint={x:cp.x,y:cp.y};
+ if(scene===data.scene&&Number.isInteger(cp?.x)&&Number.isInteger(cp?.y)&&!blocked(s,cp)&&!behindThicket(s,cp)&&!doorAt(map,cp))s.checkpoint={x:cp.x,y:cp.y};
  else if(scene==='falls'&&s.p.x<=11)s.checkpoint={x:2,y:6};
  else if(scene==='ashmarket'&&s.p.x>=19)s.checkpoint={x:21,y:6};
  else if(scene==='belfry'&&s.p.y<=6)s.checkpoint={x:12,y:4};
@@ -274,6 +277,7 @@ export function gateOpen(s,at=s.clock){
  return (!s.motion&&same(s.p,gate.plate))||at<=s.doorUntil;
 }
 export function exitLocked(s,door){
+ if(s.expedition&&door.needs==='staff'&&s.scene==='witch'&&!s.expedition.bloom)return true;
  const room=SCENES[s.scene].relicDungeon;
  if(room?.part==='boss'&&s.relicBoss?.hp&&s.relicBoss.round>0&&!door.relicVictory)return true;
  if(door.relicShortcut&&s.dungeons&&!s.dungeons.seals.has(room.id+'-east'))return true;
@@ -299,7 +303,7 @@ export function exitLocked(s,door){
  return !!((door.needs&&!has(s,door.needs))||(door.latch&&!s.latches.has(door.latch))||(door.water&&sluiceLift(s,door.water)<1)||(door.witch&&!s.witch[door.witch])||(door.veil&&!s.veil[door.veil])||(door.court&&!s.court[door.court])||(door.root&&!s.root[door.root])||(door.trail&&!s.trails[door.trail])||(door.bridge&&!s.witch.ties.has(door.bridge)));
 }
 function worldBlocked(s,p,arrival,jumping,airborne){
- const map=SCENES[s.scene],prop=propAt(map,p);if(!floor(map,p)||cargoSolid(s,p)||relicBlocks(s,map,p,jumping,airborne)||prop&&prop.kind!=='grass'&&activeProp(s,prop)||cragSolid(s,p)||archiveSolid(s,p)||looseGround(s,p)||screenSolid(s,p)||aidSolid(s,p)||yardSolid(s,p)||trailSolid(s,p,jumping,airborne)||mineBlocked(s,p,jumping,airborne)||waterSolid(s,p,jumping,airborne)||witchSolid(s,p)||wardAt(s,p)||rootsSolid(s,p,jumping,airborne)||forkSolid(s,p)||prismSolid(s,p)||secretSolid(s,p,jumping))return true;
+ const map=SCENES[s.scene],prop=propAt(map,p);if(!floor(map,p)||briars(s,p)||cargoSolid(s,p)||relicBlocks(s,map,p,jumping,airborne)||prop&&prop.kind!=='grass'&&activeProp(s,prop)||cragSolid(s,p)||archiveSolid(s,p)||looseGround(s,p)||screenSolid(s,p)||aidSolid(s,p)||yardSolid(s,p)||trailSolid(s,p,jumping,airborne)||mineBlocked(s,p,jumping,airborne)||waterSolid(s,p,jumping,airborne)||witchSolid(s,p)||wardAt(s,p)||rootsSolid(s,p,jumping,airborne)||forkSolid(s,p)||prismSolid(s,p)||secretSolid(s,p,jumping))return true;
  if(map.gate&&same(map.gate.p,p)&&!gateOpen(s,arrival))return true;
  const door=doorAt(map,p);return !!door&&exitLocked(s,door);
 }
@@ -350,6 +354,7 @@ function enter(s,door){
  }else{cue(s,SCENES[s.scene].name,1.7);}
 }
 function lockedText(s,p){
+ if(briars(s,p))return has(s,'staff')?'꽃망울 속에 지팡이 불빛이 비친다.':'가시 사이로 하얀 꽃망울이 보인다. 겨우살이가 든 등불과 같은 빛이다.';
  const seal=propAt(SCENES[s.scene],p);if(seal?.kind==='secretSeal'&&!s.secrets.found.has(seal.secret))return SECRET_CLUES[seal.secret].observation;
  if(secretSolid(s,p))return secretLead(s)?.[1];
  const door=doorAt(SCENES[s.scene],p);
@@ -681,6 +686,7 @@ export function use(s){
  if(tool==='staff'){
   if(s.clock<s.castAt+.3)return false;
   s.castAt=s.clock;s.flashUntil=0;
+  if(bloom(s,s.face,cue)){setLantern(s,true);return true;}
   if(secretSealUse(s,'staff',SCENES[s.scene],cue)||lightSecretLamp(s,cue))return true;
   setLantern(s,!s.lanternOn);
   cue(s,s.lanternOn?'지팡이 등불 켜짐':'지팡이 등불 꺼짐',1.5);return true;
@@ -935,7 +941,7 @@ function advanceStaff(s){
   const obstacleHit=yieldsToImpact(object)&&strikeLooseObstacle(s,object,'staff',swing.face);
   if(obstacleHit)swing.surfaceContact=true;
   if(!swing.surfaceContact&&!swing.archiveContact&&!swing.bossContact&&!swing.contacts.size&&staffSurface(s,surface,swing.face,object))swing.surfaceContact=true;
-  const relicHit=!swing.hit&&relicAction(s,map,'staff',swing.face,cue,origin);
+  const relicHit=!swing.hit&&(bloom(s,swing.face,cue)||relicAction(s,map,'staff',swing.face,cue,origin));
  if(!swing.hit){swing.hit=true;event(s,'staffSwing',{at:{...origin},face:swing.face,scale:staffScale(s),hit:hit||!!bossHit||archiveHit||obstacleHit||relicHit,life:.28});}
   else if(hit||bossHit||archiveHit||obstacleHit){const contact=s.events.findLast(e=>e.type==='staffSwing');if(contact)contact.hit=true;}
  }
@@ -1081,6 +1087,7 @@ function rangedPrompt(s){
 export function nearby(s){
  if(s.finisher)return null;
  if(s.clock<s.recoveryUntil)return null;
+ const flower=fireflower(s);if(flower)return flower;
  const freight=cargoPrompt(s);if(freight)return freight;
  const localRelic=relicPrompt(s,SCENES[s.scene]);
  if(localRelic)return localRelic;

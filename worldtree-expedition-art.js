@@ -1,0 +1,89 @@
+import {brush} from './worldtree-field-miniatures.js?v=petal334';
+import {THICKET,BUD} from './worldtree-expedition.js?v=grove367';
+
+const unit=n=>Math.min(1,Math.max(0,n)),ease=n=>n*n*(3-2*n);
+const X=p=>32*p.x+16,Y=p=>32*p.y+17;
+const line='#61425a',leafLine='#53465e';
+function leaf(c,x,y,angle,green){
+ c.save();c.translate(x,y);c.rotate(angle);
+ const b=brush(c);
+ b.path('M0 0Q-7 -7 0 -14Q7 -7 0 0',green?'#91b38a':'#927b94',leafLine,.95);
+ b.path('M0 -1Q1 -6 0 -11',null,green?'#d7dd9c':'#c8a0ac',.85);
+ c.restore();
+}
+function flower(c,x,y,open,glow,size=1){
+ c.save();c.translate(x,y);c.scale(size,size);
+ const b=brush(c);
+ b.oval(0,4,8,3,'#422c522e');
+ leaf(c,-1,4,-1.15,open);leaf(c,1,4,1.26,open);
+ if(glow){
+  const g=c.createRadialGradient(0,-4,2,0,-4,24);
+  g.addColorStop(0,'#ffdf86ad');g.addColorStop(1,'#ffd27500');
+  b.oval(0,-4,24,24,g);
+ }
+ c.translate(0,-5);
+ if(open){
+  for(let k=0;k<5;k++){
+   c.rotate(Math.PI*.4);
+   b.path('M0 1C-12 -5 -4 -15 0 -10C5 -15 11 -5 0 1','#ffedba',line,.82);
+   b.path('M0 -3Q-3 -8 -1 -9',null,'#fffbed',1.1);
+  }
+  b.oval(0,0,4,4,'#efaa53','#af6360',.9);b.oval(-1,-1,1.9,1.7,'#fffbd6');
+ }else{
+  b.path('M0 -10C-2 -7 -9 -5 -6 1C-4 8 5 7 6 1Q7 -5 0 -10','#f3b4b3',line,1.05);
+  b.path('M-3 4Q-6 -2 0 -8Q6 -2 2 4Q0 6 -3 4','#fff3c9','#c3777f',.74);
+  b.oval(-1,-3,1.3,2.7,'#fffdf4');
+ }
+ c.restore();
+}
+// Each length coils back into a flowering hedge. The open state leaves the
+// edges in place so the formerly closed road remains recognizable on return.
+function hedge(c,s,quiet){
+ const e=s.events.findLast(e=>e.type==='fireflower'),age=e?s.clock-e.t:5;
+ const fold=s.expedition.bloom?quiet?1:ease(unit((age-.07)/.47)):0;
+ const x=X(THICKET);
+ for(let i=THICKET.top;i<=THICKET.bottom;i++){
+  const y=32*i+16,dir=i<THICKET.y?-1:1;
+  c.save();c.translate(x+Math.sin(i*3.4)*3,y+fold*(32*((dir<0?THICKET.top:THICKET.bottom)-i)+dir*11));
+  c.scale(1-fold*.6,1-fold*.92);
+  const b=brush(c);
+  b.oval(1,5,11,18,'#3e264934');
+  for(const flip of [1,-1]){
+   c.save();c.scale(flip,1);
+   const twig='M-2 -17C-18 -2 13 -2 -2 17';
+   b.path(twig,null,line,6);b.path(twig,null,flip===1?'#88627b':'#b18284',3.75);
+   b.path('M-2 -17Q-7 -12 -5 -7',null,'#db9e97',.92);
+   b.path('M3 9L12 5L5 14','#c5a0ac',line,1.1);
+   c.restore();
+  }
+  leaf(c,-5,-6,i%2?-1.1:-1.67,fold>.4);leaf(c,5,-7,i%2?1.46:.8,fold>.4);
+  c.restore();
+  if(i===THICKET.top||i===THICKET.bottom)flower(c,x-4,y,s.expedition.bloom,false,.75);
+  else if(fold<1)flower(c,i===THICKET.y?x:x+5,y-2,age<1.4,i===THICKET.y,(i===THICKET.y?1.15:.57)*(1-fold));
+ }
+}
+function flare(c,s,e,quiet){
+ if(!e)return;
+ const u=unit((s.clock-e.t)/.82),b=brush(c);
+ if(u>=1)return;
+ c.save();c.translate(X(e.at),Y(e.at)-5);c.globalAlpha=1-u;
+ if(!quiet){
+  const n=1-unit(u*5);
+  b.oval((X(e.from)-X(e.at))*n,(Y(e.from)-Y(e.at))*n-8*n,4,4,'#fff8bb','#db8854',1);
+ }
+ for(let i=0;i<8;i++){
+  c.rotate(Math.PI/4);
+  const r=quiet?15:9+Math.sin(u*1.57)*(i%2?26:15);
+  b.oval(0,r,1.8,3.4,'#fff7c2','#bc765c',.6);
+ }
+ c.restore();
+}
+export function expeditionFloor(c,s,quiet){
+ if(!s.expedition)return;
+ if(s.scene==='witch'){
+  hedge(c,s,quiet);
+  const test=s.events.findLast(e=>e.type==='flowerTest');
+  flower(c,X(BUD),Y(BUD)+6,!!test||s.expedition.bloom,!!test,.77);
+  flare(c,s,test,quiet);flare(c,s,s.events.findLast(e=>e.type==='fireflower'),quiet);
+ }
+}

@@ -15,6 +15,7 @@ import {stallGoods,shelterWeather} from './worldtree-return-art.js?v=bloom337';
 import {ropeLootPosition} from './worldtree-rope-loot.js?v=gather341';
 import {archiveRooms} from './worldtree-archive.js?v=dungeons293';
 import {archiveFloor,archiveDoor,archiveProp,archiveUnder,archiveActor,archiveEffects} from './worldtree-archive-art.js?v=bounce356';
+import {expeditionFloor} from './worldtree-expedition-art.js?v=grove367';
 import {roadMarks,leadingRoad,roadPhase} from './worldtree-waymarks.js?v=bounce356';
 import {drawSignpost,destinationMemory,cartMarks} from './worldtree-waymark-art.js?v=vault360';
 import {localBearings,nearbyToolMark,toolRubbing,lampFootsteps} from './worldtree-landmark-art.js?v=gather341';
@@ -371,6 +372,7 @@ export function renderer(canvas,art){
   if(routeState===s&&lead?.marks&&roadMarks[s.scene]?.includes(lead))cartMarks(c,lead);
   const memory=s.events.findLast(e=>e.type==='roadMemory'&&e.steps);
   if(memory&&s.clock>=memory.t+memory.delay)lampFootsteps(c,memory.steps,s.clock-memory.t-memory.delay,quiet);
+  expeditionFloor(c,s,quiet);
   gatherUnder(c,s,p,quiet,art.butterLayout.design);
   const stack=m.props.filter(o=>activeProp(s,o)).map(o=>({y:o.y,paint:()=>{object(c,s,art,o,quiet,lead,p);restMarker(c,s,o);}}));
   cargoLayer(c,s,art,stack,quiet);

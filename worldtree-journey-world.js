@@ -18,7 +18,7 @@ import {addFieldDressings} from './worldtree-field-dressing.js?v=field315';
 import {addOpenField} from './worldtree-openfield-layout.js?v=purpose316';
 import {trimWorldInteractions} from './worldtree-object-purpose.js?v=gather341';
 export const TREASURES=[
- {id:'staff',name:'눈 감은 계몽의 지팡이',short:'지팡이',icon:'staff',use:'검을 얻기 전 Z로 공격한다. L 또는 지팡이를 든 채 X로 등불을 켜거나 끈다. 어두운 동굴과 집 안에서 버터 주변을 밝힌다. 연료나 제한 시간이 없고, 다른 보물을 들어도 켜진 불은 유지된다.',curse:'남들 눈에 볼품없어 보임',remedy:'crown'},
+ {id:'staff',name:'눈 감은 계몽의 지팡이',short:'지팡이',icon:'staff',use:'검을 얻기 전 Z로 공격한다. 지팡이를 들고 X로 꽃망울과 등잔에 불빛을 옮긴다. 빈 곳에서 X 또는 L로 등불을 켜거나 끈다. 어두운 동굴과 집 안에서 버터 주변을 밝힌다. 연료나 제한 시간이 없고, 다른 보물을 들어도 켜진 불은 유지된다.',curse:'남들 눈에 볼품없어 보임',remedy:'crown'},
  {id:'bow',name:'낯선 자의 활',short:'활',icon:'bow',use:'바라보는 쪽으로 네 칸을 질주한다.',lore:'초대 인간이 장난삼아 만든 나무 고무줄총. 엘드르에게 고무줄을 쏠 때면 어린 란이 웃곤 했다. 인간이 떠난 뒤 엘드르는 그 집과 장난감을 함께 흙으로 덮어 간직했다.',curse:'탐욕과 흉포함',remedy:'staff'},
  {id:'sword',name:'이프리트의 검',short:'검',icon:'sword',use:'획득 후 Z가 이프리트의 검을 휘두른다. 무거운 수문과 잔해를 옮긴다. 고갯길의 비탈 돌판을 밀어 적에게 부딪칠 수 있다.',curse:'이동 둔화',remedy:'bow'},
  {id:'rope',name:'놔주지 않는 권리의 밧줄',short:'밧줄',icon:'rope',use:'반경 네 칸 안의 일반 적을 버터 앞으로 모은다. 당기는 중에 공격하면 모인 적을 한꺼번에 내려친다. 발판도 고정한다.',curse:'몸이 쇠약해짐',remedy:'sword'},
