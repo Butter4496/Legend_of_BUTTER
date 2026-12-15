@@ -35,12 +35,12 @@ export function paintPose(c,k,v,row,i,hand){
    // before the bent knee opens. Opposite feet are half a cycle apart.
    const n=(walk.n+(sign<0?8:0))%16,w=walk.weight;
    const travel=[-1,-.82,-.58,-.32,0,.31,.62,.9,1,.98,.88,.61,.19,-.35,-.82,-1.04][n];
-   const heel=[0,0,0,0,0,0,0,0,0,2.3,5.5,8,9,7.8,5.4,2.2][n];
+   const heel=[0,0,0,0,0,0,0,0,0,3.2,7.8,11.4,13,11.8,8.3,3.5][n];
    const idle=84+sign*(side?6:8);
-   const active=side?84+sign*1.5+travel*(k?9.6:11.4):84+sign*(8+.8*Math.sin(n*Math.PI/8));
+   const active=side?84+sign*1.5+travel*(k?12.4:14.2):84+sign*(8+.8*Math.sin(n*Math.PI/8));
    toe=idle+(active-idle)*w;
    lift=heel*w;
-   bend=side?-Math.min(5,heel*.6)*w:sign*heel*.13*w;
+   bend=side?-Math.min(7,heel*.64)*w:sign*heel*.22*w;
   }else if(dash&&side)toe=sign<0?59:112;
   const slope=Math.abs(toe-x);
   const floor=dash&&sign===1?[193,183,191][i-17]:199-Math.min(2.5,slope*(k?.16:.11))-lift;
@@ -105,9 +105,9 @@ export function paintPose(c,k,v,row,i,hand){
  c.save();c.translate(84+dx,150+dy);c.rotate(angle);c.translate(-84,-150);
  if(walkingLegs){
   const w=side?(k?15:11):k?16:14;
-  const l=84-w,r=84+w;
+  const l=84-w,r=84+w+(walk&&side&&!k?2:0);
   const cut=new Path2D();cut.rect(-20,0,230,230);
-  cut.rect(l,hip,2*w,48);c.clip(cut,'evenodd');
+  cut.rect(l,hip,r-l,48);c.clip(cut,'evenodd');
  }
  if(side&&!k&&walkingLegs){
   // Clip the small, resting fingers on the far side at the apron seam.
@@ -116,7 +116,25 @@ export function paintPose(c,k,v,row,i,hand){
  }
  c.drawImage(v.tile,v.x,v.y,v.w,v.h);
  if(!back){
-  if(body?.dip>=8||i===1||hit||i===14||i===21){
+  if(walk?.weight>.5){
+   // The eyes smile above the board's open mouth. The far eye is
+   // foreshortened in K's three-quarter view and hidden in G's profile.
+   const eyes=side?k?[[71.5,127,4.2],[87,127,6.6]]:[[78,123,5.4]]:
+    k?[[74,127,7],[94,127,7]]:[[75,122,6.9],[94,122,6.9]];
+   for(const [x,y,r] of eyes){
+    c.save();c.translate(x,y);
+    c.scale(r/7,1);
+    fill('M-7.5 1 Q-8 -7 0 -7 Q8 -7 7.5 1 Q7 8 0 7 Q-7 8 -7.5 1','#fff3e9');
+    line('M-5.6 1.7 C-4.1 -3.9 3.7 -4.3 5.6 1.4',ink,k?2.95:2.65);
+    c.restore();
+   }
+   const cheeks=side?k?[[66,133,3.5],[97,134,5.9]]:[[87,130,6.2]]:
+    k?[[67,134,5.4],[101,134,5.4]]:[[68,129,5.5],[100,129,5.5]];
+   for(const [x,y,r] of cheeks){
+    oval(x,y,r,3.4,'#ff8a8390');
+    if(r>4)line('M'+(x-1.5)+' '+(y-.7)+' l-.8 1.4 m3.6 -1.4 l-.8 1.4','#ffddd4',.95);
+   }
+  }else if(body?.dip>=8||i===1||hit||i===14||i===21){
    const eyes=side?k?[[72,127,4.5],[87,127,6.5]]:[[78,123,5]]:k?[[74,127,6.8],[94,127,6.8]]:[[75,122,6.4],[94,122,6.4]];
    for(const [x,y,r] of eyes){
     oval(x,y,r,6.9,'#fff4ed');

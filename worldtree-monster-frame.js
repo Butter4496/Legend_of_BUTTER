@@ -1,4 +1,4 @@
-import {drawCharacterFrame} from './worldtree-sprites.js?v=flow354';
+import {drawCharacterFrame} from './worldtree-sprites.js?v=skip355';
 
 const cap=n=>Math.max(0,Math.min(1,n));
 

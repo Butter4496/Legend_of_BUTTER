@@ -72,28 +72,33 @@ export function walkingPosture(side,pose,design,sample){
  if(!design||pose<2||pose>5)return null;
  const {n,weight}=sample??cycle[(pose-2)*4];
  const t=n*Math.PI/8,beat=Math.cos(t),turn=Math.cos(t-.17)*weight;
- const bob=[.7,1.65,1.2,-.25,-2,-3.1,-2.75,-1.05][n%8];
- const tilt=side?-.058+.023*Math.cos(t-.53)+.008*Math.sin(2*t-1.1):.031*Math.cos(t-.46);
+ // Cushion the landing, then push up into a skipping step. Shoulder
+ // swing is once per stride, the vertical pulse is once per footfall.
+ const bob=[1.4,3.4,2.7,-.15,-3.4,-5.5,-4.5,-1.6][n%8];
+ const tilt=side?-.073+.037*Math.cos(t-.6)+.029*Math.sin(2*t-1.5):.068*Math.cos(t-.63);
  return {
   n,weight,turn,tilt:tilt*weight,
-  x:(side?-1.1-.48*Math.sin(t*2):1.55*beat)*weight,
-  y:weight===1?bob:weight*(2.5-1.3*weight)
+  x:(side?-1.5-.8*Math.sin(t*2):2.25*beat)*weight,
+  y:weight===1?bob:weight*(4.4-2.9*weight)
  };
 }
 export function walkingArms(side,up,pose,design,sample){
- const {x,y,turn,weight}=walkingPosture(side,pose,design,sample);
+ const {x,y,turn,weight,n}=walkingPosture(side,pose,design,sample);
  const k=design==='K';
  const arm=(sx,sy,angle,length)=>{
   sx+=x;sy+=y;
   return {sx,sy,x:Math.round(sx+Math.sin(angle)*length),y:Math.round(sy+Math.cos(angle)*length)};
  };
+ // Spread the arms on the upswing. Keep each wrist on the same
+ // short radius while the elbow swings through on the downbeat.
+ const spread=(.92-.14*Math.sin(n*Math.PI/4))*weight;
  if(side)return [
-  arm(k?72:75,(k?154:151)-turn,-.38-.32*weight-.54*turn,17),
-  arm(90+turn,(k?154:150)+turn,.59-.23*weight+.66*turn,17)
+  arm(k?72:75,(k?154:151)-turn,-.38-.58*spread-.77*turn,17),
+  arm(90+turn,(k?154:150)+turn,.59+.13*spread+1.02*turn,17)
  ];
  const front=sign=>{
   const reach=sign*turn;
-  return arm(84+sign*(13+reach),(k?153:149)-reach,sign*(.51+.11*weight+.16*reach),16+reach*3);
+  return arm(84+sign*(13+reach),(k?153:149)-reach,sign*(.51+1.01*spread+.17*reach),16+reach*3);
  };
  return up?[front(1),front(-1)]:[front(-1),front(1)];
 }

@@ -19,7 +19,7 @@ test('the G and K sheets are opt-in per library and never change the default lay
 
 for(const design of ['G','K'])test(design+' keeps the four steps, planted feet and shared two-hand grip in every direction',()=>{
  const {cell,height,foot,columns}=model01;
- const path=fileURLToPath(new URL('../assets/worldtree-plush/flow354/'+design+'.png',import.meta.url));
+ const path=fileURLToPath(new URL('../assets/worldtree-plush/skip355/'+design+'.png',import.meta.url));
  const pixels=execFileSync('convert',[path,'-alpha','extract','-depth','8','gray:-'],{maxBuffer:8*1024*1024});
  assert.equal(pixels.length,cell*columns*height*4);
  for(const [row,face] of ['down','left','right','up'].entries()){
@@ -115,7 +115,7 @@ test('the fine stride retains all four contacts, loops evenly and gathers the co
 
 for(const design of ['G','K'])test(design+' intermediate steps and stops stay on the floor and meet the mirrored hand',()=>{
  const {cell,height,foot}=model01;
- const file=fileURLToPath(new URL('../assets/worldtree-plush/flow354/steps/'+design+'.png',import.meta.url));
+ const file=fileURLToPath(new URL('../assets/worldtree-plush/skip355/steps/'+design+'.png',import.meta.url));
  const alpha=execFileSync('convert',[file,'-alpha','extract','-depth','8','gray:-'],{maxBuffer:4*1024*1024});
  const width=cell*stepFrames.length;
  assert.equal(alpha.length,width*height*4);
@@ -130,6 +130,30 @@ for(const design of ['G','K'])test(design+' intermediate steps and stops stay on
    let bottom=0;
    for(let y=foot-3;y<height;y++)for(let x=0;x<cell;x++)if(at(x,y)>127)bottom=y;
    assert.ok(Math.abs(bottom-foot)<=2,face+' sole '+index+' at '+bottom);
+  }
+ }
+});
+
+test('the happy skip has two cushioned rises, short outstretched arms and a gentle stop',()=>{
+ for(const design of ['G','K']){
+  const stride=Array.from({length:16},(_,n)=>stepSample(n/4));
+  const height=stride.map(s=>walkingPosture(false,s.pose,design,s).y);
+  assert.deepEqual(height.slice(0,8),height.slice(8));
+  assert.ok(Math.max(...height)-Math.min(...height)>=8);
+  for(const [n,s] of stride.entries()){
+   assert.ok(Math.abs(height[n]-height[(n+1)%16])<4);
+   const arms=walkingArms(false,false,s.pose,design,s);
+   assert.ok(arms[1].x-arms[0].x>=54);
+   for(const side of [true,false])for(const a of walkingArms(side,false,s.pose,design,s)){
+    assert.ok(Math.hypot(a.x-a.sx,a.y-a.sy)<=20);
+   }
+  }
+  for(const phase of [0,2]){
+   const widths=[.1,.5,.9].map(t=>{
+    const s=stepSample(phase,t),pair=walkingArms(false,false,s.pose,design,s);
+    return pair[1].x-pair[0].x;
+   });
+   assert.ok(widths[0]>widths[1]&&widths[1]>widths[2]);
   }
  }
 });

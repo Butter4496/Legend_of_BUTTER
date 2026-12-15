@@ -1,5 +1,5 @@
-import {stepSample,stepFrames} from './worldtree-butter-model.js?v=flow354';
-import {butterBlinks,blinkingSteps} from './worldtree-butter-blink.js?v=flow354';
+import {stepSample,stepFrames} from './worldtree-butter-model.js?v=skip355';
+import {butterBlinks,blinkingSteps} from './worldtree-butter-blink.js?v=skip355';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {propPainter} from './worldtree-sanctuary-art.js?v=ways8';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
