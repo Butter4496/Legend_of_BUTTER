@@ -17,7 +17,7 @@ import {archiveRooms} from './worldtree-archive.js?v=dungeons293';
 import {archiveFloor,archiveDoor,archiveProp,archiveUnder,archiveActor,archiveEffects} from './worldtree-archive-art.js?v=bounce356';
 import {expeditionFloor} from './worldtree-expedition-art.js?v=grove367';
 import {roadMarks,leadingRoad,roadPhase} from './worldtree-waymarks.js?v=bounce356';
-import {drawSignpost,destinationMemory,cartMarks} from './worldtree-waymark-art.js?v=vault360';
+import {drawSignpost,destinationMemory} from './worldtree-waymark-art.js?v=vault360';
 import {localBearings,nearbyToolMark,toolRubbing,lampFootsteps} from './worldtree-landmark-art.js?v=gather341';
 import {lanternLighting,lanternFixtures} from './worldtree-lantern-art.js?v=weave339';
 import {staffCounterCue,SLING_POSE_DURATION} from './worldtree-strikes.js?v=gale327';
@@ -364,17 +364,16 @@ export function renderer(canvas,art){
   mineUnderlay(c,s,art);sentryUnder(c,s);
   crossingFloor(c,s);secretUnder(c,s,m,quiet);mechanism(c,s,m,art);localBearings(c,s,quiet);
   const liftingGate=s.scene==='lake'&&s.events.some(e=>e.type==='push'&&e.seated);
-  if(roadMarks[s.scene]&&(routeState!==s||routeRevision!==s.revision||liftingGate)){
+  if(!s.expedition&&roadMarks[s.scene]&&(routeState!==s||routeRevision!==s.revision||liftingGate)){
    const current=roadPhase(s);
    if(routeState!==s||phase!==current){lead=leadingRoad(s);phase=current;}
    routeState=s;routeRevision=s.revision;
   }
-  if(routeState===s&&lead?.marks&&roadMarks[s.scene]?.includes(lead))cartMarks(c,lead);
   const memory=s.events.findLast(e=>e.type==='roadMemory'&&e.steps);
   if(memory&&s.clock>=memory.t+memory.delay)lampFootsteps(c,memory.steps,s.clock-memory.t-memory.delay,quiet);
   expeditionFloor(c,s,quiet);
   gatherUnder(c,s,p,quiet,art.butterLayout.design);
-  const stack=m.props.filter(o=>activeProp(s,o)).map(o=>({y:o.y,paint:()=>{object(c,s,art,o,quiet,lead,p);restMarker(c,s,o);}}));
+  const stack=m.props.filter(o=>activeProp(s,o)).map(o=>({y:o.y,paint:()=>{object(c,s,art,o,quiet,s.expedition?null:lead,p);restMarker(c,s,o);}}));
   cargoLayer(c,s,art,stack,quiet);
   stack.push(...secretActors(c,s,art,quiet));
   const rolling=cragActor(c,s,art,quiet);if(rolling)stack.push(rolling);
@@ -523,7 +522,7 @@ export function renderer(canvas,art){
    }
    if(e===offered)acquiredTreasure(c,art,e,p,s.face,age,quiet,treasureAt);
   }
-  if(!s.motion&&!s.events.some(e=>e.type==='acquire'))toolRubbing(c,art,nearbyToolMark(s),treasureAt,slingshot);
+  if(!s.expedition&&!s.motion&&!s.events.some(e=>e.type==='acquire'))toolRubbing(c,art,nearbyToolMark(s),treasureAt,slingshot);
   destinationMemory(c,s,p,quiet);lighting(c,s,m,p,quiet);c.setTransform(1,0,0,1,0,0);
   if(s.clock<s.recoveryUntil){
    c.save();c.globalAlpha=.48*Math.min(1,(s.recoveryUntil-s.clock)/.65);

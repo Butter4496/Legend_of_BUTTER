@@ -19,6 +19,7 @@ const crossroads=new Set(['witch','hub','southwall','freightCut','works','millRa
 // The notebook and the field agree on which entrance is currently useful.
 // The hints belong to the junction, not the single tile Butter stands on.
 export function leadingRoad(s){
+ if(s.expedition)return null;
  const signs=roadMarks[s.scene];if(!signs||!s.owned.length)return null;
  const {leg,task}=journalEntry(s);
  if(!leg.goal)return null;
@@ -42,7 +43,7 @@ export function roadPhase(s){
 // Keep this memory only during active play; loading a save starts a fresh exploration.
 const junctions=new WeakMap();
 export function rememberJunction(s,from){
- if(!crossroads.has(s.scene)||!s.owned.length)return;
+ if(s.expedition||!crossroads.has(s.scene)||!s.owned.length)return;
  const leg=milestone(s),stage=[leg.image,leg.goal,s.water.rubble,s.archive.water,s.archive.print,s.archive.clasps,s.witch.ring,s.court.glass,s.court.procession,s.root.cooled,s.root.crossed].join('/');
  let chapter=junctions.get(s);
  if(chapter?.stage!==stage){chapter={stage,places:new Map()};junctions.set(s,chapter);}
@@ -55,6 +56,7 @@ export function rememberJunction(s,from){
  place.recalled=true;s.events.push({type:'roadMemory',t:s.clock,delay:.45,life:3.8,steps:path.slice(0,4)});
 }
 export function staffBearing(s,trial=null){
+ if(s.expedition)return null;
  const {leg,task}=journalEntry(s,trial);
  if(!leg.goal&&!trial)return null;
  const slide=slabLineTo(s,task);

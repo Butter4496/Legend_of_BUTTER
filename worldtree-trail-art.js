@@ -191,6 +191,25 @@ function sceneryBehind(c,map,art){
  }else if(id==='freightCut')railViaduct(c,art);
 
 }
+// The south landing shares the iron deck's rivets. Carry the material
+// through the riverbank so the branch reads as a walkable junction.
+function foundryLanding(c){
+ c.save();c.translate(12.5*T,13*T);
+ const b=brush(c);
+ b.path('M-20 -8H20V40L15 50H-15L-20 40Z','#565470','#50415a',1.4);
+ for(let i=0;i<4;i++){
+  const y=i*13-8;
+  b.box(-17,y,34,13,2,i%2?'#a4a6b6':'#aeb4c4','#635c74',1);
+  b.box(-15,y+1,30,1.8,.8,'#e7dcd5');
+  for(const side of [-1,1])b.oval(side*12.5,y+6.5,1.4,1.5,'#645b72','#dcd3cf',.7);
+ }
+ for(const side of [-1,1]){
+  b.box(side*17-2,-9,4,48,1.8,'#8c8399','#594f65',.95);
+  b.box(side*17-3.7,-11,7.4,11,2,'#c78851','#643e55',.9);
+  b.box(side*17-3,-10,6,3,1,'#ffdb90');
+ }
+ c.restore();
+}
 function bridge(c,id,x0,x1,top,h,art){
  if(masonryBridge(c,art,id,x0,x1,top,h))return;
  const bottom=top+h;
@@ -250,7 +269,7 @@ export function trailFloor(c,map,art){
  if(id==='freightCut')drawVerges(c,map,art);
  if(id==='southwall')bridge(c,id,9*T+5,14*T-5,8*T+1,T-1,art);
  else if(id==='freightCut'){
-  bridge(c,id,10*T-2,15*T+3,11*T+1,2*T-2,art);
+  bridge(c,id,10*T-2,15*T+3,11*T+1,2*T-2,art);foundryLanding(c);
   mooringNotch(c,10*T+18,5.5*T,'right');mooringNotch(c,14*T+14,5.5*T,'left');
   // The line from the actual brake winds back along the masonry on the upper bank.
   stroke(c,[[16.5*T,4.8*T],[16.8*T,3.5*T],[18.1*T,2.8*T],[22.5*T,2.8*T],[25*T,3.3*T]],'#697d77',2);

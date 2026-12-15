@@ -78,14 +78,16 @@ export function mapBook(panel,drawWorld,stamp){
   el('clearSupply').hidden=!supplyId;
   const exits=mapExits(state,place),chosen=exits.find(e=>e.id===selected);
   const slide=pinned&&place===state.scene&&slabLineTo(state,pinned);
-  const walking=!guide&&!slide&&!pinned?pencilRoute(state,place,chosen):null;
+  const explore=state.expedition&&!pinned&&!guide;
+  const walking=!explore&&!guide&&!slide&&!pinned?pencilRoute(state,place,chosen):null;
   // Use the same owned-tool route as resupply. Keep special sluice/slab and
   // locked-door approaches; an ordinary open exit can require the Bow too.
-  const trip=guide||slide?null:pinned?pencilTrip(state,place,pinned):
+  const trip=explore||guide||slide?null:pinned?pencilTrip(state,place,pinned):
    !walking&&chosen&&!chosen.locked&&!chosen.sluice?pencilTrip(state,place,chosen.door,false):null;
   const route=guide?guide.path:slide?[slide.from,...slide.cells]:trip?.path??walking,crossing=guide?.crossing??trip?.crossing;
   marks=drawLocalMap(canvas,state,place,exits,selected,route,art,pinned,!!slide,crossing);
   el('localLegend').textContent=place===state.scene?'붉은 화살은 버터 · 번호를 누르면 출입구까지의 길이 보인다.':'번호는 이곳의 출입구 · 가 본 곳의 지도를 이어서 펼 수 있다.';
+  if(explore)el('localLegend').textContent='번호는 출입구 · 붉은 화살은 지금 버터가 있는 곳';
   if(pinned)el('localLegend').textContent=pinned.rest?'하트는 선택한 회복 자리 · 붉은 화살은 버터':'깃발은 '+(pinned.side?'곁에서 할 일':'이번 목적지')+' · 붉은 화살은 버터';
   if(guide)el('localLegend').textContent=(guide.exit?'깃발은 보충하러 갈 출입구':'깃발은 선택한 보충 장소')+' · 붉은 화살은 버터';
   if(crossing)el('localLegend').textContent='점선은 걸어갈 길 · 금색 화살은 활로 건널 구간 · 붉은 화살은 버터';
@@ -123,7 +125,8 @@ export function mapBook(panel,drawWorld,stamp){
   }
   if(!chosen)return;
   const d=el('routeInk'),walk=place===state.scene;
-  if(chosen.sluice)d.textContent=walk&&route?'돌추를 받침에 밀면 점선 너머의 수문이 열린다.':'출입구로 가는 길에 수문이 내려와 있다.';
+  if(explore)d.textContent=chosen.direction+' 출입구 · '+(chosen.locked?'닫힘':chosen.known?'가 본 길':'가 보지 않은 길');
+  else if(chosen.sluice)d.textContent=walk&&route?'돌추를 받침에 밀면 점선 너머의 수문이 열린다.':'출입구로 가는 길에 수문이 내려와 있다.';
   else if(!walk)d.textContent=chosen.direction+' 출입구 · '+(chosen.locked?'잠겨 있다.':chosen.known?'걸어 본 길이다.':'아직 걸어 보지 않았다.');
   else if(state.glide)d.textContent='돌판이 멎으면 거기서 걸어갈 길을 볼 수 있다.';
   else if(crossing)d.textContent=crossingText(crossing,route,chosen.direction+' 출입구로');

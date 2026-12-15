@@ -10,14 +10,18 @@
 <link rel="stylesheet" href="worldtree-camera317.css?v=camera317">
 <script type="importmap">
 {"imports":{
- "./worldtree-journey.js?v=shed342":"./worldtree-journey.js?v=grove367",
- "./worldtree-journey.js?v=vault360":"./worldtree-journey.js?v=grove367",
- "./worldtree-signposts.js?v=sign288":"./worldtree-signposts.js?v=bends365",
- "./worldtree-map-layout.js?v=stairs361":"./worldtree-map-layout.js?v=bends365",
- "./worldtree-journey-trails.js?v=gather341":"./worldtree-journey-trails.js?v=bends365",
- "./worldtree-waymark-art.js?v=vault360":"./worldtree-waymark-art.js?v=bends365",
- "./worldtree-mine.js?v=gather341":"./worldtree-mine.js?v=gate365",
- "./worldtree-journey-art.js?v=vault360":"./worldtree-journey-art.js?v=grove367",
+ "./worldtree-return.js?v=voices189":"./worldtree-return.js?v=journal367",
+ "./worldtree-itinerary.js?v=bounce356":"./worldtree-itinerary.js?v=journal367",
+ "./worldtree-waymarks.js?v=bounce356":"./worldtree-waymarks.js?v=journal367",
+ "./worldtree-map-book.js?v=vault360":"./worldtree-map-book.js?v=journal367",
+ "./worldtree-journey.js?v=shed342":"./worldtree-journey.js?v=journal367",
+ "./worldtree-journey.js?v=vault360":"./worldtree-journey.js?v=journal367",
+ "./worldtree-signposts.js?v=sign288":"./worldtree-signposts.js?v=journal367",
+ "./worldtree-map-layout.js?v=stairs361":"./worldtree-map-layout.js?v=journal367",
+ "./worldtree-journey-trails.js?v=gather341":"./worldtree-journey-trails.js?v=journal367",
+ "./worldtree-waymark-art.js?v=vault360":"./worldtree-waymark-art.js?v=journal367",
+ "./worldtree-mine.js?v=gather341":"./worldtree-mine.js?v=journal367",
+ "./worldtree-journey-art.js?v=vault360":"./worldtree-journey-art.js?v=journal367",
  "./worldtree-foe-hurt.js?v=combat201":"./worldtree-foe-hurt.js?v=hit365",
  "./worldtree-impact-art.js?v=weave339":"./worldtree-impact-art.js?v=hit365",
  "./worldtree-river-art.js?v=bounce356":"./worldtree-river-art.js?v=hit365",
@@ -25,7 +29,7 @@
  "./worldtree-patrol-art.js?v=bounce356":"./worldtree-patrol-art.js?v=hit365",
  "./worldtree-sprites.js?v=bounce356":"./worldtree-sprites.js?v=lids366",
  "./worldtree-butter-expression.js?v=smile364":"./worldtree-butter-expression.js?v=lids366",
- "./worldtree-relic-dungeon-art.js?v=vault360":"./worldtree-relic-dungeon-art.js?v=duel363",
+ "./worldtree-relic-dungeon-art.js?v=vault360":"./worldtree-relic-dungeon-art.js?v=journal367",
  "./worldtree-relic-dungeons.js?v=weave339":"./worldtree-relic-dungeons.js?v=duel363",
  "./worldtree-relic-dungeons.js?v=stairs361":"./worldtree-relic-dungeons.js?v=duel363",
  "./worldtree-relic-dungeons.js?v=vault360":"./worldtree-relic-dungeons.js?v=duel363",
@@ -33,16 +37,16 @@
  "./worldtree-art-library.js?v=carry358":"./worldtree-art-library.js?v=duel363",
  "./worldtree-journey-scenery.js?v=gather341":"./worldtree-journey-scenery.js?v=cast363",
  "./worldtree-roots-art.js?v=bounce356":"./worldtree-roots-art.js?v=props362",
- "./worldtree-trail-art.js?v=gather341":"./worldtree-trail-art.js?v=props362",
+ "./worldtree-trail-art.js?v=gather341":"./worldtree-trail-art.js?v=journal367",
  "./worldtree-mire-art.js?v=gather341":"./worldtree-mire-art.js?v=props362",
  "./worldtree-mine-art.js?v=gather341":"./worldtree-mine-art.js?v=props362",
  "./worldtree-environment-art.js?v=petal334":"./worldtree-environment-art.js?v=props362",
- "./worldtree-journey-world.js?v=gather341":"./worldtree-journey-world.js?v=grove367",
- "./worldtree-journey-world.js?v=purpose316":"./worldtree-journey-world.js?v=grove367",
+ "./worldtree-journey-world.js?v=gather341":"./worldtree-journey-world.js?v=journal367",
+ "./worldtree-journey-world.js?v=purpose316":"./worldtree-journey-world.js?v=journal367",
  "./worldtree-vault-details.js?v=vault360":"./worldtree-vault-details.js?v=stairs361"
 }}
 </script>
-<script type="module" src="worldtree-journey-ui.js?v=gate365"></script>
+<script type="module" src="worldtree-journey-ui.js?v=journal367"></script>
 </head>
 <body>
 <main aria-label="버터와 여섯 보물" aria-busy="true">
@@ -85,7 +89,7 @@
   <div class="chapterLeaf"><div class="chapterArt"><canvas id="chapterImage" width="64" height="64" aria-hidden="true"></canvas><canvas id="chapterSeal" width="32" height="27" role="img"></canvas></div>
    <div class="chapterWords"><p id="chapterPlace"></p><h2 id="chapterTitle"></h2><p id="mission"></p></div></div>
   <div class="notebookBag"><span id="total"></span><div id="supplies" hidden><span id="wallet"></span><button id="eatApple" hidden>사과 먹기 · 체력 +1</button><button id="eat" hidden>우유빵 먹기</button><button id="supplyMap" hidden>보충할 곳 보기</button></div><p id="flaskHelp" hidden></p></div>
-  <div class="nextStep"><h3>다음 목적지</h3><p id="objective"></p></div>
+  <div class="nextStep"><h3 id="noteHeading">다음 목적지</h3><p id="objective"></p></div>
   <div class="noteTools"><button id="taskMap">지도에서 보기</button><button id="hint">겨우살이에게 전음하기</button></div>
   <p id="answer" role="status" hidden></p>
   <div id="localSide" hidden><span>이곳에서 할 일</span><button id="sideMap"></button><p id="sideReward" hidden></p></div>

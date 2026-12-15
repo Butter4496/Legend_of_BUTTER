@@ -1,3 +1,4 @@
+import {fieldNote,clockNote} from './worldtree-field-notes.js?v=journal367';
 import {restoreExpedition,briars,behindThicket,fireflower,bloom} from './worldtree-expedition.js?v=grove367';
 import {castHook,cancelHook,advanceHook,takeGathered} from './worldtree-rope-combat.js?v=gather341';
 import {resumeRelay} from './worldtree-relic-relay.js?v=var330';
@@ -262,7 +263,7 @@ function receive(s,id){
  if(SCENES[s.scene].relicDungeon)s.dungeons.earned.add(id);
  s.owned.push(id);if(id==='staff'&&s.dungeons)setLantern(s,true);equip(s,id);s.pickupAt=s.clock;
  const dungeonGift=SCENES[s.scene].relicDungeon?.part==='treasure'?{sword:'화로에 놓인 이프리트의 검을 두 손으로 들었다. 낯선 자의 활이 검의 무게를 덜어 준다.',rope:'말려 있던 밧줄이 손목에 감겼다. 이프리트의 검이 밧줄의 쇠약을 막아 준다.',shroud:'세 유령의 바느질 자국이 남은 수의를 어깨에 둘렀다. 밧줄이 천의 부작용을 붙잡아 준다.',crown:'에르핀이 맡긴 왕관을 받침대에서 들어 올렸다. 지팡이의 어둡던 빛도 맑게 돌아온다.'}[id]:null;
- event(s,'roadMemory',{delay:1.65,life:4.45});event(s,'acquire',{id,from,side:source&&source.x>s.p.x?-1:1});cue(s,dungeonGift??{staff:'겨우살이　“이건 마카샤의 지팡이야. 그… 우로스는 내가 꺼내 버렸어. 나머지 다섯 보물도 모아야 해. 버터, 도와줄래?”',bow:'버터가 나무 고무줄총을 집어 들었다. 초대 인간이 엘드르에게 장난치려고 만든 낯선 자의 활이다.',sword:'이프리트　“하핫! 이 몸의 검을 빌려주지! 우로스한테… 한 방 제대로 보여 주라고!”',rope:'벨리타　“무사했구나, 버터여. 이 밧줄은 그대에게 맡기마. 돌아오는 길에도 놓지 말거라.”',shroud:'베루　“하하! 이제야 한 벌 됐네! 버터, 이건 빌려주는 거야. 꼭 돌려줘야 한다?”',crown:s.court.met?'에르핀　“어? 버터였어?! 아까 케이크 배달 왔냐고 한 게 너였구나! 자, 내 왕관! 잘 부탁해!”':'에르핀　“버터! 이제 얼굴이 제대로 보이잖아! 이 왕관, 네가 좀 맡아 줘. 꼭 잘 써야 해!”'}[id],id==='staff'||id==='crown'||id==='bow'?6.6:4.4);
+ event(s,'acquire',{id,from,side:source&&source.x>s.p.x?-1:1});cue(s,dungeonGift??{staff:'겨우살이　“이건 마카샤의 지팡이야. 그… 우로스는 내가 꺼내 버렸어. 나머지 다섯 보물도 모아야 해. 버터, 도와줄래?”',bow:'버터가 나무 고무줄총을 집어 들었다. 초대 인간이 엘드르에게 장난치려고 만든 낯선 자의 활이다.',sword:'이프리트　“하핫! 이 몸의 검을 빌려주지! 우로스한테… 한 방 제대로 보여 주라고!”',rope:'벨리타　“무사했구나, 버터여. 이 밧줄은 그대에게 맡기마. 돌아오는 길에도 놓지 말거라.”',shroud:'베루　“하하! 이제야 한 벌 됐네! 버터, 이건 빌려주는 거야. 꼭 돌려줘야 한다?”',crown:s.court.met?'에르핀　“어? 버터였어?! 아까 케이크 배달 왔냐고 한 게 너였구나! 자, 내 왕관! 잘 부탁해!”':'에르핀　“버터! 이제 얼굴이 제대로 보이잖아! 이 왕관, 네가 좀 맡아 줘. 꼭 잘 써야 해!”'}[id],id==='staff'||id==='crown'||id==='bow'?6.6:4.4);
 }
 function pushStoreroomDoor(s){
  if(s.rig.compass)return;
@@ -339,7 +340,7 @@ function enter(s,door){
  s.checkpoint={...s.p};renewPatrol(s,s.scene);populateField(s);
  if(s.scene==='palaceGarden')s.court.inside=true;
  if(door.finish&&!s.returned){
-  s.returned=true;event(s,'roadMemory',{life:3});cue(s,'서쪽 작업구로 나왔다. 수레바퀴 자국 너머로 대폭포가 보인다. 흰 턱을 향해 돌진하면 건널 수 있다.',5);return;
+  s.returned=true;cue(s,'돌진으로 시간문을 뚫자 멎었던 물레가 돌아간다. 폭포 소리가 들린다.',3.2);return;
  }
  if(SCENES[s.scene].relicDungeon){cue(s,SCENES[s.scene].name,2);return;}
  if(first&&secretId(s.scene)){cue(s,secretLead(s)[1],4.2);return;}
@@ -349,8 +350,9 @@ function enter(s,door){
  if(first&&s.scene==='archiveHall'){cue(s,'겨우살이　“저 안에… 내가 펼친 책이 있어. 아직도 타고 있네.”',4.4);return;}
  if(first&&s.scene==='firstLeaf'){cue(s,'겨우살이　“저 책이야. 그… 손을 뗐는데도 혼자 책장을 넘겼어.”',4);return;}
  if(TRANSMISSIONS[region]&&!s.heard.has(region)&&!SCENES[s.scene].trail){
-  const line=s.scene==='entry'?hint(s):TRANSMISSIONS[region];
-  s.heard.add(region);cue(s,'겨우살이　“'+line+'”',5.6);
+  s.heard.add(region);
+  if(s.scene==='entry')cue(s,SCENES[s.scene].name,1.7);
+  else cue(s,'겨우살이　“'+TRANSMISSIONS[region]+'”',5.6);
  }else{cue(s,SCENES[s.scene].name,1.7);}
 }
 function lockedText(s,p){
@@ -399,8 +401,8 @@ function lockedText(s,p){
  if(SLUICES[s.scene]&&same(p,SLUICES[s.scene].groove[s.water[s.scene]]))return weightHint(s);
  if(door?.water==='lake'||s.scene==='lake'&&same(p,SLUICES.lake.gate))return '수문 아래 물살이 거세다. 쇠줄이 호숫가 돌추까지 이어져 있다.';
  if(door?.water==='hearth'||s.scene==='hearth'&&same(p,SLUICES.hearth.gate))return '물막이가 내려와 있다. 위쪽 돌추 곁에 받침이 보인다.';
- if(s.scene==='falls'&&fordGap(p))return has(s,'bow')?'맞은편 흰 돌을 바라보고 활로 질주하자.':'물살이 세다. 건너편 흰 돌까지 한달음에 가야 한다.';
- if(door?.trace)return !s.rig.exposed?'셔터가 잠겨 있어. 왼쪽 아래 권양기 덮개를 열어 봐.':hint(s,true);
+ if(s.scene==='falls'&&fordGap(p))return has(s,'bow')?'흰 돌 양쪽에 깃털 자국이 한 쌍씩 나 있다.':'물살이 세다. 건너편 흰 돌까지 한달음에 가야 한다.';
+ if(door?.trace)return '셔터에 걸린 쇠줄이 권양기까지 이어져 있다.';
  if(door?.needs==='staff')return '겨우살이가 입구에서 지팡이를 건네려 한다.';
  if(door?.needs==='rope')return '종각 아래 판자가 흔들린다. 벨리타가 붉은 줄을 감고 있다.';
  if(witchSolid(s,p)){
@@ -408,8 +410,8 @@ function lockedText(s,p){
   return has(s,'rope')?'발판이 둑에서 떨어져 흔들린다. 움직이는 끝 고리에 밧줄을 걸어 보자.':'판자가 흔들려 가로지를 수 없다. 끝에 밧줄을 걸 고리가 달렸다.';
  }
  if(door?.needs==='bow')return '틈 너머에 황동못이 박힌 발판이 있다. 오두막 창고의 활이라면 닿을 듯하다.';
- if(door?.latch==='main')return '안쪽에서 빗장을 걸었다. 오른편 발굴구로 들어가 보자.';
- if(SCENES[s.scene].gate&&same(SCENES[s.scene].gate.p,p))return s.scene==='entry'?hint(s,true):'철문이 닫혔다. 발판에 다시 올라서면 열린다.';
+ if(door?.latch==='main')return '빗장이 안쪽에서 걸렸다. 지하의 철문과 연결된 사슬이다.';
+ if(SCENES[s.scene].gate&&same(SCENES[s.scene].gate.p,p))return s.scene==='entry'?clockNote(s,returnLineTaut(s)):'발판의 불이 다 꺼지자 철문이 닫혔다.';
 }
 const yieldsToImpact=o=>o?.kind==='shoveBarrier'||o?.kind==='passStone'||o?.kind==='secretSeal'&&o.secret==='bow';
 // The same loose objects give way to a shoulder, dash or a real staff contact.
@@ -577,13 +579,7 @@ function finishStep(s){
  const verge=roadVergeAt(map,s.p);
  if(verge&&verge.face===m.face&&!exitLocked(s,verge)){enter(s,verge);return;}
  if(!m.dash&&gate&&same(s.p,gate.plate)&&!s.latches.has(gate.id))event(s,'plate',{at:s.p});
- // The walk to the gate outlasts its timer. Show the live route at the
- // cable junction, including after loading a save without the first call.
- if(!m.dash&&s.scene==='entry'&&!s.latches.has('main')){
-  const junction=s.p.x===gate.plate.x&&s.p.y===WINCH.drum.y&&m.face==='up';
-  if(junction&&!s.rig.exposed)event(s,'rigTug',{life:2.3});
-  if((junction||same(s.p,gate.plate))&&s.clock>=s.messageUntil)cue(s,hint(s));
- }
+ if(!m.dash&&gate?.id==='main'&&same(s.p,gate.plate)&&!s.rig.open)event(s,'rigTug',{life:2.3});
 }
 function facesCrossing(s){
  const dir=DIRECTIONS[s.face];
@@ -1204,7 +1200,7 @@ function inspectObject(s,obj){
  if(obj?.kind==='crownGuard'){equipAndUse(s,'crown');return;}
  if(obj?.useAttack==='sling'){
   if(s.dungeons&&!s.purse.stones){
-   gatherStones(s,1);cue(s,'장치 앞에 떨어진 짱돌을 주웠다. 새총으로 맞혀 보자.',2.3);return;
+   gatherStones(s,1);cue(s,'장치 앞에 떨어진 짱돌을 주웠다.',2.3);return;
   }
   const readyAt=Math.max(s.shotReady,s.attackReady);
   if(readyAt>s.clock)s.buffer={shot:true,at:{...s.p},face:s.face,readyAt};else shoot(s);
@@ -1273,8 +1269,13 @@ function inspectObject(s,obj){
  default:cue(s,obj.label+' · 다음 여정에서 이어지는 길이다.');
  }
 }
-// The first transmission points at something visible; the second describes the input.
+// Campaign notes describe what Butter has seen. Isolated practice scenes
+// can still supply their own control help without marking the main journey.
 function lead(s){
+ if(s.expedition&&!bossWhisperId(s)){
+  const map=SCENES[s.scene],note=fieldNote(s,map,returnLineTaut(s));
+  return [note,note,note];
+ }
  const boss=bossWhisperId(s);
  if(boss)return [boss==='uros'?'프론티어 우로스와 맞서기':RELIC_DUNGEONS[boss].boss+'와 맞서기',bossWhisper(s),bossWhisper(s,true),s.p.x,s.p.y];
  const dungeon=relicHint(s,SCENES[s.scene]);if(dungeon)return dungeon;
@@ -1295,15 +1296,10 @@ function lead(s){
   const road=SCENES.hub.exits.find(e=>e.to===(sword?'witch':'southwall')&&e.road);
   return sword?['서쪽의 마녀 왕국 입구로 돌아가기','처음 만났던 입구도 이 검이라면 열 수 있어.','광장에서 서쪽 들길로 가서 무너진 아치를 찾아.',road.x,road.y]:['남쪽 길로 모나티엄 발굴장에 가기','광장의 나뭇잎 문양 아래로 수레 자국이 나 있어.','왕궁을 등지고 광장에서 남쪽 흙길로 내려가.',road.x,road.y];
  }
- if(s.scene==='works')return s.returned||sword?['서쪽 물길을 따라 정령산 대폭포로 가기','작업구 왼쪽의 작은 폭포에 수레 길이 닿아.','서쪽 물가 이정표 바로 아래로 나가.',1,6]:['공사장 오른쪽 선로 끝의 계단으로','울타리 앞에서 오른쪽으로 이어진 길이 보여?','광차 이정표 아래에서 오른쪽으로 가. 황금색 표시를 따라 아래로 꺾으면 선로 끝에 계단이 있어.',19,12];
+ if(s.scene==='works')return s.returned||sword?['정령산 대폭포 · 물레 여울','작업구에서 물소리가 나.','수레 자국에 물이 튀어.',1,6]:['프로스트 노바 발굴구','땅 밑에서 쇳소리가 들려.','작업구 둘이 같은 사슬에 매달려 있어.',19,12];
  if(s.scene==='entry'){
-  if(s.latches.has('main'))return ['시간문 너머 계단으로 지상 작업구에 귀환하기','열어 둔 문 위로 바람이 들어와.','북쪽 계단으로 올라가면 서쪽 작업구야.',12,2];
-  if(returnLineTaut(s))return ['황동 발판에서 활로 북쪽 시간문 통과하기','이제 발판에서 북쪽으로 질주해 봐.','황동 발판 위에서 북쪽을 보고 활로 질주해.',12,10];
-  if(Number.isFinite(s.pinAt))return ['동쪽 셔터가 올라가면 광차 분기장으로 가기','제동추가 내려가고 있어. 쇠줄 끝의 셔터를 봐.','추가 멎으면 권양기 오른쪽 위 셔터로 들어가.',21,8];
-  if(s.rig.open&&bow)return ['동쪽 셔터를 거쳐 정비교의 손잡이로 가기','쇠줄이 느슨해. 정비교에서 당겨야겠어.','동쪽 셔터 너머 정비교의 손잡이를 돌리거나 배출구의 돌추를 내려 봐.',21,8];
-  if(s.rig.open)return ['동쪽 셔터를 거쳐 광차 분기장으로 가기','오른쪽 위 셔터가 열렸어. 광차를 찾으러 가자.','시간문은 나중에 지나가자. 동쪽에 열린 셔터로 들어가 봐.',21,8];
-  if(s.rig.exposed)return ['새총으로 창살 안쪽 제동핀 맞히기','권양기 오른쪽에 금 간 핀이 보여? 창살 아래로 가 봐.','창살 바로 아래에서 위를 보고 새총으로 제동핀을 맞혀 봐.',WINCH.pin.x,WINCH.pin.y];
-  return ['동쪽 권양기 덮개 열기','걸어서는 시간문을 못 지나가. 오른쪽 권양기를 살펴봐.','시간문은 나중에 지나가자. 발판 아래에서 오른쪽으로 가서 권양기 덮개를 열어 봐.',WINCH.drum.x,WINCH.drum.y];
+  const note=clockNote(s,returnLineTaut(s)),at=s.latches.has('main')?{x:12,y:2}:returnLineTaut(s)?{x:12,y:10}:s.rig.open?{x:21,y:8}:s.rig.exposed?WINCH.pin:WINCH.drum;
+  return [s.latches.has('main')?'지상 작업구':Number.isFinite(s.pinAt)?note:'시간문과 권양기',note,note,at.x,at.y];
  }
  if(s.scene==='cache'){
   if(bow)return ['동쪽 정비 통로로 가기','활을 쥐니 하역대 동쪽의 좁은 문을 열 수 있겠어.','하역대를 지나 오른쪽 위 통로로 가.',22,7];
@@ -1315,7 +1311,7 @@ function lead(s){
  if(s.scene==='gallery'&&!s.trails.oreChute&&s.p.x>=17&&dist(s.p,barriers.gallery)<=4)return ['금 간 판자를 열고 시간문 앞으로','널빤지 뒤에 쇠줄이 달린 돌추가 걸려 있어.','금 간 널빤지를 지팡이로 치거나 몸으로 밀어 봐. 판자가 떨어지면 레일을 따라 내려가.',21,8];
  if(s.scene==='gallery')return s.latches.has('practice')?['북쪽 통로를 통해 처음 본 시간문으로 돌아가기','철판이 걸리자 북쪽 통로에서도 소리가 났어.','정비교 동쪽 손잡이에서 북쪽 계단으로 가.',20,4]:['끊어진 정비교를 건너 손잡이 돌리기','양쪽의 황동못이 마주 보는 한 줄만 턱이 온전해.','서쪽 끝 황동못에서 오른쪽을 보고 활로 질주한 다음 손잡이를 조사해.',s.p.x<13?9:15,s.p.x<13?8:9];
  if(s.scene==='falls'){
-  if(!bow)return ['흰 여울을 기억하고 모나티엄에서 활 찾기','멀리 뛰어야겠어. 모나티엄에서 느낀 보물의 기척부터 찾아보자.','공사장으로 돌아가 오른쪽 선로 끝의 계단으로 내려가.',23,10];
+  if(!bow)return ['흰 여울을 기억하고 모나티엄에서 활 찾기','멀리 뛰어야겠어. 모나티엄에서 느낀 보물의 기척부터 찾아보자.','발굴구 계단이 공사장과 이어져 있어.',23,10];
   const row=FORD.rows.reduce((a,b)=>Math.abs(s.p.y-a)<Math.abs(s.p.y-b)?a:b);
   return s.p.x>=FORD.east?['폭포의 흰 여울을 활로 건너기','물보라 사이로 마주 보는 흰 돌이 보여. 위아래 두 줄 모두 맞은편까지 닿아.','가까운 흰 턱에서 서쪽을 바라보고 활로 질주해.',FORD.east,row]:['폭포 서쪽 길에서 정령호수로 들어가기','흰 바위 너머 낮은 숲길에서 물안개가 흘러 와.','서쪽 바위 사이 통로로 나가.',1,6];
  }
@@ -1335,4 +1331,4 @@ function lead(s){
 export function localTask(s){const [title,observe,detail,x,y]=lead(s);return {title,observe,detail,x,y};}
 export const objective=s=>lead(s)[0];
 export const hint=(s,detail=false)=>lead(s)[detail?2:1];
-export function clue(s){const l=lead(s);return {x:l[3],y:l[4]};}
+export function clue(s){if(s.expedition)return null;const l=lead(s);return {x:l[3],y:l[4]};}

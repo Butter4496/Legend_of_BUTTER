@@ -13,9 +13,8 @@ import {speechBubbles,speechLine} from './worldtree-speech.js?v=shed342';
 import {fieldNotices} from './worldtree-field-notices.js?v=shed342';
 import {sumpActionLabel} from './worldtree-sump-view.js?v=cycles308';
 import {freightActionLabel} from './worldtree-freight-status.js?v=gather341';
-import {rememberJunction} from './worldtree-waymarks.js?v=bounce356';
 import {scoreFor} from './worldtree-score.js?v=audio232';
-import {chapterMemory} from './worldtree-return.js?v=voices189';
+import {chapterMemory,winterReply} from './worldtree-return.js?v=voices189';
 import {notebookSeal} from './worldtree-waymark-art.js?v=vault360';
 import {quickGear} from './worldtree-quick-gear.js?v=gather341';
 import {bindTouchControls} from './worldtree-touch.js?v=weave339';
@@ -26,7 +25,7 @@ import {journalEntry} from './worldtree-itinerary.js?v=bounce356';
 import {practiceIndex,chapterIllustration} from './worldtree-notebook.js?v=vault360';
 import {mapBook} from './worldtree-map-book.js?v=vault360';
 import {supplyPlaces} from './worldtree-resupply.js?v=bounce356';
-import {SAVE,game,loadCampaign,progress,position,pressDirection,tick,use,groundRush,quickBowState,quickBow,interact,nearby,attack,primaryWeapon,toggleLantern,shoot,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked,hint} from './worldtree-journey.js?v=vault360';
+import {SAVE,game,loadCampaign,progress,position,pressDirection,tick,use,groundRush,quickBowState,quickBow,interact,nearby,attack,primaryWeapon,toggleLantern,shoot,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=vault360';
 import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-world.js?v=gather341';
 import {createArtLibrary,renderer,atlas,regionStamp,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=vault360';
 import {screenDensity} from './worldtree-render-density.js?v=quality314';
@@ -193,14 +192,13 @@ function trialRun(chapter){
   run.message='대폭포 여울 · 맞은편으로 건너기';run.messageUntil=4;return run;
  }
  const run=game({v:1,scene:'entry',p:{x:12,y:11},face:'up',owned:['staff'],equipped:'staff',heard:['dig']});
- run.message=hint(run);run.messageUntil=4;
+ run.message='지하 유적 · 기계 소리가 난다.';run.messageUntil=4;
  return run;
 }
 const trialParam=new URLSearchParams(location.search).get('trial');
 const requestedTrial=trialParam==='neti'?'oldhome':trialParam;
 let trial=puzzleId(requestedTrial)||relicTrialId(requestedTrial)||['hook','ambush','sentry','oldhome','chute','library','folio','trailhead','mine','lake','field','witch','marsh','palace','roots','uros','roads','freight','cave','patrol','yard','relief','pass','crag','thorn','glass','orchard','staff','sluice'].includes(requestedTrial)?requestedTrial:null;
 let s=trial?trialRun(trial):campaign;
-if(!trial)rememberJunction(s,null);
 let shownPrimary;
 let selectedItem,hintDepth=0,hpShown=-1,maxShown=-1,lastWound=null,flaskShown,chargeShown=-1,slingShown=-1,lastRecovery=null,lastCrownRest=null;
 const art=createArtLibrary(new URLSearchParams(location.search).get('butter')??'G'),fieldStage=cv.parentElement,arrival=$('arrival');
@@ -483,9 +481,9 @@ function journal(){
  set('location',SCENES[s.scene].name);set('chapterPlace',heading.place);set('chapterTitle',heading.title);
  set('mission',trial?'구간 체험 중 · 원래 모험은 수첩에서 다시 이어갈 수 있다.':chapterMemory(s));
  chapterIllustration($('chapterImage'),art,heading.image);
- $('chapterSeal').hidden=!!trial&&trial!=='trailhead';if(!$('chapterSeal').hidden)notebookSeal($('chapterSeal'),s);
- set('objective',entry.task.title);set('total','소지한 보물　'+s.owned.length+' / 6');
- $('taskMap').hidden=!!bossWhisperId(s)||!entry.leg.goal&&!entry.local&&!trial;set('sideMap',entry.side?.title??'');$('localSide').hidden=!entry.side;
+ $('chapterSeal').hidden=!!entry.field||!!trial&&trial!=='trailhead';if(!$('chapterSeal').hidden)notebookSeal($('chapterSeal'),s);
+ set('noteHeading',entry.field?'버터의 관찰':'다음 목적지');set('objective',entry.task.title);set('total','소지한 보물　'+s.owned.length+' / 6');
+ $('taskMap').hidden=!!entry.field||!!bossWhisperId(s)||!entry.leg.goal&&!entry.local&&!trial;set('sideMap',entry.side?.title??'');$('localSide').hidden=!entry.side;
  $('sideMap').setAttribute('aria-label',(entry.side?.title??'이곳에서 할 일')+' 지도에서 보기');
  set('sideReward',entry.side?.reward??'');$('sideReward').hidden=!entry.side?.reward;
  $('hint').hidden=!has(s,'staff');$('answer').hidden=true;
@@ -594,7 +592,6 @@ function act(command){
  if(sound&&s.events.slice(eventStart).some(e=>e.type==='sluiceSeal'))unlockSound();
  if(sound&&s.hp>hp)combatSound('heal');
  if(oldScene!==s.scene){
-  if(!trial)rememberJunction(s,oldScene);
   clear();prepareView({departure:departure??travel.fallback(oldScene,s.p)});save();return;
  }
  refresh();cv.focus({preventScroll:true});
@@ -621,7 +618,9 @@ intro.onclose=()=>{resume();if(returnToBook){returnToBook=false;journal();$('rea
 intro.oncancel=e=>{e.preventDefault();advance(true);};
 $('advance').onclick=()=>advance();$('skip').onclick=()=>advance(true);
 $('journal').onclick=journal;$('closeBook').onclick=()=>book.close();
-$('hint').onclick=()=>{set('answer','겨우살이　“'+(hintDepth?entry.task.detail:entry.task.observe)+'”');$('answer').hidden=false;hintDepth++;set('hint',hintDepth===1?'조금 더 알려 줘':'전음 끝');$('hint').disabled=hintDepth>=2;};
+$('hint').onclick=()=>{
+ if(entry.field&&!bossWhisperId(s)){set('answer',winterReply(s));$('answer').hidden=false;$('hint').disabled=true;return;}
+ set('answer','겨우살이　“'+(hintDepth?entry.task.detail:entry.task.observe)+'”');$('answer').hidden=false;hintDepth++;set('hint',hintDepth===1?'조금 더 알려 줘':'전음 끝');$('hint').disabled=hintDepth>=2;};
 $('sound').onclick=()=>{sound=!sound;try{localStorage.setItem('worldtree-sfx',sound?'on':'off');}catch{}if(sound)unlockSound();set('sound',sound?'효과음 켜짐':'효과음 꺼짐');$('sound').setAttribute('aria-pressed',String(sound));};
 $('music').onclick=()=>{music=!music;try{localStorage.setItem('worldtree-music',music?'on':'off');}catch{}
  if(music)unlockSound();else musicFrame(null);set('music',music?'음악 켜짐':'음악 꺼짐');$('music').setAttribute('aria-pressed',String(music));};
@@ -792,7 +791,6 @@ function loop(now){
   const crownRest=s.events.findLast(e=>e.type==='crownRest');
   if(crownRest&&crownRest!==lastCrownRest){lastCrownRest=crownRest;if(!crownRest.keepHeld)clear();}
   if(scene!==s.scene){
-   if(!trial)rememberJunction(s,scene);
    // A puzzle rehearsal advances only through its solved northern return.
    // Retreat and campaign doors keep their normal destinations.
    if(s.nextPuzzleName&&scene==='relic-'+puzzleId(trial)+'-east'&&SCENES[scene].exits.some(d=>d.relicShortcut&&d.to===s.scene&&d.arrive.x===s.p.x&&d.arrive.y===s.p.y)){

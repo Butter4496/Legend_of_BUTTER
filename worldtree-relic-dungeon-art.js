@@ -357,7 +357,7 @@ export function relicUnder(c,s,map,quiet,art,hero=s.p){
   c.beginPath();c.moveTo(x,y);c.lineTo(tx,ty);c.stroke();c.restore();
  }
  if(room.part==='hall'){
-  hallLights(c,s,map,quiet);
+  if(!s.expedition)hallLights(c,s,map,quiet);
   for(const [i,side] of ['west','east'].entries()){
    const x=i?17:7,lit=s.dungeons?.seals.has(room.id+'-'+side);
    const px=x*T+16,py=9*T+16;
@@ -371,7 +371,7 @@ export function relicUnder(c,s,map,quiet,art,hero=s.p){
  }
  if(room.trial&&s.dungeons){
   trialArt(c,s,map,quiet,hero);
-  const e=s.events.findLast(e=>e.type==='sealPath');
+  const e=!s.expedition&&s.events.findLast(e=>e.type==='sealPath');
   if(e){
    if(!sealPaths.has(e)){
     const door=map.exits.find(d=>d.relicShortcut);

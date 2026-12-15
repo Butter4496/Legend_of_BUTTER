@@ -6,6 +6,7 @@ export function townKeepsakes(s){
 export function winterReply(s){
  if(s.root.home)return '겨우살이　“그… 다음엔 누굴 시험하려고 책을 펴지는 않을게. 그냥 같이 읽자, 버터.”';
  if(s.root.ending)return '겨우살이　“버터… 여기야. 조금만 더 와 줄래?”';
+ if(s.owned.includes('crown')&&!s.court.procession)return '겨우살이　“이제 나한테도 네 얼굴이 보여, 버터. 빛이 이렇게 따뜻했구나.”';
  if(s.owned.includes('crown'))return '겨우살이　“왕궁의 빛이 교단 창까지 닿았어. 이제… 뿌리 아래로 갈 수 있겠네. 버터, 부탁할게.”';
  if(s.veil.latch)return '겨우살이　“늪에서 새 천이 왔어. 그… 유령들도 건너온 거지? 다행이야.”';
  if(s.archive.clasps===3)return '겨우살이　“내가 꺼낸 책을… 네가 닫아 줬네. 나도 같이 해결하고 싶었는데. 고마워, 버터.”';
@@ -21,7 +22,7 @@ export function chapterMemory(s){
  if(s.veil.latch)return '유령들이 꿰맨 수의가 마르고, 방죽 너머로 왕궁의 청록 지붕이 보인다.';
  if(s.archive.clasps===3)return '겨우살이가 펼친 소환서를 버터가 덮었다. 이미 빠져나온 우로스의 불은 세계수로 번지고 있다.';
  if(s.water.rubble)return '도망 나왔던 그 도서관으로 버터가 되돌아간다. 벽 너머에서 책장이 혼자 넘어간다.';
- if(s.owned.includes('sword'))return '정령호수의 검이라면, 겨우살이가 빠져나온 입구의 돌무더기도 밀어낼 수 있다.';
+ if(s.owned.includes('sword'))return '호수의 돌추와 마녀 왕국 입구의 돌무더기에는 같은 모양의 홈이 파여 있다.';
  if(s.returned)return '멈췄던 광차가 돌아간다. 모나티엄 서쪽 길 끝에서 폭포수가 보인다.';
  return '겨우살이가 풀어 버린 우로스를 막으려면, 버터가 여섯 보물을 함께 지니고 세계수 뿌리에 닿아야 한다.';
 }

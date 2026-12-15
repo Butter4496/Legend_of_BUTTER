@@ -1,3 +1,4 @@
+import {chapterSeen} from './worldtree-field-notes.js?v=journal367';
 import {oldHome} from './worldtree-neti.js?v=home100';
 import {returnLineTaut} from './worldtree-mine.js?v=gather341';
 import {interveningSluice} from './worldtree-river.js?v=gather341';
@@ -129,7 +130,9 @@ function localErrand(s,local){
  return null;
 }
 export function journalEntry(s,trial=null){
- const leg=milestone(s),local=localTask(s),side=localErrand(s,local);
+ const local=localTask(s);
+ if(s.expedition)return {leg:chapterSeen(s,SCENES[s.scene]),task:local,side:null,field:true};
+ const leg=milestone(s),side=localErrand(s,local);
  if(trial){
   const task=trial==='relief'||trial==='freight'||trial==='roads'||trial==='field'?side??local:local;
   return {leg,task,side:null};

@@ -73,9 +73,8 @@ export function alignJourneyMaps(scenes){
  }
  // Signs point along the new approach. Existing door references remain live.
  for(const map of Object.values(scenes))for(const post of map.props.filter(p=>p.kind==='roadSign'))for(const arm of post.arms){
-  // A marked bend gives the direction at the fork. The vector to the
-  // distant exit can instead point straight into the canal or yard fence.
-  if(!changed.has(arm.door)||arm.marks)continue;
+  // A switchback sign names the road at this fork, not its far end.
+  if(!changed.has(arm.door)||arm.stamp==='cart'&&['freightCut','works'].includes(map.id))continue;
   const p=insideDoor(arm.door),dx=p.x-post.x,dy=p.y-post.y;
   arm.face=Math.abs(dx)>Math.abs(dy)?dx>0?'right':'left':dy>0?'down':'up';
  }
