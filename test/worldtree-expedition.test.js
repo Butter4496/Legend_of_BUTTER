@@ -163,3 +163,48 @@ test('only a pre-expedition save beyond the old wheel keeps the old approach ope
  assert.ok(!locked(old,'millRace')&&!old.latches.has('main'));
  assert.ok(locked(resume(loadCampaign({...raw,expedition:{bloom:true}})),'millRace'));
 });
+
+function journeyAt(scene,x,y,face,tool,fields={}){
+ return loadCampaign({v:1,scene,p:{x,y},face,expedition:{bloom:true},owned:items.slice(0,items.indexOf(tool)+1),
+  equipped:tool,latches:['practice','main'],returned:true,...fields});
+}
+test('the fire and lake drains work independently, including partial and reversed pushes',()=>{
+ let s=journeyAt('hearth',16,10,'right','sword');
+ assert.ok(blocked(s,{x:17,y:11}));
+ assert.ok(locked(journeyAt('lake',16,4,'up','sword'),'hearth'));
+ assert.ok(!walkable(s).has('17,12'));
+ assert.ok(attack(s));wait(s,40);s=resume(s);
+ assert.equal(s.water.hearth,1);assert.ok(!blocked(s,{x:17,y:11}));
+ steps(s,'right');steps(s,'down',3);assert.equal(s.scene,'lake');
+ assert.ok(!locked(s,'hearth')&&locked(journeyAt('foot',21,5,'right','sword'),'lake'));
+ s=journeyAt('lake',12,11,'left','sword',{water:s.water,cleared:['sluice-stone','sluice-bead']});
+ assert.ok(!walkable(s).has('2,11'));
+ for(const stage of [1,2]){
+  attack(s);wait(s,35);s=resume(s);assert.equal(s.water.lake,stage);
+  assert.ok(!walkable(s).has('2,11'));steps(s,'left');
+ }
+ const back=journeyAt('lake',8,11,'right','sword',{water:s.water});
+ attack(back);wait(back,35);assert.equal(resume(back).water.lake,1);
+ steps(s,'down');steps(s,'left');assert.ok(!walk(s,'up'));
+ attack(s);wait(s,38);s=resume(s);
+ assert.equal(s.water.lake,3);assert.ok(walkable(s).has('2,11'));
+ assert.ok(!locked(journeyAt('foot',21,5,'right','sword',{water:s.water}),'lake'));
+ assert.ok(!s.water.rubble);
+});
+test('neither a reload nor two seated weights remove the masonry without a separate blade contact',()=>{
+ for(const [hearth,lake] of [[0,0],[0,3],[1,2],[1,3]]){
+  let s=journeyAt('witch',11,4,'up','sword',{water:{hearth,lake}});
+  assert.ok(locked(s,'refuge')&&locked(resume(s),'refuge'));
+  assert.ok(!walk(s,'up'));attack(s);
+  assert.ok(locked(resume(s),'refuge'));
+  wait(s,32);
+  const dry=hearth===1&&lake===3;
+  assert.ok(s.events.some(e=>e.type===(dry?'clear':'backwash')));
+  assert.equal(s.water.rubble,dry);s=resume(s);
+  assert.equal(locked(s,'refuge'),!dry);
+  if(dry){steps(s,'up');assert.equal(resume(s).scene,'refuge');}
+ }
+ // A traveller who entered before the drains were linked can still return.
+ const old=loadCampaign({v:1,scene:'refuge',p:{x:12,y:12},owned:items.slice(0,3),water:{rubble:true}});
+ steps(old,'down');assert.ok(!locked(resume(old),'refuge'));
+});

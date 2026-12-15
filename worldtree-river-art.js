@@ -252,10 +252,49 @@ export function riverUnder(c,s,art,quiet){
  }
  railGate(c,s);
 }
+function seal(c,x,y,fire,seated,scale=1){
+ c.save();c.translate(x,y);c.scale(scale,scale);
+ const b=brush(c),tint=fire?'#df6752':'#4c91bc',light=fire?'#ffde85':'#b6ffef';
+ b.oval(0,0,8,8,seated?'#8cbe93':'#dba061','#644151',1);
+ b.oval(0,0,6.3,6.3,tint,seated?'#dbffb5':'#ffe7ae',seated?1.6:1);
+ if(fire){
+  b.path('M-1 -5Q4 -3 2 0L4 -2C6 3 1 6 -2 4Q-6 3 -3 -2L-2 0Q0 -2 -1 -5',light);
+  b.path('M0 0Q4 5 0 4Q-3 4 0 0','#fff5cf');
+ }else{
+  b.path('M0 -5Q7 4 0 4.5Q-7 4.5 0 -5',light);b.oval(-1.5,.5,1,1.4,'#fff');
+ }
+ c.restore();
+}
+function drainPipes(c,s,x,y,quiet){
+ const recoil=s.events.findLast(e=>e.type==='backwash');
+ const swell=!quiet&&recoil?Math.sin(Math.PI*unit((s.clock-recoil.t)/.85)):0;
+ for(const [id,side] of [['hearth',-1],['lake',1]]){
+  const dry=s.water.rubble||freeWater(s,id),fire=id==='hearth';
+  c.save();c.translate(x+side*35,y-15);
+  const b=brush(c);
+  b.box(-4,-6,8,15,2,'#936574','#614252',1);
+  b.box(-5,5,10,5,2,'#e8af6f','#664154',.9);
+  seal(c,0,-5,fire,dry);
+  if(dry){
+   b.oval(0,8,2.6,1.4,'#bff4af');
+  }else{
+   for(let k=0;k<5;k++){
+    const t=(k/5+(quiet?0:s.clock*(fire?.63:1.14)))%1;
+    const dx=-side*t*(24+9*swell),dy=9+(fire?-17:6)*t-6*Math.sin(t*Math.PI);
+    c.save();c.globalAlpha=(1-t*.78)*.95;
+    if(fire)b.oval(dx,dy,3+t*4,3+t*5,'#ffd9ad','#e7a282',.74);
+    else b.oval(dx,dy,4+2*swell,2.4,'#9fe4f2','#5483af',.8);
+    b.oval(dx-1,dy-1,1.7,.7,'#fffbe0');c.restore();
+   }
+  }
+  c.restore();
+ }
+}
 export function riverDoor(c,s,art,door,locked,quiet){
  const id=s.scene;
  if(id==='witch'&&door.to==='refuge'){
   const [x,y]=px(door);craft(c,art,'witchGate',x,y+12,1.18);
+  if(s.expedition)drainPipes(c,s,x,y,quiet);
   if(s.water.rubble){
    const e=s.events.findLast(e=>e.type==='clear'),u=e?unit((s.clock-e.t)/.24):1;
    for(const side of [-1,1])fragments(c,x+side*(4+u*23),y+12-4*Math.sin(u*Math.PI),.35);
@@ -294,9 +333,12 @@ export function stoneArt(c,s,art,p){
  b.box(-9,-11,17,5,2.5,'#bbced1');
  b.box(-13.5,1,27,4,2,'#e3a259','#6f4b46',1);
  for(const d of [-1,1])b.oval(d*8,8,2.9,2.65,'#534657','#40314a');
- b.oval(0,1,6.6,6.6,'#eeaf5b','#714143',1.1);
- b.oval(0,1,4.8,4.8,'#5290a5','#ffe394',1.1);
- b.path('M0 -3Q6 4 0 4Q-6 4 0 -3','#b9f6ea');
+ if(s.expedition)seal(c,0,0,s.scene==='hearth',sluiceLift(s)>0,.97);
+ else{
+  b.oval(0,1,6.6,6.6,'#eeaf5b','#714143',1.1);
+  b.oval(0,1,4.8,4.8,'#5290a5','#ffe394',1.1);
+  b.path('M0 -3Q6 4 0 4Q-6 4 0 -3','#b9f6ea');
+ }
  c.restore();
  const work=weightApproach(s),push=s.events.findLast(e=>e.type==='push'),age=push?s.clock-push.t:Infinity;
  if(age<.26){

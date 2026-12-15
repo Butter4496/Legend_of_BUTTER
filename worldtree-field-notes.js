@@ -1,3 +1,5 @@
+import {rubbleNote,freeWater} from './worldtree-river.js?v=gather341';
+
 // Observations are local. The notebook never needs to inspect an unseen
 // room, search the world graph or name an undiscovered side reward.
 const scents={
@@ -35,7 +37,7 @@ export function fieldNote(s,map,taut){
  if(map.relicDungeon)return chamber(s,map.relicDungeon)??'불빛이 돌벽에 어른거려.';
  if(map.secret)return '발소리가 바깥까지 울리지 않는 방이야.';
  switch(s.scene){
-  case 'witch':return r.home?'우리, 다음엔 그냥 같이 책을 읽자.':r.ending?'낯익은 등불이야. 버터가 처음 뛰어나온 자리야.':!s.expedition.bloom?'모든 가시 끝에 작은 꽃눈이 달렸어.':s.water.rubble?'계단 아래에서 익숙한 잉크 냄새가 나.':'무너진 돌 아래로 물이 새어 나와.';
+  case 'witch':return r.home?'우리, 다음엔 그냥 같이 책을 읽자.':r.ending?'낯익은 등불이야. 버터가 처음 뛰어나온 자리야.':!s.expedition.bloom?'모든 가시 끝에 작은 꽃눈이 달렸어.':s.water.rubble?'계단 아래에서 익숙한 잉크 냄새가 나.':rubbleNote(s);
   case 'hub':return r.ending?'광장에 햇빛이 돌아왔어.':s.veil.latch?'왕궁의 천막이 늪에서 보던 천이랑 닮았어.':'사람들이 오가던 광장이야. 요즘은 수레 자국만 남았어.';
   case 'southwall':return '돌길이 흙길로 바뀌는 데서 작은 발자국이 뒤섞여.';
   case 'freightCut':return '물소리 사이로 쇠바퀴 구르는 소리가 섞여.';
@@ -44,7 +46,7 @@ export function fieldNote(s,map,taut){
   case 'cache':return s.rig.docked?'하역장 저울에 실린 광차가 문을 받치고 있어.':'낡은 선로 위에 바퀴가 한 쌍뿐이야. 바닥에 난 자국은 두 갈래인데.';
   case 'netiHut':case 'netiStore':return '아주 큰 생활 도구 사이에 손바닥만 한 장난감이 남았어.';
   case 'gallery':case 'falls':case 'millRace':return scents.bow;
-  case 'lake':case 'hearth':return '호숫가의 쇠줄이 뜨거운 물과 차가운 물에 잠겨 있어.';
+  case 'lake':case 'hearth':return freeWater(s,s.scene)?'물살이 멎었어. 돌추가 홈에 꼭 맞네.':s.scene==='hearth'?'내가 살던 곳 입구에도 저 불꽃이 있었어. 열기가 느껴져.':'물방울을 새긴 돌추야. 바퀴 자국이 꺾이는 곳이 있네.';
   case 'gabiaHall':case 'basaltRun':return '모래에 파인 긴 자국이 딱 바위 앞에서 끝나.';
   case 'stackroom':return '책장 발치에 서로 다른 방향으로 긴 흠집이 났어.';
   case 'archiveHall':case 'rainStacks':case 'letterpress':return '회랑의 양쪽 벽 너머에서 물소리와 철컥이는 소리가 들려.';

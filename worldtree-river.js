@@ -14,6 +14,16 @@ export function waterworks(raw={},owned=[]){
 export function freeWater(s,id){
  const rail=SLUICES[id];return rail?s.water[id]===rail.groove.length-1:s.water[id]===true;
 }
+// The two independent drains end at the same buried stair. Neither moves
+// the masonry for Butter, even when both weights have reached their sockets.
+export const drained=s=>freeWater(s,'hearth')&&freeWater(s,'lake');
+export function rubbleNote(s){
+ if(!s.expedition)return s.owned.includes('sword')?'잔해 아래 칼을 받칠 틈이 있다. 검을 들고 잔해를 바라보자.':'불탄 도서관에서 빠져나온 입구다. 버터가 밀어도 잔해는 꿈쩍하지 않는다.';
+ if(drained(s))return '물소리가 멎었다. 바위 아래 칼날만 한 틈이 드러났다.';
+ if(freeWater(s,'hearth'))return '뜨거운 김은 걷혔다. 푸른 물방울 밑에서 호숫물이 거세게 솟는다.';
+ if(freeWater(s,'lake'))return '호숫물은 빠졌다. 불꽃 무늬 관에서 뜨거운 김이 새어 나온다.';
+ return '두 물줄기가 돌을 떠받치고 있다. 관에 불꽃과 물방울이 새겨져 있다.';
+}
 const stoneSeconds=STONE_SECONDS,liftSeconds=LIFT_SECONDS;
 const unit=v=>Math.max(0,Math.min(1,v));
 const lastPush=s=>s.events.findLast(e=>e.type==='push');
@@ -50,6 +60,7 @@ export function weightPrompt(s){
 export function weightHint(s){
  const work=weightApproach(s);
  if(!work)return '돌추가 받침에 걸려 있다.';
+ if(s.expedition)return '돌추 '+work.side+' 모서리에 길고 얇은 칼자국이 남았다. 바닥에는 바퀴 너비만 한 홈이 있다.';
  return '돌추 '+work.side+' 바닥에 칼자국이 깊다. 거기서 검을 받치면 홈을 따라 밀 수 있다.';
 }
 export function weightLead(s){
@@ -72,6 +83,10 @@ export function waterSolid(s,p,jumping=false,airborne=s.leap){
 export function pushStone(s,notify){
  const front=shift(s.p,...DIRECTIONS[s.face]);
  if(s.scene==='witch'&&same(front,{x:11,y:3})&&!s.water.rubble){
+  if(s.expedition&&!drained(s)){
+   s.events.push({type:'backwash',at:front,life:.85,t:s.clock});
+   notify(s,rubbleNote(s));return true;
+  }
   s.water.rubble=true;s.revision++;s.events.push({type:'clear',at:front,t:s.clock});
   notify(s,'지렛대처럼 칼을 받치자 잔해가 굴러갔다. 계단 아래서 등불이 흔들린다.');return true;
  }
@@ -81,7 +96,8 @@ export function pushStone(s,notify){
  const dest=shift(stone,...DIRECTIONS[s.face]),next=rail.groove.findIndex(cell=>same(cell,dest));
  if(next<0||Math.abs(next-index)!==1){notify(s,weightHint(s));return true;}
  s.water[s.scene]=next;s.revision++;s.events.push({type:'push',from:stone,at:dest,seated:freeWater(s,s.scene),t:s.clock});
- if(freeWater(s,s.scene))notify(s,s.scene==='hearth'?'돌추가 받침에 걸리고 남쪽 물막이가 올라갔다. 선착장으로 바로 나갈 수 있다.':'수문이 올라가며 물이 빠졌다. 드러난 서쪽 여울길은 에르피엔으로 이어진다.');
+ if(freeWater(s,s.scene)&&s.expedition)notify(s,s.scene==='hearth'?'불꽃이 새겨진 돌추가 걸렸다. 김이 걷히고 호수로 내려가는 계단이 드러났다.':'물방울이 새겨진 돌추가 걸렸다. 수문 아래로 징검돌이 드러났다.');
+ else if(freeWater(s,s.scene))notify(s,s.scene==='hearth'?'돌추가 받침에 걸리고 남쪽 물막이가 올라갔다. 선착장으로 바로 나갈 수 있다.':'수문이 올라가며 물이 빠졌다. 드러난 서쪽 여울길은 에르피엔으로 이어진다.');
  else notify(s,next===2?'홈이 북쪽으로 꺾여 있다. 바퀴 자국이 거기서 끝난다.':'돌추가 홈을 따라 한 칸 밀렸다.');
  return true;
 }

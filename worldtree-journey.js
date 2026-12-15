@@ -34,7 +34,7 @@ import {trailState,packTrails,travelTrail,trailSolid,trailJump,trailInteract,tra
 import {WALK_SECONDS,DIRECTIONS,dist,same,shift} from './worldtree-world.js?v=relic23';
 import {alongPassage,roadVergeAt} from './worldtree-passages.js?v=lane336';
 import {SCENES,START,PROLOGUE,TREASURES,TRANSMISSIONS,SLUICES,lakeFloodCell,FORD,WINCH,YARD,CONNECTIONS,SPAN,gapAt,roadKey} from './worldtree-journey-world.js?v=gather341';
-import {waterworks,freeWater,sluiceLift,fordGap,fordJump,waterSolid,pushStone,weightPrompt,weightHint,weightLead,visitSpirit,mistPrompt,inspectMist} from './worldtree-river.js?v=gather341';
+import {waterworks,freeWater,drained,rubbleNote,sluiceLift,fordGap,fordJump,waterSolid,pushStone,weightPrompt,weightHint,weightLead,visitSpirit,mistPrompt,inspectMist} from './worldtree-river.js?v=gather341';
 import {hurtFoe,clearedFoes,patrolDefeats,renewPatrol,foePosition,walkBodyInWay,enterField,advanceField,settleDashLanding,swordStrike,swordCleave,staffStrike} from './worldtree-journey-combat.js?v=gather341';
 import {returnLanding,finishLanding} from './worldtree-touchdown.js?v=return262';
 import {WARDEN_HP,wardenPending,retainOldPassage} from './worldtree-mist-warden.js?v=hop244';
@@ -287,6 +287,7 @@ export function gateOpen(s,at=s.clock){
 }
 export function exitLocked(s,door){
  if(equipmentLock(s,door))return true;
+ if(s.expedition&&s.scene==='lake'&&door.to==='hearth'&&!freeWater(s,'hearth'))return true;
  const room=SCENES[s.scene].relicDungeon;
  if(room?.part==='boss'&&s.relicBoss?.hp&&s.relicBoss.round>0&&!door.relicVictory)return true;
  if(s.expedition&&room){
@@ -381,6 +382,8 @@ function lockedText(s,p){
  if(secretSolid(s,p))return secretLead(s)?.[1];
  const door=doorAt(SCENES[s.scene],p);
  if(wheelBarrier(s,p))return '물레가 멎었다. 빗장에 달린 시계에서 쇠사슬이 땅속으로 이어진다.';
+ if(door?.water==='rubble')return rubbleNote(s);
+ if(s.scene==='lake'&&door?.to==='hearth')return '불꽃 무늬가 새겨진 물막이다. 머리 위쪽에서 쇠줄이 팽팽하게 당겨진다.';
  if(s.scene==='entry'&&door?.to==='gallery')return '접힌 계단 끝이 정비교의 손잡이에 매달렸다.';
  if(s.expedition&&s.scene==='gallery'&&gapAt(p))return p.y===SPAN.lane?'틈 양쪽에 같은 깃털이 새겨져 있다.':'발밑이 부서져 내린다. 맞은편에 황동 테두리를 두른 턱이 보인다.';
  if(s.scene==='gallery'&&door?.to==='netiStore')return '나무문 너머에 커다란 살림살이가 보인다. 빗장은 집 안쪽에 있다.';
@@ -1141,7 +1144,7 @@ export function nearby(s){
    return {...book.at,kind:'bookBinding',useTool:'sword',label:'검으로 붉은 책끈 끊기'};
   }
   const object=map.props.find(o=>same(o,front));
-  const action=object?.kind==='rubble'&&!s.water.rubble?'검으로 잔해 치우기':
+  const action=object?.kind==='rubble'&&!s.water.rubble?(s.expedition&&!drained(s)?'검으로 잔해 떠보기':'검으로 잔해 치우기'):
    object?.kind==='hinge'&&['up','right'].includes(s.face)&&s.witch.shelf!==s.face?'검으로 책장 받치기':
    object?.kind==='rootValve'&&['up','left','right'].includes(s.face)?s.face==='up'?'검으로 북쪽 물길 열기':'검으로 벽감 물길 열기':
    object?.kind==='rainCork'&&!s.archive.water?'검으로 나무쐐기 빼기':
@@ -1285,7 +1288,7 @@ function inspectObject(s,obj){
   break;
  case 'bowShelf':if(!has(s,'bow'))receive(s,'bow');else cue(s,'손잡이 모양으로 먼지가 걷혀 있다. 인간이 떠난 뒤 엘드르는 그 고무줄총을 집과 함께 흙으로 덮어 두었다.',5.5);break;
  case 'bridgeWinch':lowerBridge(s,cue);break;
- case 'rubble':cue(s,has(s,'sword')?'잔해 아래 칼을 받칠 틈이 있다. 검을 들고 잔해를 바라보자.':'불탄 도서관에서 빠져나온 입구다. 버터가 밀어도 잔해는 꿈쩍하지 않는다.');break;
+ case 'rubble':cue(s,rubbleNote(s));break;
  case 'ifrit':case 'naia':visitSpirit(s,obj.kind,receive,cue);break;
  case 'fordSign':cue(s,'물에 씻겨 하얘진 바위가 양쪽에 마주 서 있다. 가느다란 돌길은 두 줄이다.');break;
  case 'cot':s.hp=maxHealth(s);s.revision++;cue(s,'따뜻한 담요 옆에서 숨을 돌렸다. 체력이 가득 찼다.');break;
