@@ -83,9 +83,9 @@ export function openWinchCover(s,notify){
  if(s.scene!=='entry'||dist(s.p,WINCH.drum)>1)return false;
  if(Number.isFinite(s.pinAt)){notify(s,'제동추가 내려가며 셔터를 올리고 있다. 쇠줄이 멎을 때까지 기다리자.');return true;}
  if(s.rig.open){notify(s,'쇠줄이 늘어졌다. 동쪽 셔터가 열려 있다.');return true;}
- if(s.rig.exposed){notify(s,'덮개가 열려 있다. 창살 안쪽의 제동핀에 금이 가 있다.');return true;}
+ if(s.rig.exposed){notify(s,'창살 바로 아래에서 위를 보고 새총으로 제동핀을 맞히자.');return true;}
  s.rig.exposed=true;s.revision++;s.events.push({type:'trace',at:WINCH.pin,t:s.clock});
- notify(s,'덮개를 열었다. 금 간 제동핀까지 창살이 곧게 뚫려 있다.');return true;
+ notify(s,'덮개를 열었다. 오른쪽 창살 너머 금 간 제동핀을 새총으로 맞히자.');return true;
 }
 export function hitMachine(s,key,notify){
  if(key==='pin'&&!s.rig.open){

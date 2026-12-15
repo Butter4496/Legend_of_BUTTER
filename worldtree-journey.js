@@ -345,7 +345,8 @@ function enter(s,door){
  if(first&&s.scene==='archiveHall'){cue(s,'겨우살이　“저 안에… 내가 펼친 책이 있어. 아직도 타고 있네.”',4.4);return;}
  if(first&&s.scene==='firstLeaf'){cue(s,'겨우살이　“저 책이야. 그… 손을 뗐는데도 혼자 책장을 넘겼어.”',4);return;}
  if(TRANSMISSIONS[region]&&!s.heard.has(region)&&!SCENES[s.scene].trail){
-  s.heard.add(region);cue(s,'겨우살이　“'+TRANSMISSIONS[region]+'”',5.6);
+  const line=s.scene==='entry'?hint(s):TRANSMISSIONS[region];
+  s.heard.add(region);cue(s,'겨우살이　“'+line+'”',5.6);
  }else{cue(s,SCENES[s.scene].name,1.7);}
 }
 function lockedText(s,p){
@@ -394,7 +395,7 @@ function lockedText(s,p){
  if(door?.water==='lake'||s.scene==='lake'&&same(p,SLUICES.lake.gate))return '수문 아래 물살이 거세다. 쇠줄이 호숫가 돌추까지 이어져 있다.';
  if(door?.water==='hearth'||s.scene==='hearth'&&same(p,SLUICES.hearth.gate))return '물막이가 내려와 있다. 위쪽 돌추 곁에 받침이 보인다.';
  if(s.scene==='falls'&&fordGap(p))return has(s,'bow')?'맞은편 흰 돌을 바라보고 활로 질주하자.':'물살이 세다. 건너편 흰 돌까지 한달음에 가야 한다.';
- if(door?.trace)return '셔터가 케이블에 매달려 있다. 쇠줄은 서쪽 권양기에 감겨 있다.';
+ if(door?.trace)return !s.rig.exposed?'셔터가 잠겨 있어. 왼쪽 아래 권양기 덮개를 열어 봐.':hint(s,true);
  if(door?.needs==='staff')return '겨우살이가 입구에서 지팡이를 건네려 한다.';
  if(door?.needs==='rope')return '종각 아래 판자가 흔들린다. 벨리타가 붉은 줄을 감고 있다.';
  if(witchSolid(s,p)){
@@ -403,7 +404,7 @@ function lockedText(s,p){
  }
  if(door?.needs==='bow')return '틈 너머에 황동못이 박힌 발판이 있다. 오두막 창고의 활이라면 닿을 듯하다.';
  if(door?.latch==='main')return '안쪽에서 빗장을 걸었다. 오른편 발굴구로 들어가 보자.';
- if(SCENES[s.scene].gate&&same(SCENES[s.scene].gate.p,p))return s.rig.open&&!returnLineTaut(s)?'쇠줄이 느슨하다. 정비교 손잡이와 배출구의 돌추가 같은 줄에 걸려 있다.':'철문이 닫혔다. 발판에 다시 올라서면 열린다.';
+ if(SCENES[s.scene].gate&&same(SCENES[s.scene].gate.p,p))return s.scene==='entry'?hint(s,true):'철문이 닫혔다. 발판에 다시 올라서면 열린다.';
 }
 const yieldsToImpact=o=>o?.kind==='shoveBarrier'||o?.kind==='passStone'||o?.kind==='secretSeal'&&o.secret==='bow';
 // The same loose objects give way to a shoulder, dash or a real staff contact.
@@ -571,6 +572,13 @@ function finishStep(s){
  const verge=roadVergeAt(map,s.p);
  if(verge&&verge.face===m.face&&!exitLocked(s,verge)){enter(s,verge);return;}
  if(!m.dash&&gate&&same(s.p,gate.plate)&&!s.latches.has(gate.id))event(s,'plate',{at:s.p});
+ // The walk to the gate outlasts its timer. Show the live route at the
+ // cable junction, including after loading a save without the first call.
+ if(!m.dash&&s.scene==='entry'&&!s.latches.has('main')){
+  const junction=s.p.x===gate.plate.x&&s.p.y===WINCH.drum.y&&m.face==='up';
+  if(junction&&!s.rig.exposed)event(s,'rigTug',{life:2.3});
+  if((junction||same(s.p,gate.plate))&&s.clock>=s.messageUntil)cue(s,hint(s));
+ }
 }
 function facesCrossing(s){
  const dir=DIRECTIONS[s.face];
@@ -1283,11 +1291,12 @@ function lead(s){
  if(s.scene==='works')return s.returned||sword?['서쪽 물길을 따라 정령산 대폭포로 가기','작업구 왼쪽의 작은 폭포에 수레 길이 닿아.','서쪽 물가 이정표 바로 아래로 나가.',1,6]:['프로스트 노바 신사옥 공사장 아래로 내려가기','양쪽 작업구 중 쇠줄이 감긴 탑이 있는 쪽이야.','공사장 오른쪽 권양기 아래 계단으로 내려가.',19,12];
  if(s.scene==='entry'){
   if(s.latches.has('main'))return ['시간문 너머 계단으로 지상 작업구에 귀환하기','열어 둔 문 위로 바람이 들어와.','북쪽 계단으로 올라가면 서쪽 작업구야.',12,2];
-  if(returnLineTaut(s))return ['황동 발판에서 활로 북쪽 시간문 통과하기','발판에서 발을 떼면 불 세 개가 차례로 꺼져.','발판 위에서 북쪽을 바라보고 활로 질주해.',12,10];
+  if(returnLineTaut(s))return ['황동 발판에서 활로 북쪽 시간문 통과하기','이제 발판에서 북쪽으로 질주해 봐.','황동 발판 위에서 북쪽을 보고 활로 질주해.',12,10];
   if(Number.isFinite(s.pinAt))return ['동쪽 셔터가 올라가면 광차 분기장으로 가기','제동추가 내려가고 있어. 쇠줄 끝의 셔터를 봐.','추가 멎으면 권양기 오른쪽 위 셔터로 들어가.',21,8];
-  if(s.rig.open)return ['동쪽 셔터를 거쳐 '+(bow?'정비교의 손잡이로 가기':'광차 분기장으로 가기'),'추가 내려간 자리에서 쇠줄을 따라가 봐.','권양기 오른쪽 위에 열린 셔터로 들어가.',21,8];
-  if(s.rig.exposed)return ['창살 안쪽의 제동핀 풀기','창살 너머에 분홍빛 금이 보이지? 쇠창살 사이로 작은 건 통과해.','핀 바로 남쪽 창살 앞에서 북쪽을 향해 새총을 쏴.',18,9];
-  return ['동쪽 권양기가 셔터를 붙든 이유 찾기','쇠줄을 따라가면 큰 북과 닮은 권양기가 있어.','권양기 옆에서 덮개를 열어. 금 간 제동핀이 창살 안쪽에 있어.',17,11];
+  if(s.rig.open&&bow)return ['동쪽 셔터를 거쳐 정비교의 손잡이로 가기','쇠줄이 느슨해. 정비교에서 당겨야겠어.','동쪽 셔터 너머 정비교의 손잡이를 돌리거나 배출구의 돌추를 내려 봐.',21,8];
+  if(s.rig.open)return ['동쪽 셔터를 거쳐 광차 분기장으로 가기','오른쪽 위 셔터가 열렸어. 광차를 찾으러 가자.','시간문은 나중에 지나가자. 동쪽에 열린 셔터로 들어가 봐.',21,8];
+  if(s.rig.exposed)return ['새총으로 창살 안쪽 제동핀 맞히기','권양기 오른쪽에 금 간 핀이 보여? 창살 아래로 가 봐.','창살 바로 아래에서 위를 보고 새총으로 제동핀을 맞혀 봐.',WINCH.pin.x,WINCH.pin.y];
+  return ['동쪽 권양기 덮개 열기','걸어서는 시간문을 못 지나가. 오른쪽 권양기를 살펴봐.','시간문은 나중에 지나가자. 발판 아래에서 오른쪽으로 가서 권양기 덮개를 열어 봐.',WINCH.drum.x,WINCH.drum.y];
  }
  if(s.scene==='cache'){
   if(bow)return ['동쪽 정비 통로로 가기','활을 쥐니 하역대 동쪽의 좁은 문을 열 수 있겠어.','하역대를 지나 오른쪽 위 통로로 가.',22,7];
