@@ -79,7 +79,7 @@ export function drawButter(c, atlas, x, feet, face, clock, options={}, frame=but
  // A single cached step still uses the moving ink phase of its atlas slot.
  if(single)style.seed=col+row*7;
  drawCharacterFrame(buffer??c,closed??sheet,single?1:closed?4:columns,
-  single?0:col,single?0:row,target.left,target.top,target.width,target.height,style);
+  single?0:col,single?0:sourceLayout?.sourceRow??row,target.left,target.top,target.width,target.height,style);
  if(options.expression||faceG)drawExpression(buffer??c,options.expression,sourceLayout,target,row,!!closed||(pose===1&&!!sourceLayout?.frames));
  if(buffer){
   c.imageSmoothingEnabled=true;

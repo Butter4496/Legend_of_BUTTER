@@ -63,6 +63,7 @@ import {drawButter} from './worldtree-sprites.js?v=bounce356';
 import {BUTTER_WORLD_SIZE,BUTTER_SCALE} from './worldtree-actor-density.js?v=focus187';
 import {carryItem,drawCarry} from './worldtree-carry.js?v=carry358';
 import {drawEquipped,strokePose,visibleMelee} from './worldtree-butter-equipment.js?v=bounce356';
+import {swingMotion} from './worldtree-swing-motion.js?v=swing369';
 import {frames,hands} from './worldtree-butter-model.js?v=bounce356';
 import {bladeTrail,staffExtension} from './worldtree-combat-fx.js?v=secrets194b';
 import {towards} from './worldtree-facing.js?v=turn11';
@@ -280,8 +281,10 @@ function butter(c,s,art,p,quiet,offered){
   return;
  }
  if(!offered&&swing){
-  const dressed=hood??art,pose=strokePose(swing,s.clock,!!dressed.stroke);
-  drawEquipped(c,dressed,x,y,face,s.clock,{...options,strokeAge:s.clock-swing.start},swing.weapon,pose);
+  const dressed=hood??art;
+  const stroke=dressed.passing&&dressed.stroke&&dressed.butterLayout.design==='G'?swingMotion(swing,s.clock,tool):null;
+  const pose=stroke?.pose??strokePose(swing,s.clock,!!dressed.stroke);
+  drawEquipped(c,dressed,x,y,face,s.clock,{...options,stroke,strokeAge:s.clock-swing.start},swing.weapon,pose);
   if(release&&swing.fromShroud)rollHood(c,art,x,y,options,swing,release.fold,pose);
   return;
  }

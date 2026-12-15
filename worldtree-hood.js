@@ -1,6 +1,6 @@
 // A single garment fitted to the complete 01 cells. Face, ears, palms,
 // soles and the grip stay in the source sheet, at their original coordinates.
-import {hands,model01,strokeBody,extraCount,walkingPosture,stepFrames} from './worldtree-butter-model.js?v=bounce356';
+import {hands,model01,strokeBody,extraCount,passStart,passCount,overhand,walkingPosture,stepFrames} from './worldtree-butter-model.js?v=bounce356';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {STAFF} from './worldtree-strikes.js?v=gale327';
 
@@ -110,7 +110,9 @@ function dressPage(sheet,design,count,start,samples){
  const page=document.createElement('canvas');page.width=168*count;page.height=sheet.naturalHeight??sheet.height;
  const c=page.getContext('2d');if(!c)return null;
  if(!design)c.drawImage(sheet,0,0,page.width,page.height,0,0,page.width,page.height);
- for(const [face,row] of Object.entries(facingColumn)){
+ const rows=Object.entries(facingColumn);
+ if(start===passStart)rows.push(['up',4]);
+ for(const [face,row] of rows){
   for(let pose=0;pose<count;pose++){
    c.save();c.translate(pose*168,row*256);
    if(design){
@@ -120,7 +122,7 @@ function dressPage(sheet,design,count,start,samples){
     c.drawImage(sheet,pose*168,row*256,168,256,0,0,168,256);c.restore();
    }
    const sample=samples?.[pose];
-   garment(c,face,sample?.pose??start+pose,0,design,sample);c.restore();
+   garment(c,face,row===4?overhand[pose][0]:sample?.pose??start+pose,0,design,sample);c.restore();
   }
  }
  return page;
@@ -136,7 +138,8 @@ export function hoodedArt(art){
  if(!page)return art;
  const steps=art.steps&&dressPage(art.steps,design,stepFrames.length,0,stepFrames);
  const stroke=art.stroke&&dressPage(art.stroke,design,extraCount,model01.columns);
- result=Object.assign(Object.create(art),{butter:page,stroke,steps,butterLayout:{...art.butterLayout,columns:9},garment:{base:sheet}});cache.set(art,result);
+ const passing=art.passing&&dressPage(art.passing,design,passCount,passStart);
+ result=Object.assign(Object.create(art),{butter:page,stroke,passing,steps,butterLayout:{...art.butterLayout,columns:9},garment:{base:sheet}});cache.set(art,result);
  return result;
 }
 

@@ -53,8 +53,8 @@ const classic=[
 ];
 export function headTransform(layout,frame,side){
  const {design}=layout;
- // Columns 0..7 on the separate strike page are poses 23..30.
- const i=frame.pose+(layout.frames===null?model01.columns:0);
+ // The two strike pages share column numbers, but have different postures.
+ const i=frame.pose+(layout.frames===null?layout.poseBase??model01.columns:0);
  const body=strokeBody(i),walk=walkingPosture(side,i,design,frame.sample);
  if(walk)return walk;
  if(body)return {x:side?body.lean:Math.round(body.lean*.38),y:body.dip,tilt:body.tilt*(side?1:design ? .42 : .3)};
@@ -217,7 +217,7 @@ export function drawExpression(c,mood,layout,frame,row,blink=false){
  if(row===3||layout?.cell!==168||layout.height!==256||typeof Path2D!=='function')return;
  const side=row!==0,{design}=layout,pivot=design?150:130;
  if(!mood&&design!=='G')return;
- const contact=layout.frames===null?frame.pose===4:[7,14,21].includes(frame.pose);
+ const contact=layout.frames===null?!layout.poseBase&&frame.pose===4:[7,14,21].includes(frame.pose);
  if(mood==='focus'&&contact)mood='impact';
  const {x,y,tilt,weight}=headTransform(layout,frame,side);
  c.save();c.translate(frame.left,frame.top);c.scale(frame.width/layout.cell,frame.height/layout.height);

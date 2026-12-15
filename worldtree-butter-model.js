@@ -18,8 +18,31 @@ const inbetweens=[
  [[58,167,-1.49],[63,169,-1.95],[114,166,1.24],   0,  0, .012, 9]
 ];
 export const extraCount=inbetweens.length;
+// G's short sleeves need their own passing poses. Keep all original cell
+// numbers and sources stable, including the three full-body strike poses.
+// Each entry is shared by the atlas packer and the live palm alignment.
+const passing=[
+ // left               down              up             lean  dip   tilt  stance
+ [[68,163,-1.28],[65,162,-1.39],[110,164,1.18],    0,   1,  .012,  8],
+ [[66,151,-.52], [67,154,-.75], [118,156,1.15],    2,  -1,  .057, 13],
+ [[64,138,-.32], [65,144,-.79], [123,141,1.21],    4,  -6,  .087, 16],
+ [[57,146,-.96], [64,153,-1.52],[118,124, .69],   -3,  -2, -.052, 18],
+ [[52,160,-1.65],[74,169,-2.56],[106,113, .05],   -7,   4, -.138, 18],
+ [[56,172,-2.30],[81,175,-3.11],[96,116,-.47],   -6,   5, -.130, 17],
+ [[66,165,-1.30],[66,164,-1.60],[113,163, .86],    0,   1,  .021,  9],
+ [[68,163,-.78], [64,161,-.91], [109,165, .72],    0,   0,  .003,  8],
+ [[61,156,-1.23],[65,159,-1.61],[116,150, .75],   -1,   0, -.022, 14]
+];
+export const passStart=model01.columns+extraCount,passCount=passing.length;
+// The same original body drawings can also tuck their hands behind
+// the hair as the weapon passes over the shoulder. These are packed as the
+// last row of the G transition sheet; the older rear cels remain intact.
+export const overhand=[
+ [23,115,160,.93],[6,120,151,1.27],[24,122,147,1.29],[25,123,136,1.0],
+ [7,101,112,-.20],[27,90,117,-.57],[8,101,118,-.25],[28,111,124,.13],[29,115,138,.52]
+];
 export function strokeBody(pose){
- const row=inbetweens[pose-model01.columns];
+ const row=pose>=passStart?passing[pose-passStart]:inbetweens[pose-model01.columns];
  return row&&{lean:row[3],dip:row[4],tilt:row[5],stance:row[6]};
 }
 const ready=[[0,0],[0,0],[-3,0],[0,-3],[3,0],[0,1]];
@@ -122,7 +145,8 @@ function shortHands(side,up,i,design,sample){
 export function hands(face,i,design,sample){
  const side=face==='left'||face==='right',up=face==='up',right=face==='right';
  let hand;
- if(design&&(!up||i<6))hand=shortHands(side,up,i,design,sample);
+ if(passing[i-passStart])hand=[...passing[i-passStart][side?0:up?2:1],12];
+ else if(design&&(!up||i<6))hand=shortHands(side,up,i,design,sample);
  else if(i>=model01.columns){
   const [x,y,angle]=inbetweens[i-model01.columns][side?0:up?2:1];
   hand=[x,y,angle,side?13:12];

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createArtLibrary} from '../worldtree-art-library.js';
-import {stepFrames,extraCount,model01} from '../worldtree-butter-model.js';
+import {stepFrames,extraCount,passCount,model01} from '../worldtree-butter-model.js';
 import {blinkingSteps} from '../worldtree-butter-blink.js';
 import {game} from '../worldtree-journey.js';
 
@@ -46,22 +46,23 @@ function assets(t,make){
    const path=new URL(this.src).pathname;
    const n=path.includes('/steps/')?stepFrames.length:path.includes('/swing/')?extraCount:model01.columns;
    [this.naturalWidth,this.naturalHeight]=path.endsWith('/npcs.webp')?[512,3840]:
-    path.endsWith('/elias333.png')?[1024,1512]:[n*model01.cell,model01.height*4];
+    path.endsWith('/elias333.png')?[1024,1512]:path.includes('/swing369/')?[passCount*model01.cell,5*model01.height]:[n*model01.cell,model01.height*4];
   }
  }
  use(t,{Image:Img,document:{createElement:()=>({getContext:()=>({drawImage(){}})})},createImageBitmap:make});
  return createArtLibrary('G');
 }
-test('only the two alternate atlases are retained, at native dimensions, including concurrent loads',async t=>{
+test('only the three G action atlases are retained, at native dimensions, including concurrent loads',async t=>{
  const calls=[];
  const art=assets(t,async img=>{
   const decoded={width:img.naturalWidth,height:img.naturalHeight};calls.push(decoded);return decoded;
  });
  const s=game();await Promise.all([art.prepare(s),art.prepare(s)]);
- assert.equal(calls.length,2);
- for(const sheet of [art.steps,art.stroke])assert.ok(calls.includes(sheet));
+ assert.equal(calls.length,3);
+ for(const sheet of [art.steps,art.stroke,art.passing])assert.ok(calls.includes(sheet));
  assert.equal(art.steps.width,stepFrames.length*model01.cell);
  assert.equal(art.stroke.height,model01.height*4);
+ assert.equal(art.passing.height,model01.height*5);
  assert.equal(art.prepare(s),null);
 });
 test('faulty bitmap decoders keep both the original animation and the weapon sheets playable',async t=>{
@@ -70,7 +71,8 @@ test('faulty bitmap decoders keep both the original animation and the weapon she
   if(img.src.includes('/steps/'))throw Error('unavailable');
   return {width:1,height:1,close(){closed++;}};
  });
- await art.prepare(game());assert.equal(closed,1);
+ await art.prepare(game());assert.equal(closed,2);
+ assert.equal(art.passing.naturalWidth,passCount*model01.cell);
  assert.equal(art.steps.naturalWidth,stepFrames.length*model01.cell);
  assert.equal(art.stroke.naturalWidth,extraCount*model01.cell);
 });
