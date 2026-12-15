@@ -1,7 +1,7 @@
-import {puzzleId,nextPuzzle,puzzleNames} from './worldtree-relic-trials.js?v=flow331';
+import {puzzleId,nextPuzzle,puzzleNames} from './worldtree-relic-trials.js?v=vault360';
 import {APPLE_CAPACITY} from './worldtree-orchard.js?v=lane336';
 import {screenTravel} from './worldtree-screen-travel.js?v=passage359';
-import {relicBossView,relicTrialId,relicUseTool,RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=weave339';
+import {relicBossView,relicTrialId,relicUseTool,campaignDungeons} from './worldtree-relic-dungeons.js?v=vault360';
 import {dashRecovery,REFINEMENTS} from './worldtree-treasure-growth.js?v=weave339';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {sentryOf} from './worldtree-sentry.js?v=foundry68';
@@ -16,19 +16,19 @@ import {freightActionLabel} from './worldtree-freight-status.js?v=gather341';
 import {rememberJunction} from './worldtree-waymarks.js?v=bounce356';
 import {scoreFor} from './worldtree-score.js?v=audio232';
 import {chapterMemory} from './worldtree-return.js?v=voices189';
-import {notebookSeal} from './worldtree-waymark-art.js?v=bounce356';
+import {notebookSeal} from './worldtree-waymark-art.js?v=vault360';
 import {quickGear} from './worldtree-quick-gear.js?v=gather341';
 import {bindTouchControls} from './worldtree-touch.js?v=weave339';
 import {pantryShop} from './worldtree-pantry.js?v=gather341';
 import {breadHealing,breadCount,breadCapacity} from './worldtree-journey-forage.js?v=gather341';
 import {delivered,flaskStatus} from './worldtree-relief.js?v=dungeons293';
 import {journalEntry} from './worldtree-itinerary.js?v=bounce356';
-import {practiceIndex,chapterIllustration} from './worldtree-notebook.js?v=carry358';
-import {mapBook} from './worldtree-map-book.js?v=bounce356';
+import {practiceIndex,chapterIllustration} from './worldtree-notebook.js?v=vault360';
+import {mapBook} from './worldtree-map-book.js?v=vault360';
 import {supplyPlaces} from './worldtree-resupply.js?v=bounce356';
-import {SAVE,game,progress,position,pressDirection,tick,use,groundRush,quickBowState,quickBow,interact,nearby,attack,primaryWeapon,toggleLantern,shoot,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=shed342';
+import {SAVE,game,loadCampaign,progress,position,pressDirection,tick,use,groundRush,quickBowState,quickBow,interact,nearby,attack,primaryWeapon,toggleLantern,shoot,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=vault360';
 import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-world.js?v=gather341';
-import {createArtLibrary,renderer,atlas,regionStamp,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=carry358';
+import {createArtLibrary,renderer,atlas,regionStamp,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=vault360';
 import {screenDensity} from './worldtree-render-density.js?v=quality314';
 import {musicFrame,binderySound,unlockSound,attuneSound,toolSound,slingSound,combatSound,foeSound,ropeSound,clothSound,glassSound,rootSound,mineSound,stoneSound,patrolSound,phialSound,passSound,thornSound} from './worldtree-sound.js?v=weave339';
 import {secondaryButtons} from './worldtree-secondary-press.js?v=touchflow102';
@@ -51,7 +51,7 @@ let touchControls=null;
 const arrows={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
 let raw,sound=true,music=true;
 try{raw=JSON.parse(localStorage.getItem(SAVE));sound=localStorage.getItem('worldtree-sfx')!=='off';const stored=localStorage.getItem('worldtree-music');music=stored===null?sound:stored==='on';}catch{}
-const campaign=game(raw,{campaign:true});
+const campaign=loadCampaign(raw);
 function trialRun(chapter){
  if(chapter==='hook'||chapter==='ambush'){
   const rope=chapter==='hook',owned=TREASURES.slice(0,5).map(t=>t.id);
@@ -340,8 +340,8 @@ function refresh(){
   if(o.kind==='still'&&flaskStatus(s)==='empty')label='증류기에서 비상약 채우기';
   if(o.kind==='breadCart')label='빵수레 가격표 보기';
   if(o.kind==='breadDisplay')label='우유빵 가격표 보기';
-  const dungeon=Object.entries(RELIC_DUNGEONS).find(([id,d])=>d.source[0]===s.scene&&d.source[1]===o.kind&&!has(s,id));
-  if(s.dungeons&&dungeon&&(['mistletoe','bowShelf','ifrit','belita'].includes(o.kind)||o.kind==='veroo'&&s.veil.hemmed||o.kind==='royalErpin'&&s.calm>=1))label=dungeon[1].title+' 들어가기';
+  const dungeon=campaignDungeons.find(([id,d])=>d.source[0]===s.scene&&d.source[1]===o.kind&&!has(s,id));
+  if(s.dungeons&&dungeon&&(['bowShelf','ifrit','belita'].includes(o.kind)||o.kind==='veroo'&&s.veil.hemmed||o.kind==='royalErpin'&&s.calm>=1))label=dungeon[1].title+' 들어가기';
   $('inspect').querySelector('span').textContent=label;
   $('inspect').querySelector('kbd').textContent=controlLabels()?.E??'E';
  }

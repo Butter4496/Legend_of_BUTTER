@@ -1,3 +1,4 @@
+import {vaultLamp} from './worldtree-vault-details.js?v=vault360';
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
 
 // Four values for distant masonry, plus the local reflected light. These are
@@ -124,7 +125,7 @@ export function vaultDepth(c,map,art,id,secret=false){
     if(w>=160)for(const at of [i,end-1]){
      if(!roomAbove(at))continue;
      const px=at*32+16;
-     pool(c,px,y-12,p[4]);environmentProp(c,art,'goldLantern',px,y+2,.73);
+     pool(c,px,y-12,p[4]);vaultLamp(c,px,y+2,true,.87);
     }
    }
    i=end-1;

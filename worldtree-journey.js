@@ -58,7 +58,7 @@ import {SLUICE_STONE,SLUICE_HP} from './worldtree-sluice.js?v=sluice82';
 import {SENTRY,sentryGateOpen} from './worldtree-sentry.js?v=foundry68';
 
 import {trialAim} from './worldtree-relic-trials.js?v=flow331';
-import {RELIC_DUNGEONS,restoreDungeonProgress,packDungeons,packRelicBoss,relicEntry,relicReplay,relicHint,relicGiftReady,claimRelicKey,relicUseTool,relicSealed,relicRoomCleared,relicGuardsClear,relicPracticeReady,relicJump,relicBlocks,relicPrompt,relicAction,enterRelicRoom,advanceRelicRoom} from './worldtree-relic-dungeons.js?v=weave339';
+import {RELIC_DUNGEONS,restoreDungeonProgress,packDungeons,packRelicBoss,relicEntry,relicReplay,relicHint,relicGiftReady,claimRelicKey,relicUseTool,relicSealed,relicRoomCleared,relicGuardsClear,relicPracticeReady,relicJump,relicBlocks,relicPrompt,relicAction,enterRelicRoom,advanceRelicRoom} from './worldtree-relic-dungeons.js?v=vault360';
 
 export const SAVE='butter.elias-treasures.v1';
 // Allow aiming with a walking step before the first bow dash. Two walking
@@ -109,6 +109,18 @@ export function progress(s){
   upgrades:[...s.upgrades],secrets:packSecrets(s.secrets),patrolDown:[...s.patrolDown],...(s.latches.has('main')&&!s.latches.has('practice')?{bridgeFolded:true}:{}),
   ...(s.scene==='watchmere'&&s.foes.some(e=>e.warden&&e.hp>0)?{wardenHp:s.foes.find(e=>e.warden&&e.hp>0).hp}:{}),
   latches:[...s.latches],heard:[...s.heard],seen:[...s.seen],roads:[...s.roads],revealed,trails:packTrails(s.trails),returned:s.returned,archive:{...s.archive},rig:{...s.rig,open:s.rig.open||pinReleased},water:{...s.water},earth:packGeology(s.earth),drying:{...s.drying},witch:packRigging(s.witch),veil:{...s.veil},seams:s.seams.map(path=>path.map(p=>({...p}))),thread:s.thread?.map(p=>({...p}))??null,worn:s.worn,court:{...s.court},root:{...s.root},relief:{...s.relief},battleHp:s.uros?.hp||null,...(urosState?{urosState}:{}),guardianHp:s.scene==='lake'?s.foes.find(e=>e.id===SLUICE_STONE&&e.hp>0)?.hp??null:null,purse:packProvisions(s.purse),...packOrchard(s.orchard),hp:s.hp,cleared:[...s.cleared],...packSupport(s)};
+}
+// Only the persisted campaign passes through here. Preserve completed
+// rewards (including max HP), but retire old room and checkpoint links.
+export function loadCampaign(raw){
+ const retired=id=>typeof id==='string'&&id.startsWith('relic-staff-');
+ const returning=raw?.v===1&&retired(raw.scene);
+ const saved=returning?{...raw,scene:'witch',p:{x:11,y:8},checkpoint:{x:11,y:8},face:'up',
+  intro:PROLOGUE.length,relicBossHp:undefined,relicBossState:undefined}:raw;
+ const s=game(saved,{campaign:true});
+ for(const rooms of [s.seen,s.revealed])for(const id of rooms)if(retired(id))rooms.delete(id);
+ if(returning)cue(s,has(s,'staff')?'겨우살이　“지팡이는 잘 챙겼네. 동쪽 들길로 가면 에르피엔이야.”':'겨우살이　“버터, 여기야. 지팡이를 받아 줘.”',5);
+ return s;
 }
 export function game(raw,{campaign=false}={}){
  const data=raw?.v===1?raw:{};
@@ -239,7 +251,7 @@ export function previousTreasure(s){return s.previous?equip(s,s.previous):false;
 export function cycle(s){if(s.owned.length)equip(s,s.owned[(s.owned.indexOf(s.equipped)+1)%s.owned.length]);}
 function receive(s,id){
  if(has(s,id))return;
- if(s.dungeons&&!SCENES[s.scene].relicDungeon){
+ if(id!=='staff'&&s.dungeons&&!SCENES[s.scene].relicDungeon){
   enter(s,relicEntry(id));return;
  }
  const source=nearby(s);
@@ -273,7 +285,6 @@ export function exitLocked(s,door){
  if(door.relicKey&&s.dungeons&&!s.dungeons.keys.has(room.id))return true;
  if(door.relicRetreat&&s.dungeons?.earned.has(room.id)&&!relicRoomCleared(s,room))return true;
  if(door.relicSeal&&(relicSealed(s,room)||s.dungeons&&(!has(s,room.id)||!s.dungeons.keys.has(room.id)||!s.dungeons.master.has(room.id)))||door.relicVictory&&!relicRoomCleared(s,room))return true;
- if(s.dungeons&&!s.dungeons.cleared.has('staff')&&s.scene==='witch'&&door.to==='hub'&&!s.seen.has('hub'))return true;
  if(door.secret&&!s.secrets.found.has(door.secret))return true;
  if(door.secretReturn&&!s.upgrades.has(door.secretReturn))return true;
  if(door.sentry&&!sentryGateOpen(s))return true;
@@ -342,7 +353,6 @@ function lockedText(s,p){
  if(secretSolid(s,p))return secretLead(s)?.[1];
  const door=doorAt(SCENES[s.scene],p);
  if(door?.secretReturn)return '계단의 빗장이 안쪽 보물 받침대와 이어져 있다.';
- if(door?.needs==='staff'&&!has(s,'staff'))return '갈림방 가운데 받침대에 지팡이가 남아 있다.';
  if(door?.relicKey&&door.needs&&!has(s,door.needs)&&s.dungeons?.keys.has(door.needs))return '서쪽 회랑 너머에 있는 보물이 이 문과 짝을 이룬다.';
  if(door?.relicKey)return '상자에 든 작은 열쇠로 여는 문이다.';
  if(door?.relicWing)return '장치에서 이어진 선이 이 문의 자물쇠까지 닿는다.';
@@ -353,7 +363,6 @@ function lockedText(s,p){
  if(door?.relicSeal)return '큰 열쇠 구멍이 있다. 전실 안쪽 상자와 모양이 같다.';
  if(door?.relicRetreat)return '보물과 파수꾼의 봉인이 연결되어 있다. 파수꾼을 쓰러뜨리면 샛문이 열린다.';
  if(door?.relicVictory)return '파수꾼과 연결된 빗장이다.';
- if(s.scene==='witch'&&door?.to==='hub'&&exitLocked(s,door))return '겨우살이 곁 등대에서 첫 보물의 시련을 마치자.';
  if(propAt(SCENES[s.scene],p)?.kind==='passRoller'&&!s.trails.roller)return '비탈 돌판 밑에 칼을 받칠 홈이 있다. 남쪽 좁은 길로 돌아갈 수도 있다.';
  if(door?.archive==='sealed')return '문에 붉은 종이끈이 걸렸다. 문틈 너머에서 두꺼운 책장이 넘어간다.';
  if(door?.archive==='ready')return s.archive.water?'수반에 물이 찼다. 동쪽 벽의 마른 천이 아직 감겨 있다.':s.archive.print?'방화포가 펼쳐졌다. 서쪽 관에는 아직 물소리가 없다.':'문 위에서 파란 관과 감긴 천이 만난다. 각각 옆 회랑으로 이어진다.';

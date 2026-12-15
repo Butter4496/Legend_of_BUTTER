@@ -6,7 +6,7 @@ import {relicPatrols,relicHint} from '../worldtree-relic-dungeons.js';
 import {nextPuzzle,puzzleNames} from '../worldtree-relic-trials.js';
 import {relicFloorPath} from '../worldtree-relic-layout.js';
 
-const owned=Object.keys(puzzleNames);
+const puzzles=Object.keys(puzzleNames),owned=['staff',...puzzles];
 const wait=(s,frames=15)=>{for(let i=0;i<frames;i++)tick(s,1/60);};
 function east(id){
  const s=game({v:1,intro:3,scene:'relic-'+id+'-east',p:{x:6,y:10},face:'right',owned,equipped:id},{campaign:true});
@@ -70,9 +70,9 @@ test('hall glints always have a route to the indicated branch, avoiding unrelate
   assert.ok(path.length>1,scene);assert.ok(path.every(p=>!blocked(s,p)),scene+' '+step);
  }
 });
-test('puzzle practice wraps after six rooms and excludes unrelated trials',()=>{
+test('puzzle practice wraps after five rooms and excludes unrelated trials',()=>{
  assert.equal(nextPuzzle('patrol'),null);assert.equal(nextPuzzle(null),null);
- assert.deepEqual(owned.map(id=>nextPuzzle('puzzle-'+id)),[...owned.slice(1),owned[0]].map(id=>'puzzle-'+id));
+ assert.deepEqual(puzzles.map(id=>nextPuzzle('puzzle-'+id)),[...puzzles.slice(1),puzzles[0]].map(id=>'puzzle-'+id));
 });
 function drone(){
  const s=game({v:1,intro:3,scene:'works',owned:['staff'],p:{x:17,y:8},face:'up'},{campaign:true});

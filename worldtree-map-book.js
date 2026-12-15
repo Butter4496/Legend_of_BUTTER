@@ -1,7 +1,7 @@
 import {ATLAS,SCENES} from './worldtree-journey-world.js?v=gather341';
-import {mapExits,pencilRoute,pencilTrip,drawLocalMap} from './worldtree-atlas.js?v=bounce356';
+import {mapExits,pencilRoute,pencilTrip,drawLocalMap} from './worldtree-atlas.js?v=vault360';
 import {slabLineTo} from './worldtree-cave.js?v=dungeons293';
-import {regionMap} from './worldtree-region-map.js?v=bounce356';
+import {regionMap} from './worldtree-region-map.js?v=vault360';
 import {restPlaces} from './worldtree-rest.js?v=gather341';
 import {supplyPlaces,supplyRoute} from './worldtree-resupply.js?v=bounce356';
 

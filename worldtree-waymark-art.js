@@ -8,7 +8,8 @@ const ink='#494f4a',milk='#f5dfa8',palette={cart:'#bc805c',falls:'#80b8b6',ridge
 const tiles=new Map();
 function enamel(id){
  if(tiles.has(id))return tiles.get(id);
- const cv=document.createElement('canvas');cv.width=24;cv.height=21;const c=cv.getContext('2d'),paint=palette[id]??'#ae9477';
+ const cv=document.createElement('canvas');cv.width=72;cv.height=63;const c=cv.getContext('2d'),paint=palette[id]??'#ae9477';
+ c.scale(3,3);c.lineJoin=c.lineCap='round';
  const box=(x,y,w,h,col)=>rect(c,x,y,w,h,col),line=(points,col,w=1)=>stroke(c,points,col,w),shape=(points,col)=>polygon(c,points,col,ink);
  if(id==='cart'){
   shape([[4,8],[6,5],[9,5],[11,2],[14,3],[17,5],[20,6],[20,9]],'#898d84');box(11,4,3,2,'#d2cfb2');
@@ -68,49 +69,44 @@ function enamel(id){
  tiles.set(id,cv);return cv;
 }
 export function seal(c,id,x,y,size){const im=enamel(id),w=Math.round(size),h=Math.round(w*im.height/im.width);c.drawImage(im,Math.round(x-w/2),Math.round(y-h/2),w,h);}
-const arrows={
- up:['...##...','..####..','.######.','########','...##...','...##...','...##...'],
- down:['...##...','...##...','...##...','########','.######.','..####..','...##...'],
- left:['..#....','.##....','#######','#######','.##....','..#....'],
- right:['....#..','....##.','#######','#######','....##.','....#..']
-};
+const arrowAngle={right:0,left:Math.PI,down:Math.PI/2,up:-Math.PI/2};
 const postSprites=new WeakMap();
 function signArm(c,arm,y,live,inside){
- const west=arm.face==='left',east=arm.face==='right',x=23;
- const l=x-16,r=x+16;
- // One outer stroke for the rounded board, including its bottom lip.
- c.beginPath();c.roundRect(l,y-7,32,16,6);c.fillStyle=inside?'#805979':'#aa644a';c.fill();
- c.strokeStyle='#684250';c.lineWidth=1;c.stroke();
- c.beginPath();c.roundRect(l+.5,y-6.5,31,13,5);c.fillStyle=live?'#ffe576':inside?'#ffebbb':'#ecab66';c.fill();
- stroke(c,[[l+4,y-5],[l+6,y-6],[r-7,y-6],[r-4,y-5]],live?'#fff7cd':'#ffe29b');
- rect(c,l+6,y+5,7,1,'#b57354');rect(c,r-8,y+4,3,1,'#b57354');
- const ax=west?l+3:r-11,emblemX=west?x+5:x-5;
- for(const [row,line] of arrows[arm.face].entries())for(let col=0;col<line.length;col++){
-  if(line[col]==='#')rect(c,ax+col,y-3+row,1,1,'#382042');
- }
+ const west=arm.face==='left',x=23,l=x-16,r=x+16;
+ const pen=brush(c),wood=c.createLinearGradient(0,y-7,0,y+7);
+ wood.addColorStop(0,live?'#fff5b5':inside?'#fff5db':'#ffe5b2');
+ wood.addColorStop(1,live?'#ffca59':inside?'#eab893':'#e5a268');
+ pen.box(l,y-7,32,16,5,inside?'#805979':'#b46a48','#684250',.72);
+ pen.box(l+.6,y-6.6,30.8,13.6,4.5,wood);
+ pen.path('M11 '+(y-5)+'q5 -1 13 -.45M28 '+(y-5.45)+'h6',null,'#fffae2',.7);
+ const emblemX=west?x+5:x-5;
+ c.save();c.translate(west?l+6.6:r-6.6,y);c.rotate(arrowAngle[arm.face]);
+ pen.path('M-4 0H3.5M.3 -3.2L3.5 0L.3 3.2',null,'#693e4a',1.45);
+ c.restore();
  seal(c,arm.stamp,emblemX,y,15);
  // The ribbon is nailed to the current arm. It never trails across the player's route.
  if(live){
   const pin=west?r-4:l+3;
-  polygon(c,[[pin,y+3],[pin+4,y+3],[pin+4,y+12],[pin+2,y+10],[pin,y+12]],'#e53f4c','#802942');
-  rect(c,pin+1,y+5,1,4,'#f1c87e');rect(c,pin+1,y+2,2,2,'#f2d79e');
+  c.save();c.translate(pin+2,y+3);
+  pen.path('M-2.2 0H2L2.5 9L0 7L-2.5 9Z','#df5362','#883b51',.62);
+  pen.oval(0,0,1.4,1.4,'#fff1bc','#a9684b',.6);c.restore();
  }
 }
 function makePost(post,active,style){
  const layout=signpostLayout(post),extra=layout.extra;
- const cv=document.createElement('canvas');cv.width=layout.width*2;cv.height=layout.height*2;
- const c=cv.getContext('2d');c.scale(2,2);c.imageSmoothingEnabled=true;
+ const cv=document.createElement('canvas');cv.width=layout.width*3;cv.height=layout.height*3;
+ const c=cv.getContext('2d');c.scale(3,3);c.imageSmoothingEnabled=true;
  const top=post.arms.length===1?25:8;
  // Shadow, split footing and exposed length below the planks give the post a ground plane.
  c.fillStyle='rgba(72,64,54,.30)';c.beginPath();c.ellipse(25,50+extra,10,2.5,0,0,Math.PI*2);c.fill();
  if(style){
   const b=brush(c),book=style==='book',stand=style==='stand',floor=50+extra;
-  b.box(12,floor-5,23,7,2,stand?'#99604d':'#856382',ink,1.4);
+  b.box(12,floor-5,23,7,2,stand?'#99604d':'#856382',ink,.76);
   b.box(15,floor-6,17,3,1,'#ffda85',ink);
-  b.box(20,top-3,7,floor-top,2,stand?'#b67750':'#e9b651','#693448',1.2);
-  if(book)b.path('M16 '+(floor-17)+'h15v16l-8 -5 -7 5Z','#ad385e','#673753',1.2);
-  else if(stand)b.path('M9 '+(floor-15)+'l4 -9 10 2 12 -2 4 9 -15 3Z','#ffeac3','#804343',1.4);
-  else b.oval(23,top-1,4,5,'#8fcad7','#774155',1.25);
+  b.box(20,top-3,7,floor-top,2,stand?'#b67750':'#e9b651','#693448',.74);
+  if(book)b.path('M16 '+(floor-17)+'h15v16l-8 -5 -7 5Z','#ad385e','#673753',.72);
+  else if(stand)b.path('M9 '+(floor-15)+'l4 -9 10 2 12 -2 4 9 -15 3Z','#ffeac3','#804343',.74);
+  else b.oval(23,top-1,4,5,'#8fcad7','#774155',.73);
  }else{
  polygon(c,[[19,50+extra],[21,46+extra],[20,top],[22,top-6],[25,top-7],[27,top-3],[26,46+extra],[29,50+extra],[26,51+extra]],'#be6642','#49304a');
  stroke(c,[[22,46+extra],[23,34+extra],[22,top-2]],'#ffc566',1);
@@ -126,7 +122,7 @@ export function drawSignpost(c,post,lead,x,feet,scene){
  let variants=postSprites.get(post);if(!variants){variants=new Map();postSprites.set(post,variants);}
  let sprite=variants.get(active);if(!sprite){sprite=makePost(post,active,indoor[scene]);variants.set(active,sprite);}
  const layout=signpostLayout(post);
- const smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=false;
+ const smooth=c.imageSmoothingEnabled;c.imageSmoothingEnabled=true;
  c.drawImage(sprite,Math.round(x-layout.center),Math.round(feet-layout.foot),layout.width,layout.height);c.imageSmoothingEnabled=smooth;
 }
 function thought(c,x,y,id){
@@ -140,6 +136,6 @@ export function destinationMemory(c,s,p,quiet){
  thought(c,Math.round((p.x+.5)*32+22),Math.round((p.y+.82)*32-45+(quiet?0:Math.sin(age*3))),journeyEmblem(s));c.restore();
 }
 export function notebookSeal(canvas,s){
- const id=journeyEmblem(s),c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);c.imageSmoothingEnabled=false;
+ const id=journeyEmblem(s),c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);c.imageSmoothingEnabled=true;
  seal(c,id,canvas.width/2,canvas.height/2,canvas.width-4);canvas.setAttribute('aria-label',enamelNames[id]+' 길표');
 }

@@ -1,5 +1,5 @@
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
-import {rift,anchorRing} from './worldtree-vault-details.js?v=bloom337';
+import {rift,anchorRing} from './worldtree-vault-details.js?v=vault360';
 import {RELIC_FX_COLORS as colors,relicAttackWarning,relicHazardGround,relicChargeAir,relicProjectile,relicReleaseAir,relicImpactAir} from './worldtree-relic-telegraph-art.js?v=weave339';
 import {relicBossPosition,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=weave339';
 import {opalLit} from './worldtree-relic-bosses.js?v=weave339';

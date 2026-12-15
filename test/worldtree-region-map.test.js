@@ -8,7 +8,7 @@ import {SENTRY} from '../worldtree-sentry.js';
 
 test('every campaign room has one regional home and diagrams contain only actual visited-room connections',()=>{
  const rooms=MAP_AREAS.flatMap(area=>area.rooms.map(([id])=>id));
- assert.equal(new Set(rooms).size,rooms.length);assert.deepEqual([...rooms].sort(),Object.keys(SCENES).sort());
+ assert.equal(new Set(rooms).size,rooms.length);assert.deepEqual([...rooms].sort(),Object.keys(SCENES).filter(id=>!id.startsWith('relic-staff-')).sort());
  const all=Object.keys(SCENES),owned=TREASURES.map(t=>t.id);
  for(const seen of [all,all.filter((_,i)=>i%2),['witch','hub','southwall','works','entry','cache']]){
   const s=game({v:1,scene:'hub',owned,seen}),before=progress(s);

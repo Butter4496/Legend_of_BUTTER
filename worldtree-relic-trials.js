@@ -3,7 +3,7 @@ import {DIRECTIONS,same,shift} from './worldtree-world.js?v=relic23';
 // Each room has its own walkable footprint. The underlying floor includes
 // bridge spans, so exits and route tools can still use the final terrain.
 export const puzzleNames={
- staff:'등잔에 남은 불씨',bow:'잔광을 쫓는 두 번의 질주',sword:'화로와 돌추',
+ bow:'잔광을 쫓는 두 번의 질주',sword:'화로와 돌추',
  rope:'공중에 매달린 나루',shroud:'빛을 피해 숨은 혼불',crown:'세 거울의 회랑'
 };
 export const puzzleId=key=>Object.keys(puzzleNames).find(id=>key==='puzzle-'+id);

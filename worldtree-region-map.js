@@ -1,7 +1,7 @@
 import {SCENES} from './worldtree-journey-world.js?v=gather341';
 import {RELIC_ROOM_SLOTS} from './worldtree-relic-layout.js?v=flow331';
-import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=weave339';
-import {mapExits} from './worldtree-atlas.js?v=bounce356';
+import {campaignDungeons} from './worldtree-relic-dungeons.js?v=vault360';
+import {mapExits} from './worldtree-atlas.js?v=vault360';
 
 // This is a connection diagram, not a second geographical world map. Positions
 // keep the regional loops legible; every line below comes from an actual exit.
@@ -30,8 +30,8 @@ export const MAP_AREAS=[
   ['nave','큰 예배당',18,20],['rootCellar','막힌 수로',50,20],['rootLift','뿌리 잔교',82,40],['emberway','재가 내리는 길',82,75],['heartwell','세계수의 방',18,75]],
   bends:{'emberway~nave':[[94,75],[94,7],[18,7]]}}
 ];
-for(const [id,dungeon] of Object.entries(RELIC_DUNGEONS)){
- const slots=RELIC_ROOM_SLOTS[id==='staff'?'staff':'expanded'];
+for(const [id,dungeon] of campaignDungeons){
+ const slots=RELIC_ROOM_SLOTS.expanded;
  MAP_AREAS.push({id:'relic-'+id,name:dungeon.title,rooms:slots.map(([part,x,y])=>{
   const room='relic-'+id+'-'+part;
   return [room,SCENES[room].name.split(' · ')[1],x,y];

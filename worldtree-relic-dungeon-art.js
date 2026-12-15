@@ -1,8 +1,8 @@
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
-import {vaultGate,watchLight,mirror,counterweight,anchorRing} from './worldtree-vault-details.js?v=bloom337';
+import {vaultGate,facet as jewel,socket,coffer,floorDevice,watchLight,mirror,counterweight,anchorRing} from './worldtree-vault-details.js?v=vault360';
 import {bridgeCount,energy,eyeRadius,forgeIndex,mirrors,mirrorAngles,rails,rayPath,receiver,spans,sun,trialDone,trialSolid,watchers,wisps} from './worldtree-relic-trials.js?v=flow331';
 import {activeDevice,bars,relayOpen} from './worldtree-relic-relay.js?v=var330';
-import {vaultDepth,vaultInlay} from './worldtree-room-backdrop.js?v=bloom337';
+import {vaultDepth,vaultInlay} from './worldtree-room-backdrop.js?v=vault360';
 import {templeWall} from './worldtree-environment-masonry.js?v=bloom337';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=petal334';
 import {relicConduit,relicFloorPath} from './worldtree-relic-layout.js?v=flow331';
@@ -15,7 +15,7 @@ import {bossWalkFrame} from './worldtree-boss-walk.js?v=walk306';
 import {npcFrame,residentShadow} from './worldtree-npc-art.js?v=duels295';
 import {erpin} from './worldtree-journey-scenery.js?v=gather341';
 import {RELIC_DUNGEONS,relicHint,relicGiftReady,relicDeviceCleared,relicBossPosition,relicLampLifts} from './worldtree-relic-dungeons.js?v=weave339';
-import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=weave339';
+import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=vault360';
 import {bossOpen} from './worldtree-boss-cycles.js?v=weave339';
 import {bossPose} from './worldtree-boss-feedback.js?v=weave339';
 
@@ -32,7 +32,7 @@ function path(c,points,color,stroke=null){
  if(stroke){c.strokeStyle=stroke;c.lineWidth=2;c.stroke();}
 }
 const center=p=>[p.x*T+16,p.y*T+16];
-const ink='#373236',cream='#f4dfad',muted='#75685d';
+const ink='#373236',cream='#f4dfad';
 export function relicFloor(c,map,art){
  const room=map.relicDungeon;if(!room)return false;
  const [wall,floor]=palette[room.id];
@@ -72,20 +72,11 @@ export function relicFloor(c,map,art){
  if(art?.eliasAtlas)vaultInlay(c,map,room.id,art);
  return true;
 }
-function jewel(c,x,y,color,size=8){
- path(c,[[x,y-size],[x+size,y],[x,y+size],[x-size,y]],color,ink);
- box(c,x-1,y-4,2,3,'#fff6d5');
-}
-function studs(c,x,y,color){
- box(c,x-12,y-4,24,8,ink);box(c,x-10,y-3,20,6,color);
- box(c,x-9,y-2,3,2,cream);box(c,x+6,y-2,3,2,cream);
-}
 export function relicDoor(c,map,door,locked,art){
  if(!map.relicDungeon)return false;
  const [x,y]=center(door);
  c.save();c.translate(x,y);
- const angle={up:0,right:Math.PI/2,down:Math.PI,left:-Math.PI/2}[door.face];
- c.rotate(angle);vaultGate(c,map.relicDungeon.id,locked,door.relicSeal,angle);
+ vaultGate(c,map.relicDungeon.id,locked,door.relicSeal,door.face);
  c.restore();
  return true;
 }
@@ -94,15 +85,7 @@ export function relicProp(c,s,map,obj,x,y,art,treasure){
  const color=RELIC_DUNGEONS[room.id].color;
  if(['relicKeyChest','relicMasterChest','relicSupplies'].includes(obj.kind)){
   const master=obj.kind==='relicMasterChest',supply=obj.kind==='relicSupplies',open=supply?s.dungeons?.seals.has(room.id+'-supplies'):s.dungeons?.[master?'master':'keys'].has(room.id);
-  if(environmentProp(c,art,open?'chestOpen':'chestClosed',x,y)){
-   if(master)jewel(c,x,y-10,open?'#736476':color,3);
-   if(supply&&!open)path(c,[[x-4,y-10],[x,y-8],[x+4,y-10],[x,y-5]],'#d8917b');
-   return true;
-  }
-  box(c,x-14,y-17,28,18,ink);box(c,x-12,y-15,24,14,master?'#b48258':'#9b6c50');box(c,x-12,y-14,24,3,cream);
-  box(c,x-3,y-12,6,6,open?'#655353':cream);
-  if(supply&&!open){path(c,[[x-5,y-8],[x-3,y-11],[x,y-9],[x+3,y-11],[x+5,y-8],[x,y-3]],'#d28d7c',ink);}
-  if(open){box(c,x-13,y-24,26,7,ink);box(c,x-11,y-22,22,4,muted);}
+  coffer(c,x,y,open,master,supply,color);
   return true;
  }
  if(obj.kind==='relicSign'){
@@ -111,43 +94,22 @@ export function relicProp(c,s,map,obj,x,y,art,treasure){
   box(c,x-6,y-20,12,2,cream);box(c,x-6,y-16,8,1,cream);return true;
  }
  if(obj.kind!=='relicPedestal')return false;
- if(!environmentProp(c,art,'pedestal',x,y)){
- path(c,[[x-12,y],[x-10,y-10],[x+10,y-10],[x+12,y]],muted,ink);
- studs(c,x,y-11,color);
- }
+ c.save();c.translate(x,y);
+ const b=brush(c);
+ b.oval(0,0,15,4,'#35254155');
+ b.path('M-12 0L-8 -12H8L12 0Q0 4 -12 0Z','#bca8be','#594059',.78);
+ b.oval(0,-11,12,4,color,cream,.85);
+ b.path('M-8 -3Q0 0 8 -3',null,cream,.8);
+ c.restore();
  if(relicGiftReady(s,room))treasure(c,art,room.id,x,y-12,34);
  else jewel(c,x,y-20,'#59505c',7);
  return true;
 }
-function device(c,at,tool,color,lit,art){
+function device(c,at,tool,lit){
  const [x,y]=center(at);
  if(tool==='sword'&&!lit)return counterweight(c,x,y);
  if(tool==='rope')return anchorRing(c,x,y,lit);
- const model={bow:lit?'bowLit':'plate',sword:'rock',crown:'prism',shroud:'eye'}[tool];
- if(model&&environmentProp(c,art,tool==='bow'?model:model+(lit?'Lit':'Idle'),x,y+(tool==='bow'?9:13)))return;
- if(tool==='bow'){
-  path(c,[[x-13,y-6],[x+13,y-6],[x+13,y+9],[x-13,y+9]],lit?'#afbb8c':'#8f7a62',ink);
-  box(c,x-10,y-4,20,2,'#e3c995');box(c,x-4,y-1,8,6,lit?'#dae4b0':'#cfb48b');return;
- }
- if(tool==='sword'){
-  for(const [dx,dy]of [[-8,3],[7,-2],[3,7]])path(c,[[x+dx-4,y+dy],[x+dx,y+dy-4],[x+dx+5,y+dy],[x+dx+2,y+dy+3]],'#bca28a',ink);
-  return;
- }
- if(tool==='staff'){
-  if(environmentProp(c,art,lit?'lampOn':'lampOff',x,y+9,1.1))return;
-  box(c,x-8,y+5,16,7,ink);box(c,x-6,y+5,12,5,color);box(c,x-3,y-9,6,17,ink);
-  path(c,[[x-9,y-8],[x-8,y-22],[x+8,y-22],[x+9,y-8]],lit?'#f1d79b':'#766677',ink);
-  box(c,x-6,y-19,12,2,lit?'#fff1c2':'#9d8c9c');
-  if(lit)path(c,[[x-4,y-11],[x-5,y-16],[x,y-21],[x+4,y-15],[x+3,y-11]],'#fff1bc');return;
- }
- if(tool==='crown'){
-  path(c,[[x-9,y+9],[x-7,y-13],[x+7,y-13],[x+9,y+9]],'#a59182',ink);
-  path(c,[[x-7,y-13],[x,y-20],[x+7,y-13],[x,y-5]],lit?'#fff1b8':'#c8ded5',ink);box(c,x+1,y-14,2,5,'#fff8dc');return;
- }
- // An actual watcher's eye, rather than another interchangeable tool icon.
- path(c,[[x-11,y-3],[x-7,y-14],[x+6,y-14],[x+11,y-3],[x+7,y+6],[x-7,y+6]],'#807584',ink);
- path(c,[[x-8,y-4],[x,y-9],[x+8,y-4],[x,y+1]],lit?'#a5ba9c':'#ead4bd',ink);
- box(c,x-1,y-8,3,8,lit?'#879280':'#4d3e50');
+ floorDevice(c,x,y,tool,lit);
 }
 
 // Inlaid brass follows the floor to the lock it controls. After activation
@@ -162,13 +124,13 @@ function conduit(c,points,lit,clock,quiet){
   if(d)legs.push({a,b,x,y,d,start:length});
   length+=d;
  }
- for(const [w,color]of [[5,'#453241ac'],[3,lit?'#82a88a':'#776059'],[1,lit?'#e1efab':'#c39a71']]){
+ for(const [w,color]of [[3.3,'#49384e97'],[2,lit?'#76ab9a':'#ad8469'],[.8,lit?'#e4ffc4':'#f6d694']]){
   c.lineWidth=w;c.strokeStyle=color;c.stroke();
  }
  if(lit&&!quiet&&length){
   const t=clock*85%length,leg=legs.find(l=>t<l.start+l.d);
   const u=(t-leg.start)/leg.d,x=Math.round(leg.a+(leg.x-leg.a)*u),y=Math.round(leg.b+(leg.y-leg.b)*u);
-  box(c,x-3,y-1,7,3,'#fcdf76');box(c,x-1,y-3,3,7,'#fff6c7');
+  glint(c,x,y);
  }
  c.restore();
 }
@@ -226,8 +188,8 @@ function forge(c,s,quiet){
  for(const [i,[x,y]] of stops.entries()){
   if(i===3){
    c.save();c.translate(x,y);const b=brush(c);
-   b.box(-16,-14,32,29,6,'#db7945',ink,1.6);
-   b.box(-13,-11,26,23,5,'#472539','#ffcd72',1.5);
+   b.box(-16,-14,32,29,6,'#db7945',ink,.8);
+   b.box(-13,-11,26,23,5,'#472539','#ffcd72',.8);
    b.path('M-11 6L-8 0L-4 -5H5L10 3L11 7Z','#78424a','#c57959');
    c.restore();
   }else jewel(c,x,y,'#bc7a4c',4);
@@ -249,7 +211,7 @@ function forge(c,s,quiet){
  counterweight(c,x,y,index===3);
  if(index===3||e)sparks(c,s,block,quiet);
 }
-function spanArt(c,s,art,quiet){
+function spanArt(c,s,quiet){
  const n=bridgeCount(s);
  for(const [i,span]of spans.entries()){
   const vertical=span.face==='up',on=i<n;
@@ -281,14 +243,14 @@ function spanArt(c,s,art,quiet){
   b.path('M-4 -5L3 0L-4 5',null,on?'#bde8ad':'#663645',3);
   b.path('M-4 -4L2 0L-4 4',null,'#ffda8c',1.2);
   c.restore();
-  device(c,span.hook,'rope','#ffdf99',on,art);
+  device(c,span.hook,'rope',on);
   if(i===n)sparks(c,s,span.hook,quiet);
  }
 }
 function glint(c,x,y){
- x=Math.round(x);y=Math.round(y);
- box(c,x-3,y-1,7,3,'#cd742d');box(c,x-1,y-3,3,7,'#ffce57');
- box(c,x-2,y,5,1,'#fff9cc');box(c,x,y-2,1,5,'#fff9cc');
+ c.save();c.translate(x,y);
+ brush(c).path('M0 -4Q.5 -.5 4 0Q.5 .5 0 4Q-.5 .5 -4 0Q-.5 -.5 0 -4Z','#fff8ce','#e9aa54',.48);
+ c.restore();
 }
 function routeLights(c,route,clock,quiet){
  // Space the lights between cells so a doorway or floor device stays clear.
@@ -296,7 +258,7 @@ function routeLights(c,route,clock,quiet){
  const head=quiet?0:(clock*4.5)%(route.length+1);
  for(let i=1;i<route.length;i++){
   const a=route[i-1],b=route[i],x=(a.x+b.x+1)*16,y=(a.y+b.y+1)*16+6;
-  box(c,x-2,y-2,5,5,'#553142');box(c,x-1,y-1,3,3,'#ffcd6a');
+  const pen=brush(c);pen.oval(x,y,2,2,'#f3bb67','#865265',.55);pen.oval(x-.45,y-.48,.88,.85,'#fff6cf');
   if(!quiet&&Math.abs(head-i)<.65)glint(c,x,y);
  }
 }
@@ -313,13 +275,13 @@ function hallLights(c,s,map,quiet){
  }
  routeLights(c,path.route,s.clock,quiet);
 }
-function trialArt(c,s,map,art,quiet,hero){
+function trialArt(c,s,map,quiet,hero){
  const room=map.relicDungeon,id=room.id,done=trialDone(s,id);
  if(room.lanes.length){
   for(const [i,lane] of room.lanes.entries()){
    const lit=done||i===0&&s.dungeons.seals.has(id+'-relay');
    relicDeviceGround(c,s,lane,lit,quiet);
-   device(c,lane.target,'bow','#dd9f63',lit,art);
+   device(c,lane.target,'bow',lit);
   }
   if(id==='bow'&&!done){
    const level=energy(s),l=room.lanes;
@@ -328,8 +290,7 @@ function trialArt(c,s,map,art,quiet,hero){
    const tint=level>.3?'#fff589':'#ff864e';
    for(let i=0;i<5;i++){
     const px=x+16+i*T;
-    box(c,px-4,ty+7,9,9,ink);box(c,px-3,ty+8,7,7,'#ae7449');
-    box(c,px-2,ty+9,5,5,i<5*level?tint:'#5a4050');
+    jewel(c,px,ty+11,i<5*level?tint:'#654969',4);
    }
    if(level>0){
     sparks(c,s,l[1].from,quiet);
@@ -337,14 +298,14 @@ function trialArt(c,s,map,art,quiet,hero){
     const [hx,hy]=center(hero);
     for(let i=0;i<5;i++){
      const a=Math.round(hx)-12+i*5,b=Math.round(hy)+14;
-     box(c,a,b,5,5,ink);box(c,a+1,b+1,3,3,i<5*level?tint:'#805966');
+     brush(c).oval(a,b,2,2,i<5*level?tint:'#805966',ink,.6);
     }
    }
    else if(s.dungeons.seals.has('bow-relay'))sparks(c,s,l[0].target,quiet);
   }
  }
  if(id==='sword')forge(c,s,quiet);
- if(id==='rope')spanArt(c,s,art,quiet);
+ if(id==='rope')spanArt(c,s,quiet);
  if(id==='shroud'&&!done){
   const past=quiet?null:watchers(s.clock-.18);
   for(const [i,eye] of watchers(s.clock).entries()){
@@ -354,7 +315,7 @@ function trialArt(c,s,map,art,quiet,hero){
     const [a,b]=center(past[i]);
     for(const f of [.65,1,1.35])box(c,Math.round(x+(a-x)*f)-1,Math.round(y+(b-y)*f)-1,3,3,'#ffcf9c');
    }
-   device(c,eye,'shroud','#ff8878',false,art);
+   device(c,eye,'shroud',false);
   }
   for(const [i,q] of wisps.entries()){
    const lit=s.dungeons.trials.shroud&(1<<i);
@@ -381,7 +342,7 @@ function trialArt(c,s,map,art,quiet,hero){
    const [a,b]=center(ray[i]),[x,y]=center(ray[i+1]);
    glint(c,a+(x-a)*(u-i),b+(y-b)*(u-i));
   }
-  device(c,receiver,'crown','#ffd464',done,art);
+  device(c,receiver,'crown',done);
  }
 }
 export function relicUnder(c,s,map,quiet,art,hero=s.p){
@@ -402,16 +363,13 @@ export function relicUnder(c,s,map,quiet,art,hero=s.p){
    const spread={staff:10,bow:24,sword:32,rope:19,shroud:27,crown:38}[room.id];
    const rail=12*T+16+(i?spread:-spread);
    conduit(c,[[px,py+6],[rail,py+6],[rail,5*T+14],[400+(i?9:-9),4*T+26]],lit,s.clock,quiet);
-   if(!environmentProp(c,art,lit?'sealLit':'sealIdle',px,py+12)){
-   box(c,px-12,py+4,24,10,'#342b3999');box(c,px-9,py+3,18,7,color);
-   jewel(c,px,py,lit?'#d8e4ac':color);
-   }
-   for(let n=1;n<=3;n++)box(c,px+(i?1:-1)*n*10-2,py+9,4,2,lit?'#d8e4ac':color+'90');
+   socket(c,px,py,lit,'#8b789b');
+   for(let n=1;n<=3;n++)brush(c).oval(px+(i?1:-1)*(10+n*6),py+8,1.7-n*.24,.9,lit?'#e5ffd0':color);
   }
   return;
  }
  if(room.trial&&s.dungeons){
-  trialArt(c,s,map,art,quiet,hero);
+  trialArt(c,s,map,quiet,hero);
   const e=s.events.findLast(e=>e.type==='sealPath');
   if(e){
    if(!sealPaths.has(e)){
@@ -431,19 +389,19 @@ export function relicUnder(c,s,map,quiet,art,hero=s.p){
    conduit(c,[[x,y+8],[gx-23,y+8],[gx-23,gy],[gx,gy]],open,s.clock,quiet);
    if(open){
     relicDeviceGround(c,s,first,true,quiet);
-    device(c,first.target,first.tool,color,true,art);
+    device(c,first.target,first.tool,true);
    }
    if(!open){
     // Dormant pits and solid props must remain visible across the bars.
     const far=room.device;
     relicDeviceGround(c,s,far,false,quiet);
-    device(c,far.target,far.tool,color,false,art);
+    device(c,far.target,far.tool,false);
    }
    shutter(c,s,open,quiet);
   }
   if(!dev.relay&&wire.length)conduit(c,wire.map(p=>[p.x*T+16,p.y*T+24]),lit,s.clock,quiet);
   relicDeviceGround(c,s,dev,lit,quiet);
-  device(c,dev.target,dev.tool,color,lit,art);
+  device(c,dev.target,dev.tool,lit);
   return;
  }
  relicDuelGround(c,s,map,quiet,art);

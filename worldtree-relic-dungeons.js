@@ -45,7 +45,10 @@ export const RELIC_DUNGEONS = {
   greeting:'좋아! 버터가 이기면 간식 한 입 양보해 줄게! 딱 한 입만이야!'
  }
 };
-export const relicTrialId=trial=>Object.keys(RELIC_DUNGEONS).find(id=>trial==='boss-'+id);
+// Keep the old room definitions for reading historical data, but never
+// offer the former lighthouse as a destination, replay or practice fight.
+export const campaignDungeons=Object.entries(RELIC_DUNGEONS).filter(([id])=>id!=='staff');
+export const relicTrialId=trial=>campaignDungeons.map(([id])=>id).find(id=>trial==='boss-'+id);
 export const relicBossName=scene=>{
  const id=Object.keys(RELIC_DUNGEONS).find(id=>scene===`relic-${id}-boss`);
  return id?RELIC_DUNGEONS[id].boss:null;
@@ -166,12 +169,13 @@ export const relicSealed=(s,room)=>!!s.dungeons&&!['west','east'].every(part=>s.
 export const relicRoomCleared=(s,room)=>!s.dungeons||s.dungeons.cleared.has(room.id);
 export const relicDeviceCleared=(s,room)=>!s.dungeons||s.dungeons.seals.has(sealId(room));
 export function relicEntry(id) {
+ if(id==='staff')return null;
  const data=RELIC_DUNGEONS[id];
- return {to:roomId(id,id==='staff'?'hall':'entry'),arrive:{x:12,y:13},arriveFace:'up',label:data.title};
+ return {to:roomId(id,'entry'),arrive:{x:12,y:13},arriveFace:'up',label:data.title};
 }
 export function relicReplay(s,map,obj) {
  if(!s.dungeons)return null;
- const pair=Object.entries(RELIC_DUNGEONS).find(([id,d])=>d.source[0]===map.id&&d.source[1]===obj.kind&&s.owned.includes(id)&&!s.dungeons.cleared.has(id));
+ const pair=campaignDungeons.find(([id,d])=>d.source[0]===map.id&&d.source[1]===obj.kind&&s.owned.includes(id)&&!s.dungeons.cleared.has(id));
  return pair?.[0]??null;
 }
 export function claimRelicKey(s, map, at, notify){
