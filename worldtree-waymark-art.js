@@ -70,6 +70,23 @@ function enamel(id){
 }
 export function seal(c,id,x,y,size){const im=enamel(id),w=Math.round(size),h=Math.round(w*im.height/im.width);c.drawImage(im,Math.round(x-w/2),Math.round(y-h/2),w,h);}
 const arrowAngle={right:0,left:Math.PI,down:Math.PI/2,up:-Math.PI/2};
+// Small paired brass chevrons follow the active cart sign. Paint on the
+// ground plane so patrols and Butter always walk over them.
+export function cartMarks(c,arm){
+ if(!arm?.marks)return;
+ c.save();
+ c.lineCap=c.lineJoin='round';
+ for(const [x,y,face] of arm.marks){
+  c.save();c.translate((x+.5)*32,(y+.5)*32);c.rotate(arrowAngle[face]);
+  c.beginPath();
+  for(const dx of [-6,1]){c.moveTo(dx,-5);c.lineTo(dx+5,0);c.lineTo(dx,5);}
+  c.strokeStyle='#784840';c.lineWidth=5;c.stroke();
+  c.strokeStyle='#efab44';c.lineWidth=3.2;c.stroke();
+  c.strokeStyle='#fff4ad';c.lineWidth=1.8;c.stroke();
+  c.restore();
+ }
+ c.restore();
+}
 const postSprites=new WeakMap();
 function signArm(c,arm,y,live,inside){
  const west=arm.face==='left',x=23,l=x-16,r=x+16;

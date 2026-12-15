@@ -1,5 +1,7 @@
 // Each post stands on a verge. An arm points along the path as seen from that
 // post; a winding road may turn again before it reaches the named doorway.
+const bridgeBend=[[11,12,'right'],[12,12,'down']];
+const yardBend=[[13,6,'right'],[16,6,'right'],[19,6,'down'],[19,9,'down']];
 const places={
  witch:[
   [13,8,[['refuge','arch','up','벨리티엔 입구'],['hub','cart','right','에르피엔 광장 · 모나티엄 방면']]]
@@ -15,10 +17,10 @@ const places={
  ],
  freightCut:[
   [4,10,[['southwall','plaza','left','에르피엔 남쪽 성벽길']]],
-  [10,9,[['works','cart','down','모나티엄 발굴장']]]
+  [10,9,[['works','cart','right','발굴장 · 철교 중앙에서 남쪽',null,bridgeBend]]]
  ],
  works:[
-  [13,5,[['millRace','falls','left','정령산 대폭포'],['entry','cart','right','프로스트 노바 신사옥 발굴구',[19,12]]]],
+  [13,5,[['millRace','falls','left','정령산 대폭포'],['entry','cart','right','발굴구 · 선로 끝 계단',[19,12],yardBend]]],
   [14,3,[['freightCut','plaza','up','화물 수로 · 에르피엔 방면']]]
  ],
  cache:[
@@ -91,8 +93,8 @@ export function signpostLayout(post){
 export function roadsidePosts(id,exits){
  return (places[id]??[]).map(([x,y,rows])=>({
   kind:'roadSign',x,y,label:'이정표 읽기',
-  arms:rows.map(([to,stamp,face,name,at])=>({
-   door:exits.find(e=>e.to===to&&(!at||e.x===at[0]&&e.y===at[1])),stamp,face,name
+  arms:rows.map(([to,stamp,face,name,at,marks])=>({
+   door:exits.find(e=>e.to===to&&(!at||e.x===at[0]&&e.y===at[1])),stamp,face,name,...(marks?{marks}:{})
   }))
  }));
 }

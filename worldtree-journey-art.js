@@ -16,7 +16,7 @@ import {ropeLootPosition} from './worldtree-rope-loot.js?v=gather341';
 import {archiveRooms} from './worldtree-archive.js?v=dungeons293';
 import {archiveFloor,archiveDoor,archiveProp,archiveUnder,archiveActor,archiveEffects} from './worldtree-archive-art.js?v=bounce356';
 import {roadMarks,leadingRoad,roadPhase} from './worldtree-waymarks.js?v=bounce356';
-import {drawSignpost,destinationMemory} from './worldtree-waymark-art.js?v=vault360';
+import {drawSignpost,destinationMemory,cartMarks} from './worldtree-waymark-art.js?v=vault360';
 import {localBearings,nearbyToolMark,toolRubbing,lampFootsteps} from './worldtree-landmark-art.js?v=gather341';
 import {lanternLighting,lanternFixtures} from './worldtree-lantern-art.js?v=weave339';
 import {staffCounterCue,SLING_POSE_DURATION} from './worldtree-strikes.js?v=gale327';
@@ -368,6 +368,7 @@ export function renderer(canvas,art){
    if(routeState!==s||phase!==current){lead=leadingRoad(s);phase=current;}
    routeState=s;routeRevision=s.revision;
   }
+  if(routeState===s&&lead?.marks&&roadMarks[s.scene]?.includes(lead))cartMarks(c,lead);
   const memory=s.events.findLast(e=>e.type==='roadMemory'&&e.steps);
   if(memory&&s.clock>=memory.t+memory.delay)lampFootsteps(c,memory.steps,s.clock-memory.t-memory.delay,quiet);
   gatherUnder(c,s,p,quiet,art.butterLayout.design);
