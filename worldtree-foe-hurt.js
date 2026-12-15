@@ -15,6 +15,11 @@ export function foeHitAlpha(e,time,quiet=false){
  // instead of blinking, for the same protection period and simulation clocks.
  return age<.06?1:quiet?.65:Math.floor((age-.06)/.06)%2?1:.45;
 }
+// Small field actors share tiles with Butter's weapon and with the loot
+// they leave behind. Keep their silhouette distinct from the defeat fade.
+export function fieldHitAlpha(e,time,quiet=false){
+ return Math.max(quiet?.86:.80,foeHitAlpha(e,time,quiet));
+}
 export function foeHitRecoil(e,time,quiet=false){
  // Flying drones keep their body aligned with the real barrel and aim line.
  const age=time-(e.hurtAt??-Infinity),amount=quiet||e.kind==='drone'||age<0?0:6*Math.max(0,1-age/.18);

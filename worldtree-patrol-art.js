@@ -5,7 +5,7 @@ import {foePosition} from './worldtree-journey-combat.js?v=gather341';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {drawMonsterFrame} from './worldtree-monster-frame.js?v=bounce356';
 import {stroke,polygon,rect} from './worldtree-fieldcraft-art.js?v=bloom337';
-import {foeHitAlpha,foeHitRecoil} from './worldtree-foe-hurt.js?v=combat201';
+import {fieldHitAlpha,foeHitRecoil} from './worldtree-foe-hurt.js?v=combat201';
 import {PATROL_FOOT,PATROL_SIZE,droneLift,droneFrame,droneImpactPoint} from './worldtree-patrol-geometry.js?v=volley252';
 
 const TAU=2*Math.PI;
@@ -42,7 +42,7 @@ export function patrolBody(c,s,art,e,quiet){
  const lean=!drone&&e.phase==='strike'?Math.sin(u*Math.PI)*3:0;
  const dx=e.face==='left'?-lean:e.face==='right'?lean:0,dy=e.face==='up'?-lean:e.face==='down'?lean:0;
  const recoil=foeHitRecoil(e,t,quiet);
- c.save();c.translate(recoil.x,recoil.y);c.globalAlpha*=e.hp?foeHitAlpha(e,t,quiet):1-clamp(age/.32);
+ c.save();c.translate(recoil.x,recoil.y);c.globalAlpha*=e.hp?fieldHitAlpha(e,t,quiet):1-clamp(age/.32);
  oval(c,p.x,p.y-1,(drone?10:9)*MONSTER_SCALE,3,'#51485148');
  const top=drone?frame.y:Math.round(p.y+dy-lift-size*PATROL_FOOT);
  drawMonsterFrame(c,art.patrols,12,pose,row+facingColumn[e.face],drone?frame.x:Math.round(p.x+dx-size/2),top,size,size,{clock:t,quiet,phase:e.hp?e.phase:'gone',u,face:e.face,kind:e.kind,foot:drone?.5:PATROL_FOOT});

@@ -19,7 +19,7 @@ import {foePosition} from './worldtree-journey-combat.js?v=gather341';
 import {drawMonsterFrame} from './worldtree-monster-frame.js?v=bounce356';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {stoneArmoured} from './worldtree-sluice.js?v=sluice82';
-import {foeHitAlpha,foeHitRecoil} from './worldtree-foe-hurt.js?v=combat201';
+import {fieldHitAlpha,foeHitRecoil} from './worldtree-foe-hurt.js?v=combat201';
 import {wardenArmoured,wardenOpen} from './worldtree-mist-warden.js?v=hop244';
 import {worldSize} from './worldtree-render-density.js?v=quality314';
 
@@ -384,7 +384,7 @@ export function fieldFoe(c,s,art,e,quiet=false){
  if(e.kind==='fork'&&e.phase==='resting')lift=Math.sin(unit((u-.34)/.53)*Math.PI)*6;
  const recoil=foeHitRecoil(e,s.clock,quiet);
  const xx=(x+.5)*T+recoil.x,feet=(y+.85)*T+recoil.y,side=fieldSize[e.kind];
- c.save();c.globalAlpha*=e.hp?foeHitAlpha(e,s.clock,quiet):1-unit(age/.27);oval(c,xx,feet-1,8*MONSTER_SCALE,3,'#48454f55');
+ c.save();c.globalAlpha*=e.hp?fieldHitAlpha(e,s.clock,quiet):1-unit(age/.27);oval(c,xx,feet-1,8*MONSTER_SCALE,3,'#48454f55');
  if(e.warden){
   const landing=s.events.findLast(a=>a.type==='wardenLand'),dust=landing?unit((s.clock-landing.t)/.45):1;
   if(dust<1){

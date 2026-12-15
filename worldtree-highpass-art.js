@@ -11,7 +11,7 @@ import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {foePosition} from './worldtree-journey-combat.js?v=gather341';
 import {drawMonsterFrame} from './worldtree-monster-frame.js?v=bounce356';
 import {CRAG_ROLLER,cragPosition} from './worldtree-crag.js?v=crag76';
-import {foeHitAlpha,foeHitRecoil} from './worldtree-foe-hurt.js?v=combat201';
+import {fieldHitAlpha,foeHitRecoil} from './worldtree-foe-hurt.js?v=combat201';
 
 const parts=['stone','west','east','juniper','crag','vein','cairn','mouth'];
 const cap=n=>Math.min(1,Math.max(0,n)),TAU=Math.PI*2;
@@ -175,7 +175,7 @@ export function packBody(c,s,art,e,quiet){
  const frame=!e.hp?11:age<.13?10:phases[e.phase]??(s.clock%3.8>3.55?1:0),size=COMPANION_SIZE[e.kind];
  const lift=quiet?0:e.phase==='step'?Math.sin(Math.PI*u)*1.6:e.phase==='strike'&&!caster?Math.sin(Math.PI*u)*2:0;
  const recoil=foeHitRecoil(e,s.clock,quiet);
- c.save();c.translate(recoil.x,recoil.y);c.globalAlpha*=e.hp?foeHitAlpha(e,s.clock,quiet):1-cap(age/.32);
+ c.save();c.translate(recoil.x,recoil.y);c.globalAlpha*=e.hp?fieldHitAlpha(e,s.clock,quiet):1-cap(age/.32);
  oval(c,p.x,p.y-1,(caster?7:9)*MONSTER_SCALE,3,'#59645e55');
  const x=Math.round(p.x-size/2),y=Math.round(p.y-size*67/80-lift);
  const heldAxe=()=>{c.save();c.translate(p.x,p.y-lift);c.scale(MONSTER_SCALE,MONSTER_SCALE);axe(c,0,0,e.face,e.phase,u,art.companions.naturalWidth===896);c.restore();};

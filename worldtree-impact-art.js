@@ -1,8 +1,43 @@
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {droneImpactPoint} from './worldtree-patrol-geometry.js?v=volley252';
 import {combatCel} from './worldtree-combat-fx.js?v=secrets194b';
+import {foeHitRecoil,foeInvulnerable} from './worldtree-foe-hurt.js?v=combat201';
+import {BUTTER_WORLD_SIZE} from './worldtree-actor-density.js?v=focus187';
 const T=32,cap=u=>Math.max(0,Math.min(1,u));
 const pixel=(c,x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);};
+// The spark stays at the contact point. These short strokes follow a
+// surviving target out of the swing, ending with its actual hurt interval.
+export function hitRays(c,{e,where,top},bodies,hero,time,quiet){
+ if(!Number.isFinite(top)||!Number.isFinite(e.hurtAt)||!foeInvulnerable(e,time)||e.hurtAt!==e.hitAt||time<e.hurtAt)return;
+ const u=(time-e.hurtAt)/(e.hurtUntil-e.hurtAt);
+ const cx=(where.x+.5)*T+foeHitRecoil(e,time,quiet).x;
+ const hx=(hero.x+.5)*T,feet=(hero.y+.88)*T,half=BUTTER_WORLD_SIZE/2;
+ const lift=quiet?0:1-(1-u)**3,radius=(e.kind==='drone'?19:12)+lift*1.5;
+ let y=top+(e.kind==='drone'?21:16)-lift*2;
+ let side=cx===hx?(e.hitFace==='left'?-1:1):Math.sign(cx-hx);
+ // Use the free shoulder in a group. A mark on a neighbouring body would
+ // suggest it was struck too, especially on a diagonal staff swing.
+ const crowded=sign=>{
+  const x=cx+sign*(radius+5);
+  return bodies.some(b=>b.e!==e&&Math.abs((b.where.x+.5)*T-x)<21&&y>b.top&&y<b.top+46);
+ };
+ if(crowded(side)&&!crowded(-side))side=-side;
+ let x=cx+side*radius;
+ if(y+8>feet-BUTTER_WORLD_SIZE&&y-11<feet&&Math.abs(x-hx)<half){
+  if(y>feet-7)y=feet+11;
+  else if(y<feet-BUTTER_WORLD_SIZE+7)y=feet-BUTTER_WORLD_SIZE-8;
+  else{x=hx+Math.sign(cx-hx||side)*(half+1);side=Math.sign(x-hx);}
+ }
+ c.save();c.translate(x,y);c.scale(side*.82,.82);
+ c.globalAlpha*=quiet?.9:Math.min(1,(1-u)*4);
+ c.beginPath();
+ c.moveTo(0,-3);c.lineTo(1,-11);c.quadraticCurveTo(3,-13,5,-10);c.lineTo(2,-3);c.closePath();
+ c.moveTo(4,0);c.lineTo(11,-7);c.quadraticCurveTo(14,-7,14,-3);c.lineTo(5,2);c.closePath();
+ c.moveTo(5,5);c.lineTo(11,4);c.quadraticCurveTo(13,6,11,8);c.lineTo(5,7);c.closePath();
+ c.fillStyle='#ffdc63';c.fill();c.lineJoin='round';c.lineWidth=1;c.strokeStyle='#894434';c.stroke();
+ c.beginPath();c.moveTo(6,.1);c.lineTo(11,-4);c.strokeStyle='#fff9da';c.lineWidth=1.5;c.stroke();
+ c.restore();
+}
 function contactStar(c,x,y,r){
  c.beginPath();
  for(let i=0;i<16;i++){

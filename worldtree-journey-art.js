@@ -20,7 +20,7 @@ import {drawSignpost,destinationMemory,cartMarks} from './worldtree-waymark-art.
 import {localBearings,nearbyToolMark,toolRubbing,lampFootsteps} from './worldtree-landmark-art.js?v=gather341';
 import {lanternLighting,lanternFixtures} from './worldtree-lantern-art.js?v=weave339';
 import {staffCounterCue,SLING_POSE_DURATION} from './worldtree-strikes.js?v=gale327';
-import {foeImpact,rushWake} from './worldtree-impact-art.js?v=weave339';
+import {foeImpact,rushWake,hitRays} from './worldtree-impact-art.js?v=weave339';
 import {bossImpact} from './worldtree-boss-impact-art.js?v=weave339';
 import {bossCameraKick} from './worldtree-boss-feedback.js?v=weave339';
 import {createRoomCamera,unobstructedFrame} from './worldtree-camera.js?v=lane336';
@@ -425,7 +425,7 @@ export function renderer(canvas,art){
     }
     if(e.phase==='tumble'){c.save();tumblePose(c,e,where,s.clock,quiet);fieldFoe(c,s,art,e,quiet);c.restore();}
     else top=fieldFoe(c,s,art,e,quiet);
-    if(e.hp===1||e.phase==='stun')foeMarks.push({e,where,top});
+    if(e.hp&&Number.isFinite(top))foeMarks.push({e,where,top});
     awarenessMark(c,s,e,where);
     if(staffCounterCue(e,s.clock))catchMark(c,where,e.face);
     if(slingOpening(e))openingGlint(c,groundPixel(where),e.face,(s.clock-e.since)/(e.until-e.since),quiet);
@@ -442,7 +442,9 @@ export function renderer(canvas,art){
   stack.sort((a,b)=>a.y-b.y);for(const actor of stack)actor.paint();
   if(s.relicBoss)relicDuelAir(c,s,m.relicDungeon,quiet,art);
   // Keep the actionable dash-finish cue above bodies, without an HP display.
-  for(const {e,where,top} of foeMarks){
+  for(const body of foeMarks){
+   const {e,where,top}=body;
+   if(e.hurtUntil>s.clock)hitRays(c,body,foeMarks,p,s.clock,quiet);
    stunMark(c,s,e,where,top,quiet,p);
    if(e.hp===1)finisherMark(c,s,e,where,top);
   }
