@@ -12,8 +12,9 @@ import {foeHitAlpha} from './worldtree-foe-hurt.js?v=combat201';
 import {relicCastFrame,relicCastPose} from './worldtree-relic-cast-art.js?v=cycles308';
 import {ifritCombatFrame} from './worldtree-ifrit-art.js?v=cycles308';
 import {bossWalkFrame} from './worldtree-boss-walk.js?v=walk306';
-import {npcFrame,residentShadow} from './worldtree-npc-art.js?v=duels295';
-import {erpin} from './worldtree-journey-scenery.js?v=gather341';
+import {npcFrame,residentPose,residentShadow} from './worldtree-npc-art.js?v=duels295';
+import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
+import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {RELIC_DUNGEONS,relicHint,relicGiftReady,relicDeviceCleared,relicBossPosition,relicLampLifts} from './worldtree-relic-dungeons.js?v=weave339';
 import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=vault360';
 import {bossOpen} from './worldtree-boss-cycles.js?v=weave339';
@@ -442,10 +443,16 @@ export function relicBossArt(c,s,map,art,treasure,quiet){
   residentShadow(c,origin,feet,52);
   relicCastFrame(c,art,name,origin,feet,b.face,relicCastPose(name,b,s.clock));
  }
- else if(id==='sword'){
-  if(!ifritCombatFrame(c,s,b,art,x,feet,quiet)&&art.npcs)npcFrame(c,art,'ifrit',x,feet,b.face,pose,55);
- }else if(id==='rope'&&art.npcs){
-  npcFrame(c,art,'belita',x,feet,b.face,pose,55);
- }else if(id==='crown'&&art.queenHome)erpin(c,art,x,feet,53,b.face,s.clock,wind||striking?'offer':'worn',wind||striking?1:0);
+ else if(id==='sword'||id==='rope'){
+  const combat=id==='sword'&&ifritCombatFrame(c,s,b,art,x,feet,quiet);
+  if(!combat&&art.duelNpcs){
+   const {npcLayout,actorClock,actorQuiet}=art;
+   npcFrame(c,{npcs:art.duelNpcs,npcLayout,actorClock,actorQuiet},id==='sword'?'ifrit':'belita',x,feet,b.face,pose,55);
+  }
+ }else if(id==='crown'&&art.duelQueen){
+  const size=53*(art.npcLayout?.scale??1),row=wind||striking?8:3+residentPose('erpin',s.clock);
+  residentShadow(c,x,feet,size);
+  drawActorFrame(c,art.duelQueen,facingColumn[b.face]*64,row*64,64,64,Math.round(x-size/2),Math.round(feet-size*59/64),size,size,{clock:s.clock,quiet});
+ }
  c.restore();
 }

@@ -21,13 +21,13 @@ export const RELIC_DUNGEONS = {
   greeting:'내가 조립한 장비들이야! 끝까지 멈추지 말고 따라와 봐!'
  },
  sword: {
-  title:'불씨 제련소', boss:'이프리트', trial:'불씨 대련', sheet:'npcs', source:['hearth','ifrit'], color:'#ba6951',
+  title:'불씨 제련소', boss:'이프리트', trial:'불씨 대련', sheet:'duelNpcs', source:['hearth','ifrit'], color:'#ba6951',
   lanes:[[8,11,8,8],[16,7,16,10]], wind:'불길 밖으로 피하기', striking:'불길이 번진다',
   hint:BOSS_WHISPERS.sword[0],
   greeting:'하핫! 오늘은 기운이 넘치는데? 어서 덤벼봐!'
  },
  rope: {
-  title:'매달린 왕궁', boss:'벨리타', trial:'종추 매듭 시험', sheet:'npcs', source:['witchCourt','belita'], color:'#a27367',
+  title:'매달린 왕궁', boss:'벨리타', trial:'종추 매듭 시험', sheet:'duelNpcs', source:['witchCourt','belita'], color:'#a27367',
   lanes:[[6,10,9,10],[18,9,15,9]], wind:'종추가 지나갈 줄', striking:'종추가 휩쓴다',
   hint:BOSS_WHISPERS.rope[0],
   greeting:'여기까지 용케 왔구나. 자, 네 각오를 보여주겠느냐?'
@@ -39,7 +39,7 @@ export const RELIC_DUNGEONS = {
   greeting:'숨바꼭질? 좋아. 먼저 술래를 맡아줄게.'
  },
  crown: {
-  title:'빛이 잠긴 회랑', boss:'에르핀', trial:'왕관 빛 겨루기', sheet:'queenHome', source:['throneHall','royalErpin'], color:'#caaa57',
+  title:'빛이 잠긴 회랑', boss:'에르핀', trial:'왕관 빛 겨루기', sheet:'duelQueen', source:['throneHall','royalErpin'], color:'#caaa57',
   lanes:[[6,11,6,7],[18,7,18,11]], wind:'마력탄 준비', striking:'마력탄이 날아온다',
   hint:BOSS_WHISPERS.crown[0],
   greeting:'좋아! 버터가 이기면 간식 한 입 양보해 줄게! 딱 한 입만이야!'

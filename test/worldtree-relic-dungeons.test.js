@@ -234,13 +234,14 @@ test('Uros final ring opens through the tool mechanic and falls only to the real
 test('named boss trials load local character art and preserve previously earned clears',async()=>{
  const {sceneSheets}=await import('../worldtree-art-library.js');
  const names=['오팔','네티','이프리트','벨리타','셰이디','에르핀'];
- const sheets=[null,'relicCast','npcs','npcs','relicCast','queenHome'];
+ const sheets=[null,'relicCast','duelNpcs','duelNpcs','relicCast','duelQueen'];
  const fixtures={bow:'relicNetiGear',shroud:'relicShadyGear'};
  for(const [i,id] of ids.entries()){
   const room='relic-'+id+'-boss',s=local(room,ids,{dungeons:{keys:[id],master:[id],seals:[id+'-west',id+'-east']}});
   assert.match(SCENES[room].name,new RegExp(names[i]));
   const required=sceneSheets(s);
   if(sheets[i])assert.ok(required.includes(sheets[i]));
+  if(['sword','rope','crown'].includes(id))assert.ok(!required.includes('npcs')&&!required.includes('queenHome'),'arena uses the same designs for idle and walk');
   if(fixtures[id])assert.ok(required.includes(fixtures[id]));
   const progressed=progress(s);
   delete progressed.relicBossState;

@@ -19,6 +19,8 @@ const paths={
  relicNetiGear:elias+'neti-arena299.png',
  relicShadyGear:elias+'shady-arena299.png',
  combatFx:'worldtree-plush/overhead186/effects.png',
+ // The arena walk cycles still use the original outfits and body proportions.
+ duelNpcs:'worldtree-plush/native187/npcs.webp',duelQueen:elias+'journey-erpin-home.webp?v=roseglass47',
  npcs:'worldtree-plush/residents363/npcs.webp',
  cloudpass:elias+'journey-cloudpass.webp?v=waystone45',companions:'worldtree-plush/cast203/journey-mountain-foes.webp',
  apothecary:elias+'journey-apothecary.webp?v=amberglass44',
@@ -101,8 +103,9 @@ export function createArtLibrary(look){
     if(key==='butter'&&(sheet.naturalWidth!==model01.columns*model01.cell||sheet.naturalHeight!==model01.height*4))throw Error('Invalid common Butter atlas');
     if(key==='steps'&&(sheet.naturalWidth!==stepFrames.length*model01.cell||sheet.naturalHeight!==model01.height*4))throw Error('Invalid walk atlas');
     if(key==='stroke'&&(sheet.naturalWidth!==extraCount*model01.cell||sheet.naturalHeight!==model01.height*4))throw Error('Invalid swing atlas');
-    if(key==='npcs'&&(sheet.naturalWidth!==512||sheet.naturalHeight!==3840))throw Error('Invalid native NPC atlas');
+    if((key==='npcs'||key==='duelNpcs')&&(sheet.naturalWidth!==512||sheet.naturalHeight!==3840))throw Error('Invalid native NPC atlas');
     if(key==='queenHome'&&(sheet.naturalWidth!==640||sheet.naturalHeight!==1280))throw Error('Invalid Erpin atlas');
+    if(key==='duelQueen'&&(sheet.naturalWidth!==256||sheet.naturalHeight!==576))throw Error('Invalid duel Erpin atlas');
     if(key==='relicCast'&&(sheet.naturalWidth!==512||sheet.naturalHeight!==768))throw Error('Invalid resident atlas');
     if(key==='ifritCombat'&&(sheet.naturalWidth!==512||sheet.naturalHeight!==512))throw Error('Invalid Ifrit combat atlas');
     if(Object.values(BOSS_WALK_SHEETS).includes(key)&&(sheet.naturalWidth!==640||sheet.naturalHeight!==640))throw Error('Invalid boss movement atlas');
