@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SCENES} from '../worldtree-journey-world.js';
-import {loadCampaign,progress,walk,tick,interact,blocked,use,attack,exitLocked,nextIntro} from '../worldtree-journey.js';
+import {loadCampaign,progress,walk,tick,nearby,interact,blocked,use,attack,exitLocked,nextIntro} from '../worldtree-journey.js';
 
 function wait(s,frames=12){for(let i=0;i<frames;i++)tick(s,1/60);}
 function steps(s,face,n=1){
@@ -207,4 +207,56 @@ test('neither a reload nor two seated weights remove the masonry without a separ
  // A traveller who entered before the drains were linked can still return.
  const old=loadCampaign({v:1,scene:'refuge',p:{x:12,y:12},owned:items.slice(0,3),water:{rubble:true}});
  steps(old,'down');assert.ok(!locked(resume(old),'refuge'));
+});
+
+const library={water:{hearth:1,lake:3,rubble:true},archive:{water:true,print:true,clasps:3},
+ cleared:['alder-drop','alder-axe','leaning-wick']};
+function castAtRing(s,id){
+ for(let i=0;i<260;i++){
+  if(nearby(s)?.kind==='deckRing'&&nearby(s).label.startsWith('밧줄로'))break;
+  wait(s,1);
+ }
+ use(s);wait(s,18);assert.equal(s.tether?.id,id);
+ assert.ok(!resume(s).witch.ties.has(id),'loose ends are never saved as knots');
+ interact(s);assert.ok(s.witch.ties.has(id));
+}
+test('the near pier can be inspected and exited before the Rope, without crossing or seeing the return',()=>{
+ let s=journeyAt('witchCourt',20,8,'right','sword',library);
+ assert.ok(!locked(s,'belfry'));steps(s,'right');s=resume(s);
+ assert.equal(s.scene,'belfry');assert.ok(locked(s,'reedgate'));
+ const area=walkable(s);assert.ok(area.has('12,11')&&!area.has('12,6'));
+ steps(s,'left');assert.equal(s.scene,'witchCourt');
+ const marsh=journeyAt('reedgate',9,11,'down','sword',library);
+ assert.ok(locked(marsh,'belfry')&&locked(marsh,'watchmere'));
+ assert.ok(!walkable(marsh).has('15,8'));
+});
+test('a real knot opens a two-way stair, a second knot and the small bell admit the marsh',()=>{
+ let s=journeyAt('belfry',12,11,'up','rope',library);
+ assert.ok(locked(s,'reedgate'));assert.ok(!walk(s,'up'));
+ castAtRing(s,'bell');assert.ok(!locked(s,'reedgate'));
+ s=resume(s);steps(s,'up',6);steps(s,'left',3);steps(s,'up');
+ assert.equal(s.scene,'reedgate');assert.ok(!locked(s,'belfry'));
+ assert.deepEqual(s.p,{x:9,y:11});assert.ok(!s.heard.has('marsh'));
+ s=resume(s);steps(s,'up',3);assert.ok(!walk(s,'right'));
+ castAtRing(s,'reeds');assert.ok(locked(s,'watchmere'));
+ steps(s,'right',6);steps(s,'up');steps(s,'right',5);interact(s);
+ assert.ok(s.witch.ring);assert.ok(!locked(resume(s),'watchmere'));
+ assert.ok(!s.witch.medicine&&!s.witch.ties.has('west')&&!s.witch.ties.has('east'));
+});
+test('approaching from the fen first cannot bypass the bigger bell and the back stair stays usable',()=>{
+ let s=journeyAt('reedgate',9,8,'right','rope',library);
+ castAtRing(s,'reeds');steps(s,'right',12);steps(s,'up',3);
+ assert.ok(!walk(s,'right'));assert.ok(locked(s,'watchmere'));
+ s=resume(s);assert.ok(!s.witch.ring);steps(s,'down',3);steps(s,'left',12);steps(s,'down',4);
+ assert.equal(s.scene,'belfry');assert.deepEqual(s.p,{x:9,y:5});
+ steps(s,'right',3);steps(s,'down');
+ castAtRing(s,'bell');steps(s,'up');steps(s,'left',3);steps(s,'up');
+ assert.equal(s.scene,'reedgate');assert.ok(locked(s,'watchmere'));
+ steps(s,'up',3);steps(s,'right',6);steps(s,'up');steps(s,'right',6);steps(s,'up',2);steps(s,'right');
+ assert.equal(resume(s).scene,'watchmere');
+});
+test('an older save that already rang the only required bell may keep using the road',()=>{
+ const old=loadCampaign({v:1,scene:'watchmere',p:{x:3,y:9},owned:items.slice(0,4),witch:{ties:['reeds'],ring:true}});
+ assert.equal(resume(old).scene,'watchmere');steps(old,'left');
+ assert.ok(!locked(resume(old),'watchmere'));
 });

@@ -137,6 +137,11 @@ export function ropeUse(s,notify){
   if(same(s.p,post)){
    s.witch.ties.add(id);s.tether=null;s.revision++;
    s.events.push({type:'knot',t:s.clock,at:post,id,end});
+   if(s.expedition&&(id==='bell'||id==='reeds')){
+    s.events.push({type:'chime',at:{...post},t:s.clock,life:1.6});
+    notify(s,id==='bell'?'판자가 멎고 큰 종이 울린다. 축축한 갈대 냄새가 계단에서 올라온다.':'판자가 고정됐다. 둑 끝에서 작은 종이 맑게 울린다.');
+    return true;
+   }
    notify(s,id==='bell'?'판자가 양쪽 턱에 맞물렸다. 이제 맞은편 종각 계단까지 걸어갈 수 있다.':'매듭이 조여지며 흔들리던 판자가 멎었다. 밟아도 단단하다.');return true;
   }
   s.tether=null;notify(s,'밧줄을 거두자 발판이 다시 흔들린다.',2.1);return true;
@@ -163,6 +168,14 @@ export function onReedBellCord(s,map){
 }
 export function ringReedBell(s,notify){
  if(s.scene!=='reedgate'||!s.witch.ties.has('reeds'))return false;
+ if(s.expedition&&!s.witch.ring&&!s.witch.ties.has('bell')){
+  const msg='작은 종의 메아리가 쌍종 계단으로 돌아간다. 마녀 왕궁의 큰 종은 조용하다.';
+  if(s.message!==msg||s.clock>s.messageUntil){
+   s.events.push({type:'chime',at:{...REED_BELL},t:s.clock,life:1.2});
+   notify(s,msg,3);
+  }
+  return true;
+ }
  if(!s.witch.ring){s.witch.ring=true;s.revision++;s.events.push({type:'chime',at:{...REED_BELL},t:s.clock,life:1.6});}
  notify(s,'단추만 한 종이 울렸다. 둑 너머에서 가위질 소리와 세 목소리가 대답한다.');return true;
 }

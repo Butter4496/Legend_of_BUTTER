@@ -48,6 +48,8 @@ export function equipmentLock(s,door){
    if(s.scene==='cache'||s.scene==='netiStore')return false;
   }
   if(s.scene==='gallery'&&door.to==='netiStore')return !s.rig.compass;
+  if(s.scene==='witchCourt'&&door.to==='belfry')return false;
  }
+ if(door.bellStair)return !s.witch.ties.has('bell')&&!s.witch.ties.has('reeds');
  return !!door.needs&&!s.owned.includes(door.needs);
 }

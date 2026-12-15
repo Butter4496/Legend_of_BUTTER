@@ -41,7 +41,7 @@ export const ATLAS=[
 export const CONNECTIONS=[
  ['witch','hub'],['hub','works'],['works','falls'],['falls','lake'],['lake','foot'],['foot','hub'],
  ['hub','marsh'],['hub','palace'],['hub','chapel'],['palace','chapel'],['works','dig','below'],['witch','belitien','below'],
- ['belitien','witchpalace','below'],['chapel','cellar','below'],['cellar','root','below'],['root','chapel','return']
+ ['belitien','witchpalace','below'],['witchpalace','marsh','bells'],['chapel','cellar','below'],['cellar','root','below'],['root','chapel','return']
 ];
 export {roadKey} from './worldtree-journey-trails.js?v=gather341';
 export const CHAPTERS=[
@@ -166,11 +166,13 @@ export const SCENES={
   [prop('belita',15,5,'벨리타와 이야기')]),
  belfry:scene('belfry','마녀 왕궁 · 흔들리는 종각','witchpalace',
   [[8,11,16,14],[10,6,14,6],[12,7,12,10],[9,4,15,5],[11,3,13,4]],
-  [exit(12,14,'witchCourt',[20,8],'down','벨리타의 회랑'),exit(12,3,'ashmarket',[21,6],'up','큰길 동쪽 둑')],
+  [exit(12,14,'witchCourt',[20,8],'down','벨리타의 회랑'),exit(12,3,'ashmarket',[21,6],'up','큰길 동쪽 둑'),
+   exit(9,4,'reedgate',[9,11],'up','쌍종 계단 · 늪 나루',{bellStair:true})],
   [prop('bellNotice',10,12,'종지기의 장부')],{solidCells:[[10,4],[14,4]]}),
  reedgate:scene('reedgate','유령 늪 외곽 · 떠내려온 나무길','marsh',
-  [[2,9,7,12],[5,7,9,11],[7,5,9,8],[10,8,14,8],[15,6,18,10],[17,5,21,7],[18,7,22,9],[19,9,21,12]],
-  [exit(2,10,'fenroad',[21,4],'left','등불 나루'),exit(21,5,'watchmere',[3,9],'up','안개 방죽',{witch:'ring'})],
+  [[2,9,7,12],[5,7,9,11],[9,12,9,12],[7,5,9,8],[10,8,14,8],[15,6,18,10],[17,5,21,7],[18,7,22,9],[19,9,21,12]],
+  [exit(2,10,'fenroad',[21,4],'left','등불 나루'),exit(21,5,'watchmere',[3,9],'up','안개 방죽',{witch:'ring'}),
+   exit(9,12,'belfry',[9,5],'down','쌍종 계단 · 마녀 왕궁 종각',{bellStair:true})],
   [prop('ghostBell',20,6,'나무길 끝의 작은 종')]),
  watchmere:scene('watchmere','유령 늪 · 안개 방죽','marsh',
   [[2,7,9,12],[4,4,8,8],[3,10,6,14],[7,8,20,10],[10,7,12,8],[13,10,14,12],[14,6,16,8],[15,10,17,12],[18,5,22,10],[19,3,21,6]],

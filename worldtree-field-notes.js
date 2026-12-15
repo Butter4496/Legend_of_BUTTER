@@ -51,8 +51,9 @@ export function fieldNote(s,map,taut){
   case 'stackroom':return '책장 발치에 서로 다른 방향으로 긴 흠집이 났어.';
   case 'archiveHall':case 'rainStacks':case 'letterpress':return '회랑의 양쪽 벽 너머에서 물소리와 철컥이는 소리가 들려.';
   case 'firstLeaf':return '혼자 펼쳐지는 책에 빨간 끈이 남았어.';
-  case 'ashmarket':case 'belfry':case 'rootLift':return scents.rope;
-  case 'reedgate':return w.ring?'안개 속에서도 작은 종소리가 또렷해.':'갈대 너머에서 종소리가 메아리쳐.';
+  case 'ashmarket':case 'rootLift':return scents.rope;
+  case 'belfry':return w.ties.has('bell')?'큰 종이 울릴 때마다 계단 아래 작은 종이 따라 울려.':scents.rope;
+  case 'reedgate':return w.ring?'안개 속에서도 두 종소리가 또렷해.':w.ties.has('reeds')&&!w.ties.has('bell')?'웅웅 울리던 큰 종소리가 들리지 않아.':'판자 아래의 가느다란 줄이 종에 매달려 있어.';
   case 'watchmere':return s.veil.latch?'물문이 열리니 둑 너머의 왕궁까지 보여.':scents.shroud;
   case 'loomhouse':return '실이 다니던 길만 마룻바닥이 반질반질해.';
   case 'throneHall':return s.owned.includes('crown')?scents.crown:'에르핀은 낯선 사람을 경계하고 있어. 보이지 않는 목소리에는 귀를 기울여.';

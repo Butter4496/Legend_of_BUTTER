@@ -265,7 +265,58 @@ export function witchFloor(c,map,art){
   rect(c,-7,-3,14,7,'#957c68');rect(c,-5,-3,10,2,'#e0ba83');stroke(c,[[-4,0],[-4,3],[0,5],[4,3],[4,0]],'#e2b879',2);c.restore();
  }
 }
+// A pair of small bells distinguishes this stair from the market and
+// the hidden gallery. The same bells appear on the receiving lock.
+export function bellPair(c,x,y,big,small,scale=1,swing=0){
+ c.save();c.translate(x,y);c.scale(scale,scale);
+ const b=brush(c);
+ b.path('M-12 -5Q0 -9 12 -5',null,'#6c4150',2.1);
+ b.path('M-11 -5Q0 -8 11 -5',null,'#eeb574',.88);
+ for(const [side,lit] of [[-1,big],[1,small]]){
+  c.save();c.translate(side*6,-6);c.rotate(swing*side);
+  if(side===1)c.scale(.83,.83);
+  b.oval(0,0,1.7,2.2,lit?'#ffdda1':'#ad8991',ink,.82);
+  b.oval(0,10.5,1.8,2,lit?'#ffc467':'#a1838c',ink,.9);
+  b.path('M-5 9C-2 6 -6 1 0 1C6 1 2 6 5 9Q0 11 -5 9Z',lit?'#ffce62':'#98808a',ink,1);
+  b.path('M-2 6Q-2 2 0 3',null,lit?'#fffabe':'#e3c7be',1.4);
+  b.path('M-4 8Q0 9 4 8',null,lit?'#c97b43':'#705262',1);
+  c.restore();
+ }
+ c.restore();
+}
+function bellStair(c,s,x,y,down,locked,quiet){
+ c.save();c.translate(x,y);
+ const b=brush(c),note=s.events.findLast(e=>e.type==='knot'),age=note?s.clock-note.t:2;
+ const swing=quiet||age>1.6?0:Math.sin(age*17)*.34*(1-age/1.6);
+ b.oval(0,10,20,6,'#33253849');
+ b.box(-16,down?-6:-25,32,down?21:38,6,'#493748','#67415b',1.25);
+ if(!down){
+  b.path('M-18 -5L-18 -18Q-17 -30 0 -33Q17 -30 18 -18L18 -5L13 -5L13 -18Q0 -36 -13 -18L-13 -5Z','#9f7b84',ink,1.1);
+  b.path('M-17 -21Q0 -40 17 -21',null,'#f2c085',1.4);
+ }
+ for(let i=0;i<4;i++){
+  const w=down?14-i:11+i;
+  b.box(-w,-5+i*4.7,w*2,4.9,1.4,['#755968','#a87878','#bf926f','#ebbc87'][down?3-i:i],ink,.9);
+  b.box(-w+1,-5+i*4.7,2*w-2,1,.4,'#ffdeae');
+ }
+ for(const side of [-1,1]){
+  b.box(side*16-3,down?-10:-16,6,down?24:29,2,'#8d6676',ink,1.1);
+  b.box(side*16-4,down?-11:-16,8,6,1.8,'#6eb8a0','#67465a',1);
+  b.box(side*16-4,7,8,5,1,'#e3b46f','#67465a',.9);
+ }
+ if(locked){
+  b.path('M-16 0Q0 9 16 0',null,'#664451',3.2);
+  b.path('M-16 0Q0 9 16 0',null,'#ffc56a',1.4);
+  b.box(-3.4,2,6.8,6,1.8,'#ffcb71','#654656',1);
+ }
+ bellPair(c,0,down?-10:-21,s.witch.ties.has('bell'),s.witch.ties.has('reeds'),1,swing);
+ c.restore();
+}
 export function witchDoor(c,s,art,door,locked){
+ if(door.bellStair){
+  bellStair(c,s,...pos(door),door.face==='down',locked,art.actorQuiet);
+  return true;
+ }
  if(!witchScene(s.scene)&&!(s.scene==='refuge'&&door.to==='ashmarket'))return false;
  const [x,y]=pos(door),marsh=s.scene==='reedgate';
  if(!marsh&&(door.face==='left'||door.face==='right')){
@@ -416,7 +467,9 @@ export function witchPerson(c,s,art,o,x,y,face,treasure){
  if(o.kind==='bellNotice'){craft(c,art,'nightdesk',x,y,.85);return true;}
  if(o.kind==='ghostBell'){
   const e=s.events.findLast(e=>e.type==='chime'),t=e?s.clock-e.t:2;
-  c.save();c.translate(x,y);if(t<.65)c.rotate(Math.sin(t*21)*.035*(1-t/.65));town(c,art,'ghostBell',0,0,1);c.restore();return true;
+  c.save();c.translate(x,y);if(t<.65)c.rotate(Math.sin(t*21)*.035*(1-t/.65));town(c,art,'ghostBell',0,0,1);c.restore();
+  if(s.expedition&&!s.witch.ring)bellPair(c,x,y-35,s.witch.ties.has('bell'),s.witch.ties.has('reeds'),.88);
+  return true;
  }
  if(o.kind!=='belita'&&o.kind!=='posher')return false;
  const pose=residentPose(o.kind,s.clock);

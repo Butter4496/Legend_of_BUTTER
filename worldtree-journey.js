@@ -157,7 +157,7 @@ export function game(raw,{campaign=false}={}){
  if(archiveRooms.has(scene)&&!water.rubble)scene='witch';
  if(scene==='firstLeaf'&&(!archive.water||!archive.print))scene='archiveHall';
  if(scene==='witchCourt'&&archive.clasps!==3)scene='stackroom';
- if(scene==='belfry'&&!owned.includes('rope'))scene='witchCourt';
+ if(scene==='belfry'&&!owned.includes('rope')&&(!expedition||archive.clasps!==3))scene=archive.clasps===3?'witchCourt':'stackroom';
  if(['watchmere','dyeYard','loomhouse'].includes(scene)&&!witch.ring)scene='reedgate';
  if(scene==='hedgepath'&&!veil.latch)scene='hub';
  if(scene==='sunPorch'&&!owned.includes('crown'))scene='throneHall';
@@ -226,6 +226,8 @@ export function game(raw,{campaign=false}={}){
  const unsafe=at=>blocked(s,at)||behindThicket(s,at)||
   map.relicDungeon?.passage&&at.x>=16&&!passageOpen(s,map.relicDungeon)||
   s.scene==='gallery'&&!has(s,'bow')&&at.x>SPAN.left||
+  s.expedition&&s.scene==='belfry'&&!has(s,'rope')&&at.y<=6||
+  s.expedition&&s.scene==='reedgate'&&!s.witch.ties.has('reeds')&&at.x>=15||
   s.scene==='entry'&&at.y<6&&!s.latches.has('main');
  if(unsafe(s.p))s.p={...spawn};
  const cp=data.checkpoint;
@@ -367,6 +369,9 @@ function enter(s,door){
  if(first&&s.scene==='netiHut'){cue(s,'엘드르와 초대 인간이 함께 지내던 집이다. 버터가 까치발을 들어야 식탁 위가 보인다.',5.5);return;}
  if(first&&s.scene==='archiveHall'){cue(s,'겨우살이　“저 안에… 내가 펼친 책이 있어. 아직도 타고 있네.”',4.4);return;}
  if(first&&s.scene==='firstLeaf'){cue(s,'겨우살이　“저 책이야. 그… 손을 뗐는데도 혼자 책장을 넘겼어.”',4);return;}
+ // The pier is shared with a patrol. Save the marsh conversation for
+ // the quiet landing beyond the plank, outside the eye curtain.
+ if(s.expedition&&s.scene==='reedgate'){cue(s,SCENES[s.scene].name,1.7);return;}
  if(TRANSMISSIONS[region]&&!s.heard.has(region)&&!SCENES[s.scene].trail){
   s.heard.add(region);
   if(s.scene==='entry')cue(s,SCENES[s.scene].name,1.7);
@@ -422,7 +427,8 @@ function lockedText(s,p){
  if(door?.root==='ending')return '붉은 실 너머에 햇빛 한 줄기가 남아 있다.';
  if(door?.court==='glass'||door?.court==='procession')return '문 옆 유리잎이 어둡다. 바닥의 가는 황동 줄이 들어온 쪽으로 이어진다.';
  if(door?.needs==='crown')return '채광 회랑의 문손잡이에 작은 금관 무늬가 있다. 왕좌 쪽에서 유리가 흔들린다.';
- if(door?.witch==='ring')return '나무문에서 가는 실이 늘어져 옆에 매달린 작은 종에 닿는다.';
+ if(door?.bellStair)return '계단에 종 두 개가 걸려 있다. 금빛 줄이 흔들리는 나무판까지 이어진다.';
+ if(door?.witch==='ring')return s.expedition&&!s.witch.ties.has('bell')?'작은 종이 한 번 울리고 만다. 마녀 왕궁의 큰 종은 조용하다.':'나무문에서 가는 실이 늘어져 옆에 매달린 작은 종에 닿는다.';
  if(door?.veil==='latch')return s.scene==='hub'?'젖은 나무문 너머로 갈대 냄새가 난다. 빗장은 방죽 쪽에 걸렸다.':'물문은 오른쪽 빗장에 걸렸다.';
  if(wardAt(s,p))return wardenPending(s)?'호바깅의 매듭이 천막을 붙들고 있다. 서쪽 둔덕에서 도약할 곳이 빛난다.':'눈동자들이 일제히 버터를 본다. 바닥에 흰 천 자락만 한 그림자가 남았다.';
  if(door?.water==='spring')return '안개 속으로 낮은 바위턱이 이어진다. 가까이서 길을 살펴볼 수 있다. 건너편 선착장에는 나이아가 있다.';

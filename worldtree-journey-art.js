@@ -49,7 +49,7 @@ import {TRAILS} from './worldtree-journey-trails.js?v=gather341';
 import {bakeryFloor,villageDoor,bakeryProp,streetFront} from './worldtree-village-art.js?v=bloom337';
 import {rootScene,rootFloor,rootDoor,rootUnder,rootProp,drawUros,forkActor,rootOver} from './worldtree-roots-art.js?v=bounce356';
 import {urosPosition} from './worldtree-uros.js?v=gather341';
-import {witchScene,witchFloor,witchDoor,witchUnder,witchPerson,gatherUnder,lineInHand} from './worldtree-witch-art.js?v=carry358';
+import {bellPair,witchScene,witchFloor,witchDoor,witchUnder,witchPerson,gatherUnder,lineInHand} from './worldtree-witch-art.js?v=carry358';
 import {shroudScene,shroudFloor,shroudDoor,shroudUnder,shroudProp,shroudOver,yarnSpool} from './worldtree-shroud-art.js?v=gather341';
 import {courtScene,courtFloor,courtDoor,courtUnder,courtProp,prismActor,courtLight,facetLight} from './worldtree-court-art.js?v=bow343';
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
@@ -588,6 +588,11 @@ export function atlas(canvas,s,art){
  for(const [a,b,below] of CONNECTIONS){
   const u=nodes.get(a),v=nodes.get(b),past=s.roads.has(roadKey(a,b));
   if(!knownRegion(a,visited)||!knownRegion(b,visited)||below==='return'&&!s.root.ending)continue;
+  if(below==='bells'){
+   // A straight line would cross the whole atlas and disclose a hidden connection.
+   if(past)for(const n of [u,v])bellPair(c,n.x+14,n.y-13,true,true,.58);
+   continue;
+  }
   c.strokeStyle=past?'#618a70':'#b38751';c.lineWidth=2.6;c.setLineDash(below?[3,4]:[]);
   c.beginPath();c.moveTo(u.x,u.y);c.quadraticCurveTo((u.x+v.x)/2+3,(u.y+v.y)/2-4,v.x,v.y);c.stroke();
  }
