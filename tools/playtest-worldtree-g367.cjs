@@ -1,0 +1,109 @@
+// Run after npm start. Requires Playwright and Chromium, outside the unit suite.
+// Only keys and the browser clock drive the game. The page and save are read-only here.
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+
+const route=fs.readFileSync(path.join(__dirname,'worldtree-g367.keys'),'utf8').trim().split(/\r?\n/);
+const url=new URL('worldtree.html?butter=G',process.argv[2]||'http://127.0.0.1:4173/');
+const keymap={l:'ArrowLeft',d:'ArrowDown',r:'ArrowRight',u:'ArrowUp',sp:'Space',en:'Enter'};
+const gear=['staff','bow','sword','rope','shroud','crown'];
+const checks={
+ staff:s=>!s.expedition.bloom,
+ loose:s=>s.expedition.bloom,
+ reward:s=>s.purse.gold===1&&s.purse.stones===8,
+ ledge:s=>!s.latches.includes('practice'),
+ bridge:s=>s.latches.includes('practice'),
+ plate:s=>!s.latches.includes('main'),
+ passed:s=>s.latches.includes('main'),
+ hot:s=>s.water.hearth===1&&!s.water.rubble,
+ flood:s=>s.water.lake===3&&!s.water.rubble,
+ stair:s=>s.water.rubble,
+ tied:s=>s.witch.ties.length===1&&!s.witch.ring,
+ echo:s=>s.witch.ties.length===2&&!s.witch.ring,
+ ward:s=>s.witch.ring,
+ unbound:s=>!s.veil.latch,
+ through:s=>s.worn&&!s.veil.latch,
+ sluice:s=>s.veil.latch,
+ dim:s=>!s.court.glass,
+ lit:s=>s.court.glass&&!s.court.procession,
+ beam:s=>s.court.procession,
+ altar:s=>s.root.altar&&!s.root.shown,
+ spring:s=>s.root.shown&&!s.root.cooled,
+ water:s=>s.root.cooled&&!s.root.cup,
+ hotCliff:s=>!s.expedition.ash&&!s.root.crossed,
+ settled:s=>s.expedition.ash&&!s.root.crossed,
+ across:s=>s.root.crossed,
+ down:s=>s.root.defeated&&!s.root.ending,
+ budEnd:s=>s.root.ending&&!s.root.home,
+ home:s=>s.root.home
+};
+
+async function play(browser){
+ const page=await browser.newPage({viewport:{width:952,height:652}});
+ const errors=[],sheets=new Set();
+ page.on('pageerror',error=>errors.push(error.message));
+ page.on('response',r=>{
+  if(r.status()>=400)errors.push(r.status()+' '+r.url());
+  if(/(swish357|grip352).*\/G\.png/.test(r.url()))sheets.add(r.url());
+ });
+ const epoch=Date.parse('2026-12-15T04:57:00Z');
+ await page.clock.install({time:new Date(epoch)});
+ await page.clock.pauseAt(new Date(epoch+1000));
+ const ready=()=>page.locator('main[aria-busy=false]').waitFor({state:'attached'});
+ const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('butter.elias-treasures.v1')));
+ await page.goto(url.href);await ready();
+ let elapsed=0,presses=0,verified=0,lastScene,finished;
+ async function advance(ms){
+  assert.ok(Number.isFinite(ms)&&ms>=0);
+  while(ms>0){
+   const step=Math.min(50,ms);
+   await page.clock.fastForward(step);
+   // Let a new region finish decoding before advancing its simulation.
+   if(await page.evaluate(()=>document.querySelector('main')?.getAttribute('aria-busy')==='true'))await ready();
+   ms-=step;elapsed+=step;
+  }
+ }
+ async function input(op){
+  if(op==='reload'){await page.reload();await ready();return;}
+  if(/^\d+$/.test(op))return advance(Number(op));
+  const [ch,duration]=op.split(':'),keys=ch.split('+').map(k=>keymap[k]||k);
+  presses++;
+  for(const key of keys)await page.keyboard.down(key);
+  await advance(Number(duration));
+  for(const key of keys)await page.keyboard.up(key);
+ }
+ for(const line of route){
+  if(!line||line.startsWith('#'))continue;
+  const [commands,expected]=line.split('@'),[label,scene,...values]=expected.split(' ');
+  for(const op of commands.trim().split(/\s+/).filter(Boolean))await input(op);
+  let s=await save();
+  // The final knockback can leave Butter one tile farther from the stairs.
+  // Do this only after Ifrit has conceded, never during the fight.
+  if(label==='fireDown'&&s.scene===scene&&s.p.y===7&&s.dungeons.cleared.includes('sword')){
+   await input('u:50');await advance(100);s=await save();
+  }
+  const stamp=[s.scene,s.p.x,s.p.y,s.hp,s.owned.length,s.dungeons.seals.length,s.dungeons.cleared.length];
+  assert.deepEqual(stamp,[scene,...values.map(Number)],'save mismatch at '+label+' after '+elapsed+' ms: '+stamp.join(' '));
+  assert.deepEqual(s.owned,gear.slice(0,s.owned.length),label);
+  if(checks[label])assert.ok(checks[label](s),'mechanism mismatch at '+label);
+  if(scene!==lastScene)console.log(label,scene,elapsed);
+  if(label==='home')finished=s;
+  if(label==='homeReload')assert.deepEqual(s,finished,'a reload changed the final save');
+  verified++;lastScene=scene;
+ }
+ assert.ok(finished?.root.home);
+ assert.deepEqual(finished.dungeons.cleared,gear.slice(1));
+ assert.deepEqual(finished.upgrades,[]);
+ assert.deepEqual(finished.secrets.found,[]);
+ assert.ok(sheets.size>=3,'G, steps and attack sheets');
+ assert.deepEqual(errors,[]);
+ console.log({rooms:finished.seen.length,verified,presses,elapsed,home:finished.root.home});
+}
+
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,
+  args:['--disable-background-timer-throttling','--mute-audio']});
+ try{await play(browser);}finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});
