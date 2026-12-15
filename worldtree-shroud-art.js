@@ -1,3 +1,4 @@
+import {veilFold,exposedEye} from './worldtree-gear-light.js?v=ink368';
 import {sluiceCatch,watchingSeal} from './worldtree-expedition-art.js?v=grove367';
 import {spires,lookout} from './worldtree-landmarks.js?v=bloom337';
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
@@ -373,13 +374,13 @@ export function shroudProp(c,s,art,o,x,y,face,quiet){
  }
  return false;
 }
-export function shroudOver(c,s,p){
+export function shroudOver(c,s,p,quiet=false){
  if(s.exposure>.05){
   const [x,y]=px(p),danger=s.exposure,h=2+danger*4,warn=danger>.68?'#edaa88':amber;
   const reason=gazeReason(s,p),lid=!s.worn?'#f1e5cd':reason==='near'?'#f0ba9e':reason==='moving'?'#f1d49a':'#c9d8bd';
   // The lid follows the actual accumulated exposure: opening while noticed,
   // closing as it clears. Keep the symbol above the unchanged hair silhouette.
-  c.save();c.translate(x,y-36);c.lineWidth=1.4;c.lineJoin='round';
+  c.save();c.translate(x,y-41);c.lineWidth=1.4;c.lineJoin='round';
   c.beginPath();c.moveTo(-10,0);c.quadraticCurveTo(0,-h*2,10,0);c.quadraticCurveTo(0,h*2,-10,0);c.closePath();
   c.fillStyle=lid;c.fill();c.strokeStyle=bark;c.stroke();
   c.save();c.clip();patch(c,0,0,2.1+danger*2.2,2.1+danger*2.2,warn);patch(c,0,0,1+danger,1+danger,bark);c.restore();
@@ -387,8 +388,13 @@ export function shroudOver(c,s,p){
   c.restore();
  }
  const event=s.events.findLast(e=>e.type==='veil'||e.type==='spotted');
- if(!event)return;const age=s.clock-event.t;if(age>.48)return;
- const [x,y]=px(event.at),r=5+age*22;c.save();c.globalAlpha=1-age/.48;
- for(let i=0;i<5;i++){const a=i*TAU/5+.4;stroke(c,[[x+Math.cos(a)*r,y+Math.sin(a)*r*.45],[x+Math.cos(a+.16)*(r+2),y+Math.sin(a+.16)*r*.45-2]],event.type==='veil'?'#f4e2c5':'#f0bf8b',2);}
- c.restore();
+ if(!event)return;
+ const age=s.clock-event.t;
+ if(event.type==='spotted'){
+  const [x,y]=px(event.at);
+  exposedEye(c,x,y-9,age,quiet);
+ }else{
+  const [x,y]=px(event.on&&s.worn?p:event.at);
+  veilFold(c,x,y+5,age,quiet,event.on);
+ }
 }

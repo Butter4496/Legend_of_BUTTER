@@ -1,3 +1,4 @@
+import {glint,honey,flick} from './worldtree-effect-ink.js?v=ink368';
 import {DARK_ROOMS,lanternRadius,lanternLit,lampLit,lightPolygon} from './worldtree-lantern.js?v=weave339';
 const T=32,W=800,H=544;
 function pool(c,map,at,r,strength,occlude=true){
@@ -23,9 +24,11 @@ export function lanternFixtures(c,s,quiet){
   if(on){
    c.fillStyle='#fff2c9';c.fillRect(x-1,y,2,4);
    const spark=s.events.findLast(e=>e.type==='lampLit'&&e.id===lamp.id),age=spark?s.clock-spark.t:Infinity;
-   if(!quiet&&age<.9){
-    c.save();c.globalAlpha=1-age/.9;c.fillStyle='#ffe4a0';
-    for(let i=0;i<3;i++)c.fillRect(x+(i-1)*(3+age*5),y-3-age*(9+i*3),2,2);
+   if(age>=0&&age<.47){
+    const u=age/.47;
+    c.save();c.globalAlpha*=Math.min(1,(1-u)*2);
+    glint(c,x,y-1,quiet?4:5.7-3.2*u,honey,.16);
+    if(!quiet)for(const side of [-1,1])flick(c,x+side*4,y-u*6,side*2,-4,1.1,honey[2],honey[0],.8);
     c.restore();
    }
   }

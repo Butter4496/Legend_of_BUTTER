@@ -1,3 +1,4 @@
+import {staffPoint,staffLight} from './worldtree-gear-light.js?v=ink368';
 import {STAFF} from './worldtree-strikes.js?v=gale327';
 import {hands,model01,extraCount} from './worldtree-butter-model.js?v=bounce356';
 import {butterFrame,drawButter} from './worldtree-sprites.js?v=bounce356';
@@ -169,5 +170,6 @@ export function drawEquipped(c,art,x,y,face,clock,options,weapon,pose){
   c.scale(1.94,1.94);c.drawImage(sheet,11*r,4*r,33*r,57*r,-23,-grip,33,57);
  }
  c.restore();
+ if(weapon==='staff'&&options.staffCue)staffLight(c,staffPoint(frame,layout,hand,angle),options.staffCue,x,y,options.quiet);
  if(behind)body();
 }

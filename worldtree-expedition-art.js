@@ -1,3 +1,5 @@
+import {petalPair} from './worldtree-gear-light.js?v=ink368';
+import {glint as shine,mint} from './worldtree-effect-ink.js?v=ink368';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {THROAT,ASH_STILL,ashSettled} from './worldtree-roots.js?v=cycles308';
 import {FORD,SCENES,SPAN} from './worldtree-journey-world.js?v=gather341';
@@ -69,19 +71,8 @@ function hedge(c,s,quiet){
 }
 function flare(c,s,e,quiet){
  if(!e)return;
- const u=unit((s.clock-e.t)/.82),b=brush(c);
- if(u>=1)return;
- c.save();c.translate(X(e.at),Y(e.at)-5);c.globalAlpha=1-u;
- if(!quiet){
-  const n=1-unit(u*5);
-  b.oval((X(e.from)-X(e.at))*n,(Y(e.from)-Y(e.at))*n-8*n,4,4,'#fff8bb','#db8854',1);
- }
- for(let i=0;i<8;i++){
-  c.rotate(Math.PI/4);
-  const r=quiet?15:9+Math.sin(u*1.57)*(i%2?26:15);
-  b.oval(0,r,1.8,3.4,'#fff7c2','#bc765c',.6);
- }
- c.restore();
+ const wide=e.type==='flowerTest'&&e.at.x===e.from.x&&e.at.y===e.from.y;
+ petalPair(c,X(e.at),Y(e.at)+(e.type==='flowerTest'?1:-7),s.clock-e.t,quiet,wide);
 }
 function millLock(c,s,quiet){
  const open=millOpen(s),wake=s.events.findLast(e=>e.type==='wheelWake');
@@ -169,11 +160,12 @@ function ashCurrent(c,s,quiet){
  const halo=c.createRadialGradient(0,-2,4,0,-2,46);
  halo.addColorStop(0,color+(rest?'54':'88'));halo.addColorStop(1,color+'00');
  b.oval(0,-1,46,35,halo);
- for(let k=0;k<9;k++){
+ const flames=rest?2:quiet?3:6;
+ for(let k=0;k<flames;k++){
   const dir=k%2?1:-1;
   const t=(k*.37+(quiet?0:s.clock)*(rest?.26:.7))%1;
   const u=1-Math.pow(t*2-1,2);
-  const x=(k%3-1)*23+dir*Math.sin(t*6+k)*6;
+  const x=(rest?dir*18:(k%3-1)*23)+dir*Math.sin(t*6+k)*6;
   const lift=(1-calm)*(22+k%4*6);
   c.save();c.translate(x,12-t*(17+lift));c.globalAlpha=.15+.85*u;
   c.rotate(dir*.3+Math.sin(k+t*5)*.65);
@@ -197,7 +189,10 @@ function ashCurrent(c,s,quiet){
   for(const x of [left,right])wingInlay(c,x,y+1);
   if(age<.68){
    c.save();c.globalAlpha=1-age/.68;
-   b.oval((left+right)/2,y,14+fade*53,9+fade*16,null,'#b5ffea',1.65);
+   for(const d of [-1,1]){
+    const x=(left+right)/2+d*fade*(right-left)/2;
+    shine(c,x,y-4,quiet?4:6-fade*2,mint);
+   }
    c.restore();
   }
  }

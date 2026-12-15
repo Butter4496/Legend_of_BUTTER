@@ -1,3 +1,4 @@
+import {staffCue} from './worldtree-gear-light.js?v=ink368';
 import {groundResponse,swordContact} from './worldtree-device-art.js?v=ink368';
 import {dropPose,receipt,provision,chestPrize,grassLeaves} from './worldtree-reward-art.js?v=ink368';
 import {butterExpression} from './worldtree-butter-expression.js?v=smile364';
@@ -254,10 +255,11 @@ function butter(c,s,art,p,quiet,offered){
  if(step){c.translate(x+step.x,y+step.y);c.rotate(step.angle);c.translate(-x,-y);}
  try{
  const options={size:BUTTER_WORLD_SIZE,sourceLayout:art.butterLayout,quiet,focus:s.focus,moving:stride.moving&&!step?.settling,walkPhase:step?.phase??stride.phase,walkWeight:step?.weight??0,attack:shooting?SLING_POSE_DURATION-age:casting?.23-(s.clock-s.castAt):0,attackFrames:emptyPoses};
+ if(tool==='staff'||swing?.weapon==='staff')options.staffCue=staffCue(s,SCENES[s.scene]?.relicDungeon);
  options.expression=butterExpression(s,{offered,action:swing||shooting||casting,moving:stride.moving});
  // Fade the whole pose once, including the item and facial layer. A steady
  // silhouette under the hood stays visible even during recovery.
- if(s.worn&&s.dungeons)c.globalAlpha*=.62;
+ if(s.worn&&s.dungeons)c.globalAlpha*=.79;
  else if(s.clock<s.immuneUntil){
   const left=s.immuneUntil-s.clock;
   c.globalAlpha*=1-(quiet?.13:.16+.055*Math.sin(13*left))*Math.min(1,left/.18);
@@ -467,7 +469,7 @@ export function renderer(canvas,art){
   if(archiveRooms.has(s.scene)||s.scene==='refuge'&&s.events.some(e=>e.type==='shelfUnroll'))archiveEffects(c,s,quiet);
   secretOver(c,s,quiet,art,treasureAt);courtLight(c,s,p,quiet);pharmacyEffects(c,s,art);
   overhangingLeaves(c,art,ground,p);
-  packEffects(c,s,quiet);patrolEffects(c,s,quiet);lineInHand(c,s,p,quiet,art.butterLayout.design,ropePalm);shroudOver(c,s,p);facetLight(c,s,p,quiet);if(rootScene(s.scene))rootOver(c,s,quiet,p,ropePalm);
+  packEffects(c,s,quiet);patrolEffects(c,s,quiet);lineInHand(c,s,p,quiet,art.butterLayout.design,ropePalm);shroudOver(c,s,p,quiet);facetLight(c,s,p,quiet);if(rootScene(s.scene))rootOver(c,s,quiet,p,ropePalm);
   const picked=s.events.findLast(e=>e.type==='coin'||e.type==='supplyPickup'||e.type==='weigh');
   for(const e of s.events){
    const age=s.clock-e.t;

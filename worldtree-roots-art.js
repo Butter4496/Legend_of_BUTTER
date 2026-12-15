@@ -1,3 +1,5 @@
+import {petalPair} from './worldtree-gear-light.js?v=ink368';
+import {lockClick} from './worldtree-device-art.js?v=ink368';
 import {flower} from './worldtree-expedition-art.js?v=grove367';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {strata} from './worldtree-strata.js?v=petal334';
@@ -514,7 +516,13 @@ export function rootOver(c,s,quiet=false,hero=s.p,palm){
  const bursts={urosStagger:mint,urosCrack:rose,urosDown:honey,urosThorn:rose,arrowBark:steel,
   coolArch:mint,epilogue:honey,rootSip:mint};
  for(const e of s.events){
-  const colors=bursts[e.type],age=s.clock-e.t;if(!colors||age<0||age>=.65)continue;
+  const age=s.clock-e.t;
+  if(e.type==='rootSource')petalPair(c,(e.at.x+.5)*32-1,e.at.y*32,age,quiet);
+  if(e.type==='turnSump'||e.type==='fillCup'){
+   const [x,y]=feet(e.at),turn=e.type==='turnSump';
+   lockClick(c,x,y-(turn?16:21),age-(turn?.36:0),quiet,true,18);
+  }
+  const colors=bursts[e.type];if(!colors||age<0||age>=.65)continue;
   const [x,y]=feet(e.at),u=age/.65;
   if(e.type==='urosThorn'||e.type==='arrowBark'){
    if(age<.31)settle(c,x,y,age/.31,quiet,e.type==='urosThorn'?14:9,colors);
