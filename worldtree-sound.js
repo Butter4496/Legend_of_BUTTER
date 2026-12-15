@@ -1,12 +1,24 @@
 import {scoreFrame} from './worldtree-score.js?v=audio232';
 // Short synthesized cues keep timing independent of downloaded audio.
-let ctx,noise;
+let ctx,noise,standby;
+// Creating the output device can block the very first hit. Do it during scene
+// loading, but leave the score and cues disconnected until the user acts.
+export function prepareSound(){
+ if(ctx||standby)return;
+ const Audio=window.AudioContext||window.webkitAudioContext;
+ if(!Audio)return;
+ try{
+  standby=new Audio();
+  if(standby.state==='running')standby.suspend().catch(()=>{});
+ }catch{} // Some browsers only construct a context during a gesture.
+}
 export function unlockSound(){
  const Audio=window.AudioContext||window.webkitAudioContext;
  if(!Audio)return;
  try{
+  const prepared=!!standby;
   if(!ctx){
-   ctx=new Audio();
+   ctx=standby??new Audio();standby=null;
    noise=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.15),ctx.sampleRate);
    const data=noise.getChannelData(0);
    let seed=7831;
@@ -14,7 +26,7 @@ export function unlockSound(){
     seed=(Math.imul(seed,1664525)+1013904223)>>>0;data[i]=seed/2147483648-1;
    }
   }
-  if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+  if(prepared||ctx.state==='suspended')ctx.resume().catch(()=>{});
  }catch{}
 }
 function note(source,filter,amp,length,delay=0){

@@ -1,0 +1,75 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createArtLibrary} from '../worldtree-art-library.js';
+import {stepFrames,extraCount,model01} from '../worldtree-butter-model.js';
+import {game} from '../worldtree-journey.js';
+
+function use(t,values){
+ for(const [key,value] of Object.entries(values)){
+  const old=Object.getOwnPropertyDescriptor(globalThis,key);
+  Object.defineProperty(globalThis,key,{configurable:true,value});
+  t.after(()=>{if(old)Object.defineProperty(globalThis,key,old);else delete globalThis[key];});
+ }
+}
+test('preparing audio cannot play the score or a contact before a gesture, even with autoplay allowed',async t=>{
+ const log=[];
+ class AudioContext{
+  constructor(){this.sampleRate=48000;this.state='running';log.push('create');}
+  async suspend(){log.push('suspend');this.state='suspended';}
+  async resume(){log.push('resume');this.state='running';}
+  createBuffer(_,n){log.push('noise');return {getChannelData:()=>new Float32Array(n)};}
+ }
+ use(t,{window:{AudioContext}});
+ const {prepareSound,unlockSound,musicFrame,foeSound}=await import('../worldtree-sound.js?warm');
+ prepareSound();prepareSound();musicFrame('home');foeSound(0);
+ assert.deepEqual(log,['create','suspend']);
+ unlockSound();unlockSound();prepareSound();
+ assert.deepEqual(log,['create','suspend','noise','resume']);
+});
+test('a browser denying construction outside gestures gets a second chance on input',async t=>{
+ let gesture=false,resumed=false;
+ class AudioContext{
+  constructor(){if(!gesture)throw Error('gesture required');this.state='suspended';this.sampleRate=48000;}
+  async resume(){resumed=true;}
+  createBuffer(_,n){return {getChannelData:()=>new Float32Array(n)};}
+ }
+ use(t,{window:{webkitAudioContext:AudioContext}});
+ const {prepareSound,unlockSound}=await import('../worldtree-sound.js?gesture');
+ prepareSound();assert.equal(resumed,false);
+ gesture=true;unlockSound();assert.equal(resumed,true);
+});
+
+function assets(t,make){
+ class Img{
+  async decode(){
+   const path=new URL(this.src).pathname;
+   const n=path.includes('/steps/')?stepFrames.length:path.includes('/swing/')?extraCount:model01.columns;
+   [this.naturalWidth,this.naturalHeight]=path.endsWith('/npcs.webp')?[512,3840]:
+    path.endsWith('/elias333.png')?[1024,1512]:[n*model01.cell,model01.height*4];
+  }
+ }
+ use(t,{Image:Img,document:{createElement:()=>({getContext:()=>({drawImage(){}})})},createImageBitmap:make});
+ return createArtLibrary('G');
+}
+test('only the two alternate atlases are retained, at native dimensions, including concurrent loads',async t=>{
+ const calls=[];
+ const art=assets(t,async img=>{
+  const decoded={width:img.naturalWidth,height:img.naturalHeight};calls.push(decoded);return decoded;
+ });
+ const s=game();await Promise.all([art.prepare(s),art.prepare(s)]);
+ assert.equal(calls.length,2);
+ for(const sheet of [art.steps,art.stroke])assert.ok(calls.includes(sheet));
+ assert.equal(art.steps.width,stepFrames.length*model01.cell);
+ assert.equal(art.stroke.height,model01.height*4);
+ assert.equal(art.prepare(s),null);
+});
+test('faulty bitmap decoders keep both the original animation and the weapon sheets playable',async t=>{
+ let closed=0;
+ const art=assets(t,async img=>{
+  if(img.src.includes('/steps/'))throw Error('unavailable');
+  return {width:1,height:1,close(){closed++;}};
+ });
+ await art.prepare(game());assert.equal(closed,1);
+ assert.equal(art.steps.naturalWidth,stepFrames.length*model01.cell);
+ assert.equal(art.stroke.naturalWidth,extraCount*model01.cell);
+});

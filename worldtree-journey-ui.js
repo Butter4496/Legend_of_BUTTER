@@ -29,7 +29,7 @@ import {SAVE,game,loadCampaign,progress,position,pressDirection,tick,use,groundR
 import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-world.js?v=gather341';
 import {createArtLibrary,renderer,atlas,regionStamp,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=vault360';
 import {screenDensity} from './worldtree-render-density.js?v=quality314';
-import {musicFrame,binderySound,unlockSound,attuneSound,toolSound,slingSound,combatSound,foeSound,ropeSound,clothSound,glassSound,rootSound,mineSound,stoneSound,patrolSound,phialSound,passSound,thornSound} from './worldtree-sound.js?v=weave339';
+import {musicFrame,binderySound,prepareSound,unlockSound,attuneSound,toolSound,slingSound,combatSound,foeSound,ropeSound,clothSound,glassSound,rootSound,mineSound,stoneSound,patrolSound,phialSound,passSound,thornSound} from './worldtree-sound.js?v=weave339';
 import {secondaryButtons} from './worldtree-secondary-press.js?v=touchflow102';
 import {contactPause} from './worldtree-finisher.js?v=weave339';
 import {finisherBearing} from './worldtree-finisher-art.js?v=bounce356';
@@ -220,6 +220,8 @@ function openLinkedBook(){
  if(!book.open)journal();selectTab(tab,true);
 }
 const set=(id,v)=>{if($(id).textContent!==v)$(id).textContent=v;};
+// Reassigning reflected attributes invalidates the HUD's CSS on every tick.
+function reflect(el,key,value){if(el[key]!==value)el[key]=value;}
 const describeControl=(element,text)=>{
  if(element.title!==text)element.title=text;
  if(element.getAttribute('aria-label')!==text)element.setAttribute('aria-label',text);
@@ -278,9 +280,10 @@ function refresh(){
   const label=(weapon==='sword'?'이프리트의 검 내려찍기':'지팡이 휘두르기')+' · Z';
   for(const id of ['attack','thumbAttack'])describeControl($(id),label);
  }
- const lamp=$('lanternToggle');lamp.hidden=!s.dungeons||!has(s,'staff');
- lamp.setAttribute('aria-pressed',String(s.lanternOn));
- $('attack').disabled=$('thumbAttack').disabled=!has(s,'staff');
+ const lamp=$('lanternToggle'),noStaff=!has(s,'staff');
+ reflect(lamp,'hidden',!s.dungeons||noStaff);
+ if(lamp.getAttribute('aria-pressed')!==String(s.lanternOn))lamp.setAttribute('aria-pressed',String(s.lanternOn));
+ for(const id of ['attack','thumbAttack'])reflect($(id),'disabled',noStaff);
  const dash=quickBowState(s);
  const chase=s.hook?(s.buffer?.hook?'예약':'연계'):s.worn&&s.dungeons&&!s.relicBoss&&!s.uros?'기습 ×2':s.buffer?.rush||s.buffer?.dash&&s.buffer.follow?'예약':groundRush(s)?'연계':s.melee?.pursuit&&!s.melee.hit?'추격':'';
  set('thumbAttackHint',chase);
@@ -294,15 +297,17 @@ function refresh(){
  const canBend=s.upgrades.has('bow')&&s.motion?.dash&&!s.motion.impact&&!s.dashAirborne&&!s.dashBendUsed&&s.dashLeft>0;
  set('thumbDashHint',dash.kind==='queued'?'예약':dash.remaining?((Math.ceil(dash.remaining*10)/10).toFixed(1)+'초'):canBend?'방향 꺾기':dash.kind==='active'?'이동 중':slab?'밀기':finishReady?'내려찍기':'');
  for(const id of ['dash','thumbDash']){
-  const control=$(id);control.hidden=!has(s,'bow');control.disabled=false;
-  control.dataset.refined=String(s.upgrades.has('bow'));control.dataset.state=dash.kind;control.style.setProperty('--wait',Math.min(1,dash.remaining/dashRecovery(s)));
+  const control=$(id);reflect(control,'hidden',!has(s,'bow'));reflect(control,'disabled',false);
+  reflect(control.dataset,'refined',String(s.upgrades.has('bow')));reflect(control.dataset,'state',dash.kind);
+  const wait=String(Math.min(1,dash.remaining/dashRecovery(s)));
+  if(control.style.getPropertyValue('--wait')!==wait)control.style.setProperty('--wait',wait);
   const action=['ready','step'].includes(dash.kind)?(slab?'돌판 밀기':'총 돌진'):slab&&dash.kind==='queued'?'돌판 밀기 예약':dash.label;
   const label=(finishReady?'내려찍기 가능':action)+(dash.remaining?' · '+dash.remaining.toFixed(1)+'초':'')+(!slab&&dash.kind==='ready'&&!finishReady?' · 접촉 타격 · 마무리 표시의 적은 내려찍기':'')+(!slab&&s.upgrades.has('bow')?' · 강한 밀치기 · 지상 돌진 중 방향키로 한 번 꺾기':'')+' · V / LT';
   if(control.title!==label){control.title=label;control.setAttribute('aria-label',label);}
  }
  const reload=Math.max(0,Math.max(s.shotReady,s.attackReady)-s.clock),reloading=reload>0;
  const limited=!!s.dungeons,stones=s.purse.stones;
- $('ranged').disabled=$('thumbRanged').disabled=reloading||limited&&stones===0;
+ for(const id of ['ranged','thumbRanged'])reflect($(id),'disabled',reloading||limited&&stones===0);
  set('stoneCount',limited?String(stones):'');
  set('thumbStoneCount',limited?String(stones):'');
  const touchSling=limited?'새총 · 짱돌 '+stones+'개':'새총 한 발';
@@ -314,7 +319,7 @@ function refresh(){
  const o=nearby(s),sentry=sentryOf(s),guardian=sluiceStone(s),warden=wardenOf(s),elite=sentry||guardian||warden,boss=$('bossStatus'),relicBoss=relicBossView(s)??urosBossView(s),visible=!!(s.uros||s.compositor?.book||elite||relicBoss)&&!book.open&&!intro.open&&!pantry.isOpen();
  if(boss.hidden===visible)boss.hidden=!visible;
  const bossHealth=boss.querySelector('.bossHealth');
- bossHealth.hidden=!relicBoss;
+ reflect(bossHealth,'hidden',!relicBoss);
  if(relicBoss){
   const total=String(relicBoss.maxHp),hp=String(relicBoss.hp);
   if(bossHealth.getAttribute('aria-valuemax')!==total)bossHealth.setAttribute('aria-valuemax',total);
@@ -327,7 +332,7 @@ function refresh(){
   const name=relicBoss?.name??(s.uros?'프론티어 우로스':elite?elite.spec.name:'꺼지지 않는 소환서');
   if(boss.getAttribute('aria-label')!==name){boss.querySelector('span').textContent=name;boss.setAttribute('aria-label',name);}
  }
- $('inspect').hidden=!o||pantry.isOpen()||!!bossWhisperId(s);
+ const inspect=$('inspect');reflect(inspect,'hidden',!o||pantry.isOpen()||!!bossWhisperId(s));
  if(o){
   let label=freightActionLabel(s,o)??sumpActionLabel(s,o);
   if(o.kind==='mistletoe'&&!has(s,'staff'))label='겨우살이에게 지팡이 받기';
@@ -340,11 +345,11 @@ function refresh(){
   if(o.kind==='breadDisplay')label='우유빵 가격표 보기';
   const dungeon=campaignDungeons.find(([id,d])=>d.source[0]===s.scene&&d.source[1]===o.kind&&!has(s,id));
   if(s.dungeons&&dungeon&&(['bowShelf','ifrit','belita'].includes(o.kind)||o.kind==='veroo'&&s.veil.hemmed||o.kind==='royalErpin'&&s.calm>=1))label=dungeon[1].title+' 들어가기';
-  $('inspect').querySelector('span').textContent=label;
-  $('inspect').querySelector('kbd').textContent=controlLabels()?.E??'E';
+  reflect(inspect.querySelector('span'),'textContent',label);
+  reflect(inspect.querySelector('kbd'),'textContent',controlLabels()?.E??'E');
  }
- $('use').hidden=$('thumbUse').hidden=!tool;
- $('swap').hidden=s.owned.length<2;$('previousGear').hidden=!s.previous;
+ for(const id of ['use','thumbUse'])reflect($(id),'hidden',!tool);
+ reflect($('swap'),'hidden',s.owned.length<2);reflect($('previousGear'),'hidden',!s.previous);
  if(s.previous!==lastGear){
   lastGear=s.previous;icon($('previousIcon'),art,lastGear);
   if(lastGear){const name=relic(lastGear).name;$('previousGear').title='직전 보물 · '+name+' (C)';$('previousGear').setAttribute('aria-label',name+' 다시 장착');}
@@ -367,8 +372,8 @@ function refresh(){
  const food=$('snack'),kind=quickFood(s),isApple=kind==='apple';
  const count=isApple?s.orchard.count:breadCount(s),foodName=isApple?'사과':'우유빵';
  if(food.dataset.item!==kind){icon($('snackIcon'),art,kind);food.dataset.item=kind;}
- food.hidden=!count;food.disabled=s.hp>=maxHealth(s)||s.clock<s.recoveryUntil;
- food.dataset.needed=String(s.hp<=2);
+ reflect(food,'hidden',!count);reflect(food,'disabled',s.hp>=maxHealth(s)||s.clock<s.recoveryUntil);
+ reflect(food.dataset,'needed',String(s.hp<=2));
  const gain=Math.min(isApple?1:breadHealing(s),maxHealth(s)-s.hp);
  const foodLabel=gain?foodName+' 먹기 · 체력 +'+gain+' · '+count+'개 (H)':'체력이 가득 찼다 · '+foodName+' '+count+'개';
  if(food.title!==foodLabel){food.title=foodLabel;food.setAttribute('aria-label',foodLabel);}
@@ -382,7 +387,7 @@ function refresh(){
  const toolDescription=dropYarn?'수선 잠시 멈추기':isLamp?'지팡이 · 등불 '+(s.lanternOn?'켜짐':'꺼짐'):tool?relic(tool).name:'';
  describeControl($('use'),toolDescription?toolDescription+' (X)':'보물 사용 (X)');
  for(const id of ['use','thumbUse']){
-  const control=$(id);control.dataset.refined=String(s.upgrades.has(tool));if(toggle===null){if(control.hasAttribute('aria-pressed'))control.removeAttribute('aria-pressed');}
+  const control=$(id);reflect(control.dataset,'refined',String(s.upgrades.has(tool)));if(toggle===null){if(control.hasAttribute('aria-pressed'))control.removeAttribute('aria-pressed');}
   else if(control.getAttribute('aria-pressed')!==String(toggle))control.setAttribute('aria-pressed',String(toggle));
  }
  const touchTool=$('thumbUse'),canChoose=s.owned.length>1;
@@ -960,4 +965,6 @@ $('skipArt').onclick=()=>{
  const url=new URL(location.href);url.searchParams.delete('story');history.replaceState(null,'',url);
  prepareView();
 };
-prepareView();requestAnimationFrame(loop);
+prepareView();
+if(!document.hidden&&(sound||music))prepareSound();
+requestAnimationFrame(loop);

@@ -107,7 +107,7 @@ function garment(c,face,pose,fold=0,design,sample){
 }
 
 function dressPage(sheet,design,count,start,samples){
- const page=document.createElement('canvas');page.width=168*count;page.height=sheet.naturalHeight;
+ const page=document.createElement('canvas');page.width=168*count;page.height=sheet.naturalHeight??sheet.height;
  const c=page.getContext('2d');if(!c)return null;
  if(!design)c.drawImage(sheet,0,0,page.width,page.height,0,0,page.width,page.height);
  for(const [face,row] of Object.entries(facingColumn)){

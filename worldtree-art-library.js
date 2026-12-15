@@ -85,6 +85,17 @@ async function imageAt(path,attempt,priority){
   return img;
  }finally{clearTimeout(timer);}
 }
+// Retain the two alternate movement sheets at native size. A decoded <img>
+// can be evicted before the first step or swing, stalling that input frame.
+async function actionSheet(sheet){
+ if(!globalThis.createImageBitmap)return sheet;
+ try{
+  const image=await createImageBitmap(sheet);
+  if(image.width===sheet.naturalWidth&&image.height===sheet.naturalHeight)return image;
+  image.close();
+ }catch{} // Leave the validated image playable on older / low-memory devices.
+ return sheet;
+}
 export function createArtLibrary(look){
  const design=look==='G'||look==='K'?look:null;
  const butterPath=design?'worldtree-plush/swish357/'+design+'.png':paths.butter;
@@ -117,7 +128,7 @@ export function createArtLibrary(look){
      const staff=document.createElement('canvas');staff.width=30;staff.height=54;
      const c=staff.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(sheet,...treasureBounds[0],0,0,30,54);art.staff=staff;
     }
-    art[key]=sheet;return;
+    art[key]=key==='steps'||key==='stroke'?await actionSheet(sheet):sheet;return;
    }catch(error){
     if(repeat>=2||priority==='low')throw error;
     await pause(repeat===0?180:520);
