@@ -1,6 +1,6 @@
 import {advanceTrial,restoreTrials,shapeTrial,trialAction,trialHint,trialJump,trialPrompt,trialSolid} from './worldtree-relic-trials.js?v=flow331';
 import {activeDevice,bars,relayDevice,relayOpen} from './worldtree-relic-relay.js?v=var330';
-import {authorRelicLayout,relicCrownPulse} from './worldtree-relic-layout.js?v=flow331';
+import {authorRelicLayout,relicCrownPulse} from './worldtree-relic-layout.js?v=stairs361';
 import {DIRECTIONS, same, shift} from './worldtree-world.js?v=relic23';
 import {remainingBossHealth,bossTool} from './worldtree-boss-cycles.js?v=weave339';
 import {BOSS_WHISPERS} from './worldtree-boss-whispers.js?v=weave339';
@@ -120,7 +120,7 @@ export function addRelicDungeons(scenes, scene, exit) {
   for(const x of [9,10,14,15])for(const y of [9,10])entryMap.tiles[y][x]='#';
   build(hall,'갈림방','hall',[[9,11,15,14],[6,7,18,12],[11,4,13,8],[4,8,6,10],[18,8,20,10]],
    [door(12,14,entry,[12,5],'down','문지기 방',id==='staff'?{needs:'staff'}:{}),door(4,9,west,[18,10],'left',wingNames[id][0]),
-    door(20,9,east,[6,10],'right',wingNames[id][1],{relicKey:true,needs:id}),door(13,7,east,[16,6],'down','보물방 안쪽 샛길',{relicShortcut:true}),door(12,4,boss,[12,13],'up',data.boss+' · '+data.trial,{relicSeal:true})],
+    door(20,9,east,[6,10],'right',wingNames[id][1],{relicKey:true,needs:id}),door(17,13,east,[16,6],'down','동쪽 회랑 샛길',{relicShortcut:true}),door(12,4,boss,[12,13],'up',data.boss+' · '+data.trial,{relicSeal:true})],
    [{kind:'relicPedestal',x:12,y:8,label:names[id]+' 받기'}],[12,13]);
   for(const [i,room] of [[0,west],[1,east]]) {
    const side=i===0?'west':'east';
@@ -134,7 +134,7 @@ export function addRelicDungeons(scenes, scene, exit) {
    const sign=i===0?point(17,9):point(7,9);
    const doors=[back],props=[{...sign,kind:'relicSign',label:'방의 문양 살피기'}];
    if(i===1){
-    doors.push(door(16,5,hall,[13,6],'up','갈림방 안쪽 샛길',{relicShortcut:true}));
+    doors.push(door(16,5,hall,[17,12],'up','갈림방 안쪽 샛길',{relicShortcut:true}));
     props.push({x:16,y:7,kind:'relicMasterChest',label:'큰 열쇠 상자 열기'});
    }
    build(room,wingNames[id][i],side,bounds,doors,props,i===0?[18,10]:[6,10]);

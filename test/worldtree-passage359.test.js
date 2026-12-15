@@ -15,7 +15,7 @@ test('open roads stay continuous, vault gates and return stairs have local entra
 test('offset east stair and hall never share a horizontal trajectory',()=>{
  const old={tile:42,offsetX:-207,offsetY:6},next={tile:56,offsetX:-525,offsetY:24};
  for(let i=0;i<=100;i++){
-  const arriving=i>=50,v=arriving?next:old,p=arriving?{x:13,y:6}:{x:16,y:5};
+  const arriving=i>=50,v=arriving?next:old,p=arriving?{x:17,y:12}:{x:16,y:5};
   const {at,dark,opacity}=passageFrame(i/100,v,p,'up');
   assert.equal(at.x,v.offsetX+(p.x+.5)*v.tile);
   assert.ok(at.tile<=v.tile&&at.tile>=v.tile*.84);
@@ -24,7 +24,7 @@ test('offset east stair and hall never share a horizontal trajectory',()=>{
  }
 });
 test('low FPS stair crossing swaps stationary rooms under darkness and leaves the save intact',t=>{
- const s=game({v:1,scene:'relic-staff-east',p:{x:16,y:6},face:'up',owned:['staff'],dungeons:{seals:['staff-east']}},{campaign:true});
+ const s=game({v:1,scene:'relic-bow-east',p:{x:16,y:6},face:'up',owned:['staff','bow'],dungeons:{seals:['bow-east']}},{campaign:true});
  const frames=[],actors=[],stage={dataset:{},removeAttribute(){delete this.dataset.screenTravel;}};
  const ctx={setTransform(){},clearRect(){},save(){},restore(){},drawImage(sheet,x,y){assert.equal(x,0);assert.equal(y,0);},fillRect(){frames.push(this.globalAlpha);}};
  const surfaces=[];
@@ -38,12 +38,12 @@ test('low FPS stair crossing swaps stationary rooms under darkness and leaves th
  const travel=screenTravel(canvas,()=>render,{scene:id=>SCENES[id],point:position});
  assert.ok(walk(s,'up'));tick(s,.1);
  const snapshot=travel.capture(s,.1);tick(s,.1);
- assert.equal(s.scene,'relic-staff-hall');assert.deepEqual(s.p,{x:13,y:6});
+ assert.equal(s.scene,'relic-bow-hall');assert.deepEqual(s.p,{x:17,y:12});
  const saved=progress(s);
  travel.depart(snapshot,s);travel.arrive(s);
  assert.equal(stage.dataset.screenTravel,'passage-up');
  for(let i=0;i<8;i++)travel.frame(.1);
  assert.ok(frames.includes(1));assert.equal(travel.active,false);
- assert.deepEqual(new Set(actors.map(([scene])=>scene)),new Set(['relic-staff-east','relic-staff-hall']));
+ assert.deepEqual(new Set(actors.map(([scene])=>scene)),new Set(['relic-bow-east','relic-bow-hall']));
  assert.ok(surfaces.every(c=>!c.width&&!c.height));assert.deepEqual(progress(s),saved);
 });

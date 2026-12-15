@@ -49,7 +49,8 @@ export function alignJourneyMaps(scenes){
  // A solid winch stands on a small landing beside the real stair approach.
  line('firstLeaf',stair.door.x,stair.ring.y,stair.ring.x,stair.ring.y);
  move('dispensary',7,5,22,5,'right');line('dispensary',17,5,22,5);
- move('ashmarket',21,5,21,7,'down');line('ashmarket',21,6,21,7);
+ // The belfry stair occupies the pier tip, beyond the market patrol.
+ move('ashmarket',21,5,21,14,'down');line('ashmarket',21,13,21,14);
  move('belfry',12,14,7,13,'left');line('belfry',7,13,8,13);
  // Reversible stairs replace two formerly one-way ordinary connections.
  scenes.entry.exits.push({x:5,y:10,face:'down',to:'gallery',arrive:{x:20,y:5},needs:'bow',label:'정비교 귀환 계단',road:false});

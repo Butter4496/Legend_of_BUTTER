@@ -29,19 +29,24 @@ function lock(c,b,seal){
 }
 function stairs(c,b,face,rim,locked){
  c.save();c.rotate({down:0,left:Math.PI/2,right:-Math.PI/2}[face]);
- b.box(-16,-14,32,29,5,'#33254055');
- b.box(-15,-14,30,27,4,wash(c,-14,13,'#f2dfca','#957c94'),ink,.72);
- b.box(-12,-11,24,21,2,'#261f38',ink,.7);
- for(let n=0;n<4;n++){
-  const y=-11+n*4.1,x=11.6-.75*n;
-  b.path('M'+(-x)+' '+y+'h'+(2*x)+'l-.75 4h'+(1.5-2*x)+'Z',
-   ['#d5bfd0','#a28da8','#74658a','#4e415f'][n]);
-  b.box(-x,y,2*x,.85,.4,['#fff6d9','#e6c7ca','#c5a1af','#9a7c93'][n]);
+ // The tunnel continues into the masonry beyond the tile boundary.
+ // A flush first step and converging jambs leave the landing open.
+ b.path('M-16 -11L-16 22H16V-11Z',wash(c,-11,22,'#4c364657','#25182e'));
+ b.path('M-13 -10L-10 20H10L13 -10Z','#241c32',ink,.65);
+ const stone=wash(c,-11,21,'#fff3dc','#917783');
+ for(let n=0;n<6;n++){
+  const y=-10+4*n,x=13-.65*n;
+  b.path('M'+(-x)+' '+y+'h'+(2*x)+'l-.65 4h'+(1.3-2*x)+'Z',
+   ['#e5cdb6','#c9ac9f','#a88c91','#806a7b','#5c4c65','#40344f'][n]);
+  b.box(-x,y,2*x,.8,.3,['#fff6db','#ffe0be','#e7c3ae','#c9a2a0','#967c8b','#706076'][n]);
  }
  for(const sign of [-1,1]){
   c.save();c.scale(sign,1);
-  b.path('M12 -11L9 9H12L14 -11Z',rim,ink,.56);
-  b.path('M13 -10L10.4 7',null,sun,.7);
+  b.path('M13 -10L9 18H16V-10Z',stone,ink,.6);
+  b.path('M14 -10L11 17',null,rim,1.6);
+  b.path('M13 -10L10 17',null,sun,.6);
+  b.box(9,15,7,6,1,rim,ink,.6);
+  b.box(9,15,7,1,.5,sun);
   c.restore();
  }
  if(locked){
@@ -64,12 +69,13 @@ const crests={
 };
 export function vaultGate(c,id,locked,seal,face){
  const b=brush(c),rim=trim[id];
- b.oval(0,13,18,3.3,shade);
+
  if(face!=='up'){
   stairs(c,b,face,rim,locked);
   if(locked)lock(c,b,seal);
   return;
  }
+ b.oval(0,13,18,3.3,shade);
  b.path('M-16 12V-4Q-16 -17 0 -23Q16 -17 16 -4V12Z',wash(c,-22,12,'#f8e8cd','#8f7386'),ink,.85);
  b.path('M-13 10V-4Q-13 -14 0 -19Q13 -14 13 -4V10Z',rim,ink,.7);
  b.path('M-10 11V-3Q-10 -12 0 -15Q10 -12 10 -3V11Z',wash(c,-11,11,'#241b36','#53415d'),ink,.8);

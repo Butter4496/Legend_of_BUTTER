@@ -11,8 +11,8 @@ import {WIDTH,HEIGHT,point} from './worldtree-world.js?v=relic23';
 import {trailFields} from './worldtree-journey-trails.js?v=gather341';
 import {blades,addGrassPatches,supplyCaches,PANTRY_COUNTER,WRAP_STAND} from './worldtree-journey-forage.js?v=gather341';
 import {isFieldRoad} from './worldtree-passages.js?v=lane336';
-import {alignJourneyMaps} from './worldtree-map-layout.js?v=dungeons293';
-import {addRelicDungeons} from './worldtree-relic-dungeons.js?v=weave339';
+import {alignJourneyMaps} from './worldtree-map-layout.js?v=stairs361';
+import {addRelicDungeons} from './worldtree-relic-dungeons.js?v=stairs361';
 import {addSecretFields} from './worldtree-secret-fields.js?v=secrets313';
 import {addFieldDressings} from './worldtree-field-dressing.js?v=field315';
 import {addOpenField} from './worldtree-openfield-layout.js?v=purpose316';
@@ -114,7 +114,7 @@ export const SCENES={
  works:scene('works','모나티엄 · 프로스트 노바 신사옥 공사장','works',
   [[10,1,14,7],[3,5,21,9],[4,9,8,13],[16,9,21,13],[1,5,4,6]],
   [exit(12,1,'freightCut',[20,13],'up','모나티엄 화물 수로'),exit(3,8,'southwall',[6,12],'left','에르피엔 화물 샛문',{trail:'wicket'}),exit(19,12,'entry',[12,11],'down','발굴 유적 입구',{groundEntry:true,arriveFace:'up'}),exit(5,12,'entry',[12,3],'down','지상 작업구',{latch:'main'}),exit(6,13,'switchyard',[4,3],'down','남쪽 검수 선로'),exit(1,6,'millRace',[21,10],'left','정령산 물레 여울')],
-  [prop('falls',1,5,'정령산 대폭포 방면'),prop('hoist',19,10,'발굴장 권양기')]),
+  [prop('falls',1,5,'정령산 대폭포 방면'),prop('hoist',19,10,'발굴장 권양기')],{solidCells:[[5,13]]}),
  entry:scene('entry','지하 유적 · 시간문 앞','dig',
   [[10,10,14,15],[11,8,13,11],[12,4,12,8],[10,2,14,4],[14,11,21,13],[20,8,22,12],[4,8,11,10],[18,9,18,11]],
   [exit(12,15,'works',[19,11],'down','발굴장 입구로'),exit(21,8,'cache',[4,12],'up','권양기 아래 작업실',{trace:true}),exit(12,2,'works',[5,11],'up','지상 작업구로',{latch:'main',finish:true}),exit(4,9,'serviceHall',[20,6],'left','정비반의 옆문',{sentry:true})],
@@ -152,14 +152,14 @@ export const SCENES={
   [prop('cot',8,6,'담요 옆에서 쉬기'),prop('lampNote',16,5,'등불에 묶인 쪽지 읽기')]),
  ashmarket:scene('ashmarket','벨리티엔 · 재의 골목','belitien',
   [[2,8,7,12],[4,5,7,10],[5,4,7,6],[6,7,7,10],[8,8,11,8],[12,6,14,12],
-   [15,10,18,10],[19,7,22,12],[20,5,22,8]],
+   [15,10,18,10],[19,7,22,12],[20,5,22,8],[20,13,22,13]],
   [exit(2,10,'refuge',[17,5],'left','마녀들의 피난처'),exit(6,4,'stackroom',[4,11],'up','무너진 서가'),
    exit(21,5,'belfry',[12,4],'up','왕궁 종각 뒤편'),exit(19,7,'dispensary',[12,12],'up','포셔의 임시 약방')],[],{solidCells:[[20,5],[20,6],[20,7]],spawn:{x:3,y:10}}),
  stackroom:scene('stackroom','마녀 도서관 · 무너진 서가','belitien',
   [[3,9,9,12],[5,6,9,10],[8,8,10,10],[10,8,13,8],[10,5,10,7],[8,3,12,5],
    [13,6,17,10],[16,5,21,8],[18,4,21,6]],
   [exit(3,11,'ashmarket',[6,5],'left','재의 골목으로'),exit(20,5,'witchCourt',[4,10],'up','마녀 왕궁의 뒷문',{archive:'sealed'}),exit(16,5,'archiveHall',[12,13],'up','불탄 도서관 · 빗물 회랑')],
-  [prop('hinge',10,8,'책장 경첩 살피기'),prop('posher',7,7,'포셔와 이야기'),prop('medicine',10,4,'약장에서 쉬기')]),
+  [prop('hinge',10,8,'책장 경첩 살피기'),prop('posher',7,7,'포셔와 이야기'),prop('medicine',10,4,'약장에서 쉬기')],{solidCells:[[18,4],[19,4],[20,4],[21,4]]}),
  witchCourt:scene('witchCourt','마녀 왕궁 · 꺼지지 않은 등','witchpalace',
   [[3,9,9,11],[6,6,10,10],[9,6,18,9],[12,4,17,7],[17,7,21,9]],
   [exit(3,10,'stackroom',[20,6],'left','무너진 서가',{archive:'sealed'}),exit(10,6,'firstLeaf',[19,6],'up','금서 열람실',{archive:'sealed'}),exit(21,8,'belfry',[12,13],'right','왕궁 종각',{needs:'rope'})],
