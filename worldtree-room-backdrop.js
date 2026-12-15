@@ -133,7 +133,7 @@ export function vaultDepth(c,map,art,id,secret=false){
  }
 }
 
-// Each sanctuary has its own stone border. Keep the relief below the
+// Each sanctuary has its own central seal. Keep the relief below the
 // brightness of usable switches. It is painted once into the room cache.
 const floorSeals={
  staff:'M0 -25Q-6 -14 -19 -7Q-21 0 -10 3Q-9 -6 0 -6Q9 -6 10 3Q21 0 19 -7Q6 -14 0 -25ZM-4 0H4L2 22H-2Z',
@@ -145,17 +145,7 @@ const floorSeals={
 };
 export function vaultInlay(c,map,id){
  const room=map.relicDungeon,open=(x,y)=>map.tiles[y]?.[x]==='.';
- const shadow=colors[id][0]+'28',light='#fff6c934',edge=colors[id][1]+'1b';
- for(let j=0;j<map.tiles.length;j++)for(let i=0;i<map.tiles[j].length;i++){
-  if(!open(i,j))continue;
-  for(const [dx,dy]of [[0,-1],[1,0],[0,1],[-1,0]]){
-   if(open(i+dx,j+dy))continue;
-   c.save();c.translate(i*32+16,j*32+16);c.rotate(Math.atan2(dx,-dy));
-   rect(c,-16,-16,32,6,edge);rect(c,-16,-11,32,1,shadow);rect(c,-16,-10,32,1,light);
-   rect(c,-5,-13,10,1,light);
-   c.restore();
-  }
- }
+ const shadow=colors[id][0]+'28',light='#fff6c934';
  if(!['boss','hall','treasure','ante'].includes(room.part))return;
  const x=400,y=272,t=room.part==='boss'?6:4,r=room.part==='boss'?76:48;
  const floor=new Path2D();

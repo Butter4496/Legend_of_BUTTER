@@ -6,7 +6,9 @@ import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {lanternLit,lanternRadius} from './worldtree-lantern.js?v=weave339';
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
 import {craft,polygon,stroke,rect} from './worldtree-fieldcraft-art.js?v=bloom337';
-import {foundryGround} from './worldtree-foundry-art.js?v=gather341';
+import {vaultDepth} from './worldtree-room-backdrop.js?v=vault360';
+import {quietCloth,quietThread,eyePupil,floorSocket,tiePlate,jumpStone,prismLine,prismTrack,prismSeat,alcoveBars,spanTile} from './worldtree-sanctuary-inlays.js?v=floor370';
+import {sanctuaryFloor} from './worldtree-sanctuary-floor.js?v=floor370';
 import {STAFF_BRIDGES,BOW_TRIAL,SWORD_SOCKETS,SHROUD_ALCOVES,SECRET_EYES,CROWN_TRIAL,CROWN_PRISM,secretId} from './worldtree-secret-fields.js?v=secrets313';
 import {bowTrialStep} from './worldtree-bow-trial.js?v=secrets313';
 import {weightSocket,trialWeightPosition,swordTrialStep} from './worldtree-sword-trial.js?v=secrets313';
@@ -59,32 +61,41 @@ function eyeLight(c,s,map){
  }
 }
 function diamond(c,x,y,r,color){polygon(c,[[x,y-r],[x+r,y],[x,y+r],[x-r,y]],color,ink);}
-function ring(c,x,y,r,color){c.beginPath();c.ellipse(x,y,r,r*.38,0,0,Math.PI*2);c.strokeStyle=ink;c.lineWidth=4;c.stroke();c.strokeStyle=color;c.lineWidth=2;c.stroke();}
+const xy=p=>[(p.x+.5)*T,(p.y+.5)*T];
+const {launch,corner,bank}=BOW_TRIAL;
+const bowSpans=[
+ ...Array.from({length:launch.y-corner.y-1},(_,i)=>[launch.x,corner.y+i+1]),
+ ...Array.from({length:bank.x-corner.x-1},(_,i)=>[corner.x+i+1,bank.y])
+];
+const staffSpans=STAFF_BRIDGES.flat().concat(Array.from({length:5},(_,i)=>[12,i+6]))
+ .filter(([x,y],i,a)=>a.findIndex(([u,v])=>u===x&&v===y)===i);
+const spans={bow:bowSpans,staff:staffSpans};
+// Remove only the temporary crossings from the drawing. Do not cut the
+// real map or change the endpoints a player can stand on.
+export function permanentFloor(map){
+ const cells=spans[map.secret];if(!cells)return map;
+ const tiles=map.tiles.map(row=>[...row]);
+ for(const [x,y]of cells)tiles[y][x]='#';
+ return {...map,tiles};
+}
 export function secretFloor(c,map,art){
  if(!map.secret)return false;
- foundryGround(c,map,art);
- // A modest, shared material palette; the existing object atlas stays intact.
  const id=map.secret;
+ vaultDepth(c,map,art,id,true);
+ sanctuaryFloor(c,permanentFloor(map),id);
  if(id==='bow')for(const p of [BOW_TRIAL.launch,BOW_TRIAL.corner,BOW_TRIAL.bank]){
-  const x=(p.x+.5)*T,y=(p.y+.5)*T;
-  // Matching flush bronze brackets identify genuine takeoff/landing stones.
-  for(const d of [-1,1])stroke(c,[[x+d*12,y-9],[x+d*12,y+8],[x+d*7,y+8]],'#c3ab7b',2);
+  jumpStone(c,...xy(p));
  }
  if(id==='crown'){
-  const xy=p=>[(p.x+.5)*T,(p.y+.5)*T];
-  stroke(c,[xy(CROWN_TRIAL.source),xy(CROWN_TRIAL.inlay)],'#b5a17a',3);
-  for(const i of [0,2])stroke(c,[xy(CROWN_TRIAL.inlay),xy(CROWN_TRIAL.sockets[i])],'#b5a17a',3);
-  const {left,right,y,leaf}=CROWN_PRISM;
-  stroke(c,[xy({x:leaf.x,y}),xy(leaf)],'#b5a17a',3);
-  const [railLeft,railY]=xy({x:left-.35,y}),[railRight]=xy({x:right+.35,y});
-  for(const dy of [-5,5])stroke(c,[[railLeft,railY+dy],[railRight,railY+dy]],'#81756e',2);
-  for(let x=left;x<=right;x++){const [a,b]=xy({x,y});rect(c,a-2,b-8,4,16,'#c9bc98');}
-  ring(c,...xy(CROWN_TRIAL.inlay),11,gold);
+  const {source,inlay,sockets}=CROWN_TRIAL,{left,right,y,leaf}=CROWN_PRISM;
+  for(const p of [source,sockets[0],sockets[2]])prismLine(c,xy(inlay),xy(p));
+  prismLine(c,xy({x:leaf.x,y}),xy(leaf));
+  prismTrack(c,(left+.5)*T,(right+.5)*T,(y+.5)*T,T);
+  prismSeat(c,...xy(inlay));
  }
- if(id==='sword')for(const p of SWORD_SOCKETS){const [x,y]=at(p);ring(c,x,y,13,'#c49171');diamond(c,x,y-2,5,'#c49171');}
- if(id==='shroud')for(const p of SHROUD_ALCOVES){const [x,y]=at(p);polygon(c,[[x-12,y-5],[x-10,y-12],[x+11,y-10],[x+12,y+3],[x,y],[x-11,y+3]],'#927b8f',ink);stroke(c,[[x-7,y-7],[x+7,y-6]],'#d6bcbb',2);}
+ if(id==='shroud')for(const p of SHROUD_ALCOVES)quietCloth(c,...xy(p),false);
  if(id==='rope')for(const d of movingDecks(map.id))for(const end of ['low','high']){
-  const [x,y]=at(cleat(d,end));polygon(c,[[x-9,y-3],[x,y-7],[x+9,y-3],[x+9,y+3],[x,y+7],[x-9,y+3]],'#a38c73',ink);ring(c,x,y-1,5,gold);
+  tiePlate(c,...at(cleat(d,end)));
  }
  return true;
 }
@@ -199,18 +210,24 @@ export function glintVisible(s,map,seal){
 function pollen(c,s,x,y,step,quiet){
  const phase=(s.clock+step*.32)%2.25,shine=quiet?.7:Math.max(0,1-Math.abs(phase-1.1)*2.4);
  c.save();c.globalAlpha*=.48+shine*.52;
- const arm=1+Math.round(shine*3);
- rect(c,x-arm,y-1,2*arm+1,3,'#aa6a34');
- rect(c,x-1,y-arm,3,2*arm+1,'#e89f41');
- rect(c,x-arm,y,2*arm+1,1,'#ffef81');
- rect(c,x,y-arm,1,2*arm+1,'#fffad7');
- rect(c,x-1,y-1,3,3,'#fff9cb');c.restore();
+ glint(c,x,y,2.5+shine*3,undefined,.08);c.restore();
 }
 function groundTrace(c,o,x,y){
-  const offset=o.trace===1?-6:5;
-  if(o.secret==='bow'||o.secret==='shroud')for(const n of [-3,2,6])stroke(c,[[x+offset+n,y+1],[x+offset+n+3,y-3]],o.secret==='shroud'?'#8a9a78':'#91a473',1.5);
-  else if(o.secret==='rope')stroke(c,[[x+offset-3,y-1],[x+offset,y+2],[x+offset+4,y]],'#b59c78',1.5);
-  else for(const n of [0,4])rect(c,x+offset+n,y-n/2,2,1,o.secret==='crown'?'#bfc7b0':o.secret==='staff'?'#c0b08b':'#b4ad92');return true;
+ const x0=x+(o.trace===1?-6:5),id=o.secret;
+ c.save();c.translate(x0,y);const b=brush(c);
+ if(id==='bow'||id==='shroud'){
+  b.path('M-6 0Q-3 0 -3 -4Q-1 -2 -2 0Q0 -4 5 -5Q2 -3 2 -1L7 -2Q2 3 -6 0Z',id==='shroud'?'#719979':'#82a460','#55795f',.63);
+  b.path('M-3 0L-3 -2M0 0L3 -3',null,'#c1d18e',.83);
+ }else if(id==='rope'){
+  b.path('M-5 -2Q-2 3 1 1T5 -1',null,'#956954',2.2);
+  b.path('M-5 -2Q-2 2 1 .4T5 -1',null,'#f3c888',1.06);
+ }else{
+  const colors=id==='crown'?['#aacec5','#ebffdd']:id==='staff'?['#caa268','#f4d890']:['#b7a598','#e0ceac'];
+  b.oval(0,.7,6,1.48,'#4b314b33');
+  b.path('M-6 -1L-3 -3L0 -.5L-3 1Z M1 -2L4 -4L6 -2L3 0Z',colors[0],'#866069',.55);
+  b.path('M-5 -1L-3 -2M2 -2L4 -3',null,colors[1],.75);
+ }
+ c.restore();
 }
 export function secretProp(c,s,art,o,x,y,treasure){
  if(!o.kind.startsWith('secret'))return false;
@@ -257,26 +274,21 @@ export function secretUnder(c,s,map,quiet=false){
  if(id==='sword')for(const [i,p]of SWORD_SOCKETS.entries()){
   const filled=s.secrets.blocks.some(b=>b.x===p.x&&b.y===p.y),side=i===0?-1:1;
   const route=[p,{x:12+side*.65,y:6},{x:12+side*.65,y:5.1},{x:12+side*.3,y:5.1}].map(q=>at(q));
-  stroke(c,route,ink,4);stroke(c,route,filled?mint:'#9c8a70',2);
-  const [x,y]=at(p);ring(c,x,y,13,filled?mint:'#b99573');
-  for(const d of [-1,1]){rect(c,x+d*15-2,y-4,4,8,ink);rect(c,x+d*15-1,y-3,2,6,filled?gold:'#978e79');}
-  const [gx,gy]=at({x:12,y:5});rect(c,gx+side*10-3,gy,6,7,ink);rect(c,gx+side*10-2,gy+1,4,5,filled?mint:'#7e736d');
+  c.save();const b=brush(c);
+  stroke(c,route,'#844653',3.1);stroke(c,route,filled?'#86e6c1':'#dc9f69',1.55);
+  floorSocket(c,...at(p),filled);
+  const [gx,gy]=at({x:12,y:5});
+  b.box(gx+side*10-3,gy-1,6,7,2,filled?'#b5ffcb':'#c18d68',ink,.85);
+  c.restore();
  }
  if(id==='shroud')eyeLight(c,s,map);
- if(id==='staff'||id==='bow'){
-  const cells=id==='staff'?[...STAFF_BRIDGES.flat(),...Array.from({length:6},(_,i)=>[12,i+5])]:[[12,8],[12,9],[12,10],[13,7],[14,7],[15,7]];
-  const seen=new Set();
-  for(const [x,y]of cells){const key=x+','+y;if(seen.has(key))continue;seen.add(key);const blocked=secretSolid(s,{x,y});
-   rect(c,x*T+1,y*T+1,T-2,T-2,blocked?'#393844':id==='staff'?'#839184':'#a9ad8b');
-   if(!blocked){stroke(c,[[x*T+4,y*T+4],[x*T+27,y*T+4]],'#c8c6a5',2);rect(c,x*T+6,y*T+23,20,2,'#647b74');}
-   else{rect(c,x*T+4,y*T+6,5,2,'#55515d');rect(c,x*T+19,y*T+24,6,2,'#55515d');}
-  }
+ if(spans[id])for(const [x,y]of spans[id]){
+  if(!secretSolid(s,{x,y}))spanTile(c,(x+.5)*T,(y+.5)*T,id==='bow',id==='bow'&&x===launch.x);
  }
- if(id==='shroud')for(const [i,p]of SHROUD_ALCOVES.entries())if(s.secrets.quiet&(1<<i)){const [x,y]=at(p);ring(c,x,y,11,mint);}
+ if(id==='shroud')for(const [i,p]of SHROUD_ALCOVES.entries())if(s.secrets.quiet&(1<<i))quietCloth(c,...xy(p),true);
  for(const [kind,p]of id==='sword'?[['gate',{x:12,y:5}]]:id==='shroud'?[['gate',{x:10,y:3}]]:id==='crown'?[['glass',{x:12,y:5}],['glass',{x:15,y:5}],['gate',{x:14,y:5}]]:[]){
-  if(kind==='gate'&&secretSolved(s))continue;const [x,y]=at(p);
-  for(const offset of [-10,0,10])stroke(c,[[x+offset,y-29],[x+offset,y+3]],kind==='glass'?'#a9c8bf':'#6c6266',4);
-  stroke(c,[[x-14,y-23],[x+14,y-23]],gold,3);
+  if(kind==='gate'&&secretSolved(s))continue;
+  alcoveBars(c,...at(p),kind==='glass');
  }
 }
 export function secretActors(c,s,art,quiet=false){
@@ -289,16 +301,15 @@ export function secretActors(c,s,art,quiet=false){
  });
  if(id==='shroud')return SECRET_EYES.map(eye=>({y:eye.y,paint:()=>{
   const [x,y]=at(eye),[dx,dy]=DIRECTIONS[eyeFacing(s,eye)];if(!environmentProp(c,art,'eyeIdle',x,y))craft(c,art,'ridgeCairn',x,y,.72);
-  polygon(c,[[x-10,y-18],[x-5,y-23],[x+6,y-23],[x+11,y-18],[x+5,y-13],[x-5,y-13]],'#d2b9a2',ink);
   const next=upcomingEyeFace(s,eye),[nx,ny]=next?DIRECTIONS[next]:[dx,dy],prepare=next ? .55 : 0;
-  diamond(c,x+(dx*(1-prepare)+nx*prepare)*4,y-18+(dy*(1-prepare)+ny*prepare)*3,3,s.upgrades.has(id)?'#8b9a8c':'#9b6169');
+  eyePupil(c,x,y,dx*(1-prepare)+nx*prepare,dy*(1-prepare)+ny*prepare,s.upgrades.has(id));
  }}));
  return [];
 }
 export function secretOver(c,s,quiet,art,treasure){
  courtRayInAir(c,s.secretRay,s.events,s.p,quiet);courtRayInAir(c,s.secretLeafRay,s.events,s.p,quiet);
  const id=secretId(s.scene);
- if(id==='shroud'&&s.secretCharge>0&&s.secretCharge<.7){const [x,y]=at(s.p);ring(c,x,y+2,9+s.secretCharge*4,mint);}
+ if(id==='shroud'&&s.secretCharge>0&&s.secretCharge<.7){const [x,y]=at(s.p);quietThread(c,x,y+2,s.secretCharge/.7);}
  for(const e of s.events){
   const age=s.clock-e.t;
   if(e.type==='secretCaught'&&age>=0&&age<.65){

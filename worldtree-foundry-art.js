@@ -1,5 +1,4 @@
 import {strata,ledges} from './worldtree-strata.js?v=petal334';
-import {vaultDepth} from './worldtree-room-backdrop.js?v=bloom337';
 import {environmentScenery} from './worldtree-environment-art.js?v=petal334';
 import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=petal334';
 import {drawWorldObject} from './worldtree-object-ink.js?v=round333';
@@ -57,12 +56,11 @@ function lanternPools(c,map,land){
 }
 export function foundryGround(c,map,art){
  const id=map.id;
- if(map.secret&&art?.eliasAtlas)vaultDepth(c,map,art,map.secret,true);else strata(c,art,map,'amethyst');
+ strata(c,art,map,'amethyst');
  const land=banks(c,map,(x,y)=>local(map,x,y),{dark:'#404d51',rock:'#697269',lip:'#a6a18a'},11);
  c.save();c.clip(land.clip);
  rect(c,0,0,800,544,id==='cache'?'#a09e87':id==='gallery'?'#ab9f86':'#b3a58b');
- const floor=map.secret?'relic'+map.secret[0].toUpperCase()+map.secret.slice(1):'foundry';
- const material=materialFill(c,art,floor);
+ const material=materialFill(c,art,'foundry');
  const routes=paths[id]??[];
  if(routes.length&&!terrainEdge(c,art,'haul',q=>{for(const pts of routes)wear(q,pts,49,'black');}))for(const pts of routes){
   if(material){wear(c,pts,56,'#ab6b57');wear(c,pts,52,materialPattern(c,art,'dirt'));continue;}
@@ -89,7 +87,7 @@ export function foundryGround(c,map,art){
   const [a,b]=pts[2],x=2*Math.floor(a/2)+(side===1?-10:6),y=2*Math.floor(b/2)+6;
   rect(c,x,y,6,4,'#b46c4f');rect(c,x,y,4,2,'#ffce79');rect(c,x-6,y+4,4,2,'#c48852');
  }
- c.restore();if(!map.secret)ledges(c,map,art,'mine');lanternPools(c,map,land);
+ c.restore();ledges(c,map,art,'mine');lanternPools(c,map,land);
  for(const [key,x,y,scale] of equipment[id]??[]){
   const col=Math.floor(x+.5),row=Math.floor(y+.8);
   if(!local(map,col,row))foundryPiece(c,art,key,(x+.5)*T,(y+.8)*T,scale);

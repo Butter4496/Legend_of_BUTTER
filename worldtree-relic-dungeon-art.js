@@ -7,7 +7,8 @@ import {FORGE_SLIDE,bridgeCount,energy,eyeRadius,forgeIndex,mirrors,mirrorAngles
 import {activeDevice,bars,relayOpen} from './worldtree-relic-relay.js?v=var330';
 import {vaultDepth,vaultInlay} from './worldtree-room-backdrop.js?v=vault360';
 import {templeWall} from './worldtree-environment-masonry.js?v=bloom337';
-import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=petal334';
+import {plankSpan} from './worldtree-sanctuary-inlays.js?v=floor370';
+import {sanctuaryFloor} from './worldtree-sanctuary-floor.js?v=floor370';
 import {relicConduit,relicFloorPath} from './worldtree-relic-layout.js?v=flow331';
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
 import {worldSize} from './worldtree-render-density.js?v=quality314';
@@ -24,10 +25,7 @@ import {bossOpen} from './worldtree-boss-cycles.js?v=weave339';
 import {bossPose} from './worldtree-boss-feedback.js?v=weave339';
 
 const T=32;
-const palette={
- staff:['#353341','#736681'],bow:['#3f3633','#8f7762'],sword:['#3e3039','#8d6860'],
- rope:['#3d3343','#846e68'],shroud:['#2d4242','#6d8681'],crown:['#443b46','#958092']
-};
+const walls={staff:'#353341',bow:'#3f3633',sword:'#3e3039',rope:'#3d3343',shroud:'#2d4242',crown:'#443b46'};
 const box=(c,x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
 function path(c,points,color,stroke=null){
  c.beginPath();
@@ -39,40 +37,26 @@ const center=p=>[p.x*T+16,p.y*T+16];
 const ink='#373236',cream='#f4dfad';
 export function relicFloor(c,map,art){
  const room=map.relicDungeon;if(!room)return false;
- const [wall,floor]=palette[room.id];
+ const wall=walls[room.id];
  const {width,height}=worldSize(c);if(art?.eliasAtlas)vaultDepth(c,map,art,room.id);else box(c,0,0,width,height,wall);
  for(const [y,row] of map.tiles.entries())for(const [x,tile] of row.entries()){
+  if(tile==='.')continue;
   const l=x*T,t=y*T;
-  if(tile!=='.'){
-   if(art?.eliasAtlas){templeWall(c,map,x,y,room.id,art);continue;}
-   const adjacent=map.tiles[y+1]?.[x]==='.'||map.tiles[y-1]?.[x]==='.'||row[x-1]==='.'||row[x+1]==='.';
-   if(!adjacent){
-    if((x+y)%3===0)box(c,l+7,t+15,16,2,'#1b192421');
-    continue;
-   }
-   const rim=RELIC_DUNGEONS[room.id].color;
-   box(c,l,t,32,32,'#302934');box(c,l+1,t+1,30,18,wall);
-   box(c,l+1,t+1,30,2,rim+'a0');box(c,l+1,t+18,30,3,'#2b263c90');
-   box(c,l+3,t+24,26,5,'#fff5c015');box(c,l+9,t+6,1,11,'#2b263c70');
-   if(map.tiles[y+1]?.[x]==='.'&&x%3===1){
-    box(c,l+12,t+19,8,9,ink);box(c,l+14,t+19,4,6,rim);
-   }
+  if(art?.eliasAtlas){templeWall(c,map,x,y,room.id,art);continue;}
+  const adjacent=map.tiles[y+1]?.[x]==='.'||map.tiles[y-1]?.[x]==='.'||row[x-1]==='.'||row[x+1]==='.';
+  if(!adjacent){
+   if((x+y)%3===0)box(c,l+7,t+15,16,2,'#1b192421');
    continue;
   }
-  box(c,l,t,T,T,floor);
-  const material=materialFill(c,art,'relic'+room.id[0].toUpperCase()+room.id.slice(1),l,t,T,T);
-  if(!material){box(c,l+1,t+1,30,30,(x+y)%2?'#ffffff08':'#2e1e270b');box(c,l,t+31,32,1,'#30263135');}
-  if(row[x-1]!=='.'){box(c,l,t,4,T,'#25163025');box(c,l,t,1,T,'#25163037');}
-  if(row[x+1]!=='.')box(c,l+29,t,3,T,'#25163028');
-  if(map.tiles[y-1]?.[x]!=='.'){
-   box(c,l,t,32,4,'#3026313d');
-  }
-  if(map.tiles[y+1]?.[x]!=='.')box(c,l,t+29,32,3,'#241c285a');
-  if((x*17+y*13)%11<3){
-   box(c,l+7,t+11,5,2,'#33283135');box(c,l+17,t+22,3,1,'#fff1ce45');
-   if(room.id==='shroud'){box(c,l+8,t+22,2,7,'#526d5a');box(c,l+10,t+20,4,3,'#adc79b');}
+  const rim=RELIC_DUNGEONS[room.id].color;
+  box(c,l,t,32,32,'#302934');box(c,l+1,t+1,30,18,wall);
+  box(c,l+1,t+1,30,2,rim+'a0');box(c,l+1,t+18,30,3,'#2b263c90');
+  box(c,l+3,t+24,26,5,'#fff5c015');box(c,l+9,t+6,1,11,'#2b263c70');
+  if(map.tiles[y+1]?.[x]==='.'&&x%3===1){
+   box(c,l+12,t+19,8,9,ink);box(c,l+14,t+19,4,6,rim);
   }
  }
+ sanctuaryFloor(c,map,room.id);
  if(art?.eliasAtlas)vaultInlay(c,map,room.id,art);
  return true;
 }
@@ -215,17 +199,14 @@ function spanArt(c,s,quiet){
   for(const [k,q] of span.gap.entries()){
    const base=(vertical?span.gap.length-1-k:k)*4;
    const [x,y]=center(q);c.save();c.translate(x,y);if(vertical)c.rotate(-Math.PI/2);
-   box(c,-16,-16,32,32,'#271e34');
-   if(on){
-    for(let j=-16;j<16;j+=8){
-     const age=planks-base-(j+16)/8;
-     if(age<=0)break;
-     const lift=Math.max(0,3-age)*2;
-     c.save();c.translate(0,-lift);
-     box(c,j,-12,7,25,'#9f6247');box(c,j,-12,5,25,'#d09a68');box(c,j,-11,1,21,'#ffe0a2');c.restore();
-    }
-    for(const d of [-1,1]){box(c,-16,10*d-2,32,4,'#65394a');box(c,-16,10*d-1,32,2,'#e2ba77');}
-   }else for(const d of [-1,1])box(c,-16,13*d,32,2,'#4d3453');
+   const b=brush(c);
+   b.box(-16.1,-16,32.2,32,.35,'#291d39');
+   for(const d of [-1,1]){
+    c.save();c.scale(1,d);
+    b.path('M-16 16V10Q0 14 16 10V16Z','#543553');
+    b.path('M-16 14Q0 17 16 14',null,'#97546c',.78);c.restore();
+   }
+   if(on)plankSpan(c,k,planks-base);
    c.restore();
   }
   const [x,y]=center(span.from);

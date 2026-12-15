@@ -5,6 +5,7 @@ import {dangerGround,shotCharge,shotFoot,chargeBud} from './worldtree-danger-art
 import {SHOT_RADIUS} from './worldtree-relic-attack-plan.js?v=weave339';
 import {settle,glint,mint,honey,steel,ember} from './worldtree-effect-ink.js?v=ink368';
 import {wingInlay,facetInlay,watchingSeal} from './worldtree-expedition-art.js?v=grove367';
+import {plankSpan} from './worldtree-sanctuary-inlays.js?v=floor370';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {rift,anchorRing} from './worldtree-vault-details.js?v=vault360';
 import {relicAttackWarning,relicHazardGround,relicChargeAir,relicProjectile,relicReleaseAir,relicImpactAir} from './worldtree-relic-telegraph-art.js?v=weave339';
@@ -49,9 +50,8 @@ export function relicDeviceGround(c,s,device,lit,quiet){
   if(!lit)rift(c,hazard,s.scene.split('-')[1],angle);
   else for(const p of hazard){
    const [a,b]=center(p);
-   c.save();c.translate(a,b);c.rotate(angle);
-   const pen=brush(c);
-   for(let k=-16;k<16;k+=8)pen.box(-15,k,30,8,1,'#cc925f',ink,1.2);
+   c.save();c.translate(a,b);c.rotate(angle-Math.PI/2);
+   plankSpan(c,p.x+p.y);
    c.restore();
   }
   if(tool==='bow'){
