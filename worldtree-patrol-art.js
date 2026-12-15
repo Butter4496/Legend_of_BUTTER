@@ -1,4 +1,5 @@
-import {parry,flick,mint} from './worldtree-effect-ink.js?v=ink368';
+import {facetPoint} from './worldtree-crown-fx.js?v=ink368';
+import {parry,flick,mint,honey,steel,glint,settle,oval as pill} from './worldtree-effect-ink.js?v=ink368';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {MONSTER_SCALE} from './worldtree-monster-style.js?v=actors183';
 import {sentryArmoured} from './worldtree-sentry.js?v=foundry68';
@@ -6,7 +7,7 @@ import {groundPixel} from './worldtree-patrol.js?v=volley252';
 import {foePosition} from './worldtree-journey-combat.js?v=gather341';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {drawMonsterFrame} from './worldtree-monster-frame.js?v=bounce356';
-import {stroke,polygon,rect} from './worldtree-fieldcraft-art.js?v=bloom337';
+import {stroke,polygon} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {fieldHitAlpha,foeHitRecoil} from './worldtree-foe-hurt.js?v=combat201';
 import {PATROL_FOOT,PATROL_SIZE,droneLift,droneFrame,droneImpactPoint} from './worldtree-patrol-geometry.js?v=volley252';
 
@@ -63,20 +64,36 @@ export function patrolEffects(c,s,quiet){
  // Only rounds that have actually fired and contact particles belong here.
  for(const shot of s.pulses??[]){
   if(!shot.fired)continue;
-  const u=clamp((s.clock-shot.start)/shot.duration),a=shot.returned?groundPixel(shot.from):muzzle(shot.base,shot.face,shot.barrel,shot.start,quiet),b=shot.returned?droneImpactPoint(shot.to,s.clock,quiet):groundPixel(shot.to);
-  if(shot.returned)a.y-=12;
-  const point=t=>[a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t-(quiet?0:3*Math.sin(t*Math.PI))],end=point(u);
-  stroke(c,[point(Math.max(0,u-.12)),end],'#587b86',3.8);
-  stroke(c,[point(Math.max(0,u-.10)),end],shot.returned?'#f0d18d':'#95d2c8',2.3);
-  oval(c,...end,2.6,2,'#f2e7a9');
+  const u=clamp((s.clock-shot.start)/shot.duration),tone=shot.returned?honey:mint;
+  // A reflected round starts on the same facet that just flashed. It travels
+  // to the original firing cell even when the drone has since moved away.
+  const gun=shot.returned?null:muzzle(shot.base,shot.face,shot.barrel,shot.start,quiet);
+  const [x,y]=shot.returned?facetPoint(shot.from,shot.face):[gun.x,gun.y];
+  const to=shot.returned?droneImpactPoint(shot.to,s.clock,quiet):groundPixel(shot.to);
+  const dx=to.x-x,dy=to.y-y,len=Math.hypot(dx,dy);
+  const px=x+dx*u,py=y+dy*u-(quiet?0:3*Math.sin(u*Math.PI));
+  const trail=Math.min(u,(quiet?6:13)/(len||1));
+  c.save();
+  if(len*trail>2)flick(c,px,py,-dx*trail,-dy*trail,1.65,tone[1],tone[0],.78);
+  pill(c,px,py,3.6,2.65,tone[1],tone[0],.87,Math.atan2(dy,dx));
+  pill(c,px,py-.38,1.65,1.35,tone[2]);c.restore();
  }
  for(const e of s.events){
   const age=s.clock-e.t;
-  if(e.type==='pulseLand'&&age<.36){
-   const p=groundPixel(e.at),u=age/.36;c.save();c.globalAlpha=1-u;
-   c.strokeStyle=e.cover?'#a8967d':'#6c8989';c.lineWidth=1.6;c.beginPath();c.ellipse(p.x,p.y,3+u*11,1.6+u*4.5,0,0,TAU);c.stroke();
-   for(const dx of [-1,1])stroke(c,[[p.x+dx*(2+u*4),p.y-1],[p.x+dx*(5+u*6),p.y-2-Math.sin(u*Math.PI)*4]],'#efd39c',1.4);
-   rect(c,p.x-1,p.y-1,2,2,'#e6dcb0');c.restore();
+  if(age<0)continue;
+  if(e.type==='pulseLand'&&age<.29){
+   const u=age/.29;
+   // An actual returned hit already has a hull strike. Do not also show
+   // a second landing at the machine's feet or on the reflected volley.
+   if(e.returned&&!e.cover){
+    if(!s.events.some(v=>(v.type==='foeHit'||v.type==='foeDown')&&v.cause==='crown'&&v.t===e.t)){
+     const p=droneImpactPoint(e.at,e.t,quiet);
+     glint(c,p.x,p.y,4*(1-u),honey,.18);
+    }
+   }else if(!e.deflected){
+    const p=groundPixel(e.at);
+    settle(c,p.x,p.y,u,quiet,8,e.cover?steel:mint);
+   }
   }else if((e.type==='guardBlock'||e.type==='guardBreak')&&age<.27){
    const guard=s.foes.find(f=>f.id===e.id),[dx,dy]=DIRECTIONS[guard?.face??'down'];
    const p=groundPixel(e.at),x=p.x+dx*10,y=p.y-15+dy*9,u=age/.27;

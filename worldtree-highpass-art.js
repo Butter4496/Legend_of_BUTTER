@@ -1,3 +1,6 @@
+import {DIRECTIONS} from './worldtree-world.js?v=relic23';
+import {chips} from './worldtree-device-art.js?v=ink368';
+import {out,mint,steel,oval as pebble,flick,wash,settle,parry} from './worldtree-effect-ink.js?v=ink368';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {peaks} from './worldtree-strata.js?v=petal334';
 import {environmentScenery} from './worldtree-environment-art.js?v=petal334';
@@ -151,9 +154,7 @@ export function passUnder(c,s,art,quiet){
  const bounce=quiet?0:Math.sin(u*Math.PI)*4;
  passPiece(c,art,'west',x-5-u*8,y-7-u*13-bounce,.63);
  passPiece(c,art,'east',x+5+u*8,y+3+u*12-bounce,.58);
- if(age<.65){c.save();c.globalAlpha=1-age/.65;for(let i=0;i<5;i++){
-  const t=cap(age/.64),dx=(i-2)*t*7;rect(c,x+dx,y-6-Math.sin(t*Math.PI)*(6+i%3*4)+t*4,3,2,'#f3dfae');
- }c.restore();}
+ chips(c,x,y-4,age,quiet);
 }
 function axe(c,x,y,dir,phase,progress,compact=false){
  const rear=dir==='up',left=dir==='left'||dir==='down';
@@ -204,27 +205,32 @@ export function packTell(c,s,e,quiet){
  return true;
 }
 
-function healingCross(c,x,y,r,width){
- rect(c,x-r,y-width/2,r*2,width,'#fff0bd');
- rect(c,x-width/2,y-r,width,r*2,'#fff0bd');
+// Plus marks are reserved for a heal or its cast. A broken charm visibly
+// separates into two halves, including when Butter intercepted at full HP.
+const leafLight=['#385f58','#79cb9c','#fff7c9'];
+function healingCross(c,x,y,r,width,outline=false){
+ c.beginPath();c.moveTo(x-r,y);c.lineTo(x+r,y);c.moveTo(x,y-r);c.lineTo(x,y+r);
+ if(outline)wash(c,null,leafLight[0],width+1.7);
+ wash(c,null,leafLight[2],width);
 }
 function healingBead(c,x,y,r){
- oval(c,x,y,r+.9,r+.9,'#4e6b63');
- oval(c,x,y-.3,r,r,'#afcfb1');
- healingCross(c,x,y,Math.min(2.4,r*.5),1.5);
+ c.save();pebble(c,x,y,r,r,leafLight[1],leafLight[0],1);
+ healingCross(c,x,y,r*.52,1.6);c.restore();
+}
+function healContact(c,p,u,quiet){
+ const k=quiet?.6:out(u),x=p.x+13,y=p.y-18-k*10;
+ settle(c,p.x,p.y,u,quiet,11,leafLight);
+ healingCross(c,x,y,3.45,2.55,true);
+ if(!quiet)flick(c,x-3,y+6,-3,4,1.2,leafLight[1],leafLight[0],.65);
 }
 export function packEffects(c,s,quiet){
  const foot=p=>groundPixel(p),above=(p,h)=>[p.x,p.y-h];
  for(const e of s.events){
   if(e.type!=='cragCrash')continue;
-  const age=s.clock-e.t;if(age>.65)continue;
-  const [x,y]=xy(e.at.x,e.at.y),u=age/.65;
-  c.save();c.globalAlpha=1-u;
-  for(let i=0;i<6;i++){
-   const dx=(i-2.5)*(quiet?2:3+u*6),dy=(quiet?0:Math.sin(u*Math.PI)*(3+i%3*3));
-   polygon(c,[[x+dx-3,y-dy-3],[x+dx,y-dy-5],[x+dx+3,y-dy-1],[x+dx+1,y-dy+1]],i%2?'#8fa192':'#c3c8aa');
-  }
-  c.restore();
+  const age=s.clock-e.t;
+  const [x,y]=xy(e.at.x,e.at.y);
+  chips(c,x,y-3,age,quiet);
+  if(age>=0&&age<.31)settle(c,x,y+1,age/.31,quiet,17,steel);
  }
  for(const e of s.foes){
   if(!e.hp||e.phase!=='weave')continue;
@@ -237,18 +243,32 @@ export function packEffects(c,s,quiet){
  for(const bead of s.beads??[]){
   const p=foot(bead.p),a=foot(bead.from),h=quiet?14:14+Math.sin((s.clock-bead.start)*8)*1.3;
   const age=s.clock-bead.start,launch=Math.max(0,1-age/.20)*8;
-  const trail=[[a.x,a.y-h-launch],[p.x,p.y-h-launch]];
-  oval(c,p.x,p.y,5.4,2.1,'#71877c66');stroke(c,trail,'#6b8776',4);stroke(c,trail,'#bfd8af',2);
-  healingBead(c,p.x,p.y-h-launch,4.4);
+  const dx=a.x-p.x,dy=a.y-p.y,d=Math.hypot(dx,dy),y=p.y-h-launch;
+  oval(c,p.x,p.y,5.4,2.1,'#71877c66');
+  if(!quiet&&d>.01){
+   // from is the previous simulation sample, not the point of origin.
+   const k=Math.min(9,Math.max(0,age)*90)/d;
+   c.save();flick(c,p.x,y,dx*k,dy*k,2.1,leafLight[2],leafLight[0],.72);c.restore();
+  }
+  healingBead(c,p.x,y,4.7);
  }
  for(const e of s.events){
   if(!['bindBead','stealBead','cutBead','axeWall'].includes(e.type))continue;
-  const age=s.clock-e.t;if(age>.58)continue;
-  const p=foot(e.at),u=age/.58,h=e.type==='axeWall'?5:14;c.save();c.globalAlpha=1-u;
-  for(let i=0;i<5;i++){const a=i*TAU/5,r=3+u*(quiet?4:12),x=p.x+Math.cos(a)*r,y=p.y-h+Math.sin(a)*r*.6;
-   rect(c,x,y,2.4,2.4,e.type==='axeWall'?'#e8c79b':'#b5dbb4');
+  const age=s.clock-e.t;if(age<0||age>=.51)continue;
+  const p=foot(e.at),u=age/.51;
+  if(e.type==='axeWall'){
+   const [dx,dy]=DIRECTIONS[e.face];
+   if(age<.26)parry(c,p.x,p.y-5,dx,dy,age/.26,quiet);
+   chips(c,p.x,p.y-5,age,quiet);continue;
   }
-  if(e.type==='bindBead'||e.type==='stealBead'&&e.healed)healingCross(c,p.x,p.y-h-u*8,3,2);
+  c.save();c.globalAlpha*=cap((1-u)*2.2);
+  if(e.type==='bindBead'||e.type==='stealBead'&&e.healed)healContact(c,p,u,quiet);
+  else for(const side of [-1,1]){
+   const k=quiet?.45:out(u);
+   const x=p.x+side*(2+6*k),y=p.y-15+(quiet?0:u*6);
+   c.beginPath();c.arc(x,y,3.2,side>0?-1.27:1.87,side>0?1.27:4.41);c.closePath();
+   wash(c,mint[1],mint[0],.79);
+  }
   c.restore();
  }
 }
