@@ -27,7 +27,7 @@ import {staffCounterCue,SLING_POSE_DURATION} from './worldtree-strikes.js?v=gale
 import {foeImpact,rushWake,hitRays} from './worldtree-impact-art.js?v=weave339';
 import {bossImpact} from './worldtree-boss-impact-art.js?v=weave339';
 import {bossCameraKick} from './worldtree-boss-feedback.js?v=weave339';
-import {createRoomCamera,unobstructedFrame} from './worldtree-camera.js?v=lane336';
+import {createRoomCamera,unobstructedFrame,reflectedLight} from './worldtree-camera.js?v=lane336';
 import {warmWrap} from './worldtree-pantry-art.js?v=crag76';
 import {tiedBarrier,crossingFloor,wrappedCandy,catchMark,tumblePose,splinters,sinkPose,splash,wallBurst} from './worldtree-rebound-art.js?v=bloom337';
 import {WINDOWS} from './worldtree-crown.js?v=dungeons293';
@@ -379,7 +379,7 @@ export function renderer(canvas,art){
    frameSpace=unobstructedFrame(w,h,{hud:rect('.hud'),start:rect('.start'),pad:rect('.pad'),thumb:rect('.thumb')});frameSize=size;
   }
   const frameDt=clamp(s.clock-viewClock,0,.1);viewClock=s.clock;
-  const {tile,left,top}=options.view??camera.read(m,p,w,h,frameSpace,frameDt),viewW=w/tile,viewH=h/tile,window=WINDOWS[s.scene];
+  const {tile,left,top}=options.view??camera.read(m,p,w,h,frameSpace,frameDt,reflectedLight(s)),viewW=w/tile,viewH=h/tile,window=WINDOWS[s.scene];
   // A contextual view may extend beyond the 25×17 room on a tall screen.
   // Clear every pixel first; the marsh wash and the mill's wall continue there.
   const kick=bossCameraKick(s,quiet),offsetX=-Math.round(left*tile*dpr)/dpr+kick.x,offsetY=-Math.round(top*tile*dpr)/dpr+kick.y;

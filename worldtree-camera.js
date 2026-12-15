@@ -47,13 +47,37 @@ function roadMargins(map,bounds,vw,vh){
   }
  }
 }
+// Give moving light a little space at the rim of narrow displays. Never
+// reveal an unlit destination or pan for aiming, a hint, or an incoming ray.
+export function reflectedLight(s){
+ if(s.scene!=='palaceGarden'&&s.scene!=='sunPorch'&&s.scene!=='secretCrown')return null;
+ const lights=[];
+ for(const ray of [s.ray,s.leafRay,s.secretRay,s.secretLeafRay])if(ray?.turned)lights.push(ray);
+ for(const e of s.events){
+  if((e.type==='leafGlow'||e.type==='litWindow')&&e.t<=s.clock&&s.clock-e.t<.75)lights.push(e.at);
+ }
+ return lights;
+}
+function frameLight(lights,x,y,vw,vh){
+ let dx=0,dy=0;
+ for(const q of lights){
+  // The crest of the stained glass sits above its tile. Account for it
+  // even when a small part of the ray overlaps a second lit pane.
+  const horizontal=q.x+.5-x,vertical=q.y+.5-y;
+  const a=horizontal-clamp(horizontal,1.05,vw-1.05);
+  const b=vertical-clamp(vertical,1.56,vh-.86);
+  if(Math.abs(a)>Math.abs(dx))dx=a;
+  if(Math.abs(b)>Math.abs(dy))dy=b;
+ }
+ return {dx,dy};
+}
 export function createRoomCamera(){
- let key='',bounds,scale,prior=null;
- return {read(map,p,w,h,space,dt){
+ let key='',bounds,scale,prior=null,driftX=0,driftY=0;
+ return {read(map,p,w,h,space,dt,lights=null){
   const width=Math.max(1,space.right-space.left),height=Math.max(1,space.bottom-space.top);
   const next=map.id+','+w+','+h+','+width+','+height;
   if(key!==next){
-   key=next;bounds=cameraBounds(map);scale=explorationScale(w,h);prior=null;
+   key=next;bounds=cameraBounds(map);scale=explorationScale(w,h);prior=null;driftX=driftY=0;
    // A boss arena is established as one fixed shot on entry. Its changing
    // phase, cast target and living/dead state can never zoom the room again.
    const fit=Math.min(scale,(space.right-space.left)/(bounds.right-bounds.left),(space.bottom-space.top)/(bounds.bottom-bounds.top));
@@ -78,12 +102,29 @@ export function createRoomCamera(){
    const weight=clamp(1-Math.max(Math.abs(p.y-lane.from.y),a-p.x,p.x-b,0)/2,0,1);
    x+=(clamp(x,b+1.2-vw,a-.2)-x)*weight;
   }
+  const optical=!!(lights?.length||driftX||driftY);
+  if(optical){
+   const {dx,dy}=frameLight(lights??[],x,y,vw,vh);
+   // The glass moves at 4.9 tiles/s. Ease back more slowly after contact,
+   // including the gap between two leaves going out in the same window.
+   const follow=(v,target)=>{
+    const limit=prior?clamp(dt,0,.1)*(Math.abs(target)>Math.abs(v)?5.8:2.6):Infinity;
+    return v+clamp(target-v,-limit,limit);
+   };
+   const b=butterBounds(p);
+   // In portrait the side gutters have no buttons. The head and feet stay
+   // fully on screen even while the far gem comes into view.
+   const inset=w<h?Math.max(0,Math.min(space.left,w-space.right)-1)/scale:0;
+   driftX=clamp(follow(driftX,dx),Math.min(0,b.right-vw-x-inset),Math.max(0,b.left-x+inset));
+   driftY=clamp(follow(driftY,dy),Math.min(0,b.bottom-vh-y),Math.max(0,b.top-y));
+   x+=driftX;y+=driftY;
+  }
   // Reserve the same complete body at a mobile map edge, without pulling
   // back or changing the room's scale when an action button appears.
   if(space.controls.pad?.width){
    const b=butterBounds(p),ceiling=Math.max(space.top,(space.header?.bottom??space.top-8)+8);
    const loX=b.right-width/scale,hiX=b.left,loY=b.bottom-height/scale,hiY=b.top+(space.top-ceiling)/scale;
-   if(loX<=hiX)x=clamp(x,loX,hiX);
+   if(loX<=hiX&&(!optical||w>=h))x=clamp(x,loX,hiX);
    if(loY<=hiY)y=clamp(y,loY,hiY);
   }
   if(prior){const step=CAMERA_SPEED*Math.max(0,Math.min(.1,dt));x=prior.x+clamp(x-prior.x,-step,step);y=prior.y+clamp(y-prior.y,-step,step);}
