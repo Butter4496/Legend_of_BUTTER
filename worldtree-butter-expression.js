@@ -126,7 +126,7 @@ function eye(c,mood,ink,skin,design,inner,side){
    fill(c,'M-6.7 -.5 Q-5.7 -.2 -5.5 -1.1 C-2.5 1.45 1 2.1 5.4 -.55 Q5.9 -.55 5.35 .2 C2.4 3.8 -2.7 3.7 -5.65 .53Z','#78413d');
    return;
   }
-  if(mood==='happy'||mood==='wink'||mood==='skip'){
+  if(mood==='happy'||mood==='wink'){
    fill(c,'M-6.7 .3 L-5.6 .35 C-3.6 -4.3 3.2 -4.8 5.2 1.2 Q5.5 2.3 4.6 1.67 C1.5 -2.5 -2 -1.6 -4.6 1.8 Q-5.6 2.5 -6.7 .3Z','#78413d');
    return;
   }
@@ -212,7 +212,7 @@ function detailG(side,mood,lids){
  details.set(key,tile);
  return tile;
 }
-export function drawExpression(c,mood,layout,frame,row,blink=false){
+export function drawExpression(c,mood,layout,frame,row,blink=false,idle=null){
  // A renderer without vector paths can still use the complete baked cel.
  if(row===3||layout?.cell!==168||layout.height!==256||typeof Path2D!=='function')return;
  const side=row!==0,{design}=layout,pivot=design?150:130;
@@ -224,9 +224,16 @@ export function drawExpression(c,mood,layout,frame,row,blink=false){
  if(row===2){c.translate(layout.cell,0);c.scale(-1,1);}
  c.translate(84+x,pivot+y);c.rotate(tilt);c.translate(-84,-pivot);
  if(design==='G'){
-  const rest=blink?'blink':contact?'impact':weight>=.5?'skip':null;
+  const rest=blink?'blink':contact?'impact':null;
   const lids=!mood||mood==='smile'||mood==='wow'||(blink&&mood==='worried')?rest:mood;
   c.imageSmoothingEnabled=true;
+  // The original skipping cels smile with closed eyes. Keep that smile
+  // for happy reactions, and look ahead using G's own open idle eyes.
+  // At this point the pose already supplies the lean, lift and mirror.
+  if(weight!=null&&idle&&!lids){
+   const [sx,sy,w,h]=side?[71,115,14,16]:[67,114,35,16];
+   c.drawImage(idle,sx,sy+(side?layout.height:0),w,h,sx,sy,w,h);
+  }
   const detail=detailG(side,mood,lids);
   if(detail)c.drawImage(detail,58,100);
   else paint(c,mood,design,side,lids);

@@ -51,8 +51,21 @@ export function slingshot(c,art,x,feet,size,side=1){
  const w=Math.round(size*38/54);
  drawWorldObject(c,art.scenery,sx+30,sy+32,38,54,-Math.round(w/2),-size,w,size);c.restore();
 }
-export function mistletoe(c,art,x,feet,size,face,clock){
- npcFrame(c,art,'mistletoe',x,feet,face,residentPose('mistletoe',clock),size);
+export function mistletoe(c,art,x,feet,size,face,clock,carrying=false){
+ const pose=residentPose('mistletoe',clock);
+ function staff(){
+  // The handle is 20px into the 30px-wide sprite. Pivot it at her palm
+  // and turn the broad end outwards, away from the eye and headband.
+  const side=face==='left'||face==='up'?-1:1,k=size/47;
+  c.save();c.translate(x,feet);c.scale(side*k,k);
+  c.translate(face==='down'?9:10,-10);
+  c.rotate(face==='down'?.48:.54);
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  c.scale(-1,1);c.drawImage(art.staff,-12,-22,18,32);c.restore();
+ }
+ if(carrying&&face==='up')staff();
+ npcFrame(c,art,'mistletoe',x,feet,face,pose,size);
+ if(carrying&&face!=='up')staff();
 }
 
 const bx=(c,x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);};

@@ -87,9 +87,7 @@ function hillside(c,art,t){
  craft(c,art,'witchGate',72,110,1.26);
  fragments(c,72,110,1.22);
  const arrival=unit((t-.1)/1.60),walking=arrival>0&&arrival<1,x=238-29*arrival,y=132-5*arrival;
- groundShadow(c,143,125,13);mistletoe(c,art,143,125,55,'right',t);
- // Her grip stays on the shaft and the mallet head remains clear of her cheek.
- c.drawImage(art.staff,150,86,22,40);
+ groundShadow(c,143,125,13);mistletoe(c,art,143,125,55,'right',t,true);
  groundShadow(c,x,y,13);drawButter(c,art.butter,x,y,'left',t,{size:55,sourceLayout:art.butterLayout,quiet:art.actorQuiet,moving:walking,stepSheet:art.steps,walkPhase:arrival*6});
  for(let i=0;i<4;i++){
   const u=(t*.10+i*.24)%1;

@@ -234,9 +234,7 @@ function object(c,s,art,o,quiet,lead,p){
  if(netiProp(c,s,art,o,x,y,quiet,treasureAt,p)||passProp(c,art,o,x,y)||pharmacyProp(c,s,art,o,x,y,quiet)||yardProp(c,s,art,o,x,y)||cavernProp(c,s,art,o,x,y,face)||trailProp(c,s,art,o,x,y)||bakeryProp(c,s,art,o,x,y,face)||rootProp(c,s,art,o,x,y)||courtProp(c,s,art,o,x,y,face,p)||shroudProp(c,s,art,o,x,y,face,quiet)||witchPerson(c,s,art,o,x,y,face,treasureAt,quiet)||riverProp(c,s,art,o,x,y,face,treasureAt))return;
  if(o.kind==='erpin'){erpin(c,art,x,y,44,face,s.clock);return;}
  if(o.kind==='mistletoe'){
-  if(!has(s,'staff')&&face==='up')treasureAt(c,art,'staff',x+10,y-2,34);
-  mistletoe(c,art,x,y,47,face,s.clock);
-  if(!has(s,'staff')&&face!=='up')treasureAt(c,art,'staff',x+(face==='left'?-10:10),y-1,33);
+  mistletoe(c,art,x,y,47,face,s.clock,!has(s,'staff'));
   return;
  }
  scenery(c,art,o.kind,x,y,o.sceneryScale??1);
