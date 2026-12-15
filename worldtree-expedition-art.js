@@ -1,4 +1,5 @@
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
+import {THROAT,ASH_STILL,ashSettled} from './worldtree-roots.js?v=cycles308';
 import {SPAN} from './worldtree-journey-world.js?v=gather341';
 import {THICKET,BUD,millOpen} from './worldtree-expedition.js?v=grove367';
 
@@ -12,7 +13,7 @@ function leaf(c,x,y,angle,green){
  b.path('M0 -1Q1 -6 0 -11',null,green?'#d7dd9c':'#c8a0ac',.85);
  c.restore();
 }
-function flower(c,x,y,open,glow,size=1){
+export function flower(c,x,y,open,glow,size=1){
  c.save();c.translate(x,y);c.scale(size,size);
  const b=brush(c);
  b.oval(0,4,8,3,'#422c522e');
@@ -153,9 +154,55 @@ export function watchingSeal(c,x,y,shut){
  }
  c.restore();
 }
+function ashCurrent(c,s,quiet){
+ const rest=ashSettled(s),wave=s.events.findLast(e=>e.type==='ashRest');
+ const age=wave?s.clock-wave.t:2;
+ const calm=rest?1:ease(unit(s.ashTime/ASH_STILL));
+ const fade=rest?quiet?1:ease(unit(age/.5)):0;
+ const left=X({x:THROAT.west}),right=X({x:THROAT.east}),y=Y({y:THROAT.row});
+ const b=brush(c);
+ c.save();c.translate((left+right)/2,y);
+ const color=calm>.58?'#84d9e1':'#ff9563';
+ const halo=c.createRadialGradient(0,-2,4,0,-2,46);
+ halo.addColorStop(0,color+(rest?'54':'88'));halo.addColorStop(1,color+'00');
+ b.oval(0,-1,46,35,halo);
+ for(let k=0;k<9;k++){
+  const dir=k%2?1:-1;
+  const t=(k*.37+(quiet?0:s.clock)*(rest?.26:.7))%1;
+  const u=1-Math.pow(t*2-1,2);
+  const x=(k%3-1)*23+dir*Math.sin(t*6+k)*6;
+  const lift=(1-calm)*(22+k%4*6);
+  c.save();c.translate(x,12-t*(17+lift));c.globalAlpha=.15+.85*u;
+  c.rotate(dir*.3+Math.sin(k+t*5)*.65);
+  if(rest)b.oval(0,0,1+k%2,2.4,'#b8fbef','#577091',.65);
+  else{
+   b.path('M-1 3Q-6 -1 1 -9Q0 -5 3 -3Q6 1 1 4Z',color,'#744458',.92);
+   b.oval(.4,0,1.55,2.6,calm>.58?'#effffd':'#fff2a2');
+  }
+  c.restore();
+ }
+ for(const sign of [-1,1]){
+  c.save();c.scale(sign,1);c.translate(0,fade*7);
+  b.path('M9 0Q19 -10 31 -5Q42 -2 47 -6Q38 1 29 -1Q17 -3 9 4Z',rest?'#88c4c0':'#c08880',line,1.12);
+  b.path('M15 0Q24 -7 35 -4',null,rest?'#ccffe6':'#ebc088',.92);
+  c.restore();
+ }
+ c.save();c.scale(1.27,1.27);
+ watchingSeal(c,0,fade*7,rest||calm>.72);c.restore();
+ c.restore();
+ if(rest){
+  for(const x of [left,right])wingInlay(c,x,y+1);
+  if(age<.68){
+   c.save();c.globalAlpha=1-age/.68;
+   b.oval((left+right)/2,y,14+fade*53,9+fade*16,null,'#b5ffea',1.65);
+   c.restore();
+  }
+ }
+}
 export function expeditionFloor(c,s,quiet){
  if(!s.expedition)return;
  if(s.scene==='works')millLock(c,s,quiet);
+ if(s.scene==='emberway')ashCurrent(c,s,quiet);
  if(s.scene==='gallery'&&!s.latches.has('practice')){
   for(const x of [SPAN.left,SPAN.right])wingInlay(c,32*x+16,SPAN.lane*32+16);
  }

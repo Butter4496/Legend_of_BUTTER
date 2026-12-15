@@ -51,7 +51,7 @@ import {provisions,packProvisions,regrowGrass,cutGrass,brushGrass,sweepLoot,pick
 import {onReedBellCord,ringReedBell,rigging,packRigging,witchSolid,tipShelf,shelfBlockedText,settleShelf,ropeTarget,ropeUse,ropePrompt,checkTether,tiePrompt,witchInteract,witchLead} from './worldtree-witch.js?v=gather341';
 import {SEAMSTRESSES,seamstressHome,tailoring,finishedSeams,restoreThread,yarnPrompt,layYarn,warpSnag,trailYarn,prepareWatch,wardAt,flipShroud,breakShroud,observe,escapedGaze,shroudInteract,shroudLead} from './worldtree-shroud.js?v=hop244';
 import {audience,resetCourt,steadyCrown,turnFacet,palaceTime,courtInteract,crownLead} from './worldtree-crown.js?v=dungeons293';
-import {roots,rootEntry,rootGap,rootJump,rootsSolid,rootStep,leverRoot,rootsTime,rootsInteract,rootsLead,retreatOpening,pullRootStair,RETURN_RING} from './worldtree-roots.js?v=cycles308';
+import {roots,rootEntry,rootGap,THROAT,ashNote,ashSettled,ashPrompt,rootJump,rootsSolid,rootStep,leverRoot,rootsTime,rootsInteract,rootsLead,retreatOpening,pullRootStair,RETURN_RING} from './worldtree-roots.js?v=cycles308';
 import {enterUros,strikeUros,urosTime,urosPosition,packUros} from './worldtree-uros.js?v=gather341';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {bossWhisper,bossWhisperId} from './worldtree-boss-whispers.js?v=weave339';
@@ -183,7 +183,7 @@ export function game(raw,{campaign=false}={}){
   const ground=!prop||prop.ground===true||prop.kind==='grass'||prop.kind==='shoveBarrier'&&!activeProp({scene:id,trails},prop);
   return floor(SCENES[id],at)&&ground&&(id!=='switchyard'||batteryInReach(at,trails));
  };
- const s={scene,cargo,dungeons,expedition:expedition?restoreExpedition(data,owned):null,p:p??{...spawn},upgrades,secrets,patrolDown,face:fresh?'right':validFace(data.face)?data.face:START.face,owned,equipped:owned.includes(data.equipped)?data.equipped:owned[0]??null,
+ const s={scene,cargo,dungeons,expedition:expedition?restoreExpedition(data,owned,root,witch):null,p:p??{...spawn},upgrades,secrets,patrolDown,face:fresh?'right':validFace(data.face)?data.face:START.face,owned,equipped:owned.includes(data.equipped)?data.equipped:owned[0]??null,
   intro:owned.length?PROLOGUE.length:Math.max(0,Math.min(PROLOGUE.length,Number.isInteger(data.intro)?data.intro:0)),
   lanternOn:owned.includes('staff')&&data.lanternOn!==false,litLamps:restoreLamps(data.litLamps),
   latches,heard:known(data.heard,Object.keys(TRANSMISSIONS)),seen:known(data.seen,Object.keys(SCENES)),revealed:known(data.revealed,Object.keys(SCENES)),
@@ -229,6 +229,8 @@ export function game(raw,{campaign=false}={}){
   map.relicDungeon?.passage&&at.x>=16&&!passageOpen(s,map.relicDungeon)||
   s.scene==='gallery'&&!has(s,'bow')&&at.x>SPAN.left||
   s.expedition&&s.scene==='belfry'&&!has(s,'rope')&&at.y<=6||
+  s.expedition&&s.scene==='rootLift'&&!s.witch.ties.has('rootspan')&&at.x>=15||
+  s.expedition&&s.scene==='emberway'&&!s.root.crossed&&at.x>=THROAT.east||
   s.expedition&&s.scene==='watchmere'&&at.x>=10&&(!has(s,'shroud')||wardenPending(s))||
   s.expedition&&s.scene==='reedgate'&&!s.witch.ties.has('reeds')&&at.x>=15||
   s.scene==='entry'&&at.y<6&&!s.latches.has('main');
@@ -422,7 +424,7 @@ function lockedText(s,p){
  if(door?.rig==='docked')return '갱도 빗장에서 나온 쇠줄이 하역장 저울에 걸려 있다.';
  if(door?.sentry)return '정비반의 경보등이 붉다. 셔터 옆 전선이 드론의 충전대까지 이어진다.';
  if(door?.freight)return s.rig.freight?'저울의 추가 내려가며 승강기의 철창을 끌어올리고 있다.':'승강기 옆 저울이 비어 있다. 지하 분기장에서 광석을 실어 오면 추가 내려간다.';
- if(s.scene==='emberway'&&rootGap(p))return '뜨거운 틈 가장자리만 하얗게 말랐다. 맞은편 흰 턱까지는 활로 닿을 거리다.';
+ if(s.scene==='emberway'&&rootGap(p))return !ashSettled(s)?ashNote:s.expedition?'잿빛 바람이 멎었다. 양쪽 턱의 깃털이 선명하다.':'뜨거운 틈 가장자리만 하얗게 말랐다. 맞은편 흰 턱까지는 활로 닿을 거리다.';
  if(door?.trail==='wicket')return '샛문 위를 가로지른 쇠줄이 화물 수로의 북쪽 둑으로 이어져 있다.';
  if(trailSolid(s,p))return s.scene==='fenroad'?'안개 속에서 등이 푸르게 반짝인다. 물살 아래 디딜 것이 있는 모양이다.':'수로의 철판 석 장이 빠졌다. 맞은편에 황동 턱이 남았다.';
  if(door?.root==='altar')return '제단의 여섯 문양 아래에 계단이 비친다.';
@@ -599,14 +601,15 @@ function finishStep(s){
  if(s.scene==='reedgate'&&!s.witch.ring&&onReedBellCord(s,map))ringReedBell(s,cue);
  if(!m.dash){s.strides=(s.strides+1)%2;s.walkEnded=s.clock;}
  if(onSlab(s)&&s.earth[s.scene].trail.size===1)cue(s,'돌판 위에 섰다. 방향을 고르고 활로 질주하면 판이 함께 밀린다.',3.3);
- if(s.leap&&!blocked(s,s.p)){
+ const bank=s.leap;
+ if(bank&&!blocked(s,s.p)){
   s.motion=m;
   if(bossLandingBlocked(s,s.p)){returnLanding(s,s.p,s.leap,m.face);return;}
   if(settleDashLanding(s,s.p,p=>blocked(s,p)||!!doorAt(map,p),dashSurface))return;
   s.motion=null;finishLanding(s,s.p);
  }
  relicAction(s,map,m.dash?'dashStep':'step',m.face,cue);
- pickGold(s,map,cue);checkTether(s,cue);trailYarn(s,cue);escapedGaze(s,cue);rootStep(s,cue);
+ pickGold(s,map,cue);checkTether(s,cue);trailYarn(s,cue);escapedGaze(s,cue);rootStep(s,cue,bank);
  const gate=map.gate;
  if(gate&&same(s.p,gate.p)&&!s.latches.has(gate.id)){
   s.latches.add(gate.id);
@@ -1122,7 +1125,7 @@ function rangedPrompt(s){
 export function nearby(s){
  if(s.finisher)return null;
  if(s.clock<s.recoveryUntil)return null;
- const flower=fireflower(s);if(flower)return flower;
+ const flower=fireflower(s)||ashPrompt(s);if(flower)return flower;
  const freight=cargoPrompt(s);if(freight)return freight;
  const localRelic=relicPrompt(s,SCENES[s.scene]);
  if(localRelic)return localRelic;
@@ -1175,7 +1178,7 @@ export function nearby(s){
    const label=restSite(s,o)?.label??(o.kind==='coinChest'&&o.requires&&!s.cleared.has(o.requires)?'돌 문양의 동전함 살피기':o.kind==='coinChest'&&s.purse.caches.has(o.id)?'빈 동전함 살피기':
     o.kind==='drum'&&!s.rig.exposed?'권양기 덮개 열기':
     o.kind==='freightBrake'?(s.trails.wicket?'열린 화물 샛문 살피기':'화물 샛문 열기'):
-    o.kind==='rootSpring'&&!s.root.shown?'벽샘을 막은 재 걷어내기':
+    o.kind==='rootSpring'&&!s.root.shown?(s.expedition?'벽샘의 꽃눈 살피기':'벽샘을 막은 재 걷어내기'):
     o.kind==='sluiceBolt'&&s.veil.latch?'열린 물문 살피기':
     o.kind==='shearsBench'&&seamstressHome(s)==='palaceGarden'?'재단대의 쪽지 읽기':o.label);
    return label===o.label?o:{...o,label};

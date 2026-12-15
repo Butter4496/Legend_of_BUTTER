@@ -1,13 +1,15 @@
+import {SUMP,lightSpring} from './worldtree-roots.js?v=cycles308';
 import {DIRECTIONS,same,shift} from './worldtree-world.js?v=relic23';
 
 // On an old save, preserve a road already travelled. A new game's inventory
 // is never evidence that the player has operated a mechanism.
-export function restoreExpedition(data,owned){
+export function restoreExpedition(data,owned,root,witch){
  const legacy=!data.expedition,staff=owned.includes('staff');
  const travelled=owned.length>1||data.scene&&data.scene!=='witch'||data.seen?.includes?.('hub')||
   data.scene==='witch'&&data.p?.x>=THICKET.x;
  const formerMill=legacy?owned.includes('sword')||data.scene==='lake'||data.seen?.includes?.('lake'):data.expedition.formerMill===true;
  return {bloom:staff&&(legacy?!!travelled:data.expedition.bloom===true),
+  ...(data.expedition?.ash===true&&root.cooled&&witch.ties.has('rootspan')?{ash:true}:{}),
   ...(formerMill&&owned.includes('bow')&&!data.latches?.includes?.('main')?{formerMill:true}:{})};
 }
 export const THICKET={x:17,y:9,top:8,bottom:12};
@@ -19,6 +21,7 @@ export const behindThicket=(s,p)=>s.scene==='witch'&&s.expedition&&!s.expedition
 export function fireflower(s,face=s.face){
  if(!s.expedition||!s.owned.includes('staff')||s.motion)return null;
  const front=shift(s.p,...DIRECTIONS[face]);
+ if(s.scene==='rootCellar'&&!s.root.shown&&same(front,SUMP.source))return {...front,kind:'springBud',useTool:'staff',label:'꽃망울에 빛 비추기'};
  if(s.scene==='witch'){
   if(briars(s,front))return {...front,kind:'fireflower',useTool:'staff',label:'지팡이 불빛 건네기'};
   if((same(front,BUD)||same(s.p,BUD))&&!s.expedition.bloom&&!s.events.some(e=>e.type==='flowerTest'))return {...BUD,kind:'flowerTest',useTool:'staff',label:'꽃망울에 빛 비추기'};
@@ -28,6 +31,7 @@ export function fireflower(s,face=s.face){
 export function bloom(s,face,notify){
  const flower=fireflower(s,face);
  if(!flower)return false;
+ if(flower.kind==='springBud')return lightSpring(s,notify);
  const test=flower.kind==='flowerTest';
  s.events.push({type:flower.kind,t:s.clock,life:test?3.2:1.4,at:{x:flower.x,y:flower.y},from:{...s.p}});
  if(!test){s.expedition.bloom=true;s.revision++;}

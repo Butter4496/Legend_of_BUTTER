@@ -4,6 +4,14 @@ import {DIRECTIONS,dist,same,shift} from './worldtree-world.js?v=relic23';
 const tag=(s,type,at,more={})=>s.events.push({type,t:s.clock,at:{...at},...more});
 export const SUMP={source:{x:5,y:8},pivot:{x:12,y:8},arch:{x:12,y:4},cup:{x:6,y:5}};
 export const THROAT={west:10,east:14,row:7};
+export const ASH_STILL=.42;
+export const atAshLip=p=>p.x===THROAT.west&&p.y===THROAT.row;
+export const ashSettled=s=>!s.expedition||s.expedition.ash===true||s.root.crossed;
+export const ashNote='재 속의 눈이 버터를 따라 움직인다. 그림자에 닿은 불씨가 파랗게 식는다.';
+export function ashPrompt(s){
+ if(s.scene!=='emberway'||ashSettled(s)||s.motion||!atAshLip(s.p)||s.face!=='right'||s.worn)return null;
+ return {x:THROAT.west+1,y:THROAT.row,kind:'ashEye',label:'재 속의 눈 살피기'};
+}
 export const RETURN_RING={x:20,y:6};
 export const RETURN_SECONDS=.65;
 export const VENTS=[
@@ -36,27 +44,32 @@ export function pullRootStair(s,notify){
  return true;
 }
 export function rootEntry(s){
- s.waterFront=null;s.nextDrip=s.clock+.3;s.lastVent=null;s.ventSafe=s.clock+1;
+ s.waterFront=null;s.nextDrip=s.clock+.3;s.lastVent=null;s.ventSafe=s.clock+1;s.ashTime=0;
 }
 export function rootGap(p){return p.y===THROAT.row&&p.x>THROAT.west&&p.x<THROAT.east;}
 export function rootJump(s,[dx,dy],length){
- if(s.scene!=='emberway'||dy||s.p.y!==THROAT.row)return false;
+ if(s.scene!=='emberway'||dy||s.p.y!==THROAT.row||!ashSettled(s)||!s.owned.includes('bow'))return false;
  return s.p.x===THROAT.west&&s.p.x+dx*length===THROAT.east||s.p.x===THROAT.east&&s.p.x+dx*length===THROAT.west;
 }
 export function rootsSolid(s,p,jump,airborne=s.leap){
- return s.scene==='emberway'&&rootGap(p)&&!(jump&&airborne);
+ return s.scene==='emberway'&&rootGap(p)&&!(jump&&airborne&&ashSettled(s));
 }
-export function rootStep(s,notify){
+export function rootStep(s,notify,bank){
  if(s.scene==='emberway'&&!s.root.crossed&&s.p.x>=THROAT.east){
+  if(s.expedition&&(!bank||!atAshLip(bank)||!ashSettled(s)))return;
   s.root.crossed=true;s.checkpoint={x:15,y:7};s.revision++;tag(s,'rootLand',s.p);
   notify(s,'재가 갈라진 턱을 건넜다. 동쪽 샘 너머에서 우로스가 활시위를 당긴다.');
  }
+}
+export function lightSpring(s,notify){
+ if(s.scene!=='rootCellar'||s.root.shown)return false;
+ return clearSpring(s,notify);
 }
 function clearSpring(s,notify){
  if(s.scene!=='rootCellar'||dist(s.p,SUMP.source)>1)return false;
  if(s.root.shown){notify(s,'벽샘이 되살아났다. 물은 돌림목에 닿은 순간 나 있는 홈으로 간다.');return true;}
  s.root.shown=true;s.revealed.add(s.scene);s.revision++;tag(s,'rootSource',SUMP.source);
- notify(s,'물구멍을 막은 재를 걷어냈다. 샘물이 돌림목을 향해 흐른다.');return true;
+ notify(s,s.expedition?'지팡이 불빛에 꽃이 피었다. 재가 씻겨 나가고 물이 홈을 타고 흐른다.':'물구멍을 막은 재를 걷어냈다. 샘물이 돌림목을 향해 흐른다.');return true;
 }
 export function leverRoot(s,notify){
  if(s.scene!=='rootCellar'||!same(shift(s.p,...DIRECTIONS[s.face]),SUMP.pivot))return false;
@@ -91,18 +104,32 @@ function advanceWater(s,dt,notify){
   }
   if(f.branch==='side'&&!s.root.cup){
    s.root.cup=true;s.revision++;tag(s,'fillCup',SUMP.cup);
-   notify(s,'벽감의 마른 잔에 성수가 찼다. 북쪽 높은 물길은 돌림목 아래에서 받칠 수 있다.');
+   notify(s,s.expedition?'벽감의 마른 잔에 성수가 찼다. 더 높은 홈은 아직 말라 있다.':'벽감의 마른 잔에 성수가 찼다. 북쪽 높은 물길은 돌림목 아래에서 받칠 수 있다.');
   }
   s.waterFront=null;return;
  }
 }
 export function emberContact(s,hero){
  if(s.scene!=='emberway'||s.root.defeated||s.clock<s.ventSafe)return null;
- const tile={x:Math.round(hero.x),y:Math.round(hero.y)},vent=VENTS.find(v=>v.tiles.some(([x,y])=>x===tile.x&&y===tile.y));
+ const tile={x:Math.round(hero.x),y:Math.round(hero.y)};
+ // Leave a safe place to watch the current and try the Shroud.
+ if(s.expedition&&atAshLip(tile))return null;
+ const vent=VENTS.find(v=>v.tiles.some(([x,y])=>x===tile.x&&y===tile.y));
  return {vent,hot:!!vent&&ventStage(vent,s.clock)==='fire',sheltered:s.worn&&!s.motion};
 }
 export function rootsTime(s,hero,dt,notify,injure){
  advanceWater(s,dt,notify);
+ if(s.scene==='emberway'&&!ashSettled(s)){
+  const still=atAshLip(s.p)&&s.worn&&!s.motion&&s.owned.includes('shroud');
+  s.ashTime=still?s.ashTime+dt:0;
+  if(s.ashTime>=ASH_STILL){
+   // A quick Bow cast releases the Shroud. Cool the stone, not the
+   // character, so a deliberate equipment swap or reload is always safe.
+   s.expedition.ash=true;s.revision++;
+   tag(s,'ashRest',s.p,{life:1.25});
+   notify(s,'수의의 그늘에 눈이 감겼다. 재가 가라앉고 양쪽 턱에 금빛 깃이 드러났다.',2.5);
+  }
+ }
  const contact=emberContact(s,hero);if(!contact)return;
  const {vent,hot,sheltered}=contact;
  if(!hot){s.lastVent=null;return;}
@@ -117,8 +144,11 @@ export function rootsInteract(s,o,notify){
     s.root.altar=true;s.revision++;tag(s,'openAltar',o);notify(s,'여섯 문양의 빛이 한곳에 모였다. 제단 돌이 좌우로 갈라지고 아래층 계단이 드러난다.');return true;
    }
    return false;
-  case 'rootSpring':return clearSpring(s,notify);
-  case 'rootValve':notify(s,'좁은 돌림목이다. 아랫홈에 검을 받치면 곧은 길, 옆홈에 걸면 굽은 길로 물이 흐른다.');return true;
+  case 'rootSpring':
+   if(s.expedition&&!s.root.shown){notify(s,'재 속에 하얀 꽃눈이 남았다. 마녀 왕국 입구의 가시와 같은 잎이다.');return true;}
+   return clearSpring(s,notify);
+  case 'ashEye':notify(s,ashNote);return true;
+  case 'rootValve':notify(s,s.expedition?'낡은 돌림목에 칼자국이 두 군데 있다. 얕은 홈이 샘에서 갈라진다.':'좁은 돌림목이다. 아랫홈에 검을 받치면 곧은 길, 옆홈에 걸면 굽은 길로 물이 흐른다.');return true;
   case 'rootGrip':notify(s,'뜨거운 뿌리가 돌문을 움켜쥐었다. 발치의 물받이는 말라 있다.');return true;
   case 'cellarCup':if(!s.root.cup){notify(s,'벽감의 잔이 말랐다. 굽은 물길 끝에 놓여 있다.');return true;}
    s.hp=maxHealth(s);s.revision++;notify(s,'벽감에 돌아온 성수를 마셨다. 체력이 찼다.');return true;
@@ -127,7 +157,7 @@ export function rootsInteract(s,o,notify){
     s.tether?.id==='rootspan'?'밧줄이 잔교의 끝 고리를 붙들고 있다. 둑 끝에 빛나는 황동 굽쇠로 가져가 묶자.':
     '휘어진 뿌리에 매달린 사슬이다. 잔교의 끝 고리만큼은 아직 움직인다.');return true;
   case 'coolCup':case 'rootRest':s.hp=maxHealth(s);s.revision++;tag(s,'rootSip',o);notify(s,'차가운 샘물에 손을 적셨다. 체력이 찼다.');return true;
-  case 'emberVent':notify(s,'재가 뜨면 불씨가 뒤따른다. 수의를 여민 채 멈추면 피할 수 있다. 불씨가 꺼질 때 움직이자.');return true;
+  case 'emberVent':notify(s,s.expedition?'나무 틈에서 눈이 번쩍인다. 짙은 그늘에서만 재가 잠잠하다.':'재가 뜨면 불씨가 뒤따른다. 수의를 여민 채 멈추면 피할 수 있다. 불씨가 꺼질 때 움직이자.');return true;
   case 'retreatRing':notify(s,s.root.retreat?'매듭이 사슬을 붙들고 있다. 서쪽 계단에서 큰 예배당으로 올라갈 수 있다.':'사슬 끝에 잘린 줄이 남았다. 서쪽 귀환 계단의 빗장과 함께 흔들린다.');return true;
   case 'heartBud':
    if(!s.root.defeated){notify(s,'새눈을 붉은 실이 옭아매고 있다. 우로스의 활과 같은 빛이다.');return true;}

@@ -1,3 +1,4 @@
+import {flower} from './worldtree-expedition-art.js?v=grove367';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {strata} from './worldtree-strata.js?v=petal334';
 import {environmentScenery} from './worldtree-environment-art.js?v=petal334';
@@ -301,6 +302,7 @@ function vents(c,s){
  for(const vent of VENTS){
   const stage=ventStage(vent,s.clock),hot=stage==='fire'&&!s.root.defeated,warn=stage==='warn'&&!s.root.defeated;
   for(const [x,y] of vent.tiles){
+   if(s.expedition&&x===THROAT.west&&y===THROAT.row)continue;
    const [a,b]=tile({x,y}),k=sample(x,y),ox=k%8-3,oy=(k>>>6)%7-3;
    const path=[[a-9+ox,b+4+oy],[a-4+ox,b+oy],[a+1+ox,b+2+oy],[a+7+ox,b-4+oy]];
    stroke(c,path,hot?'#b76d6a':warn?'#a04b55':'#85767a88',hot?4:2);
@@ -412,6 +414,7 @@ export function rootProp(c,s,art,o,x,y){
   stroke(c,[[x-8,y-13],[x-3,y-12],[x+1,y-15],[x+6,y-12]],'#a19a91',2);
   oval(c,x-8,y-5,5,1.5,'#98b4b0');rect(c,x-10,y-6,3,1,'#ced8c8');
  }
+ if(key==='spring'&&s.expedition)flower(c,x-1,y-23,s.root.shown,!s.root.shown||s.events.some(e=>e.type==='rootSource'),.86);
  if(key==='cup'&&(o.kind!=='cellarCup'||s.root.cup)){
   oval(c,x,y-21,14,4,'#54c4df');
   stroke(c,[[x-5,y-18],[x-5,y-11],[x-6,y-4]],'#7adbea',3.5);

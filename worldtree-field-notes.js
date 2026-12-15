@@ -61,7 +61,7 @@ export function fieldNote(s,map,taut){
   case 'palaceGarden':return s.court.procession?'잎과 씨앗이 나란히 빛나.':s.court.glass?'수레 유리에 비친 잎맥이 두 갈래로 갈라져.':'유리잎 위에 먼지가 쌓였어. 볕이 안 들어온 지 한참 됐나 봐.';
   case 'nave':return r.altar?'제단 밑에서 물소리가 나.':'빛이 모이는 자리마다 잎이 하나씩 새겨져 있어.';
   case 'rootCellar':return r.shown?'움직이는 돌의 코를 따라 물줄기가 나뉘어.':'말라붙은 샘에서 처음 보던 꽃망울이 보여.';
-  case 'emberway':return r.crossed?'재 너머에서도 활시위 소리가 또렷해.':'불씨가 검은 천을 스치면 잠깐 파랗게 식어.';
+  case 'emberway':return r.crossed?'재 너머에서도 활시위 소리가 또렷해.':s.expedition.ash?scents.bow:'검은 천의 그늘에선 불씨가 파랗게 식어.';
   case 'heartwell':return r.defeated?'조용해졌네. 한가운데서 아주 작은 잎이 돋았어.':'저 금빛은 왕궁에서 본 빛이야. 땅에 박힌 가시에는 고리가 달렸어.';
   default:return map.name+'에서 들리는 소리가 지팡이 너머까지 전해져.';
  }

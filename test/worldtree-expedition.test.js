@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SCENES} from '../worldtree-journey-world.js';
-import {loadCampaign,progress,walk,tick,nearby,interact,blocked,use,attack,exitLocked,nextIntro} from '../worldtree-journey.js';
+import {loadCampaign,progress,walk,tick,nearby,interact,blocked,use,attack,equip,quickBow,exitLocked,nextIntro} from '../worldtree-journey.js';
 
 function wait(s,frames=12){for(let i=0;i<frames;i++)tick(s,1/60);}
 function steps(s,face,n=1){
@@ -316,4 +316,61 @@ test('a turned ray and two different garden panes guard both church doors, inclu
  const altar=journeyAt('nave',12,4,'up','crown',{...porch,court:s.court});
  assert.ok(locked(altar,'rootCellar'));interact(altar);
  assert.ok(!locked(resume(altar),'rootCellar'));
+});
+
+const basement={...audience,court:{glass:true,procession:true},root:{altar:true}};
+const cool={...basement,root:{altar:true,shown:true,valve:'north',cooled:true}};
+const cliff={...cool,witch:{ties:['reeds','bell','rootspan'],ring:true}};
+test('the dry flower responds to staff light, and water must reach the arch, not just the optional cup',()=>{
+ let s=journeyAt('rootCellar',6,8,'up','crown',basement);
+ interact(s);wait(s);assert.ok(!s.root.shown);
+ assert.ok(!walk(s,'left'));attack(s);wait(s,45);
+ assert.ok(!s.root.shown&&locked(s,'rootLift'));
+ equip(s,'staff');use(s);assert.ok(s.root.shown);
+ s=resume(s);steps(s,'right',5);assert.ok(!walk(s,'right'));
+ attack(s);wait(s,250);s=resume(s);
+ assert.ok(s.root.cup&&!s.root.cooled&&locked(s,'rootLift'));
+ steps(s,'down');steps(s,'right');assert.ok(!walk(s,'up'));attack(s);wait(s,30);
+ assert.equal(s.root.valve,'north');assert.ok(locked(s,'rootLift'));
+ s=resume(s);assert.ok(locked(s,'rootLift'));wait(s,210);
+ assert.ok(!locked(s,'rootLift')&&s.root.cooled);
+ // The front-facing touch action really selects and uses the staff.
+ const tap=journeyAt('rootCellar',6,8,'left','crown',basement);interact(tap);
+ assert.ok(tap.root.shown&&tap.equipped==='staff');
+});
+test('the root bridge cannot be reached from a late checkpoint or from the chapel retreat',()=>{
+ let s=journeyAt('rootLift',18,6,'right','crown',{...cool,checkpoint:{x:17,y:6}});
+ assert.ok(s.p.x<=10&&s.checkpoint.x<=10&&!walkable(s).has('15,8'));
+ assert.ok(locked(s,'emberway'));
+ s=journeyAt('rootLift',10,8,'right','crown',cool);
+ equip(s,'rope');castAtRing(s,'rootspan');
+ assert.ok(!locked(resume(s),'emberway'));
+ const chapel=journeyAt('nave',21,6,'right','crown',cliff);
+ assert.ok(locked(chapel,'emberway')&&!walk(chapel,'right'));
+ const unearned=journeyAt('emberway',15,5,'right','crown',{...cliff,checkpoint:{x:15,y:5}});
+ assert.ok(unearned.p.x<=10&&unearned.checkpoint.x<=10);
+ assert.ok(locked(unearned,'heartwell')&&locked(unearned,'nave'));
+});
+test('the ash eye reads a stationary shroud, remains cool after changing tools and opens only on a real landing',()=>{
+ let s=journeyAt('emberway',10,7,'right','crown',cliff);
+ const hp=s.hp;wait(s,315);assert.equal(s.hp,hp);
+ assert.ok(!s.expedition.ash&&!quickBow(s));assert.equal(s.p.x,10);
+ equip(s,'shroud');use(s);wait(s,10);assert.ok(!s.expedition.ash);
+ s=resume(s);assert.ok(!s.expedition.ash&&s.worn);wait(s,33);
+ assert.ok(s.expedition.ash&&!s.root.crossed);assert.ok(locked(s,'heartwell'));
+ equip(s,'staff');s=resume(s);assert.ok(s.expedition.ash&&!s.worn);
+ assert.ok(!walk(s,'right'));assert.ok(quickBow(s));wait(s,7);
+ const failed=resume(s);
+ assert.ok(locked(failed,'heartwell')&&failed.p.x===10&&failed.expedition.ash);
+ wait(s,30);s=resume(s);assert.equal(s.p.x,14);
+ assert.ok(s.root.crossed&&!locked(s,'heartwell')&&locked(s,'nave'));
+ steps(s,'right',6);assert.ok(!walk(s,'up'));interact(s);wait(s,50);
+ assert.ok(s.root.retreat&&!locked(resume(s),'nave'));
+});
+test('the old far bank remains accessible in both directions without learning the new approach retroactively',()=>{
+ const s=loadCampaign({v:1,scene:'emberway',p:{x:14,y:7},face:'left',owned:items,...cliff,root:{...cool.root,crossed:true}});
+ assert.ok(!locked(s,'heartwell'));assert.ok(quickBow(s));wait(s,30);
+ const bank=resume(s);assert.equal(bank.p.x,10);assert.ok(bank.root.crossed);
+ assert.ok(!walk(bank,'right')&&quickBow(bank));wait(bank,30);
+ assert.equal(bank.p.x,14);
 });
