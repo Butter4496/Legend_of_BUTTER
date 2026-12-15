@@ -79,7 +79,7 @@ import {lightStrip} from './worldtree-floor-strip.js?v=ink368';
 
 import {netiFloor,netiDoor,netiProp} from './worldtree-neti-art.js?v=gather341';
 import {mineFloor,mineUnderlay,machineProp} from './worldtree-mine-art.js?v=gather341';
-import {outsideRoom,roadExtensions,surfaceFloor,surfaceBeyond,scenery,slingshot,mistletoe,erpin,threshold,overhangingLeaves} from './worldtree-journey-scenery.js?v=gather341';
+import {outsideRoom,roadExtensions,surfaceFloor,surfaceBeyond,beyondCrowns,scenery,slingshot,mistletoe,erpin,threshold,overhangingLeaves} from './worldtree-journey-scenery.js?v=gather341';
 import {sentryUnder,sentryDoor,sentryPlaque} from './worldtree-sentry-art.js?v=bloom337';
 import {drawFinisher,finisherMark,finisherPose} from './worldtree-finisher-art.js?v=bounce356';
 import {combatCell} from './worldtree-butter-combat-poses.js?v=bounce356';
@@ -384,6 +384,7 @@ export function renderer(canvas,art){
   else fieldBeyond(base,m,x,y,columns,rows,art);
   roomBackground(base,m,x*T-2,y*T-2,columns*T+4,rows*T+4);
   base.save();base.imageSmoothingEnabled=scale!==(ground.worldDensity??1);base.imageSmoothingQuality='high';
+  beyondCrowns(base,m,ground,x,y,columns,rows,art);
   base.drawImage(ground,0,0,ground.width,ground.height,0,0,WIDTH*T,HEIGHT*T);base.restore();
  }
  const draw=(s,trial=null,options={})=>{

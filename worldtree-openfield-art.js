@@ -100,17 +100,28 @@ export function openFieldProp(c,s,art,o,x,y){
 export function orchardBeyond(c,art,map,view){
  const {terrain,routes}=map.openField;
  c.fillStyle=environmentGrove(c,art)??'#58864e';c.fillRect(view.x,view.y,view.w,view.h);
- for(const [row,y,h] of [[terrain[0],view.y,-view.y],[terrain.at(-1),544,view.y+view.h-544]]){
-  if(h<=0)continue;
-  const start=row.indexOf('W')*T,w=(row.lastIndexOf('W')+1)*T-start;
-  materialFill(c,art,'water',start,y,w,h);
-  for(const x of [start,start+w-2])rect(c,x,y,2,h,'#1f77c2');
+ // The painted head of the stream already has its rounded bank and
+ // culvert. A second blue rectangle above it made the river end in midair.
+ const grass=materialPattern(c,art,'grass');
+ if(grass&&view.y<0){
+  c.fillStyle=grass;
+  c.fill(new Path2D('M352 2 Q351 -14 358 -33 C367 -59 375 -72 400 -72 Q439 -79 443 -39 L448 2Z'));
+  craft(c,art,'bulrush',561,-2,.69);
+  craft(c,art,'bulrush',540,1,.48);
  }
- const dirt=materialPattern(c,art,'dirt');
- for(const [width,route]of routes){
-  for(const [x,y]of [route[0],route.at(-1)]){
-   if(y<0)rect(c,(x+.5)*T-width/2,view.y,width,-view.y,dirt);
-   if(x>=25)rect(c,800,(y+.5)*T-width/2,Math.max(0,view.x+view.w-800),width,dirt);
+ const tail=terrain.at(-1),start=tail.indexOf('W')*T,end=(tail.lastIndexOf('W')+1)*T;
+ if(view.y+view.h>544&&start>=0){
+  const water=new Path2D(),y=Math.max(708,view.y+view.h+8);
+  water.moveTo(start,540);water.bezierCurveTo(start,590,start+72,613,start+70,y);
+  water.lineTo(end+69,y);water.bezierCurveTo(end+68,620,end,598,end,540);
+  c.strokeStyle='#65495a';c.lineWidth=4;c.stroke(water);
+  c.fillStyle=materialPattern(c,art,'water')??'#419fcd';c.fill(water);
+ }
+ terrainEdge(c,art,'dirt',(q,tone,d)=>{
+  for(const [width,route]of routes)for(const [x,y]of [route[0],route.at(-1)]){
+   const u=(x+.5)*T,v=(y+.5)*T;
+   if(y<0&&view.y<0||y>=17&&view.y+view.h>544)stroke(q,[[u,y<0?1:543],[u,y<0?view.y-32:view.y+view.h+32]],tone,width+d);
+   if(x>=25&&view.x+view.w>800)stroke(q,[[790,v],[view.x+view.w+32,v]],tone,width+d);
   }
- }
+ });
 }

@@ -134,8 +134,21 @@ function outside(c,map,pal,w,h,view={x:0,y:0,w,h},art={}){
  }
  if(map.id==='hub'){
   // The blocked northeast is the first glimpse of the ghost marsh.
-  shape(c,[[605,0],[800,0],[800,127],[757,130],[731,113],[701,100],[674,73],[644,62]],materialPattern(c,art,'mire')??'#739491');
-  for(let i=0;i<32;i++){const x=650+sample(i,1)%155,y=sample(2,i)%80;line(c,[[x,y],[x+6,y],[x+9,y-1]],'#9fb2a1');}
+  // This bank is shared by the room and its overscan. It continues
+  // past the hedge road to the north and under the east causeway.
+  const far=Math.max(900,view.x+view.w+8),north=Math.min(-230,view.y-8);
+  const bank=new Path2D('M530 -218 C538 -98 575 -81 596 -29 Q613 -6 638 35 C657 71 679 64 706 92 Q736 127 805 121 Q870 116 900 149');
+  bank.lineTo(far,149);bank.lineTo(far,north);bank.lineTo(530,north);bank.closePath();
+  c.save();c.imageSmoothingEnabled=true;
+  c.strokeStyle='#92b578';c.lineWidth=5.2;c.stroke(bank);
+  c.fillStyle=materialPattern(c,art,'mire')??'#398796';c.fill(bank);
+  c.strokeStyle='#456b62';c.lineWidth=2.3;c.stroke(bank);
+  c.clip(bank);
+  for(let y=Math.floor(view.y/21)*21;y<150;y+=21)for(let x=520;x<far;x+=48){
+   const n=sample(x,y,2),u=x+n%32,v=y+(n>>8)%13;
+   line(c,[[u,v],[u+6,v],[u+9,v-1]],'#94c3b4');
+  }
+  c.restore();
  }else if(map.id==='works'){
   shape(c,[[0,57],[40,61],[65,85],[64,110],[54,128],[42,137],[44,164],[33,176],[0,167]],'#719998');
   for(let i=0;i<13;i++){const x=sample(i,0)%29,y=70+i*7;line(c,[[x,y],[x+5,y],[x+8,y-2]],'#adbdad');}
@@ -314,7 +327,10 @@ function roadBrush(c,map,pal){
  const pathInk=c.createPattern(swatch,'repeat');brushes.set(map.id,pathInk);return pathInk;
 }
 export function roadExtensions(map,extra=0){
- return roadRuns(map).map(([from,to])=>[25,[from,[to[0]+Math.sign(to[0]-from[0])*extra,to[1]+Math.sign(to[1]-from[1])*extra]]]);
+ return roadRuns(map).map(([from,to])=>{
+  const width=map.id==='hub'?(to[1]>=17?53:to[0]<0&&to[1]===8?44:to[0]>=25?31:25):25;
+  return [width,[from,[to[0]+Math.sign(to[0]-from[0])*extra,to[1]+Math.sign(to[1]-from[1])*extra]]];
+ });
 }
 function paintRoads(c,map,pal,routes,art={}){
  const pathInk=materialPattern(c,art,map.id==='hub'?'paving':map.id==='witch'?'cinder':'dirt')??roadBrush(c,map,pal);
@@ -414,10 +430,32 @@ export function surfaceBeyond(c,map,left,top,width,height,art={}){
  const pal=themes[map.id];if(!pal)return;
  outsideRoom(c,map,left,top,width,height,(view,w,h)=>{
   outside(c,map,pal,w,h,view,art);
-  paintRoads(c,map,pal,roadExtensions(map,Math.ceil(Math.max(width,height))+2),art);
+  const routes=roadExtensions(map,Math.ceil(Math.max(width,height))+2);
+  if(map.id==='hub'){
+   const grass=materialPattern(c,art,'grass');
+   if(grass){
+    const b=brush(c);
+    b.path('M352 543 C352 568 361 599 364 618 Q400 640 436 618 C439 586 448 566 448 543Z',grass);
+   }
+  }
+  const surface=map.id==='hub'?'paving':map.id==='witch'?'cinder':'dirt';
+  if(!terrainEdge(c,art,surface,(q,tone,d)=>{for(const [w,pts] of routes)road(q,pts,w+d,tone);}))paintRoads(c,map,pal,routes,art);
  });
 }
 
+// Repeat only the clipped portion of a planted crown, at its original
+// world pivot. Avoid padding every cached room just for the edge trees.
+export function beyondCrowns(c,map,ground,left,top,width,height,art){
+ if(!ground.treeOverhangs?.length)return;
+ outsideRoom(c,map,left,top,width,height,(view,w,h)=>{
+  for(const {name,x,feet,scale} of ground.treeOverhangs){
+   const r=48*scale,t=feet-ORIGIN*scale;
+   if(x>=r&&x<=w-r&&t>=0&&feet+11*scale<h)continue;
+   if(x+r<view.x||x-r>view.x+view.w||t>view.y+view.h||feet+11*scale<view.y)continue;
+   scenery(c,art,name,x,feet,scale);
+  }
+ });
+}
 export function erpin(c,art,x,feet,size,face,clock,role='worn',calm=0){
  size*=1.05*(art.npcLayout?.scale??1);
  const dir={down:0,left:1,right:2,up:3}[face],cell=160,foot=146;

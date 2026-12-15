@@ -34,6 +34,30 @@ export function travelOffsets(face,amount,w,h){
  const [x,y]=DIRECTIONS[face]??[0,1];
  return {old:{x:-x*w*amount,y:-y*h*amount},next:{x:x*w*(1-amount),y:y*h*(1-amount)}};
 }
+// Open roads share a short stretch of ground. Keep the full first and
+// last view, and never blend the actor, HUD or a doorway crossing.
+export function roadOverlap(face,amount,w,h,tile){
+ const offset=travelOffsets(face,amount,w,h),[dx,dy]=DIRECTIONS[face];
+ const span=dx?w:h;
+ const width=Math.min(span*.19,1.55*tile)*4*amount*(1-amount);
+ for(const [layer,side] of [[offset.old,1],[offset.next,-1]]){
+  layer.x+=side*dx*width/2;layer.y+=side*dy*width/2;
+ }
+ return {...offset,width};
+}
+function roadSlide(c,old,next,face,amount,w,h,tile){
+ const {old:a,next:b,width}=roadOverlap(face,amount,w,h,tile);
+ if(amount<=0||amount>=1){c.drawImage(amount>=1?next:old,0,0,w,h);return;}
+ const [dx,dy]=DIRECTIONS[face],x=b.x+(dx<0?w:0),y=b.y+(dy<0?h:0);
+ c.drawImage(old,a.x,a.y,w,h);
+ // The overlay is already transparent. Feather its trailing edge in
+ // place, then put the arriving landscape behind that edge. No new canvas.
+ const lip=c.createLinearGradient(x,y,x+dx*width,y+dy*width);
+ lip.addColorStop(0,'#0000');lip.addColorStop(.5,'#0008');lip.addColorStop(1,'#000');
+ c.save();c.fillStyle=lip;c.globalCompositeOperation='destination-out';
+ c.fillRect(Math.min(x,x+dx*width),Math.min(y,y+dy*width),dx?width:w,dy?width:h);
+ c.globalCompositeOperation='destination-over';c.drawImage(next,b.x,b.y,w,h);c.restore();
+}
 export function travelDensity(w,h,preferred){
  return Math.min(preferred,Math.sqrt(TRAVEL_BUDGET/(Math.max(1,w*h)*4*3)));
 }
@@ -53,9 +77,8 @@ export function screenTravel(canvas,renderer,{scene,point,quiet=()=>false}){
   const {w,h,density,type,face,amount,ready,from,to,fromView,toView,fromPoint,toPoint,seconds}=trip;
   const c=overlay.getContext('2d');c.setTransform(density,0,0,density,0,0);c.clearRect(0,0,w,h);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   if(type==='slide'){
-   const offset=travelOffsets(face,amount,w,h);
-   c.drawImage(old,offset.old.x,offset.old.y,w,h);
-   if(ready)c.drawImage(next,offset.next.x,offset.next.y,w,h);
+   if(ready)roadSlide(c,old,next,face,amount,w,h,Math.min(fromView.tile,toView.tile));
+   else c.drawImage(old,0,0,w,h);
    const a={x:fromView.offsetX+(fromPoint.x+.5)*fromView.tile,y:fromView.offsetY+(fromPoint.y+.88)*fromView.tile,tile:fromView.tile};
    const b=ready?{x:toView.offsetX+(toPoint.x+.5)*toView.tile,y:toView.offsetY+(toPoint.y+.88)*toView.tile,tile:toView.tile}:a;
    renderer().travelPlayer(c,ready?to:from,{x:a.x+(b.x-a.x)*amount,y:a.y+(b.y-a.y)*amount,tile:a.tile+(b.tile-a.tile)*amount},ready?seconds:0);

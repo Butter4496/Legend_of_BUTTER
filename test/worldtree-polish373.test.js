@@ -85,3 +85,24 @@ test('bridges build from the walkable side even on return, along every parallel 
   }
  }
 });
+
+import {roadOverlap} from '../worldtree-screen-travel.js';
+import {roadExtensions} from '../worldtree-journey-scenery.js';
+
+test('the two road captures meet across one short overlap and are unmodified at rest',()=>{
+ for(const [w,h,tile] of [[390,844,52],[844,322,35],[952,652,63]])for(const dir of ['up','right','down','left']){
+  const horizontal=dir==='right'||dir==='left',span=horizontal?w:h,key=horizontal?'x':'y';
+  for(let step=0;step<=100;step++){
+   const {old,next,width}=roadOverlap(dir,step/100,w,h,tile);
+   assert.ok(width<=tile*1.55&&width>=0);
+   assert.ok(Math.abs(span-Math.abs(next[key]-old[key])-width)<1e-8);
+   if(step===0||step===100){
+    assert.equal(Math.abs((step===0?old:next)[key]),0);
+    assert.equal(width,0);
+   }
+  }
+ }
+ const south=roadExtensions(SCENES.hub,12).find(([,points])=>points.at(-1)[1]>17);
+ assert.equal(south[0],53);
+ assert.equal(south[1][0][0],SCENES.southwall.openField.exits.city.x);
+});
