@@ -1,3 +1,4 @@
+import {slideContact} from './worldtree-device-art.js?v=ink368';
 import {flick as warningFlare} from './worldtree-effect-ink.js?v=ink368';
 import {fragments} from './worldtree-interior-details.js?v=bloom337';
 import {fireStair,pier,steppingStone,boulder} from './worldtree-waterside-art.js?v=petal334';
@@ -325,7 +326,7 @@ export function riverDoor(c,s,art,door,locked,quiet){
  c.restore();return true;
 }
 export const stonePosition=weightPosition;
-export function stoneArt(c,s,art,p){
+export function stoneArt(c,s,art,p,quiet=false){
  const [x,y]=px(p);
  c.save();c.translate(x,y);const b=brush(c);
  b.oval(0,9,14,3,'#42344860');
@@ -342,13 +343,7 @@ export function stoneArt(c,s,art,p){
  }
  c.restore();
  const work=weightApproach(s),push=s.events.findLast(e=>e.type==='push'),age=push?s.clock-push.t:Infinity;
- if(age<.26){
-  const dx=push.at.x-push.from.x,dy=push.at.y-push.from.y,u=unit(age/.26);
-  for(const side of [-1,1]){
-   const xx=x-dx*(9+u*7)+dy*side*7,yy=y+5-dy*(7+u*5)-dx*side*6;
-   line(c,[[xx,yy],[xx-dx*(3-u*2),yy-dy*(3-u*2)]],'#dfc6a0',2);
-  }
- }
+ if(push)slideContact(c,x,y,push,age,quiet,push.seated);
  if(work&&age>=.18){
   const {dx,dy}=work,xx=x-dx*13,yy=y+2-dy*10;
   for(const side of [-1,1]){

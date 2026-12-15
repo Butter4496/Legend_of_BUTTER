@@ -1,3 +1,4 @@
+import {groundResponse} from './worldtree-device-art.js?v=ink368';
 import {dropPose,receipt,provision,chestPrize,grassLeaves} from './worldtree-reward-art.js?v=ink368';
 import {butterExpression} from './worldtree-butter-expression.js?v=smile364';
 import {fragments} from './worldtree-interior-details.js?v=bloom337';
@@ -73,7 +74,7 @@ import {screenDensity,worldSurface,uiSurface,WORLD_CACHE_BUDGET} from './worldtr
 
 import {netiFloor,netiDoor,netiProp} from './worldtree-neti-art.js?v=gather341';
 import {mineFloor,mineUnderlay,machineProp} from './worldtree-mine-art.js?v=gather341';
-import {outsideRoom,roadExtensions,surfaceFloor,surfaceBeyond,scenery,slingshot,mistletoe,erpin,threshold,twinkle,overhangingLeaves} from './worldtree-journey-scenery.js?v=gather341';
+import {outsideRoom,roadExtensions,surfaceFloor,surfaceBeyond,scenery,slingshot,mistletoe,erpin,threshold,overhangingLeaves} from './worldtree-journey-scenery.js?v=gather341';
 import {sentryUnder,sentryDoor,sentryPlaque} from './worldtree-sentry-art.js?v=bloom337';
 import {drawFinisher,finisherMark,finisherPose} from './worldtree-finisher-art.js?v=bounce356';
 import {combatCell} from './worldtree-butter-combat-poses.js?v=bounce356';
@@ -371,7 +372,7 @@ export function renderer(canvas,art){
   for(const e of m.exits){if(e.trail==='oreChute')continue;const locked=exitLocked(s,e);if(!relicDoor(c,m,e,locked,art)&&!secretDoor(c,s,e,locked,art,treasureAt)&&!sentryDoor(c,s,e,locked)&&!netiDoor(c,s,e,locked,quiet)&&!archiveDoor(c,s,e,locked,quiet,art)&&!passDoor(c,s,art,e,locked)&&!pharmacyDoor(c,s,art,e,locked)&&!yardDoor(c,s,e,locked)&&!cavernDoor(c,s,art,e,locked)&&!foundryDoor(c,s,art,e,locked)&&!trailDoor(c,s,art,e,locked)&&!villageDoor(c,s,art,e)&&!rootDoor(c,s,art,e,locked)&&!courtDoor(c,s,art,e,locked)&&!shroudDoor(c,s,art,e,locked)&&!witchDoor(c,s,art,e,locked)&&!riverDoor(c,s,art,e,locked,quiet))threshold(c,m,e,locked);}
   passUnder(c,s,art,quiet);yardUnder(c,s,quiet);cavernUnder(c,s,art,quiet);trailUnder(c,s,art);witchUnder(c,s,art,quiet);riverUnder(c,s,art,quiet);shroudUnder(c,s,art);courtUnder(c,s);rootUnder(c,s,quiet);
   if(archiveRooms.has(s.scene))archiveUnder(c,s,quiet,m);
-  mineUnderlay(c,s,art);sentryUnder(c,s);
+  mineUnderlay(c,s,art,quiet);sentryUnder(c,s);
   crossingFloor(c,s);secretUnder(c,s,m,quiet);mechanism(c,s,m,art);localBearings(c,s,quiet);
   const liftingGate=s.scene==='lake'&&s.events.some(e=>e.type==='push'&&e.seated);
   if(!s.expedition&&roadMarks[s.scene]&&(routeState!==s||routeRevision!==s.revision||liftingGate)){
@@ -425,7 +426,7 @@ export function renderer(canvas,art){
     c.restore();
    }});
   }
-  const stone=stonePosition(s);if(stone)stack.push({y:stone.y,paint:()=>stoneArt(c,s,art,stone)});
+  const stone=stonePosition(s);if(stone)stack.push({y:stone.y,paint:()=>stoneArt(c,s,art,stone,quiet)});
   const foeMarks=[];
   for(const e of s.foes){
    const where=foePosition(e,s.clock);warnTiles(c,s,e,quiet);
@@ -467,7 +468,7 @@ export function renderer(canvas,art){
   secretOver(c,s,quiet,art,treasureAt);courtLight(c,s,p,quiet);pharmacyEffects(c,s,art);
   overhangingLeaves(c,art,ground,p);
   packEffects(c,s,quiet);patrolEffects(c,s,quiet);lineInHand(c,s,p,quiet,art.butterLayout.design,ropePalm);shroudOver(c,s,p);facetLight(c,s,p,quiet);if(rootScene(s.scene))rootOver(c,s,quiet,p,ropePalm);
-  const picked=s.events.findLast(e=>e.type==='coin'||e.type==='supplyPickup');
+  const picked=s.events.findLast(e=>e.type==='coin'||e.type==='supplyPickup'||e.type==='weigh');
   for(const e of s.events){
    const age=s.clock-e.t;
    if(e.type==='restHeal')restEffect(c,s,e,quiet);
@@ -483,27 +484,15 @@ export function renderer(canvas,art){
     const cut=e.type==='snip',u=age/(cut?.38:.28),[dx,dy]=DIRECTIONS[e.face];
     if(u>=0&&u<1)grassLeaves(c,(e.at.x+.5)*T,(e.at.y+.5)*T,dx,dy,u,quiet,cut);
    }
-   if(e.type==='shot')slingFlight(c,e,age);
+   if(e.type==='shot')slingFlight(c,e,age,quiet);
    if(e.type==='slingImpact')slingImpact(c,e,age,quiet);
    if(e.type==='staffSurface')slingImpact(c,e,age,quiet);
    if(e.type==='hurt')incomingHit(c,e,age,quiet);
-   if(e.type==='reveal'&&age<.72){
-    const x=(e.at.x+.5)*T,y=(e.at.y+.5)*T,r=8+age*37;
-    c.save();c.globalAlpha=.8*(1-age/.72);c.strokeStyle='#e6aeb7';c.lineWidth=1.5;
-    for(let i=0;i<4;i++){const a=i*Math.PI/2+age*.55;c.beginPath();c.ellipse(x,y,r,r*.55,0,a,a+.85);c.stroke();twinkle(c,x+Math.cos(a)*r,y+Math.sin(a)*r*.55,2,'#ffe0c1');}c.restore();
-   }
+   groundResponse(c,e,age,quiet);
    if(e.type==='swing'&&!art.stroke)bladeTrail(c,art.combatFx,e,age,quiet);
    if(e.type==='staffSwing')staffExtension(c,e,age,quiet);
-   if((e.type==='weightHit'||e.type==='sluiceSeal')&&age<.4){
-    const x=(e.at.x+.5)*T,y=(e.at.y+.5)*T,r=quiet?7:4+age*24;
-    for(const d of [-1,1]){rect(c,x+d*r,y-4-(quiet?0:age*13),3,3,'#c3c4a2');rect(c,x+d*(r+4),y+2,2,2,'#7e998a');}
-   }
    foeImpact(c,e,age,quiet,s.foes);
    bossImpact(c,e,age,quiet);
-   if(['push','clear','land','release','dock'].includes(e.type)&&e.cause!=='sling'&&age<.27){
-    const x=(e.at.x+.5)*T,y=(e.at.y+.6)*T,r=3+age*26;
-    for(const d of [-1,1]){rect(c,x+d*r,y-2-age*12,3,2,'#e4c498');rect(c,x+d*(r+3),y+2,2,1,'#b49b7b');}
-   }
    if(e===offered)acquiredTreasure(c,art,e,p,s.face,age,quiet,treasureAt);
   }
   if(!s.expedition&&!s.motion&&!s.events.some(e=>e.type==='acquire'))toolRubbing(c,art,nearbyToolMark(s),treasureAt,slingshot);

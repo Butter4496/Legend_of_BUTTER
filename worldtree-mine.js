@@ -147,7 +147,7 @@ function advanceFreight(s,notify){
  case 'empty':s.cart=null;s.cartRest={time:s.clock,p:YARD.dock};break;
  case 'delivery':
   s.cart=null;s.cartRest={time:s.clock,p:YARD.dock};s.rig.freight=true;s.purse.gold+=FREIGHT_PAY;s.revision++;
-  s.events.push({type:'weigh',at:YARD.dock,t:s.clock});
+  s.events.push({type:'weigh',at:YARD.dock,t:s.clock,face:s.face,gold:FREIGHT_PAY});
   notify(s,'광석 무게로 하역판이 내려앉았다. 서쪽 승강기가 올라온다!　운반 수당 +3골드',4.2);break;
  }
 }

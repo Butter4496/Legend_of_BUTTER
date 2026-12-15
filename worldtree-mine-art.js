@@ -1,3 +1,5 @@
+import {lockClick} from './worldtree-device-art.js?v=ink368';
+import {unit,settle,steel} from './worldtree-effect-ink.js?v=ink368';
 import {crank} from './worldtree-prop-art.js?v=props362';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {drumStamp} from './worldtree-landmark-art.js?v=gather341';
@@ -74,7 +76,7 @@ export function mineFloor(c,map,art){
   }
  }
 }
-function winch(c,s,art){
+function winch(c,s,art,quiet){
  const [px,py]=xy(WINCH.pin),[gx,gy]=xy(WINCH.drum),t=s.pinAt===null?(s.rig.open?1:0):Math.min(1,(s.clock-s.pinAt)/PIN_FALL);
  // The gate pulley sits above its lintel, so the lifted cable clears the opening.
  const pulleyX=21.5*T,level=py-14,gateLevel=8.5*T-25,droop=t*10+2,cable=s.flashUntil>s.clock?'#ecc99a':s.rig.exposed?'#c5ab86':'#998e7e';
@@ -99,6 +101,12 @@ function winch(c,s,art){
  for(const side of [-15,13])box(c,sx+side,sy-16,3,32,ink);
  for(let i=0;i<5;i++){const y=sy-12+i*5-Math.round(t*24);if(y<sy-13)continue;box(c,sx-12,y,24,4,'#667079');box(c,sx-12,y,23,1,edge);}
  lamp(c,sx+18,sy-12,!!s.rig.open);
+ const release=s.events.findLast(e=>e.type==='release');
+ if(release&&s.rig.open){
+  const age=s.clock-release.t-PIN_FALL;
+  if(age>=0&&age<.32)settle(c,px,py+21,age/.32,quiet,15,steel);
+  lockClick(c,sx,sy-13,age,quiet,true,12);
+ }
 }
 function excavationGate(c,x,y,lift){
  c.save();c.translate(x,y);
@@ -182,9 +190,18 @@ function freightBuffer(c,s){
  }else for(const side of [-1,1])box(c,x+side*(5+u*10),y+9-u*4,3,2,'#aba18c');
  c.restore();
 }
-function bridge(c,s){
+// Each board hinges from its neighbour. Only the leading board rotates.
+// Re-evaluating every hinge relative to the drum made the free end jump
+// back over the gap twelve times while the actual bridge was deploying.
+const deckWidth=(SPAN.right-SPAN.left-1)*T,boardWidth=8;
+export function bridgeFold(f,i){
+ const right=SPAN.right*T-i*boardWidth;
+ const k=unit((deckWidth*f-i*boardWidth)/boardWidth);
+ return {right,left:right-k*boardWidth,lift:5*(1-k),k};
+}
+function bridge(c,s,quiet){
  const deployed=s.latches.has('practice'),f=deployed?1:s.bridgeAt===null?0:Math.min(1,(s.clock-s.bridgeAt)/BRIDGE_TIME);
- const right=SPAN.right*T,y=SPAN.lane*T,end=right-96*f;
+ const right=SPAN.right*T,y=SPAN.lane*T,end=right-deckWidth*f;
  const spillX=(SPAN.left+1.37)*T,lip=SPAN.top*T,flow=Math.floor(s.clock*6)%3;
  box(c,spillX-8,lip-6,16,13,'#4f6669');box(c,spillX-9,lip-7,18,4,'#a6927c');
  box(c,spillX-6,lip-1,12,9,'#87a6a0');box(c,spillX-4,lip+3,8,13,'#789a99');
@@ -205,29 +222,45 @@ function bridge(c,s){
  for(const dy of [3,27]){
   if(f>0){stroke(c,[[right+3,y+dy],[end,y+dy]],ink,3);stroke(c,[[right+3,y+dy-1],[end,y+dy-1]],'#c3ab85',1);}
  }
- for(let i=0;i<12;i++){
-  const folded=Math.max(0,Math.min(1,f*12-i)),x=Math.round(right-i*8*folded+2*(1-folded));
-  if(folded===0&&i>Math.ceil(f*12)+2)continue;
-  const ww=Math.round(3+folded*5),lift=Math.round((1-folded)*6);
-  box(c,x-ww,y+4-lift,ww,23+lift,ink);box(c,x-ww+1,y+5-lift,ww-1,20+lift,i%3===0?'#929b88':'#a7a995');
-  box(c,x-ww+1,y+5-lift,ww-1,2,'#d1c3a0');
-  if(i%3===0&&folded>.4)stroke(c,[[x-5,y+20],[x-2,y+17]],'#838a78',2);
-  for(const dy of [7,24])box(c,x-2,y+dy-lift,2,2,'#8e806a');
+ for(let i=0;i<deckWidth/boardWidth;i++){
+  const {right:x,left,lift,k}=bridgeFold(f,i);if(!k)break;
+  const w=x-left;
+  c.fillStyle=ink;c.fillRect(left,y+4-lift,w+.25,23+lift);
+  if(w>1){
+   c.fillStyle=i%3===0?'#929b88':'#a7a995';c.fillRect(left+1,y+5-lift,w-1,20+lift);
+   c.fillStyle='#d1c3a0';c.fillRect(left+1,y+5-lift,w-1,2);
+  }
+  if(i%3===0&&k>.62)stroke(c,[[x-5,y+20],[x-2,y+17]],'#838a78',1.45);
+  if(k>.49)for(const dy of [7,24])disk(c,x-2,y+dy-lift,1,'#8e806a');
+ }
+ // The front lip follows the actual length, even in reduced motion.
+ const b=brush(c);
+ b.box(end-2.7,y+1,5.4,28,2,deployed?'#799b86':'#b88b6f',ink,.98);
+ b.box(end-1.35,y+2.5,1.4,25,1,deployed?'#c6ecba':'#ffe5a4');
+ for(const dy of [4,26])b.oval(end,y+dy,2.9,2.8,deployed?mint:gold,ink,.9);
+ if(deployed){
+  const click=s.events.findLast(e=>e.type==='latch');
+  if(click){
+   c.save();c.translate(end,y+15);c.rotate(Math.PI/2);
+   lockClick(c,0,0,s.clock-click.t,quiet);c.restore();
+  }
  }
  const [x,yy]=xy(SPAN.winch);
  stroke(c,[[right+1,y+25],[right+8,y+27],[x-10,yy+4]],iron,3);
 }
-export function mineUnderlay(c,s,art){
- if(s.scene==='entry')winch(c,s,art);
+export function mineUnderlay(c,s,art,quiet=false){
+ if(s.scene==='entry')winch(c,s,art,quiet);
  if(s.scene==='cache')rack(c,s,art);
- if(s.scene==='gallery')bridge(c,s);
+ if(s.scene==='gallery')bridge(c,s,quiet);
 }
 export function machineProp(c,s,o,art){
  const [x,y]=xy(o);
  if(o.kind==='drum'||o.kind==='bridgeWinch'){
   foundryPiece(c,art,'brake',x,y+11,.66);
-  const start=o.kind==='drum'?s.pinAt:s.bridgeAt,t=start===null?0:(s.clock-start)*6;
-  crank(c,x,y+11,.66,t-.8,7);
+  const drum=o.kind==='drum',start=drum?s.pinAt:s.bridgeAt,duration=drum?PIN_FALL:BRIDGE_TIME;
+  const done=drum?s.rig.open:s.latches.has('practice');
+  const t=done?duration:start===null?0:Math.min(duration,s.clock-start);
+  crank(c,x,y+11,.66,t*6-.8,7,done);
   if(o.kind==='drum'&&!s.rig.open)drumStamp(c,s,x,y);return true;
  }
  if(o.kind==='lever'){

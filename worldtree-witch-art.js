@@ -1,3 +1,4 @@
+import {lockClick} from './worldtree-device-art.js?v=ink368';
 import {braid,hitch,throwLine,catchPull,chime} from './worldtree-tether-art.js?v=ink368';
 import {glint as ringLight,unit as clipUnit,out as easePull} from './worldtree-effect-ink.js?v=ink368';
 import {frames,hands,model01} from './worldtree-butter-model.js?v=bounce356';
@@ -418,7 +419,7 @@ export function movingSpan(c,s,deck,quiet=false){
   }
  }
 }
-function foldingShelf(c,s){
+function foldingShelf(c,s,quiet){
  const [x,y]=pos(HINGE),angle={standing:[0,-52],up:[0,-80],right:[80,-2]},event=s.events.findLast(e=>e.type==='tip');
  let [dx,dy]=angle[s.witch.shelf],u=s.witch.shelf==='standing'?0:1;
  if(event){
@@ -444,17 +445,16 @@ function foldingShelf(c,s){
  }
  const landed=s.events.findLast(e=>e.type==='shelfLand'),age=landed?s.clock-landed.t:1;
  if(age>=0&&age<.4){
-  const [px,py]=pos(landed.at),spread=4+age*20;
-  for(const side of [-1,1]){
-   const dx=landed.face==='right'?0:side*spread,dy=landed.face==='right'?side*spread:0;
-   rect(c,px+dx-1,py+dy-1-Math.sin(age/.4*Math.PI)*3,3,2,age<.2?'#e3c391':'#b79878');
-  }
+  const [px,py]=pos(landed.at);
+  c.save();c.translate(px,py);
+  if(landed.face==='right')c.rotate(Math.PI/2);
+  lockClick(c,0,0,age,quiet,true,13);c.restore();
  }
 }
 export function witchUnder(c,s,art,quiet=false){
  if(!witchScene(s.scene)&&s.scene!=='secretRope')return;
  for(const deck of movingDecks(s.scene))movingSpan(c,s,deck,quiet);
- if(s.scene==='stackroom')foldingShelf(c,s);
+ if(s.scene==='stackroom')foldingShelf(c,s,quiet);
  if(s.scene==='belfry'){
   const note=s.events.findLast(e=>e.type==='knot'),age=note?s.clock-note.t:8;
   c.save();c.translate(399,21);
