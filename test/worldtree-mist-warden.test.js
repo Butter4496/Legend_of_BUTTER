@@ -131,6 +131,20 @@ test('old saves already through the cloth ward keep their passage without receiv
  }
  const already=make({x:18,y:9},{cleared:[MIST_WARDEN]});assert.equal(already.veil.guardianPassed,undefined);assert.equal(wardenPending(already),false);
 });
+test('the campaign victory banner distinguishes the loose cloth from the locked water gate',()=>{
+ const s=make(undefined,{expedition:{bloom:true},witch:{ring:true,ties:['bell','reeds']}});
+ const enemy=wardenOf(s);
+ for(let n=0;n<4;n++){
+  enemy.phase='resting';enemy.openBudget=2;hurtFoe(s,enemy,2,'up','staff');s.clock+=FOE_HURT_SECONDS;
+ }
+ assert.match(s.events.find(e=>e.type==='vigor').body,/천막.*물문.*잠겨/);
+ assert.equal(s.veil.latch,false);
+ const resumed=game(progress(s));
+ assert.ok(blocked(resumed,{x:10,y:9}));
+ use(resumed);
+ assert.ok(!blocked(resumed,{x:10,y:9}));
+ assert.equal(resumed.veil.latch,false);
+});
 test('victory opens the binding once, restores only current max health, and survives the original eastward progression',()=>{
  const s=make(),e=wardenOf(s),cap=maxHealth(s);s.hp=1;
  // Four genuine separate recovery contacts; no overlapping damage calls.

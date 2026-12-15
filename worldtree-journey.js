@@ -414,7 +414,7 @@ function lockedText(s,p){
  if(door?.archive==='ready')return s.archive.water?'수반에 물이 찼다. 동쪽 벽의 마른 천이 아직 감겨 있다.':s.archive.print?'방화포가 펼쳐졌다. 서쪽 관에는 아직 물소리가 없다.':'문 위에서 파란 관과 감긴 천이 만난다. 각각 옆 회랑으로 이어진다.';
  if(door?.archive==='stair')return '계단이 천장 쪽에 접혀 있다. 위층에 놋쇠 고리가 보인다.';
  if(door?.archive==='water')return '나무쐐기에 눌린 관문이다. 건너쪽 빗물통과 한 줄로 이어져 있다.';
- if(looseGround(s,p))return onSlab(s)?'돌판이 모래 위에 떠 있다. 바라본 쪽으로 활의 힘을 실어 보자.':'모래가 깊다. 납작한 돌이나 눌린 발자국은 발을 받쳐 준다.';
+ if(looseGround(s,p))return onSlab(s)?'돌판이 발밑에서 살짝 밀린다. 깃 무늬 곁에 모래가 쓸린 자국이 보인다.':'모래가 깊다. 납작한 돌이나 눌린 발자국은 발을 받쳐 준다.';
  if(door?.trail==='oreChute')return '광석을 쏟던 통로다. 금이 간 널빤지가 가로막고 있다.';
  if(door?.trail==='breach'&&!has(s,'sword'))return '굴 문턱에 이프리트의 검이 들어맞을 만한 홈이 파여 있다.';
  if(door?.trail==='breach'&&!s.trails.breach)return '고개 쪽에서 느슨한 돌이 굴을 막고 있다. 정령산 기슭에서 밀면 움직일 것 같다.';
@@ -446,7 +446,7 @@ function lockedText(s,p){
  if(door?.needs==='rope')return '종각 아래 판자가 흔들린다. 벨리타가 붉은 줄을 감고 있다.';
  if(witchSolid(s,p)){
   if(s.scene==='stackroom')return shelfBlockedText(s,p);
-  return has(s,'rope')?'발판이 둑에서 떨어져 흔들린다. 움직이는 끝 고리에 밧줄을 걸어 보자.':'판자가 흔들려 가로지를 수 없다. 끝에 밧줄을 걸 고리가 달렸다.';
+  return '발판 끝의 놋쇠 고리가 둑에 가까워질 때마다 반짝인다.';
  }
  if(door?.needs==='bow')return '틈 너머에 황동못이 박힌 발판이 있다. 오두막 창고의 활이라면 닿을 듯하다.';
  if(door?.latch==='main')return '빗장이 안쪽에서 걸렸다. 지하의 철문과 연결된 사슬이다.';
@@ -600,7 +600,7 @@ function finishStep(s){
  bendDash(s,m,(p,jumping)=>blocked(s,p,s.clock,jumping));
  if(s.scene==='reedgate'&&!s.witch.ring&&onReedBellCord(s,map))ringReedBell(s,cue);
  if(!m.dash){s.strides=(s.strides+1)%2;s.walkEnded=s.clock;}
- if(onSlab(s)&&s.earth[s.scene].trail.size===1)cue(s,'돌판 위에 섰다. 방향을 고르고 활로 질주하면 판이 함께 밀린다.',3.3);
+ if(onSlab(s)&&s.earth[s.scene].trail.size===1)cue(s,'폭포에서 본 깃 무늬다. 발을 구르자 돌판 아래 모래가 흩어진다.',3.3);
  const bank=s.leap;
  if(bank&&!blocked(s,s.p)){
   s.motion=m;

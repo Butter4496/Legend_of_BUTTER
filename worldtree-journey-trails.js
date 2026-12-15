@@ -17,7 +17,8 @@ for(const path of TRAILS){
  for(const key of path.steps)lanes.set(key,path);
 }
 const shortLane=roadKey('southwall','works');
-export const freightGap=p=>p.y===5&&p.x>10&&p.x<14;
+export const FREIGHT_SPAN={left:10,right:14,lane:5};
+export const freightGap=p=>p.y===FREIGHT_SPAN.lane&&p.x>FREIGHT_SPAN.left&&p.x<FREIGHT_SPAN.right;
 export const lostWalk=p=>p.y===9&&p.x>=10&&p.x<=14;
 export const millDeck=p=>p.y===7&&p.x>=9&&p.x<=14;
 export const orchardBridge=p=>p.y===8&&p.x>=9&&p.x<=13;
@@ -82,8 +83,9 @@ export function trailSolid(s,p,jumping=false,airborne=s.leap){
  return false;
 }
 export function trailJump(s,[dx,dy],distance){
- if(s.scene!=='freightCut'||s.p.y!==5||dy!==0)return false;
- return s.p.x===10&&s.p.x+dx*distance===14||s.p.x===14&&s.p.x+dx*distance===10;
+ const {left,right,lane}=FREIGHT_SPAN;
+ if(s.scene!=='freightCut'||s.p.y!==lane||dy!==0)return false;
+ return s.p.x===left&&s.p.x+dx*distance===right||s.p.x===right&&s.p.x+dx*distance===left;
 }
 export function trailInteract(s,o,notify){
  switch(o.kind){

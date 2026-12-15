@@ -355,9 +355,10 @@ export function hurtFoe(s,e,power,face=s.face,cause='sword',source=s.p){
    s.message='돌수문의 문양이 꺼지고 북쪽 동전함의 빗장이 풀렸다.';s.messageUntil=s.clock+3.8;s.notice++;
   }
   if(e.warden){
-   if(s.dungeons)s.events.push({type:'vigor',at,t:s.clock,life:3,body:'방죽의 빗장이 풀리고 체력이 회복됐다.'});
+   const release='천막의 매듭이 풀렸다. 물문은 아직 잠겨 있다.';
+   if(s.dungeons)s.events.push({type:'vigor',at,t:s.clock,life:3,body:release});
    s.hp=maxHealth(s);s.watchGrace=Math.max(s.watchGrace,s.clock+1.25);s.events.push({type:'wardenFall',at:{x:10,y:9},t:s.clock,life:1.2});
-   s.message='매듭이 풀리고 체력이 회복됐다. 수의를 여미면 천막을 지날 수 있다.';s.messageUntil=s.clock+4.5;s.notice++;
+   s.message=s.expedition?release:'매듭이 풀리고 체력이 회복됐다. 수의를 여미면 천막을 지날 수 있다.';s.messageUntil=s.clock+4.5;s.notice++;
   }
   s.revision++;e.p=at;e.tip=null;e.shove=null;e.phase='gone';delete e.finishReturn;delete e.finishHome;
  }

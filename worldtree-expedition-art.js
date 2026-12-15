@@ -1,6 +1,8 @@
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {THROAT,ASH_STILL,ashSettled} from './worldtree-roots.js?v=cycles308';
 import {FORD,SPAN} from './worldtree-journey-world.js?v=gather341';
+import {FREIGHT_SPAN} from './worldtree-journey-trails.js?v=gather341';
+import {CAVES,slabPosition} from './worldtree-cave.js?v=dungeons293';
 import {THICKET,BUD,millOpen} from './worldtree-expedition.js?v=grove367';
 
 const unit=n=>Math.min(1,Math.max(0,n)),ease=n=>n*n*(3-2*n);
@@ -203,8 +205,11 @@ export function expeditionFloor(c,s,quiet){
  if(!s.expedition)return;
  if(s.scene==='works')millLock(c,s,quiet);
  if(s.scene==='emberway')ashCurrent(c,s,quiet);
- if(s.scene==='gallery'&&!s.latches.has('practice')){
-  for(const x of [SPAN.left,SPAN.right])wingInlay(c,32*x+16,SPAN.lane*32+16);
+ const span=s.scene==='freightCut'?FREIGHT_SPAN:s.scene==='gallery'&&!s.latches.has('practice')?SPAN:null;
+ if(span)for(const x of [span.left,span.right])wingInlay(c,32*x+16,span.lane*32+16);
+ if(CAVES[s.scene]){
+  const p=slabPosition(s);
+  wingInlay(c,X(p),Y(p)-1);
  }
  if(s.scene==='falls'){
   for(const y of FORD.rows)for(const x of [FORD.west,FORD.east])wingInlay(c,32*x+16,32*y+16);
