@@ -4,7 +4,7 @@ import {bridgeFold} from '../worldtree-mine-art.js';
 import {BRIDGE_TIME,lowerBridge,updateMine,safeBridge} from '../worldtree-mine.js';
 import {SPAN} from '../worldtree-journey-world.js';
 import {STONE_SECONDS,weightAt} from '../worldtree-weight-motion.js';
-import {slideContact,groundResponse} from '../worldtree-device-art.js';
+import {activationAge,slideContact,groundResponse,wirePoint,swordContact,sealResponse} from '../worldtree-device-art.js';
 import {mint,honey} from '../worldtree-effect-ink.js';
 
 test('the free lip never backtracks or separates from a board on the way to the real latch',()=>{
@@ -61,4 +61,28 @@ test('only a seated rail shows a jade lock, after its own travel time, even with
    assert.deepEqual(paint(c=>groundResponse(c,{type,at},.1,quiet)),[]);
   }
  }
+});
+
+test('a powered wire starts at this fixture, follows its corners, and never loops on a saved seal',()=>{
+ const a={x:2,y:2},b={x:3,y:3},path=[[40,40],[40,40],[60,40],[60,60]];
+ const s={clock:4,events:[{type:'relicSpark',at:a,t:4}]};
+ assert.deepEqual(wirePoint(path,activationAge(s,a)),path[0]);
+ assert.equal(wirePoint(path,activationAge(s,b)),null);
+ assert.deepEqual(wirePoint(path,.255),[60,40]);
+ assert.deepEqual(wirePoint(path,.59),[60,60]);assert.equal(wirePoint(path,.63),null);
+ for(const tool of ['bow','sword','shroud','crown','staff']){
+  const colors=age=>paint(c=>sealResponse(c,tool,0,0,age,false));
+  assert.ok(colors(.2).length);assert.equal(colors(.61).length,0);
+ }
+ s.events=[];
+ assert.equal(wirePoint(path,activationAge(s,a)),null);
+});
+test('a swing only gets one device contact, from a matching impulse on its committed tile and tick',()=>{
+ const at={x:16,y:10},from={...at},swing={type:'swing',at,face:'right',t:4};
+ const slide={type:'forgeSlide',from,at:{x:18,y:10},t:4},block={type:'forgeClink',at,t:4};
+ const ink=(...events)=>paint(c=>swordContact(c,[swing,...events],swing,.05,false));
+ assert.equal(ink().length,0);assert.equal(ink({...slide,t:3.9}).length,0);
+ assert.equal(ink({...block,at:slide.at}).length,0);
+ assert.ok(ink(slide).length);assert.notDeepEqual(ink(slide),ink(block));
+ assert.deepEqual(ink(slide),ink(slide,{type:'relicSpark',at,t:4}));
 });

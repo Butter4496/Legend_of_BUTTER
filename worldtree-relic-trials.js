@@ -25,6 +25,7 @@ function lane(x,y,u,v){
 }
 const jump=lane(8,10,12,10),spring=lane(17,11,17,7);
 export const BOW_TIME=5;
+export const FORGE_SLIDE=.29;
 export const rails=[point(16,10),point(18,10),point(18,7),point(16,7)];
 export const spans=[
  {from:point(9,10),hook:point(15,10),gap:[10,11,12].map(x=>point(x,10)),face:'right'},
@@ -139,8 +140,8 @@ export function trialAction(s,map,action,face,notify,finish){
   const next=[i+1,i-1].find(n=>rails[n]&&Math.sign(rails[n].x-ahead.x)===dx&&Math.sign(rails[n].y-ahead.y)===dy);
   if(next===undefined){s.events.push({type:'forgeClink',at:ahead,t:s.clock,life:.8});notify(s,'돌추 밑에 홈이 파여 있다. 홈을 따라 밀어 보자.',2);return true;}
   if(s.clock<(s.forgeUntil??0))return true;
-  s.forgeUntil=s.clock+.29;
-  s.events.push({type:'forgeSlide',from:ahead,at:rails[next],t:s.clock,life:.29});
+  s.forgeUntil=s.clock+FORGE_SLIDE;
+  s.events.push({type:'forgeSlide',from:ahead,at:rails[next],t:s.clock,life:FORGE_SLIDE});
   if(next===3)return finish(s,room,rails[next],notify);
   state.sword=next;burst(s,rails[next]);return true;
  }

@@ -1,7 +1,9 @@
+import {activationAge,wirePoint,sealResponse,slideContact,lockClick} from './worldtree-device-art.js?v=ink368';
+import {glint as shine,flick,unit,mint,honey} from './worldtree-effect-ink.js?v=ink368';
 import {mirrorBeam} from './worldtree-crown-fx.js?v=ink368';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {vaultGate,facet as jewel,socket,coffer,floorDevice,watchLight,mirror,counterweight,anchorRing} from './worldtree-vault-details.js?v=vault360';
-import {bridgeCount,energy,eyeRadius,forgeIndex,mirrors,mirrorAngles,rails,rayPath,receiver,spans,sun,trialDone,trialSolid,watchers,wisps} from './worldtree-relic-trials.js?v=flow331';
+import {FORGE_SLIDE,bridgeCount,energy,eyeRadius,forgeIndex,mirrors,mirrorAngles,rails,rayPath,receiver,spans,sun,trialDone,trialSolid,watchers,wisps} from './worldtree-relic-trials.js?v=flow331';
 import {activeDevice,bars,relayOpen} from './worldtree-relic-relay.js?v=var330';
 import {vaultDepth,vaultInlay} from './worldtree-room-backdrop.js?v=vault360';
 import {templeWall} from './worldtree-environment-masonry.js?v=bloom337';
@@ -116,23 +118,18 @@ function device(c,at,tool,lit){
 
 // Inlaid brass follows the floor to the lock it controls. After activation
 // a bead travels the same path, including around corners.
-function conduit(c,points,lit,clock,quiet){
- const legs=[];let length=0;
+function conduit(c,points,lit,quiet,age=Infinity){
  c.save();c.lineJoin='round';c.beginPath();
- for(const [i,[x,y]]of points.entries()){
-  if(!i){c.moveTo(x,y);continue;}
-  c.lineTo(x,y);
-  const [a,b]=points[i-1],d=Math.hypot(x-a,y-b);
-  if(d)legs.push({a,b,x,y,d,start:length});
-  length+=d;
- }
+ for(const [i,[x,y]] of points.entries())c[i?'lineTo':'moveTo'](x,y);
  for(const [w,color]of [[3.3,'#49384e97'],[2,lit?'#76ab9a':'#ad8469'],[.8,lit?'#e4ffc4':'#f6d694']]){
   c.lineWidth=w;c.strokeStyle=color;c.stroke();
  }
- if(lit&&!quiet&&length){
-  const t=clock*85%length,leg=legs.find(l=>t<l.start+l.d);
-  const u=(t-leg.start)/leg.d,x=Math.round(leg.a+(leg.x-leg.a)*u),y=Math.round(leg.b+(leg.y-leg.b)*u);
-  glint(c,x,y);
+ if(lit&&!quiet){
+  const point=wirePoint(points,age);
+  if(point){
+   c.globalAlpha*=unit((.62-age)/.11);
+   shine(c,...point,4.2,mint);
+  }
  }
  c.restore();
 }
@@ -176,16 +173,15 @@ function wardLights(c,s,map,quiet){
 }
 function sparks(c,s,p,quiet){
  const [x,y]=center(p);
- for(const dir of [-1,1]){
-  const dy=quiet?5:Math.round(4*Math.sin(s.clock*3+dir));
-  box(c,x+dir*11,y-10+dy,2,2,'#fff7b0');box(c,x+dir*8,y+dy,2,2,'#ffbd5a');
- }
+ const t=quiet?.45:(Math.sin(s.clock*2.8)+1)/2;
+ shine(c,x+10,y-10,2.6+t,honey,.2);
+ if(!quiet)shine(c,x-9,y+4,2.8-t,honey);
 }
 function forge(c,s,quiet){
  const stops=rails.map(center),index=forgeIndex(s);
  for(const dy of [-4,4]){
   const points=stops.map(([x,y],i)=>[x+(i===1||i===2?dy:0),y+(i<2?dy:-dy)]);
-  conduit(c,points,index===3,s.clock,quiet);
+  conduit(c,points,index===3,quiet);
  }
  for(const [i,[x,y]] of stops.entries()){
   if(i===3){
@@ -196,22 +192,17 @@ function forge(c,s,quiet){
    c.restore();
   }else jewel(c,x,y,'#bc7a4c',4);
  }
- const clink=s.events.findLast(e=>e.type==='forgeClink');
- if(clink&&index<3){
-  const u=quiet?.6:((s.clock-clink.t)/clink.life);
-  const [x,y]=stops[index];
-  for(const n of [index-1,index+1]){
-   if(!stops[n])continue;
-   const [a,b]=stops[n];
-   glint(c,x+(a-x)*u,y+(b-y)*u);
-  }
- }
  const e=s.events.findLast(e=>e.type==='forgeSlide');
  const u=e?Math.min(1,(s.clock-e.t)/e.life):1;
  const block=e?{x:e.from.x+(e.at.x-e.from.x)*u,y:e.from.y+(e.at.y-e.from.y)*u}:rails[index];
  const [x,y]=center(block);
  counterweight(c,x,y,index===3);
- if(index===3||e)sparks(c,s,block,quiet);
+ // The .29s slide ends before a .43s jaw response. A matching spark
+ // survives the slide and pins that response to the current stop.
+ if(e)slideContact(c,x,y,e,s.clock-e.t,quiet,index===3,e.life);
+ else{
+  lockClick(c,x,y+4,activationAge(s,rails[index])-FORGE_SLIDE,quiet,index===3,15);
+ }
 }
 function spanArt(c,s,quiet){
  const n=bridgeCount(s);
@@ -288,7 +279,7 @@ function trialArt(c,s,map,quiet,hero){
   if(id==='bow'&&!done){
    const level=energy(s),l=room.lanes;
    const [x,y]=center(l[0].target),[tx,ty]=center(l[1].from);
-   conduit(c,[[x,y+10],[x,ty+11],[tx,ty+11]],level>0,s.clock,quiet);
+   conduit(c,[[x,y+10],[x,ty+11],[tx,ty+11]],level>0,quiet,activationAge(s,l[0].target));
    const tint=level>.3?'#fff589':'#ff864e';
    for(let i=0;i<5;i++){
     const px=x+16+i*T;
@@ -311,20 +302,22 @@ function trialArt(c,s,map,quiet,hero){
  if(id==='shroud'&&!done){
   const past=quiet?null:watchers(s.clock-.18);
   for(const [i,eye] of watchers(s.clock).entries()){
-   const [x,y]=center(eye),r=T*eyeRadius;
-   watchLight(c,x,y,r,quiet?0:s.clock);
+   // The eye judges the feet, not the waist. Keep the eye hovering over
+   // the middle of its footprint and trail only its real recent motion.
+   const [x,y]=center(eye),r=T*eyeRadius,foot=y+.38*T;
+   watchLight(c,x,foot,r,quiet?0:s.clock);
    if(past){
-    const [a,b]=center(past[i]);
-    for(const f of [.65,1,1.35])box(c,Math.round(x+(a-x)*f)-1,Math.round(y+(b-y)*f)-1,3,3,'#ffcf9c');
+    const [a,b]=center(past[i]),dx=a-x,dy=b-y;
+    if(Math.hypot(dx,dy)>3)flick(c,x,y,dx,dy,2.8,'#ffdfac','#a2635e',.81);
    }
    device(c,eye,'shroud',false);
   }
   for(const [i,q] of wisps.entries()){
    const lit=s.dungeons.trials.shroud&(1<<i);
    jewel(c,16*T+5+i*11,6*T+5,lit?'#69f3df':'#513c59',5);
-   if(lit)continue;
+   if(lit){sealResponse(c,'shroud',...center(q),activationAge(s,q),quiet);continue;}
    const [x,y]=center(q),dy=quiet?0:Math.round(2*Math.sin(s.clock*3+i));
-   jewel(c,x,y+dy,'#69f3df',9);box(c,x-2,y-5+dy,4,7,'#faffd6');sparks(c,s,q,quiet);
+   jewel(c,x,y+dy,'#69f3df',9);shine(c,x-1,y+dy-3,3.6,mint);
   }
  }
  if(id==='crown'){
@@ -335,8 +328,10 @@ function trialArt(c,s,map,quiet,hero){
   for(const [i,q]of mirrors.entries()){
    const [x,y]=center(q),dy=bits&(1<<i)?-1:1;
    mirror(c,x,y,dy,ray.some(p=>p.x===q.x&&p.y===q.y));
+   sealResponse(c,'crown',x,y,activationAge(s,q),quiet);
   }
   device(c,receiver,'crown',done);
+  sealResponse(c,'crown',...center(receiver),activationAge(s,receiver),quiet);
  }
 }
 function hallMechanism(c,s,room,quiet){
@@ -347,7 +342,7 @@ function hallMechanism(c,s,room,quiet){
  const pass=brush(c);
  // The two little collars actually feed the side door, independent of
  // the long pair of inlays coming from the wings to the guardian's door.
- conduit(c,[[x,y-7],[19*T+17,y-7],[20*T+10,y]],open,s.clock,quiet);
+ conduit(c,[[x,y-7],[19*T+17,y-7],[20*T+10,y]],open,quiet,activationAge(s,target));
  relicDeviceGround(c,s,dev,open,quiet);
  if(!open||u===1)device(c,target,tool,open);
  else{
@@ -392,7 +387,7 @@ export function relicUnder(c,s,map,quiet,art,hero=s.p){
    const px=x*T+16,py=9*T+16;
    const spread={staff:10,bow:24,sword:32,rope:19,shroud:27,crown:38}[room.id];
    const rail=12*T+16+(i?spread:-spread);
-   conduit(c,[[px,py+6],[rail,py+6],[rail,5*T+14],[400+(i?9:-9),4*T+26]],lit,s.clock,quiet);
+   conduit(c,[[px,py+6],[rail,py+6],[rail,5*T+14],[400+(i?9:-9),4*T+26]],lit,quiet);
    socket(c,px,py,lit,'#8b789b');
    for(let n=1;n<=3;n++)brush(c).oval(px+(i?1:-1)*(10+n*6),py+8,1.7-n*.24,.9,lit?'#e5ffd0':color);
   }
@@ -417,7 +412,7 @@ export function relicUnder(c,s,map,quiet,art,hero=s.p){
   if(room.relay){
    const open=relayOpen(s,room),first=room.relay;
    const [x,y]=center(first.target),[gx,gy]=center(bars[1]);
-   conduit(c,[[x,y+8],[gx-23,y+8],[gx-23,gy],[gx,gy]],open,s.clock,quiet);
+   conduit(c,[[x,y+8],[gx-23,y+8],[gx-23,gy],[gx,gy]],open,quiet,activationAge(s,first.target));
    if(open){
     relicDeviceGround(c,s,first,true,quiet);
     device(c,first.target,first.tool,true);
@@ -430,7 +425,7 @@ export function relicUnder(c,s,map,quiet,art,hero=s.p){
    }
    shutter(c,s,open,quiet);
   }
-  if(!dev.relay&&wire.length)conduit(c,wire.map(p=>[p.x*T+16,p.y*T+24]),lit,s.clock,quiet);
+  if(!dev.relay&&wire.length)conduit(c,wire.map(p=>[p.x*T+16,p.y*T+24]),lit,quiet,activationAge(s,dev.target));
   relicDeviceGround(c,s,dev,lit,quiet);
   device(c,dev.target,dev.tool,lit);
   return;

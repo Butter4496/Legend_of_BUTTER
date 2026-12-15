@@ -1,4 +1,5 @@
-import {unit,out,mint,steel,honey,plum,glint,flick,wash,settle} from './worldtree-effect-ink.js?v=ink368';
+import {DIRECTIONS} from './worldtree-world.js?v=relic23';
+import {unit,out,mint,steel,honey,plum,glint,flick,wash,settle,strike,parry} from './worldtree-effect-ink.js?v=ink368';
 import {STONE_SECONDS} from './worldtree-weight-motion.js?v=sluice82';
 
 // A matched pair of pawls closes on the edge of the part. Brass means
@@ -46,6 +47,21 @@ export function slideContact(c,x,y,event,age,quiet,latched,seconds=STONE_SECONDS
  }
  c.restore();
 }
+// The swing commits a tile and direction once. Use the face of that
+// tile for the spark, even when the struck weight is already sliding.
+const mechanisms=new Set(['relicSpark','forgeSlide','forgeClink','push','tip','clear','turnSump','runoff','cutBinding']);
+export function swordContact(c,events,swing,age,quiet){
+ if(age<0||age>=.21)return;
+ const hit=events.find(e=>{
+  if(e.t!==swing.t||!mechanisms.has(e.type))return false;
+  const p=e.type==='push'||e.type==='forgeSlide'?e.from:e.at;
+  return p&&!p.kind&&p.x===swing.at.x&&p.y===swing.at.y;
+ });
+ if(!hit)return;
+ const [dx,dy]=DIRECTIONS[swing.face],x=(swing.at.x+.5)*32-dx*12,y=(swing.at.y+.5)*32-(dy>0?9:1);
+ if(hit.type==='forgeClink')parry(c,x,y,dx,dy,age/.21,quiet);
+ else strike(c,x,y,dx,dy,age/.21,quiet,honey);
+}
 export function groundResponse(c,e,age,quiet){
  if(age<0||age>=.43||!e.at)return;
  const x=(e.at.x+.5)*32,y=(e.at.y+.5)*32;
@@ -60,5 +76,43 @@ export function groundResponse(c,e,age,quiet){
    lockClick(c,x,y+5,age,quiet,true,16);break;
   case 'switch':lockClick(c,x,y-7,age-.16,quiet,false,11);break;
   case 'trace':lockClick(c,x,y,age,quiet,false,10);break;
+ }
+}
+
+// A travelling glint is a consequence of the switch. A previously unlocked
+// room retains a coloured inlay, with no repeating pulse towards the exit.
+export function activationAge(s,target){
+ const e=s.events.findLast(e=>e.type==='relicSpark'&&e.at.x===target.x&&e.at.y===target.y);
+ return e?s.clock-e.t:Infinity;
+}
+export function wirePoint(points,age){
+ if(age<0||age>=.62||points.length<2)return null;
+ let length=0;
+ const leg=i=>Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]);
+ for(let i=1;i<points.length;i++)length+=leg(i);
+ if(!length)return null;
+ let distance=length*unit(age/.51);
+ for(let i=1;i<points.length;i++){
+  const d=leg(i);
+  if(d&&distance<=d){
+   const [a,b]=points[i-1],[x,y]=points[i];
+   return [a+(x-a)*distance/d,b+(y-b)*distance/d];
+  }
+  distance-=d;
+ }
+ return points.at(-1);
+}
+export function sealResponse(c,tool,x,y,age,quiet){
+ if(age<0||age>.57)return;
+ if(tool==='bow')lockClick(c,x,y+5,age,quiet,true,17);
+ if(tool==='shroud')lockClick(c,x,y-1,age,quiet,true,15);
+ if(tool==='sword'){
+  chips(c,x,y-4,age,quiet,['#794353','#e6ad88','#fff4bc']);
+  lockClick(c,x,y+7,age-.14,quiet,true,13);
+ }
+ if(tool==='staff')lockClick(c,x,y-5,age,quiet,true,11);
+ if(tool==='crown'){
+  c.save();c.globalAlpha*=unit((.55-age)*4);
+  glint(c,x+8,y-6,quiet?3:3+2*Math.sin(Math.PI*unit(age/.42)),honey);c.restore();
  }
 }

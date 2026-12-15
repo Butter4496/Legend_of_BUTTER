@@ -1,4 +1,4 @@
-import {groundResponse} from './worldtree-device-art.js?v=ink368';
+import {groundResponse,swordContact} from './worldtree-device-art.js?v=ink368';
 import {dropPose,receipt,provision,chestPrize,grassLeaves} from './worldtree-reward-art.js?v=ink368';
 import {butterExpression} from './worldtree-butter-expression.js?v=smile364';
 import {fragments} from './worldtree-interior-details.js?v=bloom337';
@@ -489,7 +489,10 @@ export function renderer(canvas,art){
    if(e.type==='staffSurface')slingImpact(c,e,age,quiet);
    if(e.type==='hurt')incomingHit(c,e,age,quiet);
    groundResponse(c,e,age,quiet);
-   if(e.type==='swing'&&!art.stroke)bladeTrail(c,art.combatFx,e,age,quiet);
+   if(e.type==='swing'){
+    if(!art.stroke)bladeTrail(c,art.combatFx,e,age,quiet);
+    swordContact(c,s.events,e,age,quiet);
+   }
    if(e.type==='staffSwing')staffExtension(c,e,age,quiet);
    foeImpact(c,e,age,quiet,s.foes);
    bossImpact(c,e,age,quiet);

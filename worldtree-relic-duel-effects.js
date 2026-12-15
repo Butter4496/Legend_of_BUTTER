@@ -1,3 +1,4 @@
+import {activationAge,sealResponse} from './worldtree-device-art.js?v=ink368';
 import {devicePulse,receiverLight} from './worldtree-crown-fx.js?v=ink368';
 import {relicDanger} from './worldtree-danger-zones.js?v=ink368';
 import {dangerGround,shotCharge,shotFoot,chargeBud} from './worldtree-danger-art.js?v=ink368';
@@ -86,15 +87,9 @@ export function relicDeviceGround(c,s,device,lit,quiet){
  }else if(!lit){
   for(const [dx,dy]of [[-14,6],[12,8],[-8,14]])polygon(c,[[tx+dx-3,ty+dy],[tx+dx,ty+dy-3],[tx+dx+4,ty+dy+1]],'#bca389',ink);
  }
- const sealed=s.events.findLast(e=>e.type==='relicSpark'&&e.at.x===target.x&&e.at.y===target.y);
- if(sealed&&tool==='crown')receiverLight(c,from,target,s.clock-sealed.t,quiet);
- if(sealed){
-  const u=clamp((s.clock-sealed.t)/sealed.life);
-  c.save();c.globalAlpha=1-u;
-  ellipse(c,tx,ty,10+u*18,5+u*11,null,'#dcedba');
-  for(const side of [-1,1])diamond(c,tx+side*(8+u*12),ty-6-(quiet?0:u*19),4*(1-u),'#fff0c6');
-  c.restore();
- }
+ const age=activationAge(s,target);
+ if(tool==='crown')receiverLight(c,from,target,age,quiet);
+ sealResponse(c,tool,tx,ty,age,quiet);
 }
 function gemStand(c,s,b,at,i){
  const [x,y]=center(at),broken=!!(b.broken&(1<<i)),next=nextOpalNode(b),selected=next==null||next===i,lit=selected&&opalLit(s,at);
