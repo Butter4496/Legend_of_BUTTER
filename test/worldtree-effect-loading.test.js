@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createArtLibrary} from '../worldtree-art-library.js';
 import {stepFrames,extraCount,model01} from '../worldtree-butter-model.js';
+import {blinkingSteps} from '../worldtree-butter-blink.js';
 import {game} from '../worldtree-journey.js';
 
 function use(t,values){
@@ -72,4 +73,29 @@ test('faulty bitmap decoders keep both the original animation and the weapon she
  await art.prepare(game());assert.equal(closed,1);
  assert.equal(art.steps.naturalWidth,stepFrames.length*model01.cell);
  assert.equal(art.stroke.naturalWidth,extraCount*model01.cell);
+});
+test('a mid-step blink only composites the visible cel and reuses that exact facing and posture',t=>{
+ const draws=[];
+ const ctx={save(){},restore(){},translate(){},rotate(){},drawImage(...args){draws.push(args);}};
+ use(t,{document:{createElement:()=>({getContext:()=>ctx})}});
+ const steps={},idle={},layout={...model01,design:'G'};
+ const cell=(i,row,base=idle)=>blinkingSteps(steps,layout,base,i,row);
+ const right=cell(13,2);
+ assert.deepEqual([right.width,right.height],[168,256]);
+ assert.equal(draws.length,2);
+ assert.deepEqual(draws[0],[steps,13*168,2*256,168,256,0,0,168,256]);
+ assert.equal(draws[1][0],idle);
+ assert.equal(cell(13,2),right);
+ assert.equal(cell(13,3),null);
+ assert.equal(cell(stepFrames.length,2),null);
+ assert.equal(draws.length,2);
+ assert.notEqual(cell(13,1),right);
+ assert.notEqual(cell(14,2),right);
+ assert.equal(cell(13,2),right);
+ assert.equal(draws.length,6);
+ right.width=0;
+ const recovered=cell(13,2);
+ assert.notEqual(recovered,right);
+ assert.notEqual(cell(13,2,{}),recovered);
+ assert.equal(draws.length,10);
 });

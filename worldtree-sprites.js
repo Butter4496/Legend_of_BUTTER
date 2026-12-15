@@ -70,13 +70,16 @@ export function drawButter(c, atlas, x, feet, face, clock, options={}, frame=but
  const extra=frame.sample&&options.stepSheet;
  const sheet=extra||atlas,columns=extra?stepFrames.length:sourceLayout?.columns??9;
  const closed=sourceLayout?.frames&&row<3&&pose>=2&&pose<=5&&butterBlinks(clock)
-  ?blinkingSteps(sheet,sourceLayout,atlas):null;
+  ?blinkingSteps(sheet,sourceLayout,atlas,frame.sample?.index,row):null;
  const faceG=sourceLayout?.design==='G'&&row<3;
  const buffer=faceG&&c.globalAlpha<1?fadeBuffer(sourceLayout):null;
  const target=buffer?{...frame,left:0,top:0,width:sourceLayout.cell,height:sourceLayout.height}:frame;
- drawCharacterFrame(buffer??c, closed??sheet, closed&&!extra?4:columns, frame.sample?.index??(closed?pose-2:pose), row,
-  target.left,target.top,target.width,target.height,
-  sourceLayout?{clock,quiet,smooth:sourceLayout.smooth??false,sourceHeight:sourceLayout.height??sourceLayout.cell}:null);
+ const style=sourceLayout?{clock,quiet,smooth:sourceLayout.smooth??false,sourceHeight:sourceLayout.height??sourceLayout.cell}:null;
+ const single=closed&&extra,col=frame.sample?.index??(closed?pose-2:pose);
+ // A single cached step still uses the moving ink phase of its atlas slot.
+ if(single)style.seed=col+row*7;
+ drawCharacterFrame(buffer??c,closed??sheet,single?1:closed?4:columns,
+  single?0:col,single?0:row,target.left,target.top,target.width,target.height,style);
  if(options.expression||faceG)drawExpression(buffer??c,options.expression,sourceLayout,target,row,!!closed||(pose===1&&!!sourceLayout?.frames));
  if(buffer){
   c.imageSmoothingEnabled=true;
