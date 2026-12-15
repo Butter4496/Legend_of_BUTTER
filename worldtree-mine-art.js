@@ -1,3 +1,4 @@
+import {crank} from './worldtree-prop-art.js?v=props362';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {drumStamp} from './worldtree-landmark-art.js?v=gather341';
 import {foundryPiece,foundryGround,shaftWater,hopperLoad} from './worldtree-foundry-art.js?v=gather341';
@@ -227,8 +228,7 @@ export function machineProp(c,s,o,art){
  if(o.kind==='drum'||o.kind==='bridgeWinch'){
   foundryPiece(c,art,'brake',x,y+11,.66);
   const start=o.kind==='drum'?s.pinAt:s.bridgeAt,t=start===null?0:(s.clock-start)*6;
-  const hx=x+6+Math.cos(t-.8)*7,hy=y-6+Math.sin(t-.8)*7;
-  stroke(c,[[x+6,y-6],[hx,hy]],ink,3);stroke(c,[[x+6,y-7],[hx,hy-1]],gold,2);disk(c,hx,hy,2.5,'#ba7864');
+  crank(c,x,y+11,.66,t-.8,7);
   if(o.kind==='drum'&&!s.rig.open)drumStamp(c,s,x,y);return true;
  }
  if(o.kind==='lever'){
@@ -237,8 +237,8 @@ export function machineProp(c,s,o,art){
   const change=s.events.findLast(e=>e.type==='switch');
   const age=change?s.clock-change.t:1,tilt=side*(age<.16?Math.sin((age/.16-.5)*Math.PI):1);
   const hx=x+tilt*8,hy=y-8-Math.round((1-Math.abs(tilt))*2);
-  stroke(c,[[x,y+5],[hx,hy]],ink,4);stroke(c,[[x,y+3],[hx,hy]],edge,2);
-  disk(c,hx,hy,6,ink);disk(c,hx,hy,4.5,'#f17c40');disk(c,hx-1,hy-2,2,'#ffe596');return true;
+  stroke(c,[[x,y+4],[hx,hy]],'#694759',3.4);stroke(c,[[x,y+4],[hx,hy]],'#e4c194',2);
+  disk(c,hx,hy,5.5,'#694759');disk(c,hx,hy,4.65,'#e97849');disk(c,hx-1,hy-2,2,'#ffe596');return true;
  }
 
  if(o.kind==='dock'){

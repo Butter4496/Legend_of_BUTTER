@@ -1,3 +1,4 @@
+import {propStamp} from './worldtree-prop-art.js?v=props362';
 import {boulder} from './worldtree-waterside-art.js?v=petal334';
 import {miniature} from './worldtree-field-miniatures.js?v=petal334';
 import {ELIAS_CELLS,ELIAS_DENSITY} from './worldtree-elias-cells.js?v=soft332';
@@ -19,15 +20,17 @@ export function environmentSprite(c,art,collection,name,x,feet,scale=1,bounds=nu
   const [bw,bh]=bounds??atlas?.frames[name]?.size??[2*w,2*h];
   const k=Math.min(bw/w,bh/h)*scale;
   // Snap the endpoints independently, keeping the threshold at the same pixel.
-  const smooth=c.imageSmoothingEnabled;
-  c.imageSmoothingEnabled=!bounds&&k!==ELIAS_DENSITY;
+  const smooth=c.imageSmoothingEnabled,stamp=propStamp(name,w,h);
+  c.imageSmoothingEnabled=!!stamp||(!bounds&&k!==ELIAS_DENSITY);
   if(grounded.has(name)){
    const cx=Math.round(x),y=Math.round(feet),r=Math.round(w*k*.42),ink=c.fillStyle;
    c.fillStyle='#301b4c38';c.beginPath();c.ellipse(cx,y,r,3.25,0,0,Math.PI*2);c.fill();
    c.fillStyle='#301b4c34';c.beginPath();c.ellipse(cx,y-1,Math.max(1,r*.82),2,0,0,Math.PI*2);c.fill();c.fillStyle=ink;
   }
   const d=ELIAS_DENSITY;
-  c.drawImage(art.eliasAtlas,sx*d,sy*d,w*d,h*d,Math.round(x-px*k),Math.round(feet-py*k),Math.round(w*k),Math.round(h*k));
+  const left=Math.round(x-px*k),top=Math.round(feet-py*k),dw=Math.round(w*k),dh=Math.round(h*k);
+  if(stamp)c.drawImage(stamp,left,top,dw,dh);
+  else c.drawImage(art.eliasAtlas,sx*d,sy*d,w*d,h*d,left,top,dw,dh);
   c.imageSmoothingEnabled=smooth;
   return true;
  }

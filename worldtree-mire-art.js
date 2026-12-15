@@ -1,3 +1,4 @@
+import {crank} from './worldtree-prop-art.js?v=props362';
 import {millFacade} from './worldtree-landmarks.js?v=bloom337';
 import {materialFill} from './worldtree-environment-tiles.js?v=petal334';
 import {rootedOnLand} from './worldtree-groves.js?v=gather341';
@@ -150,9 +151,7 @@ export function movingFrame(c,s,art,quiet=false){
 }
 export function handwheel(c,s,art,o,x,y){
  mirePiece(c,art,'drum',x,y,.65);
- const col=screenAlong(s),angle=col*1.75,a=x-8,b=y-18;
- stroke(c,[[a,b],[a+Math.cos(angle)*5,b+Math.sin(angle)*4]],'#574f56',3);
- rect(c,a+Math.cos(angle)*5-1,b+Math.sin(angle)*4-1,3,3,'#d2b68a');
+ crank(c,x,y,.65,screenAlong(s)*1.75,5);
 }
 export const pupilAt=(x,feet,angle,open)=>[x-2+Math.cos(angle)*3,feet-26+Math.sin(angle)*open];
 export function openEye(c,s,lens,x,y){

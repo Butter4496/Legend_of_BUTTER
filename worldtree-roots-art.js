@@ -400,7 +400,7 @@ export function rootProp(c,s,art,o,x,y){
   const event=s.events.findLast(e=>e.type==='turnSump'),dir={shut:.43,side:-1.57,north:0};
   const u=event?Math.min(1,(s.clock-event.t)/.36):1,a=event?dir[event.old]+(dir[event.next]-dir[event.old])*(u*u*(3-2*u)):dir[s.root.valve];
   const xx=x+Math.sin(a)*12,yy=y-17-Math.cos(a)*7;
-  stroke(c,[[x,y-14],[xx,yy]],'#5e5760',7);stroke(c,[[x,y-16],[xx,yy-2]],'#b9a283',4);
+  stroke(c,[[x,y-18],[xx,yy]],'#654657',4.7);stroke(c,[[x,y-18],[xx,yy]],'#ebbd85',3.1);
   oval(c,x,y-17,3,2,'#d3bd94','#8c766b');
  }
  if(key==='spring'&&s.root.shown){

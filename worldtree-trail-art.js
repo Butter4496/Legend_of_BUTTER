@@ -1,3 +1,4 @@
+import {crank} from './worldtree-prop-art.js?v=props362';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {aqueduct,basin,millShed,millRotor} from './worldtree-waterside-art.js?v=petal334';
 import {strata} from './worldtree-strata.js?v=petal334';
@@ -391,8 +392,7 @@ export function trailProp(c,s,art,o,x,y){
  case 'freightBrake':{
   piece(c,art,o.kind,x,y,.91);
   const e=s.events.findLast(a=>a.type==='wicket'),u=s.trails.wicket?(e?Math.min(1,(s.clock-e.t)/.5):1):0;
-  const a=-1.9+2.5*u,ax=x+12,ay=y-21,bx=Math.round(ax+Math.cos(a)*10),by=Math.round(ay+Math.sin(a)*10);
-  stroke(c,[[ax,ay],[bx,by]],'#8b7759',3);rect(c,bx-2,by-2,5,4,u?'#86ab83':'#d3a56c');
+  crank(c,x,y,.91,-1.9+2.5*u,10,u>0);
   return true;
  }
  case 'millCup':
