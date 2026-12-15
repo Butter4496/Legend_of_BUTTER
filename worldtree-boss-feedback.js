@@ -18,7 +18,9 @@ export function bossFlinch(s,b,quiet=false){
 export function bossPose(c,s,b,x,feet,quiet=false){
  const reaction=bossFlinch(s,b,quiet),scale=bossScale(b.id??'uros');
  c.translate(x+reaction.x,feet+reaction.y);c.scale(scale,scale);c.translate(-x,-feet);
- if(reaction.flash>1)c.filter='brightness('+reaction.flash+') saturate(.7)';
+ // Keep the actual skin, clothing and attack silhouette visible. A quarter
+ // hit has its own mint mark, and doesn't light up the entire actor.
+ if(!quiet&&reaction.flash>1&&latestBossHit(s,b.id??'uros')?.type!=='guardHit')c.filter='brightness(1.1)';
 }
 export function scaleBossBox(box,at,id){
  const scale=bossScale(id),x=at.x+.5,y=at.y+.88;
@@ -29,8 +31,8 @@ export function scaleBossBox(box,at,id){
 // contact effect and hit pause but has no camera movement or body translation.
 export function bossCameraKick(s,quiet=false){
  const id=s.relicBoss?.id??(s.uros?'uros':null),e=id&&latestBossHit(s,id),age=e?s.clock-e.t:Infinity;
- if(quiet||age>=.17)return {x:0,y:0};
+ if(quiet||age>=.17||!e.segment&&!e.down)return {x:0,y:0};
  const [dx,dy]=DIRECTIONS[e.face??'down'],u=age/.17;
- const amount=(e.type==='guardHit'?.9:e.down?3.2:2.4)*(1-u)**2*Math.cos(u*Math.PI*3);
+ const amount=(e.down?1.25:.88)*(1-u)**2;
  return {x:-dx*amount,y:-dy*amount};
 }

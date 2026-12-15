@@ -8,7 +8,7 @@ import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=p
 import {relicConduit,relicFloorPath} from './worldtree-relic-layout.js?v=flow331';
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
 import {worldSize} from './worldtree-render-density.js?v=quality314';
-import {foeHitAlpha} from './worldtree-foe-hurt.js?v=combat201';
+import {fieldHitAlpha} from './worldtree-foe-hurt.js?v=combat201';
 import {relicCastFrame,relicCastPose} from './worldtree-relic-cast-art.js?v=cycles308';
 import {ifritCombatFrame} from './worldtree-ifrit-art.js?v=cycles308';
 import {bossWalkFrame} from './worldtree-boss-walk.js?v=walk306';
@@ -474,7 +474,7 @@ export function relicBossArt(c,s,map,art,treasure,quiet){
  const feet=y+11;
  c.save();
  bossPose(c,s,b,x,feet,quiet);
- c.globalAlpha*=foeHitAlpha(b,s.clock,quiet);
+ c.globalAlpha*=fieldHitAlpha(b,s.clock,quiet);
  if(bossOpen(b,s.clock))c.translate(0,2);
  if(b.move?.rush&&id!=='sword'){
   const u=Math.min(1,(s.clock-b.move.start)/b.move.duration);

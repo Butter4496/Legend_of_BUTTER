@@ -10,14 +10,16 @@ import {movingSpan} from './worldtree-witch-art.js?v=bounce356';
 import {DECKS} from './worldtree-witch.js?v=gather341';
 import {SUMP,THROAT,VENTS,ventStage,rootGap,RETURN_RING,retreatOpening,emberContact} from './worldtree-roots.js?v=cycles308';
 import {SCENES} from './worldtree-journey-world.js?v=gather341';
-import {urosPosition,coverBetween} from './worldtree-uros.js?v=gather341';
+import {dangerGround,shotFoot,shotCharge,chargeBud} from './worldtree-danger-art.js?v=ink368';
+import {glint,wash,settle,mint,honey,rose,steel,flick} from './worldtree-effect-ink.js?v=ink368';
+import {urosPosition,coverBetween,SEED_RADIUS,ARROW_RADIUS,WAVE_PAD} from './worldtree-uros.js?v=gather341';
 import {bossWalkFrame} from './worldtree-boss-walk.js?v=walk306';
 import {bossPose,bossScale} from './worldtree-boss-feedback.js?v=weave339';
 import {twinkle} from './worldtree-journey-scenery.js?v=gather341';
 import {frontierFrame,airborneFork,forkUnder,forkBursts,eclipse} from './worldtree-frontier-art.js?v=weave339';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
-import {forkPosition} from './worldtree-thorn.js?v=weave339';
-import {foeHitAlpha} from './worldtree-foe-hurt.js?v=combat201';
+import {forkPosition,FORK_RADIUS} from './worldtree-thorn.js?v=weave339';
+import {fieldHitAlpha} from './worldtree-foe-hurt.js?v=combat201';
 
 const rooms=new Set(['rootCellar','rootLift','emberway','heartwell']),tau=Math.PI*2,T=32;
 export const rootScene=id=>rooms.has(id);
@@ -332,25 +334,52 @@ function sumpFlow(c,s){
  const [x,y]=tile(f.p),q=f.path[f.leg],dx=Math.sign(q.x-f.p.x),dy=Math.sign(q.y-f.p.y);
  for(let i=4;i>=0;i--)oval(c,x-i*dx*2.5,y-i*dy*2.5,3.6-i*.43,2.6-i*.28,i>1?'#9bbabb':'#c7ded0');
 }
-function aiming(c,s){
- const b=s.uros;if(!b)return;
+// Trace just the live band, with the same cover query as the damage pass.
+// Batch the arcs into a single stroke so the ends don't flash through cover.
+function waveFront(c,wave,map){
+ const [x,y]=feet(wave.origin),r=wave.radius*T;
+ if(!(r>0))return;
+ const count=Math.max(40,Math.ceil(r*tau/8)),step=tau/count;
+ c.save();c.lineCap='butt';c.beginPath();
+ let drawing=false;
+ for(let i=0;i<count;i++){
+  const a=i*step,ux=Math.cos(a+step/2),uy=Math.sin(a+step/2);
+  const at={x:wave.origin.x+ux*wave.radius,y:wave.origin.y+uy*wave.radius};
+  if(coverBetween(map,wave.origin,at)){drawing=false;continue;}
+  if(!drawing)c.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);
+  drawing=true;c.arc(x,y,r,a,a+step);
+ }
+ if(wave.hit){c.strokeStyle='#c5a38770';c.lineWidth=2;c.stroke();}
+ else for(const [width,ink] of [[2*T*WAVE_PAD,'#dd485951'],[3,'#773a52'],[1.42,'#ffcf90']]){
+  c.strokeStyle=ink;c.lineWidth=width;c.stroke();
+ }
+ c.restore();
+}
+function aiming(c,s,quiet){
+ const b=s.uros;if(!b?.hp)return;
+ const at=urosPosition(s),left=b.until-s.clock;
+ if(b.phase==='aim'&&b.aim)shotCharge(c,at,b.aim.x-at.x,b.aim.y-at.y,left,true);
+ const pending=[];
+ for(const m of b.marks)if(!m.fell&&m.fire-s.clock<=.81)
+  pending.push({at:m,radius:SEED_RADIUS,left:m.fire-s.clock});
+ if(b.phase==='forkAir'&&b.pin)pending.push({at:b.pin.at,radius:FORK_RADIUS,left});
+ dangerGround(c,pending,quiet);
+ for(const shot of b.shots)shotFoot(c,shot,ARROW_RADIUS);
  for(const m of b.marks){
   const [x,y]=feet(m),left=m.fire-s.clock;
-  if(m.fell){if(-left<.25)oval(c,x,y,7+(-left)*19,3+(-left)*9,'#90667277');continue;}
-  if(left<.35){
+  if(!m.fell&&left<.35){
    oval(c,x,y,5,2,'#44303d38');
    const yy=y-4-Math.max(0,left)*90;
-   polygon(c,[[x,yy+7],[x-3,yy],[x+1,yy-5],[x+3,yy]],'#bd6476','#88556b');
+   flick(c,x,yy-3,0,10,3.3,rose[1],rose[0],.92);
+   flick(c,x,yy-3,0,6,1.2,rose[2]);
   }
  }
- if(b.wave&&b.phase==='rootWave'){
-  const [x,y]=feet(b.wave.origin),r=Math.max(4,b.wave.radius*T);
-  const map=SCENES[s.scene];
-  for(let i=0;i<64;i++){
-   const a=i*tau/64,next=(i+1)*tau/64,ux=Math.cos(a),uy=Math.sin(a);
-   if(coverBetween(map,b.wave.origin,{x:b.wave.origin.x+ux*r/T,y:b.wave.origin.y+uy*r/T}))continue;
-   stroke(c,[[x+ux*r,y+uy*r],[x+Math.cos(next)*r,y+Math.sin(next)*r]],'#e4b095',3);
-   if(i%3===0)leaf(c,x+ux*r,y+uy*r,-ux*3+2,-uy*3-6,'#bd7e82');
+ if(b.wave&&b.phase==='rootWave')waveFront(c,b.wave,SCENES[s.scene]);
+ if(b.phase==='rootWind'){
+  const [x,y]=feet(at),r=23+Math.max(0,left)*13;
+  for(let i=0;i<6;i++){
+   const a=tau*i/6;
+   c.beginPath();c.arc(x,y,r,a,a+.66);wash(c,null,rose[0],2.4);wash(c,null,rose[2],1.12);
   }
  }
 }
@@ -369,7 +398,7 @@ export function rootUnder(c,s,quiet=false){
    }
   }
  }
- else if(s.scene==='heartwell'){aiming(c,s);forkUnder(c,s,SCENES.heartwell,quiet);}
+ else if(s.scene==='heartwell'){aiming(c,s,quiet);forkUnder(c,s,SCENES.heartwell,quiet);}
 }
 export function rootProp(c,s,art,o,x,y){
  if(o.kind==='retreatRing'){
@@ -430,7 +459,7 @@ export function drawUros(c,s,art,quiet=false){
  const pose=fall||b.phase==='stun'?11:hurt?10:hauling?6:prepare?age>.44?6:5:b.phase==='loose'||b.phase==='forkAir'?age<.26?8:9:b.phase==='rain'||b.phase==='rootWave'?7:b.phase==='open'?9:b.phase==='float'?2:Math.floor(s.clock*2.5)%2;
  const rise=b.phase==='rise'?Math.min(1,age/.65):1,alpha=fall?Math.max(0,1-age/1.38):.4+.6*rise;
  const bob=fall?age*10:(quiet?0:Math.sin(s.clock*2.4)*1.5)-(b.phase==='float'?Math.sin(Math.min(1,age/.79)*Math.PI)*5:0),size=83;
- c.save();bossPose(c,s,b,x,y,quiet);c.globalAlpha=alpha*foeHitAlpha(b,s.clock,quiet);oval(c,x,y+1,14,3.7,'#65546778');
+ c.save();bossPose(c,s,b,x,y,quiet);c.globalAlpha=alpha*fieldHitAlpha(b,s.clock,quiet);oval(c,x,y+1,14,3.7,'#65546778');
  const armed=!['forkAir','forkGround','forkBack','forkPull'].includes(b.phase)&&!fall;
  c.shadowColor='#351338ee';c.shadowBlur=3;c.shadowOffsetY=1.5;
  if(!bossWalkFrame(c,s,b,art,'uros',x,y+bob-6,quiet,{shadow:false}))
@@ -441,7 +470,6 @@ export function forkActor(c,s,art,hero,quiet){
  const p=forkPosition(s);return p&&s.uros.phase!=='forkWind'?{y:p.y+.015,paint:()=>airborneFork(c,s,art,hero,quiet)}:null;
 }
 const cap01=value=>Math.max(0,Math.min(1,value));
-function circularShadow(c,x,y){oval(c,x,y,3,1.25,'#705e652f');}
 function shelteredEmbers(c,s,quiet){
  if(!s.worn||s.motion||s.leap)return;
  const contact=emberContact(s,s.p);if(!contact?.hot||!contact.sheltered)return;
@@ -465,22 +493,39 @@ function shelteredEmbers(c,s,quiet){
 export function rootOver(c,s,quiet=false){
  shelteredEmbers(c,s,quiet);
  const b=s.uros;
+ if(b?.hp&&['aim','forkWind','rain','rootWind'].includes(b.phase)){
+  const until=b.phase==='rain'?b.marks.find(m=>!m.fell)?.fire:b.until;
+  if(until!=null)chargeBud(c,urosPosition(s),until-s.clock,quiet,true);
+ }
  if(b)for(const shot of b.shots){
-  const [x,y]=feet(shot),a=Math.atan2(shot.vy,shot.vx),gold=shot.turned?'#dce6b7':'#f7d593';
+  const [x,y]=feet(shot),a=Math.atan2(shot.vy,shot.vx),colors=shot.turned?mint:honey;
   const d=Math.hypot(shot.x-shot.origin.x,shot.y-shot.origin.y),u=cap01(d/(shot.span||1)),hand=33*bossScale('uros');
   const lift=shot.turned?30+u*(hand-30):hand-u*(hand-(s.focus?30:10));
-  circularShadow(c,x,y);
-  c.save();c.translate(Math.round(x),Math.round(y-lift));c.rotate(a);
-  stroke(c,[[-12,0],[-1,0]],shot.turned?'#aac3ab':'#bd8e89',3.3);stroke(c,[[-8,-.4],[-1,-.4]],gold,1.4);
-  polygon(c,[[5,0],[1,-3.5],[-4,-2],[-5,1],[0,3.1]],gold,shot.turned?'#718775':'#9b6970');rect(c,-1,-1,2,1,'#fff0b6');c.restore();
+  c.save();c.translate(x,y-lift);c.rotate(a);
+  flick(c,-2,0,-15,0,2.3,colors[1],colors[0],.83);
+  if(shot.turned)for(const side of [-1,1])flick(c,-5,0,-7,side*5,1.5,mint[2],mint[0],.85);
+  glint(c,0,0,8,colors);c.restore();
  }
  forkBursts(c,s,quiet);
- const bursts={urosStagger:['#cdddab',22],urosCrack:['#e5a297',25],urosDown:['#f2cc9b',36],urosThorn:['#d89691',14],arrowBark:['#d6aa87',10],coolArch:['#c8dccc',21],epilogue:['#dce6ab',28],rootSip:['#bfdad0',12]};
+ const bursts={urosStagger:mint,urosCrack:rose,urosDown:honey,urosThorn:rose,arrowBark:steel,
+  coolArch:mint,epilogue:honey,rootSip:mint};
  for(const e of s.events){
-  const info=bursts[e.type],age=s.clock-e.t;if(!info||age>.65)continue;
-  const [x,y]=tile(e.at),u=age/.65,cy=y-(e.type.startsWith('uros')&&e.type!=='urosThorn'?19:3);
-  c.save();c.globalAlpha=1-u;
-  for(let i=0;i<7;i++){const a=i*tau/7,r=2+u*info[1],xx=x+Math.cos(a)*r,yy=cy+Math.sin(a)*r*.66-u*5;twinkle(c,xx,yy,i%2?1.4:2.7,info[0]);}
+  const colors=bursts[e.type],age=s.clock-e.t;if(!colors||age<0||age>=.65)continue;
+  const [x,y]=feet(e.at),u=age/.65;
+  if(e.type==='urosThorn'||e.type==='arrowBark'){
+   if(age<.31)settle(c,x,y,age/.31,quiet,e.type==='urosThorn'?14:9,colors);
+   continue;
+  }
+  const large=e.type.startsWith('uros'),d=large?22:10,h=large?28:13;
+  if(large)settle(c,x,y,u,quiet,21,colors);
+  c.save();c.globalAlpha*=Math.min(1,(1-u)*2.4);
+  for(const side of [-1,1]){
+   const xx=x+side*(d+(quiet?0:8*u)),yy=y-h-(quiet?0:u*13);
+   if(e.type==='epilogue'){
+    flick(c,xx,yy,side*5,-7,2.5,'#dbeb99','#677250',.8);
+    flick(c,xx,yy,-side*3,-5,1.7,honey[2],honey[0],.7);
+   }else glint(c,xx,yy,quiet?4:6-3*u,colors,side*.15);
+  }
   c.restore();
  }
 }

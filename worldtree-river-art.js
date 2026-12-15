@@ -1,3 +1,4 @@
+import {flick as warningFlare} from './worldtree-effect-ink.js?v=ink368';
 import {fragments} from './worldtree-interior-details.js?v=bloom337';
 import {fireStair,pier,steppingStone,boulder} from './worldtree-waterside-art.js?v=petal334';
 import {brush,miniature} from './worldtree-field-miniatures.js?v=petal334';
@@ -382,18 +383,22 @@ export function riverProp(c,s,art,o,x,y,face,heldRelic){
  return false;
 }
 export function warnTiles(c,s,e,quiet=false){
- if(packTell(c,s,e,quiet)||patrolTell(c,s,e,quiet))return;
+ if(patrolTell(c,s,e,quiet))return;
+ if(e.hp&&e.phase==='wind'&&e.kind!=='drop'){
+  const [x,y]=px(foePosition(e,s.clock)),u=unit((s.clock-e.since)/(e.until-e.since));
+  const aim=e.face==='up'?-1:e.face==='down'?1:0;
+  const spread=quiet?17:19-4*u;
+  c.save();
+  for(const side of [-1,1]){
+   const fx=x+side*spread,fy=y+5+aim*6;
+   warningFlare(c,fx,fy,side*3,-5*(quiet?1:.7+.45*u),1.72,u>.74?'#ffedac':'#ffaf5f','#844252',.84);
+  }
+  c.restore();
+ }
+ if(packTell(c,s,e,quiet))return;
  if(!e.hp||e.phase!=='wind'&&e.phase!=='strike')return;
  const wind=e.phase==='wind',u=unit((s.clock-e.since)/(e.until-e.since)),at=foePosition(e,s.clock),[fx,fy]=px(at);
- // The creature loads its actual feet, then moves. No future cell, direction
- // arrow, dotted route or countdown circle is painted onto the ground.
- if(wind&&e.kind!=='drop'&&u>.42&&!quiet){
-  const dx=e.face==='left'?-1:e.face==='right'?1:0,dy=dx?0:e.face==='up'?-1:1;
-  for(const side of [-1,1]){
-   const spread=3+(1-u)*5,x=fx-dx*5+dy*side*spread,y=fy+2-dy*4-dx*side*spread*.4;
-   line(c,[[x-2,y],[x,y-1],[x+2,y]],'#b5ad85',1.2);
-  }
- }
+ // Keep the tell on the current body, never on a future target.
  if(e.kind==='drop'&&e.tip){
   const [x,y]=px(e.tip);
   if(wind&&u>.45){

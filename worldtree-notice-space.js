@@ -2,7 +2,8 @@ import {position,activeProp,nearby} from './worldtree-journey.js?v=shed342';
 import {SCENES,SLUICES} from './worldtree-journey-world.js?v=gather341';
 import {freeWater} from './worldtree-river.js?v=gather341';
 import {foePosition} from './worldtree-journey-combat.js?v=gather341';
-import {urosPosition} from './worldtree-uros.js?v=gather341';
+import {urosPosition,SEED_RADIUS,WAVE_PAD} from './worldtree-uros.js?v=gather341';
+import {relicDanger,warningBox} from './worldtree-danger-zones.js?v=ink368';
 import {pressPosition,PRESS_IMPACT_RADIUS} from './worldtree-archive.js?v=dungeons293';
 import {archiveBody} from './worldtree-archive-body.js?v=dungeons293';
 import {pulsePoint} from './worldtree-patrol.js?v=volley252';
@@ -216,7 +217,9 @@ export function actionNoticeZones(s){
  }
  const relic=s.relicBoss;
  if(relic?.hp){
-  body(relicBossPosition(s),2.1*bossScale(relic.id),2.15*bossScale(relic.id));
+  const at=relicBossPosition(s);
+  body(at,2.1*bossScale(relic.id),2.15*bossScale(relic.id));
+  for(const zone of relicDanger(relic,s.clock,at))zones.push(warningBox(zone));
   const fixtures=relic.id==='staff'?opalNodes(relic):relic.id==='bow'?netiNodes(relic):relic.id==='rope'?ropeNodes(relic):[];
   for(const [i,at] of fixtures.entries())if(!(relic.broken&(1<<i)))body(at,1,1.5);
   for(const shot of relic.shots)body(shot,1,1.4);
@@ -224,10 +227,13 @@ export function actionNoticeZones(s){
  const b=s.uros;
  if(b){
   body(urosPosition(s),3.4*bossScale('uros'),3.9*bossScale('uros'));
-  for(const mark of b.marks)if(mark.fire-s.clock<.35&&(!mark.fell||s.clock-mark.fire<.3))ground(mark);
+  for(const mark of b.marks){
+   if(!mark.fell&&mark.fire-s.clock<=.81)zones.push(warningBox({at:mark,radius:SEED_RADIUS}));
+   if(mark.fire-s.clock<.35&&(!mark.fell||s.clock-mark.fire<.3))ground(mark);
+  }
   for(const shot of b.shots)body(shot,1.6,2.1);
   if(b.pin?.at)body(b.pin.at,2.5,2.5);
-  if(b.phase==='rootWave'&&b.wave)zones.push({ring:true,cx:b.wave.origin.x+.5,cy:b.wave.origin.y+.88,radius:b.wave.radius,thickness:.4});
+  if(b.phase==='rootWave'&&b.wave)zones.push({ring:true,cx:b.wave.origin.x+.5,cy:b.wave.origin.y+.88,radius:b.wave.radius,thickness:WAVE_PAD*2});
  }
  return zones;
 }

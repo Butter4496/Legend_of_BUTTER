@@ -1,7 +1,11 @@
+import {relicDanger} from './worldtree-danger-zones.js?v=ink368';
+import {dangerGround,shotCharge,shotFoot,chargeBud} from './worldtree-danger-art.js?v=ink368';
+import {SHOT_RADIUS} from './worldtree-relic-attack-plan.js?v=weave339';
+import {settle,glint,mint,honey,steel,ember} from './worldtree-effect-ink.js?v=ink368';
 import {wingInlay,facetInlay,watchingSeal} from './worldtree-expedition-art.js?v=grove367';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {rift,anchorRing} from './worldtree-vault-details.js?v=vault360';
-import {RELIC_FX_COLORS as colors,relicAttackWarning,relicHazardGround,relicChargeAir,relicProjectile,relicReleaseAir,relicImpactAir} from './worldtree-relic-telegraph-art.js?v=weave339';
+import {relicAttackWarning,relicHazardGround,relicChargeAir,relicProjectile,relicReleaseAir,relicImpactAir} from './worldtree-relic-telegraph-art.js?v=weave339';
 import {relicBossPosition,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=weave339';
 import {opalLit} from './worldtree-relic-bosses.js?v=weave339';
 import {relicCrownPulse} from './worldtree-relic-layout.js?v=flow331';
@@ -171,32 +175,44 @@ export function relicDuelGround(c,s,map,quiet,art){
  c.save();c.beginPath();
  for(const [yy,row] of map.tiles.entries())for(const [xx,tile] of row.entries())if(tile==='.')c.rect(xx*T,yy*T,T,T);
  c.clip();
+ dangerGround(c,relicDanger(b,s.clock,at),quiet);
+ if(b.hp&&b.phase==='wind')for(const shot of b.plan?.shots??[])
+  shotCharge(c,shot,shot.vx,shot.vy,b.until-s.clock,shot.gold);
+ if(b.followShot){
+  const q=b.followShot.target;
+  shotCharge(c,at,q.x-at.x,q.y-at.y,b.followShot.at-s.clock);
+ }
+ for(const shot of b.shots??[])shotFoot(c,shot,SHOT_RADIUS);
  relicAttackWarning(c,s,map,b,quiet);
  for(const h of b.hazards)relicHazardGround(c,s,b,h);
  c.restore();
 }
 function burst(c,e,age,quiet){
- const u=clamp(age/e.life),[x,y]=center(e.at),color=colors[e.id]??colors.staff;
- c.save();c.globalAlpha=1-u;
- for(let i=0;i<5;i++){
-  const a=i*tau/5,r=5+u*(quiet?10:22);
-  diamond(c,x+Math.cos(a)*r,y-10+Math.sin(a)*r*.6-u*8,3*(1-u)+1,i%2?color[1]:color[2]);
- }
+ if(age<0||age>=e.life)return;
+ const u=clamp(age/e.life),[x,y]=center(e.at);
+ const reflect=e.type==='relicReflect',broken=e.type==='relicBreak';
+ if(e.type==='relicCounter')return; // The defeating impact already owns this point.
+ const colors=reflect?mint:broken?ember:honey;
+ if(broken)settle(c,x,y+5,u,quiet,17,steel);
+ c.save();c.globalAlpha*=clamp((1-u)*2);
+ const r=quiet?4:5-2*u,d=reflect?12:broken?11:19;
+ for(const side of [-1,1])glint(c,x+side*(d+(quiet?0:6*u)),y-(reflect?12:broken?6:30)-(quiet?0:u*10),r,colors,side*.15);
  c.restore();
 }
 export function relicDuelAir(c,s,room,quiet,art){
  const b=s.relicBoss;if(!b)return;
- const at=relicBossPosition(s),[x,y]=center(at);
- for(const shot of b.shots)relicProjectile(c,shot,b.id);
+ if(b.hp&&b.phase==='wind')chargeBud(c,b.p,b.until-s.clock,quiet);
  relicChargeAir(c,s,b,quiet);
  for(const e of s.events){
   const age=s.clock-e.t;
-  if(e.type==='relicRelease')relicReleaseAir(c,s,e,art);
-  if(e.type==='relicImpact')relicImpactAir(c,s,e,quiet,art);
+  if(e.type==='relicRelease')relicReleaseAir(c,s,e,quiet);
+  if(e.type==='relicImpact')relicImpactAir(c,s,e,quiet);
   if(['relicBreak','relicExpose','relicCounter','relicReflect'].includes(e.type))burst(c,e,age,quiet);
   if(e.type==='relicTied'){
    const a=center(e.from),z=center(e.at),u=clamp(age/.22);
    cord(c,[a[0],a[1]-9],[a[0]+(z[0]-a[0])*u,a[1]+(z[1]-a[1]-9)*u],'#f0c992',8*(1-u));
   }
  }
+ // A travelling shot must remain visible through the release and reward.
+ for(const shot of b.shots)relicProjectile(c,shot,b.id);
 }

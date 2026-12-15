@@ -1,3 +1,5 @@
+import {unit,out,settle,glint,mint,wash,flick} from './worldtree-effect-ink.js?v=ink368';
+import {groundPixel} from './worldtree-patrol.js?v=volley252';
 import {relicHazardRadius,GROUND_PAD} from './worldtree-relic-attack-plan.js?v=weave339';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {bossScale} from './worldtree-boss-feedback.js?v=weave339';
@@ -48,36 +50,38 @@ function ember(c,x,y,r,alpha=1){
 function arc(c,x,y,r,start,length,color,width){
  c.beginPath();c.arc(x,y,r,start,start+length);c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.stroke();
 }
-// The caster's preparation is visible; its future hit area and safe route are not.
+// The pose layer stays at the caster. The shared ground pass handles the
+// union of impending contacts, separately from particles and flying debris.
 export function relicAttackWarning(c,s,map,b,quiet){
  if(!b.hp||b.phase!=='wind')return;
  const [x,y]=point(b.p);dust(c,x,y+5,4+warningProgress(s,b)*2,.15);
 }
 export function relicHazardGround(c,s,b,h){
- const [x,y]=point(h.at),waiting=s.clock<h.start;
+ const {x,y}=groundPixel(h.at),waiting=s.clock<h.start||h.flashed===false;
  const u=waiting?clamp((s.clock-(h.created??h.start-.7))/Math.max(.001,h.start-(h.created??h.start-.7))):clamp((s.clock-h.start)/(h.end-h.start));
  c.save();
  if(waiting){
-  // A falling shard casts a small physical shadow only while it is in flight.
-  // It does not outline the radius or reveal the later chain of impacts.
-  if(h.kind==='rain'&&h.start-s.clock<=.22){
-   const fall=clamp(1-(h.start-s.clock)/.22);
-   oval(c,x,y,4+fall*2,2,'#392f3938');shard(c,x,y-24*(1-fall),5,'#ecc5cd');
-  }
+  if(h.kind==='rain'&&h.start-s.clock<=.22)oval(c,x,y,5,2,'#392f3938');
  }else{
   c.globalAlpha=1-u;
   if(b.id==='sword'){
    if(h.kind==='scorch'){
     c.globalAlpha=Math.min(1,(h.end-s.clock)*4);
-    for(let i=0;i<5;i++){
-     const a=i*tau/5,px=x+Math.cos(a)*h.radius*T*.55,py=y+Math.sin(a)*h.radius*T*.55;
+    // Fire lingers through the contact cooldown. Keep its boundary in
+    // charcoal until the warning for a possible repeat starts closing.
+    if(h.hit&&(h.nextHit>h.end||h.nextHit-s.clock>.81)){
+     c.beginPath();c.arc(x,y,(h.radius+GROUND_PAD)*T,0,tau);
+     wash(c,'#99424b26','#764253b0',1.22);
+    }
+    for(let i=0;i<4;i++){
+     const a=(i+.5)*tau/4,px=x+Math.cos(a)*h.radius*T*.74,py=y+Math.sin(a)*h.radius*T*.74;
      ember(c,px,py,4+Math.sin(s.clock*9+i)*.4,.85);
     }
    }else if(h.kind==='campfire'){
     const r=(relicHazardRadius(h,s.clock)+GROUND_PAD)*T;
-    for(let i=0;i<11;i++)ember(c,x+Math.cos(i*tau/11)*r*.88,y+Math.sin(i*tau/11)*r*.88,3.5,.8);
+    for(let i=0;i<6;i++)ember(c,x+Math.cos(i*tau/6)*r*.8,y+Math.sin(i*tau/6)*r*.8,3.5,.8);
    }
-   else ember(c,x,y,2.5,1-u);
+   else if(h.kind!=='cleave')ember(c,x,y,2.5,1-u);
   }else if(b.id==='shroud'){
    for(let i=0;i<3;i++)arc(c,x,y,(h.radius*T)*(.65+u*.35),i*tau/3,.8,'#c5a8cf',3*(1-u)+1);
   }else if(b.id==='staff')stroke(c,[[x-8,y+1],[x,y-2],[x+9,y+2]],'#e3b0c8',2);
@@ -110,45 +114,59 @@ export function relicChargeAir(c,s,b,quiet){
  }
 }
 export function relicProjectile(c,pulse,id){
- const [x,y]=point(pulse),angle=Math.atan2(pulse.vy,pulse.vx),gold=pulse.gold||pulse.turned;
- const colors=pulse.turned?['#4f7c73','#b2e2ca','#f3ffdf']:gold?RELIC_FX_COLORS.crown:id==='crown'?['#854966','#ed96bf','#ffe0e1']:RELIC_FX_COLORS[id];
- c.save();c.translate(x,y-14);c.rotate(angle);
- stroke(c,[[-17,1],[-9,0],[-4,0]],colors[1],2);
+ const {x,y}=groundPixel(pulse),angle=Math.atan2(pulse.vy,pulse.vx),gold=pulse.gold||pulse.turned;
+ const colors=pulse.turned?mint:gold?RELIC_FX_COLORS.crown:id==='crown'?['#854966','#ed96bf','#ffe0e1']:RELIC_FX_COLORS[id];
+ c.save();c.translate(x,y-19);c.rotate(angle);
+ flick(c,-3,0,-14,0,2.6,colors[1],ink,.88);
  if(id==='bow'){
-  stroke(c,[[-8,-3],[-2,-6],[1,0],[7,-3]],ink,4);stroke(c,[[-8,-3],[-2,-6],[1,0],[7,-3]],colors[1],2);
+  const bolt=[[-9,0],[-2,-3],[1,1],[8,-2]];
+  stroke(c,bolt,ink,3.3);stroke(c,bolt,colors[2],1.65);
  }else if(id==='rope'){
-  for(const dx of [-6,1,8]){
-   c.beginPath();c.ellipse(dx,0,4,2.5,0,0,tau);c.lineWidth=2;c.strokeStyle=colors[1];c.stroke();
+  for(const dx of [-5,1,7]){
+   c.beginPath();c.ellipse(dx,0,3.9,2.7,dx===1?-.48:.2,0,tau);
+   wash(c,null,ink,2.7);wash(c,null,colors[2],1.22);
   }
  }else{
-  star(c,0,0,gold?9:7,colors[1]);star(c,0,0,gold?4:3,colors[2],null);
-  if(!gold)star(c,-6,5,3,colors[1],null);
+  star(c,0,0,gold?8:6,colors[1]);star(c,0,0,gold?4:3,colors[2],null);
+  if(pulse.turned)for(const sign of [-1,1])flick(c,-6,0,-5,sign*5,1.15,colors[2],colors[0],.8);
  }
  c.restore();
 }
-export function relicReleaseAir(c,s,e,art){
+export function relicReleaseAir(c,s,e,quiet){
  const age=s.clock-e.t;
- if(e.id==='sword'&&e.attack==='cleave'&&art.combatFx){
-  const [x,y]=point(e.at),[dx,dy]=DIRECTIONS[e.plan.face],frame=Math.min(5,Math.floor(clamp(age/.24)*6));
-  c.save();c.translate(x+dx*26,y+dy*26-12);c.rotate(Math.atan2(dy,dx)+Math.PI/4);
-  c.globalAlpha=Math.max(0,1-age/.27);c.drawImage(art.combatFx,frame*64,0,64,64,-24,-24,48,48);c.restore();
-  return;
+ if(age<0)return;
+ if(e.attack==='cleave'){
+  // Six simultaneous hit boxes, one slash. Match the first resolved
+  // contact, even when the simulation runs at a lower frame rate.
+  const hit=s.events.find(a=>a.type==='relicImpact'&&a.t>=e.t&&a.attack==='cleave');
+  if(!hit)return;
+  const u=(s.clock-hit.t)/.18;
+  if(u<0||u>=1)return;
+  const {x,y}=groundPixel(e.at),[dx,dy]=DIRECTIONS[e.plan.face];
+  c.save();c.translate(x,y-9);c.rotate(Math.atan2(dy,dx));c.globalAlpha*=unit((1-u)*1.6);
+  // The tip leads the sweep along the far side, clear of the bodies in melee.
+  c.rotate(quiet?0:(out(u)-.67)*.44);
+  c.beginPath();c.moveTo(30,-34);c.quadraticCurveTo(86,-4,34,34);
+  c.quadraticCurveTo(72,-4,30,-34);wash(c,'#ff9158','#8a3e4c',1);
+  c.beginPath();c.moveTo(36,-30);c.quadraticCurveTo(80,-4,41,28);
+  c.quadraticCurveTo(72,-4,36,-30);wash(c,cream);
+  c.restore();return;
  }
  if(e.attack!=='rain')return;
  for(const h of e.plan?.hazards??[]){
-  if(age>=h.wait)continue;
-  const [x,y]=point(h.at),u=clamp(age/h.wait);
-  shard(c,x,y-22*(1-u),7,ink);shard(c,x,y-22*(1-u)-1,5,'#f5d8cf');
+  const left=h.wait-age;
+  if(left<=0||left>.24)continue;
+  const {x,y}=groundPixel(h.at),u=clamp(left/Math.min(h.wait,.24));
+  shard(c,x,y-24*u,7,ink);shard(c,x,y-24*u-1,5,'#f5d8cf');
  }
 }
-export function relicImpactAir(c,s,e,quiet,art){
- const age=s.clock-e.t,u=clamp(age/e.life),[x,y]=point(e.at),[,accent,bright]=RELIC_FX_COLORS[e.id];
- c.save();c.globalAlpha=1-u;
- if(e.id==='sword'&&art.combatFx&&e.attack==='cleave'){
-  const frame=Math.min(5,Math.floor(u*6));c.drawImage(art.combatFx,frame*64,128,64,64,x-16,y-26,32,32);
- }else for(let i=0;i<4;i++){
-  const angle=i*tau/4+(e.id==='shroud'?.4:0),distance=5+u*(quiet?9:16);
-  shard(c,x+Math.cos(angle)*distance,y-6+Math.sin(angle)*distance*.5-u*9,(e.id==='staff'?5:3)*(1-u)+1,i%2?accent:bright,angle);
- }
- c.restore();
+export function relicImpactAir(c,s,e,quiet){
+ if(e.attack==='cleave')return;
+ const u=(s.clock-e.t)/e.life;
+ if(u<0||u>=1)return;
+ const {x,y}=groundPixel(e.at),colors=RELIC_FX_COLORS[e.id];
+ if(e.attack==='pendulum'){
+  c.save();c.globalAlpha*=unit((1-u)*1.4);
+  glint(c,x,y-4,quiet?5:7-4*u,colors,.42);c.restore();
+ }else settle(c,x,y,u,quiet,e.attack==='campfire'?25:13,colors);
 }

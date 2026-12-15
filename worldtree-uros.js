@@ -9,6 +9,7 @@ import {bodyPathsBlocked,heroBodyAt} from './worldtree-boss-path.js?v=body307';
 import {remainingBossHealth,BOSS_HP,bossLevel,bossFloor,chipBoss,bossOpen,bossTool,restoreBossDuel,packBossDuel,openBossDuel,reformBossDuel} from './worldtree-boss-cycles.js?v=weave339';
 
 export const UROS_HP=BOSS_HP.uros;
+export const SEED_RADIUS=.76,WAVE_PAD=.31,ARROW_RADIUS=.54;
 const perches=[{x:12,y:6},{x:9,y:7},{x:15,y:7}];
 const clamp=v=>Math.min(1,Math.max(0,v));
 const length=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -119,7 +120,7 @@ function travelArrows(s,map,hero,dt,notify,injure){
   if(shot.turned){
    const at=urosPosition(s),hit=nearestPoint(a,z,at);
    if(length(hit,at)<.73){shot.gone=true;reflectedHit(s,notify);if(!b.hp)return;continue;}
-  }else if(length(nearestPoint(a,z,hero),hero)<.54){
+  }else if(length(nearestPoint(a,z,hero),hero)<ARROW_RADIUS){
    if(s.focus&&bossTool(b)==='crown'){
     const at=urosPosition(s),toward=unit(at.x-hero.x,at.y-hero.y),[dx,dy]=DIRECTIONS[s.face];
     // The faceted stone catches a fan within the aimed quadrant. A wrong
@@ -211,14 +212,14 @@ export function urosTime(s,map,hero,t0,dt,notify,injure){
  for(const m of b.marks){
   if(!m.fell&&s.clock>=m.fire){
    m.fell=true;event(s,'urosThorn',m);
-   if(length(hero,m)<.76&&!s.motion?.dash)injure(s,hero,'붉은 씨앗이 떨어졌다. 꽃잎이 오므라들기 전에 자리를 옮길 수 있다.','seed');
+   if(length(hero,m)<SEED_RADIUS&&!s.motion?.dash)injure(s,hero,'붉은 씨앗이 떨어졌다. 꽃잎이 오므라들기 전에 자리를 옮길 수 있다.','seed');
    if(s.uros!==b)return;
   }
  }
  if(b.phase==='rootWave'){
   const wave=b.wave;wave.last=wave.radius;wave.radius=(s.clock-b.since)*5.85;
   const d=length(hero,wave.origin);
-  if(!wave.hit&&d>=wave.last-.31&&d<=wave.radius+.31&&!coverBetween(map,wave.origin,hero)){
+  if(!wave.hit&&d>=wave.last-WAVE_PAD&&d<=wave.radius+WAVE_PAD&&!coverBetween(map,wave.origin,hero)){
    wave.hit=true;if(!s.motion?.dash)injure(s,hero,'뿌리의 불길이 퍼졌다. 굵은 그루터기 뒤로 숨거나 활로 불턱을 건너자.','wave',wave.origin);
    if(s.uros!==b)return;
   }

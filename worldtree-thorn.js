@@ -8,6 +8,7 @@ const round=p=>({x:Math.round(p.x),y:Math.round(p.y)});
 const mix=(a,b,u)=>({x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u});
 const cap=u=>Math.min(1,Math.max(0,u));
 const tag=(s,type,at,more={})=>s.events.push({type,at:{...at},t:s.clock,...more});
+export const FORK_RADIUS=.76;
 export const forkPhases=new Set(['forkWind','forkAir','forkGround','forkBack','forkPull']);
 function set(s,phase,seconds){const b=s.uros;b.phase=phase;b.since=s.clock;b.until=s.clock+seconds;}
 const obstruction=(m,p)=>m.tiles[p.y]?.[p.x]!=='.'||m.props.some(o=>same(o,p));
@@ -88,7 +89,7 @@ export function thornTime(s,map,hero,notify,injure,hit,heldTool=s.equipped){
  case 'forkAir':
   set(s,'forkGround',2.75);pin.posts=map.props.filter(p=>p.kind==='rootStump'&&distance(pin.at,p)<=7.9).map(o=>({x:o.x,y:o.y}));
   tag(s,'forkLands',pin.at);
-  if(distance(hero,pin.at)<.76&&!s.motion?.dash){injure(s,hero,'가시가 땅을 갈랐다. 갈래 그림자가 선 자리를 벗어나면 피할 수 있다.','thorn');}
+  if(distance(hero,pin.at)<FORK_RADIUS&&!s.motion?.dash){injure(s,hero,'가시가 땅을 갈랐다. 갈래 그림자가 선 자리를 벗어나면 피할 수 있다.','thorn');}
   break;
  case 'forkGround':
   if(pin.hooked)loose(s,notify,'고리를 매기 전에 줄이 풀렸다.');
