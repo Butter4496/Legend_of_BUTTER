@@ -1,6 +1,6 @@
 import {puzzleId,nextPuzzle,puzzleNames} from './worldtree-relic-trials.js?v=flow331';
 import {APPLE_CAPACITY} from './worldtree-orchard.js?v=lane336';
-import {screenTravel} from './worldtree-screen-travel.js?v=seam335';
+import {screenTravel} from './worldtree-screen-travel.js?v=passage359';
 import {relicBossView,relicTrialId,relicUseTool,RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=weave339';
 import {dashRecovery,REFINEMENTS} from './worldtree-treasure-growth.js?v=weave339';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';

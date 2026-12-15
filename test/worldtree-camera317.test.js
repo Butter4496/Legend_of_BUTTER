@@ -71,9 +71,9 @@ test('departure capture occurs only when an actual step can finish next to a doo
  assert.ok(departureSnapshot(s,m,s.motion.duration-5e-9),'capture uses the same landing epsilon as tick');
  tick(s,.1);tick(s,.1);assert.equal(s.scene,'hub');
 });
-test('normal neighboring field and dungeon rooms scroll, while doors, special transfers and reduced motion fade',()=>{
+test('connected roads scroll, dungeon gates use separate thresholds and reduced motion fades',()=>{
  const a=map(),b=map('next'),door={face:'right',road:true};assert.equal(travelKind(a,b,door),'slide');
- assert.equal(travelKind({...a,relicDungeon:{id:'bow'}},{...b,relicDungeon:{id:'bow'}},{face:'up'}),'slide');
+ assert.equal(travelKind({...a,relicDungeon:{id:'bow'}},{...b,relicDungeon:{id:'bow'}},{face:'up',relicDoor:true,arrive:{x:12,y:13}}),'passage');
  for(const d of [{face:'up'}, {...door,groundEntry:true},{...door,trace:true},{...door,transfer:'stairs'},null])assert.equal(travelKind(a,b,d),'fade');
  assert.equal(travelKind(a,b,door,true),'fade');
 });

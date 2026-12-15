@@ -7,8 +7,28 @@ export function departureSnapshot(s,map,seconds=0,force=false){
  return structuredClone(s);
 }
 export function travelKind(from,to,door,quiet=false){
- if(quiet||!door||door.transfer||door.groundEntry||door.trace)return 'fade';
- return door.road||from.relicDungeon&&from.relicDungeon.id===to.relicDungeon?.id?'slide':'fade';
+ if(quiet||!door||door.trace)return 'fade';
+ if(door.transfer&&!['stairs','secretStairs','relicVisit'].includes(door.transfer))return 'fade';
+ if(door.road&&!door.groundEntry&&!door.transfer)return 'slide';
+ // A gate inside a dungeon can lead to a completely different part of
+ // another room. Its two thresholds have independent local coordinates.
+ return door.arrive&&DIRECTIONS[door.face]?'passage':'fade';
+}
+const smooth=t=>t*t*(3-2*t);
+export function passageFrame(amount,view,point,face){
+ const arriving=amount>=.5;
+ const u=Math.min(1,(arriving?1-amount:amount)/.46);
+ const dark=smooth(Math.max(0,(u-.24)/.76));
+ const [dx,dy]=DIRECTIONS[face];
+ // Departure already reached the door during the last simulation step.
+ // On arrival the saved position is normally one tile inside the room.
+ const distance=arriving?-u:.42*u;
+ const at={
+  x:view.offsetX+(point.x+.5+dx*distance)*view.tile,
+  y:view.offsetY+(point.y+.88+dy*distance-.055*Math.sin(u*Math.PI*2)**2)*view.tile,
+  tile:view.tile*(1-.16*dark)
+ };
+ return {at,dark,opacity:1-dark*dark,seconds:.15*(arriving?2-u:u)};
 }
 export function travelOffsets(face,amount,w,h){
  const [x,y]=DIRECTIONS[face]??[0,1];
@@ -39,6 +59,19 @@ export function screenTravel(canvas,renderer,{scene,point,quiet=()=>false}){
    const a={x:fromView.offsetX+(fromPoint.x+.5)*fromView.tile,y:fromView.offsetY+(fromPoint.y+.88)*fromView.tile,tile:fromView.tile};
    const b=ready?{x:toView.offsetX+(toPoint.x+.5)*toView.tile,y:toView.offsetY+(toPoint.y+.88)*toView.tile,tile:toView.tile}:a;
    renderer().travelPlayer(c,ready?to:from,{x:a.x+(b.x-a.x)*amount,y:a.y+(b.y-a.y)*amount,tile:a.tile+(b.tile-a.tile)*amount},ready?seconds:0);
+  }else if(type==='passage'){
+   const arriving=amount>=.5;
+   const state=arriving?to:from;
+   const pose=passageFrame(amount,arriving?toView:fromView,arriving?toPoint:fromPoint,arriving?to.face:face);
+   c.drawImage(arriving?next:old,0,0,w,h);
+   c.save();
+   c.globalAlpha=pose.opacity;
+   // Continue the current footfall instead of replaying its first cel.
+   const m=state.motion;
+   const elapsed=!arriving&&m?.duration ? Math.min(1,Math.max(0,(state.clock-m.start)/m.duration)):0;
+   if(pose.opacity>0)renderer().travelPlayer(c,state,pose.at,pose.seconds+.15*elapsed);
+   c.globalAlpha=pose.dark;c.fillStyle='#141221';c.fillRect(0,0,w,h);
+   c.restore();
   }else{
    c.drawImage(ready&&amount>=.5?next:old,0,0,w,h);
    c.fillStyle='#353745';c.globalAlpha=ready?1-Math.abs(2*amount-1):0;c.fillRect(0,0,w,h);c.globalAlpha=1;
@@ -59,22 +92,29 @@ export function screenTravel(canvas,renderer,{scene,point,quiet=()=>false}){
    for(const c of [overlay,old,next]){c.width=Math.max(1,Math.floor(w*density));c.height=Math.max(1,Math.floor(h*density));}
    const from=before.state,map=scene(from.scene),destination=scene(s.scene),door=from.motion?.exit??map.exits.filter(e=>e.to===s.scene).sort((a,b)=>Math.hypot(a.x-before.point.x,a.y-before.point.y)-Math.hypot(b.x-before.point.x,b.y-before.point.y))[0];
    const type=before.fallback?'fade':travelKind(map,destination,door,quiet()),face=door?.face??from.face??s.face;
-   if(type==='slide')renderer()(from,trial,{view:{tile:before.view.tile,left:-before.view.offsetX/before.view.tile,top:-before.view.offsetY/before.view.tile},hidePlayer:true,exit:door});
+   if(type!=='fade')renderer()(from,trial,{view:{tile:before.view.tile,left:-before.view.offsetX/before.view.tile,top:-before.view.offsetY/before.view.tile},hidePlayer:true,exit:door});
    old.getContext('2d').drawImage(canvas,0,0,old.width,old.height);
    trip={w,h,density,type,face,amount:0,seconds:0,ready:false,from,to:s,fromView:before.view,fromPoint:before.point};
    overlay.hidden=false;stage.dataset.screenTravel='loading';draw();
   },
   arrive(s,trial){
    if(!trip)return renderer()(s,trial);
-   const view=renderer()(s,trial,{hidePlayer:trip.type==='slide'});
+   const view=renderer()(s,trial,{hidePlayer:trip.type!=='fade'});
    next.getContext('2d').drawImage(canvas,0,0,next.width,next.height);
-   Object.assign(trip,{to:s,toView:view,toPoint:point(s),ready:true,duration:trip.type==='fade'?.28:Math.max(.3,Math.min(1.15,(DIRECTIONS[trip.face]?.[0]?trip.w:trip.h)/view.tile/15))});
+   const span=DIRECTIONS[trip.face]?.[0]?trip.w:trip.h;
+   const duration=trip.type==='passage' ? .44 : trip.type==='fade' ? .28 : Math.max(.3,Math.min(1.15,span/view.tile/15));
+   Object.assign(trip,{to:s,toView:view,toPoint:point(s),ready:true,duration});
    stage.dataset.screenTravel=trip.type+'-'+trip.face;draw();return view;
   },
   frame(seconds,trial){
    if(!trip)return false;
    if(trip.w!==canvas.clientWidth||trip.h!==canvas.clientHeight){release();return false;}
-   if(trip.ready){trip.seconds+=Math.max(0,Math.min(.1,seconds));trip.amount=Math.min(1,trip.seconds/trip.duration);}
+   if(trip.ready){
+    trip.seconds+=Math.max(0,Math.min(.1,seconds));
+    // Even at low frame rates paint one fully dark frame before revealing the exit.
+    if(trip.type==='passage'&&trip.amount<.5)trip.seconds=Math.min(trip.seconds,trip.duration/2);
+    trip.amount=Math.min(1,trip.seconds/trip.duration);
+   }
    if(trip.amount>=1){const state=trip.to;release();renderer()(state,trial);return false;}
    draw();return true;
   },
