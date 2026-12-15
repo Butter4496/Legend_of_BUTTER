@@ -1,3 +1,4 @@
+import {butterExpression} from './worldtree-butter-expression.js?v=smile364';
 import {fragments} from './worldtree-interior-details.js?v=bloom337';
 import {miniature} from './worldtree-field-miniatures.js?v=petal334';
 import {cargoLayer,docket} from './worldtree-cargo-art.js?v=bloom337';
@@ -247,6 +248,7 @@ function butter(c,s,art,p,quiet,offered){
  if(step){c.translate(x+step.x,y+step.y);c.rotate(step.angle);c.translate(-x,-y);}
  try{
  const options={size:BUTTER_WORLD_SIZE,sourceLayout:art.butterLayout,quiet,focus:s.focus,moving:stride.moving&&!step?.settling,walkPhase:step?.phase??stride.phase,walkWeight:step?.weight??0,hurt:s.clock<s.immuneUntil,attack:shooting?SLING_POSE_DURATION-age:casting?.23-(s.clock-s.castAt):0,attackFrames:emptyPoses};
+ options.expression=butterExpression(s,{offered,action:swing||shooting||casting,moving:stride.moving});
  if(s.worn&&s.dungeons)c.globalAlpha*=.57;
  if(!offered&&s.finisher){drawFinisher(c,s,art,p,x,y,{...options,quiet});return;}
  const release=!offered&&hoodRelease(s);

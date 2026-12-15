@@ -1,3 +1,4 @@
+import {drawExpression} from './worldtree-butter-expression.js?v=smile364';
 import {stepSample,stepFrames} from './worldtree-butter-model.js?v=bounce356';
 import {butterBlinks,blinkingSteps} from './worldtree-butter-blink.js?v=bounce356';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
@@ -60,6 +61,7 @@ export function drawButter(c, atlas, x, feet, face, clock, options={}, frame=but
  drawCharacterFrame(c, closed??sheet, closed&&!extra?4:columns, frame.sample?.index??(closed?pose-2:pose), row,
   left,top,width,height,
   sourceLayout?{clock,quiet,smooth:sourceLayout.smooth??false,sourceHeight:sourceLayout.height??sourceLayout.cell}:null);
+ if(options.expression)drawExpression(c,options.expression,sourceLayout,frame,row,!!closed||(pose===1&&!!sourceLayout?.frames));
  c.restore();
 }
 
