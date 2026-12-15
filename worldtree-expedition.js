@@ -6,7 +6,9 @@ export function restoreExpedition(data,owned){
  const legacy=!data.expedition,staff=owned.includes('staff');
  const travelled=owned.length>1||data.scene&&data.scene!=='witch'||data.seen?.includes?.('hub')||
   data.scene==='witch'&&data.p?.x>=THICKET.x;
- return {bloom:staff&&(legacy?!!travelled:data.expedition.bloom===true)};
+ const formerMill=legacy?owned.includes('sword')||data.scene==='lake'||data.seen?.includes?.('lake'):data.expedition.formerMill===true;
+ return {bloom:staff&&(legacy?!!travelled:data.expedition.bloom===true),
+  ...(formerMill&&owned.includes('bow')&&!data.latches?.includes?.('main')?{formerMill:true}:{})};
 }
 export const THICKET={x:17,y:9,top:8,bottom:12};
 export const BUD={x:12,y:9};
@@ -31,4 +33,21 @@ export function bloom(s,face,notify){
  if(!test){s.expedition.bloom=true;s.revision++;}
  notify(s,test?'꽃이 고개를 들었다. 울타리 속에도 같은 꽃망울이 있다.':'꽃이 피자 길을 감싸던 가시가 풀렸다.',2.1);
  return true;
+}
+
+// The near bank is a place to explore. Only its far-side return can bypass
+// the gap, and that latch has to be released from the bridge itself.
+export const millOpen=s=>!s.expedition||s.latches.has('main')||!!s.expedition.formerMill;
+export const wheelBarrier=(s,p)=>s.scene==='works'&&!millOpen(s)&&p.x===1&&(p.y===5||p.y===6);
+export function equipmentLock(s,door){
+ if(s.expedition){
+  if(s.scene==='witch'&&door.to==='hub')return !s.expedition.bloom||!s.owned.includes('staff');
+  if(s.scene==='works'&&door.to==='millRace')return !millOpen(s);
+  if(door.to==='gallery'){
+   if(s.scene==='entry')return !s.latches.has('practice');
+   if(s.scene==='cache'||s.scene==='netiStore')return false;
+  }
+  if(s.scene==='gallery'&&door.to==='netiStore')return !s.rig.compass;
+ }
+ return !!door.needs&&!s.owned.includes(door.needs);
 }

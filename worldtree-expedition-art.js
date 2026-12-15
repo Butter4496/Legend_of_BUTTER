@@ -1,5 +1,6 @@
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
-import {THICKET,BUD} from './worldtree-expedition.js?v=grove367';
+import {SPAN} from './worldtree-journey-world.js?v=gather341';
+import {THICKET,BUD,millOpen} from './worldtree-expedition.js?v=grove367';
 
 const unit=n=>Math.min(1,Math.max(0,n)),ease=n=>n*n*(3-2*n);
 const X=p=>32*p.x+16,Y=p=>32*p.y+17;
@@ -78,8 +79,59 @@ function flare(c,s,e,quiet){
  }
  c.restore();
 }
+function millLock(c,s,quiet){
+ const open=millOpen(s),wake=s.events.findLast(e=>e.type==='wheelWake');
+ const age=wake?s.clock-wake.t:4;
+ const lift=open?quiet?1:ease(unit((age-.15)/.68)):0;
+ c.save();c.translate(47,192);
+ const b=brush(c);
+ // Two separate leaves retract into the river banks, clearing both rows.
+ for(const side of [-1,1]){
+  c.save();c.scale(1,side);
+  b.box(-9,28,18,10,3,'#796079',line,1);
+  b.box(-7,30,14,4,1,'#c0adc3');
+  b.oval(0,31,2.4,2.1,open?'#a9efbc':'#ffc16f',line,.8);
+  const h=30*(1-lift);
+  if(h>.5){
+   b.box(-6,30-h,12,h,1,'#55485f',line,1.2);
+   b.box(-4,30-h,2,h,.7,'#b08883');
+   for(let y=6;y<h;y+=8)b.box(-7,31-y,14,4,1.1,'#ac96a6','#4c354e',.76);
+  }
+  c.restore();
+ }
+ if(lift<1){
+  c.save();c.translate(0,-lift*33);c.scale(1-lift*.5,1-lift*.5);
+  b.oval(0,0,13,13,'#ce8955','#613f50',1.1);
+  b.oval(0,0,10.5,10.5,'#fff3d3','#744556',1);
+  for(let k=0;k<12;k++){c.rotate(Math.PI/6);b.box(-.55,7.5,1.1,2,.4,'#8b5860');}
+  c.rotate(lift*3);b.path('M-5 -3L0 0L5 -7',null,'#684355',1.8);b.oval(0,0,1.6,1.6,'#eb8869');
+  c.restore();
+ }
+ if(open&&!quiet&&age<2.4){
+  const u=age%1;
+  for(let k=0;k<5;k++)b.oval(-14+u*35,17-k*8+2*Math.sin(5*k+u*5),3*(1-u),1.5,'#d9f9fd');
+ }
+ c.restore();
+}
+// Matching feather inlays denote the two firm lips of a four-tile leap.
+// No heading is implied. They stay visible even before Butter has the Bow.
+export function wingInlay(c,x,y){
+ c.save();c.translate(x,y);const b=brush(c);
+ b.oval(0,1,10,5,'#492e5159');
+ for(const side of [-1,1]){
+  c.save();c.scale(side,1);
+  b.path('M1 2Q2 -2 9 -5Q10 -2 7 -1L8 0Q5 4 1 3Z','#fff0c6','#8b5c4c',.72);
+  b.path('M2 2L6 -1',null,'#cf9153',.8);c.restore();
+ }
+ b.oval(0,1,1.9,2.8,'#ffcd70','#8b5c4c',.75);c.restore();
+}
 export function expeditionFloor(c,s,quiet){
  if(!s.expedition)return;
+ if(s.scene==='works')millLock(c,s,quiet);
+ if(s.scene==='gallery'&&!s.latches.has('practice')){
+  for(const x of [SPAN.left,SPAN.right])wingInlay(c,32*x+16,SPAN.lane*32+16);
+ }
+ if(s.scene==='entry'&&!s.latches.has('main'))wingInlay(c,12*32+16,10*32+15);
  if(s.scene==='witch'){
   hedge(c,s,quiet);
   const test=s.events.findLast(e=>e.type==='flowerTest');

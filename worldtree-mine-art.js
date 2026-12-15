@@ -71,7 +71,6 @@ export function mineFloor(c,map,art){
   for(const [col,dir] of [[SPAN.left,1],[SPAN.right,-1]]){
    const x=(col+.5)*T+dir*11,y=(SPAN.lane+.5)*T;
    box(c,x-3,y-14,6,28,iron);for(const d of [-9,8]){box(c,x-4,y+d-2,8,4,copper);box(c,x-2,y+d-2,4,2,gold);}
-   for(const n of [8,15])stroke(c,[[x-dir*(n+3),y-4],[x-dir*n,y],[x-dir*(n+3),y+4]],'#e5c48b',2);
   }
  }
 }

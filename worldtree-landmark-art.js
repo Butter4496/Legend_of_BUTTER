@@ -77,10 +77,6 @@ function cartRuts(c,used){
   stroke(c,groove,'#a99370',2);stroke(c,groove.map(([x,y])=>[x+1,y+1]),'#d8c597',1);
  }c.restore();
 }
-function bowCut(c,x,y,dir){
- const [a,b]=xy(x,y);
- for(const k of [0,5])stroke(c,[[a-dir*(3+k),b-3],[a+dir*(2-k),b],[a-dir*(3+k),b+3]],'#c5aa78',2);
-}
 function wedge(c,x,y){
  const [a,b]=xy(x,y);polygon(c,[[a-8,b+6],[a+1,b+1],[a+7,b+1],[a+3,b+5],[a-7,b+9]],'#70695f','#847a66');
  stroke(c,[[a-7,b+9],[a+2,b+5],[a+6,b+2]],'#d8c199',2);
@@ -116,7 +112,6 @@ export function localBearings(c,s,quiet){
  if(s.scene==='entry')controlLine(c,s,quiet);
  if(s.scene==='refuge')footprints(c,refugees,16,'#817969');
  if(s.scene==='ashmarket'&&!s.owned.includes('rope'))footprints(c,woodsmoke,19,'#a39682');
- if(s.scene==='gallery'&&!s.latches.has('practice')){bowCut(c,SPAN.left,SPAN.lane,1);bowCut(c,SPAN.right,SPAN.lane,-1);}
  if(s.scene==='lake'&&!s.water.spring){ripples(c,7,4.12);ripples(c,18.85,9.62);}
  if(s.scene==='witch'&&!s.water.rubble)wedge(c,11,3.62);
  if(SLUICES[s.scene]){const rail=SLUICES[s.scene],at=rail.groove[s.water[s.scene]];if(s.water[s.scene]<rail.groove.length-1)wedge(c,at.x-.26,at.y+.3);}

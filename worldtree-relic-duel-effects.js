@@ -1,3 +1,4 @@
+import {wingInlay} from './worldtree-expedition-art.js?v=grove367';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {rift,anchorRing} from './worldtree-vault-details.js?v=vault360';
 import {RELIC_FX_COLORS as colors,relicAttackWarning,relicHazardGround,relicChargeAir,relicProjectile,relicReleaseAir,relicImpactAir} from './worldtree-relic-telegraph-art.js?v=weave339';
@@ -56,6 +57,7 @@ export function relicDeviceGround(c,s,device,lit,quiet){
     b.oval(u-1,-6,1.7,2,'#ffe2aa');
    }
    c.restore();
+   if(s.expedition)wingInlay(c,x,y);
    for(const a of [-8,0,9])ellipse(c,tx+a,ty+10,3,1.4,'#ffe8b3');
   }else if(lit)cord(c,[x,y+5],[tx,ty+5],'#e2c28d',2);
  }else if(tool==='rope'){

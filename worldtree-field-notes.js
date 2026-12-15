@@ -39,7 +39,7 @@ export function fieldNote(s,map,taut){
   case 'hub':return r.ending?'광장에 햇빛이 돌아왔어.':s.veil.latch?'왕궁의 천막이 늪에서 보던 천이랑 닮았어.':'사람들이 오가던 광장이야. 요즘은 수레 자국만 남았어.';
   case 'southwall':return '돌길이 흙길로 바뀌는 데서 작은 발자국이 뒤섞여.';
   case 'freightCut':return '물소리 사이로 쇠바퀴 구르는 소리가 섞여.';
-  case 'works':return s.latches.has('main')?'멎어 있던 물레에서 물방울이 튀어.':'두 작업구의 사슬이 땅속에서 연결돼 있어.';
+  case 'works':return s.latches.has('main')||s.expedition.formerMill?'멎어 있던 물레에서 물방울이 튀어.':'두 작업구의 사슬이 땅속에서 연결돼 있어.';
   case 'entry':return clockNote(s,taut);
   case 'cache':return s.rig.docked?'하역장 저울에 실린 광차가 문을 받치고 있어.':'낡은 선로 위에 바퀴가 한 쌍뿐이야. 바닥에 난 자국은 두 갈래인데.';
   case 'netiHut':case 'netiStore':return '아주 큰 생활 도구 사이에 손바닥만 한 장난감이 남았어.';

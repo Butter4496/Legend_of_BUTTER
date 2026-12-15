@@ -1,5 +1,5 @@
 import {fieldNote,clockNote} from './worldtree-field-notes.js?v=journal367';
-import {restoreExpedition,briars,behindThicket,fireflower,bloom} from './worldtree-expedition.js?v=grove367';
+import {restoreExpedition,equipmentLock,wheelBarrier,briars,behindThicket,fireflower,bloom} from './worldtree-expedition.js?v=grove367';
 import {castHook,cancelHook,advanceHook,takeGathered} from './worldtree-rope-combat.js?v=gather341';
 import {resumeRelay} from './worldtree-relic-relay.js?v=var330';
 import {packCargo,shearBriar,restoreCargo,cargoAt,cargoSolid,cargoPrompt,cargoHint,resetBox,pushBox,pouch,paired,west,east,mill,millApple} from './worldtree-cargo.js?v=lane336';
@@ -33,7 +33,7 @@ import {CAVES,geology,packGeology,inScree,looseGround,onSlab,glideStone,slabPosi
 import {trailState,packTrails,travelTrail,trailSolid,trailJump,trailInteract,trailLead,freightGap,lostWalk,streamWidth,streamDistance} from './worldtree-journey-trails.js?v=gather341';
 import {WALK_SECONDS,DIRECTIONS,dist,same,shift} from './worldtree-world.js?v=relic23';
 import {alongPassage,roadVergeAt} from './worldtree-passages.js?v=lane336';
-import {SCENES,START,PROLOGUE,TREASURES,TRANSMISSIONS,SLUICES,lakeFloodCell,FORD,WINCH,YARD,CONNECTIONS,gapAt,roadKey} from './worldtree-journey-world.js?v=gather341';
+import {SCENES,START,PROLOGUE,TREASURES,TRANSMISSIONS,SLUICES,lakeFloodCell,FORD,WINCH,YARD,CONNECTIONS,SPAN,gapAt,roadKey} from './worldtree-journey-world.js?v=gather341';
 import {waterworks,freeWater,sluiceLift,fordGap,fordJump,waterSolid,pushStone,weightPrompt,weightHint,weightLead,visitSpirit,mistPrompt,inspectMist} from './worldtree-river.js?v=gather341';
 import {hurtFoe,clearedFoes,patrolDefeats,renewPatrol,foePosition,walkBodyInWay,enterField,advanceField,settleDashLanding,swordStrike,swordCleave,staffStrike} from './worldtree-journey-combat.js?v=gather341';
 import {returnLanding,finishLanding} from './worldtree-touchdown.js?v=return262';
@@ -150,7 +150,7 @@ export function game(raw,{campaign=false}={}){
  let scene=(owned.length||dungeons&&SCENES[data.scene]?.relicDungeon?.id==='staff')&&Object.hasOwn(SCENES,data.scene)?data.scene:START.scene;
  if(scene==='netiStore'&&!rig.compass)scene='netiHut';
  if((scene==='netiCave'||scene==='netiHut')&&!rig.docked)scene='cache';
- if(['gallery','serviceHall'].includes(scene)&&!owned.includes('bow'))scene='cache';
+ if((scene==='serviceHall'||scene==='gallery'&&!expedition)&&!owned.includes('bow'))scene='cache';
  if((scene==='lake'||scene==='hearth'||CAVES[scene])&&!owned.includes('bow'))scene='falls';
  if((scene==='hearth'||CAVES[scene])&&!water.spring)scene='lake';
  if(['refuge','ashmarket','stackroom','witchCourt','belfry','dispensary'].includes(scene)&&!water.rubble)scene='witch';
@@ -225,6 +225,7 @@ export function game(raw,{campaign=false}={}){
  // stranded on the far side of an unopened passage.
  const unsafe=at=>blocked(s,at)||behindThicket(s,at)||
   map.relicDungeon?.passage&&at.x>=16&&!passageOpen(s,map.relicDungeon)||
+  s.scene==='gallery'&&!has(s,'bow')&&at.x>SPAN.left||
   s.scene==='entry'&&at.y<6&&!s.latches.has('main');
  if(unsafe(s.p))s.p={...spawn};
  const cp=data.checkpoint;
@@ -285,7 +286,7 @@ export function gateOpen(s,at=s.clock){
  return (!s.motion&&same(s.p,gate.plate))||at<=s.doorUntil;
 }
 export function exitLocked(s,door){
- if(s.expedition&&door.needs==='staff'&&s.scene==='witch'&&!s.expedition.bloom)return true;
+ if(equipmentLock(s,door))return true;
  const room=SCENES[s.scene].relicDungeon;
  if(room?.part==='boss'&&s.relicBoss?.hp&&s.relicBoss.round>0&&!door.relicVictory)return true;
  if(s.expedition&&room){
@@ -312,11 +313,16 @@ export function exitLocked(s,door){
  if(door.rig==='compass'&&compassOpening(s)<1)return true;
  if(door.trace&&!s.rig.open)return true;
  if(door.root==='retreat'&&retreatOpening(s)<1)return true;
- return !!((door.needs&&!has(s,door.needs))||(door.latch&&!s.latches.has(door.latch))||(door.water&&sluiceLift(s,door.water)<1)||(door.witch&&!s.witch[door.witch])||(door.veil&&!s.veil[door.veil])||(door.court&&!s.court[door.court])||(door.root&&!s.root[door.root])||(door.trail&&!s.trails[door.trail])||(door.bridge&&!s.witch.ties.has(door.bridge)));
+ return !!((door.latch&&!s.latches.has(door.latch))||(door.water&&sluiceLift(s,door.water)<1)||(door.witch&&!s.witch[door.witch])||(door.veil&&!s.veil[door.veil])||(door.court&&!s.court[door.court])||(door.root&&!s.root[door.root])||(door.trail&&!s.trails[door.trail])||(door.bridge&&!s.witch.ties.has(door.bridge)));
 }
 function worldBlocked(s,p,arrival,jumping,airborne){
  const map=SCENES[s.scene],prop=propAt(map,p);if(!floor(map,p)||briars(s,p)||cargoSolid(s,p)||relicBlocks(s,map,p,jumping,airborne)||prop&&prop.kind!=='grass'&&activeProp(s,prop)||cragSolid(s,p)||archiveSolid(s,p)||looseGround(s,p)||screenSolid(s,p)||aidSolid(s,p)||yardSolid(s,p)||trailSolid(s,p,jumping,airborne)||mineBlocked(s,p,jumping,airborne)||waterSolid(s,p,jumping,airborne)||witchSolid(s,p)||wardAt(s,p)||rootsSolid(s,p,jumping,airborne)||forkSolid(s,p)||prismSolid(s,p)||secretSolid(s,p,jumping))return true;
- if(map.gate&&same(map.gate.p,p)&&!gateOpen(s,arrival))return true;
+ if(map.gate&&same(map.gate.p,p)){
+  if(!gateOpen(s,arrival))return true;
+  if(s.expedition&&map.gate.id==='main'&&!s.latches.has('main')&&
+   (!jumping||!has(s,'bow')||!returnLineTaut(s)))return true;
+ }
+ if(wheelBarrier(s,p))return true;
  const door=doorAt(map,p);return !!door&&exitLocked(s,door);
 }
 export function blocked(s,p,arrival=s.clock,jumping=false){return worldBlocked(s,p,arrival,jumping,s.leap);}
@@ -351,7 +357,7 @@ function enter(s,door){
  s.checkpoint={...s.p};renewPatrol(s,s.scene);populateField(s);
  if(s.scene==='palaceGarden')s.court.inside=true;
  if(door.finish&&!s.returned){
-  s.returned=true;cue(s,'돌진으로 시간문을 뚫자 멎었던 물레가 돌아간다. 폭포 소리가 들린다.',3.2);return;
+  s.returned=true;event(s,'wheelWake',{life:2.5});cue(s,'돌진으로 시간문을 뚫자 멎었던 물레가 돌아간다. 폭포 소리가 들린다.',3.2);return;
  }
  if(SCENES[s.scene].relicDungeon){cue(s,SCENES[s.scene].name,2);return;}
  if(first&&secretId(s.scene)){cue(s,secretLead(s)[1],4.2);return;}
@@ -374,6 +380,10 @@ function lockedText(s,p){
  const seal=propAt(SCENES[s.scene],p);if(seal?.kind==='secretSeal'&&!s.secrets.found.has(seal.secret))return SECRET_CLUES[seal.secret].observation;
  if(secretSolid(s,p))return secretLead(s)?.[1];
  const door=doorAt(SCENES[s.scene],p);
+ if(wheelBarrier(s,p))return '물레가 멎었다. 빗장에 달린 시계에서 쇠사슬이 땅속으로 이어진다.';
+ if(s.scene==='entry'&&door?.to==='gallery')return '접힌 계단 끝이 정비교의 손잡이에 매달렸다.';
+ if(s.expedition&&s.scene==='gallery'&&gapAt(p))return p.y===SPAN.lane?'틈 양쪽에 같은 깃털이 새겨져 있다.':'발밑이 부서져 내린다. 맞은편에 황동 테두리를 두른 턱이 보인다.';
+ if(s.scene==='gallery'&&door?.to==='netiStore')return '나무문 너머에 커다란 살림살이가 보인다. 빗장은 집 안쪽에 있다.';
  if(door?.secretReturn)return '계단의 빗장이 안쪽 보물 받침대와 이어져 있다.';
  if(door?.relicBack)return '받침대가 올라오며 계단이 접혔다. 옆방에서 바람이 불어온다.';
  if(door?.relicKey&&door.needs&&!has(s,door.needs)&&s.dungeons?.keys.has(door.needs))return '서쪽 회랑 너머에 있는 보물이 이 문과 짝을 이룬다.';
@@ -587,7 +597,9 @@ function finishStep(s){
  pickGold(s,map,cue);checkTether(s,cue);trailYarn(s,cue);escapedGaze(s,cue);rootStep(s,cue);
  const gate=map.gate;
  if(gate&&same(s.p,gate.p)&&!s.latches.has(gate.id)){
-  s.latches.add(gate.id);event(s,'latch',{at:gate.p});cue(s,gate.id==='main'?'문 안쪽 빗장이 풀렸다. 계단이 지상으로 이어진다.':gate.id==='secretBow'?'시간문이 안쪽 빗장에 걸렸다. 북쪽 받침대의 고무줄 문양이 빛난다.':'건넜다! 건너편 통로가 처음 본 철문 앞으로 이어진다.');
+  s.latches.add(gate.id);
+  if(gate.id==='main'&&s.expedition)delete s.expedition.formerMill;
+  event(s,'latch',{at:gate.p});cue(s,gate.id==='main'?'문 안쪽 빗장이 풀렸다. 계단이 지상으로 이어진다.':gate.id==='secretBow'?'시간문이 안쪽 빗장에 걸렸다. 북쪽 받침대의 고무줄 문양이 빛난다.':'건넜다! 건너편 통로가 처음 본 철문 앞으로 이어진다.');
  }
  const door=doorAt(map,s.p);
  if(door&&(door.groundEntry||door.face===m.face)){enter(s,door);return;}

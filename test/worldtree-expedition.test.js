@@ -106,3 +106,60 @@ test('a legacy traveller already in an east room can return without receiving a 
   assert.deepEqual(progress(resume(s)),progress(s));
  }
 });
+
+const road=(s,to)=>SCENES[s.scene].exits.find(d=>d.to===to);
+const locked=(s,to)=>exitLocked(s,road(s,to));
+const atMine=(scene,x,y,bow=true,extra={})=>loadCampaign({
+ v:1,expedition:{bloom:true},scene,p:{x,y},face:scene==='gallery'?'right':'up',
+ owned:items.slice(0,bow?2:1),equipped:bow?'bow':'staff',rig:{open:true},...extra
+});
+test('a visitor can see the gap, but cannot enter the buried house backwards or reload across it',()=>{
+ const yard=atMine('cache',21,7,false);
+ assert.ok(!locked(yard,'gallery'));
+ steps(yard,'right');assert.equal(yard.scene,'gallery');
+ for(const s of [resume(yard),atMine('gallery',18,8,false,{checkpoint:{x:14,y:8}})]){
+  assert.equal(s.scene,'gallery');
+  assert.ok(s.checkpoint.x<=9&&s.p.x<=9);
+  assert.ok(locked(s,'netiStore'));
+  assert.ok(!locked(s,'cache'));
+  const area=walkable(s);
+  assert.ok(area.has('9,8')&&!area.has('13,8'));
+ }
+ let s=atMine('gallery',9,8);
+ assert.ok(!walk(s,'right'));assert.ok(locked(s,'entry'));
+ assert.ok(use(s));wait(s,6);assert.ok(resume(s).p.x<=9);
+ wait(s,30);assert.equal(s.p.x,13);assert.ok(locked(s,'entry'));
+ steps(s,'right',2);interact(s);wait(s,60);
+ s=resume(s);
+ assert.ok(!locked(s,'entry')&&walkable(s).has('9,8'));
+});
+test('neither an idle bow nor a side return can take the place of dashing through the clock',()=>{
+ for(const bow of [false,true]){
+  const s=atMine('works',2,5,bow);
+  assert.ok(locked(s,'millRace'));
+  for(const y of [5,6])assert.ok(blocked(s,{x:1,y},s.clock,true));
+  assert.ok(locked(resume(s),'millRace'));
+  const plate=atMine('entry',12,10,bow);
+  assert.ok(locked(plate,'gallery'));
+  if(bow){use(plate);wait(plate,30);assert.equal(plate.p.y,7);}
+  assert.ok(!plate.latches.has('main'));
+ }
+ for(const [route,lifted] of [[{latches:['practice']},true],[{trails:{oreChute:true}},false]]){
+  let s=atMine('entry',12,10,true,route);
+  assert.equal(!locked(s,'gallery'),lifted);
+  steps(s,'up',3);assert.ok(!walk(s,'up'));
+  assert.ok(!resume(s).latches.has('main'));
+  s=atMine('entry',12,10,true,route);
+  use(s);wait(s,7);assert.ok(!resume(s).latches.has('main'));wait(s,26);
+  assert.ok(s.latches.has('main'));assert.equal(s.p.y,6);
+  s=resume(s);assert.equal(s.latches.has('practice'),lifted);
+  steps(s,'up',4);assert.equal(s.scene,'works');
+  assert.ok(!locked(resume(s),'millRace'));
+ }
+});
+test('only a pre-expedition save beyond the old wheel keeps the old approach open',()=>{
+ const raw={v:1,scene:'works',seen:['lake'],owned:['staff','bow']};
+ const old=resume(loadCampaign(raw));
+ assert.ok(!locked(old,'millRace')&&!old.latches.has('main'));
+ assert.ok(locked(resume(loadCampaign({...raw,expedition:{bloom:true}})),'millRace'));
+});
