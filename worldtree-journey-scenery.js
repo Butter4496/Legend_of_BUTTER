@@ -402,11 +402,15 @@ export function surfaceBeyond(c,map,left,top,width,height,art={}){
 }
 
 export function erpin(c,art,x,feet,size,face,clock,role='worn',calm=0){
- size*=art.npcLayout?.scale??1;
- const dir={down:0,left:1,right:2,up:3}[face],idle=residentPose('erpin',clock);
+ size*=1.05*(art.npcLayout?.scale??1);
+ const dir={down:0,left:1,right:2,up:3}[face],cell=160,foot=146;
+ const idle=residentPose('erpin',clock);
+ // The crown stays in her hand throughout the offer, including blinks.
+ const row=role==='home'?[2,5,6][idle]
+  :role==='offer'&&calm>.60?(idle===1?7:3)
+  :[0,1,4][idle];
  residentShadow(c,x,feet,size);
- const row=role==='home'?idle:role==='offer'?6+(calm>.88?2:calm>.60?1:0):3+idle;
- drawActorFrame(c,art.queenHome,dir*64,row*64,64,64,Math.round(x-size/2),Math.round(feet-size*59/64),size,size,{clock,quiet:art.actorQuiet??true});
+ drawActorFrame(c,art.queenHome,dir*cell,row*cell,cell,cell,Math.round(x-size/2),Math.round(feet-size*foot/cell),size,size,{clock,quiet:art.actorQuiet??true,smooth:true});
 }
 export function threshold(c,map,door,locked){
  if(door.road&&!locked)return;

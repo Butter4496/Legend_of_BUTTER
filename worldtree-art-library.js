@@ -19,7 +19,7 @@ const paths={
  relicNetiGear:elias+'neti-arena299.png',
  relicShadyGear:elias+'shady-arena299.png',
  combatFx:'worldtree-plush/overhead186/effects.png',
- npcs:'worldtree-plush/native187/npcs.webp',
+ npcs:'worldtree-plush/residents363/npcs.webp',
  cloudpass:elias+'journey-cloudpass.webp?v=waystone45',companions:'worldtree-plush/cast203/journey-mountain-foes.webp',
  apothecary:elias+'journey-apothecary.webp?v=amberglass44',
  treasures:elias+'treasures.png?v=reliquary35',scenery:elias+'journey-scenery.png?v=canopies31',
@@ -27,7 +27,7 @@ const paths={
  opening:elias+'journey-story-plates.webp?v=storybook34',spirits:elias+'journey-spirits.webp?v=springwater40',
  small:'worldtree-plush/cast203/small-foes.webp',patrols:'worldtree-plush/cast203/journey-patrols.webp',witches:elias+'journey-witches.webp?v=amberglass44',
  town:elias+'journey-witch-town.png?v=knots27',ghosts:elias+'journey-ghosts.webp?v=mistweave43',
- court:elias+'journey-court.png?v=roseglass47',queenHome:elias+'journey-erpin-home.webp?v=roseglass47',
+ court:elias+'journey-court.png?v=roseglass47',queenHome:'worldtree-plush/residents363/erpin.webp',
  roots:elias+'journey-roots.png?v=roots30',village:elias+'journey-village.webp?v=canopies31',
  trail:elias+'journey-trails.webp?v=roadways32',foundry:elias+'journey-foundry.webp?v=foundry36',
  loomwork:elias+'journey-loomwork.webp?v=mistweave43',mire:elias+'journey-marshbanks.webp?v=mistweave43',yard:elias+'journey-switchyard.webp?v=switchyard42',lakeside:elias+'journey-spiritbanks.webp?v=springwater40',cavern:elias+'journey-cavern.webp?v=slate38',uros:elias+'journey-uros.webp?v=briar46',studies:elias+'treasure-studies.webp?v=reliquary35'
@@ -102,6 +102,7 @@ export function createArtLibrary(look){
     if(key==='steps'&&(sheet.naturalWidth!==stepFrames.length*model01.cell||sheet.naturalHeight!==model01.height*4))throw Error('Invalid walk atlas');
     if(key==='stroke'&&(sheet.naturalWidth!==extraCount*model01.cell||sheet.naturalHeight!==model01.height*4))throw Error('Invalid swing atlas');
     if(key==='npcs'&&(sheet.naturalWidth!==512||sheet.naturalHeight!==3840))throw Error('Invalid native NPC atlas');
+    if(key==='queenHome'&&(sheet.naturalWidth!==640||sheet.naturalHeight!==1280))throw Error('Invalid Erpin atlas');
     if(key==='relicCast'&&(sheet.naturalWidth!==512||sheet.naturalHeight!==768))throw Error('Invalid resident atlas');
     if(key==='ifritCombat'&&(sheet.naturalWidth!==512||sheet.naturalHeight!==512))throw Error('Invalid Ifrit combat atlas');
     if(Object.values(BOSS_WALK_SHEETS).includes(key)&&(sheet.naturalWidth!==640||sheet.naturalHeight!==640))throw Error('Invalid boss movement atlas');

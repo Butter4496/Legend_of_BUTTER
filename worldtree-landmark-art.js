@@ -171,7 +171,8 @@ export function nearbyToolMark(s){
    break;
   }
   case 'throneHall':
-   if(!s.owned.includes('crown')&&!s.worn&&near(12,5,2))return mark('shroud',12,5);
+   // Clear the queen's wings and leave the approach side free for Butter.
+   if(!s.owned.includes('crown')&&!s.worn&&near(12,5,2))return mark('shroud',p.x>12?10.25:12.75,5);
    break;
   case 'rootCellar':
    if(s.root.shown&&!s.root.cooled&&near(12,8))return mark('sword',12,8);
