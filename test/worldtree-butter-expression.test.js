@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {butterExpression,headTransform,drawExpression} from '../worldtree-butter-expression.js';
+import {drawButter} from '../worldtree-sprites.js';
 import {stepFrames,model01,extraCount,hands,walkingPosture,walkingArms,strokeBody} from '../worldtree-butter-model.js';
 import {paintPose} from '../tools/look348/poses.mjs';
 import {game,progress,snack} from '../worldtree-journey.js';
@@ -41,6 +42,46 @@ test('gift, healing and damage are timed independently of invincibility and unre
  assert.equal(butterExpression(state(.54,events)),'worried');
  assert.equal(butterExpression(state(.81,events,{immuneUntil:1.35})),null);
  drawExpression(null,'wink',model01,{},3);
+});
+test('G holds the same lids through both bites, mirrors the profile and fades the complete face once',t=>{
+ const noop=()=>{},gradient=()=>({addColorStop:noop});
+ function canvas(){
+  const surface={},alphas=[];
+  const ctx={canvas:surface,paths:[],layers:[],globalAlpha:1,
+   translate:noop,rotate:noop,scale:noop,ellipse:noop,beginPath:noop,stroke:noop,clearRect:noop,
+   createLinearGradient:gradient,createRadialGradient:gradient,
+   save(){alphas.push(this.globalAlpha)},restore(){this.globalAlpha=alphas.pop()},
+   fill(path){if(path)this.paths.push(path.d)},
+   drawImage(sheet){this.layers.push({sheet,alpha:this.globalAlpha})}
+  };
+  surface.getContext=()=>ctx;
+  return surface;
+ }
+ for(const [name,value] of Object.entries({document:{createElement:canvas},Path2D:class{constructor(d){this.d=d}}})){
+  const old=globalThis[name];
+  globalThis[name]=value;
+  t.after(()=>{if(old===undefined)delete globalThis[name];else globalThis[name]=old});
+ }
+ const atlas={naturalWidth:168*model01.columns},sourceLayout={...model01,design:'G'};
+ function render(face,expression,hurt=false,clock=.28){
+  const c=canvas().getContext('2d');
+  drawButter(c,atlas,84,200,face,clock,{sourceLayout,size:128,expression,hurt});
+  assert.equal(c.globalAlpha,1);
+  return c.layers;
+ }
+ const marks=layers=>layers[1].sheet.getContext('2d').paths;
+ const neutral=marks(render('down')),chew=render('down','chew');
+ assert.ok(neutral.length>0 && marks(chew).length>neutral.length);
+ assert.deepEqual(marks(chew),marks(render('down','nibble')));
+ assert.deepEqual(marks(chew),marks(render('down',null,false,1.6)));
+ const side=render('left','chew');
+ assert.equal(marks(side).length*2,marks(chew).length);
+ assert.equal(side[1].sheet,render('right','chew')[1].sheet);
+ assert.deepEqual(render('up','chew'),[{sheet:atlas,alpha:1}]);
+ const flash=render('down','chew',true);
+ assert.equal(flash.length,1);
+ assert.equal(flash[0].alpha,.6);
+ assert.deepEqual(flash[0].sheet.getContext('2d').layers,chew);
 });
 test('G and K facial details follow the actual atlas painter across steps, stops and both strike sheets',t=>{
  const old=globalThis.Path2D;globalThis.Path2D=class{rect(){}};

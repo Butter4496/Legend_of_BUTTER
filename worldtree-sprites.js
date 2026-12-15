@@ -48,6 +48,19 @@ export function butterFrame(x, feet, clock, {size = CELL, moving = false, walkPh
  return frame;
 }
 
+// On a hurt flash or under the shroud the cel must fade as a unit. Fading
+// each layer separately would show the open eye through a closed lid.
+let fadedCel;
+function fadeBuffer({cell,height}){
+ if(!globalThis.document?.createElement)return null;
+ if(!fadedCel){
+  const tile=document.createElement('canvas');
+  tile.width=cell;tile.height=height;
+  fadedCel=tile.getContext('2d');
+ }
+ fadedCel?.clearRect(0,0,cell,height);
+ return fadedCel;
+}
 export function drawButter(c, atlas, x, feet, face, clock, options={}, frame=butterFrame(x,feet,clock,options)) {
  const {hurt=false,sourceLayout=null,quiet=true}=options;
  const {pose,left,top,width,height}=frame;
@@ -58,10 +71,17 @@ export function drawButter(c, atlas, x, feet, face, clock, options={}, frame=but
  const sheet=extra||atlas,columns=extra?stepFrames.length:sourceLayout?.columns??9;
  const closed=sourceLayout?.frames&&row<3&&pose>=2&&pose<=5&&butterBlinks(clock)
   ?blinkingSteps(sheet,sourceLayout,atlas):null;
- drawCharacterFrame(c, closed??sheet, closed&&!extra?4:columns, frame.sample?.index??(closed?pose-2:pose), row,
-  left,top,width,height,
+ const faceG=sourceLayout?.design==='G'&&row<3;
+ const buffer=faceG&&c.globalAlpha<1?fadeBuffer(sourceLayout):null;
+ const target=buffer?{...frame,left:0,top:0,width:sourceLayout.cell,height:sourceLayout.height}:frame;
+ drawCharacterFrame(buffer??c, closed??sheet, closed&&!extra?4:columns, frame.sample?.index??(closed?pose-2:pose), row,
+  target.left,target.top,target.width,target.height,
   sourceLayout?{clock,quiet,smooth:sourceLayout.smooth??false,sourceHeight:sourceLayout.height??sourceLayout.cell}:null);
- if(options.expression)drawExpression(c,options.expression,sourceLayout,frame,row,!!closed||(pose===1&&!!sourceLayout?.frames));
+ if(options.expression||faceG)drawExpression(buffer??c,options.expression,sourceLayout,target,row,!!closed||(pose===1&&!!sourceLayout?.frames));
+ if(buffer){
+  c.imageSmoothingEnabled=true;
+  c.drawImage(buffer.canvas,left,top,width,height);
+ }
  c.restore();
 }
 

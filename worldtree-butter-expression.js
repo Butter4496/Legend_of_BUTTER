@@ -79,8 +79,38 @@ function line(c,d,color,w){
 function fill(c,d,color){
  c.fillStyle=color;c.fill(new Path2D(d));
 }
-function eye(c,mood,ink,skin,design,inner){
- const thick=design==='K'?2.45:design?2.08:2.3;
+// G's little hollow brows are part of the painted bangs. Keep the hair
+// partings on either side, and seat one soft tapered mark in each lock.
+function browsG(c,side,mood){
+ const hair=c.createLinearGradient(0,105,0,112);
+ hair.addColorStop(0,'#e7bba9');hair.addColorStop(.52,'#dfaf9e');hair.addColorStop(1,'#e4b5a5');
+ if(side){
+  fill(c,'M74.3 108 Q76 104 81.6 106.9 L82.8 111.8 Q79 111 77.6 110.4 Q74 110.4 74.3 108',hair);
+ }else{
+  fill(c,'M71.5 105.8 Q75 104.4 78.8 106.4 L78.6 112.3 Q73.4 112.3 71.4 109.5Z',hair);
+  fill(c,'M92.2 105.5 Q98.7 104.4 99.2 110.4 Q96.6 111.7 92.3 108.4Z',hair);
+ }
+ function brow(x,sign){
+  c.save();c.translate(x,mood==='wow'?107.6:109);c.scale(sign,1);
+  if(mood==='focus'||mood==='impact')c.rotate(.26);
+  if(mood==='worried'||mood==='ouch')c.rotate(-.27);
+  fill(c,'M-3 1.2 Q-.8 -1.6 2.5 -.55 Q3.3 .2 2.1 .65 Q-.5 -.2 -3 1.2Z','#915546');
+  c.restore();
+ }
+ if(side)brow(78.7,-1);
+ else{brow(75,1);brow(95.6,-1);}
+}
+// The open lash extends beyond the iris, especially in profile. The upper
+// edge of the lid follows the fringe, the lower edge follows the cheek.
+function lidG(c,side){
+ const shade=c.createLinearGradient(0,-8,0,5);
+ shade.addColorStop(0,'#f4dad2');shade.addColorStop(.32,'#fff4ef');shade.addColorStop(1,'#fff4ed');
+ fill(c,side?
+  'M-11.1 1 Q-11.2 -2 -10 -5.5 Q-5.1 -6 -1 -8.4 L5.2 -8.4 Q8.6 -5.5 8 2.9 L5.6 4 Q3.1 6.6 -1.9 5.1 L-5 3 Q-10 3.3 -11.1 1':
+  'M-8.7 -.3 Q-8.3 -5.5 -4.5 -8.8 Q.2 -7.2 4.8 -7.4 Q8.8 -6.8 8.2 3.1 Q6 6.3 .3 6.2 Q-2.2 6.2 -4.4 3.2 L-7.1 2.5Z',shade);
+}
+function eye(c,mood,ink,skin,design,inner,side){
+ const thick=design==='K'?2.45:design?1.65:2.3;
  if(mood==='sparkle'){
   oval(c,0,0,5.1,5.6,design?'#966091':'#684747');
   oval(c,0,2.4,4,2.8,design?'#8bd9e9':'#ac7d6d');
@@ -89,10 +119,22 @@ function eye(c,mood,ink,skin,design,inner){
   return;
  }
  if(mood==='smile'||mood==='wow'||mood==='wink'&&!inner)return;
- // A warm lid under the expression keeps it inside the original fringe.
- const cover=c.createRadialGradient(0,0,5.4,0,0,8.35);
- cover.addColorStop(0,skin);cover.addColorStop(.55,skin+'f8');cover.addColorStop(1,skin+'00');
- oval(c,0,0,8.4,8.4,cover);
+ if(design==='G'){
+  lidG(c,side);
+  // The outer lash carries most of the weight, fading towards the nose.
+  if(mood==='chew'||mood==='nibble'||mood==='blink'){
+   fill(c,'M-6.7 -.5 Q-5.7 -.2 -5.5 -1.1 C-2.5 1.45 1 2.1 5.4 -.55 Q5.9 -.55 5.35 .2 C2.4 3.8 -2.7 3.7 -5.65 .53Z','#78413d');
+   return;
+  }
+  if(mood==='happy'||mood==='wink'||mood==='skip'){
+   fill(c,'M-6.7 .3 L-5.6 .35 C-3.6 -4.3 3.2 -4.8 5.2 1.2 Q5.5 2.3 4.6 1.67 C1.5 -2.5 -2 -1.6 -4.6 1.8 Q-5.6 2.5 -6.7 .3Z','#78413d');
+   return;
+  }
+ }else{
+  const cover=c.createRadialGradient(0,0,5.4,0,0,8.35);
+  cover.addColorStop(0,skin);cover.addColorStop(.55,skin+'f8');cover.addColorStop(1,skin+'00');
+  oval(c,0,0,8.4,8.4,cover);
+ }
  if(mood==='impact'){
   line(c,'M-5.4 1 Q-2 -1.8 4.8 .3',ink,thick);
  }else if(mood==='ouch'){
@@ -107,11 +149,13 @@ function eye(c,mood,ink,skin,design,inner){
   oval(c,.3,worry ? .85 : .7,4.1,worry?4.9:4.8,iris);
   oval(c,-.8,worry?-.9:.9,1.1,1,'#fff6ec');
   if(worry){
-   line(c,'M-5.7 .2 Q-2 -3.1 4.1 -4.2',ink,thick);
+   if(design==='G')fill(c,'M-6.6 -.8 Q-2.7 -3.3 4.4 -4.9 Q5.4 -4.8 4.4 -3.8 Q-1.5 -2.8 -5 .6Z',ink);
+   else line(c,'M-5.7 .2 Q-2 -3.1 4.1 -4.2',ink,thick);
    oval(c,-2.3,5.1,2.8,1.35,'#b5eff6');oval(c,-3.3,4.8,1.2,.55,'white');
   }else{
    fill(c,'M-5 -5 L5 -5 L5 -1 Q0 -1.6 -5 -4Z',skin);
-   line(c,'M-5.8 -3.6 Q-2 -3.3 5.2 -1.1',ink,thick);
+   if(design==='G')fill(c,'M-6.7 -4.6 Q-2.5 -4.6 5.1 -1.8 Q6 -.65 4.6 -.55 Q-2.9 -2.8 -5.6 -2.5Z',ink);
+   else line(c,'M-5.8 -3.6 Q-2 -3.3 5.2 -1.1',ink,thick);
   }
  }else if(mood==='chew'||mood==='nibble'){
   line(c,'M-5.1 -.6 Q0 4.5 5.1 -.7',ink,thick);
@@ -131,19 +175,12 @@ function mouth(c,mood,skin){
   line(c,d,lip,1.8);
  }
 }
-export function drawExpression(c,mood,layout,frame,row,blink=false){
- if(!mood||row===3||layout?.cell!==168||layout.height!==256)return;
- // A short squeeze on contact retains the timing of the baked eyelids.
- if(mood==='focus'&&(layout.frames===null?frame.pose===4:[7,14,21].includes(frame.pose)))mood='impact';
- const side=row!==0,{design}=layout,pivot=design?150:130;
+function paint(c,mood,design,side,lids){
  const [mx,my,ey,eyes,cheeks]=features[design??'base'][Number(side)];
- const {x,y,tilt}=headTransform(layout,frame,side);
  const skin=design==='G'?'#fff2eb':design==='K'?'#ffeae4':'#ffecdf';
  const ink=design==='K'?'#50272e':design?'#673639':'#583c39';
- c.save();c.translate(frame.left,frame.top);c.scale(frame.width/layout.cell,frame.height/layout.height);
- if(row===2){c.translate(layout.cell,0);c.scale(-1,1);}
- c.translate(84+x,pivot+y);c.rotate(tilt);c.translate(-84,-pivot);
  c.lineCap=c.lineJoin='round';
+ if(design==='G')browsG(c,side,mood);
  const puff=mood==='chew',pink=puff||mood==='happy'||mood==='wink'||mood==='nibble';
  if(pink)for(const cx of cheeks){
   const r=side&&cx<mx?3.2:puff?6.1:5;
@@ -152,11 +189,47 @@ export function drawExpression(c,mood,layout,frame,row,blink=false){
   oval(c,cx,my-1,r+1,puff?4.65:3.75,blush);
   c.save();c.translate(cx,my-1);line(c,'M-1 -.9 L-2 1 M1.9 -.9 L1 1','#ffe2d9',1.05);c.restore();
  }
- if(!blink||mood!=='worried')for(const [cx,r] of eyes){
+ if(lids)for(const [cx,r] of eyes){
   c.save();c.translate(cx,ey);c.scale((cx<mx?1:-1)*r/7,design?1:.9);
-  eye(c,mood,ink,skin,design,cx>mx);c.restore();
+  eye(c,lids,ink,skin,design,cx>mx,side);c.restore();
  }
+ if(!mood)return;
  c.translate(mx,my);if(side&&design==='G')c.scale(.79,.92);
  mouth(c,mood,skin);
+}
+// Draw on the same pixel grid as the G sheet. Otherwise the expression
+// stays razor sharp while the underlying hair softens with camera zoom.
+const details=new Map();
+function detailG(side,mood,lids){
+ if(!globalThis.document?.createElement)return null;
+ const key=[side,mood,lids].join('/');
+ if(details.has(key))return details.get(key);
+ const tile=document.createElement('canvas');
+ tile.width=52;tile.height=40;
+ const g=tile.getContext('2d');
+ if(!g)return null;
+ g.translate(-58,-100);paint(g,mood,'G',side,lids);
+ details.set(key,tile);
+ return tile;
+}
+export function drawExpression(c,mood,layout,frame,row,blink=false){
+ // A renderer without vector paths can still use the complete baked cel.
+ if(row===3||layout?.cell!==168||layout.height!==256||typeof Path2D!=='function')return;
+ const side=row!==0,{design}=layout,pivot=design?150:130;
+ if(!mood&&design!=='G')return;
+ const contact=layout.frames===null?frame.pose===4:[7,14,21].includes(frame.pose);
+ if(mood==='focus'&&contact)mood='impact';
+ const {x,y,tilt,weight}=headTransform(layout,frame,side);
+ c.save();c.translate(frame.left,frame.top);c.scale(frame.width/layout.cell,frame.height/layout.height);
+ if(row===2){c.translate(layout.cell,0);c.scale(-1,1);}
+ c.translate(84+x,pivot+y);c.rotate(tilt);c.translate(-84,-pivot);
+ if(design==='G'){
+  const rest=blink?'blink':contact?'impact':weight>=.5?'skip':null;
+  const lids=!mood||mood==='smile'||mood==='wow'||(blink&&mood==='worried')?rest:mood;
+  c.imageSmoothingEnabled=true;
+  const detail=detailG(side,mood,lids);
+  if(detail)c.drawImage(detail,58,100);
+  else paint(c,mood,design,side,lids);
+ }else paint(c,mood,design,side,blink&&mood==='worried'?null:mood);
  c.restore();
 }
