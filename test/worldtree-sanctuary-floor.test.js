@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {SCENES} from '../worldtree-journey-world.js';
-import {pavingLoops,pavingCourses} from '../worldtree-sanctuary-floor.js';
+import {gridLoops} from '../worldtree-ground-contours.js';
+import {pavingCourses} from '../worldtree-sanctuary-floor.js';
 import {permanentFloor} from '../worldtree-secret-art.js';
 import {secretSolid} from '../worldtree-secrets.js';
 
@@ -12,11 +13,11 @@ const area=loop=>loop.reduce((sum,[x,y],i)=>{
 const cells=rows=>rows.flatMap((row,y)=>[...row].flatMap((t,x)=>t==='.'?[[x,y]]:[]));
 
 test('paving edges keep islands apart and cut holes out of the floor',()=>{
- assert.deepEqual(pavingLoops(['.#','#.']).map(area),[1,1]);
- assert.deepEqual(pavingLoops(['...','.#.','...']).map(area),[9,-1]);
- assert.deepEqual(pavingLoops(['##','##']),[]);
+ assert.deepEqual(gridLoops(['.#','#.']).map(area),[1,1]);
+ assert.deepEqual(gridLoops(['...','.#.','...']).map(area),[9,-1]);
+ assert.deepEqual(gridLoops(['##','##']),[]);
  for(const map of maps){
-  const {tiles}=permanentFloor(map),open=cells(tiles),loops=pavingLoops(tiles);
+  const {tiles}=permanentFloor(map),open=cells(tiles),loops=gridLoops(tiles);
   const sides=open.flatMap(([x,y])=>[[0,-1],[1,0],[0,1],[-1,0]]
    .filter(([a,b])=>tiles[y+b]?.[x+a]!=='.'));
   assert.equal(loops.reduce((s,loop)=>s+area(loop),0),open.length,map.id);

@@ -31,7 +31,7 @@ function cave(c,map,art){
  }
  const trail=[[108,333],[174,333],[231,327],[278,318],[319,312],[357,303],[399,290],[429,270],[432,251]];
  const branch=[[401,304],[451,329],[508,336],[560,336],[623,336],[624,298],[624,273]];
- terrainEdge(c,art,'haul',q=>{stroke(q,trail,'black',40);stroke(q,branch,'black',22);});
+ terrainEdge(c,art,'haul',(q,tone,d)=>{stroke(q,trail,tone,40+d);stroke(q,branch,tone,22+d);});
  c.restore();bankRim(c,shape,'#ffc478');ledges(c,map,art,'basalt');
 }
 function logWall(c,x,y,n){

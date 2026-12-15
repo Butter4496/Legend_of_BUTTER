@@ -1,6 +1,7 @@
 // Painted once on the room's existing 2x surface. The walkable cells are
 // always the source of the rim, including inside corners and islands.
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
+import {gridLoops} from './worldtree-ground-contours.js?v=floor370';
 import {sample} from './worldtree-fieldcraft-art.js?v=bloom337';
 
 const T=32;
@@ -13,41 +14,11 @@ const glazes={
  shroud:['#253750','#386168','#508d89','#70b7a6','#78bdac','#6cb3a4','#c4ebc8','#a8d5b2'],
  crown: ['#6a4655','#ae7366','#caab82','#e8ce9c','#edd6a7','#e3c796','#fff4c7','#f7dfb2']
 };
-const directions=[[1,0],[0,1],[-1,0],[0,-1]];
 const open=(rows,x,y)=>rows[y]?.[x]==='.';
-
-// Clockwise outside, counterclockwise around holes. At a diagonal touch,
-// turn right first so two separate corners never make a false bridge.
-export function pavingLoops(rows){
- const edges=new Map(),stride=rows[0].length+1;
- for(let y=0;y<rows.length;y++)for(let x=0;x<rows[y].length;x++){
-  if(!open(rows,x,y))continue;
-  for(const [d,[dx,dy]] of directions.entries()){
-   if(open(rows,x+dy,y-dx))continue;
-   const v=(y+Number(d>=2))*stride+x+Number(d===1||d===2);
-   edges.set(v*4+d,v+dx+dy*stride);
-  }
- }
- const rings=[];
- for(const key of edges.keys()){
-  const start=key>>2,points=[];
-  let v=start,d=key&3;
-  do{
-   points.push([v%stride,Math.floor(v/stride)]);
-   const i=v*4+d;
-   v=edges.get(i);edges.delete(i);
-   if(v===start)break;
-   d=[(d+1)%4,d,(d+3)%4].find(turn=>edges.has(v*4+turn));
-   if(d===undefined)throw Error('Open paving contour');
-  }while(v!==start);
-  rings.push(points);
- }
- return rings;
-}
 
 function contour(tiles){
  const outline=new Path2D();
- for(const row of pavingLoops(tiles)){
+ for(const row of gridLoops(tiles)){
   const n=row.length;
   outline.moveTo((row[n-1][0]+row[0][0])*T/2,(row[n-1][1]+row[0][1])*T/2);
   for(let i=0;i<n;i++){

@@ -125,7 +125,7 @@ export function cavernFloor(c,map,art){
  const shape=banks(c,map,dry,{dark:pal.dark,rock:pal.rock,lip:pal.lip},id==='hearth'?15:9);
  c.save();c.clip(shape.clip);rect(c,0,0,800,544,pal.dry);
  const material=materialFill(c,art,id==='hearth'?'relicSword':'cavern');
- if(!terrainEdge(c,art,id==='hearth'?'fired':'haul',q=>{for(const route of routes[id])path(q,route,'black',38);}))for(const route of routes[id]){path(c,route,pal.wash,51);path(c,route,id==='hearth'?'#eea154':id==='gabiaHall'?'#cab28e':'#ccb094',30);}
+ if(!terrainEdge(c,art,id==='hearth'?'fired':'haul',(q,tone,d)=>{for(const route of routes[id])path(q,route,tone,38+d);}))for(const route of routes[id]){path(c,route,pal.wash,51);path(c,route,id==='hearth'?'#eea154':id==='gabiaHall'?'#cab28e':'#ccb094',30);}
  if(!material)for(let y=4;y<548;y+=17)for(let x=2;x<813;x+=23){
   const n=sample(x+17,y),a=x+n%13,b=y+(n>>>7)%14;
   if(n%3)continue;

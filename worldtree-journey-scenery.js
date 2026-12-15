@@ -232,8 +232,12 @@ function villagePaving(c){
  }
  // Loose small pavers mark the cut across the lawn between the two public entrances.
  for(const [x,y,wx] of [[451,148,9],[469,150,7],[488,149,9],[510,151,7],[330,246,7],[312,248,9],[298,250,6]]){
-  shape(c,[[x-wx,y],[x-wx+2,y-3],[x+wx-1,y-3],[x+wx+1,y],[x+wx-2,y+3],[x-3,y+4]],'#c8c39a','#a9ae87');
-  line(c,[[x-wx+3,y-2],[x+wx-2,y-2]],'#ded4ac');
+  c.save();c.translate(x,y);c.scale(wx/8,1);c.rotate((x%3-1)*.085);
+  const b=brush(c);
+  b.oval(0,2,8.7,3.1,'#63753e51');
+  b.path('M-8 -.8Q-8 -3 -5 -3.4L5 -3Q9 -3 8 .6Q8 4 4 4L-5 4Q-8 4 -8 -.8Z','#bfa780','#86854d',.65);
+  b.path('M-7 -1Q-7 -3 -3 -3L5 -2.5Q9 -.7 6 1.7L-5 2Q-7 2 -7 -1Z','#e7cd98');
+  b.path('M-6 -.3Q-6 -2 -3 -2H2',null,'#fff1c0',.89);c.restore();
  }
 }
 function witchPaving(c){
@@ -316,7 +320,7 @@ function ground(c,map,pal,w,h,art){
  }
  const routes=[...tracks[map.id],...roadExtensions(map)];
  const surface=map.id==='hub'?'paving':map.id==='witch'?'cinder':'dirt';
- if(!terrainEdge(c,art,surface,q=>{for(const [width,pts]of routes)road(q,pts,width,'black');}))paintRoads(c,map,pal,routes,art);
+ if(!terrainEdge(c,art,surface,(q,tone,d)=>{for(const [width,pts]of routes)road(q,pts,width+d,tone);}))paintRoads(c,map,pal,routes,art);
  if(!material)vergePatches(c,map.id);
  if(map.id==='hub'){villagePaving(c);plaza(c);}else if(map.id==='works')yardDetails(c);else witchPaving(c);
 }

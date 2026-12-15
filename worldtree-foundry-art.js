@@ -1,3 +1,4 @@
+import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {strata,ledges} from './worldtree-strata.js?v=petal334';
 import {environmentScenery} from './worldtree-environment-art.js?v=petal334';
 import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=petal334';
@@ -32,17 +33,48 @@ function wear(c,points,width,tone){
  c.save();c.lineJoin='round';c.lineCap='round';stroke(c,path(points),tone,width);c.restore();
 }
 function gangway(c,left,top,width,height){
- rect(c,left,top,width,height,'#818eaa');rect(c,left,top,width,3,'#3e405f');rect(c,left,top+3,width,2,'#bde0db');
- rect(c,left,top+height-4,width,4,'#424463');rect(c,left,top+height-4,width,1,'#bfc0a2');
- // Plates are long in the direction that ore is hauled. Repairs interrupt their regular seams.
- for(let y=top+8,j=0;y<top+height-5;y+=16,j++){
-  const offset=(j%2)*31;
-  stroke(c,[[left,y],[left+width,y]],'#879187');
-  for(let x=left+14+offset;x<left+width-5;x+=72){
-   rect(c,x,y-4,1,13,'#555877');rect(c,x+3,y-2,2,2,'#697e75');rect(c,x+3,y-2,1,1,'#c2c3a3');
-   if((x+j)%3===0)stroke(c,[[x+11,y+2],[x+16,y],[x+23,y]],'#a6ae98');
+ c.save();c.translate(left,top);
+ const b=brush(c),vertical=height>width;
+ const length=vertical?height:width,across=vertical?width:height,n=Math.round(length/42);
+ if(vertical){c.translate(width,0);c.rotate(Math.PI/2);}
+ b.box(0,0,length,across,4,'#585068','#503d58',1);
+ b.box(.6,1,length-1.2,across-4,3,'#a4b4be');
+ const span=(length-1.8)/n,h=across-9;
+ for(let i=0;i<n;i++){
+  c.save();c.translate(.9+span*i,3.5);
+  b.box(0,0,span,h,2.8,i%3===0?'#879bb1':'#93a4b6','#56516d',.81);
+  b.box(2,1,span-4,1.45,.72,'#d1dcce');
+  b.box(1.3,h-3,span-2.6,2.1,1,'#727b99');
+  if(i%3!==1){
+   c.save();c.translate(span*.54,h*.48);
+   b.path(vertical?'M-4 -7L4 4M-1 -7L3 -2':'M-7 5L4 -4M-2 5L5 0',null,'#f3ffea50',.94);
+   c.restore();
   }
+  if(i)for(const d of [0,h]){ // Bronze lugs sit on the joint between two plates.
+   const y=d?d-1.6:0;
+   b.box(-3.5,y-2.65,7,5.3,1.66,'#c18260','#704957',.74);
+   b.oval(-.15,y-.36,1.8,1.5,'#ffdb92','#955659',.68);
+  }
+  c.restore();
  }
+ c.restore();
+}
+
+// Scuffs sit on the rock face, in the local earth palette.
+function rockScuffs(c,edges){
+ c.save();const b=brush(c);
+ for(const {pts,side,k}of edges){
+  if(side===2||k%5)continue;
+  const [x,y]=pts[2];
+  c.save();c.translate(x+(side===1?-8:6),y+6);
+  if(k&1)c.scale(-1,1);
+  b.path('M-7 1Q-4 2 1 1L6 -1',null,'#a86c584f',1);
+  b.path('M-4 0Q-3 -3 -1 -3Q1 -4 3 -1L2 .4L-2 1Z','#c59370','#ad7865',.57);
+  b.path('M-3 -1Q-2 -3 0 -2.5L1 -2',null,'#f3c686',.91);
+  b.oval(5,-2,1.6,1.02,'#bd886b',null,0,-.32);
+  c.restore();
+ }
+ c.restore();
 }
 function lanternPools(c,map,land){
  c.save();c.clip(land.clip);
@@ -62,7 +94,7 @@ export function foundryGround(c,map,art){
  rect(c,0,0,800,544,id==='cache'?'#a09e87':id==='gallery'?'#ab9f86':'#b3a58b');
  const material=materialFill(c,art,'foundry');
  const routes=paths[id]??[];
- if(routes.length&&!terrainEdge(c,art,'haul',q=>{for(const pts of routes)wear(q,pts,49,'black');}))for(const pts of routes){
+ if(routes.length&&!terrainEdge(c,art,'haul',(q,tone,d)=>{for(const pts of routes)wear(q,pts,49+d,tone);}))for(const pts of routes){
   if(material){wear(c,pts,56,'#ab6b57');wear(c,pts,52,materialPattern(c,art,'dirt'));continue;}
   wear(c,pts,76,id==='cache'?'#9e9e88':'#b5a78c');
   wear(c,pts,50,id==='gallery'?'#b8ab90':'#bcad91');
@@ -75,18 +107,10 @@ export function foundryGround(c,map,art){
   stroke(c,[[a-4,b+1],[a-2,b],[a+1,b],[a+4,b-1]],k%5===0?'#9d947f':'#b4a68b');
   if(k%7===0){rect(c,a+7,b+2,3,1,'#d3c09e');rect(c,a-7,b+1,2,1,'#a69a83');}
  }
+ rockScuffs(c,land.edges);
  if(id==='cache'){gangway(c,88,324,541,50);gangway(c,600,187,37,170);}
  if(id==='gallery'){gangway(c,104,254,238,41);gangway(c,403,254,172,41);}
- if(id==='entry'){
-  gangway(c,382,110,36,212);
-  for(let y=164;y<306;y+=24)for(const x of [385,412])rect(c,x,y,3,7,'#c4ae80');
- }
- // Loose ochre fragments along the lip, away from the central rails.
- for(const {pts,side,k}of land.edges){
-  if(side===2||k%3)continue;
-  const [a,b]=pts[2],x=2*Math.floor(a/2)+(side===1?-10:6),y=2*Math.floor(b/2)+6;
-  rect(c,x,y,6,4,'#b46c4f');rect(c,x,y,4,2,'#ffce79');rect(c,x-6,y+4,4,2,'#c48852');
- }
+ if(id==='entry')gangway(c,382,110,36,212);
  c.restore();ledges(c,map,art,'mine');lanternPools(c,map,land);
  for(const [key,x,y,scale] of equipment[id]??[]){
   const col=Math.floor(x+.5),row=Math.floor(y+.8);
@@ -191,18 +215,24 @@ export function pressureGate(c,s,art,gate,fraction,latched,open){
  const exposed=s.flashUntil>s.clock;
  const trial=gate.id==='secretBow',cornerY=(BOW_TRIAL.corner.y+.5)*T;
  const pipe=trial?[[px+11,py+3],[px+19,py+3],[px+19,cornerY+12],[x+19,cornerY+12],[x+19,y-4]]:[[px+11,py+3],[px+17,py+3],[px+19,py+1],[px+19,y+9],[x+23,y+5],[x+23,y-4]];
- stroke(c,pipe,'#66756d',4);stroke(c,pipe,trial?latched?'#bed3a3':fraction>0?'#efd49b':'#93866e':exposed?'#ebc995':'#c2ab84',2);
- if(!trial)for(let v=py-15;v>y+12;v-=26){rect(c,px+16,v,6,3,'#837d68');rect(c,px+17,v,3,1,'#e0be8e');}
+ c.save();const b=brush(c);
+ const glass=i=>fraction>(i+.25)/3?latched?'#bfffb1':'#ffe296':'#645065';
+ stroke(c,pipe,'#69475c',3.35);stroke(c,pipe,trial?latched?'#93dbad':fraction>0?'#ffcb73':'#c99965':exposed?'#ebc995':'#d5a374',1.93);
+ stroke(c,pipe,'#ffefb58c',.73);
+ if(!trial)for(let v=py-15;v>y+12;v-=32)b.box(px+16.4,v,5.2,3.1,1.1,'#ebb577','#87545b',.68);
  if(trial)for(const p of [BOW_TRIAL.launch,BOW_TRIAL.corner,BOW_TRIAL.bank]){
   const lx=(p.x+.5)*T+18,ly=(p.y+.5)*T+4;
-  rect(c,lx-4,ly-10,8,21,ink);rect(c,lx-3,ly-9,6,19,'#b19c7e');
-  for(let i=0;i<3;i++)rect(c,lx-2,ly-7+i*6,4,3,fraction>(i+.25)/3?latched?'#b6d4ad':'#ffe0a1':'#776e66');
+  b.box(lx-4,ly-10,8,21,3.7,'#c7885e','#593f54',.93);
+  b.box(lx-3,ly-9,6,18.7,3,'#ffdc92');
+  for(let i=0;i<3;i++)b.oval(lx,ly-5.6+i*6,2.1,2.22,glass(i),'#774354',.85);
  }
  const down=(!s.motion&&s.p.x===gate.plate.x&&s.p.y===gate.plate.y)||latched;
  foundryPiece(c,art,'plate',px,py+11+(down?2:0),.53);
  for(const dx of [-17,16]){
-  rect(c,x+dx-2,y-13,5,26,'#655c5d');rect(c,x+dx-1,y-12,2,24,'#b3796d');
-  rect(c,x+dx-3,y+7,7,5,'#8a9181');rect(c,x+dx-3,y+7,7,1,'#d0b992');
+  b.box(x+dx-2,y-13,5,26,2.2,'#b3796d','#644453',.92);
+  b.box(x+dx-1.1,y-12,1.18,23,.6,'#ffcc8d');
+  b.box(x+dx-3,y+7,7,5,1.6,'#98a893','#534356',.8);
+  b.box(x+dx-2,y+7.45,5,1.22,.6,'#fbe3b4');
  }
  // Twin shutters retract into the jambs; their teeth meet at Butter's actual blocked cell.
  for(const side of [-1,1]){
@@ -212,10 +242,12 @@ export function pressureGate(c,s,art,gate,fraction,latched,open){
   if(reach>6)stroke(c,[[origin-side*3,y-2],[tip+side*2,y-5]],'#97a499',2);
  }
  // Three indicator glasses are on the housing, with an analogue gauge on the next shelf.
- rect(c,x-14,y-18,28,5,ink);rect(c,x-13,y-18,26,1,'#c49c7d');
- for(let i=0;i<3;i++)rect(c,x-10+i*8,y-16,4,2,fraction>(i+.25)/3?latched?'#b6d4ad':'#ffe0a1':'#84766b');
+ b.box(x-16,y-18,32,6.5,2.9,'#bb8264','#603b53',.93);
+ b.box(x-14,y-17.4,28,1.24,.6,'#ffdf96');
+ for(let i=0;i<3;i++)b.oval(x-8+i*8,y-14.55,2.3,2,glass(i),'#704158',.78);
  if(!trial){
   const gx=13.62*T,gy=7.35*T,ax=gx+.5,ay=gy-35,angle=-2.72+2.37*fraction;
-  stroke(c,[[ax,ay],[ax+Math.cos(angle)*8,ay+Math.sin(angle)*8]],'#a65f57',2);rect(c,ax-1,ay-1,3,3,brass);
+  stroke(c,[[ax,ay],[ax+Math.cos(angle)*8,ay+Math.sin(angle)*8]],'#a65f57',2);b.oval(ax,ay,1.9,1.9,brass,'#733c53',.73);
  }
+ c.restore();
 }

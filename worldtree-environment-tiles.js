@@ -15,8 +15,11 @@ const ramps={
  relicShroud:['6ab6a3','4a8891','9adaaf','61ab9f'],relicCrown:['e8cf9b','cba989','f9e5b9','dfc291']
 };
 const patterns=new WeakMap();
-const field=new Set(['grass','dirt']);
-const size=name=>field.has(name)?128:80;
+// Vault floors now draw directly at room resolution. Use the spare stamp
+// space for the pavers, planks and paths that still repeat in the field.
+const resolution={grass:128,dirt:128,paving:128,wood:112,ash:88,
+ relicStaff:64,relicBow:64,relicRope:64,relicShroud:64,relicCrown:64};
+const size=name=>resolution[name]??80;
 export const ENV_TILE_BACKING_BYTES=Object.keys(ramps).reduce((sum,name)=>sum+size(name)**2*4,0);
 export const ENV_TILE_BUDGET=1280*1024;
 
@@ -53,8 +56,10 @@ function paint(q,name){
    b.oval(x+3,y-1,w*.45,5,shade+'65');
   }
   for(const [x,y,n]of [[12,7,3],[72,15,2],[85,23,4],[28,32,2],[114,42,3],[66,52,2],[6,68,4],[80,84,2],[12,114,2],[52,118,3],[92,98,3],[110,10,2],[40,80,4],[104,73,2]]){
-   b.oval(x,y+1,n,.95,light+'bf');b.oval(x,y,n*.93,1.2,dark+'e0');
-   if(n>2)b.oval(x+6,y-2,1,.8,dark);
+   if((x+y)%3===1)continue;
+   b.oval(x,y+.72,n,.91,light+'90',null,0,-.16);
+   b.oval(x,y,n*.87,1.04,dark+'b5',null,0,-.16);
+   if(n>3)b.oval(x+5,y-2,1.63,.85,dark+'bc');
   }
  }else if(name==='wood'||name==='relicBow'){
   q.fillStyle=dark;q.fillRect(0,0,128,128);
@@ -63,9 +68,11 @@ function paint(q,name){
    for(const x of [a-128,a]){
     b.box(x+.6,y+.7,126.8,14.6,2.3,row%3?base:shade);
     b.box(x+2,y+1,123,1,1,light+'9a');
-    b.box(x+4,y+4,28+row*5,1,.5,light+'88');
-    b.box(x+50,y+10,36,1,.5,dark+'63');
-    for(const dx of [4,124])b.oval(x+dx,y+8,1,1,dark+'cb');
+    q.save();q.translate(x,y);
+    b.path(row%2?'M6 6Q14 5 29 6T55 6M68 10Q77 12 94 10T119 10':'M14 11Q24 12 44 11T72 9M53 5Q64 4 89 5',null,dark+'63',.94);
+    b.path('M8 4Q15 3 24 4M77 8Q85 10 98 8',null,light+'78',.88);
+    q.restore();
+    if(row%3===2)for(const dx of [4,124])b.oval(x+dx,y+8,1.16,1.1,dark+'be');
     if(row%3===1){b.oval(x+35,y+9,7,2,null,dark+'77');b.oval(x+36,y+9,3,1,dark+'a4');}
    }
   }
@@ -73,20 +80,23 @@ function paint(q,name){
   const paving=name==='paving',step=paving?16:32;
   q.fillStyle=dark;q.fillRect(0,0,128,128);
   for(let y=0;y<128;y+=step)for(let x=paving&&y%32?-16:0;x<128;x+=32){
-   const variant=((x+128)/16*3+y/step)%5;
-   b.box(x+.7,y+.65,30.6,step-1.3,3.45,variant===2?shade:base);
-   b.box(x+3,y+1.5,variant===3?13:21,1.35,.7,light+'bd');
-   b.box(x+1.6,y+3,1.2,paving?4:11,.6,light+'99');
-   b.box(x+8,y+step-3,18,1.45,.7,dark+'66');
-   if(variant===0){b.oval(x+9,y+6,2.3,.85,light);b.oval(x+15,y+5,1,.8,light);}
-   if(paving)continue;
+   const variant=((x+128)/16*3+y/step)%7;
+   b.box(x+.52,y+.46,30.96,step-1.1,2.9,variant===2||variant===5?shade:base);
    q.save();q.translate(x,y);
+   b.path(variant%2?'M1.5 7V4Q1.5 1.5 4.5 1.5H23':'M1.5 5Q1.5 1.5 5 1.5H15',null,light+'c0',1.04);
+   if(variant===0||variant===3)b.path('M3 4Q3 2 5 2H13L3 8Z',light+'53');
+   if(paving){
+    if(variant===1)b.path('M18 14Q22 12 22 10L24 9',null,dark+'9b',.75);
+    if(variant===4)b.path('M6 11Q12 10 14 8',null,light+'bd',.72);
+    q.restore();continue;
+   }
+   b.path('M29 25V27Q29 29 26 29H12',null,dark+'50',.89);
    if(['relicStaff','relicRope','relicShroud'].includes(name)){
     b.path('M4 11Q10 10 11 4 M21 28Q22 22 28 21',null,dark+'85',1.2);
     if(name==='relicRope')b.path('M21 4Q22 10 28 11 M4 21Q10 22 11 28',null,dark+'85',1.2);
     if(name==='relicShroud')b.oval(22,8,3,1.5,light+'80',null,0,-.65);
    }
-   if(name==='marble'||name==='relicCrown')b.path('M6 23Q11 21 19 15',null,light+'9b',1.2);
+   if((name==='marble'||name==='relicCrown')&&variant%3===2)b.path('M3 22Q11 21 16 14T29 8M13 17L16 11',null,light+'ba',1.1);
    if(['roots','ash','relicSword'].includes(name)&&variant===1)b.path('M22 1L19 6L21 8L17 12',null,dark+'8c',1.1);
    q.restore();
   }
@@ -111,58 +121,21 @@ export function materialFill(c,art,name,x=0,y=0,width=800,height=544){
  const smoothing=c.imageSmoothingEnabled;c.imageSmoothingEnabled=true;c.fillStyle=pattern;c.fillRect(x,y,width,height);c.imageSmoothingEnabled=smoothing;return true;
 }
 
-// Draw all branches into one world-pixel coverage mask, so a crossing
-// never has a fringe across the middle. Only for the static room background.
+// Paint all branches at each width before moving inward. Every fork keeps
+// its rounded shoulder without a seam, pixel threshold or canvas readback.
+const shoulders={
+ dirt:['#a5b471','#f8da97'],paving:['#b29e79','#fff1ca'],
+ cinder:['#b26f83','#f8bca4'],haul:['#b27c60','#ffd294'],fired:['#a85250','#ffbd7f']
+};
 export function terrainEdge(c,art,name,trace){
  const pattern=materialPattern(c,art,name);if(!pattern)return false;
+ const [edge,light]=shoulders[name]??shoulders.dirt;
+ c.save();
  try{
-  const w=800,h=544,mask=document.createElement('canvas');mask.width=w;mask.height=h;
-  const q=mask.getContext('2d',{willReadFrequently:true});
-  q.lineJoin=q.lineCap='round';trace(q);
-  const bytes=q.getImageData(0,0,w,h).data;
-  mask.width=mask.height=0;
-  const inside=(x,y)=>bytes[4*(Math.min(h-1,Math.max(0,y))*w+Math.min(w-1,Math.max(0,x)))+3]>=128;
-  const paved=name==='paving',witch=name==='cinder';
-  const [lip,dark,mid,shine]=paved?['#f7e8be','#b89a79','#d1b994','#f6d48c']:
-   name==='haul'?['#e8ae62','#b9775e','#d18848','#ffe78d']:
-   name==='fired'?['#f9ad46','#a34c50','#b74740','#ffcd50']:
-   witch?['#ffbf99','#b8728b','#dc7980','#ffc89e']:['#cee987','#9dc769','#dfb871','#ffe3a0'];
-  const band=new Path2D(),spots=[];
-  for(let y=0;y<h;y++){
-   let run=-1;
-   for(let x=0;x<w;x++){
-    const on=inside(x,y);
-    if(on&&run<0)run=x;
-    if(run>=0&&(!on||x===w-1)){
-     band.rect(run,y,x-run+Number(on),1);run=-1;
-    }
-    if(!on)continue;
-    const north=!inside(x,y-1),south=!inside(x,y+1),east=!inside(x+1,y),west=!inside(x-1,y);
-    if(north||south||east||west){
-     const n=((x*17+y*29)^(x*y*3+y*7))&31;
-     spots.push([x,y,n,north?1:south?-1:0,west?1:east?-1:0]);
-    }
-   }
-  }
-  c.save();
-  try{
-  c.imageSmoothingEnabled=true;c.fillStyle=pattern;c.fill(band);
-  const dot=(x,y,color,w=1,h=1)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
-  // The path remains continuous under the flecks along its shoulder.
-  for(const [x,y,n,dy,dx]of spots){
-   if(paved){
-    dot(x,y,dy>0?lip:dark);
-    if(n%9===0)dot(x+dx,y+dy,mid);
-   }else{
-    dot(x,y,mid+'c0');
-    if(n%5===0)dot(x+dx*2,y+dy*2,mid+'b0',1.5,1);
-    if(n%11===1)dot(x+4*dx,y+4*dy,shine,1.8,1);
-    if(n%12===0){
-     dot(x-dx,y-dy,dark+'ad',1.5,1.6);dot(x-2*dx,y-2*dy,lip,2,1);
-    }
-   }
-  }
-  }finally{c.restore();}
-  return true;
- }catch{return false;}
+  c.lineJoin=c.lineCap='round';c.imageSmoothingEnabled=true;
+  c.translate(0,.46);trace(c,edge,3.2);
+  c.translate(0,-.46);trace(c,light,1.58);
+  trace(c,pattern,0);
+ }finally{c.restore();}
+ return true;
 }

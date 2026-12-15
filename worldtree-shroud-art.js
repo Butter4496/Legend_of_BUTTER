@@ -67,7 +67,7 @@ function outdoor(c,map,art){
  }
  const tails=roadRuns(map).map(points=>points.map(([x,y])=>px({x,y})));
  const roads=[...lanes[map.id],...tails];
- if(!terrainEdge(c,art,'dirt',q=>{for(const pts of roads)stroke(q,pts,'black',23);}))for(const pts of roads){
+ if(!terrainEdge(c,art,'dirt',(q,tone,d)=>{for(const pts of roads)stroke(q,pts,tone,23+d);}))for(const pts of roads){
   // Broken grassy margins and irregular muddy passes keep the route continuous at forks.
   c.lineJoin=c.lineCap='round';stroke(c,pts,'#a9a58c',24);stroke(c,pts,'#b4aa8f',17);
   for(let i=1;i<pts.length;i++){

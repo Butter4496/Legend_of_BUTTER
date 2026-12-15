@@ -178,7 +178,7 @@ export function riverFloor(c,map,art){
  const pathsHere=[...paths[id],...roadRuns(map)];
  const lines=pathsHere.map(points=>points.map(([x,y])=>[(x+.5)*T,(y+.5)*T]));
  c.lineCap='round';
- if(!terrainEdge(c,art,'dirt',q=>{for(const pts of lines)line(q,pts,'black',52);})){
+ if(!terrainEdge(c,art,'dirt',(q,tone,d)=>{for(const pts of lines)line(q,pts,tone,52+d);})){
  for(const pts of lines)line(c,pts,water?'#b7b594':'#b9b68f',54);
  for(const pts of lines)line(c,pts,materialPattern(c,art,'dirt')??col.sand,52);
  }

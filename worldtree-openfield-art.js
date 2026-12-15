@@ -1,4 +1,5 @@
 import {environmentGrove,environmentProp} from './worldtree-environment-art.js?v=petal334';
+import {gridLoops} from './worldtree-ground-contours.js?v=floor370';
 import {SOUTH_FIELD} from './worldtree-openfield-layout.js?v=purpose316';
 import {rootedScenery} from './worldtree-journey-scenery.js?v=gather341';
 import {drawGrove} from './worldtree-groves.js?v=gather341';
@@ -8,26 +9,11 @@ const T=32;
 // Trace only the outside edges of a terrain region. Internal tile boundaries
 // never become cliff faces, grass plinths or lines across the stream.
 export function terrainContours(terrain,accept){
- const edges=[],at=(x,y)=>accept(terrain[y]?.[x]);
- for(let y=0;y<terrain.length;y++)for(let x=0;x<terrain[y].length;x++)if(at(x,y)){
-  if(!at(x,y-1))edges.push([[x,y],[x+1,y]]);
-  if(!at(x+1,y))edges.push([[x+1,y],[x+1,y+1]]);
-  if(!at(x,y+1))edges.push([[x+1,y+1],[x,y+1]]);
-  if(!at(x-1,y))edges.push([[x,y+1],[x,y]]);
- }
- const key=p=>p.join(','),next=new Map();
- for(const edge of edges){const k=key(edge[0]),list=next.get(k)??[];list.push(edge);next.set(k,list);}
- const loops=[];
- while(next.size){
-  const first=next.values().next().value[0][0],loop=[],start=key(first);let point=first;
-  do{
-   loop.push(point);const k=key(point),list=next.get(k);if(!list)throw Error('Open terrain outline');
-   const edge=list.pop();if(!list.length)next.delete(k);point=edge[1];
-  }while(key(point)!==start);
-  // Collinear grid vertices do not need another curve or a random notch.
-  loops.push(loop.filter((p,i)=>{const a=loop[(i+loop.length-1)%loop.length],b=loop[(i+1)%loop.length];return (p[0]-a[0])*(b[1]-p[1])!==(p[1]-a[1])*(b[0]-p[0]);}));
- }
- return loops;
+ // Omit collinear points before rounding the field and atlas corners.
+ return gridLoops(terrain,accept).map(loop=>loop.filter(([x,y],i)=>{
+  const [a,b]=loop[(i+loop.length-1)%loop.length],[u,v]=loop[(i+1)%loop.length];
+  return (x-a)*(v-y)!==(y-b)*(u-x);
+ }));
 }
 function shape(loops,radius=6){
  const path=new Path2D();
@@ -83,7 +69,7 @@ export function openFieldFloor(c,map,art,{walls,bridge}){
  for(const d of [-7,0,7])stroke(c,[[cx+d,57],[cx+d,69]],'#a8af93',1.5);
  const paving=shape(terrainContours(terrain,t=>t==='G'),4);
  c.save();c.clip(paving);
- if(!terrainEdge(c,art,'dirt',q=>{for(const [w,pts]of SOUTH_FIELD.routes)road(q,pts,w,'black');})){
+ if(!terrainEdge(c,art,'dirt',(q,tone,d)=>{for(const [w,pts]of SOUTH_FIELD.routes)road(q,pts,w+d,tone);})){
  for(const [width,points]of SOUTH_FIELD.routes)road(c,points,width+3,'#bdaf86');
  for(const [width,points]of SOUTH_FIELD.routes)road(c,points,width,materialPattern(c,art,'dirt')??'#d8c49a');
  }

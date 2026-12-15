@@ -75,7 +75,7 @@ export function passFloor(c,map,art){
  const route=pts=>pts.map(q=>xy(...q));
  c.save();c.lineCap='round';c.lineJoin='round';
  const roads=[[[[5,-1],[5,6],[7,8],[10,9],[12,8],[15,8],[18,8],[21,6],[22,5]],33],[[[5,9],[6,11],[9,11],[12,9]],23]];
- if(!terrainEdge(c,art,'haul',q=>{for(const [pts,w]of roads)stroke(q,route(pts),'black',w);}))for(const [points,size]of roads){
+ if(!terrainEdge(c,art,'haul',(q,tone,d)=>{for(const [pts,w]of roads)stroke(q,route(pts),tone,w+d);}))for(const [points,size]of roads){
   const line=route(points);stroke(c,line,'#abb59e',size+6);stroke(c,line,'#d3c4a5',size);
  }
  c.restore();
