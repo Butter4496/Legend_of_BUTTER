@@ -464,9 +464,9 @@ export function renderer(canvas,art){
   }
   shelterWeather(c,s,quiet);
   if(archiveRooms.has(s.scene)||s.scene==='refuge'&&s.events.some(e=>e.type==='shelfUnroll'))archiveEffects(c,s,quiet);
-  secretOver(c,s,quiet,art,treasureAt);courtLight(c,s);pharmacyEffects(c,s,art);
+  secretOver(c,s,quiet,art,treasureAt);courtLight(c,s,p,quiet);pharmacyEffects(c,s,art);
   overhangingLeaves(c,art,ground,p);
-  packEffects(c,s,quiet);patrolEffects(c,s,quiet);lineInHand(c,s,p,quiet,art.butterLayout.design,ropePalm);shroudOver(c,s,p);facetLight(c,s,p);if(rootScene(s.scene))rootOver(c,s,quiet);
+  packEffects(c,s,quiet);patrolEffects(c,s,quiet);lineInHand(c,s,p,quiet,art.butterLayout.design,ropePalm);shroudOver(c,s,p);facetLight(c,s,p,quiet);if(rootScene(s.scene))rootOver(c,s,quiet);
   const picked=s.events.findLast(e=>e.type==='coin'||e.type==='supplyPickup');
   for(const e of s.events){
    const age=s.clock-e.t;

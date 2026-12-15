@@ -1,3 +1,5 @@
+import {focusFacet,lightRay as courtRayInAir,litPane,paneColors,lightResponse} from './worldtree-crown-fx.js?v=ink368';
+export {courtRayInAir};
 import {facetInlay} from './worldtree-expedition-art.js?v=grove367';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {drawVerges} from './worldtree-verges.js?v=gather341';
@@ -349,22 +351,9 @@ export function glassCartActor(c,art,{x,row,clock,move:m,locked},quiet){
   if(locked){rect(c,cx-2,ground,4,2,'#8b7c68');rect(c,cx-1,ground+1,2,2,'#b6a67f');}
  }};
 }
-export function courtRayInAir(c,r){
- if(!r)return;const [a,b]=px(r),[dx,dy]=DIRECTIONS[r.face],h=b-18;
- const tint=r.face==='up'&&r.turned?'#c4dac0':r.split?'#e9b8a9':'#eed19a';
- ellipse(c,a,b+10,5,1.8,'#9c936e39');
- for(let i=1;i<=5;i++){
-  const radius=3-i*.38;ellipse(c,a-dx*i*2.9,h-dy*i*2.9,radius,radius*.73,i<3?(r.split?'#d9a69dab':'#d9c29ca8'):'#c1c59e55');
- }
- if(r.face==='up'&&r.turned){
-  polygon(c,[[a-3.2,h+3],[a-3,h-1],[a,h-4],[a+4.2,h-5],[a+3.3,h],[a+.5,h+3.5]],tint,'#799786');
-  stroke(c,[[a-2,h+2],[a+2,h-3]],'#f5f1cb');
- }else{
-  diamond(c,a,h,r.split?4:4.9,r.split?6:5.3,tint,r.turned?'#a18179':'#a18768');diamond(c,a-1,h-1,2.1,2.6,'#fff0cf');
- }
-}
-export function courtLight(c,s){
- if(!WINDOWS[s.scene])return;courtRayInAir(c,s.ray);courtRayInAir(c,s.leafRay);
+export function courtLight(c,s,p=s.p,quiet=false){
+ if(!WINDOWS[s.scene])return;
+ courtRayInAir(c,s.ray,s.events,p,quiet);courtRayInAir(c,s.leafRay,s.events,p,quiet);
 }
 function cake(c,x,y,scale=1){
  c.save();c.translate(x,y);c.scale(scale,scale);ellipse(c,0,0,10,3,'#e8e1c8','#a89a88');
@@ -398,10 +387,7 @@ export function courtProp(c,s,art,o,x,y,face,p=s.p){
   const isLeaf=o.kind==='leafSocket',lit=s.court[isLeaf?'north':'east'],scale=isLeaf?.86:.64;
   if(!isLeaf){x+=6;y+=9;}
   courtPiece(c,art,isLeaf?'leafWindow':'seedWindow',x,y,scale);
-  if(lit){
-   const mid=y-32*scale;diamond(c,x,mid,4,6,isLeaf?'#cadfba':'#edc5a5','#a9ad91');twinkle(c,x-1,mid-2,2,'#fff3cf');
-   for(let i=0;i<4;i++)rect(c,x+(i-1.5)*3,mid+9+i%2,2,1,isLeaf?'#b9c8a5':'#d3b29c');
-  }
+  if(lit)litPane(c,x,y-32*scale,paneColors(isLeaf));
   return true;
  }
  const piece={courtyardTree:'tree',fountain:'fountain',lightFont:'font',lightSocket:'socket',teaTable:'table',altar:'altar',kneeler:'seat',courtColumn:'column',courtRose:'rose'}[o.kind];
@@ -413,7 +399,7 @@ export function courtProp(c,s,art,o,x,y,face,p=s.p){
  courtPiece(c,art,piece,x,y,scale);c.restore();
  if(piece==='table'&&s.owned.includes('crown'))cake(c,x-3,y-22,.53);
  if(piece==='socket'&&s.court[WINDOWS[s.scene].flag]){
-  const cy=y-26;diamond(c,x,cy,4,7,'#d0dfb1','#abb78d');twinkle(c,x-1,cy-2,2,'#fcf1be');
+  litPane(c,x,y-26,paneColors(true));
  }
  if(piece==='altar'){
   for(let i=0;i<6;i++)diamond(c,x-16+i*6,y-6,2,2,i<s.owned.length?'#ebcc96':'#929589');
@@ -428,21 +414,11 @@ export function browCrown(c,s,x,y){
  stroke(c,[[-w+2,-1],[-w*.55,-1],[0,-4],[w*.45,-1]],'#f9dda0',1);diamond(c,0,-2,2,2,s.focus?'#fff2c0':'#d6d8be');
  c.restore();
 }
-export function facetLight(c,s,p){
+const lightEvents=new Set(['returnLight','crownGuard','litWindow','sunDust','quietCrown','recognized','leafGlow','splitGlass','glassSeat','sunReady']);
+export function facetLight(c,s,p,quiet=false){
  if(s.focus){
-  const [x,y]=px(p),[dx,dy]=DIRECTIONS[s.face];const mx=x+dx*8,my=y-18+dy*5;
-  ellipse(c,mx,my,dx?2:8,dx?7:3,'#f6db9ba3');twinkle(c,mx,my,3,'#ffebae');
-  if(crownReturnReady(s))for(const side of [-1,1])twinkle(c,mx-dy*side*7,my+dx*side*7,2.5,'#f3ffe1');
-  stroke(c,[[mx+dx*5-dy*3,my+dy*5+dx*3],[mx+dx*11,my+dy*11],[mx+dx*5+dy*3,my+dy*5-dx*3]],'#dab777',1.5);
+  const facet=s.events.findLast(e=>e.type==='facet');
+  focusFacet(c,p,s.face,crownReturnReady(s),facet?s.clock-facet.t:1,quiet);
  }
- for(const e of s.events){
-  if(!['returnLight','crownGuard','litWindow','sunDust','quietCrown','recognized','leafGlow','splitGlass','glassSeat'].includes(e.type))continue;
-  const age=s.clock-e.t,life=e.type==='crownGuard'?.22:.67;if(age>life)continue;const [x,y]=px(e.at),r=(e.type==='litWindow'?9:3)+age*24;
-  c.save();c.globalAlpha=1-age/life;
-  for(let i=0;i<6;i++){
-   const a=i*TAU/6+age*.4,xx=x+Math.cos(a)*r,base=e.type==='glassSeat'?y+6:y-18,yy=base+Math.sin(a)*r*.65-age*6;
-   twinkle(c,xx,yy,i%2?1.3:2.2,e.type==='sunDust'?'#d9cc9c':e.type==='crownGuard'?'#e6f4cb':'#ffe6a0');
-  }
-  c.restore();
- }
+ for(const e of s.events)if(lightEvents.has(e.type))lightResponse(c,s,e,quiet);
 }

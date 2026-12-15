@@ -1,3 +1,4 @@
+import {mirrorBeam} from './worldtree-crown-fx.js?v=ink368';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {vaultGate,facet as jewel,socket,coffer,floorDevice,watchLight,mirror,counterweight,anchorRing} from './worldtree-vault-details.js?v=vault360';
 import {bridgeCount,energy,eyeRadius,forgeIndex,mirrors,mirrorAngles,rails,rayPath,receiver,spans,sun,trialDone,trialSolid,watchers,wisps} from './worldtree-relic-trials.js?v=flow331';
@@ -330,25 +331,17 @@ function trialArt(c,s,map,quiet,hero){
   const bits=done?3:mirrorAngles(s.dungeons.trials.crown),ray=rayPath(map,bits);
   const [ox,oy]=center(sun);
   box(c,ox-11,oy-11,22,22,ink);box(c,ox-9,oy-9,18,18,'#aa6257');jewel(c,ox,oy,'#ffe995',8);
-  c.save();c.beginPath();
-  for(const [i,p] of ray.entries()){const [x,y]=center(p);if(i)c.lineTo(x,y);else c.moveTo(x,y);}
-  for(const [width,color]of [[7,'#ce643b99'],[3,'#ffcd44'],[1,'#ffffdb']]){c.strokeStyle=color;c.lineWidth=width;c.stroke();}
-  c.restore();
+  mirrorBeam(c,ray,s.clock,quiet||done);
   for(const [i,q]of mirrors.entries()){
    const [x,y]=center(q),dy=bits&(1<<i)?-1:1;
    mirror(c,x,y,dy,ray.some(p=>p.x===q.x&&p.y===q.y));
-  }
-  if(!quiet&&!done){
-   const u=s.clock*5%(ray.length-1),i=Math.floor(u);
-   const [a,b]=center(ray[i]),[x,y]=center(ray[i+1]);
-   glint(c,a+(x-a)*(u-i),b+(y-b)*(u-i));
   }
   device(c,receiver,'crown',done);
  }
 }
 function hallMechanism(c,s,room,quiet){
- const dev=room.passage,{tool,from,target}=dev,open=relicDeviceCleared(s,room);
- const [x,y]=center(target),[a,b]=center(from);
+ const dev=room.passage,{tool,target}=dev,open=relicDeviceCleared(s,room);
+ const [x,y]=center(target);
  const event=s.events.findLast(e=>e.type==='passageOpen');
  const age=event?s.clock-event.t:1,u=quiet?1:Math.min(1,age/.36);
  const pass=brush(c);
@@ -372,9 +365,6 @@ function hallMechanism(c,s,room,quiet){
     pass.box(cx-15,cy-15+30*u,30,30*(1-u),1,'#3a243d');
    }
    device(c,target,tool,false);
-  }else if(tool==='crown'){
-   c.globalAlpha=1;conduit(c,[[a,b],[x,y]],true,s.clock,quiet);
-   glint(c,a+(x-a)*u,y);
   }
   c.restore();
  }

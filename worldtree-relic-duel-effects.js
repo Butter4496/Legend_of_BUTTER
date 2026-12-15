@@ -1,3 +1,4 @@
+import {devicePulse,receiverLight} from './worldtree-crown-fx.js?v=ink368';
 import {relicDanger} from './worldtree-danger-zones.js?v=ink368';
 import {dangerGround,shotCharge,shotFoot,chargeBud} from './worldtree-danger-art.js?v=ink368';
 import {SHOT_RADIUS} from './worldtree-relic-attack-plan.js?v=weave339';
@@ -72,8 +73,7 @@ export function relicDeviceGround(c,s,device,lit,quiet){
   const pulse=relicCrownPulse(s.clock,device),[ox,oy]=center(pulse.origin);
   polygon(c,[[ox-9,oy+7],[ox-8,oy-9],[ox,oy-14],[ox+8,oy-9],[ox+9,oy+7]],'#ad947b',ink);
   diamond(c,ox,oy-3,5,'#f1d69d',ink);
-  if(!lit&&pulse.traveling){const [px,py]=center(pulse.at);ellipse(c,px,py,6,6,'#ffe5ab','#b79071');diamond(c,px-1,py-1,3,'#fff9dc');}
-  if(!lit&&pulse.arrived){ellipse(c,x,y,8,6,null,'#f3dfaf');}
+  if(!lit)devicePulse(c,pulse,quiet);
   if(s.expedition)facetInlay(c,x,y,lit||inUse,!lit&&pulse.arrived);
  }else if(tool==='shroud'){
   for(const p of hazard){
@@ -87,6 +87,7 @@ export function relicDeviceGround(c,s,device,lit,quiet){
   for(const [dx,dy]of [[-14,6],[12,8],[-8,14]])polygon(c,[[tx+dx-3,ty+dy],[tx+dx,ty+dy-3],[tx+dx+4,ty+dy+1]],'#bca389',ink);
  }
  const sealed=s.events.findLast(e=>e.type==='relicSpark'&&e.at.x===target.x&&e.at.y===target.y);
+ if(sealed&&tool==='crown')receiverLight(c,from,target,s.clock-sealed.t,quiet);
  if(sealed){
   const u=clamp((s.clock-sealed.t)/sealed.life);
   c.save();c.globalAlpha=1-u;

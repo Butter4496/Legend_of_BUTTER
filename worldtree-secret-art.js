@@ -294,7 +294,7 @@ export function secretActors(c,s,art,quiet=false){
  return [];
 }
 export function secretOver(c,s,quiet,art,treasure){
- courtRayInAir(c,s.secretRay);courtRayInAir(c,s.secretLeafRay);
+ courtRayInAir(c,s.secretRay,s.events,s.p,quiet);courtRayInAir(c,s.secretLeafRay,s.events,s.p,quiet);
  const id=secretId(s.scene);
  if(id==='shroud'&&s.secretCharge>0&&s.secretCharge<.7){const [x,y]=at(s.p);ring(c,x,y+2,9+s.secretCharge*4,mint);}
  for(const e of s.events){
