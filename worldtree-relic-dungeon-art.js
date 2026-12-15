@@ -346,6 +346,51 @@ function trialArt(c,s,map,quiet,hero){
   device(c,receiver,'crown',done);
  }
 }
+function hallMechanism(c,s,room,quiet){
+ const dev=room.passage,{tool,from,target}=dev,open=relicDeviceCleared(s,room);
+ const [x,y]=center(target),[a,b]=center(from);
+ const event=s.events.findLast(e=>e.type==='passageOpen');
+ const age=event?s.clock-event.t:1,u=quiet?1:Math.min(1,age/.36);
+ const pass=brush(c);
+ // The two little collars actually feed the side door, independent of
+ // the long pair of inlays coming from the wings to the guardian's door.
+ conduit(c,[[x,y-7],[19*T+17,y-7],[20*T+10,y]],open,s.clock,quiet);
+ relicDeviceGround(c,s,dev,open,quiet);
+ if(!open||u===1)device(c,target,tool,open);
+ else{
+  if(tool==='sword'||tool==='shroud'||tool==='crown')device(c,target,tool,true);
+  c.save();c.globalAlpha=1-u;
+  if(tool==='sword'){
+   for(const sign of [-1,1]){
+    c.save();c.translate(sign*u*10,-12*Math.sin(u*Math.PI)+4*u);
+    c.beginPath();c.rect(x+(sign<0?-22:0),y-32,22,54);c.clip();
+    counterweight(c,x,y);c.restore();
+   }
+  }else if(tool==='bow'||tool==='rope'){
+   for(const tile of dev.hazard){
+    const [cx,cy]=center(tile);
+    pass.box(cx-15,cy-15+30*u,30,30*(1-u),1,'#3a243d');
+   }
+   device(c,target,tool,false);
+  }else if(tool==='crown'){
+   c.globalAlpha=1;conduit(c,[[a,b],[x,y]],true,s.clock,quiet);
+   glint(c,a+(x-a)*u,y);
+  }
+  c.restore();
+ }
+ if(open&&u<1&&(tool==='bow'||tool==='rope'))device(c,target,tool,true);
+ if(tool==='crown'&&!open){
+  for(const side of [-1,1]){
+   pass.box(x+side*8-2,y-15,4,30,2,'#77536a','#553950',.8);
+   pass.box(x+side*8-1.4,y-14,1.6,27,1,'#e8ab75');
+  }
+ }
+ if(tool==='shroud'&&!open){
+  const opacity=s.worn?.12:quiet?.32:.3+.12*Math.sin(s.clock*4);
+  c.save();c.globalAlpha=opacity;
+  pass.path('M'+(x-8)+' '+y+'l-27 -13v26Z',s.worn?'#b9f0c6':'#f18d8c');c.restore();
+ }
+}
 export function relicUnder(c,s,map,quiet,art,hero=s.p){
  const room=map.relicDungeon;if(!room)return;
  const color=RELIC_DUNGEONS[room.id].color,dev=activeDevice(s,room);
@@ -359,7 +404,7 @@ export function relicUnder(c,s,map,quiet,art,hero=s.p){
  if(room.part==='hall'){
   if(!s.expedition)hallLights(c,s,map,quiet);
   for(const [i,side] of ['west','east'].entries()){
-   const x=i?17:7,lit=s.dungeons?.seals.has(room.id+'-'+side);
+   const x=i?(s.expedition&&room.passage?19:17):7,lit=s.dungeons?.seals.has(room.id+'-'+side);
    const px=x*T+16,py=9*T+16;
    const spread={staff:10,bow:24,sword:32,rope:19,shroud:27,crown:38}[room.id];
    const rail=12*T+16+(i?spread:-spread);
@@ -367,6 +412,7 @@ export function relicUnder(c,s,map,quiet,art,hero=s.p){
    socket(c,px,py,lit,'#8b789b');
    for(let n=1;n<=3;n++)brush(c).oval(px+(i?1:-1)*(10+n*6),py+8,1.7-n*.24,.9,lit?'#e5ffd0':color);
   }
+  if(s.expedition&&room.passage)hallMechanism(c,s,room,quiet);
   return;
  }
  if(room.trial&&s.dungeons){

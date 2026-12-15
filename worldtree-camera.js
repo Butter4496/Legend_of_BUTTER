@@ -67,7 +67,12 @@ export function createRoomCamera(){
   // Slide the fixed-scale window along this gap, never ahead of ordinary
   // walking. The offset fades over the two tiles behind each bank.
   const room=map.relicDungeon;
-  const lane=room?.lanes?.[0]??(room?.device?.tool==='bow'?room.device:null);
+  if(room?.passage&&vw<12){
+   // Both the first landing and the threshold should fit a portrait view.
+   const reach=clamp(1-Math.max(0,Math.abs(p.x-12)-.5)/2,0,1)*clamp((p.y-8)/2,0,1);
+   x+=(clamp(x,17.35-vw,11.2)-x)*reach;
+  }
+  const lane=room?.lanes?.[0]??(room?.passage?.tool==='bow'?room.passage:null)??(room?.device?.tool==='bow'?room.device:null);
   if(lane&&vw>=5.4&&vw<10&&lane.from.y===lane.target.y){
    const a=Math.min(lane.from.x,lane.target.x),b=Math.max(lane.from.x,lane.target.x);
    const weight=clamp(1-Math.max(Math.abs(p.y-lane.from.y),a-p.x,p.x-b,0)/2,0,1);

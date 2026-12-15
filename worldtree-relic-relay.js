@@ -1,7 +1,7 @@
 export const bars=[8,9,10].map(y=>({x:13,y}));
 export const relayDevice=()=>({tool:'staff',from:{x:10,y:10},target:{x:10,y:8},hazard:[{x:10,y:9}],relay:true});
 export const relayOpen=(s,room)=>!room?.relay||!s.dungeons||s.dungeons.seals.has(room.id+'-relay')||s.dungeons.seals.has(room.id+'-east')||s.dungeons.cleared.has(room.id);
-export const activeDevice=(s,room)=>relayOpen(s,room)?room?.device:room.relay;
+export const activeDevice=(s,room)=>s.expedition&&room?.passage?room.passage:relayOpen(s,room)?room?.device:room.relay;
 export function resumeRelay(s,room){
  if(!s.dungeons||!room||room.part!=='east'||s.dungeons.seals.has(room.id+'-east'))return;
  // Old saves may already be on a far bank. Never grant the north exit.

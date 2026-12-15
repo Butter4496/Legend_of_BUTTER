@@ -42,7 +42,7 @@ function operate(s,device){
  const {tool,from,target}=device;
  if(tool==='staff'){
   go(s,{x:target.x,y:target.y+1});wait(s,.1);
-  if(SCENES[s.scene].relicDungeon.relay&&!device.relay){turn(s,'up');assert.ok(attack(s));wait(s,.45);}
+  if(s.scene==='relic-bow-west'||SCENES[s.scene].relicDungeon.relay&&!device.relay){turn(s,'up');assert.ok(attack(s));wait(s,.45);}
  }
  if(tool==='bow'){go(s,from);turn(s,faceToward(from,target));assert.ok(quickBow(s));wait(s,.24);}
  if(tool==='sword'){
@@ -138,6 +138,15 @@ for(const [index,id] of ids.entries())test(id+' dungeon has a guarded gift, safe
   assert.ok(exitLocked(s,findDoor('hall')));assert.equal(s.foes.length,0,'safe first-use space');solve();through('hall');
  }else through('hall');
  assert.deepEqual(s.owned,ids.slice(0,index+1));
+ if(index){
+  const east=findDoor('east');
+  assert.ok(exitLocked(s,east),'holding a treasure and using it in practice do not clear the hall');
+  const dev=SCENES[hall].relicDungeon.passage;
+  operate(s,dev);
+  assert.ok(s.dungeons.seals.has(id+'-passage'),id+' hall obstacle');
+  if(s.focus||s.worn){wait(s,.4);assert.ok(use(s));}
+  const opened=progress(s);s=game(opened);assert.deepEqual(progress(s),opened);
+ }
  through('east');assert.ok(s.foes.length);solve();
  assert.equal(SCENES[s.scene].props.some(o=>o.kind==='relicMasterChest'),false,'master key moved before guardian');
  const shortcut=SCENES[s.scene].exits.find(e=>e.relicShortcut),[dx,dy]=DIRECTIONS[shortcut.face];

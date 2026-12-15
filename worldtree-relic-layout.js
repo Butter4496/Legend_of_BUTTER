@@ -62,6 +62,16 @@ export const RELIC_PRACTICE={
  rope:{from:[8,10],target:[10,10],hazard:[[9,9],[9,10],[9,11]]},
  shroud:{from:[8,10],target:[12,10]},crown:{from:[8,10],target:[12,10]}
 };
+// The east wing is visible from the first landing. One opening across
+// the entire spine, so even the side aisles lead to the same obstacle.
+// The device uses the same geometry and timing as its safe counterpart.
+function hallPassage(tool){
+ const from={x:['sword','rope'].includes(tool)?15:14,y:9};
+ const target={x:tool==='bow'?18:tool==='rope'?17:16,y:9};
+ const hazard=[];
+ for(let x=from.x+1;x<target.x;x++)hazard.push({x,y:9});
+ return {tool,from,target,hazard,bridge:tool==='rope'};
+}
 const shape=(map,rects)=>{
  for(const row of map.tiles)row.fill('#');
  for(const [l,t,r,b]of rects)for(let y=t;y<=b;y++)for(let x=l;x<=r;x++)map.tiles[y][x]='.';
@@ -97,6 +107,8 @@ export function authorRelicLayout({id,data,scenes,scene,door,source,returnPoint}
  };
  landing(17);
  if(id==='staff')return;
+ for(let y=0;y<hall.tiles.length;y++)if(y!==9)hall.tiles[y][16]='#';
+ hall.relicDungeon.passage=hallPassage(id);
  hall.props=hall.props.filter(p=>p.kind!=='relicPedestal');
  west.exits.push(door(8,5,key('guard'),[8,12],'up','문양 너머의 파수실',{relicWing:'west'}));
  carve(west,7,5,9,7);
@@ -107,8 +119,8 @@ export function authorRelicLayout({id,data,scenes,scene,door,source,returnPoint}
  // Two pieces of cover make a choice of approach, leaving two-tile aisles.
  for(const [x,y]of [[11,8],[14,8]])guard.tiles[y][x]='#';
  build('treasure','잠든 보물방',[
-  door(16,13,key('guard'),[16,5],'down','파수실'),
-  door(20,8,key('practice'),[5,10],'right','보물방 뒤 귀환로',{needs:id})
+  door(16,13,key('guard'),[16,5],'down','파수실',{relicBack:true}),
+  door(20,8,key('practice'),[5,10],'right','보물방 뒤 귀환로')
  ],[{x:12,y:7,kind:'relicPedestal',label:'보물 받기'}],[16,12]);
  const practice=build('practice','처음 쓰는 귀환로',[
   door(4,10,key('treasure'),[19,8],'left','보물방'),

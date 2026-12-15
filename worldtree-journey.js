@@ -60,7 +60,7 @@ import {SLUICE_STONE,SLUICE_HP} from './worldtree-sluice.js?v=sluice82';
 import {SENTRY,sentryGateOpen} from './worldtree-sentry.js?v=foundry68';
 
 import {trialAim} from './worldtree-relic-trials.js?v=flow331';
-import {RELIC_DUNGEONS,restoreDungeonProgress,packDungeons,packRelicBoss,relicEntry,relicReplay,relicHint,relicGiftReady,claimRelicKey,relicUseTool,relicSealed,relicRoomCleared,relicGuardsClear,relicPracticeReady,relicJump,relicBlocks,relicPrompt,relicAction,enterRelicRoom,advanceRelicRoom} from './worldtree-relic-dungeons.js?v=vault360';
+import {RELIC_DUNGEONS,restoreDungeonProgress,passageOpen,restorePassage,hallBarrier,passageNote,packDungeons,packRelicBoss,relicEntry,relicReplay,relicHint,relicGiftReady,claimRelicKey,relicUseTool,relicSealed,relicRoomCleared,relicGuardsClear,relicPracticeReady,relicJump,relicBlocks,relicPrompt,relicAction,enterRelicRoom,advanceRelicRoom} from './worldtree-relic-dungeons.js?v=vault360';
 
 export const SAVE='butter.elias-treasures.v1';
 // Allow aiming with a walking step before the first bow dash. Two walking
@@ -213,15 +213,22 @@ export function game(raw,{campaign=false}={}){
    }
   }
  }
+ restorePassage(s,map.relicDungeon,!data.expedition);
  resumeRelay(s,map.relicDungeon);
  enterRelicRoom(s,map,data.relicBossHp,data.relicBossState);
  if(p&&blocked(s,s.p)&&(cargoSolid(s,p)||propAt(map,p)?.fieldEdge||[...SEAMSTRESSES,'roadSign','grass','shoveBarrier','passStone','passRoller','insulator','breadCart','breadWrap','coinChest','clothDrum','dyeScreen','dyeVat','selvageClamp','shearsBench','loomPedal','leafSocket'].includes(propAt(map,p)?.kind)||scene==='rootLift'&&propAt(map,p)?.kind==='rootStump'||scene==='secretCrown'&&propAt(map,p)?.kind==='secretSocket'||screenSolid(s,p)||aidSolid(s,p)||prismSolid(s,p))){
   const clear=Object.values(DIRECTIONS).map(dir=>shift(p,...dir)).find(q=>!blocked(s,q)&&!doorAt(map,q));
   if(clear)s.p=clear;
  }
- if(blocked(s,s.p)||behindThicket(s,s.p)||s.scene==='entry'&&s.p.y<6&&!s.latches.has('main'))s.p={...spawn};
+ // Legacy halls used to let Butter walk right up to the east door.
+ // A newly introduced wall must never leave her or her respawn point
+ // stranded on the far side of an unopened passage.
+ const unsafe=at=>blocked(s,at)||behindThicket(s,at)||
+  map.relicDungeon?.passage&&at.x>=16&&!passageOpen(s,map.relicDungeon)||
+  s.scene==='entry'&&at.y<6&&!s.latches.has('main');
+ if(unsafe(s.p))s.p={...spawn};
  const cp=data.checkpoint;
- if(scene===data.scene&&Number.isInteger(cp?.x)&&Number.isInteger(cp?.y)&&!blocked(s,cp)&&!behindThicket(s,cp)&&!doorAt(map,cp))s.checkpoint={x:cp.x,y:cp.y};
+ if(scene===data.scene&&Number.isInteger(cp?.x)&&Number.isInteger(cp?.y)&&!unsafe(cp)&&!doorAt(map,cp))s.checkpoint={x:cp.x,y:cp.y};
  else if(scene==='falls'&&s.p.x<=11)s.checkpoint={x:2,y:6};
  else if(scene==='ashmarket'&&s.p.x>=19)s.checkpoint={x:21,y:6};
  else if(scene==='belfry'&&s.p.y<=6)s.checkpoint={x:12,y:4};
@@ -281,6 +288,10 @@ export function exitLocked(s,door){
  if(s.expedition&&door.needs==='staff'&&s.scene==='witch'&&!s.expedition.bloom)return true;
  const room=SCENES[s.scene].relicDungeon;
  if(room?.part==='boss'&&s.relicBoss?.hp&&s.relicBoss.round>0&&!door.relicVictory)return true;
+ if(s.expedition&&room){
+  if(room.passage&&door.relicKey&&door.needs&&!passageOpen(s,room))return true;
+  if(door.relicBack&&s.dungeons.earned.has(room.id)&&!relicPracticeReady(s,room)&&!passageOpen(s,room))return true;
+ }
  if(door.relicShortcut&&s.dungeons&&!s.dungeons.seals.has(room.id+'-east'))return true;
  if(room?.id==='staff'&&room.part==='entry'&&door.relicKey&&!has(s,'staff'))return false;
  if(door.relicWing&&s.dungeons&&!s.dungeons.seals.has(room.id+'-'+door.relicWing))return true;
@@ -356,11 +367,15 @@ function enter(s,door){
  }else{cue(s,SCENES[s.scene].name,1.7);}
 }
 function lockedText(s,p){
+ const room=SCENES[s.scene].relicDungeon;
+ if(hallBarrier(s,room,p))return passageNote(s,room);
+ if(room?.part==='practice'&&room.id==='shroud'&&same(room.device.hazard[0],p))return '발이 닿자 눈이 떴다. 천 아래로는 시선이 닿지 않는다.';
  if(briars(s,p))return has(s,'staff')?'꽃망울 속에 지팡이 불빛이 비친다.':'가시 사이로 하얀 꽃망울이 보인다. 겨우살이가 든 등불과 같은 빛이다.';
  const seal=propAt(SCENES[s.scene],p);if(seal?.kind==='secretSeal'&&!s.secrets.found.has(seal.secret))return SECRET_CLUES[seal.secret].observation;
  if(secretSolid(s,p))return secretLead(s)?.[1];
  const door=doorAt(SCENES[s.scene],p);
  if(door?.secretReturn)return '계단의 빗장이 안쪽 보물 받침대와 이어져 있다.';
+ if(door?.relicBack)return '받침대가 올라오며 계단이 접혔다. 옆방에서 바람이 불어온다.';
  if(door?.relicKey&&door.needs&&!has(s,door.needs)&&s.dungeons?.keys.has(door.needs))return '서쪽 회랑 너머에 있는 보물이 이 문과 짝을 이룬다.';
  if(door?.relicKey)return '상자에 든 작은 열쇠로 여는 문이다.';
  if(door?.relicWing)return '장치에서 이어진 선이 이 문의 자물쇠까지 닿는다.';
@@ -682,7 +697,7 @@ export function use(s){
  if(tool==='staff'){
   if(s.clock<s.castAt+.3)return false;
   s.castAt=s.clock;s.flashUntil=0;
-  if(bloom(s,s.face,cue)){setLantern(s,true);return true;}
+  if(bloom(s,s.face,cue)||s.scene==='relic-bow-west'&&relicAction(s,SCENES[s.scene],'light',s.face,cue)){setLantern(s,true);return true;}
   if(secretSealUse(s,'staff',SCENES[s.scene],cue)||lightSecretLamp(s,cue))return true;
   setLantern(s,!s.lanternOn);
   cue(s,s.lanternOn?'지팡이 등불 켜짐':'지팡이 등불 꺼짐',1.5);return true;
