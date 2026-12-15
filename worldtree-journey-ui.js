@@ -38,8 +38,8 @@ import {foePosition} from './worldtree-journey-combat.js?v=gather341';
 import {bossContactPosture} from './worldtree-contact-feedback.js?v=weave339';
 import {urosBossView} from './worldtree-uros.js?v=gather341';
 import {bossWhisperId,bossWhispers} from './worldtree-boss-whispers.js?v=weave339';
-import {bossAudioCue} from './worldtree-boss-feedback.js?v=weave339';
-import {bossSound} from './worldtree-sound.js?v=weave339';
+import {fieldCues} from './worldtree-field-cues.js?v=polish373';
+import {bossSound,deviceSound} from './worldtree-sound.js?v=weave339';
 import {bowMovesSlab} from './worldtree-cave.js?v=dungeons293';
 const $=id=>document.getElementById(id),cv=$('field'),book=$('book'),intro=$('intro');
 const dashCaption=$('thumbDash').querySelector('span');
@@ -262,12 +262,10 @@ const pantry=pantryShop($('pantry'),{
  pause:()=>{clear();last=0;save(bossTimersRunning());},resume,
  changed:(item,bought)=>{if(bought&&sound)combatSound(item==='wrap'?'chest':'coin');refresh();}
 });
-const heardBossContacts=new WeakSet(),whispers=bossWhispers();let weaponStudyRequested=false;
+const playCues=fieldCues({combat:combatSound,boss:bossSound,device:deviceSound});
+const whispers=bossWhispers();let weaponStudyRequested=false;
 function refresh(){
- for(const e of s.events){
-  const cue=bossAudioCue(e);if(!cue||heardBossContacts.has(e))continue;
-  heardBossContacts.add(e);if(sound)bossSound(cue);
- }
+ playCues(s,SCENES[s.scene].relicDungeon,sound);
  save();if(!ready)return;
  if(has(s,'staff')&&!art.studies&&!weaponStudyRequested){
   weaponStudyRequested=true;
@@ -548,10 +546,7 @@ function act(command){
  if(command==='inspect'&&['bakeryTill','breadWrap','breadCart','breadDisplay'].includes(nearby(s)?.kind)){pantry.open();refresh();return;}
  const departure=['inspect','use'].includes(command)?travel.capture(s,0,true):null;
  const oldScene=s.scene,oldOwned=s.owned.length,carriedThread=!!s.thread,hp=s.hp,eventStart=s.events.length,tool=relicUseTool(s);
- if(command==='attack'&&attack(s)&&sound){
-  const wind=s.events.slice(eventStart).find(e=>e.type==='staffWind'||e.type==='swordWind');
-  if(wind)combatSound(wind.type==='staffWind'?'swing':'drawSword');
- }
+ if(command==='attack')attack(s);
  if(command==='lantern'&&toggleLantern(s)&&sound)toolSound(6,true);
  if(command==='shoot'&&shoot(s)&&sound)slingSound('release');
  const used=command==='dash'?quickBow(s,{feedback:true}):command==='use'?use(s):false;
@@ -560,13 +555,12 @@ function act(command){
   else if(command==='dash')toolSound(5,true);
   else if(tool==='staff')toolSound(6,true);
   else if(carriedThread)clothSound('threadDrop');
-  else if(tool==='sword'){if(s.events.slice(eventStart).some(e=>e.type==='swordWind'))combatSound('drawSword');}
   else if(tool==='rope'){
    const e=s.events.slice(eventStart).findLast(e=>['throwRope','knot','forkCatch','forkKnot','forkMiss','shelfUnroll','rootRetreat','relicTied'].includes(e.type));
    if(e?.type==='rootRetreat')mineSound('bridgeJoin');else if(e?.type==='shelfUnroll')binderySound(e.type);else if(e)ropeSound(['knot','forkKnot','relicTied'].includes(e.type)?'knot':e.hit||e.type==='forkCatch'?'catch':'miss');
   }else if(tool==='shroud')clothSound('veil');
   else if(tool==='crown')glassSound('facet');
-  else toolSound(tool==='bow'?5:6,true);
+  else if(tool!=='sword')toolSound(tool==='bow'?5:6,true);
  }
  if(command==='inspect'){
   const previous=s.events.length;interact(s);
@@ -827,8 +821,6 @@ function loop(now){
     else if(e.type==='archiveHit'&&e.cause!=='sword')binderySound(e.book?'bookTap':'pressTap');
     else if(e.type==='staffSurface')slingSound(e.surface);
     else if(e.type==='grassBrush'&&e.sound)combatSound('foliage');
-    else if(e.type==='staffWind')combatSound('swing');
-    else if(e.type==='swordWind')combatSound('drawSword');
     else if(e.type==='dash')toolSound(5,true);
     else if(e.type==='hookLand')ropeSound('catch');
     else if(e.type==='shakeTree')slingSound('wood');
@@ -876,7 +868,7 @@ function loop(now){
     else if(e.type==='forkKnot')ropeSound('knot');
     else if(e.type==='knot')ropeSound('knot');
     else if(e.type==='rootRetreat')mineSound('bridgeJoin');
-    else if(e.type==='wicket'||e.type==='relicSpark')combatSound('chest');
+    else if(e.type==='wicket')combatSound('chest');
     else if(e.type==='relayLift')mineSound('rail');
     else if(e.type==='millWater')combatSound('heal');
     else if(e.type==='coin')combatSound('coin');

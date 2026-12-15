@@ -8,10 +8,16 @@ const tunes={
  springs:{beat:.29,root:65,scale:[0,2,4,7,9,11],bass:[0,1,3,2],tone:'sine',line:[1,3,null,4,null,3,2,null,0,null,2,3,null,1,null,null,2,null,4,5,4,null,2,null,3,1,null,0,null,null,null,null]},
  reeds:{beat:.325,root:60,scale:[0,2,3,7,8,10],bass:[0,2,4,3],tone:'sine',line:[null,3,null,1,null,null,2,null,0,null,null,4,null,3,null,null,2,null,1,null,3,null,2,1,null,0,null,null,null,1,null,null]},
  roots:{beat:.30,root:55,scale:[0,1,3,5,7,10],bass:[0,2,1,3],tone:'triangle',line:[0,null,null,null,1,null,3,null,2,null,null,1,null,null,0,null,3,null,4,null,2,null,null,null,1,null,null,null,0,null,null,null]},
+ // A short call and response for the five treasure guardians. Keep the
+ // high register free for glass, latch and guard sounds during combat.
+ duel:{beat:.186,root:57,scale:[0,2,3,5,7,8,10],bass:[0,5,3,4],tone:'triangle',
+  line:[0,null,4,null,3,2,null,1,  0,2,null,4,null,3,null,null,  1,null,3,5,4,null,3,null,  2,1,null,4,null,null,1,null],
+  reply:[0,null,2,3,4,null,3,null,  5,4,null,3,null,2,null,null,  3,null,5,null,4,3,null,2,  1,null,4,3,null,1,null,null]},
  pages:{beat:.205,root:59,scale:[0,2,3,6,7,10],bass:[0,3,1,4],tone:'triangle',line:[0,null,2,1,null,3,2,null,4,null,1,null,2,3,null,1,0,2,null,4,3,null,2,1,4,null,3,null,1,0,null,null]},
  home:{beat:.30,root:65,scale:[0,2,4,5,7,9],bass:[0,3,1,4],tone:'sine',line:[0,2,null,4,5,null,4,null,3,null,2,1,null,2,null,null,0,null,3,4,null,5,null,2,3,1,null,0,null,null,null,null]}
 };
 export function scoreFor(s,region){
+ if(s.relicBoss?.hp>0)return 'duel';
  if(s.uros||s.compositor?.book||sluiceStone(s)||s.foes?.some(e=>(e.sentry||e.warden)&&e.hp>0))return 'pages';
  if(s.root.defeated)return 'home';
  if(['witch','belitien','witchpalace'].includes(region))return s.archive.clasps===3?'home':'rain';
@@ -54,13 +60,14 @@ export function scoreFrame(ctx,key,duck=false){
  if(band.duck!==duck){band.duck=duck;band.out.gain.setTargetAtTime(duck ? .33 : .62,t,.11);}
  const m=tunes[current];if(next<t-.18)next=t+.035;
  while(next<t+.11){
-  const i=step%32,bar=i>>3,d=m.line[i],h=m.bass[bar],alternate=(step>>5)%2===1;
+  const i=step%32,bar=i>>3,h=m.bass[bar],alternate=(step>>5)%2===1;
+  const d=(alternate&&m.reply||m.line)[i];
   if(i%8===0||i%8===5){
    const bass=m.root+m.scale[h]-12+(i%8===5?7:0);
    voice(ctx,band,bass,next,m.beat*(i%8===0?2.7:1.45),.072,'triangle');
   }
   if(d!=null){
-   const high=alternate&&bar===2&&i%4===0?12:0;
+   const high=alternate&&!m.reply&&bar===2&&i%4===0?12:0;
    voice(ctx,band,m.root+m.scale[d]+12+high,next,m.beat*(i%4===0?1.85:1.15),.060,m.tone);
   }
   if(i===6||i===22)voice(ctx,band,m.root+m.scale[2]+12,next+.035,m.beat*2.2,.028,'sine');
