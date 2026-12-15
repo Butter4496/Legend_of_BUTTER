@@ -17,10 +17,11 @@ export function yardField(scene,exit,prop){
   {spawn:{x:4,y:3}});
 }
 export const contacts=value=>Number.isInteger(value)&&value>=0&&value<=3?value:0;
+export const BRIDGE_TRAVEL_SECONDS=.8;
 export function bridgeTravel(s){
  if(s.trails.contacts!==3)return 0;
  const change=s.events.findLast(e=>e.type==='relayContact'&&e.final);
- return change?Math.min(1,Math.max(0,(s.clock-change.t)/.8)):1;
+ return change?Math.min(1,Math.max(0,(s.clock-change.t)/BRIDGE_TRAVEL_SECONDS)):1;
 }
 export const yardSolid=(s,p)=>s.scene==='switchyard'&&bridgeGap(p)&&bridgeTravel(s)<1;
 function closeContact(s,p,notify){

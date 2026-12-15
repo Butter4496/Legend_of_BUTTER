@@ -3,7 +3,9 @@ import {drawVerges} from './worldtree-verges.js?v=gather341';
 import {environmentScenery} from './worldtree-environment-art.js?v=petal334';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=petal334';
 import {drawWorldObject} from './worldtree-object-ink.js?v=round333';
-import {CONTACTS,bridgeGap,bridgeTravel} from './worldtree-yard.js?v=circuit142';
+import {glint,mint as jade,honey} from './worldtree-effect-ink.js?v=ink368';
+import {lockClick,wirePoint} from './worldtree-device-art.js?v=ink368';
+import {BRIDGE_TRAVEL_SECONDS,CONTACTS,bridgeGap,bridgeTravel} from './worldtree-yard.js?v=circuit142';
 import {roadRuns} from './worldtree-passages.js?v=lane336';
 import {banks,bankRim,rect,polygon,stroke,sample} from './worldtree-fieldcraft-art.js?v=bloom337';
 
@@ -201,14 +203,9 @@ function contactPlate(c,at,lit,pulse,quiet){
  if(at.bit===1){stroke(c,[[x-5,y+1],[x,y-5],[x+5,y+1],[x-5,y+1]],mark,2);}
  else for(const d of [-3,3])stroke(c,[[x+d-1,y-5],[x+d+1,y+1]],mark,2);
  for(const d of [-1,1])rect(c,x+d*9-1,y-3,2,2,lit?'#e0d8b1':'#807a68');
- if(pulse>=0&&pulse<.5&&!quiet){
-  c.save();c.globalAlpha=1-pulse*2;
-  for(let i=0;i<4;i++){const a=i*Math.PI/2+.5,r=13+15*pulse;
-   stroke(c,[[x+Math.cos(a)*r,y+Math.sin(a)*r*.58],[x+Math.cos(a)*(r+4),y+Math.sin(a)*(r+5)*.58-1]],mark,2);
-  }c.restore();
- }
+ lockClick(c,x,y-2,pulse,quiet,lit,13);
 }
-function bridge(c,s){
+function bridge(c,s,quiet){
  const x=16*T,end=19*T,y=6*T+5,u=bridgeTravel(s),width=10+u*(end-x-20)/2;
  for(const d of [-1,1]){
   const shoulder=d===1?x:end;
@@ -221,6 +218,8 @@ function bridge(c,s){
   c.restore();
  }
  lamps(c,x-4,y+1,s.trails.contacts);lamps(c,end+5,y+1,s.trails.contacts);
+ const seated=s.events.findLast(e=>e.type==='relayContact'&&e.final);
+ if(seated&&u===1)lockClick(c,(x+end)/2,y+14,s.clock-seated.t-BRIDGE_TRAVEL_SECONDS,quiet,true,9);
 }
 function steam(c,s,quiet){
  if(quiet)return;
@@ -232,15 +231,6 @@ function steam(c,s,quiet){
   polygon(c,[[a-w,b],[a-w+1,b-3],[a-2,b-4],[a+1,b-3],[a+4,b-5],[a+w,b-3],[a+w+2,b],[a+w-2,b+2],[a-1,b+3]],'#e9e8d3');c.restore();
  }
 }
-function travellingCharge(c,pts,u,color){
- const lengths=pts.slice(1).map(([x,y],i)=>Math.hypot(x-pts[i][0],y-pts[i][1]));
- let rem=u*lengths.reduce((a,b)=>a+b,0);
- for(let i=0;i<lengths.length;i++){
-  if(rem>lengths[i]){rem-=lengths[i];continue;}
-  const a=pts[i],b=pts[i+1],t=rem/lengths[i],x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;
-  rect(c,x-2,y-1,5,2,color);rect(c,x,y-2,2,4,'#efe0b2');return;
- }
-}
 export function yardUnder(c,s,quiet){
  if(s.scene!=='switchyard'&&s.scene!=='works')return;
  steam(c,s,quiet);if(s.scene==='works')return;
@@ -248,10 +238,11 @@ export function yardUnder(c,s,quiet){
   const pad=CONTACTS[i],lit=s.trails.contacts&pad.bit,pts=route(leads[i]),edge=i?'#708887':'#a78363';
   stroke(c,pts,'#857f71',3);stroke(c,pts,lit?(i?'#b3d3bc':'#e8c788'):edge);
   const e=s.events.findLast(e=>e.type==='relayContact'&&e.bit===pad.bit),age=e?s.clock-e.t:-1;
-  if(age>=0&&age<.52&&!quiet)travellingCharge(c,pts,age/.52,i?'#c3e8d0':'#ffe6a1');
+  const charge=wirePoint(pts,age);
+  if(charge&&!quiet)glint(c,...charge,4.3,i?jade:honey,.12);
   contactPlate(c,pad,lit,age,quiet);
  }
- bridge(c,s);
+ bridge(c,s,quiet);
 }
 export function yardDoor(c,s,e,locked){
  if(e.to!=='switchyard'&&s.scene!=='switchyard'&&!(s.scene==='works'&&e.to==='entry'))return false;

@@ -1,5 +1,7 @@
 import {corona} from './worldtree-reward-art.js?v=ink368';
-import {glint} from './worldtree-effect-ink.js?v=ink368';
+import {sealResponse,lockClick} from './worldtree-device-art.js?v=ink368';
+import {exposedEye,veilFold} from './worldtree-gear-light.js?v=ink368';
+import {glint,settle,mint as jade,rose} from './worldtree-effect-ink.js?v=ink368';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {lanternLit,lanternRadius} from './worldtree-lantern.js?v=weave339';
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
@@ -300,17 +302,24 @@ export function secretOver(c,s,quiet,art,treasure){
  for(const e of s.events){
   const age=s.clock-e.t;
   if(e.type==='secretCaught'&&age>=0&&age<.65){
-   const u=age/.65,r=14+(quiet?0:u*9);c.save();c.globalAlpha=(1-u)*.7;
-   if(e.from&&Math.hypot(e.from.x-e.at.x,e.from.y-e.at.y)>.25){const [x,y]=at(e.from);ring(c,x,y+5,r,'#c8a2a2');}
-   const [x,y]=at(e.at);ring(c,x,y+5,r,mint);c.restore();continue;
+   if(e.from&&Math.hypot(e.from.x-e.at.x,e.from.y-e.at.y)>.25){
+    const [x,y]=at(e.from);exposedEye(c,x,y-21,age,quiet);
+    settle(c,x,y+4,age/.65,quiet,11,rose);
+   }
+   const [x,y]=at(e.at);settle(c,x,y+4,age/.65,quiet,17,jade);continue;
   }
-  if(!['secretOpen','secretQuiet','treasureUpgrade'].includes(e.type)||age>e.life)continue;
-  const [x,y]=at(e.at);c.save();c.globalAlpha=Math.min(1,(e.life-age)*3);
+  if(age<0||!['secretOpen','secretQuiet','treasureUpgrade'].includes(e.type)||age>e.life)continue;
+  const [x,y]=at(e.at);
   if(e.type==='secretOpen'){
-   const cloth=e.id==='rope'||e.id==='shroud',color=cloth?'#b69b90':e.id==='bow'?'#b39972':e.id==='crown'?'#c1d2b8':'#b9b49b';
-   for(let i=0;i<5;i++){const side=i%2?1:-1,xx=x+side*(5+i*2+age*11),yy=y-5-i*3+age*age*18;rect(c,xx,yy,cloth?4:2,cloth?1:2,color);}
-   c.restore();continue;
+   // Work on the cover itself, above the approach tile and Butter's hair.
+   const latch=y-(e.id==='bow'?15:25);
+   sealResponse(c,e.id,x,latch,age,quiet);
+   if(e.id==='rope')lockClick(c,x,latch,age,quiet,true,14);
+   if(e.id==='shroud')veilFold(c,x,latch,age,quiet,false);
+   if(age<.5&&(e.id==='crown'||e.id==='staff'))glint(c,x,latch-8,(1-age/.5)*5,jade);
+   continue;
   }
+  c.save();c.globalAlpha*=Math.min(1,(e.life-age)*3);
   if(e.type==='treasureUpgrade'){
    const base=y-25-Math.min(1,age)*12;
    corona(c,x,base-14,15,age/e.life,quiet);
