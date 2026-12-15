@@ -42,16 +42,31 @@ function cord(c,a,b,color='#ecc184',sag=0){
   c.beginPath();c.moveTo(...a);c.quadraticCurveTo(...mid,...b);c.lineWidth=width;c.strokeStyle=col;c.stroke();
  }
 }
+// Begin under Butter's leading foot. A pull starts at the caster and a
+// completed dash starts at the far landing. Distance along the axis also
+// works for rows of three boards placed side by side in the practice room.
+export function bridgePlanks(device,p,age){
+ const landing=device.tool==='bow',origin=landing?device.target:device.from;
+ const dx=Math.sign(device.target.x-device.from.x),dy=Math.sign(device.target.y-device.from.y);
+ const tile=Math.abs((p.x-origin.x)*dx+(p.y-origin.y)*dy)-1;
+ return 1+Math.floor(Math.max(0,age)*(landing?47:24))-Math.max(0,tile)*4;
+}
 export function relicDeviceGround(c,s,device,lit,quiet){
  const {tool,from,target,hazard}=device,[x,y]=center(from),[tx,ty]=center(target);
  const angle=Math.atan2(tx-x,y-ty);
  const inUse=tool==='staff'?s.lanternOn:tool==='shroud'?s.worn:tool==='crown'?s.focus:false;
  if(tool==='bow'||tool==='rope'&&device.bridge){
-  if(!lit)rift(c,hazard,s.scene.split('-')[1],angle);
-  else for(const p of hazard){
+  const age=lit&&!quiet?activationAge(s,target):Infinity;
+  const settleAt=tool==='bow'?.26:.16;
+  if(!lit||age<settleAt+.08){
+   c.save();
+   if(lit)c.globalAlpha*=clamp((settleAt+.08-age)/.08);
+   rift(c,hazard,s.scene.split('-')[1],angle);c.restore();
+  }
+  if(lit)for(const p of hazard){
    const [a,b]=center(p);
-   c.save();c.translate(a,b);c.rotate(angle-Math.PI/2);
-   plankSpan(c,p.x+p.y);
+   c.save();c.translate(a,b);c.rotate(angle+(tool==='bow'?1:-1)*Math.PI/2);
+   plankSpan(c,p.x+p.y,bridgePlanks(device,p,age));
    c.restore();
   }
   if(tool==='bow'){

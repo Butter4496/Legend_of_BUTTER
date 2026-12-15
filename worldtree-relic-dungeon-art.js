@@ -325,26 +325,16 @@ function hallMechanism(c,s,room,quiet){
  // the long pair of inlays coming from the wings to the guardian's door.
  conduit(c,[[x,y-7],[19*T+17,y-7],[20*T+10,y]],open,quiet,activationAge(s,target));
  relicDeviceGround(c,s,dev,open,quiet);
- if(!open||u===1)device(c,target,tool,open);
- else{
-  if(tool==='sword'||tool==='shroud'||tool==='crown')device(c,target,tool,true);
+ device(c,target,tool,open);
+ if(open&&u<1&&tool==='sword'){
   c.save();c.globalAlpha=1-u;
-  if(tool==='sword'){
-   for(const sign of [-1,1]){
-    c.save();c.translate(sign*u*10,-12*Math.sin(u*Math.PI)+4*u);
-    c.beginPath();c.rect(x+(sign<0?-22:0),y-32,22,54);c.clip();
-    counterweight(c,x,y);c.restore();
-   }
-  }else if(tool==='bow'||tool==='rope'){
-   for(const tile of dev.hazard){
-    const [cx,cy]=center(tile);
-    pass.box(cx-15,cy-15+30*u,30,30*(1-u),1,'#3a243d');
-   }
-   device(c,target,tool,false);
+  for(const sign of [-1,1]){
+   c.save();c.translate(sign*u*10,-12*Math.sin(u*Math.PI)+4*u);
+   c.beginPath();c.rect(x+(sign<0?-22:0),y-32,22,54);c.clip();
+   counterweight(c,x,y);c.restore();
   }
   c.restore();
  }
- if(open&&u<1&&(tool==='bow'||tool==='rope'))device(c,target,tool,true);
  if(tool==='crown'&&!open){
   for(const side of [-1,1]){
    pass.box(x+side*8-2,y-15,4,30,2,'#77536a','#553950',.8);

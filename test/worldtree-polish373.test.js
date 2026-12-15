@@ -67,3 +67,21 @@ test('a blocked hit, partial damage and a direct blow leave distinct silhouettes
   assert.equal(new Set(results).size,3);
  }
 });
+
+import {bridgePlanks} from '../worldtree-relic-duel-effects.js';
+import {SCENES} from '../worldtree-journey-world.js';
+test('bridges build from the walkable side even on return, along every parallel row',()=>{
+ for(const {relicDungeon:room} of Object.values(SCENES)){
+  if(!room)continue;
+  for(const d of [room.relay,room.device,room.passage,...(room.lanes??[])]){
+   if(!d||!(d.tool==='bow'||d.tool==='rope'&&d.bridge))continue;
+   const start=d.tool==='bow'?d.target:d.from;
+   for(const q of d.hazard){
+    const step=Math.abs(d.from.x===d.target.x?q.y-start.y:q.x-start.x);
+    assert.equal(bridgePlanks(d,q,0)>0,step===1);
+    assert.ok(bridgePlanks(d,q,.15*step)>=4);
+    assert.equal(bridgePlanks(d,q,Infinity),Infinity);
+   }
+  }
+ }
+});

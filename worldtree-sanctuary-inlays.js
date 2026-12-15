@@ -163,6 +163,7 @@ export function spanTile(c,x,y,wood,vertical){
 // Shared by bow landings and rope crossings. Each 8-unit plank still
 // arrives on the same frame, including bottom-up vertical crossings.
 export function plankSpan(c,seed,planks=Infinity){
+ if(planks<=0)return;
  c.save();const b=brush(c);
  for(let i=0;i<4;i++){
   const age=planks-i;if(age<=0)break;
@@ -179,11 +180,13 @@ export function plankSpan(c,seed,planks=Infinity){
   }
   c.restore();
  }
+ // Stop both lashings at the leading board while it unrolls.
+ const length=Math.min(4,Math.ceil(planks))*8;
  for(const d of [-1,1]){
   c.save();c.scale(1,d);
-  b.box(-16.1,9.1,32.2,3.15,1.4,'#d39860',bronze,.76);
-  b.box(-16,9.7,32,.94,.45,sun);
-  for(const a of [-12,12])b.oval(a,10.6,1.53,1.6,'#ffce7d',bronze,.68);
+  b.box(-16.1,9.1,length+.2,3.15,1.4,'#d39860',bronze,.76);
+  b.box(-16,9.7,length,.94,.45,sun);
+  for(const a of [-12,12])if(a<length-16)b.oval(a,10.6,1.53,1.6,'#ffce7d',bronze,.68);
   c.restore();
  }
  c.restore();
