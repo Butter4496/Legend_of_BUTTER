@@ -2,7 +2,9 @@ import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {polygon,stroke,rect} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
-import {forkPosition} from './worldtree-thorn.js?v=weave339';
+import {throwLine,braid,hitch,catchPull} from './worldtree-tether-art.js?v=ink368';
+import {settle,steel,flick} from './worldtree-effect-ink.js?v=ink368';
+import {forkPosition,drawnTowardRoot} from './worldtree-thorn.js?v=weave339';
 import {bossScale} from './worldtree-boss-feedback.js?v=weave339';
 
 const TAU=Math.PI*2,cap=n=>Math.min(1,Math.max(0,n));
@@ -71,16 +73,14 @@ function ring(c,p,r,col,dashed=false){
 }
 export function forkUnder(c,s,map,quiet){
  const b=s.uros,pin=b?.pin;if(!pin)return;
- const target=pixel(pin.at);
  if(b.phase==='forkGround'||b.phase==='forkPull'){
-  const p=target;stroke(c,[[p.x-12,p.y+5],[p.x-5,p.y+2],[p.x-1,p.y+4],[p.x+4,p.y-1],[p.x+11,p.y-3]],'#756370',1.7);
-
+  const p=pixel(pin.at);stroke(c,[[p.x-12,p.y+5],[p.x-5,p.y+2],[p.x-1,p.y+4],[p.x+4,p.y-1],[p.x+11,p.y-3]],'#756370',1.7);
  }
 }
 export function airborneFork(c,s,art,hero,quiet){
  const b=s.uros,pin=b?.pin;if(!pin||b.phase==='forkWind')return;
  const u=cap((s.clock-b.since)/(b.until-b.since)),at=forkPosition(s);if(!at)return;
- const p=pixel(at),dest=pixel(pin.at),start=pixel(pin.origin),h=quiet?0:Math.sin(Math.PI*u)*18;
+ const p=pixel(at),h=quiet?0:Math.sin(Math.PI*u)*18;
  const scale=bossScale('uros'),seated=2.76,gripHeight=41*scale,bodyWidth=83*scale,k=bodyWidth/96;
  const [hx,hy]=hand(b.face,7),castX=(hx-48)*k,castY=(86-hy)*k;
  let lift=gripHeight,rotation=seated,dx=-2;
@@ -89,26 +89,42 @@ export function airborneFork(c,s,art,hero,quiet){
  }else if(b.phase==='forkBack'){
   lift=gripHeight*(1-u)+castY*u+h*.5;dx=-2*(1-u)+castX*u;rotation=seated-(seated+.36)*u;
  }else rotation+=(quiet?0:Math.sin(s.clock*17)*.035)*(pin.hooked?.45:1);
- if(b.phase==='forkGround'&&pin.hooked||b.phase==='forkPull'){
-  const q=pin.hooked?pixel(hero):pixel(pin.post),endY=q.y-(pin.hooked?15:8);
-  const grip=[dest.x-2,dest.y-gripHeight];
-  const pts=[grip,[(grip[0]+q.x)/2,(grip[1]+endY)/2+(pin.hooked?2:0)],[q.x,endY]];
-  stroke(c,pts,'#815468',3.4);stroke(c,pts,'#e3a18e',1.45);
-  if(b.phase==='forkPull'){
-   const xx=start.x+(q.x-start.x)*u,yy=start.y+(q.y-start.y)*u;stroke(c,[grip,[xx,yy-22]],'#cea4b5',1.2);
-  }
- }
  ring(c,p,b.phase==='forkAir'||b.phase==='forkBack'?5:4,'#846e742f');
  thornfork(c,art,p.x+dx,p.y-lift,rotation,64*scale,pin.hooked?.5:0);
 }
-export function forkBursts(c,s,quiet){
+// Run after the carried item is painted so the moving end follows the
+// animated hand. On tying it, transfer that end to the actual stump.
+const forkGrip=p=>[p.x-2,p.y-41*bossScale('uros')];
+function forkCord(c,s,hero,palm,quiet){
+ const b=s.uros,pin=b?.pin;
+ if(!pin||!(b.phase==='forkPull'||b.phase==='forkGround'&&pin.hooked))return;
+ const [x,y]=forkGrip(pixel(pin.at));
+ if(pin.hooked){
+  const p=pixel(hero),[sx,sy]=palm??[p.x,p.y-13];
+  throwLine(c,hero,sx,sy,x,y,1,quiet?2:Math.min(11,Math.hypot(x-sx,y-sy)*.067),true);
+ }else{
+  const post=pixel(pin.post),target=drawnTowardRoot(s);
+  if(target){
+   const at=pixel(target);
+   braid(c,x,y,at.x,at.y-23,1);
+  }
+  throwLine(c,hero,post.x,post.y-9,x,y,1,0,true);
+  hitch(c,post.x,post.y-9,9,true);
+ }
+}
+export function forkBursts(c,s,quiet,hero=s.p,palm){
+ forkCord(c,s,hero,palm,quiet);
  for(const e of s.events){
   if(!['forkLands','forkCatch','forkKnot','forkSlip','forkMiss'].includes(e.type))continue;
-  const age=s.clock-e.t;if(age<0||age>.55)continue;const p=pixel(e.at),u=age/.55;c.save();c.globalAlpha=1-u;
-  if(e.type==='forkLands')for(let i=0;i<5;i++){const dx=(i-2)*(4+u*(quiet?4:9)),dy=Math.sin(u*Math.PI)*(quiet?3:9);
-   polygon(c,[[p.x+dx-2,p.y-dy],[p.x+dx+1,p.y-dy-3],[p.x+dx+3,p.y-dy+1]],i%2?'#bb9690':'#d4b19a');}
-  else if(e.type==='forkMiss'){const go={up:[0,-1],down:[0,1],right:[1,0],left:[-1,0]}[e.face];stroke(c,[[p.x,p.y-14],[p.x+go[0]*(8+u*20),p.y-13+go[1]*(8+u*20)]],'#d29283',2);}
-  else ring(c,{x:p.x,y:p.y-9},3+u*10,e.type==='forkKnot'?'#ffe1a1':'#dcacb1');
-  c.restore();
+  const age=s.clock-e.t;if(age<0||age>.41)continue;
+  const p=pixel(e.at);
+  if(e.type==='forkLands')settle(c,p.x,p.y,age/.41,quiet,20,steel);
+  else if(e.type==='forkMiss'){
+   const [dx,dy]={up:[0,-1],down:[0,1],right:[1,0],left:[-1,0]}[e.face];
+   const r=quiet?20:17+13*age/.41;
+   c.save();c.globalAlpha*=1-age/.41;
+   flick(c,p.x+r*dx,p.y-13+r*dy,7*dx,7*dy,1.7,steel[2],steel[0]);c.restore();
+  }else if(e.type==='forkKnot')catchPull(c,p.x,p.y-9,age,quiet);
+  else catchPull(c,...forkGrip(p),age,quiet,e.type==='forkCatch');
  }
 }

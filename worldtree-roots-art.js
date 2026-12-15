@@ -385,7 +385,7 @@ function aiming(c,s,quiet){
 }
 export function rootUnder(c,s,quiet=false){
  if(s.scene==='rootCellar')sumpFlow(c,s);
- else if(s.scene==='rootLift')movingSpan(c,s,DECKS.rootspan);
+ else if(s.scene==='rootLift')movingSpan(c,s,DECKS.rootspan,quiet);
  else if(s.scene==='emberway'){
   vents(c,s);
   const lift=retreatOpening(s),x=(RETURN_RING.x+.5)*T,y=RETURN_RING.y*T+27,sway=!quiet&&lift>0&&lift<1?Math.sin(lift*Math.PI*6)*(1-lift)*2:0;
@@ -467,7 +467,11 @@ export function drawUros(c,s,art,quiet=false){
  c.restore();
 }
 export function forkActor(c,s,art,hero,quiet){
- const p=forkPosition(s);return p&&s.uros.phase!=='forkWind'?{y:p.y+.015,paint:()=>airborneFork(c,s,art,hero,quiet)}:null;
+ const p=forkPosition(s);if(!p||s.uros.phase==='forkWind')return null;
+ // At point-blank range the embedded fork and Butter share one tile.
+ // Keep the face exposed, with the high grip and loop still visible above.
+ const overlap=s.uros.phase==='forkGround'&&Math.hypot(p.x-hero.x,p.y-hero.y)<.55;
+ return {y:overlap?hero.y-.015:p.y+.015,paint:()=>airborneFork(c,s,art,hero,quiet)};
 }
 const cap01=value=>Math.max(0,Math.min(1,value));
 function shelteredEmbers(c,s,quiet){
@@ -490,7 +494,7 @@ function shelteredEmbers(c,s,quiet){
  }
  c.restore();
 }
-export function rootOver(c,s,quiet=false){
+export function rootOver(c,s,quiet=false,hero=s.p,palm){
  shelteredEmbers(c,s,quiet);
  const b=s.uros;
  if(b?.hp&&['aim','forkWind','rain','rootWind'].includes(b.phase)){
@@ -506,7 +510,7 @@ export function rootOver(c,s,quiet=false){
   if(shot.turned)for(const side of [-1,1])flick(c,-5,0,-7,side*5,1.5,mint[2],mint[0],.85);
   glint(c,0,0,8,colors);c.restore();
  }
- forkBursts(c,s,quiet);
+ forkBursts(c,s,quiet,hero,palm);
  const bursts={urosStagger:mint,urosCrack:rose,urosDown:honey,urosThorn:rose,arrowBark:steel,
   coolArch:mint,epilogue:honey,rootSip:mint};
  for(const e of s.events){

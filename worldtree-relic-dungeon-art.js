@@ -385,12 +385,6 @@ export function relicUnder(c,s,map,quiet,art,hero=s.p){
  const room=map.relicDungeon;if(!room)return;
  const color=RELIC_DUNGEONS[room.id].color,dev=activeDevice(s,room);
  if(room.part==='entry'||room.part==='guard')wardLights(c,s,map,quiet);
- for(const e of s.events){
-  if(e.type!=='relicRay')continue;
-  const [x,y]=center(e.from),[tx,ty]=center(e.at);
-  c.save();c.strokeStyle=room.id==='crown'?'#fff0b2':'#e2bd81';c.lineWidth=3;
-  c.beginPath();c.moveTo(x,y);c.lineTo(tx,ty);c.stroke();c.restore();
- }
  if(room.part==='hall'){
   if(!s.expedition)hallLights(c,s,map,quiet);
   for(const [i,side] of ['west','east'].entries()){

@@ -1,3 +1,5 @@
+import {braid,hitch,throwLine,catchPull,chime} from './worldtree-tether-art.js?v=ink368';
+import {glint as ringLight,unit as clipUnit,out as easePull} from './worldtree-effect-ink.js?v=ink368';
 import {frames,hands,model01} from './worldtree-butter-model.js?v=bounce356';
 import {combatCell} from './worldtree-butter-combat-poses.js?v=bounce356';
 import {BUTTER_WORLD_SIZE} from './worldtree-actor-density.js?v=focus187';
@@ -373,7 +375,7 @@ function plank(c,deck,offset,wet){
  }
  c.restore();
 }
-export function movingSpan(c,s,deck){
+export function movingSpan(c,s,deck,quiet=false){
  const tied=s.witch.ties.has(deck.id),offset=deckOffset(s,deck),wet=deck.scene==='reedgate',target=s.owned.includes('rope')?ropeTarget(s):null;
  if(!tied){
   for(const u of [deck.a+.75,deck.b-.75]){
@@ -383,7 +385,7 @@ export function movingSpan(c,s,deck){
   }
  }
  const knot=tied?s.events.findLast(e=>e.type==='knot'&&e.id===deck.id):null,age=knot?s.clock-knot.t:1;
- c.save();if(age<.38)c.translate(0,Math.round(Math.sin(age/.38*Math.PI*2)*2.4*(1-age/.38)));
+ c.save();if(!quiet&&age<.38)c.translate(0,Math.round(Math.sin(age/.38*Math.PI*2)*2.4*(1-age/.38)));
  plank(c,deck,offset,wet);c.restore();
  for(const end of ['low','high']){
   const [x,y]=pos(ringPoint(s,deck,end)),[px,py]=pos(cleat(deck,end));
@@ -392,12 +394,11 @@ export function movingSpan(c,s,deck){
    stroke(c,[[px-5,py-4],[px,py-7],[px+5,py-4]],'#ffe8a8',1.5);
   }
   if(tied){
-   stroke(c,[[x,y+2],[(x+px)/2,(y+py)/2+3],[px,py+1]],darkRed,4);
-   stroke(c,[[x,y],[(x+px)/2,(y+py)/2+1],[px,py]],pink,2);
-   stroke(c,[[px-4,py-1],[px+4,py+2],[px-2,py+4]],'#edaa89',2);
-   if(age<.34){
-    const r=2+age*27;twinkle(c,px,py-2,Math.max(1,5-Math.floor(age*13)),'#ffe1a0');
-    for(const side of [-1,1])rect(c,x+side*r,y-2-4*Math.sin(age/.34*Math.PI),2,2,'#e2be92');
+   braid(c,x,y,px,py,age<.22&&!quiet?6*(1-age/.22):1);
+   hitch(c,px,py,4.5,true);
+   if(knot&&age<.62){
+    catchPull(c,x,y,age,quiet);
+    chime(c,px,py,age,quiet);
    }
   }
   const glow=target?.deck===deck&&target.end===end&&target.aligned&&!s.tether;
@@ -409,7 +410,12 @@ export function movingSpan(c,s,deck){
    c.strokeStyle='#fff5d5';c.lineWidth=1.5;c.stroke();c.restore();
   }
   oval(c,x,y,5,4,ink);oval(c,x,y-1,4,3,glow?'#ffe8a8':'#caa87b');oval(c,x,y-1,2,1.5,'#766665');
-  if(glow)twinkle(c,x-6,y-7,3,'#fff5d5');
+  if(glow)ringLight(c,x-6,y-7,3.7);
+  if(s.tether?.id===deck.id&&s.tether.end===end){
+   const at=s.clock-s.tether.t;
+   if(at>=.13)hitch(c,x,y-1,5.7,true);
+   catchPull(c,x,y,at-.13,quiet);
+  }
  }
 }
 function foldingShelf(c,s){
@@ -445,14 +451,15 @@ function foldingShelf(c,s){
   }
  }
 }
-export function witchUnder(c,s,art){
+export function witchUnder(c,s,art,quiet=false){
  if(!witchScene(s.scene)&&s.scene!=='secretRope')return;
- for(const deck of movingDecks(s.scene))movingSpan(c,s,deck);
+ for(const deck of movingDecks(s.scene))movingSpan(c,s,deck,quiet);
  if(s.scene==='stackroom')foldingShelf(c,s);
  if(s.scene==='belfry'){
   const note=s.events.findLast(e=>e.type==='knot'),age=note?s.clock-note.t:8;
   c.save();c.translate(399,21);
-  c.rotate(age<1.5?Math.sin(age*14)*.16*(1-age/1.5):Math.sin(s.clock*1.35)*.018);
+  chime(c,0,46,age,quiet);
+  if(!quiet)c.rotate(age<1.5?Math.sin(age*14)*.16*(1-age/1.5):Math.sin(s.clock*1.35)*.018);
   stroke(c,[[0,0],[0,23]],'#75635f',3);town(c,art,'bell',0,62,1.05);c.restore();
  }
  const ash=s.scene==='ashmarket',wet=s.scene==='reedgate';
@@ -461,13 +468,13 @@ export function witchUnder(c,s,art){
   if(u>.13&&u<.8)rect(c,x,y,2,wet&&i%3===0?2:1,wet?'#c7d1a1':'#c29e94');
  }
 }
-export function witchPerson(c,s,art,o,x,y,face,treasure){
+export function witchPerson(c,s,art,o,x,y,face,treasure,quiet=false){
  if(o.kind==='hinge')return true;
  if(o.kind==='medicine'){town(c,art,'medicine',x,y,.84);return true;}
  if(o.kind==='bellNotice'){craft(c,art,'nightdesk',x,y,.85);return true;}
  if(o.kind==='ghostBell'){
   const e=s.events.findLast(e=>e.type==='chime'),t=e?s.clock-e.t:2;
-  c.save();c.translate(x,y);if(t<.65)c.rotate(Math.sin(t*21)*.035*(1-t/.65));town(c,art,'ghostBell',0,0,1);c.restore();
+  chime(c,x,y-15,t,quiet);c.save();c.translate(x,y);if(!quiet&&t<.65)c.rotate(Math.sin(t*21)*.035*(1-t/.65));town(c,art,'ghostBell',0,0,1);c.restore();
   if(s.expedition&&!s.witch.ring)bellPair(c,x,y-35,s.witch.ties.has('bell'),s.witch.ties.has('reeds'),.88);
   return true;
  }
@@ -501,20 +508,19 @@ export function gatherUnder(c,s,p,quiet,design){
  if(!h&&(!miss||s.clock-miss.t>.28))return;
  const [x,y]=pos(h?.home??miss.at),time=s.clock-(h?.start??miss.t);
  const extend=Math.min(1,time/(h?.castTime??.11));
- const pull=Math.max(0,(time-.11)/((h?h.end-h.start:.28)-.11));
+ const pull=clipUnit((time-.11)/((h?h.end-h.start:.28)-.11));
  const radius=(h?.radius??gatherRadius(s))*T;
  c.save();
- if(!quiet){
-  const r=radius*(1-(1-extend)**2)*(1-.84*pull*pull);
-  c.globalAlpha=.78*(1-pull);
-  c.beginPath();c.arc(x,y,r,0,TAU);
-  c.strokeStyle='#884831';c.lineWidth=2.5;c.stroke();
-  c.strokeStyle='#ffdf8d';c.lineWidth=1.3;c.stroke();
-  for(let i=0;i<6;i++){
-   const a=i*TAU/6+time*4;
-   oval(c,x+r*Math.cos(a),y+r*Math.sin(a),2.4,2.4,'#fff1b0','#af6336');
-  }
+ const r=radius*(quiet?1:1-(1-extend)**2)*(quiet?1:1-.84*pull*pull);
+ c.save();c.globalAlpha=(quiet?.52:.78)*(1-pull);
+ c.beginPath();c.arc(x,y,r,0,TAU);
+ c.strokeStyle='#884831';c.lineWidth=2.25;c.stroke();
+ c.strokeStyle='#ffdf8d';c.lineWidth=1.12;c.stroke();
+ if(!quiet)for(let i=0;i<3;i++){
+  const a=i*TAU/3+time*3;
+  ringLight(c,x+r*Math.cos(a),y+r*Math.sin(a),3.3);
  }
+ c.restore();
  if(h){
   const [sx,sy]=ropeGrip(s,h.home,design);
   c.globalAlpha=.96;
@@ -522,9 +528,7 @@ export function gatherUnder(c,s,p,quiet,design){
    const at=hookedPosition(line,s.clock),tip=binding(c,line,at,s.clock,quiet);
    const tx=sx+(tip.x-sx)*extend,ty=sy+(tip.y-sy)*extend;
    const sag=quiet?0:Math.min(10,Math.hypot(tx-sx,ty-sy)*.08);
-   c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo((sx+tx)/2,(sy+ty)/2+sag,tx,ty);
-   c.lineWidth=3.2;c.strokeStyle=darkRed;c.stroke();
-   c.lineWidth=1.6;c.strokeStyle='#ffca71';c.stroke();
+   braid(c,sx,sy,tx,ty,sag);
   }
  }
  c.restore();
@@ -536,15 +540,25 @@ export function lineInHand(c,s,p,quiet=false,design,palm){
   c.save();
   for(const line of hook.lines){
    const {x,y}=binding(c,line,hookedPosition(line,s.clock),s.clock,quiet);
-   c.beginPath();c.ellipse(x,y,12,5,-.18,0,TAU);
-   c.strokeStyle=darkRed;c.lineWidth=3.6;c.stroke();
-   c.strokeStyle='#ffcd84';c.lineWidth=1.7;c.stroke();
-   oval(c,x-2,y+4,2.8,2.2,'#ffe1a0',darkRed);
+   hitch(c,x,y,10.3,true);
   }
   c.restore();return;
  }
+ const tied=s.events.findLast(e=>e.type==='relicRay'||e.type==='relicTied');
+ if(tied&&s.clock-tied.t<tied.life){
+  const age=s.clock-tied.t,[tx,y]=pos(tied.at),ty=y-10;
+  if(age<.23){
+   const [sx,sy]=palm??ropeGrip(s,p,design);
+   // These locks engage on use, so the line reaches the ring on the
+   // contact frame. Only the slack travels down it after the catch.
+   c.save();c.globalAlpha*=clipUnit((.23-age)/.075);
+   throwLine(c,p,sx,sy,tx,ty,1,quiet?2:1+10*(1-easePull(age/.19)),true);c.restore();
+  }
+  catchPull(c,tx,ty,age,quiet);
+  return;
+ }
  const cast=s.events.findLast(e=>e.type==='throwRope'||e.type==='shelfUnroll'&&e.to),age=cast?s.clock-cast.t:2;
- const pull=s.lootRope?.scene===s.scene&&!s.lootRope.cancelled?s.lootRope:null;
+ const pull=s.lootRope&&s.lootRope.scene===s.scene&&!s.lootRope.cancelled?s.lootRope:null;
  if(!s.tether&&!pull&&(age>.28||cast?.loot||cast?.hook||cast?.sweep))return;
  const [sx,sy]=palm??ropeGrip(s,p,design);
  let to,extension=1,slack=4;
@@ -557,9 +571,10 @@ export function lineInHand(c,s,p,quiet=false,design,palm){
  }
  const stairCast=!s.tether&&cast?.type==='shelfUnroll',lower=stairCast&&s.scene==='refuge';
  const [targetX,foot]=pos(to),tx=targetX+(lower?8:0);
- const ty=foot+(stairCast?lower?-8:4:0);
- const xx=sx+(tx-sx)*extension,yy=sy+(ty-sy)*extension;
- const dots=[[sx,sy],[(sx+xx)/2,(sy+yy)/2+slack],[xx,yy]];
- stroke(c,dots,darkRed,3);stroke(c,dots,pink,1.5);
- if(extension>.12){oval(c,xx,yy,5,3.5, '#d88e7840',darkRed);stroke(c,[[xx-4,yy-1],[xx-1,yy-3],[xx+2,yy-2]],'#edab87');}
+ const ty=foot+(stairCast?lower?-8:4:pull?0:-1);
+ const held=!!(s.tether||pull||stairCast),hit=held&&extension>=.99;
+ if(s.tether)slack=quiet?1:1+5*(1-easePull((s.clock-s.tether.t)/.24));
+ throwLine(c,p,sx,sy,tx,ty,extension,slack,hit);
+ if(!held&&cast&&!cast.hit)catchPull(c,tx,ty,age-.13,quiet,false);
+ if(pull)catchPull(c,tx,ty,s.clock-pull.start-.1,quiet);
 }

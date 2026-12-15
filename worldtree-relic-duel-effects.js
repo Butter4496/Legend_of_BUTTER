@@ -36,7 +36,7 @@ function diamond(c,x,y,r,fill,edge=null){
 }
 function cord(c,a,b,color='#ecc184',sag=0){
  const mid=[(a[0]+b[0])/2,(a[1]+b[1])/2+sag];
- for(const [width,col] of [[5,ink],[2.4,color]]){
+ for(const [width,col] of [[3.4,ink],[1.76,color]]){
   c.beginPath();c.moveTo(...a);c.quadraticCurveTo(...mid,...b);c.lineWidth=width;c.strokeStyle=col;c.stroke();
  }
 }
@@ -209,10 +209,7 @@ export function relicDuelAir(c,s,room,quiet,art){
   if(e.type==='relicRelease')relicReleaseAir(c,s,e,quiet);
   if(e.type==='relicImpact')relicImpactAir(c,s,e,quiet);
   if(['relicBreak','relicExpose','relicCounter','relicReflect'].includes(e.type))burst(c,e,age,quiet);
-  if(e.type==='relicTied'){
-   const a=center(e.from),z=center(e.at),u=clamp(age/.22);
-   cord(c,[a[0],a[1]-9],[a[0]+(z[0]-a[0])*u,a[1]+(z[1]-a[1]-9)*u],'#f0c992',8*(1-u));
-  }
+
  }
  // A travelling shot must remain visible through the release and reward.
  for(const shot of b.shots)relicProjectile(c,shot,b.id);
