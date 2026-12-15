@@ -4,7 +4,7 @@ import {dropPose,receipt,provision,chestPrize,grassLeaves} from './worldtree-rew
 import {butterExpression} from './worldtree-butter-expression.js?v=smile364';
 import {fragments} from './worldtree-interior-details.js?v=bloom337';
 import {miniature} from './worldtree-field-miniatures.js?v=petal334';
-import {cargoLayer,docket} from './worldtree-cargo-art.js?v=bloom337';
+import {cargoLayer,cargoPrize,docket} from './worldtree-cargo-art.js?v=bloom337';
 import {apple,fruitStand,harvestEffect} from './worldtree-orchard-art.js?v=lane336';
 import {roomBackdrop} from './worldtree-room-backdrop.js?v=vault360';
 import {relicBossPosition,relicUseTool} from './worldtree-relic-dungeons.js?v=vault360';
@@ -504,7 +504,7 @@ export function renderer(canvas,art){
   }
   shelterWeather(c,s,quiet);
   if(archiveRooms.has(s.scene)||s.scene==='refuge'&&s.events.some(e=>e.type==='shelfUnroll'))archiveEffects(c,s,quiet);
-  secretOver(c,s,quiet,art,treasureAt);courtLight(c,s,p,quiet);pharmacyEffects(c,s,art);
+  secretOver(c,s,quiet,art,treasureAt);courtLight(c,s,p,quiet);pharmacyEffects(c,s,art,p,quiet);
   overhangingLeaves(c,art,ground,p);
   packEffects(c,s,quiet);patrolEffects(c,s,quiet);lineInHand(c,s,p,quiet,art.butterLayout.design,ropePalm);shroudOver(c,s,p,quiet);facetLight(c,s,p,quiet);if(rootScene(s.scene))rootOver(c,s,quiet,p,ropePalm);
   const picked=s.events.findLast(e=>e.type==='coin'||e.type==='supplyPickup'||e.type==='weigh');
@@ -515,7 +515,8 @@ export function renderer(canvas,art){
    if(e.type==='bodyImpact'&&e.wall)wallBurst(c,e,age,quiet);
    else if(e.type==='breakBarrier'||e.type==='bodyImpact'||e.type==='rebound')splinters(c,e,age,quiet);
    if(e===picked)receipt(c,p,e,age,quiet,(x,y)=>yardPiece(c,art,'battery',x,y,.62));
-   if(e.type==='shakeTree')harvestEffect(c,art,e,age,quiet);
+   if(e.type==='shakeTree')harvestEffect(c,art,e,age,quiet,p);
+   if(e.type==='cargoPouch'||e.type==='cargoFruit')cargoPrize(c,s,art,p,e,age,quiet);
    if(e.type==='vigor'||e.type==='eatBread'||e.type==='eatApple'||e.type==='bread')
     provision(c,p,e,age,quiet,(x,y)=>craft(c,art,'bun',x,y,.85));
    if(e.type==='relicSpark')chestPrize(c,(e.at.x+.5)*T,(e.at.y+.85)*T,e.at.kind,age,quiet);

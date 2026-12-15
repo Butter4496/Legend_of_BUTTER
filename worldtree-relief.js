@@ -17,7 +17,7 @@ export const flaskStatus=s=>delivered(s)&&['full','empty'].includes(s.relief.fla
 export function saveWithFlask(s,at,notify){
  if(s.hp!==0||flaskStatus(s)!=='full')return false;
  s.relief.flask='empty';s.hp=Math.min(maxHealth(s),FLASK_HEAL);s.revision++;
- s.events.push({type:'flaskSave',at:{...at},t:s.clock,life:1.2});
+ s.events.push({type:'flaskSave',at:{...at},face:s.face,t:s.clock,life:1.2});
  notify(s,'포셔의 비상약을 마셨다. 체력 +2 · 빈 병은 임시 약방의 증류기에서 다시 채울 수 있다.',4.6);return true;
 }
 export const inTransit=s=>s.relief?.at>=0&&s.relief.at<terminal;
@@ -114,7 +114,7 @@ export function aidInteract(s,o,notify){
  case 'wardPosher':
   if(!delivered(s))return false;
   if(!flaskStatus(s)){
-   s.relief.flask='full';s.revision++;s.events.push({type:'flaskGift',at:{...o},t:s.clock,life:1.3});
+   s.relief.flask='full';s.revision++;s.events.push({type:'flaskGift',at:{...o},face:s.face,t:s.clock,life:1.3});
    notify(s,'포셔의 비상약을 받았다. 치명상을 한 번 막고 체력 2칸을 회복한다. 빈 병은 이 약방의 증류기에서 다시 채울 수 있다.',6);return true;
   }
   notify(s,flaskStatus(s)==='empty'?'포셔　“빈 병은 버리지 마. 옆 증류기에 약이 더 남아 있거든. 아직 쓸 수 있어.”':'포셔　“버터 몫은 따로 담아 뒀어. 후후, 네가 도와줬으니 이 정도는 해줘야지.”');return true;
@@ -122,7 +122,7 @@ export function aidInteract(s,o,notify){
   notify(s,delivered(s)?'따뜻한 약초 찜질팩을 무릎에 올렸다. 옆방에서 작은 잔을 꺼내는 소리가 난다. 체력이 찼다.':'마른 담요에 감싸 앉았다. 빈 찜질팩 옆에 낡은 약 상자가 놓여 있다. 체력이 찼다.');return true;
  case 'still':
   if(flaskStatus(s)==='empty'){
-   s.relief.flask='full';s.revision++;s.events.push({type:'flaskRefill',at:{...o},t:s.clock,life:1.1});
+   s.relief.flask='full';s.revision++;s.events.push({type:'flaskRefill',at:{...o},face:s.face,t:s.clock,life:1.1});
    notify(s,'비상약을 다시 채웠다. 치명상을 한 번 막고 체력 2칸을 회복한다.',4);return true;
   }
   notify(s,flaskStatus(s)==='full'?'약병에 한 회분이 가득 찼다. 빈 병이 되면 이 증류기에서 다시 채울 수 있다.':delivered(s)?'기포 하나가 붉은 관을 타고 올라온다. 포셔가 옆에서 작은 약병을 챙긴다.':'증류기 밑불이 꺼져 있다. 창가에 빈 병을 담을 자리가 두 줄 나 있다.');return true;

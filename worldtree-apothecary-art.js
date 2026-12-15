@@ -1,3 +1,6 @@
+import {sidePrize} from './worldtree-reward-art.js?v=ink368';
+import {lockClick} from './worldtree-device-art.js?v=ink368';
+import {glint,honey,mint,rose,settle,unit,oval,wash} from './worldtree-effect-ink.js?v=ink368';
 import {bed,workshop} from './worldtree-interior-details.js?v=bloom337';
 import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
 import {environmentScenery} from './worldtree-environment-art.js?v=petal334';
@@ -175,18 +178,41 @@ export function pharmacyProp(c,s,art,o,x,y,quiet){
  }
  return true;
 }
-export function pharmacyEffects(c,s,art){
+function emptyPhial(c){
+ c.beginPath();c.moveTo(-2,-7);c.lineTo(-2,-4);
+ c.bezierCurveTo(-11,2,-5,8,0,8);c.bezierCurveTo(5,8,11,2,2,-4);
+ c.lineTo(2,-7);c.closePath();wash(c,'#ccf6edd9','#615068',1);
+ oval(c,0,-7,3.55,1.42,'#fff6cd','#615068',1);
+ oval(c,-3.1,.6,1.3,2.4,'#fffcef',null,0,.54);
+}
+export function pharmacyEffects(c,s,art,p=s.p,quiet=false){
  for(const e of s.events){
   if(!['loadPhials','takeMedicine','aidArrive','flaskGift','flaskRefill','flaskSave'].includes(e.type))continue;
-  const t=s.clock-e.t;if(t<0||t>1.0)continue;
-  const [x,y]=xy(e.at.x,e.at.y);
-  c.save();c.globalAlpha=Math.min(1,(1-t)*2);
+  const age=s.clock-e.t,life=Math.min(1.14,e.life??1);
+  if(age<0||age>=life)continue;
+  const [x,y]=xy(e.at.x,e.at.y),u=age/life;
   if(e.type==='aidArrive'){
-   for(let i=0;i<4;i++)ellipse(c,x+25+i*4,y-22-Math.sin(t*2.7+i*.8)*4,1,1,'#ffe1a2');
+   lockClick(c,x,y,age,quiet,true,21);
+   if(age>=.21&&age<.84)glint(c,x+15,y-29,quiet?3:4.3*Math.sin((age-.21)*Math.PI/.63),mint);
+  }else if(e.type==='loadPhials'){
+   c.save();c.globalAlpha*=unit((1-u)*4);
+   const shift=quiet?0:8*(1-u);
+   pharmacyPiece(c,art,'phial',x+16,y-14-shift,.53);
+   lockClick(c,x+16,y-20,age-.46,quiet,true,8);
+   c.restore();
   }else{
-   const u=t/.9,h=Math.sin(Math.min(1,u)*Math.PI)*9;
-   pharmacyPiece(c,art,'phial',x+(e.type==='loadPhials'?10:-8)*u,y-20-h,.43);
+   const spent=e.type==='flaskSave';
+   if(spent&&age<.55)settle(c,x,y+5,age/.55,quiet,17,mint);
+   sidePrize(c,p,{x,y:y-(spent?2:11)},u,quiet,side=>{
+    if(spent&&u>=.36){c.save();c.scale(.79,.79);emptyPhial(c);c.restore();}
+    else pharmacyPiece(c,art,'phial',0,9,.54);
+    if(spent){
+     const h=quiet?7:3+10*unit(u*2.1);
+     c.beginPath();c.moveTo(7*side-3,-h);c.lineTo(7*side+3,-h);
+     c.moveTo(7*side,-h-3);c.lineTo(7*side,-h+3);
+     wash(c,null,mint[0],4);wash(c,null,mint[2],2.3);
+    }
+   },{face:e.face,big:e.type==='flaskGift',colors:spent?null:e.type==='flaskRefill'?rose:honey});
   }
-  c.restore();
  }
 }

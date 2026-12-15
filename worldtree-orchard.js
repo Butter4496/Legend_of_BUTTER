@@ -43,7 +43,7 @@ export function packOrchard({count,ready},now=Date.now()){
 export const ripe=(s,tree,now=Date.now())=>(s.orchard.ready.get(tree.id)??0)<=now;
 export function shakeTree(s,tree,notify,now=Date.now()){
  const bag=s.orchard,canPick=ripe(s,tree,now),picked=canPick&&bag.count<APPLE_CAPACITY;
- s.events.push({type:'shakeTree',tree,picked,at:{...s.p},t:s.clock,life:.62});
+ s.events.push({type:'shakeTree',tree,picked,at:{...s.p},face:s.face,t:s.clock,life:.62});
  if(!canPick){
   const left=Math.ceil((bag.ready.get(tree.id)-now)/1000);
   notify(s,'다음 사과까지 '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0'),1.2);

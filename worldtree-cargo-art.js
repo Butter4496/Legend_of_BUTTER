@@ -1,10 +1,15 @@
+import {pebblePile} from './worldtree-pebble-art.js?v=petal334';
+import {grassLeaves,sidePrize} from './worldtree-reward-art.js?v=ink368';
+import {chips,lockClick,wirePoint} from './worldtree-device-art.js?v=ink368';
+import {glint,flick,oval,wash,mint as jade,honey,rose} from './worldtree-effect-ink.js?v=ink368';
+import {droneImpactPoint} from './worldtree-patrol-geometry.js?v=volley252';
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
 import {spring,rollers,briar,rails,boxAt,seated,west,east,relay,mill,pouch} from './worldtree-cargo.js?v=lane336';
 import {rect,stroke} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {apple} from './worldtree-orchard-art.js?v=lane336';
 
 const ink='#472844',rim='#8d5051',brass='#ed924f',gold='#ffcf63',cream='#fff1a1',
- steel='#596080',shine='#9ebed0',mint='#70edaa',teal='#29858a';
+ steel='#596080',shine='#9ebed0',mint='#70edaa';
 const x=p=>Math.round((p.x+.5)*32),y=p=>Math.round((p.y+.58)*32);
 function socket(c,art,p,on,kind='dock'){
  const state=on?(kind==='relay'?'power':'done'):kind;
@@ -91,21 +96,37 @@ function fence(c,art,p){
  }
  c.restore();
 }
-function fragments(c,at,age,quiet){
- const u=age/.43;if(u<0||u>1)return;
- c.save();c.globalAlpha*=1-u*u;
- for(let i=0;i<(quiet?4:12);i++){
-  const a=x(at)+(i%2?-1:1)*(4+(9+i%4*5)*u),b=y(at)-7-(i%3*7+10)*4*u*(1-u)+13*u;
-  rect(c,a,b,5,4,i%2?rim:ink);rect(c,a,b,4,2,i%3?brass:cream);
- }
- c.restore();
+function bag(c){
+ c.beginPath();c.moveTo(-4,-5);c.lineTo(-6,-10);
+ c.quadraticCurveTo(0,-12,6,-10);c.lineTo(4,-5);
+ c.bezierCurveTo(13,2,9,9,0,9);c.bezierCurveTo(-9,9,-13,2,-4,-5);
+ wash(c,'#cf8150','#774451',1.18);
+ oval(c,0,2.6,7,4.9,'#efb060');
+ oval(c,0,-5,5.5,1.55,honey[2],honey[0],.92);
+ pebblePile(c,0,5);
 }
-function discharge(c,p,u,quiet){
- if(u<0||u>=1)return;
- c.save();c.globalAlpha*=1-u;
+// The save records delivery atomically. Show the reward when the drawn
+// carrier actually seats. Later respawns have no pending carrier.
+export function cargoPrize(c,s,art,p,e,age,quiet){
+ const fruit=e.type==='cargoFruit';
+ if(!fruit&&!pouch(s.cargo))return;
+ const trip=s.events.find(v=>v.type==='cargoMove'&&v.done&&v.t===e.t&&v.at.x===e.at.x&&v.at.y===e.at.y);
+ if(!fruit&&!trip)return;
+ const delay=trip?.duration??0;
+ const u=(age-delay)/(Math.min(e.life,trip?.life??e.life)-delay);
+ sidePrize(c,p,{x:x(e.at),y:y(e.at)-7},u,quiet,
+  ()=>fruit?apple(c,art,0,8,.76):bag(c),{big:!fruit,colors:fruit?rose:honey});
+}
+function discharge(c,e,age,quiet){
+ if(age<0||age>=.52)return;
+ const {x:cx,y:cy}=droneImpactPoint(e.at,e.t,quiet);
+ // The armour bursts outwards on the hit. Nothing crosses the whole room.
+ const u=age/.52;
+ c.save();c.globalAlpha*=Math.min(1,(1-u)*2.3);
  for(const d of [-1,1]){
-  const points=Array.from({length:13},(_,i)=>[x(p)+d*i*10,y(p)-16+((i+(quiet?0:Math.floor(u*6)))%3-1)*6]);
-  stroke(c,points,teal,5);stroke(c,points,cream,2);
+  const a=cx+d*(quiet?19:15+u*9);
+  flick(c,a,cy-5,d*5,-7,2,jade[2],jade[0],.95);
+  flick(c,a,cy+1,d*6,3,1.4,jade[1],jade[0],.8);
  }
  c.restore();
 }
@@ -118,12 +139,14 @@ export function cargoLayer(c,s,art,stack,quiet){
   // The logical move is atomic for saves. Keep the old target visible
   // until the wheels reach it, then fade the wheel marks into the ground.
   const done=seated(state,r)&&u>=1,at=boxAt(state,r);
+  const arrival=move?now-move.t-move.duration:-1;
   const tracksAlpha=!done||s.scene==='serviceHall'?1:move?Math.max(0,1-(now-move.t-move.duration)/.44):0;
   if(tracksAlpha){c.save();c.globalAlpha*=tracksAlpha;tracks(c,r);c.restore();}
   if(r===east){
    const lit=state.live&&(!move?.live||u>=1);
    wire(c,[[x(relay),y(relay)],[x(relay)-16,y(relay)],[x(relay)-16,y(r.end)],[x(r.end),y(r.end)]],lit);
    socket(c,art,relay,lit,'relay');
+   if(move?.live&&lit)lockClick(c,x(relay),y(relay),arrival,quiet,true,12);
   }
   if(r===mill&&!state.cut){
    if(!environmentProp(c,art,'brambleRail',x(briar),y(briar)))rect(c,x(briar)-12,y(briar)-4,24,8,'#5d8841');
@@ -145,7 +168,10 @@ export function cargoLayer(c,s,art,stack,quiet){
   }else{
    if(spring(r)){
     const u=r.id==='left'?392:408;
-    wire(c,[[x(r.end),y(r.end)],[x(r.end),y(r.end)-22],[u,y(r.end)-22],[u,239]],done);
+    const path=[[x(r.end),y(r.end)],[x(r.end),y(r.end)-22],[u,y(r.end)-22],[u,239]];
+    wire(c,path,done);
+    const point=done&&move?.done&&wirePoint(path,arrival);
+    if(point&&!quiet)glint(c,...point,4.4,jade,.19);
    }
    socket(c,art,r.end,done,spring(r)?'spring':'dock');
    if(r===mill){
@@ -162,24 +188,16 @@ export function cargoLayer(c,s,art,stack,quiet){
    const t=move.dash?u*(2-u):u,a=x(move.from)+(x(move.at)-x(move.from))*t,b=y(move.from)+(y(move.at)-y(move.from))*t;
    stack.push({y:b/32-.58,paint:()=>box(c,art,a,b-(quiet?0:Math.sin(Math.PI*u)*2),r)});
   }else if(at)stack.push({y:at.y,paint:()=>box(c,art,x(at),y(at),r)});
-  if(move?.done)stack.push({y:r.end.y+.1,paint:()=>fragments(c,r.end,now-move.t-move.duration,quiet)});
+  if(move?.done&&arrival>=0&&arrival<.43)stack.push({y:r.end.y+.1,paint:()=>{
+   if(r===west)chips(c,x(r.end),y(r.end)-7,arrival,quiet,honey);
+   else lockClick(c,x(r.end),y(r.end),arrival,quiet,true,14);
+  }});
  }
  for(const e of s.events){
   const age=now-e.t;
-  if(e.type==='cargoCut'&&age<e.life){
-   const t=age/e.life;
-   for(let i=0;i<(quiet?4:10);i++){
-    const a=x(e.at)+(i%2?1:-1)*(5+t*(10+i)),b=y(e.at)+t*14-(i%4+2)*6*Math.sin(t*Math.PI);
-    rect(c,a,b,5,4,i%3?'#298450':'#b63763');rect(c,a,b,3,2,i%3?'#c3ec63':cream);
-   }
-  }
-  if(e.type==='cargoReset')fragments(c,e.from,age,quiet);
-  if(e.type==='cargoShort')discharge(c,e.at,age/e.life,quiet);
-  if(e.type==='cargoFruit')apple(c,art,x(e.at),y(e.at)-10-20*Math.sin(Math.PI*age/e.life),.8);
-  if(e.type==='cargoPouch'&&pouch(state)&&age>.2){
-   const a=x(e.at),b=y(e.at)-22-(quiet?0:6*Math.sin(Math.PI*age/e.life));
-   rect(c,a-8,b-7,16,13,ink);rect(c,a-6,b-10,12,18,ink);rect(c,a-6,b-6,12,11,brass);
-   rect(c,a-4,b-9,8,3,gold);rect(c,a-6,b-6,12,2,rim);rect(c,a-4,b-3,5,5,shine);rect(c,a+1,b,4,4,steel);
-  }
+  if(age<0||age>=e.life)continue;
+  if(e.type==='cargoCut')grassLeaves(c,x(e.at),y(e.at),0,-1,age/e.life,quiet,true);
+  if(e.type==='cargoReset')chips(c,x(e.from),y(e.from)-7,age,quiet,honey);
+  if(e.type==='cargoShort')discharge(c,e,age,quiet);
  }
 }

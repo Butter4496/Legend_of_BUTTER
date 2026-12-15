@@ -1,3 +1,5 @@
+import {sidePrize} from './worldtree-reward-art.js?v=ink368';
+import {oval,wash,rose} from './worldtree-effect-ink.js?v=ink368';
 import {fruitTrees,ripe} from './worldtree-orchard.js?v=lane336';
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
 
@@ -5,9 +7,11 @@ export function apple(c,art,x,y,scale=1){
  if(environmentProp(c,art,'apple',x,y,scale))return;
  // Keep fruit readable even if the optional environment sheet failed.
  c.save();c.translate(x,y);c.scale(scale,scale);
- for(const [u,v,w,h,col]of [[-9,-16,18,12,'#502444'],[-6,-18,12,18,'#502444'],[-7,-15,14,11,'#ed3944'],[-5,-13,4,4,'#ffdf95'],[0,-21,6,4,'#558735']]){
-  c.fillStyle=col;c.fillRect(u,v,w,h);
- }
+ oval(c,-2.4,-8,6.3,7.4,'#ee6651','#703c47',1,-.24);
+ oval(c,2.5,-8,6.3,7.4,'#ee6651','#703c47',1,.22);
+ oval(c,0,-7,5,5,'#ee6651');oval(c,-4,-11,1.6,2.3,'#ffebb6',null,0,.65);
+ c.beginPath();c.moveTo(0,-13);c.quadraticCurveTo(-.3,-16,-2.7,-18);wash(c,null,'#70444a',1.7);
+ oval(c,3.4,-17,4.4,1.95,'#9dcb68','#47725b',.91,-.55);
  c.restore();
 }
 export function fruitStand(c,s,art,map,scenery,quiet){
@@ -25,22 +29,17 @@ export function fruitStand(c,s,art,map,scenery,quiet){
   c.restore();
  }
 }
-export function harvestEffect(c,art,e,age,quiet){
- const {tree,at}=e,u=Math.min(1,age/e.life);
- const x=(at.x+.5)*32,y=(at.y+.85)*32;
- if(!quiet)for(let i=0;i<5;i++){
-  const px=Math.round(tree.u+(i-2)*(6+u*9)+Math.sin(9*u+i)*4),py=Math.round(tree.fruitY-8+32*u*u-i*3);
-  c.save();c.globalAlpha=1-u*u;c.fillStyle='#286249';c.fillRect(px-2,py,6,4);
-  c.fillStyle=i%2?'#bbed50':'#fff275';c.fillRect(px,py,4,2);c.restore();
- }
- if(!e.picked)return;
- // Drop to the near side of the trunk, bounce once, then collect.
- const fall=Math.min(1,u/.52),rise=Math.max(0,(u-.52)/.48);
- const px=tree.u+(x-tree.u)*fall,py=tree.fruitY+(y-tree.fruitY)*fall*fall-12*Math.sin(rise*Math.PI)-rise*rise*31;
- c.save();c.globalAlpha=Math.min(1,(1-u)*5);
+export function harvestEffect(c,art,e,age,quiet,p=e.at){
+ if(age<0||age>=e.life)return;
+ const {tree,picked}=e,u=age/e.life;
  if(!quiet){
-  c.fillStyle='#39264666';c.fillRect(Math.round(px)-6,Math.round(y)-1,12,3);
+  c.save();c.globalAlpha*=1-u*u;
+  for(const side of [-1,1]){
+   const a=tree.u+side*(7+13*u),b=tree.fruitY-9+25*u*u;
+   oval(c,a,b,4.5,1.85,side<0?'#91bb65':'#bdd96c','#496847',.73,side*(1.9*u-1));
+  }
+  c.restore();
  }
- apple(c,art,quiet?x:Math.round(px),quiet?y-30:Math.round(py),.8);
- c.restore();
+ if(picked)sidePrize(c,p,{x:tree.u,y:tree.fruitY-6},u,quiet,
+  ()=>apple(c,art,0,8,.76),{face:e.face,colors:rose});
 }

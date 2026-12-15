@@ -27,6 +27,27 @@ function freeSide(c,p,face){
  if(x>c.canvas.width-margin)return -1;
  return face==='up'||face==='right'?-1:1;
 }
+// A side pocket for bulkier pickups. Move around the head before lifting
+// from the ground (or dropping a fruit from the canopy), even during recoil.
+export function prizePath(p,origin,side,u,quiet){
+ const mid=(p.x+.5)*32,feet=(p.y+.88)*32;
+ const a=quiet?1:out(u/.55),b=quiet?1:unit(u/.58);
+ const dy=origin.y-feet,canopy=dy< -63;
+ const dx=Math.max(canopy?0:22,side*(origin.x-mid)),slide=canopy?out(a):a;
+ return {x:mid+side*(dx+(29-dx)*slide),
+  y:feet+dy+(-30-dy)*(b*b*(3-2*b))-(quiet?0:Math.sin(Math.PI*b)*7),
+  size:quiet?1:.66+.34*a+.12*Math.sin(Math.PI*b)};
+}
+export function sidePrize(c,p,origin,u,quiet,paint,{face,colors=honey,big=false}={}){
+ if(u<0||u>=1)return;
+ const side=freeSide(c,p,face??(origin.x<(p.x+.5)*32?'right':'left'));
+ const {x,y,size}=prizePath(p,origin,side,u,quiet);
+ c.save();c.globalAlpha*=unit((1-u)*4.7);c.translate(x,y);c.scale(size,size);
+ if(big)corona(c,0,0,14,u,quiet);
+ paint(side);
+ if(colors&&u>.18)glint(c,side*9,-7,quiet?3:2.4+1.8*Math.sin(u*Math.PI),colors,.21);
+ c.restore();
+}
 export function receipt(c,p,e,age,quiet,battery){
  if(age<0||age>=.76)return;
  const side=freeSide(c,p,e.face),{x,y,scale,alpha}=receiptPose(p,side,age,quiet);
