@@ -84,8 +84,8 @@ async function imageAt(path,attempt,priority){
 }
 export function createArtLibrary(look){
  const design=look==='G'||look==='K'?look:null;
- const butterPath=design?'worldtree-plush/bounce356/'+design+'.png':paths.butter;
- const stepsPath=design&&'worldtree-plush/bounce356/steps/'+design+'.png';
+ const butterPath=design?'worldtree-plush/swish357/'+design+'.png':paths.butter;
+ const stepsPath=design&&'worldtree-plush/swish357/steps/'+design+'.png';
  const extras=design?['eliasAtlas','stroke','steps']:['eliasAtlas','stroke'];
  const strokePath=design?'worldtree-plush/grip352/swing/'+design+'.png':'worldtree-plush/arc351/butter.png';
  const pending=new Map(),attempts=new Map(),warmFailures=new Set(),environmentFailures=new Set();

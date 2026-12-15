@@ -34,7 +34,7 @@ import {yardScene,INSPECTOR} from './worldtree-yard.js?v=circuit142';
 import {yardPaving,yardFloor,yardDoor,yardUnder,yardProp,yardPiece} from './worldtree-yard-art.js?v=gather341';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
 import {patrolEffects} from './worldtree-patrol-art.js?v=bounce356';
-import {createArtLibrary,treasureBounds as bounds} from './worldtree-art-library.js?v=bounce356';
+import {createArtLibrary,treasureBounds as bounds} from './worldtree-art-library.js?v=swish357';
 export {createArtLibrary};
 import {CAVES} from './worldtree-cave.js?v=dungeons293';
 import {cavernFloor,cavernDoor,cavernUnder,cavernProp} from './worldtree-cave-art.js?v=bloom337';

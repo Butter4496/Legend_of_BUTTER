@@ -2,9 +2,9 @@
 // Inputs (G.png, K.png, back.png) and build instructions are in the atlas notes.
 import {readFile, writeFile, mkdir} from 'node:fs/promises';
 import {layout,poses} from '../butter-pose-page.mjs';
-import {paintPose} from './poses.mjs';
+import {paintPose,paintFlow} from './poses.mjs';
 const {chromium}=await import(process.env.PLAYWRIGHT_PATH||'playwright');
-const folder=process.argv.includes('--swing')?'grip352/swing':process.argv.includes('--steps')?'bounce356/steps':'bounce356';
+const folder=process.argv.includes('--swing')?'grip352/swing':process.argv.includes('--steps')?'swish357/steps':'swish357';
 const output=new URL('../../assets/worldtree-plush/'+folder+'/',import.meta.url);
 await mkdir(output,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
@@ -14,8 +14,8 @@ try {
  const p=await browser.newPage();
  const back=await source('back');
  for(const name of ['G','K']){
-  const png=await p.evaluate(async({board,back,name,layout,grips,paint})=>{
-   const render=Function('return '+paint)();
+  const png=await p.evaluate(async({board,back,name,layout,grips,paint,flow})=>{
+   const render=Function('paintFlow','return '+paint)(Function('return '+flow)());
    const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
    const {cell,height,columns,foot,center}=layout;
    const k=name==='K';
@@ -60,7 +60,7 @@ try {
     g.drawImage(pose,i*cell,r*height,cell,height);
    }
    return atlas.toDataURL().split(',')[1];
-  },{board:await source(name),back,name,layout,grips:faces.map(f=>poses(f,name)),paint:paintPose.toString()});
+  },{board:await source(name),back,name,layout,grips:faces.map(f=>poses(f,name)),paint:paintPose.toString(),flow:paintFlow.toString()});
   await writeFile(new URL(name+'.png',output),Buffer.from(png,'base64'));
  }
 }finally{await browser.close()}

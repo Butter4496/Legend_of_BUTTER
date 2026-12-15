@@ -19,7 +19,7 @@ test('the G and K sheets are opt-in per library and never change the default lay
 
 for(const design of ['G','K'])test(design+' keeps the four steps, planted feet and shared two-hand grip in every direction',()=>{
  const {cell,height,foot,columns}=model01;
- const path=fileURLToPath(new URL('../assets/worldtree-plush/bounce356/'+design+'.png',import.meta.url));
+ const path=fileURLToPath(new URL('../assets/worldtree-plush/swish357/'+design+'.png',import.meta.url));
  const pixels=execFileSync('convert',[path,'-alpha','extract','-depth','8','gray:-'],{maxBuffer:8*1024*1024});
  assert.equal(pixels.length,cell*columns*height*4);
  for(const [row,face] of ['down','left','right','up'].entries()){
@@ -115,7 +115,7 @@ test('the fine stride retains all four contacts, loops evenly and gathers the co
 
 for(const design of ['G','K'])test(design+' intermediate steps and stops stay on the floor and meet the mirrored hand',()=>{
  const {cell,height,foot}=model01;
- const file=fileURLToPath(new URL('../assets/worldtree-plush/bounce356/steps/'+design+'.png',import.meta.url));
+ const file=fileURLToPath(new URL('../assets/worldtree-plush/swish357/steps/'+design+'.png',import.meta.url));
  const alpha=execFileSync('convert',[file,'-alpha','extract','-depth','8','gray:-'],{maxBuffer:4*1024*1024});
  const width=cell*stepFrames.length;
  assert.equal(alpha.length,width*height*4);
@@ -171,6 +171,31 @@ test('wrists follow the shoulder roll and travel through a continuous arc across
    }
    // Even in the front view the wrists dip and rise relative to the dress.
    assert.ok(Math.max(...offsets)-Math.min(...offsets)>10);
+  }
+ }
+});
+
+// Sample in the costume's coordinates so that bob, roll and facing cannot
+// hide a missing strip between the moving tail and the hem.
+for(const design of ['G','K'])test(design+' keeps an opaque tail root in all side steps, starts and stops',()=>{
+ const {cell,height,columns}=model01;
+ for(const extra of [false,true]){
+  const samples=extra?stepFrames:[0,1,2,3].map(n=>stepSample(n));
+  const path=fileURLToPath(new URL('../assets/worldtree-plush/swish357/'+(extra?'steps/':'')+design+'.png',import.meta.url));
+  const alpha=execFileSync('convert',[path,'-alpha','extract','-depth','8','gray:-'],{maxBuffer:4*1024*1024});
+  const width=cell*(extra?stepFrames.length:columns);
+  for(const sample of samples){
+   const column=extra?sample.index:sample.pose;
+   const {x,y,tilt}=walkingPosture(true,sample.pose,design,sample);
+   for(const row of [1,2]){
+    for(let u=88;u<=105;u++)for(let v=0;v<=6;v++){
+     const dx=u-84,dy=(design==='G'?22:27)+v;
+     const px=Math.round(84+x+dx*Math.cos(tilt)-dy*Math.sin(tilt)-.5);
+     const py=Math.round(150+y+dx*Math.sin(tilt)+dy*Math.cos(tilt)-.5);
+     const i=(row*height+py)*width+column*cell+(row===1?px:cell-1-px);
+     assert.ok(alpha[i]>=230,'tail seam at '+[row,column,px,py,alpha[i]]);
+    }
+   }
   }
  }
 });
