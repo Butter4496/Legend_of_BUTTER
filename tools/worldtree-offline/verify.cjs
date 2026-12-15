@@ -1,0 +1,204 @@
+// Exercise the real packaged app in a disposable browser profile. Only the
+// test server is stopped. The Cloud preview may stay up throughout this run.
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),http=require('node:http');
+const {once}=require('node:events');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {createServer}=require('./serve.cjs');
+const folder=process.argv[2],save='butter.elias-treasures.v1',story='playtest.G.369.'+save;
+const launch={executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--mute-audio']};
+const mobile={isMobile:true,hasTouch:true,viewport:{width:844,height:322},deviceScaleFactor:1.5};
+const url=server=>'http://127.0.0.1:'+server.address().port+'/worldtree.html';
+async function start(server,port=0){
+ server.listen(port,'127.0.0.1');await once(server,'listening');return server;
+}
+async function stop(server){
+ if(!server?.listening)return;
+ const closed=once(server,'close');server.close();server.closeAllConnections();await closed;
+}
+const ready=page=>page.locator('#offlineState[data-ready=true]').waitFor();
+const play=page=>page.locator('main[aria-busy=false]').waitFor({state:'attached'});
+const store=page=>page.evaluate(k=>JSON.parse(window.g369store.getItem(k)),save);
+const stored=page=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),story);
+const waitSave=(page,cond)=>page.waitForFunction(cond,save);
+const input=async(page,id)=>page.locator('[data-start='+id+']').tap();
+const errors=[];
+function watch(page){
+ page.setDefaultTimeout(16000);
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('response',r=>{if(r.status()>=400)errors.push([r.status(),r.url().slice(0,100)]);});
+ return page;
+}
+async function fromCache(page,location){
+ const doc=await page.goto(location);
+ assert.ok(doc.fromServiceWorker(),'document must survive the outage');
+ assert.equal(doc.status(),200);
+}
+async function checkStory(page){
+ await input(page,'story');await play(page);
+ await page.locator('#skip').tap();
+ await page.waitForTimeout(850);
+ await page.locator('[data-face=left]').tap();
+ await waitSave(page,k=>JSON.parse(g369store.getItem(k)).p.x<14);
+ return stored(page);
+}
+async function reward(page){
+ await input(page,'first');await play(page);
+ await page.waitForTimeout(375);
+ await page.locator('#thumbAttack').tap();await page.waitForTimeout(500);
+ await page.locator('#thumbAttack').tap();await page.waitForTimeout(570);
+ await page.locator('[data-face=down]').tap();
+ await waitSave(page,k=>JSON.parse(g369store.getItem(k)).purse.gold===1);
+}
+async function scenes(page,location,offline){
+ const campaign=await stored(page);
+ for(const [id,scene] of Object.entries({lining:'secretShroud',bud:'witch',gold:'witch',ward2:'watchmere',ifrit:'relic-sword-boss',uros:'heartwell'})){
+  if(offline)await fromCache(page,location);
+  else await page.goto(location);
+  await input(page,id);await play(page);
+  const state=await store(page);assert.equal(state.scene,scene);
+  if(id==='lining'){
+   await page.locator('#thumbUse').tap();
+   await waitSave(page,k=>JSON.parse(g369store.getItem(k)).worn);
+  }
+  assert.deepEqual(await stored(page),campaign);
+ }
+}
+async function persistent(profile){
+ return chromium.launchPersistentContext(profile,{...launch,...mobile});
+}
+async function restart(){
+ const profile=fs.mkdtempSync(path.join(os.tmpdir(),'butter-restart-'));
+ let server,context;
+ try{
+  server=await start(createServer(folder));
+  const location=url(server),port=server.address().port;
+  context=await persistent(profile);
+  let page=watch(context.pages()[0]);
+  await page.goto(location);await ready(page);
+  assert.ok(await page.evaluate(()=>!!navigator.serviceWorker.controller));
+  const cdp=await context.newCDPSession(page);
+  const manifest=await cdp.send('Page.getAppManifest');
+  assert.deepEqual(manifest.errors,[]);
+  assert.equal(JSON.parse(manifest.data).start_url,'./worldtree.html');
+  const install=await cdp.send('Page.getInstallabilityErrors');
+  assert.deepEqual(install.installabilityErrors,[]);
+  const keys=await page.evaluate(async()=>{
+   const key=(await caches.keys()).find(k=>k.startsWith('butter-g:'));
+   return (await (await caches.open(key)).keys()).length;
+  });
+  assert.ok(keys>=60);console.log('Installed',keys,'game responses');
+  await page.evaluate(k=>localStorage.setItem(k,'unrelated'),save);
+  const campaign=await checkStory(page);
+  assert.ok(campaign?.p.x<14);
+  await context.close();context=null;
+  await stop(server);
+  server=await start(http.createServer((req,res)=>{
+   res.writeHead(503,{'Content-Type':'text/html'});res.end('<h1>Unavailable</h1>');
+  }),port);
+  assert.equal((await fetch(location)).status,503);
+  context=await persistent(profile);page=watch(context.pages()[0]);
+  await fromCache(page,location);await ready(page);
+  assert.equal(await page.locator('[data-start=story] strong').textContent(),'모험 이어하기');
+  await input(page,'story');await play(page);assert.deepEqual(await store(page),campaign);
+  await fromCache(page,location);await reward(page);
+  assert.deepEqual(await stored(page),campaign);
+  console.log('Fresh browser with HTTP 503, full campaign resume and trial reward OK');
+  await context.close();context=null;
+  await stop(server);
+  context=await persistent(profile);
+  page=watch(context.pages()[0]);
+  await fromCache(page,location+'?scene=lining');await play(page);
+  assert.equal((await store(page)).scene,'secretShroud');
+  await scenes(page,location,true);
+  assert.deepEqual(await stored(page),campaign);
+  assert.equal(await page.evaluate(k=>localStorage.getItem(k),save),'unrelated');
+  console.log('Fresh browser with server stopped, deep link and 6 scene starts OK');
+ }finally{
+  await context?.close();await stop(server);
+  fs.rmSync(profile,{recursive:true,force:true});
+ }
+}
+// A proxy can return its own error HTML with status 200. A broken update
+// must never replace the working install, even if all its requests finish.
+async function interrupted(){
+ const browser=await chromium.launch(launch);
+ let server;
+ try{
+  const app=createServer(folder);
+  let broken=true,update=false;
+  server=await start(http.createServer((req,res)=>{
+   if(update&&req.url.startsWith('/butter-worker.js')){
+    const script=fs.readFileSync(path.join(folder,'butter-worker.js'),'utf8').replace('const VERSION="','const VERSION="test-');
+    return res.writeHead(200,{'Content-Type':'text/javascript'}).end(script);
+   }
+   if(broken&&req.url.startsWith('/g/')&&req.url.endsWith('.js')){
+    return res.writeHead(200,{'Content-Type':'text/html'}).end('<p>Temporarily unavailable</p>');
+   }
+   app.emit('request',req,res);
+  }));
+  const location=url(server),page=watch(await browser.newPage(mobile));
+  await page.goto(location);
+  await page.locator('#gameFile').waitFor();
+  assert.equal(await page.locator('#offlineState').getAttribute('data-ready'),'false');
+  assert.deepEqual(await page.evaluate(()=>caches.keys()),[]);
+  console.log('Rejected incomplete image and script set');
+  broken=false;
+  await page.reload();await ready(page);
+  const installed=await page.evaluate(()=>caches.keys());
+  const legacy=require('./scenes.json').ward2;
+  await page.evaluate(({story,legacy})=>localStorage.setItem(story,JSON.stringify(legacy)),{story,legacy});
+  await fromCache(page,location+'?scene=lining');await play(page);
+  assert.deepEqual(await stored(page),legacy);
+  await fromCache(page,location);await ready(page);
+  await input(page,'story');await play(page);assert.deepEqual(await store(page),legacy);
+  console.log('Original campaign recovered on clean install');
+  broken=true;update=true;
+  const result=await page.evaluate(async()=>{
+   // A new script URL avoids the browser's throttling of repeated update()
+   // calls. Keep the very same scope and deliberately serve damaged data.
+   const reg=await navigator.serviceWorker.register('./butter-worker.js?interrupted',{
+    scope:'./worldtree.html',updateViaCache:'none'
+   });
+   const worker=reg.installing;
+   if(!worker)return reg.waiting?'installed':'missing';
+   return new Promise(resolve=>{
+    const timer=setTimeout(()=>resolve('timeout'),30000);
+    const changed=()=>{
+     if(!['redundant','installed'].includes(worker.state))return;
+     clearTimeout(timer);resolve(worker.state);
+    };
+    worker.addEventListener('statechange',changed);changed();
+   });
+  });
+  assert.equal(result,'redundant');
+  assert.deepEqual(await page.evaluate(()=>caches.keys()),installed);
+  await fromCache(page,location);await ready(page);
+  await input(page,'story');await play(page);
+  assert.deepEqual(await store(page),legacy);
+  console.log('Interrupted install rejected, clean retry and intact V369 save after failed update');
+ }finally{await browser.close();await stop(server);}
+}
+async function file(){
+ const browser=await chromium.launch(launch);
+ try{
+  const context=await browser.newContext({...mobile,offline:true});
+  const location='http://127.0.0.1:8975/worldtree.html';
+  const page=watch(await context.newPage());
+  const requests=new Set();
+  page.on('request',r=>{if(r.url().startsWith('http'))requests.add(r.url());});
+  await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-371-Mobile.html'),contentType:'text/html; charset=utf-8'}));
+  await page.goto(location);await ready(page);
+  const campaign=await checkStory(page);
+  await page.goto(location);await reward(page);
+  await scenes(page,location,false);
+  await page.goto(location);await input(page,'story');await play(page);
+  assert.deepEqual(await store(page),campaign);
+  assert.deepEqual([...requests],[location]);
+  console.log('Self-contained HTML without network, 6 scenes, reward and campaign OK');
+ }finally{await browser.close();}
+}
+(async()=>{
+ if(!folder)throw Error('Supply the packaged game directory');
+ await interrupted();await restart();await file();assert.deepEqual(errors,[]);
+})().catch(e=>{console.error(e.stack.slice(0,1200),errors.slice(0,3));process.exitCode=1;});

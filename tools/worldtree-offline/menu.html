@@ -1,0 +1,81 @@
+<style>
+#menuG{position:fixed;inset:0;display:flex;z-index:2147483645;overflow:auto;overscroll-behavior:contain;background:radial-gradient(ellipse at 48% 38%,#467365 0,#2c534a 55%,#183a35 100%);color:#fff1d4;font:normal 16px/1.4 pop,system-ui,sans-serif;padding:max(22px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));word-break:keep-all}
+#menuG .folio{width:min(794px,100%);margin:auto}
+#menuG .cover{display:flex;align-items:center;gap:2px;justify-content:center;margin:0 0 20px}
+#menuG .butter{width:100px;aspect-ratio:168/256;background:url(./g/cover.webp) center center/100% 100% no-repeat;margin:-43px -3px -12px -24px;filter:drop-shadow(0 4px 0 #132d28aa)}
+#menuG .volume{color:#ffe393;font-size:15px;letter-spacing:.09em;margin:4px 0 3px}
+#menuG h1{font:normal clamp(27px,6.2vw,46px)/1.19 pop,system-ui,sans-serif;color:#fff1cf;text-shadow:0 3px #1c352f;letter-spacing:-.04em;margin:0}
+#menuG .paper{background:#fff3d4;color:#49392d;border-radius:22px;padding:23px;box-shadow:inset 0 0 0 3px #e8c88b,inset 0 0 0 7px #fff9df,0 6px 0 #182e2988,0 17px 47px #1a322749}
+#menuG .chapters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#menuG button{border:1.5px solid #d4b684;border-radius:14px;text-align:left;background:#fffcf3;box-shadow:0 2px 0 #d9b982;color:#483b35;display:flex;align-items:center;padding:8px;gap:11px;min-height:64px}
+#menuG button:focus-visible{outline:3px solid #16816c;outline-offset:2px}
+#menuG button[data-start=story]{background:#ffda76;width:100%;border-color:#b77a35;color:#583627;padding:12px 20px;justify-content:space-between;box-shadow:0 3px 0 #bf8648}
+#menuG button[data-start=story] small{color:#7a5125;margin:0;font-size:15px}
+#menuG button[data-start=story] strong{font-size:22px}
+#menuG .medal{display:block;width:clamp(46px,6.5vw,64px);aspect-ratio:1;border-radius:10px;flex:none;box-shadow:inset 0 0 0 1.5px #60473552;background-repeat:no-repeat}
+#menuG strong{font-size:clamp(16px,2.15vw,19px);font-weight:400;display:block}
+#menuG small{font-size:14px;display:block;color:#81634b;margin-top:4px}
+#menuG .chapter{display:flex;gap:12px;align-items:center;margin:21px 0 10px;font-size:15px;color:#826238}
+#menuG .chapter:after{content:"";flex:1;height:1px;background:#e2c699}
+#menuG .tips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:22px 0 0;color:#ffefca;font-size:15px}
+#menuG .tips b{color:#ffe18b;font-weight:400}
+#menuG [role=status]{text-align:center;word-break:keep-all;margin:10px 0 0;color:#e2eee5;font:500 14px/1.5 system-ui,sans-serif}
+@media(hover:hover){#menuG button:hover:not(:disabled){filter:brightness(1.03);border-color:#875a31;transform:translateY(-1px)}}
+@media(max-width:699px){#menuG{padding:16px 12px}#menuG .chapters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#menuG .paper{padding:15px}#menuG button{gap:8px}#menuG .medal{width:40px}#menuG .butter{width:78px;margin:-27px 0 -12px -16px}#menuG .cover{margin-bottom:14px}#menuG .chapter{font-size:14px;margin-top:16px}#menuG button[data-start=story]{padding:10px 14px;min-height:52px}#menuG button[data-start=story] strong{font-size:18px}#menuG button[data-start=story] small{font-size:13px}}
+@media(max-width:459px){#menuG button{padding:6px;min-height:60px}#menuG .medal{width:35px}#menuG strong{font-size:15px}#menuG small{margin-top:2px;font-size:12px}#menuG [role=status]{font-size:13px}#menuG .volume{font-size:13px}}
+@media(max-width:345px){#menuG .chapters{grid-template-columns:1fr}#menuG .medal{width:42px}#menuG button[data-start=story] small{max-width:8em;text-align:right}}
+#menuG [role=status] span{display:inline-block}
+@media(pointer:coarse){#menuG .tips{display:none}#menuG [role=status]{margin-top:18px}}
+@media(max-height:660px) and (min-width:700px){#menuG{padding-block:12px}#menuG .medal{width:48px}#menuG .tips{margin-top:15px}#menuG .butter{width:78px;margin:-30px 0 -10px -18px}#menuG .cover{margin-bottom:12px}#menuG .paper{padding:18px}}
+@media(max-height:478px) and (min-width:700px){#menuG .butter{width:53px;margin:-25px 0 -8px -10px}#menuG h1{font-size:26px}#menuG .volume{font-size:11px;margin:0}#menuG .medal{width:36px}#menuG .paper{padding:13px}#menuG button{min-height:45px;padding:4px 8px}#menuG strong{font-size:15px}#menuG small{margin:0;font-size:12px}#menuG .chapters{gap:7px}#menuG button[data-start=story]{min-height:43px;padding:4px 12px}#menuG .chapter{margin:10px 0 6px}#menuG [role=status]{font-size:12px;margin-top:10px}}
+#menuG .openers{display:grid;grid-template-columns:1.23fr 1fr;gap:10px}
+#menuG .openers button{min-width:0;word-break:keep-all}
+#menuG button[data-start=lining]{background:#d5f2dd;border-color:#7dab86;box-shadow:0 3px 0 #6e9a78;color:#245349;padding:6px 15px;gap:12px}
+#menuG button[data-start=lining] .medal{width:48px;flex-shrink:0;border:2px solid #82b6a0;background:url(./g/lining.webp) center/cover}
+#menuG button[data-start=lining] small{color:#456f5c;margin-top:1px}
+#menuG button[data-start=lining] strong{font-size:20px}
+#menuG button[data-start=lining]::after{content:"›";margin-left:auto;color:#417e67;font-size:22px}
+@media(max-width:699px){#menuG .openers{grid-template-columns:1fr;gap:9px}#menuG .openers button{min-height:55px}#menuG button[data-start=lining]{padding:6px 12px}#menuG button[data-start=lining] .medal{width:42px}#menuG button[data-start=lining] strong{font-size:17px}}
+@media(max-height:478px) and (min-width:700px){#menuG button[data-start=lining]{padding:4px 9px}#menuG button[data-start=lining] .medal{width:34px}#menuG button[data-start=lining] strong{font-size:16px}#menuG button[data-start=story] strong{font-size:19px}}
+#menuG .device{display:flex;align-items:center;justify-content:center;gap:15px;flex-wrap:wrap;margin:16px 0 0;font-size:15px;line-height:1.3}
+#menuG .device button,#menuG .device a{display:inline-flex;justify-content:center;align-items:center;min-height:38px;padding:6px 13px;border-radius:12px;gap:6px;text-decoration:none;color:#effff1;background:#225247;border:1.5px solid #91bba3;box-shadow:0 2px 0 #1e4039;font:inherit}
+#menuG .device button:disabled{opacity:.63}
+#menuG .device button:focus-visible,#menuG .device a:focus-visible{outline:3px solid #ffd775}
+#offlineState{display:flex;align-items:center;gap:7px;color:#fff1cf}
+#offlineState::before{content:'';width:9px;height:9px;background:#ffe199;transform:rotate(45deg);border-radius:2px}
+#offlineState[data-ready=true]{color:#d1ffdd}
+#offlineState[data-ready=true]::before{width:11px;height:6px;border:solid #adf3c3;border-width:0 0 3px 3px;transform:translateY(-2px) rotate(-45deg);background:none;border-radius:0}
+#deviceHelp{max-width:410px;margin:12px auto 0;text-align:center;text-wrap:balance;font:500 14px/1.6 system-ui,sans-serif;color:white;word-break:keep-all}
+#menuG .tips{margin-top:15px}
+#menuG #launchStatus{margin-top:9px}
+@media(max-width:520px){#menuG .device{font-size:14px;gap:9px}#menuG .device button,#menuG .device a{padding:5px 10px}}
+@media(max-height:440px) and (min-width:650px){
+ #menuG{padding-block:7px}#menuG .cover{margin-bottom:9px}
+ #menuG .device{margin-top:10px;font-size:13px}#menuG .device button,#menuG .device a{min-height:30px;padding:4px 12px}
+ #menuG #launchStatus{margin-top:6px}
+ #menuG .tips{display:none}
+}
+</style>
+<div id="menuG" role="dialog" aria-modal="true" aria-labelledby="gameName">
+ <div class="folio">
+  <div class="cover"><div class="butter" aria-hidden="true"></div><div><div class="volume">버터 G　·　모험 체험판 V371</div><h1 id="gameName">버터와 여섯 보물</h1></div></div>
+  <div class="paper">
+   <div class="openers"><button data-start="story"><strong>새 모험 시작</strong><small>이 기기에 저장　›</small></button><button data-start="lining"><span class="medal"></span><span><strong>고요한 안감방</strong><small>감시의 눈 · 복귀 체험</small></span></button></div>
+   <div class="chapter">장면 선택　·　모험 저장과 별개로 플레이</div>
+   <div class="chapters"><button data-start="bud"><span class="medal" style="background-image:url(./g/bud.webp);background-position:center;background-size:cover"></span><span><strong>지팡이</strong><small>마녀 왕국 입구</small></span></button>
+<button data-start="gold"><span class="medal" style="background-image:url(./g/gold.webp);background-position:center;background-size:cover"></span><span><strong>검</strong><small>마녀 왕국 입구</small></span></button>
+<button data-start="first"><span class="medal" style="background-image:url(./g/first.webp);background-position:center;background-size:cover"></span><span><strong>첫 전투</strong><small>남쪽 성벽길</small></span></button>
+<button data-start="ward2"><span class="medal" style="background-image:url(./g/ward2.webp);background-position:center;background-size:cover"></span><span><strong>후드 기습</strong><small>안개 방죽</small></span></button>
+<button data-start="ifrit"><span class="medal" style="background-image:url(./g/ifrit.webp);background-position:center;background-size:cover"></span><span><strong>이프리트</strong><small>불씨 제련소</small></span></button>
+<button data-start="uros"><span class="medal" style="background-image:url(./g/uros.webp);background-position:center;background-size:cover"></span><span><strong>우로스</strong><small>세계수의 방</small></span></button></div>
+  </div>
+  <div class="device">
+   <span id="offlineState" aria-live="polite">오프라인 준비 중</span>
+   <button id="installGame" aria-controls="deviceHelp" aria-expanded="false" disabled>홈 화면에 추가</button>
+   <a id="gameFile" download href="./Butter-G-371-Mobile.html" hidden>실행 파일 받기</a>
+  </div>
+  <p id="deviceHelp" hidden></p>
+  <div class="tips"><span><b>방향키</b> 이동</span><span><b>Z</b> 공격</span><span><b>E</b> 조사</span><span><b>1–6</b> 장비 선택</span><span><b>X</b> 사용</span><span><b>V</b> 질주</span><span><b>M</b> 수첩</span></div>
+  <noscript><div style="text-align:center;color:#ffeabc;margin-top:12px">현재 화면에서는 게임 실행이 제한됩니다. 파일을 내려받고 브라우저에서 열어 주세요.</div></noscript><div role="status" id="launchStatus">체험 장면은 모험 저장에 영향을 주지 않아요.</div>
+ </div>
+</div>

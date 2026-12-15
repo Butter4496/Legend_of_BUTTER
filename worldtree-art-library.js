@@ -96,15 +96,23 @@ async function actionSheet(sheet){
  }catch{} // Leave the validated image playable on older / low-memory devices.
  return sheet;
 }
+function actorSheets(design){
+ return {
+  butter:design?'worldtree-plush/swish357/'+design+'.png':paths.butter,
+  stroke:design?'worldtree-plush/grip352/swing/'+design+'.png':'worldtree-plush/arc351/butter.png',
+  steps:design&&'worldtree-plush/swish357/steps/'+design+'.png',
+  passing:'worldtree-plush/swing369/G.png',swingSteps:'worldtree-plush/swing369/G-steps.webp'
+ };
+}
+// The offline edition needs every room, including rooms never opened online.
+export function gArtPaths(){
+ return [...new Set(Object.values({...paths,...actorSheets('G')}).map(path=>path.split('?')[0]))];
+}
 export function createArtLibrary(look){
  const design=look==='G'||look==='K'?look:null;
- const butterPath=design?'worldtree-plush/swish357/'+design+'.png':paths.butter;
- const stepsPath=design&&'worldtree-plush/swish357/steps/'+design+'.png';
  const extras=design?['eliasAtlas','stroke','steps']:['eliasAtlas','stroke'];
  if(design==='G')extras.push('passing','swingSteps');
- const strokePath=design?'worldtree-plush/grip352/swing/'+design+'.png':'worldtree-plush/arc351/butter.png';
- const actorPaths={butter:butterPath,stroke:strokePath,steps:stepsPath,
-  passing:'worldtree-plush/swing369/G.png',swingSteps:'worldtree-plush/swing369/G-steps.webp'};
+ const actorPaths=actorSheets(design);
  const pending=new Map(),attempts=new Map(),warmFailures=new Set(),environmentFailures=new Set();
  const art={uros:null,studies:null,butterLayout:design?{...model01,design}:model01,npcLayout:NATIVE_NPC,staffGripX:20,prepare,prepareAll,warm,ensureStudies:()=>optionalImage('studies'),ensureUros:()=>optionalImage('uros')};
  async function fetchSheet(key,priority){
