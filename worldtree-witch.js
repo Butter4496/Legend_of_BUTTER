@@ -148,9 +148,9 @@ export function ropeUse(s,notify){
  }
  const target=ropeTarget(s),from={...s.p},to=target?.aligned?target.ring:shift(from,...DIRECTIONS[s.face],2.6);
  s.events.push({type:'throwRope',at:from,to:{...to},t:s.clock,hit:!!target?.aligned,sweep:!target});
- if(!target?.aligned){notify(s,target?'고리가 비껴갔다. 끝 고리가 반짝일 때 던져 보자.':'빈 올가미가 돌아왔다. 적에게 더 가까이 가거나 발판 고리를 노려 보자.',2);return true;}
+ if(!target?.aligned){notify(s,target?'고리가 비껴갔다. 발판이 둑에 닿을 때만 고리에 빛이 돈다.':'올가미에 아무것도 걸리지 않았다.',2);return true;}
  const {deck,end}=target;s.tether={id:deck.id,end,t:s.clock,offset:deckOffset(s,deck)};
- notify(s,same(s.p,cleat(deck,end))?'고리를 잡았다. 발밑의 황동 고리에 밧줄을 묶자.':'고리를 잡았다. 밧줄을 당긴 채 같은 둑의 황동 고리로 걸어가자.',3.9);return true;
+ notify(s,same(s.p,cleat(deck,end))?'발판을 붙잡았다. 밧줄 끝이 발밑의 황동 고리에 닿았다.':'발판이 끌려왔다. 둑에 박힌 고리와 밧줄 끝이 같은 빛을 낸다.',3.9);return true;
 }
 export function checkTether(s,notify){
  if(!s.tether)return;

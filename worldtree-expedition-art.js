@@ -1,6 +1,6 @@
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {THROAT,ASH_STILL,ashSettled} from './worldtree-roots.js?v=cycles308';
-import {FORD,SPAN} from './worldtree-journey-world.js?v=gather341';
+import {FORD,SCENES,SPAN} from './worldtree-journey-world.js?v=gather341';
 import {FREIGHT_SPAN} from './worldtree-journey-trails.js?v=gather341';
 import {CAVES,slabPosition} from './worldtree-cave.js?v=dungeons293';
 import {THICKET,BUD,millOpen} from './worldtree-expedition.js?v=grove367';
@@ -200,6 +200,38 @@ function ashCurrent(c,s,quiet){
    c.restore();
   }
  }
+}
+// The catch and the arch share a cord. Let the metal slide and the cord
+// go slack together, including when the player stands in front of the post.
+export function sluiceCatch(c,s,x,y,quiet){
+ const gate=SCENES.watchmere.exits.find(e=>e.to==='hedgepath');
+ const gx=X(gate)+16-x,gy=Y(gate)-15-y;
+ const release=s.events.findLast(e=>e.type==='unbar');
+ const t=s.veil.latch?(quiet||!release?1:ease(unit((s.clock-release.t)/.36))):0;
+ c.save();c.translate(x,y);const b=brush(c);
+ const grip=-5+15*t,color=s.veil.latch?'#8ce1be':'#ffc365';
+ const cable='M'+gx+' '+gy+' Q'+(gx+21)+' '+(gy+5+31*t)+' '+grip+' -35';
+ b.path(cable,null,'#644654',3.2);b.path(cable,null,'#edbe7f',1.5);
+ b.oval(gx,gy,4,4,'#edb862',line);b.oval(gx,gy,1.8,1.8,'#88504a');
+ b.oval(1,1,17,5,'#32403b54');
+ b.box(-10,-34,20,35,4,'#975858',line,1.1);
+ b.box(-7,-34,11,32,2,'#bd7862');
+ b.path('M-4 -15Q-1 -10 -4 -6 M5 -16L5 -9',null,'#924c49',.8);
+ for(const h of [-34,-7]){
+  b.box(-13,h,26,6,2,'#d79b5b',line);
+  b.path('M-10 '+(h+1.5)+'h20',null,'#ffdf95',1.2);
+ }
+ b.box(-13,-27,26,12,3,'#724b54',line);
+ b.box(-16+10*t,-25,23,7,2,'#efb359',line);
+ b.box(-14+10*t,-24,19,2,1,'#fff2ab');
+ b.oval(grip,-33,6.2,7.8,color,line,1.1);
+ b.oval(grip,-33,3.3,4.5,'#774959',line);
+ b.oval(grip-2,-38,2.4,1.1,'#fff5c9',null,0,-.48);
+ if(s.veil.reached&&!s.veil.latch){
+  c.globalAlpha=quiet?1:.68+.31*Math.sin(s.clock*4);
+  b.path('M-10 -44Q-9 -39 -5 -39Q-9 -38 -10 -34Q-11 -38 -15 -39Q-11 -40 -10 -44Z','#fffbc6');
+ }
+ c.restore();
 }
 export function expeditionFloor(c,s,quiet){
  if(!s.expedition)return;

@@ -1,4 +1,4 @@
-import {watchingSeal} from './worldtree-expedition-art.js?v=grove367';
+import {sluiceCatch,watchingSeal} from './worldtree-expedition-art.js?v=grove367';
 import {spires,lookout} from './worldtree-landmarks.js?v=bloom337';
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
 import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
@@ -331,7 +331,7 @@ export function shroudUnder(c,s,art){
   patch(c,x,y,42+i*7,3,'#d3d9c921');
  }
 }
-export function shroudProp(c,s,art,o,x,y,face){
+export function shroudProp(c,s,art,o,x,y,face,quiet){
  if(s.scene==='loomhouse'&&loomFitting(c,s,art,o,x,y)){
   if(o.kind==='shearsBench'&&seamstressHome(s)==='palaceGarden'){
    polygon(c,[[x-14,y-16],[x-3,y-16],[x+1,y-12],[x+1,y-5],[x-14,y-5]],'#f2e2b8',bark);
@@ -367,6 +367,7 @@ export function shroudProp(c,s,art,o,x,y,face){
   stroke(c,[[x-12,y-7],[x-3,y-5],[x+5,y-5],[x+11,y-7]],'#6f7170',2);return true;
  }
  if(o.kind==='sluiceBolt'){
+  if(s.expedition){sluiceCatch(c,s,x,y,quiet);return true;}
   const a=s.veil.latch?5:-3;rect(c,x-5,y-17,10,17,'#8b7969');rect(c,x-7,y-18,14,3,'#b19b7e');
   rect(c,x-9,y-12,18,5,bark);rect(c,x-7+a,y-11,12,3,amber);rect(c,x+a,y-14,3,5,'#d4b887');return true;
  }

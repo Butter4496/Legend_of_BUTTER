@@ -217,7 +217,7 @@ export function observe(s,map,hero,dt,notify){
 export function escapedGaze(s,notify){
  if(s.scene!=='watchmere'||s.veil.reached||!owns(s,'shroud')||s.p.x<19)return;
  s.veil.reached=true;s.checkpoint={x:20,y:8};s.revision++;
- notify(s,'물문으로 이어지는 오른쪽 둑에 닿았다. 북쪽 계단 옆의 나무빗장을 찾아보자.');
+ notify(s,'젖은 둑에 발을 딛자 물문에 매달린 황동 고리가 달그락거린다.');
 }
 export function shroudInteract(s,obj,receive,notify){
  switch(obj.kind){

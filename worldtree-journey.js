@@ -518,7 +518,7 @@ function startStep(s,face,dash=false,dismount=false){
   s.motion={from:{...s.p},to:shift(s.p,...DIRECTIONS[face],.5),face,dash,start:s.clock,duration:duration/2,exit:standing};return true;
  }
  if(warpSnag(s,s.p,next)){
-  const msg='실이 팽팽해졌다. 같은 줄을 따라 걸어 금빛 바늘귀를 찾아보자.';
+  const msg='실이 팽팽해졌다. 금빛 바늘귀까지 얕은 홈이 파여 있다.';
   if(s.message!==msg||s.clock>s.messageUntil){cue(s,msg,2);event(s,'snag',{at:{...s.p}});}
   s.dashLeft=0;return false;
  }
