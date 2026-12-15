@@ -46,26 +46,31 @@ export function rect(c,x,y,w,h,fill){c.fillStyle=fill;c.fillRect(Math.round(x),M
 // at the lip of the wall in the same direction as the step that crosses it.
 export function sideDoor(c,x,y,face,locked,pal){
  c.save();c.translate(Math.round(x),Math.round(y));c.scale(face==='left'?-1:1,1);
- const ink='#3b2948';
- for(let i=0;i<10;i++){
-  const a=i*4-18,b=4-2*Math.floor(i/2);
-  rect(c,a,b,4,14,ink);rect(c,a,b+2,4,10,pal.floor);
-  if(i%2)rect(c,a,b+2,2,10,pal.edge);
-  rect(c,a,b+2,4,2,'#ffda92');
- }
- for(let i=0;i<11;i++){
-  const a=2*i,t=[-16,-22,-26,-28,-30,-32,-34,-34,-34,-32,-30][i],b=6-2*Math.floor(i/2);
-  rect(c,a,t,2,b-t,ink);
-  if(i>0&&i<10){rect(c,a,t+2,2,8,pal.stone);rect(c,a,t+2,2,2,'#ffde98');}
-  if(i>=3&&i<9)rect(c,a,t+12,2,b-t-12,'#291f38');
- }
- for(const [a,b] of [[0,4],[16,0]]){
-  rect(c,a,b-22,8,28,ink);rect(c,a+2,b-20,4,22,pal.stone);rect(c,a+2,b-20,2,20,pal.light);
-  for(const h of [-22,-2]){rect(c,a-2,b+h,12,8,ink);rect(c,a,b+h+2,8,4,'#d48443');rect(c,a,b+h+2,6,2,'#ffe88a');}
+ const b=brush(c),ink='#523c52',trim='#efb46d',lit='#fff2bc';
+ // The angled sill is one inset slab. Short joints lean with the doorway.
+ b.oval(4,9,22,6.3,'#36213d4a');
+ b.path('M-17 5L16 -5L22 1V6L-12 17Q-17 18 -18 15L-19 8Z',pal.shade,ink,.9);
+ b.path('M-18 6L15 -5Q19 -6 20 -3L21 3L-12 14Q-18 15 -18 12L-19 8Z',pal.floor,ink,.88);
+ b.path('M-17 7L5 .5M-13 13L16 3.6',null,pal.light,1.15);
+ b.path('M-10 4L-8 12M-2 1L0 9M6 -1L8 7',null,pal.edge,.77);
+ b.path('M.3 4V-13Q-.4 -29 13 -34Q24 -34 23 -20V1Z',pal.stone,ink,1.04);
+ b.path('M4 -13Q3 -24 13 -28Q19 -29 19 -18V.2L5 5Z','#392939',ink,.82);
+ b.path('M0 -16Q2 -30 13 -34Q22 -35 23 -21L18 -19Q18 -30 11 -26Q6 -23 6 -15Z',pal.light,ink,.86);
+ b.path('M1.5 -18Q4 -30 12 -32',null,lit,1.28);
+ b.path('M8 -33Q12 -36 15 -34L14 -28L10 -26Z',trim,ink,.76);
+ b.path('M10 -33L13 -34L12 -30Z',lit);
+ for(const [a,y]of [[3,-16],[20,-21]]){
+  b.box(a-3,y,6.5,23,1.9,pal.stone,ink,.9);
+  b.box(a-2.15,y+2,1.9,17,.9,pal.light);
+  for(const v of [y-2,y+18]){
+   b.box(a-4.6,v,9.2,5.3,1.67,trim,ink,.94);
+   b.box(a-3.55,v+.71,6.6,1.52,.76,lit);
+  }
  }
  if(locked){
-  for(const a of [8,12])rect(c,a,-20,2,22,'#b6adc4');
-  rect(c,4,-10,16,6,ink);rect(c,6,-10,12,4,'#d25042');rect(c,10,-10,4,4,'#ffdf79');
+  for(const a of [9,14])b.box(a-1.2,-20,2.4,22,1.15,'#d4bdb4',ink,.76);
+  b.box(3,-10,18,5.5,1.9,'#cc565b',ink,.96);
+  b.path('M12 -12L16 -7L12 -3L8 -7Z','#ffdc78',ink,.8);
  }
  c.restore();
 }
@@ -147,10 +152,12 @@ export function bankRim(c,{edges,foam,lip},color){
    }
    c.restore();
   }
-  if(k%3===0)continue;
-  const sx=x-a*2,sy=y-b*2;
-  if(side%2===0)stroke(c,[[sx-5,sy],[sx-1,sy-1],[sx+3,sy-1]],color);
-  else stroke(c,[[sx,sy-3],[sx,sy],[sx+1,sy+2]],color);
+  if(k%5!==1)continue;
+  c.save();c.translate(x-a*2,y-b*2);c.rotate(side*Math.PI/2);
+  const pen=brush(c);
+  pen.path('M-5 1Q-2 2 3 .5',null,color,.91);
+  if(k&1)pen.path('M-2 3Q1 3 4 2',null,color,.73);
+  c.restore();
  }
 }
 const wildflowers={

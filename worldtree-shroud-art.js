@@ -1,3 +1,4 @@
+import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {veilFold,exposedEye} from './worldtree-gear-light.js?v=ink368';
 import {sluiceCatch,watchingSeal} from './worldtree-expedition-art.js?v=grove367';
 import {spires,lookout} from './worldtree-landmarks.js?v=bloom337';
@@ -204,11 +205,17 @@ export function shroudDoor(c,s,art,e,locked){
   sideDoor(c,x,y,e.face,locked,{floor:'#acb08d',stone:oak,edge:bark,light:'#c5b798',shade:'#728b87'});return true;
  }
  if(s.scene==='hub'&&e.to==='hedgepath'){doorBoards(c,x,y,locked);return true;}
- for(let i=0;i<4;i++){
-  const side=e.face==='left'||e.face==='right',step=i*5,dx=e.face==='right'?step:e.face==='left'?-step:0,dy=e.face==='down'?step:e.face==='up'?-step:0;
-  if(side)stroke(c,[[x+dx,y-8],[x+dx+1,y+8]],i%2?'#9f8d74':'#c7b89b',3);
-  else stroke(c,[[x-10,y+dy],[x+10,y+dy]],i%2?'#9f8d74':'#c7b89b',3);
+ // Low stepping boards mark the passage between two stretches of marsh.
+ c.save();c.translate(x,y);c.rotate(({right:0,left:Math.PI,up:-Math.PI/2,down:Math.PI/2})[e.face]);
+ const b=brush(c);
+ b.box(-3,-8.6,20.3,18.2,3,'#653e5348');
+ for(let i=0;i<3;i++){
+  const a=i*6.3-2.2,h=i===1?19:17;
+  b.box(a,-h/2,6.22,h,1.94,i===1?'#d69968':'#d9ac76','#835651',.74);
+  b.box(a+.65,1-h/2,1.26,h-2.6,.6,'#ffe1a0');
+  for(const d of [-1,1])b.oval(a+3.1,d*(h/2-2.7),.89,1,'#81534e');
  }
+ c.restore();
  return true;
 }
 function seamTension(s,index){

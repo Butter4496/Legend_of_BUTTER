@@ -26,6 +26,7 @@ function lamp(c,x,y,lit){
  box(c,x-4,y-4,8,8,ink);box(c,x-2,y-3,4,5,lit?mint:copper);box(c,x-1,y-2,2,2,lit?'#eef9ce':gold);
 }
 function rail(c,path){
+ c.save();const b=brush(c);
  const pts=path.map(([x,y])=>[(x+.5)*T,(y+.5)*T]);
  stroke(c,pts.map(([x,y])=>[x+2,y+5]),'#39484d',19);
  stroke(c,pts,'#667066',18);
@@ -37,8 +38,11 @@ function rail(c,path){
    stroke(c,[[a-4,b+17],[a+7,b+7]],'#777264',3);
   }
   for(let n=0;n<d;n+=13){
-   const a=x+dx*n,b=y+dy*n;stroke(c,[[a-dy*12,b+dx*12],[a+dy*12,b-dx*12]],'#6e4b4c',7);
-   stroke(c,[[a-dy*11,b+dx*11-1],[a+dy*11,b-dx*11-1]],'#c38c5c',3.5);
+   c.save();c.translate(x+dx*n,y+dy*n);c.rotate(Math.atan2(dy,dx));
+   b.box(-3,-12,6.1,24,1.3,'#a96e52','#583a48',.85);
+   b.box(-2.54,-11.3,1.62,22.4,.76,'#df9c64');
+   for(const side of [-1,1])b.oval(.15,9.35*side,1.14,1.15,'#84504e');
+   c.restore();
   }
   for(const side of [-1,1]){
    const ax=-dy*5*side,ay=dx*5*side;
@@ -46,6 +50,7 @@ function rail(c,path){
    stroke(c,[[x+ax,y+ay-1],[xx+ax,yy+ay-1]],edge,2);
   }
  }
+ c.restore();
 }
 function grid(c,p){
  const [x,y]=xy(p);c.save();const b=brush(c);
@@ -222,19 +227,20 @@ function bridge(c,s,quiet){
  for(const dy of [3,27]){
   if(f>0){stroke(c,[[right+3,y+dy],[end,y+dy]],ink,3);stroke(c,[[right+3,y+dy-1],[end,y+dy-1]],'#c3ab85',1);}
  }
+ const b=brush(c);
  for(let i=0;i<deckWidth/boardWidth;i++){
   const {right:x,left,lift,k}=bridgeFold(f,i);if(!k)break;
   const w=x-left;
-  c.fillStyle=ink;c.fillRect(left,y+4-lift,w+.25,23+lift);
-  if(w>1){
-   c.fillStyle=i%3===0?'#929b88':'#a7a995';c.fillRect(left+1,y+5-lift,w-1,20+lift);
-   c.fillStyle='#d1c3a0';c.fillRect(left+1,y+5-lift,w-1,2);
+  b.box(left,y+4-lift,w+.25,23+lift,1.5,'#554252');
+  if(w>1.1){
+   b.box(left+.65,y+4.6-lift,w-.95,21.5+lift,1.2,i%3===0?'#8b988e':'#a7ac9b');
+   b.box(left+.85,y+5-lift,w-1.1,1.8,.9,'#e1d6ae');
+   if(w>3)b.box(left+1.4,y+6-lift,.82,17,.4,'#d4cfac');
   }
-  if(i%3===0&&k>.62)stroke(c,[[x-5,y+20],[x-2,y+17]],'#838a78',1.45);
-  if(k>.49)for(const dy of [7,24])disk(c,x-2,y+dy-lift,1,'#8e806a');
+  if(i%3===0&&k>.62)stroke(c,[[x-5,y+19],[x-2,y+16]],'#7c897f',1.17);
+  if(k>.49)for(const dy of [7,24])b.oval(x-w*.48,y+dy-lift,1.2,1.23,'#e9bd83','#80585a',.64);
  }
  // The front lip follows the actual length, even in reduced motion.
- const b=brush(c);
  b.box(end-2.7,y+1,5.4,28,2,deployed?'#799b86':'#b88b6f',ink,.98);
  b.box(end-1.35,y+2.5,1.4,25,1,deployed?'#c6ecba':'#ffe5a4');
  for(const dy of [4,26])b.oval(end,y+dy,2.9,2.8,deployed?mint:gold,ink,.9);
