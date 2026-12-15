@@ -1,3 +1,4 @@
+import {facetInlay} from './worldtree-expedition-art.js?v=grove367';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {drawVerges} from './worldtree-verges.js?v=gather341';
 import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
@@ -326,6 +327,7 @@ function mirrorFloor(c,s){
    stroke(c,[[sx-7,base+6],[sx-8,base+9]],edge);
   }
  }
+ if(s.expedition)facetInlay(c,x,y,complete||s.focus&&Math.hypot(s.p.x-w.inlay.x,s.p.y-w.inlay.y)<.6,s.events.some(e=>e.type==='missedFacet'));
  if(active&&s.nextRay-s.clock<.55&&!s.ray){
   const [a,b]=px(w.source),r=2+Math.sin(Math.max(0,.55-(s.nextRay-s.clock))*5)*2;twinkle(c,a,b-18,r,'#fce4a6');
  }

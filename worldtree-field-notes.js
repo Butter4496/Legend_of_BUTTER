@@ -56,8 +56,9 @@ export function fieldNote(s,map,taut){
   case 'reedgate':return w.ring?'안개 속에서도 두 종소리가 또렷해.':w.ties.has('reeds')&&!w.ties.has('bell')?'웅웅 울리던 큰 종소리가 들리지 않아.':'판자 아래의 가느다란 줄이 종에 매달려 있어.';
   case 'watchmere':return s.veil.latch?'물문이 열리니 둑 너머의 왕궁까지 보여.':scents.shroud;
   case 'loomhouse':return '실이 다니던 길만 마룻바닥이 반질반질해.';
-  case 'throneHall':return s.owned.includes('crown')?scents.crown:'에르핀은 낯선 사람을 경계하고 있어. 보이지 않는 목소리에는 귀를 기울여.';
-  case 'palaceGarden':case 'sunPorch':return '유리잎 사이를 비추는 햇빛이 창에 닿을 듯 말 듯해.';
+  case 'throneHall':return s.owned.includes('crown')?scents.crown:'에르핀 옆에 케이크가 셋이나 떠다녀. 그림자를 드리우면 잠깐 흐려져.';
+  case 'sunPorch':return s.court.glass?'회랑 아래 물받이에 금빛이 고였어.':'아까운 햇빛이 그냥 벽에 부딪히고 있어.';
+  case 'palaceGarden':return s.court.procession?'잎과 씨앗이 나란히 빛나.':s.court.glass?'수레 유리에 비친 잎맥이 두 갈래로 갈라져.':'유리잎 위에 먼지가 쌓였어. 볕이 안 들어온 지 한참 됐나 봐.';
   case 'nave':return r.altar?'제단 밑에서 물소리가 나.':'빛이 모이는 자리마다 잎이 하나씩 새겨져 있어.';
   case 'rootCellar':return r.shown?'움직이는 돌의 코를 따라 물줄기가 나뉘어.':'말라붙은 샘에서 처음 보던 꽃망울이 보여.';
   case 'emberway':return r.crossed?'재 너머에서도 활시위 소리가 또렷해.':'불씨가 검은 천을 스치면 잠깐 파랗게 식어.';

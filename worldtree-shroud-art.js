@@ -1,3 +1,4 @@
+import {watchingSeal} from './worldtree-expedition-art.js?v=grove367';
 import {spires,lookout} from './worldtree-landmarks.js?v=bloom337';
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
 import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
@@ -305,6 +306,7 @@ function gaze(c,s){
    if(i===2||i===5){patch(c,xx,yy-1,4,3,bark);patch(c,xx,yy-1,parted?1:2,1.5,amber);}
   }
   c.restore();
+  if(s.expedition&&!bound)for(const y of [top+13,bottom-12])watchingSeal(c,x,y,parted);
   const fall=s.events.findLast(e=>e.type==='wardenFall'),age=fall?s.clock-fall.t:2;
   if(bound||age<.55){
    c.save();c.globalAlpha=bound?1:1-age/.55;

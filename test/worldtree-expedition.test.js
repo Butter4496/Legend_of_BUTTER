@@ -260,3 +260,60 @@ test('an older save that already rang the only required bell may keep using the 
  assert.equal(resume(old).scene,'watchmere');steps(old,'left');
  assert.ok(!locked(resume(old),'watchmere'));
 });
+
+const marsh={...library,witch:{ties:['bell','reeds'],ring:true}};
+const audience={...marsh,veil:{reached:true,latch:true}};
+test('the whole eye curtain and the palace back path require a real passage',()=>{
+ for(const tool of ['rope','shroud']){
+  const source=journeyAt('watchmere',9,8,'right',tool,marsh);
+  const s=resume(source);
+  assert.equal(s.scene,'watchmere');assert.ok(locked(s,'hedgepath'));
+  if(tool==='shroud')use(s);
+  for(let y=0;y<17;y++)assert.ok(blocked(s,{x:10,y},s.clock,true),'no dash around row '+y);
+  assert.ok(!walkable(s).has('19,8'));
+  const stale=loadCampaign({...progress(s),p:{x:19,y:8},checkpoint:{x:20,y:8}});
+  assert.ok(stale.p.x<10&&stale.checkpoint.x<10&&!stale.veil.guardianPassed);
+  assert.ok(locked(journeyAt('hub',19,4,'up',tool,marsh),'hedgepath'));
+ }
+ let s=journeyAt('watchmere',9,8,'right','shroud',{...marsh,cleared:['mist-warden']});
+ assert.ok(!walk(s,'right'));use(s);steps(s,'right',2);s=resume(s);
+ assert.equal(s.p.x,11);assert.ok(s.worn&&!s.veil.latch);
+ // A real old save at the far bank predates the warden and keeps its position.
+ const old=loadCampaign({...progress(s),expedition:undefined,cleared:[]});
+ assert.ok(old.veil.guardianPassed);assert.deepEqual(resume(old).p,s.p);
+});
+test('Erpin waits for the bolt and actual calm, the lit corridor is visible before borrowing the crown',()=>{
+ for(const fields of [marsh,audience]){
+  let s=journeyAt('throneHall',12,6,'up','shroud',fields);
+  assert.ok(!locked(s,'sunPorch'));interact(s);
+  assert.equal(s.scene,'throneHall');
+  use(s);wait(s,80);interact(s);
+  assert.equal(s.scene,fields===marsh?'throneHall':'relic-crown-entry');
+  assert.equal(s.owned.at(-1),'shroud');
+ }
+ let s=journeyAt('throneHall',20,7,'right','staff');
+ steps(s,'right');s=resume(s);assert.equal(s.scene,'sunPorch');
+ wait(s,90);assert.ok(s.ray&&!s.court.glass);
+ assert.ok(locked(s,'palaceGarden'));steps(s,'left');assert.equal(s.scene,'throneHall');
+ s=journeyAt('sunPorch',13,8,'up','staff');
+ wait(s,165);assert.ok(s.facetSeen);assert.ok(locked(resume(s),'palaceGarden'));
+});
+test('a turned ray and two different garden panes guard both church doors, including a partial save',()=>{
+ let s=journeyAt('sunPorch',13,8,'down','crown',audience);
+ wait(s,245);assert.ok(locked(s,'palaceGarden'));use(s);wait(s,250);
+ assert.ok(locked(s,'palaceGarden'));assert.ok(!walk(s,'up'));wait(s,250);
+ assert.ok(!locked(resume(s),'palaceGarden'));
+ const porch={...audience,court:s.court};
+ s=journeyAt('palaceGarden',17,10,'right','crown',porch);
+ assert.ok(locked(s,'nave'));use(s);wait(s,274);s=resume(s);
+ assert.ok(s.court.east&&!s.court.north);assert.ok(locked(s,'nave'));
+ const side=journeyAt('nave',12,4,'up','crown',{...porch,court:s.court});
+ interact(side);assert.ok(!side.root.altar&&locked(resume(side),'rootCellar'));
+ assert.ok(locked(side,'palaceGarden'));
+ steps(s,'right');attack(s);wait(s,55);assert.equal(s.court.carriage,20);
+ assert.ok(locked(s,'nave'));steps(s,'left');use(s);walk(s,'right');wait(s,270);
+ assert.ok(s.court.north&&s.court.east&&!locked(resume(s),'nave'));
+ const altar=journeyAt('nave',12,4,'up','crown',{...porch,court:s.court});
+ assert.ok(locked(altar,'rootCellar'));interact(altar);
+ assert.ok(!locked(resume(altar),'rootCellar'));
+});

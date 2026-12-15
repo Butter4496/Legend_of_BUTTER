@@ -125,6 +125,34 @@ export function wingInlay(c,x,y){
  }
  b.oval(0,1,1.9,2.8,'#ffcd70','#8b5c4c',.75);c.restore();
 }
+// Cast glass catches the pulse only above a round brass setting. The
+// shape is repeated on the practice dais and on both palace junctions.
+export function facetInlay(c,x,y,lit,pulse=false){
+ c.save();c.translate(x,y);
+ const b=brush(c);
+ b.oval(0,1,13,7,'#765871','#694b5b',1.1);
+ b.oval(0,0,12,6,'#99817e',lit?'#ffeda8':'#efbf7d',1.4);
+ for(const side of [-1,1]){
+  c.save();c.scale(side,1);
+  b.path('M5 1Q6 -3 10 -2Q10 2 5 1Z',lit?'#ddffdc':'#ffc574',line,.62);
+  c.restore();
+ }
+ b.path('M0 -5L5 0L0 5L-5 0Z',lit?'#edffe4':'#6d5667',pulse?'#fff9cc':'#efcb89',1);
+ if(pulse)b.oval(0,0,16,9,null,'#fff4b8',1.2);
+ c.restore();
+}
+export function watchingSeal(c,x,y,shut){
+ c.save();c.translate(x,y);
+ const b=brush(c);
+ b.oval(0,1,9.5,7.2,shut?'#7ba993':'#9f7364',line,.95);
+ b.oval(0,0,8.7,6.2,shut?'#c4e4bc':'#ffdea2','#735061',.86);
+ if(shut)b.path('M-6 -1Q0 5 6 -1',null,'#48565c',1.6);
+ else{
+  b.path('M-7 0Q0 -8 7 0Q0 8 -7 0Z','#fff3cb',line,.9);
+  b.oval(0,0,2,3.85,'#934465');b.oval(-.5,-1,1,1,'#fff');
+ }
+ c.restore();
+}
 export function expeditionFloor(c,s,quiet){
  if(!s.expedition)return;
  if(s.scene==='works')millLock(c,s,quiet);

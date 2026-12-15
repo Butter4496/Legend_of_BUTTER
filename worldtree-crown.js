@@ -17,7 +17,7 @@ export function audience(data,owned){
  return {met:data?.met===true,inside:data?.inside===true||crowned,glass,procession:panes.east&&panes.north,...panes};
 }
 export function resetCourt(s){
- s.ray=null;s.leafRay=null;s.prismMove=null;s.nextRay=s.clock+.88;s.fontBeat=-1;s.focus=false;s.calm=0;s.reassured=false;
+ s.ray=null;s.leafRay=null;s.prismMove=null;s.nextRay=s.clock+.88;s.fontBeat=-1;s.focus=false;s.calm=0;s.reassured=false;s.facetSeen=false;
 }
 export function steadyCrown(s,notify){
  if(s.motion)return false;
@@ -77,7 +77,7 @@ export function courtInteract(s,o,receive,notify){
  return false;
 }
 export function windowLive(s,window=WINDOWS[s.scene]){
- return !!window&&!s.court[window.flag]&&(s.scene==='palaceGarden'?s.court.glass:owns(s,'crown'));
+ return !!window&&!s.court[window.flag]&&(s.scene==='palaceGarden'?s.court.glass:!!s.expedition||owns(s,'crown'));
 }
 function send(s,window){
  const [dx,dy]=DIRECTIONS[window.direction];
@@ -89,9 +89,18 @@ function hitGlass(s,window,notify){
  notify(s,window.flag==='glass'?'창에 잎맥이 떠올랐다. 위쪽 빗장이 들리고 안뜰의 물받이에 볕이 흐른다.':'색유리의 씨앗에서 가지 끝까지 빛이 찼다. 교단의 옆문이 열린다.',4);
 }
 function travel(s,map,window,hero,dt,notify){
- const r=s.ray,step=advanceLightRay(r,hero,s.face,s.focus,dt,LIGHT_SPEED);
+ const r=s.ray,step=advanceLightRay(r,hero,s.face,s.focus&&owns(s,'crown'),dt,LIGHT_SPEED);
  if(step.reflected){
   add(s,'returnLight',hero,{face:r.face});return;
+ }
+ // The first pulse already runs past the unlit branch. A passive visit
+ // reveals its angle but cannot light the glass or touch a side reward.
+ if(s.expedition&&s.scene==='sunPorch'&&!r.turned&&step.previousX<window.inlay.x&&r.x>=window.inlay.x){
+  add(s,'missedFacet',window.inlay,{life:.66});
+  if(!owns(s,'crown')&&dist(hero,window.inlay)<1.1&&!s.facetSeen){
+   s.facetSeen=true;
+   notify(s,'금빛이 발밑의 빈 보석 홈을 지나친다. 갈라진 황동 줄 한쪽은 아직 어둡다.',2.4);
+  }
  }
  splitGardenRay(s,r,step.previousX);
  const {cell}=step,prop=map.props.find(o=>same(o,cell));

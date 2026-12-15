@@ -133,11 +133,13 @@ export function game(raw,{campaign=false}={}){
  const upgrades=refinements(data.upgrades,owned),secrets=secretState(data.secrets,owned,upgrades);
  const earth=geology(data.earth,owned.includes('sword')||data.scene==='hearth'||Array.isArray(data.seen)&&data.seen.includes('hearth'));
  const water=waterworks(data.water,owned),witch=rigging(data.witch,owned);
- if(owned.includes('rope'))water.rubble=true;
- if(owned.includes('shroud')){witch.ties.add('reeds');witch.ring=true;}
+ // Migration is one-way. Once an expedition is saved, representing a later
+ // treasure in the inventory cannot substitute for operating an earlier lock.
+ if(!data.expedition&&owned.includes('rope'))water.rubble=true;
+ if(!data.expedition&&owned.includes('shroud')){witch.ties.add('reeds');witch.ring=true;}
  const veil=tailoring(data.veil,owned,witch.ring);
- if(owned.includes('crown'))veil.reached=veil.latch=true;
- retainOldPassage(data,owned,veil,p=>floor(SCENES.watchmere,p)&&!propAt(SCENES.watchmere,p)&&(p.x!==10||data.worn===true&&data.equipped==='shroud'));
+ if(!data.expedition&&owned.includes('crown'))veil.reached=veil.latch=true;
+ retainOldPassage(data,owned,veil,p=>!data.expedition&&floor(SCENES.watchmere,p)&&!propAt(SCENES.watchmere,p)&&(p.x!==10||data.worn===true&&data.equipped==='shroud'));
  const court=audience(data.court,owned),root=roots(data.root,owned,court,witch);
  const latches=known(data.latches,owned.includes('bow')?['practice','main',...(secrets.found.has('bow')?['secretBow']:[])]:[]);
  // Older saves could omit the winch latch even though reaching the gate required it.
@@ -160,7 +162,7 @@ export function game(raw,{campaign=false}={}){
  if(scene==='belfry'&&!owned.includes('rope')&&(!expedition||archive.clasps!==3))scene=archive.clasps===3?'witchCourt':'stackroom';
  if(['watchmere','dyeYard','loomhouse'].includes(scene)&&!witch.ring)scene='reedgate';
  if(scene==='hedgepath'&&!veil.latch)scene='hub';
- if(scene==='sunPorch'&&!owned.includes('crown'))scene='throneHall';
+ if(scene==='sunPorch'&&!expedition&&!owned.includes('crown'))scene='throneHall';
  if(scene==='heartwell'&&!root.crossed)scene='emberway';
  if(scene==='emberway'&&!witch.ties.has('rootspan'))scene='rootLift';
  if(scene==='rootLift'&&!root.cooled)scene='rootCellar';
@@ -227,6 +229,7 @@ export function game(raw,{campaign=false}={}){
   map.relicDungeon?.passage&&at.x>=16&&!passageOpen(s,map.relicDungeon)||
   s.scene==='gallery'&&!has(s,'bow')&&at.x>SPAN.left||
   s.expedition&&s.scene==='belfry'&&!has(s,'rope')&&at.y<=6||
+  s.expedition&&s.scene==='watchmere'&&at.x>=10&&(!has(s,'shroud')||wardenPending(s))||
   s.expedition&&s.scene==='reedgate'&&!s.witch.ties.has('reeds')&&at.x>=15||
   s.scene==='entry'&&at.y<6&&!s.latches.has('main');
  if(unsafe(s.p))s.p={...spawn};

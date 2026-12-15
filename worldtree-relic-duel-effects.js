@@ -1,4 +1,4 @@
-import {wingInlay} from './worldtree-expedition-art.js?v=grove367';
+import {wingInlay,facetInlay,watchingSeal} from './worldtree-expedition-art.js?v=grove367';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {rift,anchorRing} from './worldtree-vault-details.js?v=vault360';
 import {RELIC_FX_COLORS as colors,relicAttackWarning,relicHazardGround,relicChargeAir,relicProjectile,relicReleaseAir,relicImpactAir} from './worldtree-relic-telegraph-art.js?v=weave339';
@@ -70,9 +70,11 @@ export function relicDeviceGround(c,s,device,lit,quiet){
   diamond(c,ox,oy-3,5,'#f1d69d',ink);
   if(!lit&&pulse.traveling){const [px,py]=center(pulse.at);ellipse(c,px,py,6,6,'#ffe5ab','#b79071');diamond(c,px-1,py-1,3,'#fff9dc');}
   if(!lit&&pulse.arrived){ellipse(c,x,y,8,6,null,'#f3dfaf');}
+  if(s.expedition)facetInlay(c,x,y,lit||inUse,!lit&&pulse.arrived);
  }else if(tool==='shroud'){
   for(const p of hazard){
    const [px,py]=center(p);ellipse(c,px,py,15,12,inUse||lit?'#75928133':'#cc9b9b44',null);
+   if(s.expedition)watchingSeal(c,px,py,inUse||lit);
    line(c,[px-10,py+7],[px+10,py+7],1,inUse||lit?'#aabda2':'#846b78');
   }
  }else if(tool==='staff'){
