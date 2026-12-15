@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DIRECTIONS,same} from '../worldtree-world.js';
 import {SCENES} from '../worldtree-journey-world.js';
-import {blocked,bowCrossing,exitLocked,loadCampaign,progress} from '../worldtree-journey.js';
+import {blocked,bowCrossing,exitLocked,loadCampaign,progress,walk,tick,clue,hint} from '../worldtree-journey.js';
 import {roadVergeAt} from '../worldtree-passages.js';
+import {SECRET_PORTS,secretRoom} from '../worldtree-secret-fields.js';
 
 // Walk from the plaza across real door landings, wide field entrances, gaps
 // and back stairs. Assume enemies can be defeated. Nothing in this search
@@ -46,6 +47,27 @@ const marsh={...library,witch:{shelf:'right',ties:['bell','reeds','east','west']
 const palace={...marsh,veil:{stitches:3,hemmed:true,reached:true,latch:true}};
 const church={...palace,court:{glass:true,east:true,north:true,carriage:20}};
 const well={...church,root:{altar:true,shown:true,valve:'north',cooled:true}};
+
+test('all six side rooms describe visible details and allow an unclaimed return after reloading',()=>{
+ const materials={staff:'등잔',bow:'깃 무늬',sword:'긁힌 자국',rope:'나무판',shroud:'그늘',crown:'겹유리'};
+ for(const [id,port] of Object.entries(SECRET_PORTS)){
+  const p={x:port.x,y:port.y+1};
+  const s=loadCampaign({v:1,...palace,expedition:{bloom:true},scene:port.parent,p,
+   owned:tools,equipped:id,secrets:{found:[id]}});
+  function step(run,face){
+   assert.ok(walk(run,face),id+' '+face);
+   for(let i=0;i<14;i++)tick(run,1/60);
+  }
+  step(s,'up');assert.equal(s.scene,secretRoom(id));
+  assert.ok(s.message.includes(materials[id]),id);
+  assert.equal(s.message,hint(s,true));assert.equal(clue(s),null);
+  assert.doesNotMatch(s.message,/먼저|다음|북쪽|남쪽|동쪽|서쪽|→/);
+  const after=loadCampaign(progress(s));
+  assert.equal(after.scene,s.scene);assert.equal(hint(after),s.message);
+  step(after,'down');assert.equal(after.scene,port.parent);assert.deepEqual(after.p,p);
+  assert.equal(after.upgrades.size,0);assert.deepEqual([...after.secrets.found],[id]);
+ }
+});
 
 function explore(last,flags={},extra={}){
  const owned=tools.slice(0,tools.indexOf(last)+1);

@@ -10,7 +10,7 @@ import {queueContext,contextMatches,forgetContext,deferContext} from './worldtre
 import {bendDash} from './worldtree-bow-steer.js?v=weave339';
 import {ropeLootPrompt,useRopeLoot,advanceRopeLoot,cancelRopeLoot} from './worldtree-rope-loot.js?v=gather341';
 import {secretId,secretRoom,SECRET_CLUES} from './worldtree-secret-fields.js?v=secrets313';
-import {secretState,packSecrets,secretEntry,secretSolid,secretJump,secretSealUse,discoverSecret,lightSecretLamp,pushSecretBlock,pushSecretPrism,secretPrismSolid,secretPrompt,secretInspect,secretTime,secretLead} from './worldtree-secrets.js?v=weave339';
+import {secretState,packSecrets,secretEntry,secretSolid,secretJump,secretSealUse,discoverSecret,lightSecretLamp,pushSecretBlock,pushSecretPrism,secretPrismSolid,secretPrompt,secretInspect,secretTime,secretLead,secretObservation} from './worldtree-secrets.js?v=weave339';
 import {netiLead,excavationMouth,compassDoor,compassOpening} from './worldtree-neti.js?v=home100';
 import {signText} from './worldtree-signposts.js?v=sign288';
 import {towards} from './worldtree-facing.js?v=turn11';
@@ -368,7 +368,7 @@ function enter(s,door){
   s.returned=true;event(s,'wheelWake',{life:2.5});cue(s,'돌진으로 시간문을 뚫자 멎었던 물레가 돌아간다. 폭포 소리가 들린다.',3.2);return;
  }
  if(SCENES[s.scene].relicDungeon){cue(s,SCENES[s.scene].name,2);return;}
- if(first&&secretId(s.scene)){cue(s,secretLead(s)[1],4.2);return;}
+ if(first&&secretId(s.scene)){cue(s,secretObservation(s),4.2);return;}
  const region=SCENES[s.scene].region;
  if(first&&isDark(s.scene)&&!s.lanternOn){cue(s,'등불 너머는 어둡다. 지팡이의 불을 켜면 주변을 밝힐 수 있다.',4);return;}
  if(first&&s.scene==='netiHut'){cue(s,'엘드르와 초대 인간이 함께 지내던 집이다. 버터가 까치발을 들어야 식탁 위가 보인다.',5.5);return;}
@@ -389,7 +389,7 @@ function lockedText(s,p){
  if(room?.part==='practice'&&room.id==='shroud'&&same(room.device.hazard[0],p))return '발이 닿자 눈이 떴다. 천 아래로는 시선이 닿지 않는다.';
  if(briars(s,p))return has(s,'staff')?'꽃망울 속에 지팡이 불빛이 비친다.':'가시 사이로 하얀 꽃망울이 보인다. 겨우살이가 든 등불과 같은 빛이다.';
  const seal=propAt(SCENES[s.scene],p);if(seal?.kind==='secretSeal'&&!s.secrets.found.has(seal.secret))return SECRET_CLUES[seal.secret].observation;
- if(secretSolid(s,p))return secretLead(s)?.[1];
+ if(secretSolid(s,p))return secretObservation(s);
  const door=doorAt(SCENES[s.scene],p);
  if(wheelBarrier(s,p))return '물레가 멎었다. 빗장에 달린 시계에서 쇠사슬이 땅속으로 이어진다.';
  if(door?.water==='rubble')return rubbleNote(s);

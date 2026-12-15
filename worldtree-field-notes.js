@@ -1,4 +1,5 @@
 import {rubbleNote,freeWater} from './worldtree-river.js?v=gather341';
+import {secretObservation} from './worldtree-secrets.js?v=weave339';
 
 // Observations are local. The notebook never needs to inspect an unseen
 // room, search the world graph or name an undiscovered side reward.
@@ -35,7 +36,7 @@ export function clockNote(s,taut){
 export function fieldNote(s,map,taut){
  const r=s.root,w=s.witch;
  if(map.relicDungeon)return chamber(s,map.relicDungeon)??'불빛이 돌벽에 어른거려.';
- if(map.secret)return '발소리가 바깥까지 울리지 않는 방이야.';
+ if(map.secret)return secretObservation(s);
  switch(s.scene){
   case 'witch':return r.home?'우리, 다음엔 그냥 같이 책을 읽자.':r.ending?'낯익은 등불이야. 버터가 처음 뛰어나온 자리야.':!s.expedition.bloom?'모든 가시 끝에 작은 꽃눈이 달렸어.':s.water.rubble?'계단 아래에서 익숙한 잉크 냄새가 나.':rubbleNote(s);
   case 'hub':return r.ending?'광장에 햇빛이 돌아왔어.':s.veil.latch?'왕궁의 천막이 늪에서 보던 천이랑 닮았어.':'사람들이 오가던 광장이야. 요즘은 수레 자국만 남았어.';

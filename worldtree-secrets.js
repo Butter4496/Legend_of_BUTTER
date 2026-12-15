@@ -120,12 +120,28 @@ export function secretPrompt(s,map){
  if(reward&&!s.upgrades.has(id))return {...reward,label:secretSolved(s)?'보물 강화하기':'꺼진 강화 문양 살피기'};
  return null;
 }
+// Trial framing still uses the physical landmarks. Text shown to a player
+// entering a hidden room must not read out the next step from that framing.
+const roomDetails={
+ staff:'등잔 안에 기름이 남아 있다. 불 꺼진 심지 아래로 돌다리가 끊겨 있다.',
+ bow:'발판 아래 쇠줄이 두 틈을 가로지른다. 받침마다 깃 무늬가 새겨져 있다.',
+ sword:'두 돌추 밑에 긁힌 자국이 났다. 바닥의 빈 홈에도 같은 자국이 있다.',
+ rope:'두 나무판이 저마다 다른 박자로 흔들린다. 판자와 둑에 같은 고리가 달렸다.',
+ shroud:'돌눈이 고개를 돌릴 때마다 천 무늬를 수놓은 그늘이 짙어진다.',
+ crown:'겹유리에 맺힌 볕이 두 갈래로 갈라진다. 바퀴 아래 황동 홈이 반질반질하다.'
+};
+export function secretObservation(s){
+ const id=secretId(s.scene);
+ if(!s.expedition)return secretLead(s)?.[1];
+ if(s.upgrades.has(id))return SECRET_RETURNS[id]?'빈 받침대 옆에 바깥 공기가 드는 계단이 있다.':'돌다리에 따뜻한 빛이 남아 있다.';
+ return secretSolved(s,id)?'받침대 위의 문양이 보물과 같은 빛을 낸다.':roomDetails[id];
+}
 export function secretInspect(s,obj,notify){
  if(obj.kind==='secretSeal'&&!obj.useTool){notify(s,SECRET_CLUES[obj.secret].observation);return true;}
  const id=secretId(s.scene);if(!id)return false;
  if(obj.kind==='secretBlock'&&weightSocket(obj)>=0){notify(s,pinnedWeightText(s),2.2);return true;}
  if(obj.kind==='secretReward'){
-  if(!secretSolved(s)){notify(s,secretLead(s)[1]);return true;}
+  if(!secretSolved(s)){notify(s,secretObservation(s));return true;}
   const upgrade=REFINEMENTS[id];
   if(s.upgrades.has(id)){notify(s,upgrade.name+' · '+upgrade.effect);return true;}
   s.upgrades.add(id);s.revision++;mark(s,'treasureUpgrade',obj,{id,life:2.2});s.focus=false;s.buffer=null;

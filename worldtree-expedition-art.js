@@ -3,6 +3,7 @@ import {THROAT,ASH_STILL,ashSettled} from './worldtree-roots.js?v=cycles308';
 import {FORD,SCENES,SPAN} from './worldtree-journey-world.js?v=gather341';
 import {FREIGHT_SPAN} from './worldtree-journey-trails.js?v=gather341';
 import {CAVES,slabPosition} from './worldtree-cave.js?v=dungeons293';
+import {BOW_TRIAL} from './worldtree-secret-fields.js?v=secrets313';
 import {THICKET,BUD,millOpen} from './worldtree-expedition.js?v=grove367';
 
 const unit=n=>Math.min(1,Math.max(0,n)),ease=n=>n*n*(3-2*n);
@@ -239,6 +240,9 @@ export function expeditionFloor(c,s,quiet){
  if(s.scene==='emberway')ashCurrent(c,s,quiet);
  const span=s.scene==='freightCut'?FREIGHT_SPAN:s.scene==='gallery'&&!s.latches.has('practice')?SPAN:null;
  if(span)for(const x of [span.left,span.right])wingInlay(c,32*x+16,span.lane*32+16);
+ if(s.scene==='secretBow'&&!s.upgrades.has('bow')){
+  for(const p of [BOW_TRIAL.launch,BOW_TRIAL.corner,BOW_TRIAL.bank])wingInlay(c,X(p),Y(p)-1);
+ }
  if(CAVES[s.scene]){
   const p=slabPosition(s);
   wingInlay(c,X(p),Y(p)-1);
