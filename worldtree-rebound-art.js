@@ -1,3 +1,4 @@
+import {strike,flick,oval,mint,honey,ember,unit} from './worldtree-effect-ink.js?v=ink368';
 import {barriers} from './worldtree-rebound.js?v=gale327';
 import {rect,polygon,stroke} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
@@ -73,28 +74,19 @@ export function tumblePose(c,e,at,t,quiet){
 export function splinters(c,e,age,quiet){
  if(age<0||age>.4)return;
  const x=(e.at.x+.5)*32,y=(e.at.y+.7)*32,u=age/.4,wood=e.type==='breakBarrier';
- if(e.gust){
-  // Two short wind crests follow the launch direction, leaving the body clear.
-  const [dx,dy]=DIRECTIONS[e.face],v=Math.min(1,age/.24);
-  c.save();c.translate(x,y-6);c.rotate(Math.atan2(dy,dx));
-  c.globalAlpha*=1-v*v;
-  for(const side of [-1,1]){
-   c.save();c.scale(1,side);
-   const lead=quiet?4:Math.round(25*v),spread=quiet?12:Math.round(9+v*10);
-   const arc=[[lead-13,spread-5],[lead-7,spread],[lead+2,spread+1],[lead+10,spread-2]];
-   stroke(c,arc,'#358a93',4);stroke(c,arc,'#d6fff0',2);
-   if(!quiet)rect(c,lead-10,spread+3,6,2,'#fff0b3');
-   c.restore();
-  }
-  c.restore();return;
+ const [dx,dy]=DIRECTIONS[e.face]??[0,1];
+ if(!wood){
+  // The launch and a subsequent wall collision have separate contacts.
+  if(age<.23)strike(c,x,y-8,dx,dy,age/.23,quiet,e.gust?mint:honey,!!e.gust);
+  return;
  }
- if(quiet){if(age<.18)stroke(c,[[x-7,y+2],[x-3,y-4],[x,y],[x+5,y-7]],cut,2);return;}
- const [along,down]=DIRECTIONS[e.face]??[0,0];
- for(let i=0;i<6;i++){
-  const dx=(i%3-1)*12+(i<3?-5:5)+(wood?along*13:0),dy=(i<3?-7:3)+(wood?down*9:0),px=x+dx*u,py=y+dy*u-10*Math.sin(u*Math.PI);
-  if(wood)stroke(c,[[px,py],[px+3-i%2,py-2]],i%2?cut:timber,2);
-  else rect(c,px,py,Math.max(1,4-Math.floor(u*3)),2,i%2?'#fff0be':'#c79672');
+ c.save();c.globalAlpha*=unit((1-u)*2);
+ for(const sign of [-1,1]){
+  const along=quiet?3:12*u,side=sign*(quiet?6:5+8*u);
+  flick(c,x+dx*along-dy*side,y+dy*along+dx*side-Math.sin(u*Math.PI)*(quiet?0:7),
+   sign*4,-4,1.85,cut,timber,.7);
  }
+ c.restore();
 }
 
 // The flying body meets the surface with its feet first. Keep the waterline
@@ -133,10 +125,10 @@ export function splash(c,e,age,quiet){
    c.restore();
   }
  }
- if(!quiet)for(let i=0;i<8;i++){
+ if(!quiet)for(let i=0;i<4;i++){
   const v=age/(.35+.052*(i%4));if(v>=1)continue;
   const px=(i%2?-1:1)*(5+(i%3+1)*8*v)+6*dx*v,py=dy*6*v-(17+(i*7)%18)*4*v*(1-v);
-  rect(c,px-1,py,3,4,deep);rect(c,px-1,py-1,3,3,light);rect(c,px-1,py-1,2,2,foam);
+  oval(c,px,py,1.75,2.5,light,deep,.8,(i%2?1:-1)*.45);
  }
  c.restore();
 }
@@ -145,17 +137,5 @@ export function wallBurst(c,e,age,quiet){
  if(age<0||age>=.29)return;
  const u=age/.29,[dx,dy]=DIRECTIONS[e.face];
  // Centre the strike on the near surface of the wall, not Butter's body.
- c.save();c.translate((e.at.x+.5)*32+dx*15,(e.at.y+.55)*32+dy*13);
- c.rotate(Math.atan2(dy,dx));c.globalAlpha*=Math.min(1,(1-u)*1.7);
- if(u<.52){
-  const r=quiet?8:9+7*Math.sin(Math.PI*u/.52);
-  polygon(c,[[0,-r],[3,-4],[9,-6],[5,0],[9,6],[3,4],[0,r],[-3,5],[-r,7],[-6,0],[-r,-7],[-3,-5]],'#ffcf65','#9c513c');
-  polygon(c,[[0,-9],[2,-2],[6,0],[2,2],[0,9],[-2,2],[-9,0],[-2,-2]],'#fffce2');
- }
- if(!quiet)for(const side of [-1,1])for(let i=0;i<3;i++){
-  const x=-u*(8+i*8),y=side*(6+u*(20-i*5));
-  stroke(c,[[x,y],[x+3,y-side*4]],'#b35c36',4);
-  stroke(c,[[x,y],[x+3,y-side*4]],'#ffe59a',2);
- }
- c.restore();
+ strike(c,(e.at.x+.5)*32+dx*15,(e.at.y+.55)*32+dy*13,dx,dy,age/.29,quiet,ember,true);
 }

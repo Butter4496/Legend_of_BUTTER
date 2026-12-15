@@ -18,7 +18,9 @@ export function foeHitAlpha(e,time,quiet=false){
 // Small field actors share tiles with Butter's weapon and with the loot
 // they leave behind. Keep their silhouette distinct from the defeat fade.
 export function fieldHitAlpha(e,time,quiet=false){
- return Math.max(quiet?.86:.80,foeHitAlpha(e,time,quiet));
+ if(!foeInvulnerable(e,time))return 1;
+ const age=time-e.hurtAt;
+ return quiet?.93:1-.17*Math.max(0,1-Math.abs(age-.1)/.1);
 }
 export function foeHitRecoil(e,time,quiet=false){
  // Flying drones keep their body aligned with the real barrel and aim line.

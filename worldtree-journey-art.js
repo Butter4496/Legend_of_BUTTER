@@ -241,16 +241,25 @@ function butter(c,s,art,p,quiet,offered){
  const [aimX,aimY]=DIRECTIONS[face],kick=shooting?slingRecoil(age)*(quiet?.25:1):0;
  const ground=groundPixel(p),air=leapHeight(s,p),x=ground.x-aimX*kick,y=ground.y+HERO_PLANT-aimY*kick-air;
  const dh=s.motion?.dash;
- if(dh&&!s.motion.recoil)rushWake(c,x,y,s.motion.face,(s.clock-s.motion.start)/s.motion.duration,quiet);
+ if(dh&&!s.motion.recoil){
+  const phase=(DASH_TILES-1-s.dashLeft+(s.clock-s.motion.start)/s.motion.duration)/DASH_TILES;
+  rushWake(c,x,y,s.motion.face,phase,quiet);
+ }
  heroGroundShadow(c,ground.x,ground.y,s.finisher?finisherPose(s.finisher,s.clock).lift+air:air);
  const stride=gait(s);
  const step=butterWalk(s,stride);
  c.save();
  if(step){c.translate(x+step.x,y+step.y);c.rotate(step.angle);c.translate(-x,-y);}
  try{
- const options={size:BUTTER_WORLD_SIZE,sourceLayout:art.butterLayout,quiet,focus:s.focus,moving:stride.moving&&!step?.settling,walkPhase:step?.phase??stride.phase,walkWeight:step?.weight??0,hurt:s.clock<s.immuneUntil,attack:shooting?SLING_POSE_DURATION-age:casting?.23-(s.clock-s.castAt):0,attackFrames:emptyPoses};
+ const options={size:BUTTER_WORLD_SIZE,sourceLayout:art.butterLayout,quiet,focus:s.focus,moving:stride.moving&&!step?.settling,walkPhase:step?.phase??stride.phase,walkWeight:step?.weight??0,attack:shooting?SLING_POSE_DURATION-age:casting?.23-(s.clock-s.castAt):0,attackFrames:emptyPoses};
  options.expression=butterExpression(s,{offered,action:swing||shooting||casting,moving:stride.moving});
- if(s.worn&&s.dungeons)c.globalAlpha*=.57;
+ // Fade the whole pose once, including the item and facial layer. A steady
+ // silhouette under the hood stays visible even during recovery.
+ if(s.worn&&s.dungeons)c.globalAlpha*=.62;
+ else if(s.clock<s.immuneUntil){
+  const left=s.immuneUntil-s.clock;
+  c.globalAlpha*=1-(quiet?.13:.16+.055*Math.sin(13*left))*Math.min(1,left/.18);
+ }
  if(!offered&&s.finisher){drawFinisher(c,s,art,p,x,y,{...options,quiet});return;}
  const release=!offered&&hoodRelease(s);
  if(release){
@@ -514,7 +523,7 @@ export function renderer(canvas,art){
     const x=(e.at.x+.5)*T,y=(e.at.y+.5)*T,r=quiet?7:4+age*24;
     for(const d of [-1,1]){rect(c,x+d*r,y-4-(quiet?0:age*13),3,3,'#c3c4a2');rect(c,x+d*(r+4),y+2,2,2,'#7e998a');}
    }
-   foeImpact(c,e,age,quiet,s.foes,art.combatFx);
+   foeImpact(c,e,age,quiet,s.foes);
    bossImpact(c,e,age,quiet,art.combatFx);
    if(['push','clear','land','release','dock'].includes(e.type)&&e.cause!=='sling'&&age<.27){
     const x=(e.at.x+.5)*T,y=(e.at.y+.6)*T,r=3+age*26;

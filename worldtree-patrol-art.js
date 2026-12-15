@@ -1,3 +1,5 @@
+import {parry,flick,mint} from './worldtree-effect-ink.js?v=ink368';
+import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {MONSTER_SCALE} from './worldtree-monster-style.js?v=actors183';
 import {sentryArmoured} from './worldtree-sentry.js?v=foundry68';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
@@ -76,10 +78,14 @@ export function patrolEffects(c,s,quiet){
    for(const dx of [-1,1])stroke(c,[[p.x+dx*(2+u*4),p.y-1],[p.x+dx*(5+u*6),p.y-2-Math.sin(u*Math.PI)*4]],'#efd39c',1.4);
    rect(c,p.x-1,p.y-1,2,2,'#e6dcb0');c.restore();
   }else if((e.type==='guardBlock'||e.type==='guardBreak')&&age<.27){
-   const p=groundPixel(e.at),guard=s.foes.find(f=>f.id===e.id),side=guard?.face==='left'?-1:guard?.face==='right'?1:0;
-   const xx=p.x+side*8,yy=p.y-15,u=age/.27;c.save();c.globalAlpha=1-u;
-   for(const k of [-1,1])stroke(c,[[xx+k*(2+u*3),yy-1],[xx+k*(5+u*(e.type==='guardBreak'?12:5)),yy-4-u*3]],e.type==='guardBreak'?'#c8e6c0':'#ffe1a3',1.8);
-   polygon(c,[[xx-2,yy-1],[xx,yy-4],[xx+2,yy-1],[xx,yy+1]],'#e8d5a2');c.restore();
+   const guard=s.foes.find(f=>f.id===e.id),[dx,dy]=DIRECTIONS[guard?.face??'down'];
+   const p=groundPixel(e.at),x=p.x+dx*10,y=p.y-15+dy*9,u=age/.27;
+   if(e.type==='guardBlock')parry(c,x,y,-dx,-dy,u,quiet);
+   else{
+    c.save();c.globalAlpha*=1-u;
+    for(const k of [-1,1])flick(c,x+k*(quiet?6:5+u*8),y-3,k*4,-6,2,mint[2],mint[0],.95);
+    c.restore();
+   }
   }
  }
 }

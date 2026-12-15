@@ -16,10 +16,14 @@ export function bladeTrail(c,sheet,event,age,quiet){
 export function staffExtension(c,e,age,quiet){
  if(!(e.scale>1)||age<0||age>.18)return;
  const [dx,dy]=({up:[0,-1],right:[1,0],down:[0,1],left:[-1,0]})[e.face];
- c.save();c.globalAlpha=(1-age/.18)*.8;
- for(let i=0;i<4;i++){
-  const reach=1.12+i*.16,x=(e.at.x+.5+dx*reach)*32,y=(e.at.y+.24+dy*reach)*32;
-  c.fillStyle=i%2?'#f8edc0':'#d5d9a7';c.fillRect(Math.round(x)-2,Math.round(y)-2,4,4);
+ c.save();c.globalAlpha=(1-age/.18)*(quiet?.58:.82);
+ c.translate((e.at.x+.5)*32,(e.at.y+.24)*32);
+ c.rotate(Math.atan2(dy,dx));
+ for(const side of [-1,1]){
+  c.beginPath();c.moveTo(27,side*4);
+  c.quadraticCurveTo(46,side*6,54,0);
+  c.quadraticCurveTo(46,side*3,30,side*1.6);
+  c.fillStyle='#ffefb6';c.fill();c.lineWidth=.8;c.strokeStyle='#ab6e50';c.stroke();
  }
  c.restore();
 }

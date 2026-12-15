@@ -69,6 +69,33 @@ function curve(c,points,join){
    p.x-(d.x-b.x)/6,p.y-(d.y-b.y)/6,p.x,p.y);
  }
 }
+// The staff head is 33 source pixels above the grip. Follow the last
+// three two-hand cells, never an extrapolated arc through a wall. The
+// broad head trails a short warm taper, distinct from the full blade edge.
+function malletSweep(c,face,design,age,quiet){
+ if(!(age>=beats[4][0]&&age<beats[7][0]))return;
+ const frame=age<STAFF.wind?4:age<beats[6][0]?5:6;
+ const knots=[];
+ for(let n=frame-2;n<=frame;n++){
+  const h=hands(face,beats[n][1],design),reach=(h.d?33:27)*1.94;
+  knots.push([h.x+Math.sin(h.angle)*reach,h.y-Math.cos(h.angle)*reach]);
+ }
+ const [a,b,d]=knots;
+ c.save();c.globalAlpha*=(quiet?.4:.72)*(1-ease(cap((age-STAFF.wind)/STAFF.contactHold)));
+ // Give the arc a narrow shaded rim with the same taper as the highlight.
+ for(const [radius,tint] of [[9,'#b26e4c9c'],[6,'#ffd891'],[3,'#fff4d8']]){
+  c.beginPath();
+  for(const side of [1,-1])for(let i=0;i<=10;i++){
+   const t=side===1?i/10:1-i/10,v=1-t;
+   const dx=(b[0]-a[0])*v+(d[0]-b[0])*t,dy=(b[1]-a[1])*v+(d[1]-b[1])*t;
+   const w=radius*t*side/(Math.hypot(dx,dy)||1);
+   const x=a[0]*v*v+2*b[0]*t*v+d[0]*t*t-dy*w,y=a[1]*v*v+2*b[1]*t*v+d[1]*t*t+dx*w;
+   if(side===1&&!i)c.moveTo(x,y);else c.lineTo(x,y);
+  }
+  c.closePath();c.fillStyle=tint;c.fill();
+ }
+ c.restore();
+}
 function drawCut(c,face,design,age,quiet){
  if(!(age>=beats[3][0]&&age<beats[7][0]))return;
  const fade=1-ease(cap((age-STAFF.wind)/STAFF.contactHold));
@@ -81,7 +108,7 @@ function drawCut(c,face,design,age,quiet){
  }
  c.save();
  c.globalAlpha*=fade*(quiet?.48:1);
- for(const [depth,color] of [[.31,'#ff81355c'],[.18,'#ffbf44df'],[.078,'#fff9df']]){
+ for(const [depth,color] of [[.35,'#a5525380'],[.27,'#f6895bd9'],[.16,'#ffcd76'],[.058,'#fff5d1']]){
   const inner=outer.map(({x,y,dx,dy},i)=>{
    const w=depth*Math.sin(i/(outer.length-1)*1.95);
    return {x:x-dx*w,y:y-dy*w};
@@ -111,6 +138,7 @@ export function drawEquipped(c,art,x,y,face,clock,options,weapon,pose){
  if(!behind)body();
  c.save();
  c.translate(left,top);c.scale(width/layout.cell,height/layout.height);
+ if(weapon==='staff'&&art.stroke)malletSweep(c,face,layout.design,options.strokeAge,options.quiet);
  if(weapon==='sword'&&art.stroke)drawCut(c,face,layout.design,options.strokeAge,options.quiet);
  c.translate(hand.x,hand.y);
  const weight=options.walkWeight??(options.moving?1:0);
