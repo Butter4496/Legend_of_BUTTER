@@ -1,21 +1,30 @@
 // Pack whole field frames from the two approved-for-preview boards.
 // Inputs (G.png, K.png, back.png) and build instructions are in the atlas notes.
 import {readFile, writeFile, mkdir} from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
 import {layout,poses,rearPass} from '../butter-pose-page.mjs';
+import {hands,strokeBody,swingSteps} from '../../worldtree-butter-model.js';
 import {paintPose,paintFlow} from './poses.mjs';
 const {chromium}=await import(process.env.PLAYWRIGHT_PATH||'playwright');
-const passing=process.argv.includes('--passing');
+const advancing=process.argv.includes('--advancing'),passing=advancing||process.argv.includes('--passing');
 const folder=passing?'swing369':process.argv.includes('--swing')?'grip352/swing':process.argv.includes('--steps')?'swish357/steps':'swish357';
 const output=new URL('../../assets/worldtree-plush/'+folder+'/',import.meta.url);
 await mkdir(output,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM});
 const source=async name=>'data:image/png;base64,'+(await readFile('tools/sprite-sources/look348/'+name+'.png')).toString('base64');
 const faces=['down','left','right','up'];
+function strikePoses(face){
+ return swingSteps.poses.map(pose=>{
+  const rear=face==='up'&&rearPass.find(p=>p.pose===pose);
+  return rear||{pose,...hands(face,pose,'G'),body:strokeBody(pose)};
+ });
+}
 try {
  const p=await browser.newPage();
  const back=await source('back');
  for(const name of passing?['G']:['G','K']){
-  const png=await p.evaluate(async({board,back,name,layout,grips,paint,flow})=>{
+  const grips=advancing?faces.map(strikePoses):[...faces.map(f=>poses(f,name)),...(passing?[rearPass]:[])];
+  const png=await p.evaluate(async({board,back,name,layout,grips,paint,flow,steps})=>{
    const render=Function('paintFlow','return '+paint)(Function('return '+flow)());
    const canvas=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
    const {cell,height,columns,foot,center}=layout;
@@ -52,16 +61,43 @@ try {
    const down=k?region(front,79,5,460,516,309,505,.25):region(front,123,5,407,520,326,508,.248);
    const left=k?region(front,560,5,435,516,711,505,.25):region(front,583,5,367,520,694,508,.248);
    const up=k?region(rear,910,0,700,900,1260,851,.154):region(rear,100,0,680,900,454,854,.149);
-   const atlas=canvas(cell*columns,height*grips.length),g=atlas.getContext('2d');
+   const atlas=steps?canvas(steps.width*steps.poses.length,steps.height*steps.phases*4):
+    canvas(cell*columns,height*grips.length);
+   const g=atlas.getContext('2d');
    const pose=canvas(cell*3,height*3),c=pose.getContext('2d');
    c.imageSmoothingQuality='high';g.imageSmoothingQuality='high';
-   for(const [r,view] of [down,left,left,up,up].slice(0,grips.length).entries())for(let i=0;i<columns;i++){
-    c.clearRect(0,0,pose.width,pose.height);
-    c.save();c.scale(3,3);render(c,k,view,Math.min(3,r),grips[r][i].body?8:grips[r][i].pose,grips[r][i]);c.restore();
-    g.drawImage(pose,i*cell,r*height,cell,height);
+   const temp=canvas(cell,height),t=temp.getContext('2d',{willReadFrequently:true});t.imageSmoothingQuality='high';
+   for(const [r,gripRow] of grips.entries())for(const [i,hand] of gripRow.entries()){
+    const view=[down,left,left,up,up][r];
+    function draw(grip){
+     c.clearRect(0,0,pose.width,pose.height);
+     c.save();c.scale(3,3);render(c,k,view,Math.min(3,r),grip.body?8:grip.pose,grip);c.restore();
+    }
+    draw(hand);
+    if(!steps){g.drawImage(pose,i*cell,r*height,cell,height);continue;}
+    // Render each whole body independently. Store only the changing
+    // rectangle, checking every other pixel against that exact stance.
+    const pixels=()=>{
+     t.clearRect(0,0,cell,height);t.drawImage(pose,0,0,cell,height);
+     return new Uint32Array(t.getImageData(0,0,cell,height).data.buffer);
+    };
+    const base=pixels(),{x,y,width:w,height:h,phases}=steps;
+    for(let j=0;j<phases;j++){
+     draw({...hand,stride:{n:j*16/phases,weight:1}});
+     const current=pixels();
+     for(let p=0;p<current.length;p++)if(current[p]!==base[p]){
+      const u=p%cell,v=Math.floor(p/cell);
+      if(u<x||v<y||u>=x+w||v>=y+h)throw Error('Incomplete delta '+[r,i,j,u,v]);
+     }
+     g.drawImage(temp,x,y,w,h,i*w,(r*phases+j)*h,w,h);
+    }
    }
    return atlas.toDataURL().split(',')[1];
-  },{board:await source(name),back,name,layout,grips:[...faces.map(f=>poses(f,name)),...(passing?[rearPass]:[])],paint:paintPose.toString(),flow:paintFlow.toString()});
-  await writeFile(new URL(name+'.png',output),Buffer.from(png,'base64'));
+  },{board:await source(name),back,name,layout,grips,steps:advancing?swingSteps:null,paint:paintPose.toString(),flow:paintFlow.toString()});
+  const bytes=Buffer.from(png,'base64');
+  if(advancing){
+   const compressed=execFileSync('convert',['png:-','-define','webp:lossless=true','-define','webp:method=6','-quality','100','webp:-'],{input:bytes,maxBuffer:8<<20});
+   await writeFile(new URL(name+'-steps.webp',output),compressed);
+  }else await writeFile(new URL(name+'.png',output),bytes);
  }
 }finally{await browser.close()}

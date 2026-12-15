@@ -11,11 +11,11 @@ export function inkOffset(clock=0,seed=0){
  return {phase,x:offsets[phase][0],y:offsets[phase][1]};
 }
 export function actorInkCacheInfo(){return {entries:entries.size,bytes,limit:INK_LIMIT,budget:INK_BUDGET};}
-function inkMask(sheet,sx,sy,sw,sh,inkSize){
+function inkMask(sheet,sx,sy,sw,sh,inkSize,cel){
  if(!globalThis.document?.createElement||!(sheet.naturalWidth??sheet.width)||!(sheet.complete??true)||sw>320||sh>320)return null;
  const shrink=Math.min(1,inkSize/Math.max(sw,sh)),mw=Math.round(sw*shrink),mh=Math.round(sh*shrink);
  let id=sources.get(sheet);if(!id){id=++nextId;sources.set(sheet,id);}
- const key=[id,sheet.currentSrc||sheet.src,sx,sy,sw,sh,inkSize].join('|');
+ const key=[id,sheet.currentSrc||sheet.src,sx,sy,sw,sh,inkSize,cel].join('|');
  const cached=entries.get(key);
  if(cached&&cached.canvas.width===mw&&cached.canvas.height===mh){entries.delete(key);entries.set(key,cached);return cached.canvas;}
  if(cached){entries.delete(key);bytes-=cached.bytes;}
@@ -32,10 +32,10 @@ function inkMask(sheet,sx,sy,sw,sh,inkSize){
   entries.set(key,{canvas,bytes:cost});bytes+=cost;return canvas;
  }catch{return null;}
 }
-export function drawActorFrame(c,sheet,sx,sy,sw,sh,x,y,width,height,{clock=0,quiet=true,smooth=false,seed=0,inkSize=128}={}){
+export function drawActorFrame(c,sheet,sx,sy,sw,sh,x,y,width,height,{clock=0,quiet=true,smooth=false,seed=0,inkSize=128,cel}={}){
  const smoothing=c.imageSmoothingEnabled;c.imageSmoothingEnabled=smooth;
  if(!quiet){
-  const mask=inkMask(sheet,sx,sy,sw,sh,Math.max(1,Math.min(128,inkSize)));
+  const mask=inkMask(sheet,sx,sy,sw,sh,Math.max(1,Math.min(128,inkSize)),cel);
   if(mask){
    const edge=inkOffset(clock,seed+Math.floor(sx/sw)+Math.floor(sy/sh)*7);
    c.save();c.globalAlpha*=.32;

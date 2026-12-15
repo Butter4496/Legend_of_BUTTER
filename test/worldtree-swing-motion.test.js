@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {hands,model01,passStart,passCount,overhand} from '../worldtree-butter-model.js';
+import {hands,model01,passStart,passCount,overhand,swingSteps} from '../worldtree-butter-model.js';
 import {swingMotion} from '../worldtree-swing-motion.js';
 import {drawEquipped} from '../worldtree-butter-equipment.js';
+import {advancingCel} from '../worldtree-swing-steps.js';
 import {STAFF} from '../worldtree-strikes.js';
 
 const faces=['down','left','right','up'],weapons=['staff','sword'];
@@ -117,4 +118,50 @@ test('the G renderer draws a whole shared cel with one weapon and the fitted ove
    assert.equal(sheet,art.butter);assert.equal(x,7*cell);
   }
  }
+});
+
+test('moving swings cross both footfalls in every direction and always keep a planted sole',()=>{
+ const {width:w,height:h,x,y,poses,phases}=swingSteps;
+ const file=new URL('../assets/worldtree-plush/swing369/G-steps.webp',import.meta.url);
+ const alpha=execFileSync('convert',[fileURLToPath(file),'-alpha','extract','-depth','8','gray:-'],{maxBuffer:3e6});
+ assert.equal(alpha.length,w*h*poses.length*phases*4);
+ for(let row=0;row<4;row++)for(let col=0;col<poses.length;col++){
+  const feet=[];
+  for(let n=0;n<phases;n++){
+   const line=(row*phases+n)*h;
+   let left=0,right=0;
+   for(let i=0;i<h;i++)for(let j=0;j<w;j++){
+    if(alpha[((line+i)*poses.length+col)*w+j]<=127)continue;
+    if(j+x<model01.center-2)left=i+y;
+    if(j+x>model01.center+2)right=i+y;
+   }
+   assert.ok(Math.abs(Math.max(left,right)-foot)<=2,[row,col,n].join(' '));
+   feet.push(left-right);
+  }
+  assert.ok(Math.abs(feet[0])<=2&&Math.abs(feet[4])<=2);
+  if(row===0||row===3)assert.ok(feet[2]<-2&&feet[6]>2,'opposite heels '+[row,col,feet]);
+  else assert.ok(feet[1]*feet[3]<0&&feet[5]*feet[7]<0,'passing strides '+[row,col,feet]);
+ }
+});
+
+test('moving attack decodes just the on-screen cel, holds on pause and keeps the fitted overhead row',t=>{
+ const draws=[],original=globalThis.document;
+ t.after(()=>{if(original===undefined)delete globalThis.document;else globalThis.document=original});
+ globalThis.document={createElement(){
+  const s={};const c={canvas:s,clearRect(){},drawImage(...args){draws.push(args)}};
+  s.getContext=()=>c;return s;
+ }};
+ const {width:w,height:h,x,y,poses,phases}=swingSteps;
+ const art={passing:{},swingSteps:{}},frame={pose:overhand.findIndex(([p])=>p===7)};
+ const at=phase=>advancingCel(art,'passing','up',7,frame,{sourceRow:4},phase);
+ const surface=at(0);
+ assert.deepEqual(draws[0],[art.passing,cell*frame.pose,height*4,cell,height,0,0,cell,height]);
+ assert.deepEqual(draws[1],[art.swingSteps,poses.indexOf(7)*w,h*3*phases,w,h,x,y,w,h]);
+ const key=frame.swingStep;
+ assert.equal(at(0),surface);assert.equal(draws.length,2);
+ const slots=new Set();
+ for(let i=0;i<phases;i++){assert.equal(at(i*4/phases),surface);slots.add(frame.swingStep);}
+ assert.equal(slots.size,phases);assert.equal(draws.length,2*phases);
+ at(4);assert.equal(frame.swingStep,key);
+ assert.equal(advancingCel(art,'passing','up',0,frame,{},0),null);
 });

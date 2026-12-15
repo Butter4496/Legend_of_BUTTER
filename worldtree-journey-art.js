@@ -254,7 +254,7 @@ function butter(c,s,art,p,quiet,offered){
  }
  heroGroundShadow(c,ground.x,ground.y,s.finisher?finisherPose(s.finisher,s.clock).lift+air:air);
  const stride=gait(s);
- const step=butterWalk(s,stride);
+ const step=butterWalk(s,stride,!!(art.swingSteps&&art.passing&&art.stroke));
  c.save();
  if(step){c.translate(x+step.x,y+step.y);c.rotate(step.angle);c.translate(-x,-y);}
  try{
@@ -284,7 +284,8 @@ function butter(c,s,art,p,quiet,offered){
   const dressed=hood??art;
   const stroke=dressed.passing&&dressed.stroke&&dressed.butterLayout.design==='G'?swingMotion(swing,s.clock,tool):null;
   const pose=stroke?.pose??strokePose(swing,s.clock,!!dressed.stroke);
-  drawEquipped(c,dressed,x,y,face,s.clock,{...options,stroke,strokeAge:s.clock-swing.start},swing.weapon,pose);
+  drawEquipped(c,dressed,x,y,face,s.clock,{...options,stroke,strokeAge:s.clock-swing.start,
+   swingStep:step&&!step.settling?step.phase:null},swing.weapon,pose);
   if(release&&swing.fromShroud)rollHood(c,art,x,y,options,swing,release.fold,pose);
   return;
  }

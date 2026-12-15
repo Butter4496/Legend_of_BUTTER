@@ -1,6 +1,7 @@
 import {staffPoint,staffLight} from './worldtree-gear-light.js?v=ink368';
 import {STAFF} from './worldtree-strikes.js?v=gale327';
 import {hands,model01,extraCount,passCount,passStart,overhand} from './worldtree-butter-model.js?v=bounce356';
+import {advancingCel} from './worldtree-swing-steps.js?v=swing369';
 import {butterFrame,drawButter} from './worldtree-sprites.js?v=bounce356';
 
 const cap=x=>Math.max(0,Math.min(1,x)),ease=x=>x*x*(3-2*x);
@@ -139,7 +140,10 @@ export function drawEquipped(c,art,x,y,face,clock,options,weapon,pose){
  const frame=butterFrame(x,y,clock,opts);
  if(pose!=null)frame.pose=back>=0?back:passing?pose-passStart:supplemental?pose-extra:pose;
  const {left,top,width,height}=frame;
- const body=()=>drawButter(c,passing?art.passing:supplemental?art.stroke:art.butter,x,y,face,clock,opts,frame);
+ const page=passing?'passing':supplemental?'stroke':'butter';
+ const walking=options.stroke&&options.swingStep!=null&&art.swingSteps?
+  advancingCel(art,page,face,pose,frame,sourceLayout,options.swingStep):null;
+ const body=()=>drawButter(c,walking??art[page],x,y,face,clock,opts,frame);
  // Only shared two-hand strike cels may expose the blade.
  if(!weapon||(weapon==='sword'&&!passing&&!supplemental&&!layout.staffFrames.includes(pose)))return body();
  const hand=hands(face,pose??frame.pose,layout.design,frame.sample);

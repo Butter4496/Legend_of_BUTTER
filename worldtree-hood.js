@@ -106,6 +106,15 @@ function garment(c,face,pose,fold=0,design,sample){
  }
 }
 
+// One clipping rule for the resident sheet and individual decoded cels.
+function coverHair(c){
+ c.beginPath();c.ellipse(84,135,46,40,0,0,Math.PI*2);
+ c.rect(0,143,168,113);c.clip();
+}
+function dressStep(c,face,pose,paint){
+ c.save();coverHair(c);paint();c.restore();
+ c.save();garment(c,face,pose,0,'G');c.restore();
+}
 function dressPage(sheet,design,count,start,samples){
  const page=document.createElement('canvas');page.width=168*count;page.height=sheet.naturalHeight??sheet.height;
  const c=page.getContext('2d');if(!c)return null;
@@ -117,8 +126,7 @@ function dressPage(sheet,design,count,start,samples){
    c.save();c.translate(pose*168,row*256);
    if(design){
     // Tuck the longer hair and forelock inside the hood. Keep the palms and boots.
-    c.save();c.beginPath();c.ellipse(84,135,46,40,0,0,Math.PI*2);
-    c.rect(0,143,168,113);c.clip();
+    c.save();coverHair(c);
     c.drawImage(sheet,pose*168,row*256,168,256,0,0,168,256);c.restore();
    }
    const sample=samples?.[pose];
@@ -139,7 +147,7 @@ export function hoodedArt(art){
  const steps=art.steps&&dressPage(art.steps,design,stepFrames.length,0,stepFrames);
  const stroke=art.stroke&&dressPage(art.stroke,design,extraCount,model01.columns);
  const passing=art.passing&&dressPage(art.passing,design,passCount,passStart);
- result=Object.assign(Object.create(art),{butter:page,stroke,passing,steps,butterLayout:{...art.butterLayout,columns:9},garment:{base:sheet}});cache.set(art,result);
+ result=Object.assign(Object.create(art),{butter:page,stroke,passing,steps,butterLayout:{...art.butterLayout,columns:9},garment:{base:sheet,source:art,dressStep}});cache.set(art,result);
  return result;
 }
 

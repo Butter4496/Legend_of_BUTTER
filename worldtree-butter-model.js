@@ -41,6 +41,12 @@ export const overhand=[
  [23,115,160,.93],[6,120,151,1.27],[24,122,147,1.29],[25,123,136,1.0],
  [7,101,112,-.20],[27,90,117,-.57],[8,101,118,-.25],[28,111,124,.13],[29,115,138,.52]
 ];
+// Fixed rectangle that differs between the planted and advancing drawings.
+// All eight frames span BOTH steps, including the two opposite contacts.
+export const swingSteps={
+ poses:[6,7,8,...Array.from({length:extraCount+passCount},(_,i)=>model01.columns+i)],
+ phases:8,x:52,y:158,width:64,height:48
+};
 export function strokeBody(pose){
  const row=pose>=passStart?passing[pose-passStart]:inbetweens[pose-model01.columns];
  return row&&{lean:row[3],dip:row[4],tilt:row[5],stance:row[6]};

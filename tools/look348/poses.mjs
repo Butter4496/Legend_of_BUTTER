@@ -27,21 +27,23 @@ export function paintPose(c,k,v,row,i,hand){
  const hip=k?182:177;
  function leg(sign){
   const lunge=two||hook||dash;
+  const stride=hand.stride??walk;
   // At the side both thighs start under the same seam. Separating
   // their roots as in the front view makes crossed legs on every other step.
-  const x=84+sign*(side?(walk?4-3.3*walk.weight:4):7)+dx,y=hip+dy-3;
+  const x=84+sign*(side?(stride?4-3.3*stride.weight:4):7)+dx,y=hip+dy-3;
   let toe=84+sign*(side?(lunge?16:6):(lunge?13:8)),lift=0,bend=0;
-  if(body)toe=84+sign*body.stance*(side?1:.8);
-  else if(walk){
+  if(body&&!stride)toe=84+sign*body.stance*(side?1:.8);
+  else if(stride){
    // A planted boot rolls backwards. The heel tucks under the skirt
    // before the bent knee opens. Opposite feet are half a cycle apart.
-   const n=(walk.n+(sign<0?8:0))%16,w=walk.weight;
+   const n=(stride.n+(sign<0?8:0))%16,w=stride.weight;
    const travel=[-1,-.8,-.55,-.27,0,.27,.55,.8,1,1.07,.96,.64,.14,-.4,-.82,-1.03][n];
    const heel=[0,0,0,0,0,0,0,0,0,3.8,8.2,11.6,12.8,11.3,7.5,2.9][n];
    const idle=84+sign*(side?6:8);
    const active=side?84+sign*.7+travel*(k?12.4:14.2):84+sign*(8+.8*Math.sin(n*Math.PI/8));
    toe=idle+(active-idle)*w;
-   lift=heel*w;
+   // The lowered contact stance leaves less room for the trailing heel.
+   lift=hand.stride?Math.min(heel,Math.max(0,186-y)):heel*w;
    // The support knee yields on contact. The free knee leads its
    // heel forward so the leg folds instead of shortening in a straight line.
    const knee=[2.3,4.8,5.2,3.2,1.2,0,0,.6,1.2,3.2,6,8,9,7,4.4,2.3][n];
