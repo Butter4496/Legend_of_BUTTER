@@ -72,6 +72,9 @@ import {riverScene,riverFloor,lakeBeyond,riverDoor,riverUnder,groove,riverProp,s
 import {restMarker,restEffect} from './worldtree-rest-art.js?v=gather341';
 import {foePosition,prizeFor,slingOpening} from './worldtree-journey-combat.js?v=gather341';
 import {screenDensity,worldSurface,uiSurface,WORLD_CACHE_BUDGET} from './worldtree-render-density.js?v=quality314';
+import {CROWN_TRIAL} from './worldtree-secret-fields.js?v=secrets313';
+import {GLASS_RAIL} from './worldtree-glass.js?v=reflect247';
+import {lightStrip} from './worldtree-floor-strip.js?v=ink368';
 
 import {netiFloor,netiDoor,netiProp} from './worldtree-neti-art.js?v=gather341';
 import {mineFloor,mineUnderlay,machineProp} from './worldtree-mine-art.js?v=gather341';
@@ -334,7 +337,7 @@ export function renderer(canvas,art){
  const camera=createRoomCamera(),coarse=globalThis.matchMedia?.('(any-pointer:coarse)');
  // Keep a single native-resolution view of the *static* floor, sharing
  // the existing room budget. Only populate after the camera has settled.
- let still,lastView,paintedView;
+ let still,lastView,paintedView,strip;
  function trimRooms(){
   const extra=still?still.width*still.height*4:0;
   while(cache.size>1&&(cache.size>4||cacheBytes+extra>WORLD_CACHE_BUDGET)){
@@ -342,10 +345,9 @@ export function renderer(canvas,art){
    cacheBytes-=surface.width*surface.height*4;surface.width=surface.height=0;
   }
  }
- function steadyView(key){
-  const {width,height}=canvas;
-  if(lastView!==key){lastView=key;return null;}
-  if(!width||!height||width*height*4>WORLD_CACHE_BUDGET/2)return null;
+ function steadyView(key,width,height){
+  if(lastView!==key){lastView=key;if(!strip)return null;}
+  if(!width||!height||!strip&&width*height*4>WORLD_CACHE_BUDGET/2)return null;
   if(!still){
    still=document.createElement('canvas');
    still.addEventListener('contextrestored',()=>{paintedView=null;});
@@ -355,6 +357,18 @@ export function renderer(canvas,art){
   }
   const context=still.getContext('2d',{alpha:false});
   return context?.isContextLost?.()?null:context;
+ }
+ function paintFloor(base,m,scale,px,py,x,y,columns,rows){
+  base.setTransform(1,0,0,1,0,0);
+  base.fillStyle=m.id==='loomhouse'?'#514b54':m.id==='highpass'?'#9dc5c2':m.id==='lake'?'#7bb8b2':WINDOWS[m.id]?m.id==='palaceGarden'?'#9cac87':'#9ba4a8':'#353745';
+  base.fillRect(0,0,base.canvas.width,base.canvas.height);
+  base.setTransform(scale,0,0,scale,px,py);base.imageSmoothingEnabled=false;
+  if(ground.surface)surfaceBeyond(base,m,x,y,columns,rows,art);
+  else if(m.trail)trailBeyond(base,m,x,y,columns,rows,art);
+  else fieldBeyond(base,m,x,y,columns,rows,art);
+  roomBackground(base,m,x*T-2,y*T-2,columns*T+4,rows*T+4);
+  base.save();base.imageSmoothingEnabled=scale!==(ground.worldDensity??1);base.imageSmoothingQuality='high';
+  base.drawImage(ground,0,0,ground.width,ground.height,0,0,WIDTH*T,HEIGHT*T);base.restore();
  }
  const draw=(s,trial=null,options={})=>{
   const w=canvas.clientWidth,h=canvas.clientHeight,dpr=screenDensity(w,h,devicePixelRatio||1);
@@ -366,7 +380,7 @@ export function renderer(canvas,art){
    if(!ground){ground=backdrop(m,art,renewed);cacheBytes+=ground.width*ground.height*4;}
    cache.delete(mapKey);cache.set(mapKey,ground);currentMap=mapKey;
    if(s.scene==='heartwell'&&!s.root.defeated)art.ensureUros();
-   trimRooms();lastView=paintedView=null;
+   trimRooms();lastView=paintedView=strip=null;
   }
   const quiet=!!motionPreference?.matches,p=position(s),touch=!!coarse?.matches;
   art.actorClock=s.clock;art.actorQuiet=quiet;
@@ -379,29 +393,41 @@ export function renderer(canvas,art){
    frameSpace=unobstructedFrame(w,h,{hud:rect('.hud'),start:rect('.start'),pad:rect('.pad'),thumb:rect('.thumb')});frameSize=size;
   }
   const frameDt=clamp(s.clock-viewClock,0,.1);viewClock=s.clock;
-  const {tile,left,top}=options.view??camera.read(m,p,w,h,frameSpace,frameDt,reflectedLight(s)),viewW=w/tile,viewH=h/tile,window=WINDOWS[s.scene];
+  const light=options.view?null:reflectedLight(s);
+  const {tile,left,top}=options.view??camera.read(m,p,w,h,frameSpace,frameDt,light),viewW=w/tile,viewH=h/tile,window=WINDOWS[s.scene];
   // A contextual view may extend beyond the 25×17 room on a tall screen.
   // Clear every pixel first; the marsh wash and the mill's wall continue there.
   const kick=bossCameraKick(s,quiet),offsetX=-Math.round(left*tile*dpr)/dpr+kick.x,offsetY=-Math.round(top*tile*dpr)/dpr+kick.y;
   const scale=tile*dpr/T,tx=offsetX*dpr,ty=offsetY*dpr;
-  const key=[canvas.width,canvas.height,scale,tx,ty,left,top,viewW,viewH].join(',');
-  const buffer=steadyView(key);
-  if(!buffer||key!==paintedView){
-   const base=buffer??c;
-   base.setTransform(1,0,0,1,0,0);
-   base.fillStyle=s.scene==='loomhouse'?'#514b54':s.scene==='highpass'?'#9dc5c2':s.scene==='lake'?'#7bb8b2':window?s.scene==='palaceGarden'?'#9cac87':'#9ba4a8':'#353745';
-   base.fillRect(0,0,canvas.width,canvas.height);
-   base.setTransform(scale,0,0,scale,tx,ty);base.imageSmoothingEnabled=false;
-   if(ground.surface)surfaceBeyond(base,m,left,top,viewW,viewH,art);
-   else if(m.trail)trailBeyond(base,m,left,top,viewW,viewH,art);
-   else fieldBeyond(base,m,left,top,viewW,viewH,art);
-   roomBackground(base,m,left*T-2,top*T-2,viewW*T+4,viewH*T+4);
-   base.save();base.imageSmoothingEnabled=scale!==(ground.worldDensity??1);base.imageSmoothingQuality='high';
-   base.drawImage(ground,0,0,ground.width,ground.height,0,0,WIDTH*T,HEIGHT*T);base.restore();
-   if(buffer)paintedView=key;
-  }
-  if(buffer){
-   c.setTransform(1,0,0,1,0,0);c.drawImage(still,0,0);
+  const mirror=window??(s.scene==='secretCrown'?CROWN_TRIAL:null);
+  if(light&&mirror&&same(p,mirror.inlay)){
+   const panes=mirror.sockets??(mirror===WINDOWS.palaceGarden?[mirror.socket,GLASS_RAIL.leaf]:[mirror.socket]);
+   // Rotation can reset the lens in mid-pan. Let it come to rest before
+   // reserving a new strip, including the ease back after the last light.
+   const settled=draw.view?.tile===tile&&draw.view.offsetX===offsetX&&draw.view.offsetY===offsetY;
+   strip=lightStrip(strip,{width:canvas.width,height:canvas.height,scale,tx,ty,dpr},frameSpace,panes,
+    WORLD_CACHE_BUDGET-ground.width*ground.height*4,!settled||light.length>0);
+  }else strip=null;
+  const key=strip??[canvas.width,canvas.height,scale,tx,ty,left,top,viewW,viewH].join(',');
+  const buffer=steadyView(key,strip?.w??canvas.width,strip?.h??canvas.height);
+  if(!buffer)paintFloor(c,m,scale,tx,ty,left,top,viewW,viewH);
+  else{
+   if(key!==paintedView){
+    if(strip){
+     const size=scale*T;
+     paintFloor(buffer,m,scale,strip.tx,strip.ty,-strip.tx/size,-strip.ty/size,strip.w/size,strip.h/size);
+    }else paintFloor(buffer,m,scale,tx,ty,left,top,viewW,viewH);
+    paintedView=key;
+   }
+   const x=strip?Math.round(tx-strip.tx):0,y=strip?Math.round(ty-strip.ty):0;
+   c.setTransform(1,0,0,1,0,0);
+   if(x>0||x+still.width<canvas.width){
+    const start=x>0?0:x+still.width;
+    c.save();c.beginPath();c.rect(start,0,x>0?x:canvas.width-start,canvas.height);c.clip();
+    paintFloor(c,m,scale,tx,ty,left,top,viewW,viewH);
+    c.restore();
+   }
+   c.drawImage(still,x,y);
    c.setTransform(scale,0,0,scale,tx,ty);c.imageSmoothingEnabled=false;
   }
   if(options.exit?.road)vergeJoin(c,options.exit,p,left,top,viewW,viewH,art);

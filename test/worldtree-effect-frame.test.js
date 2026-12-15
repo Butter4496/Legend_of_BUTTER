@@ -5,6 +5,8 @@ import {SCENES} from '../worldtree-journey-world.js';
 import {butterBounds} from '../worldtree-actor-density.js';
 import {WINDOWS} from '../worldtree-crown.js';
 import {CROWN_TRIAL} from '../worldtree-secret-fields.js';
+import {lightStrip} from '../worldtree-floor-strip.js';
+import {WORLD_CACHE_BUDGET} from '../worldtree-render-density.js';
 
 test('only a real outgoing ray or a just-lit pane can influence the view',()=>{
  const s={scene:'palaceGarden',events:[],focus:true,clock:3,ray:{x:17,y:9,turned:false}};
@@ -46,6 +48,37 @@ test('the rim follows both branches and holds the lit receiver without zooming o
    assert.ok(gx>14&&gx<w-14&&gy>39&&gy<h-16,[scene,w,h,gx,gy]);
    for(let i=0;i<180;i++)last=read();
    assert.ok(Math.abs(last.left-start.left)+Math.abs(last.top-start.top)<1e-8);
+  }
+ }
+});
+
+test('one unscaled floor follows outgoing light and the return trip within the room budget',()=>{
+ const budget=WORLD_CACHE_BUDGET-1600*1088*4;
+ for(const [w,h,dpr,id] of [[390,844,3,'palaceGarden'],[844,390,2,'sunPorch'],[390,844,2,'secretCrown'],[390,844,3,'secretCrown']]){
+  const frame=unobstructedFrame(w,h,{
+   pad:{width:150,right:158,top:h-162},thumb:{left:w-162},hud:{bottom:w>h?105:118},start:{left:w-86,bottom:62}
+  });
+  const camera=createRoomCamera(),glass=WINDOWS[id]??CROWN_TRIAL;
+  const panes=glass.sockets??[glass.socket];
+  const view=q=>{
+   const {tile,left,top}=camera.read(SCENES[id],glass.inlay,w,h,frame,1/60,q?[q]:[]);
+   return {width:w*dpr,height:h*dpr,tx:-Math.round(left*tile*dpr),ty:-Math.round(top*tile*dpr),
+    scale:tile*dpr/32,dpr};
+  };
+  const start=view(),strip=lightStrip(null,start,frame,panes,budget,false);
+  assert.ok(strip&&strip.w*strip.h*4<=budget);
+  assert.equal(lightStrip(null,start,frame,panes,budget,true),null);
+  assert.equal(lightStrip(null,start,frame,panes,start.width*start.height*4-1,false),null);
+  if(id==='secretCrown'&&dpr===3)assert.ok(strip.leftGap&&strip.rightGap);
+  else assert.equal(strip.leftGap+strip.rightGap,0);
+  assert.equal(lightStrip(strip,{...start,width:start.width+1},frame,panes,budget,true),null);
+  for(const target of panes){
+   for(let i=0;i<200;i++){
+    const next=view(i<85?target:null);
+    assert.equal(lightStrip(strip,next,frame,panes,budget,true),strip,id+' frame '+i);
+    assert.ok(strip.tx-next.tx>=-strip.leftGap&&strip.ty-next.ty>=0);
+    assert.ok(strip.tx-next.tx+next.width<=strip.w+strip.rightGap&&strip.ty-next.ty+next.height<=strip.h);
+   }
   }
  }
 });

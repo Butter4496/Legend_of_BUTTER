@@ -295,8 +295,10 @@ export function courtDoor(c,s,art,e,locked){
    const sparkle=s.events.findLast(hit=>hit.type==='litWindow'),age=sparkle?s.clock-sparkle.t:2;
    if(locked||age<.55){
     const u=locked?0:Math.min(1,age/.55),length=14*(1-u);
+    c.save();c.lineCap='round';
     stroke(c,[[x-8,y-3-u*3],[x-8+length,y-3-u*3]],'#887a65',3.1);
     stroke(c,[[x-8,y-4-u*3],[x-8+length,y-4-u*3]],'#cfba88',1.2);
+    c.restore();
    }
   }
  }
@@ -362,7 +364,8 @@ function cake(c,x,y,scale=1){
  ellipse(c,2,-11,2,3,'#b97973');c.restore();
 }
 export function courtUnder(c,s){
- if(!courtScene(s.scene))return;mirrorFloor(c,s);
+ if(!courtScene(s.scene))return;
+ c.save();c.lineCap=c.lineJoin='round';mirrorFloor(c,s);c.restore();
  if(s.scene==='throneHall'&&!s.owned.includes('crown')){
   const calm=s.calm;
   for(let i=0;i<3;i++){

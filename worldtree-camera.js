@@ -58,7 +58,7 @@ export function reflectedLight(s){
  }
  return lights;
 }
-function frameLight(lights,x,y,vw,vh){
+export function frameLight(lights,x,y,vw,vh){
  let dx=0,dy=0;
  for(const q of lights){
   // The crest of the stained glass sits above its tile. Account for it
