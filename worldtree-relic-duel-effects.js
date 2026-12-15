@@ -7,12 +7,11 @@ import {settle,glint,mint,honey,steel,ember} from './worldtree-effect-ink.js?v=i
 import {wingInlay,facetInlay,watchingSeal} from './worldtree-expedition-art.js?v=grove367';
 import {plankSpan} from './worldtree-sanctuary-inlays.js?v=floor370';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
-import {rift,anchorRing} from './worldtree-vault-details.js?v=vault360';
+import {rift,anchorRing,netiCoil} from './worldtree-vault-details.js?v=vault360';
 import {relicAttackWarning,relicHazardGround,relicChargeAir,relicProjectile,relicReleaseAir,relicImpactAir} from './worldtree-relic-telegraph-art.js?v=weave339';
 import {relicBossPosition,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=weave339';
 import {opalLit} from './worldtree-relic-bosses.js?v=weave339';
 import {relicCrownPulse} from './worldtree-relic-layout.js?v=flow331';
-import {arenaFixture} from './worldtree-relic-cast-art.js?v=cycles308';
 import {opalNodes,netiNodes,ropeNodes,devicesBroken,nextOpalNode} from './worldtree-boss-cycles.js?v=weave339';
 
 const T=32,ink='#3c303c';
@@ -173,11 +172,23 @@ export function relicDuelGround(c,s,map,quiet,art){
  };
  const at=relicBossPosition(s),[x,y]=center(at);
  if(b.id==='staff')for(const [i,p] of opalNodes(b).entries())gemStand(c,s,b,p,i);
- if(b.id==='bow')for(const [i,p] of netiNodes(b).entries()){
-  const [px,py]=center(p),broken=b.broken&(1<<i);
-  const slot=broken?7:b.phase==='wind'?5:4;
-  if(!broken)cord(c,[px,py-12],[x,y-17],'#8bc8b9',12);
-  arenaFixture(c,art.relicNetiGear,slot,px,py-8,48);
+ if(b.id==='bow'){
+  const nodes=netiNodes(b),charging=b.phase==='wind';
+  for(const [i,p] of nodes.entries()){
+   if(b.broken&(1<<i))continue;
+   const [px,py]=center(p),start=[px,py-2],end=[x,y-17];
+   cord(c,start,end,charging?'#ffde82':'#7dc6ac',12);
+   if(charging&&!quiet){
+    // Run the charge along the same quadratic cable as the live connection.
+    const u=clamp((s.clock-b.since)/(b.until-b.since||1));
+    glint(c,px+(x-px)*u,start[1]+(end[1]-start[1])*u+24*u*(1-u),3.7,mint);
+   }
+  }
+  for(const [i,p] of nodes.entries()){
+   const broken=!!(b.broken&(1<<i));
+   const snap=broken&&!quiet&&s.events.findLast(e=>e.type==='relicBreak'&&e.id==='bow'&&e.index===i);
+   netiCoil(c,...center(p),broken,charging,snap?s.clock-snap.t:Infinity);
+  }
  }
  if(b.id==='rope')ropeTrack(c,b);
  if(b.id==='shroud'&&s.worn&&b.lastSeen){

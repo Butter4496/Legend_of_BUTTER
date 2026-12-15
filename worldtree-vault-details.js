@@ -238,3 +238,42 @@ export function floorDevice(c,x,y,tool,lit){
  else vaultLamp(c,0,10,lit,1.15);
  c.restore();
 }
+
+// Neti's paired copper coils. The chipped porcelain socket and bent
+// terminals remain legible even after a reload with no break animation.
+export function netiCoil(c,x,y,broken,charging,age=Infinity){
+ c.save();c.translate(x,y);
+ const b=brush(c),rim='#69404b',lit=charging&&!broken;
+ const metal=wash(c,-6,8,'#ffda8b','#a45a4d');
+ b.oval(0,7,14.7,4.7,shade);
+ b.box(-13,0,26,8,3.6,metal,ink,1.1);
+ b.path('M-11 3Q-11 6 0 6T11 3',null,'#ffc87d',1);
+ b.oval(0,1,12.7,4.45,'#ffce76',rim,.96);
+ b.oval(0,1,11.1,3.32,'#714452');
+ // A short ceramic apron protects the cable socket.
+ b.box(-10.8,-9,21.6,13.4,4.25,wash(c,-9,5,'#628685','#384459'),ink,1);
+ b.path('M-10 -3Q0 .3 10 -3M-9.4 0Q0 3.4 9.4 0',null,broken?'#ad8569':'#f8b666',1.2);
+ b.oval(0,-8,10.6,3.28,metal,ink,.89);
+ b.oval(0,-8,8.7,2.36,'#51354a');
+ for(const side of [-1,1]){
+  c.save();c.translate(side*6,-8);c.scale(side,1);
+  if(broken)c.rotate(.83*Math.min(1,Math.max(0,age)/.14));
+  b.box(-2.48,-10,4.96,11,1.7,broken?'#87626a':'#bf6d4b',ink,.89);
+  for(const v of [-7,-4.4,-1.8]){
+   b.box(-3.42,v,6.84,2.45,1.16,broken?'#a47464':'#e7975c',rim,.63);
+   b.path('M-2 '+(v+.77)+'h3.1',null,broken?'#d7ab8b':sun,.76);
+  }
+  b.oval(0,-10,3.32,3.14,broken?'#81616a':lit?'#fff4a6':'#ffba62',ink,.93);
+  b.oval(-.74,-11,1.4,.82,broken?'#b09184':'#fff7ca',null,0,-.29);
+  c.restore();
+ }
+ if(lit){
+  const arc='M-5 -18 Q-4 -21 .8 -20 L-.8 -17 Q3 -19 5 -18';
+  b.path(arc,null,'#526365',2.36);b.path(arc,null,'#defadb',1.24);
+ }
+ b.oval(0,-2,5.5,5.62,broken?'#907070':'#ffcb72',ink,.99);
+ b.oval(0,-2,4.04,4.1,broken?'#5a4659':lit?'#ffe89a':'#77ddc8','#635262',.94);
+ if(broken)b.path('M-2.7 -6L.2 -3L-1 -.9L2.8 1.8',null,'#c29689',1.06);
+ else b.path('M1.3 -5.2L-2.7 -1.45H-.48L-1.47 1.34L2.77 -2.46H.6Z',lit?'#c05c47':'#fffada');
+ c.restore();
+}
