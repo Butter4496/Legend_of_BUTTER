@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {bridgeFold} from '../worldtree-mine-art.js';
 import {BRIDGE_TIME,lowerBridge,updateMine,safeBridge} from '../worldtree-mine.js';
+import {localBearings,drumStamp} from '../worldtree-landmark-art.js';
 import {SPAN} from '../worldtree-journey-world.js';
 import {STONE_SECONDS,weightAt} from '../worldtree-weight-motion.js';
 import {activationAge,slideContact,groundResponse,wirePoint,swordContact,sealResponse} from '../worldtree-device-art.js';
@@ -85,4 +86,37 @@ test('a swing only gets one device contact, from a matching impulse on its commi
  assert.equal(ink({...block,at:slide.at}).length,0);
  assert.ok(ink(slide).length);assert.notDeepEqual(ink(slide),ink(block));
  assert.deepEqual(ink(slide),ink(slide,{type:'relicSpark',at,t:4}));
+});
+
+test('the entry line answers an actual pull once and the released spool stays still',()=>{
+ const s={scene:'entry',clock:0,rig:{open:false,exposed:false},events:[],trails:{},latches:new Set(),owned:['staff']};
+ const pulse=(time,quiet=false)=>{
+  s.clock=time;
+  const before=structuredClone(s),colors=paint(c=>localBearings(c,s,quiet));
+  assert.deepEqual(s,before);
+  return colors.includes(honey[1]);
+ };
+ for(const quiet of [false,true]){
+  assert.equal(pulse(0,quiet),false);assert.equal(pulse(5.8,quiet),false);
+  s.events=[{type:'rigTug',t:6}];
+  assert.equal(pulse(5.9,quiet),false);assert.ok(pulse(6.24,quiet));assert.ok(pulse(6.52,quiet));
+  const received=time=>{
+   s.clock=time;
+   return paint(c=>drumStamp(c,s,0,0,quiet)).includes(honey[2]);
+  };
+  assert.ok(!received(6.45)&&received(6.55)&&!received(6.85));
+  assert.equal(pulse(6.65,quiet),false);assert.equal(pulse(11.6,quiet),false);
+  s.rig.open=true;assert.equal(pulse(6.25,quiet),false);assert.ok(!received(6.55));
+  s.rig.open=false;s.events=[];
+ }
+ s.rig.exposed=true;
+ const offsets=[];
+ const draw=(age,quiet=false)=>{
+  s.clock=8+age;paint(c=>{c.translate=x=>offsets.push(x);drumStamp(c,s,0,0,quiet);});
+ };
+ draw(0); // restored with an open cover
+ s.events=[{type:'trace',t:8}];draw(0);draw(.09);draw(.2);draw(0,true);
+ assert.deepEqual(offsets.slice(0,2),[9,0]);
+ assert.ok(offsets[2]>0&&offsets[2]<9);
+ assert.deepEqual(offsets.slice(3),[9,9]);
 });

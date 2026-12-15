@@ -85,13 +85,14 @@ export function activationAge(s,target){
  const e=s.events.findLast(e=>e.type==='relicSpark'&&e.at.x===target.x&&e.at.y===target.y);
  return e?s.clock-e.t:Infinity;
 }
+export const WIRE_TRAVEL=.51;
 export function wirePoint(points,age){
  if(age<0||age>=.62||points.length<2)return null;
  let length=0;
  const leg=i=>Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]);
  for(let i=1;i<points.length;i++)length+=leg(i);
  if(!length)return null;
- let distance=length*unit(age/.51);
+ let distance=length*unit(age/WIRE_TRAVEL);
  for(let i=1;i<points.length;i++){
   const d=leg(i);
   if(d&&distance<=d){

@@ -5,19 +5,36 @@ import {rect,stroke,polygon} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {SCENES,WINCH,SPAN,SLUICES,FORD} from './worldtree-journey-world.js?v=gather341';
 import {BELL_TREAD,REED_BELL,movingDecks,cleat,ringPoint} from './worldtree-witch.js?v=gather341';
 import {wardenPending} from './worldtree-mist-warden.js?v=hop244';
+import {wirePoint,WIRE_TRAVEL} from './worldtree-device-art.js?v=ink368';
+import {glint,oval,honey,wash,out,unit} from './worldtree-effect-ink.js?v=ink368';
 
 const xy=(x,y)=>[(x+.5)*32,(y+.5)*32];
-const warm='#f4d39b',bronze='#a48a67',dark='#585b55';
+const warm='#f4d39b',dark='#585b55';
 function ferrule(c,x,y){
- rect(c,x-3,y-2,7,5,dark);rect(c,x-2,y-2,5,2,'#b7a17e');rect(c,x-1,y,2,2,'#e2bd8a');
+ oval(c,x,y,3.3,2.9,'#be9970','#665044',.96);
+ oval(c,x-.6,y-.65,1.35,1.1,'#fbe3a4');
+}
+function pullAge(s){
+ const tug=!s.rig.open&&s.events.findLast(e=>e.type==='rigTug');
+ return tug?s.clock-tug.t:Infinity;
 }
 function controlLine(c,s,quiet){
  const plate=SCENES.entry.gate.plate;
  const start=xy(plate.x,plate.y),spool=xy(WINCH.drum.x,WINCH.drum.y);
  const points=[[start[0]+7,start[1]+7],[start[0]+17,start[1]+17],[start[0]+17,spool[1]+21],[spool[0]-14,spool[1]+21],[spool[0]-8,spool[1]+14],[spool[0]-8,spool[1]+3]];
  const spent=s.rig.open;
- stroke(c,points.map(([x,y])=>[x,y+2]),'#6a6b61',4);stroke(c,points,spent&&!returnLineTaut(s)?'#969583':'#c6ac83',2);
+ const age=pullAge(s),live=wirePoint(points,age);
+ c.save();c.lineCap=c.lineJoin='round';
+ stroke(c,points.map(([x,y])=>[x,y+1.5]),'#6e4b4952',4);
+ stroke(c,points,'#765949',3.15);
+ stroke(c,points,live?honey[1]:spent&&!returnLineTaut(s)?'#a39c87':'#deb980',1.48);
  for(const [x,y] of points.slice(1,-1))ferrule(c,x,y);
+ // A pressure plate or a pull at the shut gate tugs the same real cable.
+ // It reaches the reel even on the short walk from the plate to the cover.
+ if(live&&!quiet&&age<WIRE_TRAVEL){
+  glint(c,live[0],live[1],4.7+1.2*Math.sin(age*6),honey);
+ }
+ c.restore();
  if(spent){
   // A flush receiver beside the pressure plate catches the chute's iron weight.
   const x=start[0]+24,y=start[1]+18;
@@ -28,28 +45,32 @@ function controlLine(c,s,quiet){
   }
   return;
  }
- if(!s.rig.exposed){
-  const pull=s.events.findLast(e=>e.type==='rigTug');
-  const u=pull?(s.clock-pull.t)/1.85:(s.clock%5.8)/2.35;
-  if(u<=1&&!quiet){
-   const lengths=points.slice(1).map(([x,y],i)=>Math.hypot(x-points[i][0],y-points[i][1]));let d=u*lengths.reduce((a,b)=>a+b);
-   for(let i=0;i<lengths.length;i++){
-    if(d>lengths[i]){d-=lengths[i];continue;}
-    const [x,y]=points[i],[xx,yy]=points[i+1],k=d/lengths[i];rect(c,x+(xx-x)*k-3,y+(yy-y)*k-1,6,3,warm);break;
-   }
-  }
-  return;
- }
- // Pebbles and a fork scratched into the floor directly in the pin's firing lane.
+ if(!s.rig.exposed)return;
+ // Worn-in sling rest. Avoid a second, looping set of moving lights after
+ // the pin is exposed, particularly while the real shot travels up the lane.
  const [x,y]=xy(WINCH.pin.x,WINCH.grate.y+1);
- stroke(c,[[x-6,y+4],[x-2,y+9],[x,y+16],[x+3,y+9],[x+7,y+4]],dark,3);
- stroke(c,[[x-6,y+3],[x-2,y+7],[x+3,y+7],[x+7,y+3]],warm,1);
- for(let i=0;i<4;i++)rect(c,x-1,y-3-i*9,3,2,i===(quiet?2:Math.floor(s.clock*5)%4)?warm:bronze);
+ c.save();c.lineCap='round';
+ c.beginPath();c.moveTo(x-6,y+4);c.quadraticCurveTo(x,y+14,x+6,y+4);
+ c.moveTo(x,y+9);c.lineTo(x+.5,y+15);wash(c,null,'#80584c',2.8);
+ wash(c,null,warm,1);
+ oval(c,x+5,y-2,2.4,1.9,'#b8987a','#7f6257',.8);
+ oval(c,x+4.6,y-2.6,.95,.61,'#fee5ba');c.restore();
 }
-export function drumStamp(c,s,x,y){
- const opened=s.rig.exposed,offset=opened?9:0;
- rect(c,x-10+offset,y-1,18,11,'#695b50');rect(c,x-8+offset,y,14,8,'#a68b68');
- rect(c,x-4+offset,y+2,6,3,'#544e45');rect(c,x-3+offset,y+1,4,2,'#ddbd8d');
+export function drumStamp(c,s,x,y,quiet=false){
+ const trace=s.rig.exposed&&!quiet&&s.events.findLast(e=>e.type==='trace');
+ const offset=s.rig.exposed?9*(trace?out((s.clock-trace.t)/.18):1):0;
+ c.save();c.translate(x+offset,y);
+ c.beginPath();c.roundRect(-10,-1,18,10.5,2.8);wash(c,'#b78861','#664739',1.12);
+ c.beginPath();c.roundRect(-8,0,14,1.6,.7);wash(c,'#eec98e');
+ c.beginPath();c.roundRect(-4,2.8,6,3,1.3);wash(c,'#64483d');
+ // The prop covers the last link of the cable. Catch its light on the
+ // brass catch above the cover, without marking this as an unlocked gate.
+ const age=pullAge(s)-WIRE_TRAVEL;
+ if(age>=0&&age<.24){
+  c.globalAlpha*=unit((.24-age)/.11);
+  glint(c,-1,4,quiet?3.6:3.6+2*Math.sin(age/.24*Math.PI),honey);
+ }
+ c.restore();
 }
 function footprints(c,points,spacing,ink){
  let offset=0,foot=0;

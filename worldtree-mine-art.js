@@ -261,7 +261,7 @@ export function machineProp(c,s,o,art){
   const done=drum?s.rig.open:s.latches.has('practice');
   const t=done?duration:start===null?0:Math.min(duration,s.clock-start);
   crank(c,x,y+11,.66,t*6-.8,7,done);
-  if(o.kind==='drum'&&!s.rig.open)drumStamp(c,s,x,y);return true;
+  if(o.kind==='drum'&&!s.rig.open)drumStamp(c,s,x,y,art.actorQuiet);return true;
  }
  if(o.kind==='lever'){
   craft(c,art,'turnoutBody',x,y+11);
