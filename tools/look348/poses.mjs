@@ -27,20 +27,25 @@ export function paintPose(c,k,v,row,i,hand){
  const hip=k?182:177;
  function leg(sign){
   const lunge=two||hook||dash;
-  const x=84+sign*(side?4:7)+dx,y=hip+dy-3;
+  // At the side both thighs start under the same seam. Separating
+  // their roots as in the front view makes crossed legs on every other step.
+  const x=84+sign*(side?(walk?4-3.3*walk.weight:4):7)+dx,y=hip+dy-3;
   let toe=84+sign*(side?(lunge?16:6):(lunge?13:8)),lift=0,bend=0;
   if(body)toe=84+sign*body.stance*(side?1:.8);
   else if(walk){
    // A planted boot rolls backwards. The heel tucks under the skirt
    // before the bent knee opens. Opposite feet are half a cycle apart.
    const n=(walk.n+(sign<0?8:0))%16,w=walk.weight;
-   const travel=[-1,-.82,-.58,-.32,0,.31,.62,.9,1,.98,.88,.61,.19,-.35,-.82,-1.04][n];
-   const heel=[0,0,0,0,0,0,0,0,0,3.2,7.8,11.4,13,11.8,8.3,3.5][n];
+   const travel=[-1,-.8,-.55,-.27,0,.27,.55,.8,1,1.07,.96,.64,.14,-.4,-.82,-1.03][n];
+   const heel=[0,0,0,0,0,0,0,0,0,3.8,8.2,11.6,12.8,11.3,7.5,2.9][n];
    const idle=84+sign*(side?6:8);
-   const active=side?84+sign*1.5+travel*(k?12.4:14.2):84+sign*(8+.8*Math.sin(n*Math.PI/8));
+   const active=side?84+sign*.7+travel*(k?12.4:14.2):84+sign*(8+.8*Math.sin(n*Math.PI/8));
    toe=idle+(active-idle)*w;
    lift=heel*w;
-   bend=side?-Math.min(7,heel*.64)*w:sign*heel*.22*w;
+   // The support knee yields on contact. The free knee leads its
+   // heel forward so the leg folds instead of shortening in a straight line.
+   const knee=[2.3,4.8,5.2,3.2,1.2,0,0,.6,1.2,3.2,6,8,9,7,4.4,2.3][n];
+   bend=side?-knee*w:sign*heel*.22*w;
   }else if(dash&&side)toe=sign<0?59:112;
   const slope=Math.abs(toe-x);
   const floor=dash&&sign===1?[193,183,191][i-17]:199-Math.min(2.5,slope*(k?.16:.11))-lift;
@@ -86,7 +91,7 @@ export function paintPose(c,k,v,row,i,hand){
   // A small tapered glove and flared cuff match the original idle outfit.
   c.save();c.translate(sx,sy);c.rotate(Math.atan2(sx-x,y-sy));
   // Elbow leads the wrist forward and folds back towards the waist.
-  const bend=side?Math.max(1.2,3+(sx-x)*.12):Math.sign(sx-84)*1.8;
+  const bend=side?Math.max(1.2,3+(sx-x)*.12):Math.sign(sx-84)*(1.8+1.6*walk.weight);
   const glove=`M-3.7 3 Q${-3.6+bend} 9 -4 ${length-1}
    C-5 ${length+4.8} 5 ${length+4.8} 4 ${length-1}
    Q${3.8+bend} 9 3.7 3Z`;
@@ -114,9 +119,32 @@ export function paintPose(c,k,v,row,i,hand){
   const cut=new Path2D('M0 157 H74 L69 168 V172 H0Z');
   cut.rect(-20,0,230,230);c.clip(cut,'evenodd');
  }
- c.drawImage(v.tile,v.x,v.y,v.w,v.h);
+ // Leave the bow and head intact. Only the curl above its root changes
+ // contour, springing back a little later than the landing.
+ if(walk){
+  const root=back?(k?89:86):side?(k?89:90):82;
+  const base=back?(k?92:91):side?88:k?90:87;
+  c.save();
+  const trim=new Path2D();trim.rect(-20,0,230,230);
+  trim.rect(back?root-18:root-6,65,24,base-65);
+  c.clip(trim,'evenodd');
+  c.drawImage(v.tile,v.x,v.y,v.w,v.h);
+  c.restore();
+  c.save();c.translate(root,base);
+  if(back)c.scale(-1,1);
+  const phase=walk.n*Math.PI/4;
+  const bounce=walk.weight*Math.cos(phase-2.2);
+  const tip=(k?14:11)+1.6*bounce;
+  const high=(k?13:10)+2.25*bounce;
+  const d=`M-2 1 C-8 ${-high*.67} 5 ${-high*1.3} ${tip} ${4-high}
+   C${tip-4} ${1-high} 2 ${4-high} 2 1`;
+  fill(d,k?'#f4c5b0':'#f5cebd');line(d,ink,edge*.91);
+  line(`M-1 -3 Q0 ${3-high} 5 ${2-high}`,'#ffe8ca',1.35);
+  c.restore();
+ }else c.drawImage(v.tile,v.x,v.y,v.w,v.h);
  if(!back){
-  if(walk?.weight>.5){
+  if(walk?.weight>.3){
+   const easing=walk.weight<.5;
    // The eyes smile above the board's open mouth. The far eye is
    // foreshortened in K's three-quarter view and hidden in G's profile.
    const eyes=side?k?[[71.5,127,4.2],[87,127,6.6]]:[[78,123,5.4]]:
@@ -125,14 +153,19 @@ export function paintPose(c,k,v,row,i,hand){
     c.save();c.translate(x,y);
     c.scale(r/7,1);
     fill('M-7.5 1 Q-8 -7 0 -7 Q8 -7 7.5 1 Q7 8 0 7 Q-7 8 -7.5 1','#fff3e9');
-    line('M-5.6 1.7 C-4.1 -3.9 3.7 -4.3 5.6 1.4',ink,k?2.95:2.65);
+    if(easing){
+     // A half-open lid bridges the smiling squint and the idle eyes.
+     oval(0,1.4,4.25,2.45,k?'#95649b':'#ac7396');
+     oval(0,2.7,3.45,1.2,'#9ad8e8');
+     line('M-5.4 .5 Q-.2 -2.4 5.4 .5',ink,2.2);
+    }else line('M-5.6 1.7 C-4.1 -3.9 3.7 -4.3 5.6 1.4',ink,k?2.95:2.65);
     c.restore();
    }
    const cheeks=side?k?[[66,133,3.5],[97,134,5.9]]:[[87,130,6.2]]:
     k?[[67,134,5.4],[101,134,5.4]]:[[68,129,5.5],[100,129,5.5]];
    for(const [x,y,r] of cheeks){
-    oval(x,y,r,3.4,'#ff8a8390');
-    if(r>4)line('M'+(x-1.5)+' '+(y-.7)+' l-.8 1.4 m3.6 -1.4 l-.8 1.4','#ffddd4',.95);
+    oval(x,y,r,3.4,easing?'#ff8a8338':'#ff8a8390');
+    if(!easing&&r>4)line('M'+(x-1.5)+' '+(y-.7)+' l-.8 1.4 m3.6 -1.4 l-.8 1.4','#ffddd4',.95);
    }
   }else if(body?.dip>=8||i===1||hit||i===14||i===21){
    const eyes=side?k?[[72,127,4.5],[87,127,6.5]]:[[78,123,5]]:k?[[74,127,6.8],[94,127,6.8]]:[[75,122,6.4],[94,122,6.4]];

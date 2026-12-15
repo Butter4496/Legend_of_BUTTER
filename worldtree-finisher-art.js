@@ -1,4 +1,4 @@
-import {drawEquipped} from './worldtree-butter-equipment.js?v=skip355';
+import {drawEquipped} from './worldtree-butter-equipment.js?v=bounce356';
 import {FINISHER,canFinish,finisherWind,firstDashContact} from './worldtree-finisher.js?v=weave339';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {firstCover} from './worldtree-patrol.js?v=volley252';

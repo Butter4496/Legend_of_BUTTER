@@ -19,7 +19,7 @@ test('the G and K sheets are opt-in per library and never change the default lay
 
 for(const design of ['G','K'])test(design+' keeps the four steps, planted feet and shared two-hand grip in every direction',()=>{
  const {cell,height,foot,columns}=model01;
- const path=fileURLToPath(new URL('../assets/worldtree-plush/skip355/'+design+'.png',import.meta.url));
+ const path=fileURLToPath(new URL('../assets/worldtree-plush/bounce356/'+design+'.png',import.meta.url));
  const pixels=execFileSync('convert',[path,'-alpha','extract','-depth','8','gray:-'],{maxBuffer:8*1024*1024});
  assert.equal(pixels.length,cell*columns*height*4);
  for(const [row,face] of ['down','left','right','up'].entries()){
@@ -115,7 +115,7 @@ test('the fine stride retains all four contacts, loops evenly and gathers the co
 
 for(const design of ['G','K'])test(design+' intermediate steps and stops stay on the floor and meet the mirrored hand',()=>{
  const {cell,height,foot}=model01;
- const file=fileURLToPath(new URL('../assets/worldtree-plush/skip355/steps/'+design+'.png',import.meta.url));
+ const file=fileURLToPath(new URL('../assets/worldtree-plush/bounce356/steps/'+design+'.png',import.meta.url));
  const alpha=execFileSync('convert',[file,'-alpha','extract','-depth','8','gray:-'],{maxBuffer:4*1024*1024});
  const width=cell*stepFrames.length;
  assert.equal(alpha.length,width*height*4);
@@ -154,6 +154,23 @@ test('the happy skip has two cushioned rises, short outstretched arms and a gent
     return pair[1].x-pair[0].x;
    });
    assert.ok(widths[0]>widths[1]&&widths[1]>widths[2]);
+  }
+ }
+});
+
+test('wrists follow the shoulder roll and travel through a continuous arc across the loop',()=>{
+ const stride=Array.from({length:16},(_,n)=>stepSample(n/4));
+ for(const design of ['G','K'])for(const side of [false,true]){
+  const pairs=stride.map(s=>walkingArms(side,false,s.pose,design,s));
+  for(const index of [0,1]){
+   const offsets=[];
+   for(const [n,pair] of pairs.entries()){
+    const a=pair[index],next=pairs[(n+1)%pairs.length][index];
+    offsets.push(a.y-a.sy);
+    assert.ok(Math.hypot(next.x-a.x,next.y-a.y)<12);
+   }
+   // Even in the front view the wrists dip and rise relative to the dress.
+   assert.ok(Math.max(...offsets)-Math.min(...offsets)>10);
   }
  }
 });

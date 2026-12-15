@@ -74,31 +74,34 @@ export function walkingPosture(side,pose,design,sample){
  const t=n*Math.PI/8,beat=Math.cos(t),turn=Math.cos(t-.17)*weight;
  // Cushion the landing, then push up into a skipping step. Shoulder
  // swing is once per stride, the vertical pulse is once per footfall.
- const bob=[1.4,3.4,2.7,-.15,-3.4,-5.5,-4.5,-1.6][n%8];
- const tilt=side?-.073+.037*Math.cos(t-.6)+.029*Math.sin(2*t-1.5):.068*Math.cos(t-.63);
+ const bob=[.65,2.85,2.6,.05,-3.05,-5.2,-4.95,-2.45][n%8];
+ const tilt=side?-.073+.032*Math.cos(t-.6)+.022*Math.sin(2*t-1.5):.057*Math.cos(t-.63);
  return {
   n,weight,turn,tilt:tilt*weight,
-  x:(side?-1.5-.8*Math.sin(t*2):2.25*beat)*weight,
-  y:weight===1?bob:weight*(4.4-2.9*weight)
+  x:(side?-1.5-.55*Math.sin(t*2):2.15*beat)*weight,
+  y:weight===1?bob:weight*(5.2-3.9*weight)
  };
 }
 export function walkingArms(side,up,pose,design,sample){
- const {x,y,turn,weight,n}=walkingPosture(side,pose,design,sample);
- const k=design==='K';
+ const {x,y,turn,weight,n,tilt}=walkingPosture(side,pose,design,sample);
+ const k=design==='K',t=n*Math.PI/8;
+ // Carry the shoulders around the same pivot as the dress. The hands
+ // trail the shoulder turn by one cel, easing through each reversal.
+ const wrist=Math.cos(t-.56)*weight;
  const arm=(sx,sy,angle,length)=>{
-  sx+=x;sy+=y;
+  const dx=sx-84,dy=sy-150;
+  sx=84+x+dx*Math.cos(tilt)-dy*Math.sin(tilt);
+  sy=150+y+dx*Math.sin(tilt)+dy*Math.cos(tilt);
   return {sx,sy,x:Math.round(sx+Math.sin(angle)*length),y:Math.round(sy+Math.cos(angle)*length)};
  };
- // Spread the arms on the upswing. Keep each wrist on the same
- // short radius while the elbow swings through on the downbeat.
- const spread=(.92-.14*Math.sin(n*Math.PI/4))*weight;
+ const spread=(.91-.22*Math.sin(2*t-.7))*weight;
  if(side)return [
-  arm(k?72:75,(k?154:151)-turn,-.38-.58*spread-.77*turn,17),
-  arm(90+turn,(k?154:150)+turn,.59+.13*spread+1.02*turn,17)
+  arm(k?72:75,(k?154:151)-turn,-.38-.53*spread-.83*wrist,17),
+  arm(90+turn,(k?154:150)+turn,.59+.12*spread+1.05*wrist,17)
  ];
  const front=sign=>{
   const reach=sign*turn;
-  return arm(84+sign*(13+reach),(k?153:149)-reach,sign*(.51+1.01*spread+.17*reach),16+reach*3);
+  return arm(84+sign*(13+reach),(k?153:149)-reach,sign*(.51+.93*spread+.24*sign*wrist),16+reach*3);
  };
  return up?[front(1),front(-1)]:[front(-1),front(1)];
 }

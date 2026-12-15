@@ -1,7 +1,7 @@
 import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=weave339';
 import {inTransit,delivered,flaskStatus} from './worldtree-relief.js?v=dungeons293';
 import {NATIVE_NPC} from './worldtree-actor-density.js?v=focus187';
-import {model01,extraCount,stepFrames} from './worldtree-butter-model.js?v=skip355';
+import {model01,extraCount,stepFrames} from './worldtree-butter-model.js?v=bounce356';
 import {SCENES} from './worldtree-journey-world.js?v=gather341';
 import {remainingPatrol} from './worldtree-journey-combat.js?v=gather341';
 import {SEAMSTRESSES,seamstressHome} from './worldtree-shroud.js?v=hop244';
@@ -84,8 +84,8 @@ async function imageAt(path,attempt,priority){
 }
 export function createArtLibrary(look){
  const design=look==='G'||look==='K'?look:null;
- const butterPath=design?'worldtree-plush/skip355/'+design+'.png':paths.butter;
- const stepsPath=design&&'worldtree-plush/skip355/steps/'+design+'.png';
+ const butterPath=design?'worldtree-plush/bounce356/'+design+'.png':paths.butter;
+ const stepsPath=design&&'worldtree-plush/bounce356/steps/'+design+'.png';
  const extras=design?['eliasAtlas','stroke','steps']:['eliasAtlas','stroke'];
  const strokePath=design?'worldtree-plush/grip352/swing/'+design+'.png':'worldtree-plush/arc351/butter.png';
  const pending=new Map(),attempts=new Map(),warmFailures=new Set(),environmentFailures=new Set();

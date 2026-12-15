@@ -9,7 +9,7 @@ import {SCREE,charmAnchor} from './worldtree-highpass.js?v=dungeons293';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {foePosition} from './worldtree-journey-combat.js?v=gather341';
-import {drawMonsterFrame} from './worldtree-monster-frame.js?v=skip355';
+import {drawMonsterFrame} from './worldtree-monster-frame.js?v=bounce356';
 import {CRAG_ROLLER,cragPosition} from './worldtree-crag.js?v=crag76';
 import {foeHitAlpha,foeHitRecoil} from './worldtree-foe-hurt.js?v=combat201';
 

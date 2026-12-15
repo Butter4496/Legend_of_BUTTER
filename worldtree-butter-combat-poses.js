@@ -1,5 +1,5 @@
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
-import {wearingHood} from './worldtree-hood.js?v=skip355';
+import {wearingHood} from './worldtree-hood.js?v=bounce356';
 import {STAFF} from './worldtree-strikes.js?v=gale327';
 import {BUTTER_WORLD_SIZE} from './worldtree-actor-density.js?v=focus187';
 import {bossOpen} from './worldtree-boss-cycles.js?v=weave339';

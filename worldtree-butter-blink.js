@@ -1,4 +1,4 @@
-import {walkingPosture,stepFrames} from './worldtree-butter-model.js?v=skip355';
+import {walkingPosture,stepFrames} from './worldtree-butter-model.js?v=bounce356';
 // A blink follows game time, even across step changes. Never consume game RNG.
 const closures=[1.54,3.66,6.97,9.61,13.28];
 export function butterBlinks(clock){

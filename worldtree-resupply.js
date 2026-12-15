@@ -1,5 +1,5 @@
 import {SCENES} from './worldtree-journey-world.js?v=gather341';
-import {mapExits,pencilTrip,pencilTo} from './worldtree-atlas.js?v=skip355';
+import {mapExits,pencilTrip,pencilTo} from './worldtree-atlas.js?v=bounce356';
 import {BREAD_COST,breadCount,breadCapacity} from './worldtree-journey-forage.js?v=gather341';
 import {delivered,flaskStatus} from './worldtree-relief.js?v=dungeons293';
 import {restPlaces} from './worldtree-rest.js?v=gather341';
