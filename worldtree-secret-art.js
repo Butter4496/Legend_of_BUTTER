@@ -1,3 +1,5 @@
+import {corona} from './worldtree-reward-art.js?v=ink368';
+import {glint} from './worldtree-effect-ink.js?v=ink368';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {lanternLit,lanternRadius} from './worldtree-lantern.js?v=weave339';
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
@@ -309,8 +311,12 @@ export function secretOver(c,s,quiet,art,treasure){
    for(let i=0;i<5;i++){const side=i%2?1:-1,xx=x+side*(5+i*2+age*11),yy=y-5-i*3+age*age*18;rect(c,xx,yy,cloth?4:2,cloth?1:2,color);}
    c.restore();continue;
   }
-  for(const side of [-1,1])diamond(c,x+side*(10+(quiet?0:age*15)),y-18-(quiet?0:age*13),3,side<0?mint:gold);
-  if(e.type==='treasureUpgrade')treasure(c,art,e.id,x,y-25-Math.min(1,age)*12,29);
+  if(e.type==='treasureUpgrade'){
+   const base=y-25-Math.min(1,age)*12;
+   corona(c,x,base-14,15,age/e.life,quiet);
+   treasure(c,art,e.id,x,base,29);
+   glint(c,x+10,base-23,quiet?3:3+Math.sin(age*7),undefined,.16);
+  }else for(const side of [-1,1])glint(c,x+side*(10+(quiet?0:age*15)),y-18-(quiet?0:age*13),3);
   c.restore();
  }
 }

@@ -1,3 +1,4 @@
+import {chestPrize} from './worldtree-reward-art.js?v=ink368';
 import {writingDesk,bed} from './worldtree-interior-details.js?v=bloom337';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {strata,ledges} from './worldtree-strata.js?v=petal334';
@@ -342,14 +343,7 @@ function coinChest(c,s,o,x,y,quiet){
   b.path('M-3 -25L0 -22L3 -25',null,'#fff8c5',1.4);
  }
  c.restore();
- if(!quiet&&age<1.1){
-  c.save();c.globalAlpha=Math.min(1,(1.1-age)*4);
-  for(let i=0;i<3;i++){
-   const a=Math.min(1,(age+i*.04)/.9),xx=x+(i-1)*a*15,yy=y-23-Math.sin(a*Math.PI)*20;
-   oval(c,xx,yy,2.3,3.1,'#e5c16e','#8c7047');stroke(c,[[xx,yy-1.5],[xx,yy+1]],'#ffe6a5');
-  }
-  c.restore();
- }
+ if(age<1.1)chestPrize(c,x,y,'coinChest',age,quiet);
 }
 function bowCupboard(c,s,x,y,art,treasure,quiet){
  writingDesk(c,x,y);

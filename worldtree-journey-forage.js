@@ -157,6 +157,7 @@ export function pickGold(s,map,notify,remoteId=null,reach=p=>same(p,s.p)){
  const health=Math.min(hearts,maxHealth(s)-s.hp);s.hp+=health;
  if(!n){
   s.revision++;
+  if(ammo||health)s.events.push({type:'supplyPickup',at:{...s.p},face:s.face,ammo,health,t:s.clock});
   if(ammo||health)notify(s,[ammo?'짱돌 +'+ammo:'',health?'체력 +'+health:''].filter(Boolean).join(' · '),1.65);
   return;
  }
@@ -164,7 +165,7 @@ export function pickGold(s,map,notify,remoteId=null,reach=p=>same(p,s.p)){
  const healed=Math.min(treats,maxHealth(s)-s.hp);s.hp+=healed;
  if(healed)s.events.push({type:'candyHeal',at:{...s.p},t:s.clock});
  const extra=health?' · 체력 +'+health:battery?' · 드론의 축전지를 챙겼다.':healed?' · 사탕으로 체력 +'+healed:'';
- s.events.push({type:'coin',at:{...s.p},t:s.clock});notify(s,'골드 +'+n+extra+(ammo?' · 짱돌 +'+ammo:''),extra?2.8:1.15);
+ s.events.push({type:'coin',at:{...s.p},t:s.clock,face:s.face,gold:n,ammo,health:healed+health,battery});notify(s,'골드 +'+n+extra+(ammo?' · 짱돌 +'+ammo:''),extra?2.8:1.15);
 }
 export function buyBread(s,notify){
  if(s.purse.bun&&breadCount(s)>=breadCapacity(s)){notify(s,s.purse.spare?'보자기 두 칸에 우유빵이 하나씩 들었다.':'가방에 우유빵이 하나 있다. 체력 옆 빵 버튼이나 H로 먹을 수 있다.');return;}

@@ -1,3 +1,4 @@
+import {dropPose,receipt,provision,chestPrize,grassLeaves} from './worldtree-reward-art.js?v=ink368';
 import {butterExpression} from './worldtree-butter-expression.js?v=smile364';
 import {fragments} from './worldtree-interior-details.js?v=bloom337';
 import {miniature} from './worldtree-field-miniatures.js?v=petal334';
@@ -396,9 +397,9 @@ export function renderer(canvas,art){
    const x=(o.x+.5)*T,y=(o.y+.85)*T;craft(c,art,'stubble',x,y,.82);
    if(s.purse.gathered.has(o.id)||s.purse.emptyGrass.has(o.id))continue;
    const cut=s.events.findLast(e=>e.type==='snip'&&same(e.at,o)),age=cut?s.clock-cut.t:1;
-   const hop=age<.4?Math.sin(age/.4*Math.PI)*15:0,spin=Math.floor(s.clock*4)%4;
+   const {hop}=dropPose(age,quiet),spin=quiet?0:Math.floor(s.clock*4)%4;
    stack.push({y:o.y,paint:()=>{
-    const reward=grassReward(s,o),py=y-2-hop-Math.sin(s.clock*3);
+    const reward=grassReward(s,o),py=y-2-hop-(quiet?0:Math.sin(s.clock*3));
     if(reward==='heart'){
      miniature(c,'dropHeart',x,py+1);
     }else if(reward==='stone'){
@@ -410,15 +411,18 @@ export function renderer(canvas,art){
    const prize=prizeFor(id);if(prize.scene!==s.scene)continue;
    const drawn=ropeLootPosition(s,id,at,p);
    const fallen=s.events.findLast(event=>event.type==='foeDown'&&event.id===id),age=fallen?s.clock-fallen.t:1;
-   const hop=age<.44?15*Math.sin(Math.PI*age/.44):0,x=(drawn.x+.5)*T,y=(drawn.y+.8)*T;
-   stack.push({y:drawn.y+.04,paint:()=>{
-    if(id===INSPECTOR){yardPiece(c,art,'battery',x+3,y-hop,.73);craft(c,art,'coinFace',x-6,y+2,.6);return;}
-    if(prize.gold>1)craft(c,art,'coinFace',x+4,y-1,.7);
-    craft(c,art,Math.floor(s.clock*4)%4===1?'coinSide':'coinFace',x-(prize.gold>1?3:0),y-hop,.8);
-    if(s.dungeons){
-     pebble(c,x+7,y-hop-4,8.5);
+   const {hop,scale}=dropPose(age,quiet),x=(drawn.x+.5)*T,y=(drawn.y+.8)*T;
+   if(scale>0)stack.push({y:drawn.y+.04,paint:()=>{
+    c.save();c.translate(x,y-hop);c.scale(scale,scale);
+    if(id===INSPECTOR){
+     yardPiece(c,art,'battery',3,0,.73);craft(c,art,'coinFace',-6,2,.6);
+    }else{
+     if(prize.gold>1)craft(c,art,'coinFace',4,-1,.7);
+     craft(c,art,!quiet&&age>.47&&Math.floor(s.clock*4)%4===1?'coinSide':'coinFace',prize.gold>1?-3:0,0,.8);
+     if(s.dungeons)pebble(c,7,-4,8.5);
+     if(s.purse.treats.has(id))wrappedCandy(c,5,-7);
     }
-    if(s.purse.treats.has(id))wrappedCandy(c,x+5,y-hop-7);
+    c.restore();
    }});
   }
   const stone=stonePosition(s);if(stone)stack.push({y:stone.y,paint:()=>stoneArt(c,s,art,stone)});
@@ -463,50 +467,21 @@ export function renderer(canvas,art){
   secretOver(c,s,quiet,art,treasureAt);courtLight(c,s);pharmacyEffects(c,s,art);
   overhangingLeaves(c,art,ground,p);
   packEffects(c,s,quiet);patrolEffects(c,s,quiet);lineInHand(c,s,p,quiet,art.butterLayout.design,ropePalm);shroudOver(c,s,p);facetLight(c,s,p);if(rootScene(s.scene))rootOver(c,s,quiet);
+  const picked=s.events.findLast(e=>e.type==='coin'||e.type==='supplyPickup');
   for(const e of s.events){
    const age=s.clock-e.t;
    if(e.type==='restHeal')restEffect(c,s,e,quiet);
    if(e.type==='foeDown'&&e.surface==='water'){splash(c,e,age,quiet);continue;}
    if(e.type==='bodyImpact'&&e.wall)wallBurst(c,e,age,quiet);
    else if(e.type==='breakBarrier'||e.type==='bodyImpact'||e.type==='rebound')splinters(c,e,age,quiet);
-   if(e.type==='candyHeal'&&age<.55)wrappedCandy(c,(p.x+.5)*T,(p.y-.25)*T-(quiet?0:age*15));
+   if(e===picked)receipt(c,p,e,age,quiet,(x,y)=>yardPiece(c,art,'battery',x,y,.62));
    if(e.type==='shakeTree')harvestEffect(c,art,e,age,quiet);
-   if((e.type==='eatBread'||e.type==='eatApple')&&age<.8){
-    const x=(p.x+.5)*T,y=(p.y+.7)*T,u=age/.8;
-    c.save();c.globalAlpha=1-u;c.strokeStyle='#d9e8b7';c.lineWidth=1.5;
-    c.beginPath();c.ellipse(x,y,9+(quiet?0:u*9),3+(quiet?0:u*3),0,0,TAU);c.stroke();
-    for(const side of [-1,1])twinkle(c,x+side*10,y-15-(quiet?0:u*20),2,'#eff2ca');c.restore();
-   }
-   if(e.type==='bread'&&age<.82){
-    const x=(p.x+.5)*T,y=(p.y-.42)*T-8*Math.min(1,age/.2);
-    craft(c,art,'bun',x,y,.85);if(age<.36)twinkle(c,x+13,y-8,2,'#ffe4a8');
-   }
-   if(e.type==='vigor'&&age<1.1){
-    const x=(p.x+.5)*T,y=(p.y-.2)*T-(quiet?0:age*16);
-    c.save();c.globalAlpha=Math.min(1,(1.1-age)*4);
-    for(const d of [-1,1]){rect(c,x+d*4-3,y-4,6,5,'#e79c86');rect(c,x+d*3-2,y,5,4,'#e79c86');}
-    rect(c,x-2,y+3,4,3,'#e79c86');rect(c,x-1,y+6,2,1,'#e79c86');rect(c,x-5,y-3,3,1,'#ffe2b7');
-    c.restore();
-   }
-   if(e.type==='grassBrush'&&age<.28){
-    const u=age/.28,[dx,dy]=DIRECTIONS[e.face],x=(e.at.x+.5)*T,y=(e.at.y+.7)*T;
-    c.save();c.globalAlpha=1-u;
-    for(const side of [-1,1]){
-     const spread=side*(quiet?8:8+u*6),travel=quiet?0:u*9,xx=x+dx*travel-dy*spread,yy=y-12+dy*travel+dx*spread;
-     rect(c,xx,yy,3,2,'#91a06c');rect(c,xx+1,yy-1,2,1,'#d4cb87');
-    }
-    c.restore();
-   }
-   if(e.type==='snip'&&age<.38){
-    const u=age/.38,[dx,dy]=DIRECTIONS[e.face],x=(e.at.x+.5)*T,y=(e.at.y+.7)*T;
-    for(let i=0;i<6;i++){
-     const side=(i-2.5)*4,xx=x+u*(dx*(6+i*2)-dy*side),yy=y+u*(dy*(6+i*2)+dx*side)-Math.sin(u*Math.PI)*(7+i%3*2);
-     rect(c,xx,yy,3,2,i%2?'#a7b774':'#6c8c57');rect(c,xx+1,yy-1,2,1,'#d4cb87');
-    }
-   }
-   if(e.type==='coin'&&age<.35){
-    const x=(e.at.x+.5)*T,y=(e.at.y+.4)*T-age*33;
-    twinkle(c,x,y,Math.max(1,5-Math.floor(age*13)),'#ffe39d');
+   if(e.type==='vigor'||e.type==='eatBread'||e.type==='eatApple'||e.type==='bread')
+    provision(c,p,e,age,quiet,(x,y)=>craft(c,art,'bun',x,y,.85));
+   if(e.type==='relicSpark')chestPrize(c,(e.at.x+.5)*T,(e.at.y+.85)*T,e.at.kind,age,quiet);
+   if(e.type==='snip'||e.type==='grassBrush'){
+    const cut=e.type==='snip',u=age/(cut?.38:.28),[dx,dy]=DIRECTIONS[e.face];
+    if(u>=0&&u<1)grassLeaves(c,(e.at.x+.5)*T,(e.at.y+.5)*T,dx,dy,u,quiet,cut);
    }
    if(e.type==='shot')slingFlight(c,e,age);
    if(e.type==='slingImpact')slingImpact(c,e,age,quiet);
