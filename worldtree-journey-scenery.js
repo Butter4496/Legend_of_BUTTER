@@ -1,3 +1,4 @@
+import {expandedCast} from './worldtree-cast-sheet.js?v=cast381';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {drawGrove} from './worldtree-groves.js?v=gather341';
 import {masonryWall} from './worldtree-environment-masonry.js?v=bloom337';
@@ -5,7 +6,7 @@ import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=round333';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
 import {banks,bankRim,localDetails,shaft} from './worldtree-fieldcraft-art.js?v=bloom337';
-import {npcFrame,residentPose,residentShadow} from './worldtree-npc-art.js?v=duels295';
+import {npcFrame,residentPose,residentShadow,conversationCel,queenCel} from './worldtree-npc-art.js?v=duels295';
 import {roadRuns,inRoadMouth} from './worldtree-passages.js?v=lane336';
 import {worldSize} from './worldtree-render-density.js?v=quality314';
 import {clearSceneryRoot} from './worldtree-field-dressing.js?v=field315';
@@ -52,7 +53,7 @@ export function slingshot(c,art,x,feet,size,side=1){
  drawWorldObject(c,art.scenery,sx+30,sy+32,38,54,-Math.round(w/2),-size,w,size);c.restore();
 }
 export function mistletoe(c,art,x,feet,size,face,clock,carrying=false){
- if(carrying&&art.npcs?.naturalWidth===1024&&art.staff){
+ if(carrying&&expandedCast(art.npcs)&&art.staff){
   npcFrame(c,art,'mistletoe',x,feet,face,null,size,clock,true);return;
  }
  function staff(){
@@ -65,9 +66,9 @@ export function mistletoe(c,art,x,feet,size,face,clock,carrying=false){
   c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   c.scale(-1,1);c.drawImage(art.staff,-12,-22,18,32);c.restore();
  }
- if(carrying&&face==='up')staff();
+ if(carrying&&art.staff&&face==='up')staff();
  npcFrame(c,art,'mistletoe',x,feet,face,null,size,clock);
- if(carrying&&face!=='up')staff();
+ if(carrying&&art.staff&&face!=='up')staff();
 }
 
 const bx=(c,x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);};
@@ -461,11 +462,9 @@ export function beyondCrowns(c,map,ground,left,top,width,height,art){
 export function erpin(c,art,x,feet,size,face,clock,role='worn',calm=0){
  size*=1.05*(art.npcLayout?.scale??1);
  const dir={down:0,left:1,right:2,up:3}[face],cell=160,foot=146;
- const idle=residentPose('erpin',clock);
- // The crown stays in her hand throughout the offer, including blinks.
- const row=role==='home'?[2,5,6][idle]
-  :role==='offer'&&calm>.60?(idle===1?7:3)
-  :[0,1,4][idle];
+ const talking=conversationCel(art,'erpin',clock);
+ const idle=talking===null?residentPose('erpin',clock):talking<3?talking:0;
+ const row=queenCel(role,calm,idle);
  residentShadow(c,x,feet,size);
  drawActorFrame(c,art.queenHome,dir*cell,row*cell,cell,cell,Math.round(x-size/2),Math.round(feet-size*foot/cell),size,size,{clock,quiet:art.actorQuiet??true,smooth:true});
 }

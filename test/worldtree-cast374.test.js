@@ -28,8 +28,8 @@ const art={npcs:image('npcs'),npcLayout:NATIVE_NPC,uros:image('uros'),
 
 test('the G pack retains every sheet name and all 496 original lossless body cells stay intact',async()=>{
  const paths=gArtPaths().filter(p=>p.startsWith('worldtree-plush/cast')).sort();
- assert.deepEqual(paths,Object.keys(sheets).map(k=>'worldtree-plush/cast'+(['pass','field','patrol'].includes(k)?378:380)+'/'+k+'.webp').sort());
- assert.equal(paths.length,14);assert.equal(Object.keys(sources).length,28);
+ assert.deepEqual(paths,Object.keys(sheets).map(k=>'worldtree-plush/cast'+(['pass','field','patrol'].includes(k)?378:381)+'/'+k+'.webp').concat('worldtree-plush/cast381/voice.webp').sort());
+ assert.equal(paths.length,15);assert.equal(Object.keys(sources).length,28);
  let cells=0;
  for(const [name,{cell,foot,cols,rows,sha256}] of Object.entries(sheets)){
   const bytes=await readFile(new URL(name+'.webp',folder));
@@ -45,7 +45,7 @@ test('the G pack retains every sheet name and all 496 original lossless body cel
 
 test('home, duel, opening and notebook requests share decoded sheets, including simultaneous warmups',async t=>{
  const downloads=[];
- const live=JSON.parse(await readFile(new URL('../cast380/atlas.json',folder))).sheets;
+ const live=JSON.parse(await readFile(new URL('../cast381/atlas.json',folder))).sheets;
  class Sheet{
   decode(){
    const key=new URL(this.src).pathname.split('/').pop().split('.')[0];

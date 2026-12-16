@@ -1,3 +1,4 @@
+import {registerCastSheet} from './worldtree-cast-sheet.js?v=cast381';
 import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=weave339';
 import {inTransit,delivered,flaskStatus} from './worldtree-relief.js?v=dungeons293';
 import {NATIVE_NPC} from './worldtree-actor-density.js?v=focus187';
@@ -10,7 +11,7 @@ import {ELIAS_SIZE} from './worldtree-elias-cells.js?v=soft332';
 
 const elias='worldtree-elias/';
 const creatures='worldtree-plush/cast378/';
-const portraits='worldtree-plush/cast380/';
+const portraits='worldtree-plush/cast381/';
 // The same decoded sheet serves home, duel and notebook poses.
 const sharedSheets={duelNpcs:'npcs',duelQueen:'queenHome',walkUros:'uros'};
 const paths={
@@ -25,7 +26,7 @@ const paths={
  relicNetiGear:elias+'neti-arena299.png',
  relicShadyGear:elias+'shady-arena299.png',
  combatFx:'worldtree-plush/overhead186/effects.png',
- npcs:portraits+'npcs.webp',
+ winterVoice:portraits+'voice.webp',npcs:portraits+'npcs.webp',
  cloudpass:elias+'journey-cloudpass.webp?v=waystone45',companions:creatures+'pass.webp',
  apothecary:elias+'journey-apothecary.webp?v=amberglass44',
  treasures:elias+'treasures.png?v=reliquary35',scenery:elias+'journey-scenery.png?v=canopies31',
@@ -42,7 +43,7 @@ const regionSheets={belitien:['town'],witchpalace:['town'],palace:['court'],chap
 const characterSheets={mistletoe:'npcs',erpin:'queenHome',royalErpin:'queenHome',eshur:'npcs',gabia:'npcs',naia:'npcs',ifrit:'npcs',posher:'npcs',wardPosher:'npcs',belita:'npcs',maison:'npcs',sari:'npcs',veroo:'npcs'};
 const siteSheets={secretBow:['foundry'],highpass:['cloudpass'],dispensary:['apothecary'],refuge:['apothecary'],ashmarket:['apothecary'],stackroom:['apothecary'],belfry:['apothecary'],loomhouse:['loomwork','mire','ghosts'],reedgate:['mire','town'],watchmere:['mire'],dyeYard:['mire'],hedgepath:['mire'],lake:['lakeside'],falls:['lakeside'],foot:['lakeside','cloudpass'],hub:['village','trail'],works:['trail','yard'],switchyard:['yard'],freightCut:['foundry'],hearth:['cavern'],basaltRun:['cavern','cloudpass'],gabiaHall:['cavern']};
 const basics=['carry','butter','treasures','scenery','craft'];
-const optional=new Set(['eliasAtlas','uros','studies','relicCast','relicNetiGear','relicShadyGear','ifritCombat',...Object.values(BOSS_WALK_SHEETS)]);
+const optional=new Set(['winterVoice','eliasAtlas','uros','studies','relicCast','relicNetiGear','relicShadyGear','ifritCombat',...Object.values(BOSS_WALK_SHEETS)]);
 export const treasureBounds=[[11,4,33,57],[3,11,58,42],[5,3,51,57],[3,6,60,44],[3,6,59,53],[2,15,60,25]];
 
 export function sceneSheets(s,scene=s.scene,opening=false){
@@ -132,12 +133,8 @@ export function createArtLibrary(look){
     if(key==='stroke'&&(sheet.naturalWidth!==extraCount*model01.cell||sheet.naturalHeight!==model01.height*4))throw Error('Invalid swing atlas');
     if(key==='passing'&&(sheet.naturalWidth!==passCount*model01.cell||sheet.naturalHeight!==model01.height*5))throw Error('Invalid G passing poses');
     if(key==='swingSteps'&&(sheet.naturalWidth!==swingSteps.poses.length*swingSteps.width||sheet.naturalHeight!==swingSteps.height*swingSteps.phases*4))throw Error('Invalid G moving swing');
-    if(key==='npcs'&&(sheet.naturalWidth!==1024||sheet.naturalHeight!==4096))throw Error('Invalid native NPC atlas');
-    if(key==='queenHome'&&(sheet.naturalWidth!==640||sheet.naturalHeight!==1440))throw Error('Invalid Erpin atlas');
-    if((key==='relicCast'||key==='uros')&&(sheet.naturalWidth!==640||sheet.naturalHeight!==960))throw Error('Invalid encounter atlas');
-    if(key==='ifritCombat'&&(sheet.naturalWidth!==640||sheet.naturalHeight!==640))throw Error('Invalid Ifrit combat atlas');
-    if(key==='walkPosher'&&(sheet.naturalWidth!==1280||sheet.naturalHeight!==640))throw Error('Invalid Posher atlas');
-    if(Object.values(BOSS_WALK_SHEETS).includes(key)&&(sheet.naturalWidth!==640||sheet.naturalHeight!==640))throw Error('Invalid boss movement atlas');
+    if(paths[key]?.startsWith(portraits))registerCastSheet(sheet,paths[key].slice(portraits.length,-5));
+    if(key==='walkOpal'&&(sheet.naturalWidth!==640||sheet.naturalHeight!==640))throw Error('Invalid boss movement atlas');
     if(key==='combatFx'&&(sheet.naturalWidth!==384||sheet.naturalHeight!==256))throw Error('Invalid combat effects atlas');
     if((key==='relicNetiGear'||key==='relicShadyGear')&&(sheet.naturalWidth!==256||sheet.naturalHeight!==128))throw Error('Invalid treasure arena props');
     const foeRows={small:6,patrols:2,companions:2}[key];
@@ -176,7 +173,12 @@ export function createArtLibrary(look){
  }
  function together(main,extra){return main||extra?Promise.all([main,extra]):null;}
  function prepare(s,opening=false){
-  return together(batch(sceneSheets(s,s.scene,opening)),environment(extras));}
+  const required=sceneSheets(s,s.scene,opening);
+  // A cold resume in a cave or a duel can receive a transmission before
+  // visiting town. Never fetch the full resident sheet for that alone.
+  const voice=art.npcs||required.includes('npcs')?extras:[...extras,'winterVoice'];
+  return together(batch(required),environment(voice));
+ }
  function prepareAll(){return together(batch(Object.keys(paths).filter(key=>!optional.has(key))),environment(extras));}
  function warm(s,scene){
   for(const key of [...sceneSheets(s,scene),'eliasAtlas']){

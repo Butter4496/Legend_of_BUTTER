@@ -21,9 +21,9 @@ for(const [version,previous] of [[377,375],[378,377]]){
 
  check('preserves all actors, direction columns and foot anchors',async()=>{
   assert.deepEqual(Object.keys(sheets).sort(),Object.keys(original).sort());
-  const files=Object.keys(sheets).map(name=>'worldtree-plush/cast'+(['pass','field','patrol'].includes(name)?378:380)+'/'+name+'.webp');
+  const files=Object.keys(sheets).map(name=>'worldtree-plush/cast'+(['pass','field','patrol'].includes(name)?378:381)+'/'+name+'.webp').concat('worldtree-plush/cast381/voice.webp');
   assert.deepEqual(gArtPaths().filter(url=>url.startsWith('worldtree-plush/cast')).sort(),files.sort());
-  assert.equal(files.length,14);
+  assert.equal(files.length,15); // 14 atlas files and the six-pose cold-start copy
   const ids=new Set(),kinds=new Set();
   let people=0,foes=0;
   for(const [name,{sha256,...layout}] of Object.entries(sheets)){

@@ -1,0 +1,36 @@
+/* Float within the measured bubble. A second line can use the entire
+   available width again below the portrait. */
+#speech [data-portrait]:not([hidden]){
+ float:left;
+ display:block;
+ width:54px;height:54px;
+ margin:1px 10px 2px -2px;
+ background:#ffe6c0;
+ box-shadow:inset 0 0 0 1px #a66b4c4f;
+ border-radius:14px;
+}
+#speech.battleVoice [data-portrait]:not([hidden]){
+ width:36px;height:36px;
+ border-radius:11px;
+ background:#644b60;
+ margin:1px 8px 1px -2px;
+}
+@media(max-height:480px),(max-width:450px){
+ #speech [data-portrait]:not([hidden]){width:44px;height:44px;margin-right:8px}
+ #speech.battleVoice [data-portrait]:not([hidden]){width:28px;height:28px;margin-right:6px}
+}
+
+#speech[data-side=edge]::before,#speech[data-side=edge]::after{display:none}
+@media(max-height:400px) and (orientation:landscape){
+ #speech:not(.battleVoice){
+  padding:4px 8px;
+  line-height:1.24;
+  border-radius:12px;
+ }
+ #speech:not(.battleVoice) .speechName{padding:0 6px;margin-bottom:0}
+ #speech:not(.battleVoice) [data-portrait]:not([hidden]){
+  width:36px;height:36px;
+  margin:1px 7px 1px 0;
+  border-radius:10px;
+ }
+}

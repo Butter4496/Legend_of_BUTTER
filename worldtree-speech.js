@@ -1,3 +1,5 @@
+import {NATIVE_NPC} from './worldtree-actor-density.js?v=focus187';
+import {speakerPortrait} from './worldtree-speaker-portrait.js?v=cast381';
 import {RELIC_DUNGEONS,relicBossPosition} from './worldtree-relic-dungeons.js?v=weave339';
 import {position,activeProp} from './worldtree-journey.js?v=shed342';
 import {SCENES} from './worldtree-journey-world.js?v=gather341';
@@ -42,7 +44,12 @@ export function telepathyRecord(s,dialogue,previous=null){
  return {...previous,remaining:Math.max(0,previous.remaining-(previous.shown?Math.max(0,s.clock-previous.at):0)),at:s.clock,shown:false};
 }
 // Feet and whole-cell height match the field renderer, including the moving cart.
-const standingActor=prop=>({x:prop.x+.5,foot:prop.y+27/32,height:(prop.kind==='erpin'?44:47)*59/64/32,remote:false});
+const heightOf=(size=46,queen=false)=>size*NATIVE_NPC.scale*(queen?1.05*146/160:NATIVE_NPC.foot/NATIVE_NPC.unit)/32;
+function standingActor(prop){
+ const queen=prop.kind==='erpin'||prop.kind==='royalErpin';
+ const size=prop.kind==='erpin'?44:queen||prop.kind==='mistletoe'?47:46;
+ return {x:prop.x+.5,foot:prop.y+27/32,height:heightOf(size,queen),remote:false};
+}
 export function speechActor(s,line){
  const room=SCENES[s.scene].relicDungeon;
  if(room?.part==='boss'&&s.relicBoss?.hp&&RELIC_DUNGEONS[room.id].boss===line.name)
@@ -52,7 +59,7 @@ export function speechActor(s,line){
  const cart=line.name==='포셔'&&aidPosition(s);
  if(cart){
   const [dx,dy]={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[cart.face];
-  return {x:cart.x+.5+(-dx*10+(dx===0?-6:0))/32,foot:cart.y+.72+(-dy*9-1)/32,height:46*59/64/32,remote:false};
+  return {x:cart.x+.5+(-dx*10+(dx===0?-6:0))/32,foot:cart.y+.72+(-dy*9-1)/32,height:heightOf(),remote:false};
  }
  if(line.name!=='겨우살이')return null;
  const p=position(s);
@@ -101,6 +108,36 @@ export function bubblePosition(actor,size,bounds,obstacles,previous){
  return best;
 }
 
+// On a low landscape screen the text may fit between the two control
+// groups without room for a 13 px tail. Reserve controls first and keep
+// the text adjacent to the speaker, with the portrait as the identifier.
+function clearCaption(actor,size,bounds,obstacles){
+ const {w,h}=size;
+ if(w>bounds.w||h>bounds.h)return null;
+ const body={x:actor.x-actor.half,y:actor.top,w:actor.half*2,h:actor.bottom-actor.top,weight:24};
+ const boxes=[body,...obstacles],padding=3;
+ const xs=new Set([0,bounds.w-w,Math.round(actor.x-w/2)]),ys=new Set([0,bounds.h-h]);
+ for(const o of boxes){
+  xs.add(Math.floor(o.x-w-padding));xs.add(Math.ceil(o.x+o.w+padding));
+  ys.add(Math.floor(o.y-h-padding));ys.add(Math.ceil(o.y+o.h+padding));
+ }
+ let best=null;
+ for(const x of xs)for(const y of ys){
+  if(x<0||y<0||x+w>bounds.w||y+h>bounds.h)continue;
+  const rect={x,y,w,h,side:'edge',tail:0};
+  let blocked=0;
+  for(const o of boxes){
+   const area=overlap(rect,o);
+   if(area&&o.fixed){blocked=Infinity;break;}
+   blocked+=area*(o.weight??10);
+  }
+  if(!Number.isFinite(blocked))continue;
+  const score=blocked+Math.abs(x+w/2-actor.x)+Math.abs(y+h-actor.top);
+  if(!best||blocked===0&&best.blocked>0||(blocked===0)===(best.blocked===0)&&score<best.score)best={...rect,blocked,score};
+ }
+ return best;
+}
+
 export function fitBubble(actor,size,bounds,obstacles,measure,previous){
  const original=bubblePosition(actor,size,bounds,obstacles,previous);
  if(original.blocked===0)return original;
@@ -109,13 +146,24 @@ export function fitBubble(actor,size,bounds,obstacles,measure,previous){
  const gap=13,widths=new Set(),fixed=obstacles.filter(o=>o.fixed);
  const add=w=>{w=Math.floor(w);if(w>=160&&w<size.w)widths.add(w);};
  add(actor.x-actor.half-gap);add(bounds.w-actor.x-actor.half-gap);
- for(const a of fixed)for(const b of fixed)if(a.x+a.w<b.x)add(b.x-a.x-a.w-gap*2);
+ for(const a of fixed)for(const b of fixed)if(a.x+a.w<b.x){
+  const clear=b.x-a.x-a.w;
+  add(clear-gap*2);add(clear-6);
+ }
+ let caption=clearCaption(actor,size,bounds,obstacles);
  for(let w=size.w-24;w>=160;w-=24)add(w);
  for(const width of [...widths].sort((a,b)=>b-a)){
-  const at=bubblePosition(actor,measure(width),bounds,obstacles,previous);
+  const smaller=measure(width);
+  if(smaller.h>bounds.h)continue;
+  // Preserve a wider readable caption if the tail would cost extra lines.
+  if(caption?.blocked===0&&smaller.h>caption.h+18)return caption;
+  const at=bubblePosition(actor,smaller,bounds,obstacles,previous);
   if(at.blocked===0)return {...at,maxWidth:width};
+  if(caption?.blocked===0)continue;
+  const fit=clearCaption(actor,smaller,bounds,obstacles);
+  if(fit&&(!caption||fit.blocked<caption.blocked))caption={...fit,maxWidth:width};
  }
- return original;
+ return caption??original;
 }
 
 // During a duel, leave the band between Butter and the boss clear. The
@@ -163,9 +211,10 @@ export function transmissionPosition(bounds,size,obstacles,previous=null,now=0){
  return null;
 }
 
-export function speechBubbles(element,field,blockers){
+export function speechBubbles(element,field,blockers,art){
+ const portrait=speakerPortrait(element.querySelector('[data-portrait]'),art,speakers);
  const layer=element.parentElement,name=element.querySelector('[data-speaker]'),voice=element.querySelector('[data-voice]'),body=element.querySelector('[data-line]');
- let record,line,transmission,caption,dirty=true,resetWidth=true,layout,side,transform='',tail='';
+ let record,line,transmission,caption,visibleControls,dirty=true,resetWidth=true,layout,side,transform='',tail='';
  const observer=new ResizeObserver(entries=>{dirty=true;if(entries.some(e=>e.target!==element))resetWidth=true;});
  for(const target of [element,layer,...blockers])observer.observe(target);
  function say(s,text,paused,presentation={}){
@@ -176,9 +225,19 @@ export function speechBubbles(element,field,blockers){
    transmission?.remaining>0?transmission.line:null:next.line;
   if(!record||record.state!==next.state||record.scene!==next.scene||line!==nextLine){
    line=nextLine;side=caption=null;
+   // Input can update dialogue between frame callbacks. Never expose a
+   // fresh line at the default origin or the previous speaker's position.
+   element.style.visibility='hidden';
    name.textContent=line?.name??'';body.textContent=line?.body??'';dirty=true;resetWidth=true;
   }
   record=next;element.hidden=!line||paused||record.waiting||record.scene!==s.scene;
+  if(portrait(s,element.hidden?null:line))dirty=resetWidth=true;
+  if(!element.hidden){
+   const mask=blockers.reduce((bits,el,i)=>el.hidden?bits:bits|(1<<i),0);
+   if(mask!==visibleControls){
+    visibleControls=mask;dirty=resetWidth=true;element.style.visibility='hidden';
+   }
+  }
  }
  function place(s,view){
   if(element.hidden||!view)return;

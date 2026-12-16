@@ -1,3 +1,4 @@
+import {expandedCast,highResolutionCast} from './worldtree-cast-sheet.js?v=cast381';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
 import {STAFF_ROW,STAFF_POSES,staffPalm} from './worldtree-resident-hands.js?v=cast380';
@@ -39,6 +40,27 @@ export function residentCel(name,clock=0){
  const breath=beat/(rhythm.period/2)%1;
  return breath>=.22&&breath<.57?3:0;
 }
+// A single greeting, a blink and a relaxed hold. Only an unscripted
+// resident may respond. Scene poses, attacks and walking keep their clocks.
+export function conversationCel(art,name,clock){
+ const voice=art.conversation;
+ if(!voice||voice.id!==name)return null;
+ const age=clock-voice.at;
+ if(age<0)return null;
+ const extra=art.actorQuiet===false;
+ if(extra&&age<.16)return age<.08?4:5;
+ if(age<1.04)return 2;
+ if(extra&&age<1.2)return age<1.12?5:4;
+ const beat=(age-1.2)%3.6;
+ if(beat>=.19&&beat<.35)return 1;
+ return extra&&beat>.8&&beat<1.68?3:0;
+}
+export function queenCel(role,calm,idle){
+ // Keep the crown in her hand for the entire offer, including the blink.
+ return role==='home'?[2,5,6][idle]
+  :role==='offer'&&calm>.60?(idle===1?7:3)
+  :[0,1,4][idle];
+}
 export function residentShadow(c,x,feet,size=52){
  c.save();
  c.fillStyle='#3d343d55';
@@ -47,7 +69,7 @@ export function residentShadow(c,x,feet,size=52){
 }
 export function residentStride(c,art,sheet,x,feet,face,step,size=46,pushing=false){
  const k=size/128;
- const bank=pushing&&sheet.naturalWidth===1280?4:0;
+ const bank=pushing&&(sheet.naturalWidth===1280||sheet.naturalWidth===2560)?4:0;
  residentShadow(c,x,feet,size*(art.npcLayout?.scale??1));
  drawActorFrame(c,sheet,(bank+facingColumn[face])*160,step*160,160,160,
   Math.round(x-80*k),Math.round(feet-134*k),160*k,160*k,
@@ -55,24 +77,34 @@ export function residentStride(c,art,sheet,x,feet,face,step,size=46,pushing=fals
 }
 export function npcFrame(c,art,name,x,feet,face,pose=null,size=46,clock=art.actorClock,staff=false){
  const layout=art.npcLayout??{cell:64,unit:64,foot:59,scale:1,smooth:false,inkSize:128};
- const expanded=layout.cell===128&&art.npcs?.naturalWidth===1024;
+ const expanded=layout.cell===128&&expandedCast(art.npcs);
  const extra=art.actorQuiet===false&&expanded;
- const cel=pose??(extra?residentCel(name,clock):residentPose(name,clock));
+ const cel=pose??(expanded?conversationCel(art,name,clock):null)??(extra?residentCel(name,clock):residentPose(name,clock));
  let row=NPC_ROWS[name]+cel%3,col=facingColumn[face]+(cel>=3?4:0);
  size*=layout.scale;
  const left=Math.round(x-size/2),top=Math.round(feet-size*layout.foot/layout.unit);
  residentShadow(c,x,feet,size);
- if(staff&&expanded&&name==='mistletoe'){
-  // Last two rows hold the staff. The palm is painted over the shaft
-  // and shares its rounded cell origin, even in the enlarged opening.
-  const index=STAFF_POSES[cel],p=staffPalm(face,index),k=size/128;
-  row=STAFF_ROW+index%2;col=facingColumn[face]+(index>=2?4:0);
+ const held=staff&&expanded&&name==='mistletoe';
+ const overCloak=held&&highResolutionCast(art.npcs);
+ const index=STAFF_POSES[cel];
+ function drawStaff(){
+  const p=staffPalm(face,index),k=size/128;
   c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   c.translate(left+(64+p.x*.963)*k,top+(118+(p.y-120)*.963)*k);
   c.scale(p.sign*k,k);c.rotate(index===2?.68:index===3?.57:.45);c.scale(-1,1);
+  if(overCloak){
+   // Mistletoe's long mantle falls behind the staff. Leave the painted
+   // fingers visible at its pivot, including in the enlarged prologue.
+   c.beginPath();c.rect(-30,-54,45,50);c.rect(-30,4,45,21);c.clip();
+  }
   c.drawImage(art.staff,-30,-54,45,79);c.restore();
+ }
+ if(held){
+  row=STAFF_ROW+index%2;col=facingColumn[face]+(index>=2?4:0);
+  if(!overCloak)drawStaff();
  }
  drawActorFrame(c,art.npcs,col*layout.cell,row*layout.cell,layout.cell,layout.cell,
   left,top,size,size,
   {clock,quiet:art.actorQuiet??true,smooth:layout.smooth,seed:NPC_ROWS[name],inkSize:layout.inkSize});
+ if(overCloak)drawStaff();
 }
