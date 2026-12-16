@@ -1,11 +1,12 @@
 // Optional in-game drawing reference. No game saves or running server.
-// node tools/worldtree-offline/cast-gallery.cjs <package-dir> [V376-source-dir]
+// node tools/worldtree-offline/cast-gallery.cjs <package-dir>
 const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process')
 const assert=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright')
+const sharp=require('sharp')
 const repo=path.resolve(__dirname,'../..'),dest=process.argv[2]
 if(!dest)throw Error('Supply a destination')
 fs.mkdirSync(dest,{recursive:true})
-const root=path.resolve(dest,'Butter-G-377-cast'),base='http://gallery.test/'
+const root=path.resolve(dest,'Butter-G-378-cast'),base='http://gallery.test/'
 const cast=[
  ['버터','hero',0],['겨우살이','npcs',24],['에슈르','npcs',27],['에르핀','erpin',0],['포셔','npcs',12],
  ['가비아','npcs',0],['나이아','npcs',3],['메죵','npcs',15],['사리','npcs',18],['베루','npcs',21],
@@ -13,23 +14,14 @@ const cast=[
  ['불효자손','field',0],['라쿤아치','field',1],['동석','field',2],['호바깅','field',3],['머곰','field',4],
  ['루파루','field',5],['드론 S형','patrol',0],['막을레용','patrol',1],['지원할레용','pass',0],['수인 광전사','pass',1]
 ]
-// Only these two overlays draw props in the gallery. Use their old grip
-// coordinates with the archived art. Allow a checkout on shallow clones.
-function originalOverlay(name){
- return process.argv[3]?fs.readFileSync(path.join(process.argv[3],name)):
-  cp.execFileSync('git',['show','07fbc5c:'+name],{cwd:repo})
-}
 async function paint(browser,edition){
  const page=await browser.newPage({offline:true})
  // Use the same sheet URLs and prop renderer as the game.
  await page.route('**/*',route=>{
   const name=new URL(route.request().url()).pathname.slice(1)
   if(!name)return route.fulfill({contentType:'text/html',body:'<!doctype html><body></body>'})
-  if(edition===374&&['worldtree-frontier-art.js','worldtree-highpass-art.js'].includes(name)){
-   return route.fulfill({body:originalOverlay(name),contentType:'text/javascript'})
-  }
   if(/^worldtree-[\w-]+\.js$/.test(name))return route.fulfill({path:path.join(repo,name)})
-  if(/^assets\/worldtree-plush\/(swish357\/G\.png|cast37[47]\/[\w-]+\.webp)$/.test(name))
+  if(/^assets\/worldtree-plush\/(swish357\/G\.png|cast37[78]\/[\w-]+\.webp)$/.test(name))
    return route.fulfill({path:path.join(repo,name)})
   return route.abort()
  })
@@ -74,7 +66,7 @@ async function paint(browser,edition){
     const arr=g.getImageData(0,0,c.width,c.height).data
     let xl=c.width,xr=0,yt=c.height,yb=0
     for(let k=3;k<arr.length;k+=4)if(arr[k]>70){let xx=(k>>2)%c.width,yy=Math.floor((k>>2)/c.width);xl=Math.min(xl,xx);xr=Math.max(xr,xx);yt=Math.min(yt,yy);yb=Math.max(yb,yy)}
-    images.push([c.toDataURL('image/webp',.947).split(',')[1],[xl,yt,xr,yb]])
+    images.push([c.toDataURL('image/png').split(',')[1],[xl,yt,xr,yb]])
    }
    vals.push(images)
   }
@@ -87,12 +79,28 @@ async function paint(browser,edition){
    assert.ok(l>0&&t>0&&r<243&&b<169&&r>l&&b>t,[cast[k][0],i,l,t,r,b])
   }
  }
- return frames.map(row=>row.map(x=>x[0]))
+ // Preserve thin strokes and colour boundaries at the native sheet resolution.
+ const images=[],bounds=[]
+ for(const row of frames){
+  images.push(await Promise.all(row.map(async ([png])=>{
+   const bytes=await sharp(Buffer.from(png,'base64')).webp({lossless:true,effort:3}).toBuffer()
+   return bytes.toString('base64')
+  })))
+  bounds.push([0,3,6,9].map(i=>row.slice(i,i+3).map(([,box])=>box)))
+ }
+ return {images,bounds}
+}
+// Both editions and all three poses share the same centre and baseline.
+function combine(views){
+ const edge=(axis,op)=>op(...views.map(b=>b[axis]))
+ return [edge(0,Math.min),edge(1,Math.min),edge(2,Math.max)+1,edge(3,Math.max)+1]
 }
 ;(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--mute-audio']})
  try{
-  const now=await paint(browser,377),prior=await paint(browser,374)
+  const current=await paint(browser,378),archived=await paint(browser,377)
+  const now=current.images,prior=archived.images
+  const bounds=current.bounds.map((actor,id)=>actor.map((views,face)=>combine([...views,...archived.bounds[id][face]])))
   assert.deepEqual(now[0],prior[0],'Butter G must remain identical')
   for(let i=1;i<cast.length;i++)assert.notEqual(now[i][0],prior[i][0],cast[i][0])
   const names=cast.map(c=>c[0])
@@ -112,6 +120,7 @@ async function paint(browser,edition){
   }
   const file=root+'.html'
   fs.writeFileSync(file,view.replace('FONTTOKEN',font.toString('base64'))
+   .replace('BOUNDSTOKEN',JSON.stringify(bounds))
    .replace('FRAMETOKEN',JSON.stringify(now)).replace('BEFORETOKEN',JSON.stringify(prior)))
   await verify(browser,file)
  }finally{await browser.close()}
@@ -156,12 +165,38 @@ async function verify(browser,file){
   assert.ok(await page.locator('.subject').evaluate(el=>el.src===source(13,2,2)))
   const box=await page.locator('dialog').boundingBox()
   assert.ok(box.height<=h&&box.width<=w)
+  // Check image extents, not the transparent canvas rectangle. A comparison
+  // might otherwise pass while clipping a hand or a staff on narrow screens.
+  const cut=await page.evaluate(()=>{
+   const failures=[]
+   for(const mode of ['solo','butter','prior'])for(const id of [1,3,7,10,13,14,19,21,23,24]){
+    for(let dir=0;dir<4;dir++){
+     num=id;f=dir;paired=mode==='butter';compare=mode==='prior';preview()
+     if(panel.scrollWidth>panel.clientWidth||panel.scrollHeight>panel.clientHeight)failures.push([mode,id,dir,'panel'])
+     for(const img of panel.querySelectorAll('figure:not([hidden]) img')){
+      const [l,t,r,b]=bounds[img===butterRef&&paired?0:id][dir]
+      const view=img.parentElement.getBoundingClientRect(),pic=img.getBoundingClientRect()
+      const x=pic.x-view.x,y=pic.y-view.y,k=pic.width/244
+      if(x+l*k<1||y+t*k<1||x+r*k>view.width-1||y+b*k>view.height-1)failures.push([mode,id,dir])
+     }
+    }
+   }
+   return failures
+  })
+  assert.deepEqual(cut,[])
   await press(page.locator('.close'))
   await page.waitForFunction(()=>document.querySelector('.toolbar .row[aria-label="자세"] button:last-child').getAttribute('aria-pressed')==='true')
   await press(page.locator('.card').first())
   assert.ok(!await pair.isVisible()&&!await ref.isVisible()&&!await compare.isVisible())
   await press(page.locator('.close'))
   await page.evaluate(()=>Promise.all([...document.querySelectorAll('.card img')].map(i=>i.decode())))
+  if(w===390){
+   await page.goto(base+'album.html#13-3-2')
+   await page.reload()
+   assert.equal(await page.locator('dialog h2').textContent(),'셰이디')
+   assert.ok(await ref.evaluate(el=>el.src===source(13,3,2,prior)))
+   assert.ok(await page.locator('.subject').evaluate(el=>el.src===source(13,3,2)))
+  }
   console.log(w,metrics,box.height,errors)
   assert.deepEqual(errors,[])
   await c.close()

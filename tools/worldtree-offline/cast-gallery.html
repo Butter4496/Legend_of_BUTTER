@@ -2,7 +2,7 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>버터의 모험 도감 · G V377</title>
+<title>버터의 모험 도감 · G V378</title>
 <style>
 @font-face{font-family:pop;src:url(data:font/woff2;base64,FONTTOKEN)}
 *{box-sizing:border-box}
@@ -28,11 +28,14 @@ h2 span{white-space:nowrap;margin-left:2px;color:#95623d;font-size:.68em}
 button{font:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .card{padding:0;display:block;width:100%;min-width:0;position:relative;background:linear-gradient(#fffdf2 0%,#fff5df 77%,#fae8be);border:1.6px solid #c99768;border-radius:21px;box-shadow:inset 0 0 0 3px #fff8e2,0 3px 0 #d4aa72}
 .card:first-child{--tone:#eac184}
-.card .pic{display:grid;place-items:center;position:relative;margin:1px auto 0;width:100%;isolation:isolate}
+.card .pic{display:grid;place-items:center;position:relative;margin:1px auto 0;width:100%;aspect-ratio:202/170;overflow:hidden;isolation:isolate}
 .pic::before{position:absolute;content:'';width:69%;aspect-ratio:1/1;left:15.5%;bottom:7%;background:var(--tone,#f6dfc6);border-radius:46% 54% 49% 51%/54% 50% 50% 46%;opacity:.50;z-index:-2}
 .pic::after{position:absolute;content:'';width:51%;left:24.5%;height:9%;bottom:8%;background:#88524836;border-radius:50%;z-index:-1}
-.pic img{transform:scale(1.212);transform-origin:50% 89%;width:100%;height:auto;display:block;z-index:1;position:relative;aspect-ratio:202/170;object-fit:contain}
-.card[data-id="14"] .pic img,.card[data-id="23"] .pic img{transform:scale(1.083)}
+/* The feet are at y=151 in the 170px canvas. Align them to the oval. */
+.pic img{position:absolute;top:86.5%;left:50%;transform:translate(-50%,-88.824%);width:121%;height:auto;display:block;z-index:1;pointer-events:none}
+.card[data-id="0"] .pic img{width:126%}
+.card[data-id="14"] .pic img{width:104%;top:82%}
+.card[data-id="23"] .pic img{width:112%;top:84%}
 .card .label{font-size:24px;display:block;margin:1px 0 12px;color:#593932;line-height:1.15;position:relative}
 .card .label:after,.card .label:before{background:#c28558;content:'';width:5px;height:5px;display:inline-block;border-radius:1px;margin:0 9px 6px;transform:rotate(45deg);opacity:.65}
 .card[data-id="0"]{border-color:#5d8c67;background:#eaf7da;box-shadow:inset 0 0 0 3px #fffadc,0 3px 0 #9eab6f}
@@ -45,17 +48,17 @@ footer small{font:500 14px system-ui;color:#dfebd1}
 .row button[aria-pressed=true]{background:#306954;color:#fff5d7;box-shadow:0 2px 0 #18443a}
 button:focus-visible{outline:3px solid #167666;outline-offset:2px}
 @media(hover:hover){.card:hover{border-color:#4b806a;transform:translateY(-2px)}}
-dialog{background:var(--paper);color:var(--walnut);border:3px solid #c89462;box-shadow:0 8px 40px #132c2899,inset 0 0 0 4px #fffdf3;padding:22px;border-radius:24px;width:min(478px,94vw);text-align:center}
+dialog{background:var(--paper);color:var(--walnut);border:3px solid #c89462;box-shadow:0 8px 40px #132c2899,inset 0 0 0 4px #fffdf3;padding:22px;border-radius:24px;width:min(594px,96vw);text-align:center}
 dialog::backdrop{background:#162f32ac;backdrop-filter:blur(2px)}
 dialog h2{justify-content:center;margin:0;color:var(--teal);font-size:26px}
 dialog h2::after,dialog h2::before{display:none}
 dialog .row{justify-content:space-evenly;margin:9px 0 0}
 dialog .row button{flex:1;padding:9px 0}
 dialog button.close{position:absolute;right:10px;top:10px;background:#f1d7aa;border:0;border-radius:50%;width:38px;height:38px;color:#684534;font-size:22px}
-dialog img{display:block;width:min(100%,51vh);margin:auto;aspect-ratio:244/170;object-fit:contain}
-.stage{position:relative;background:radial-gradient(ellipse at center,var(--tone),transparent 67%)}
-.stage button{position:absolute;top:44%;border:1px solid #be9060;background:#ffeecb;border-radius:50%;width:37px;height:37px;font-size:24px;z-index:3}
-.previous{left:0}.next{right:0}
+.switch{display:flex;align-items:center;justify-content:center;gap:12px;padding:0 33px}
+.switch button{flex:none;border:1px solid #be9060;background:#ffeecb;border-radius:50%;width:38px;height:38px;font-size:25px;line-height:1}
+.switch h2{min-width:6em;font-size:clamp(20px,5vw,27px)}
+.stage{background:radial-gradient(ellipse closest-side,var(--tone),transparent);margin-top:8px}
 .poster .toolbar{display:none}.poster .hint{display:none}.poster footer::before{content:'버터 G와 새 전신 그림 24종　·　정면'}
 @media(max-width:950px){.cards{grid-template-columns:repeat(4,1fr)}.card .label{font-size:21px}.toolbar{padding:12px}.row button{padding-inline:11px}}
 @media(max-width:700px){
@@ -69,18 +72,38 @@ dialog img{display:block;width:min(100%,51vh);margin:auto;aspect-ratio:244/170;o
 }
 @media(max-width:430px){.toolbar>.row{width:100%;justify-content:space-between}.toolbar>.row button{flex:1}.plate{font-size:11px}header h1{font-size:21px}}
 @media(max-width:356px){.crest{display:none}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.card .label{font-size:12px}}
-@media(max-height:480px) and (orientation:landscape){dialog{display:none}dialog[open]{display:grid;grid-template-columns:47% 53%;align-content:center;width:min(92vw,680px);min-height:202px}dialog h2{align-self:center}dialog .stage{grid-column:1;grid-row:1/5;align-self:center}.stage button{width:30px;height:30px;font-size:19px}.row button{font-size:15px}}
-@media(max-height:670px){dialog .row{margin-top:6px}dialog{padding:17px}dialog .row button{padding:8px 0}}
-@media(max-height:480px) and (orientation:landscape){dialog{padding:18px 24px 14px}dialog h2{font-size:22px}dialog img{width:min(100%,55vh)}dialog .row{margin-top:8px}}
-dialog [hidden]{display:none}
-.stage{display:grid;place-items:center;min-height:min(35vh,54vw,266px)}
-.bodies{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;overflow:hidden}
-.bodies img{min-width:0;margin:0}
-.stage.together .bodies{background:radial-gradient(ellipse at 24% center,#ebcf8866,transparent 47%)}
-.together img{flex:none;width:57%;margin-inline:-9%}
+dialog [hidden],dialog .stage [hidden]{display:none}
+.stage{display:flex;justify-content:center;gap:5px}
+.stage figure{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center}
+.frame{width:100%;height:min(39vh,72vw,318px);position:relative;overflow:hidden}
+.frame img{display:block;position:absolute}
+.frame::before{content:"";position:absolute;left:var(--x);top:var(--y);width:var(--span);height:calc(var(--span)*.16);transform:translate(-50%,-50%);border-radius:50%;background:#81534829}
+.together{background:#fff9e9;border:1px solid #e8cf9f;border-radius:14px;gap:0}
+.together figure{background:radial-gradient(ellipse closest-side,color-mix(in srgb,var(--tone) 69%,transparent),transparent)}
+.together figure+figure{border-left:1px dashed #dfbd91}
+.together figure:first-child{--tone:#efdcc3}
+.together.comparing figure:first-child{--tone:inherit}
+figcaption{font-size:16px;color:#785141;line-height:1.3}
+figcaption:last-child{margin-block:4px}
+figure:last-child figcaption{color:var(--teal)}
 .options{display:flex;justify-content:center;gap:6px}.options button{margin:10px 0 0;background:#fff0c1;color:var(--walnut);border:1px solid #b48c5e;border-radius:14px;padding:8px 12px;white-space:nowrap;font-size:clamp(13px,3.65vw,17px)}
 .options button[aria-pressed=true]{background:var(--teal);color:#fff5d7}
-@media(max-height:480px) and (orientation:landscape){.stage{min-height:145px}.options button{font-size:13px;margin-top:8px;padding:7px 9px}}
+@media(max-width:450px),(max-height:670px){
+ dialog{padding:14px 12px}dialog .row{margin-top:7px}dialog .row button{padding:8px 1px}
+ .options button{padding:8px;flex:1}.switch{gap:7px;padding-left:0}
+ dialog button.close{right:8px;top:13px}
+}
+@media(max-width:356px){.switch h2{font-size:18px}.options button{padding-inline:4px}}
+@media(max-height:480px) and (orientation:landscape){
+ dialog[open]{display:grid;grid-template-columns:50% 50%;align-items:center;width:min(96vw,815px);padding:13px 14px}
+ .stage{grid-column:1;grid-row:1/5;align-self:center;margin:0 8px 0 0}
+ .frame{height:min(62vh,220px)}
+ .switch{padding:0 34px 0 0;gap:6px}.switch h2{font-size:18px}
+ .switch button,dialog button.close{width:32px;height:32px}
+ dialog button.close{right:10px;top:13px}
+ .options button{font-size:13px;margin-top:8px;padding:8px 5px}
+ .row button{font-size:14px}figcaption{font-size:14px}
+}
 </style>
 <body>
 <main>
@@ -96,20 +119,29 @@ dialog [hidden]{display:none}
   </svg></div>
   <div><small>버터와 여섯 보물</small><h1>버터의 모험 도감</h1></div>
  </div>
- <div class="edition"><div class="plate">G<i></i>V377</div><div class="type">캐릭터 도감</div></div>
+ <div class="edition"><div class="plate">G<i></i>V378</div><div class="type">캐릭터 도감</div></div>
 </header>
 <div class="toolbar"></div>
 <section><h2>마을 사람과 보스<span>버터 외 14명</span></h2><div class="cards"></div></section>
 <section><h2>길에서 만나는 적<span>10종</span></h2><div class="cards"></div></section>
 <footer><span class="hint">그림을 눌러 버터나 이전 그림과 비교해 보세요.</span><small>트릭컬 리바이브 © EPID Games　·　팬게임 일러스트</small></footer>
 </main>
-<dialog aria-labelledby="focusName"><h2 id="focusName"></h2><button class="close" aria-label="닫기">×</button>
- <div class="stage"><button class="previous" aria-label="이전 인물">‹</button><div class="bodies"><img class="butterRef" alt="버터" hidden><img class="subject" alt=""></div><button class="next" aria-label="다음 인물">›</button></div>
+<dialog aria-labelledby="focusName">
+ <div class="switch">
+  <button class="previous" aria-label="이전 인물">‹</button>
+  <h2 id="focusName" aria-live="polite"></h2>
+  <button class="next" aria-label="다음 인물">›</button>
+ </div>
+ <button class="close" aria-label="닫기">×</button>
+ <div class="stage">
+  <figure hidden><div class="frame"><img class="butterRef" alt=""></div><figcaption></figcaption></figure>
+  <figure><div class="frame"><img class="subject" alt=""></div><figcaption hidden>V378</figcaption></figure>
+ </div>
  <div class="options"><button class="pair" aria-pressed="false">버터와 나란히</button>
- <button class="compare" aria-pressed="false">이전 그림과 나란히</button></div>
+ <button class="compare" aria-pressed="false">V377과 나란히</button></div>
 </dialog>
 <script>
-const names=NAMETOKEN,frames=FRAMETOKEN,prior=BEFORETOKEN
+const bounds=BOUNDSTOKEN,names=NAMETOKEN,frames=FRAMETOKEN,prior=BEFORETOKEN
 const tones=['#ebcf88','#d4dda4','#ffd599','#ffc8ba','#efbed0','#d5cbbc','#bcdeef','#d6bdb7','#c4d7cd','#d8cce4','#c2d3d1','#ffbf94','#e7bac4','#c5daeb','#d0bed9','#f4c4b4','#f0d3a6','#c0d1ad','#f4d787','#efc5ad','#b4ded9','#aadbd0','#e2c4cf','#c2d2e1','#cfc0e9']
 const faces=['정면','왼쪽','오른쪽','뒷모습'],poses=['기본','반응','행동']
 const $=s=>document.querySelector(s),panel=$('dialog'),cards=document.querySelectorAll('.cards')
@@ -128,20 +160,51 @@ function mainView(){
  setState($('.toolbar'),f,p)
  for(const [id,im] of Array.from(document.querySelectorAll('.card img')).entries())im.src=source(id,f,p)
 }
+// Ignore empty canvas margins. Use the same magnification for both
+// drawings so swapping a pose never magnifies a foot or trims a prop.
+function fit(){
+ if(!panel.open)return
+ const images=Array.from(panel.querySelectorAll('figure:not([hidden]) img'))
+ const boxes=images.map(img=>bounds[img===butterRef&&paired?0:num][f])
+ const top=Math.min(...boxes.map(b=>b[1])),bottom=Math.max(158,...boxes.map(b=>b[3]))
+ for(const [i,img] of images.entries()){
+  const [left,,right]=boxes[i]
+  img.closest('figure').style.flexGrow=right-left+20
+ }
+ const widths=images.map(img=>img.parentElement.clientWidth)
+ const h=images[0].parentElement.clientHeight
+ const k=Math.min(...boxes.map(([l,,r],i)=>(widths[i]-9)/(r-l+4)),(h-12)/(bottom-top+4),3)
+ for(const [i,img] of images.entries()){
+  const [left,,right]=boxes[i]
+  const x=(widths[i]-k*(left+right))/2,y=(h-k*(top+bottom))/2
+  img.style.width=244*k+'px';img.style.height=170*k+'px'
+  img.style.left=x+'px';img.style.top=y+'px'
+  const frame=img.parentElement.style
+  frame.setProperty('--x',x+k*122+'px')
+  frame.setProperty('--y',y+k*151+'px')
+  frame.setProperty('--span',Math.min(k*62,widths[i]*.7)+'px')
+ }
+}
+const butterRef=$('.butterRef')
+new ResizeObserver(fit).observe($('.stage'))
 function preview(){
  setState(panel,f,p);$('#focusName').textContent=names[num];const img=$('.stage .subject')
  const together=num!==0&&(paired||compare)
- const ref=$('.butterRef'),button=$('.pair')
+ const ref=butterRef,button=$('.pair')
  button.hidden=$('.compare').hidden=num===0
  button.setAttribute('aria-pressed',String(paired))
  $('.compare').setAttribute('aria-pressed',String(compare))
  $('.stage').classList.toggle('together',together)
- ref.hidden=!together
+ $('.stage').classList.toggle('comparing',compare)
+ ref.closest('figure').hidden=!together
+ $('.stage figure:last-child figcaption').hidden=!together
+ $('.stage figure:last-child figcaption').textContent=compare?'V378':names[num]
+ $('.stage figure:first-child figcaption').textContent=compare?'V377':'버터 G'
  if(together){
   ref.src=compare?source(num,f,p,prior):source(0,f,p)
   ref.alt=compare?names[num]+' 이전 그림':'버터'
  }
- img.src=source(num,f,p);img.alt=names[num]+' '+faces[f]+' '+poses[p];panel.style.setProperty('--tone',tones[num])
+ img.src=source(num,f,p);img.alt=names[num]+' '+faces[f]+' '+poses[p];panel.style.setProperty('--tone',tones[num]);fit()
 }
 for(const holder of [$('.toolbar'),panel]){
  const draw=()=>holder===panel?preview():mainView()
@@ -152,7 +215,7 @@ for(const holder of [$('.toolbar'),panel]){
 names.forEach((name,id)=>{
  const button=document.createElement('button');button.dataset.id=id;button.className='card';button.style.setProperty('--tone',tones[id])
  button.innerHTML='<span class="pic"><img alt=""></span><span class="label">'+name+'</span>'
- button.onclick=()=>{num=id;preview();panel.showModal()}
+ button.onclick=()=>{num=id;preview();panel.showModal();fit()}
  cards[Number(id>=15)].append(button)
 })
 $('.pair').onclick=()=>{paired=!paired;compare=false;preview()}
@@ -165,5 +228,11 @@ panel.addEventListener('keydown',e=>{
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();$(e.key==='ArrowLeft'?'.previous':'.next').click()}
 })
 mainView()
+// Links to a specific side-by-side view work from the offline file too.
+const link=location.hash.match(/^#(\d{1,2})-([0-3])-([0-2])$/)
+if(link&&+link[1]>0&&+link[1]<names.length){
+ compare=true;f=+link[2];p=+link[3]
+ document.querySelectorAll('.card')[+link[1]].click()
+}
 </script>
 </body></html>
