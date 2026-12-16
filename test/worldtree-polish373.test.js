@@ -106,3 +106,13 @@ test('the two road captures meet across one short overlap and are unmodified at 
  assert.equal(south[0],53);
  assert.equal(south[1][0][0],SCENES.southwall.openField.exits.city.x);
 });
+
+import {strata} from '../worldtree-strata.js';
+test('the chamber stone fills the overscan in both states, even without the optional atlas',()=>{
+ const view={x:-84,y:-239,w:1000,h:1064};
+ for(const [theme,base] of [['amethyst','#211836'],['moss','#18323d']]){
+  assert.deepEqual(pen(c=>strata(c,{},SCENES.heartwell,theme,view)),[
+   ['fillStyle',base],['fillRect',-84,-239,1000,1064]
+  ]);
+ }
+});

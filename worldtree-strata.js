@@ -2,13 +2,19 @@
 // exposed ore nearest the floor. Never paint stand-alone rocks on a path.
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
 const bases={amethyst:'#211836',shale:'#28203d',magma:'#2e152a',moss:'#18323d',clay:'#583650'};
-export function strata(c,art,map,kind){
- c.fillStyle=bases[kind];c.fillRect(0,0,800,544);
+export function strata(c,art,map,kind,view){
+ const bounds=view??{x:0,y:0,w:800,h:544};
+ c.fillStyle=bases[kind];c.fillRect(bounds.x,bounds.y,bounds.w,bounds.h);
  if(!art?.eliasAtlas?.naturalWidth)return;
  c.save();
- for(let j=-1;j<=14;j++)for(let i=-1;i<=12;i++){
+ // World-space indices keep the stone seams aligned through a camera
+ // pullback. Skip the covered centre on the overscan pass.
+ const i0=Math.floor(bounds.x/70)-1,i1=Math.ceil((bounds.x+bounds.w)/70);
+ const j0=Math.floor(bounds.y/42)-1,j1=Math.ceil((bounds.y+bounds.h)/42)+1;
+ for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
   const n=Math.imul(i+39*j+313,0x9e3779b1)>>>0;
   const x=2*(i*35+(j&1)*17+(n>>>18)%8),y=2*(j*21+6+(n>>>11)%6);
+  if(view&&x>96&&x<704&&y>96&&y<448)continue;
   const u=Math.floor(x/32),v=Math.floor(y/32);
   const cliff=[-1,0,1].some(dx=>map.tiles[v+1]?.[u+dx]==='.'||map.tiles[v]?.[u+dx]==='.');
   c.globalAlpha=cliff ? .74 : .34+(n%3)*.05;

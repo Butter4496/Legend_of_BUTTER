@@ -30,7 +30,6 @@ const tile=p=>[(p.x+.5)*T,(p.y+.5)*T];
 const feet=p=>{const q=groundPixel(p);return [q.x,q.y];};
 function piece(c,art,key,x,y,scale=1){
  if(key==='arch'&&environmentRegional(c,art,'rootArch',x,y,scale*.72))return;
- if((key==='stump'||key==='liveStump')&&environmentRegional(c,art,key==='stump'?'sleepingRoot':'liveRoot',x,y,scale))return;
  if(environmentScenery(c,art,key,x,y,scale))return;
  const i=pieces.indexOf(key),size=Math.round(96*scale);
  drawWorldObject(c,art.roots,i%4*96,Math.floor(i/4)*96,96,96,Math.round(x-size/2),Math.round(y-81*scale),size,size);
@@ -64,16 +63,35 @@ function tendril(c,points,thick,bark,glint){
  c.clip();c.beginPath();c.moveTo(...a[0]);curve(a);c.strokeStyle=glint;c.lineWidth=thick*.34;c.stroke();
  c.restore();
 }
+function ceiling(c,alive){
+ const stone=alive?'#53735d':'#803c54',light=alive?'#a4b76d':'#ce7854';
+ for(let i=0;i<9;i++){
+  const x=-40+i*109,y=i%2===0?-14:7,k=sample(i,4),flow=i%2?-1:1;
+  const pts=[[x,y],[x+flow*11,y+35],[x+flow*5,y+62],[x+flow*24,y+90],[x+flow*20,y+115],[x+flow*(37+k%13),y+138+k%39]];
+  const high=[[x+flow*16,y-162],[x-flow*8,y-83],[x-flow*10,y-51]];
+  tendril(c,[...high,...pts],13+k%8,stone,light);
+  tendril(c,[pts[2],[x-flow*5,y+82],[x-flow*17,y+91],[x-flow*26,y+117]],4,stone,light);
+ }
+}
+// Paint through the exact outer clip. Boss framing and the playable
+// silhouette stay fixed, including on a tall phone after purification.
+export function rootBeyond(c,map,art,view,alive){
+ strata(c,art,map,alive?'moss':'amethyst',view);
+ if(view.y<0||view.x<0||view.x+view.w>800)ceiling(c,alive);
+ if(map.id==='heartwell')chamberRoots(c,alive);
+ outerShade(c,view,alive);
+}
+function outerShade(c,view,alive){
+ const shade=c.createRadialGradient(400,263,268,400,263,603);
+ shade.addColorStop(0,'#15102600');
+ shade.addColorStop(1,alive?'#0e2531d9':'#150c23dc');
+ rect(c,view.x,view.y,view.w,view.h,shade);
+}
 function grotto(c,map,alive,art){
  const stone=alive?'#777a70':'#8c3d56',light=alive?'#a09a85':'#eb944c';
  strata(c,art,map,alive?'moss':'amethyst');
  const cellar=map.id==='rootCellar',arena=map.id==='heartwell';
- for(let i=0;i<9;i++){
-  const x=-40+i*109,y=i%2===0?-14:7,k=sample(i,4),flow=i%2?-1:1;
-  const pts=[[x,y],[x+flow*11,y+35],[x+flow*5,y+62],[x+flow*24,y+90],[x+flow*20,y+115],[x+flow*(37+k%13),y+138+k%39]];
-  tendril(c,pts,9+k%7,stone,light);
-  tendril(c,[pts[2],[x-flow*5,y+82],[x-flow*17,y+91],[x-flow*26,y+117]],4,stone,light);
- }
+ ceiling(c,alive);
  const land=(x,y)=>map.tiles[y]?.[x]==='.'&&!(map.id==='rootLift'&&y===8&&x>10&&x<15)&&!(map.id==='emberway'&&rootGap({x,y}));
  // Cellar courses terminate on the real edge of the floor, with each archivolt seated on its sill.
  for(let y=1;y<17;y++)for(let x=0;x<25;x++){
@@ -158,6 +176,40 @@ function growth(c,alive){
   stroke(c,[[x-7,y+1],[x-2,y-1],[x+2,y],[x+6,y-3]],shade);
  }
 }
+// Keep the centre and width of cover on the original stump cell. The
+// tapered flares share the colour and direction of the underlying roots.
+function stump(c,x,y,mirror,alive){
+ c.save();c.translate(x,y);if(mirror)c.scale(-1,1);
+ const b=brush(c),edge='#633949',pale='#ffd591';
+ b.oval(0,0,28,6,'#35223963');
+ const bark=c.createLinearGradient(-20,0,19,0);
+ bark.addColorStop(0,'#904851');bark.addColorStop(.26,'#d97c57');
+ bark.addColorStop(.56,'#ac5651');bark.addColorStop(1,'#773c4b');
+ b.path('M-19 -21Q-18 -9 -26 -2Q-25 2 -17 0L-18 3Q-10 4 -5 0Q0 3 6 1Q11 6 16 4L15 1Q21 3 25 0Q18 -7 19 -21Z',bark,edge,1.35);
+ b.path('M-14 -20Q-12 -2 -20 -1Q-6 -3 -10 -19M-5 -16Q-3 -6 -6 0Q0 -4 -1 -17M7 -18Q6 -2 14 3Q10 -6 11 -19','#f4a461');
+ b.path('M-7 -16Q-6 -6 -8 -4M4 -16Q3 -9 6 -3M15 -17Q13 -7 18 -3',null,'#6b3649',1.25);
+ b.oval(-5,-8,2.85,3.7,'#8c4651','#ef9460',.95,.27);
+ b.path('M-6 -7Q-4 -8 -5 -10',null,edge,1.25);
+ b.oval(0,-21,19.2,8.86,'#ce7650',edge,1.42);
+ b.oval(-.3,-21.5,16.8,7.48,'#f9b76a',pale,1.13);
+ b.path('M-13 -21C-9 -29 16 -26 12 -20Q8 -15 -6 -17Q-16 -20 -6 -23Q6 -25 7 -21Q6 -18 0 -20Q-3 -20 -1 -21',null,'#ac614a',1.42);
+ b.path('M-14 -16L-10 -20M12 -23L17 -25',null,'#80404a',1.15);
+ if(alive){
+  b.oval(0,-21,4.6,1.5,'#87564291');
+  b.path('M0 -21Q-1 -26 3 -31',null,'#3b6654',3);
+  b.path('M0 -22Q-1 -26 3 -31',null,'#ddec82',1.4);
+  for(const d of [-1,1]){
+   c.save();c.scale(d,1);c.translate(0,d<0?1:-2);
+   b.path('M1 -27 Q4 -36 14 -35Q12 -24 1 -27Z',d<0?'#89bc61':'#abda71','#42664e',1.14);
+   b.path('M2 -27L10 -32',null,'#f5ed98',1.1);c.restore();
+  }
+  for(const d of [-1,1]){
+   b.oval(20*d,.14,6,2.5,'#68965c','#445657',.92,-d*.22);
+   b.oval(20*d,-1,3,1.56,'#b0d865');
+  }
+ }
+ c.restore();
+}
 function stumpBed(c,x,y,dir,alive){
  oval(c,x+3,y+3,30,9,alive?'#99998465':'#95807969');
  const strands=[
@@ -167,22 +219,24 @@ function stumpBed(c,x,y,dir,alive){
  ];
  for(const [i,pts] of strands.entries())rootMass(c,pts,i===1?5:3,alive);
 }
-function wallsAndLandings(c,map,alive){
- if(map.id==='heartwell'){
-  eclipse(c,alive);
+function chamberRoots(c,alive){
   const curls=[
-   [[132,56],[183,73],[214,107],[250,117],[258,139],[283,147],[303,145]],
-   [[490,32],[485,57],[456,76],[455,91],[437,108],[416,116],[402,124]],
-   [[275,40],[306,62],[327,74],[343,102],[359,114],[377,119],[388,131]],
-   [[699,68],[647,83],[608,117],[586,128],[564,132],[552,147],[536,153]],
-   [[76,400],[109,381],[150,366],[165,346],[191,340],[207,326],[217,322]],
-   [[744,395],[696,371],[665,366],[629,341],[606,341],[588,334],[579,323]],
-   [[185,491],[220,466],[259,455],[275,430],[301,413],[313,395],[333,386]],
-   [[649,489],[615,449],[572,440],[547,414],[510,407],[487,393],[475,387]]
+   [[-91,60],[-16,38],[61,51],[132,56],[183,73],[214,107],[250,117],[258,139],[283,147],[303,145]],
+   [[591,-126],[543,-78],[493,-36],[490,32],[485,57],[456,76],[455,91],[437,108],[416,116],[402,124]],
+   [[176,-121],[220,-74],[258,-30],[275,40],[306,62],[327,74],[343,102],[359,114],[377,119],[388,131]],
+   [[897,-18],[824,25],[767,34],[699,68],[647,83],[608,117],[586,128],[564,132],[552,147],[536,153]],
+   [[-119,515],[-52,443],[12,418],[76,400],[109,381],[150,366],[165,346],[191,340],[207,326],[217,322]],
+   [[968,426],[889,408],[816,396],[744,395],[696,371],[665,366],[629,341],[606,341],[588,334],[579,323]],
+   [[69,692],[128,612],[160,548],[185,491],[220,466],[259,455],[275,430],[301,413],[313,395],[333,386]],
+   [[789,674],[744,604],[690,552],[649,489],[615,449],[572,440],[547,414],[510,407],[487,393],[475,387]]
   ];
   c.save();c.globalAlpha*=.71;
-  for(const [i,pts] of curls.entries())rootMass(c,pts,i===1||i===2?17:23,alive);
+  for(const [i,pts] of curls.entries())rootMass(c,pts,i===1||i===2?22:28,alive);
   c.restore();
+}
+function wallsAndLandings(c,map,alive){
+ if(map.id==='heartwell'){
+  eclipse(c,alive);chamberRoots(c,alive);
   stumpBed(c,272,315,1,alive);stumpBed(c,528,315,-1,alive);
  }else if(map.id==='rootLift'){
   rootMass(c,[[38,81],[88,112],[102,142],[150,151],[188,173],[218,178],[231,191]],16,alive);
@@ -215,6 +269,7 @@ function channel(c,points){
  }
 }
 export function rootFloor(c,map,art,alive){
+ c.canvas.rootAlive=alive;
  const land=grotto(c,map,alive,art),frame=banks(c,map,land,{dark:'#524a55',rock:'#77656d',lip:'#aa998c'},map.id==='rootCellar'?4:11);
  floorSkin(c,map,frame.clip,alive,art);bankRim(c,frame,alive?'#c2b99d':'#bdab9a');
  wallsAndLandings(c,map,alive);
@@ -238,6 +293,7 @@ export function rootFloor(c,map,art,alive){
    if(alive)leaf(c,x+dir*9,y+3,-dir*10,-11,'#a8b48a');
   }
  }
+ outerShade(c,{x:0,y:0,w:800,h:544},alive);
 }
 function steps(c,x,y,face){
  c.save();c.translate(x,y);c.rotate(({right:-1,left:1,down:2,up:0}[face])*Math.PI/2);
@@ -418,8 +474,8 @@ export function rootProp(c,s,art,o,x,y){
  const key={rootStump:s.root.defeated?'liveStump':'stump',rootValve:'valve',rootSpring:'spring',rootGrip:'grip',rootWinch:'winch',cellarCup:'cup',coolCup:'cup',rootRest:'cup',emberVent:'vent',heartBud:s.root.defeated?'liveBud':'bud'}[o.kind];
  if(!key)return false;
  const scale=key==='grip'?1.22:1;
- if(o.kind==='rootStump'&&o.x>12){c.save();c.translate(x,y);c.scale(-.89,.94);piece(c,art,key,0,0,scale);c.restore();}
- else if(key==='cup'&&art.eliasAtlas){
+ if(o.kind==='rootStump'){stump(c,x,y,o.x>12,s.root.defeated);return true;}
+ if(key==='cup'&&art.eliasAtlas){
   c.save();c.translate(x,y);const b=brush(c);
   b.oval(0,0,16,4,'#47395370');
   b.box(-14,-6,28,7,3,'#bdb2b3','#493651',1.5);

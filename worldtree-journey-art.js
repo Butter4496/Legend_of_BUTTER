@@ -50,7 +50,7 @@ import {slingRecoil,firingSling,slingFlight,slingImpact,openingGlint,incomingHit
 import {trailFloor,trailBeyond,trailDoor,trailProp,trailUnder} from './worldtree-trail-art.js?v=gather341';
 import {TRAILS} from './worldtree-journey-trails.js?v=gather341';
 import {bakeryFloor,villageDoor,bakeryProp,streetFront} from './worldtree-village-art.js?v=bloom337';
-import {rootScene,rootFloor,rootDoor,rootUnder,rootProp,drawUros,forkActor,rootOver} from './worldtree-roots-art.js?v=bounce356';
+import {rootScene,rootFloor,rootBeyond,rootDoor,rootUnder,rootProp,drawUros,forkActor,rootOver} from './worldtree-roots-art.js?v=bounce356';
 import {urosPosition} from './worldtree-uros.js?v=gather341';
 import {bellPair,witchScene,witchFloor,witchDoor,witchUnder,witchPerson,gatherUnder,lineInHand} from './worldtree-witch-art.js?v=carry358';
 import {shroudScene,shroudFloor,shroudDoor,shroudUnder,shroudProp,shroudOver,yarnSpool} from './worldtree-shroud-art.js?v=gather341';
@@ -387,6 +387,7 @@ export function renderer(canvas,art){
   base.setTransform(scale,0,0,scale,px,py);base.imageSmoothingEnabled=false;
   if(ground.surface)surfaceBeyond(base,m,x,y,columns,rows,art);
   else if(m.trail)trailBeyond(base,m,x,y,columns,rows,art);
+  else if(rootScene(m.id))outsideRoom(base,m,x,y,columns,rows,view=>rootBeyond(base,m,art,view,ground.rootAlive));
   else fieldBeyond(base,m,x,y,columns,rows,art);
   roomBackground(base,m,x*T-2,y*T-2,columns*T+4,rows*T+4);
   base.save();base.imageSmoothingEnabled=scale!==(ground.worldDensity??1);base.imageSmoothingQuality='high';
