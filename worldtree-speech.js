@@ -133,9 +133,39 @@ export function whisperPosition(bounds,size,obstacles){
  return null;
 }
 
+// Field transmissions read like captions. Pick a clear edge using measured
+// controls, then keep it while the camera pans. Moving hazards can vacate it
+// temporarily without consuming any of the message's reading time.
+export function transmissionPosition(bounds,size,obstacles,previous=null,now=0){
+ const {w,h}=size;
+ if(w>bounds.w||h>bounds.h)return null;
+ const safe=(x,y)=>x>=0&&x+w<=bounds.w&&y>=0&&y+h<=bounds.h&&
+  obstacles.every(o=>o.x>=x+w+4||o.x+o.w<=x-4||o.y>=y+h+4||o.y+o.h<=y-4);
+ if(previous?.w===w&&previous.h===h&&previous.x+w<=bounds.w&&previous.y+h<=bounds.h){
+  if(safe(previous.x,previous.y)){
+   if(previous.blocked===0)return previous;
+   return {x:previous.x,y:previous.y,w,h,side:'edge',tail:0,blocked:0};
+  }
+  // A passing target can vacate the margin in a few frames. Don't send a
+  // sentence to the opposite edge and back to dodge a single moving actor.
+  const since=previous.since??now;
+  if(now-since<.45)return {...previous,blocked:1,since};
+ }
+ const fixed=obstacles.filter(o=>o.fixed),xs=new Set([Math.round((bounds.w-w)/2)]);
+ const upper=[],lower=[];
+ for(const o of fixed){
+  xs.add(Math.ceil(o.x+o.w+7));xs.add(Math.floor(o.x-w-7));
+  if(o.y<bounds.h/2)upper.push(Math.ceil(o.y+o.h+7));
+  else lower.push(Math.floor(o.y-h-7));
+ }
+ const ys=[0,...upper.sort((a,b)=>a-b),Math.floor(bounds.h-h),...lower.sort((a,b)=>b-a)];
+ for(const y of ys)for(const x of xs)if(safe(x,y))return {x,y,w,h,side:'edge',tail:0,blocked:0};
+ return null;
+}
+
 export function speechBubbles(element,field,blockers){
  const layer=element.parentElement,name=element.querySelector('[data-speaker]'),voice=element.querySelector('[data-voice]'),body=element.querySelector('[data-line]');
- let record,line,transmission,dirty=true,resetWidth=true,layout,side,transform='',tail='';
+ let record,line,transmission,caption,dirty=true,resetWidth=true,layout,side,transform='',tail='';
  const observer=new ResizeObserver(entries=>{dirty=true;if(entries.some(e=>e.target!==element))resetWidth=true;});
  for(const target of [element,layer,...blockers])observer.observe(target);
  function say(s,text,paused,presentation={}){
@@ -145,7 +175,7 @@ export function speechBubbles(element,field,blockers){
   const nextLine=next.line?.name==='겨우살이'||!next.line&&!text?
    transmission?.remaining>0?transmission.line:null:next.line;
   if(!record||record.state!==next.state||record.scene!==next.scene||line!==nextLine){
-   line=nextLine;side=null;
+   line=nextLine;side=caption=null;
    name.textContent=line?.name??'';body.textContent=line?.body??'';dirty=true;resetWidth=true;
   }
   record=next;element.hidden=!line||paused||record.waiting||record.scene!==s.scene;
@@ -154,9 +184,9 @@ export function speechBubbles(element,field,blockers){
   if(element.hidden||!view)return;
   const actor=speechActor(s,line);
   if(!actor){element.style.visibility='hidden';return;}
-  const whisper=actor.remote&&(s.relicBoss?.hp>0||s.uros?.hp>0);
-  if(element.classList.contains('battleVoice')!==whisper){
-   element.classList.toggle('battleVoice',whisper);resetWidth=dirty=true;
+  const duel=actor.remote&&(s.relicBoss?.hp>0||s.uros?.hp>0);
+  if(element.classList.contains('battleVoice')!==actor.remote){
+   element.classList.toggle('battleVoice',actor.remote);resetWidth=dirty=true;
   }
   const remote=actor.remote?'전음':'';
   if(voice.textContent!==remote){voice.textContent=remote;voice.hidden=!remote;dirty=true;resetWidth=true;}
@@ -169,8 +199,8 @@ export function speechBubbles(element,field,blockers){
   }
   const project=(x,y)=>({x:x*view.tile+view.offsetX+layout.dx,y:y*view.tile+view.offsetY+layout.dy});
   const head=project(actor.x,actor.foot-actor.height),feet=project(actor.x,actor.foot);
-  // A physical voice belongs to its visible speaker. Telepathy follows Butter
-  // and remains visible; walking away does not consume or rewrite dialogue.
+  // A physical voice belongs to its visible speaker. A transmission can
+  // stay in the same margin while Butter keeps walking.
   const away=!actor.remote&&(head.x+view.tile*.57<layout.dx||head.x-view.tile*.57>layout.dx+layout.fieldW||feet.y<layout.dy||head.y>layout.dy+layout.fieldH);
   if(away){element.style.visibility='hidden';return;}
   const hero=position(s),heroHead=project(hero.x+.5,hero.y-.52);
@@ -189,7 +219,18 @@ export function speechBubbles(element,field,blockers){
    obstacles.push({x:top.x-view.tile*.57,y:top.y,w:view.tile*1.14,h:other.height*view.tile,weight:12});
   }
   const width=element.style.maxWidth;
-  const edge=whisper&&whisperPosition(layout,layout.size,obstacles);
+  if(actor.remote&&!duel){
+   for(const d of SCENES[s.scene].exits){
+    if(d.road)continue;
+    const door=project(d.x-.3,d.y-.56);
+    obstacles.push({...door,w:view.tile*1.6,h:view.tile*1.65});
+   }
+   caption=transmissionPosition(layout,layout.size,obstacles,caption,s.clock);
+   if(!caption||caption.blocked){
+    element.style.visibility='hidden';return;
+   }
+  }
+  const edge=duel?whisperPosition(layout,layout.size,obstacles):actor.remote&&caption;
   const at=edge||fitBubble({x:head.x,top:head.y,bottom:feet.y,half:view.tile*.57},layout.size,layout,obstacles,max=>{
    if(!layout.measurements.has(max)){
     element.style.maxWidth=max+'px';layout.measurements.set(max,{w:element.offsetWidth,h:element.offsetHeight});
