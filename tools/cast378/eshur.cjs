@@ -71,15 +71,18 @@ function pointer(g,x,y,gesture,back){
  g.at(x,y,()=>{
   g.path('M-23.64 -2.72L.24 -1.66L5 -2.46L5.6 1.61L2.1 1.28L-22.85 -.21Z','d49a75/8f534f',plum,1.13)
   g.path('M-5.82 -2.21L-3.99 -2.06L-3.97 1.27L-6.53 1.1Z',honey,plum,.87)
- },(gesture?16:-9)*(back?-1:1),back?-1:1,1)
- grip(g,x,y,gesture?8:-23,'fff0e3',.88)
+ },(gesture?33:-9)*(back?-1:1),back?-1:1,1)
+ grip(g,x,y,(gesture?22:-23)*(back?-1:1),'fff0e3',.94)
 }
 module.exports=function eshur(g,s){
- const {at,path,line,both,dot}=g,{back,side,gesture}=s
+ const {at,path,line}=g,{back,side,gesture}=s
  boots(g,s,'664a5c','985d59','fbd79a')
  at(side?-2:0,s.lift,()=>{
   if(!back)sweep(g,s)
-  if(!side&&!back)both(()=>at(-26,65,()=>paper(g),gesture?7:0))
+  // Tuck the near wing under the raised arm, leaving the tip of the
+  // pointer silhouetted against the wall in both front and rear views.
+  const wing=holding=>at(back?-21:-26,holding?71:65,()=>paper(g),holding?-17:0,holding?.89:1)
+  if(!side&&!back){wing(gesture);g.mirror(()=>wing(false))}
   dress(g,s,rose,'b86c64',plum,'pleat')
   path('M-14 58L-8 54L12 58L14 75L1 76L-1 73L-4 76L-14 75Z',coat)
   path('M-10 56L0 66L10 56Z',navy)
@@ -98,16 +101,17 @@ module.exports=function eshur(g,s){
    g.bead(11.29,80,1.7,honey)
   }
   if(back){
-   arm(g,14,64,26,gesture?64:76,coat,rose)
-   pointer(g,26,gesture?64:76,gesture,true)
+   const handX=gesture?35.5:34,handY=gesture?58:78
+   arm(g,14,64,handX,handY,coat,rose)
+   pointer(g,handX,handY,gesture,true)
    sweep(g,s)
   }
   else{face(g,s);bangs(g,s)}
   hat(g,s)
   if(side)at(18,66,()=>paper(g),0,-1,1)
-  if(back)both(()=>at(-21,66,()=>paper(g)))
+  if(back){wing(false);g.mirror(()=>wing(gesture))}
   else{
-   const x=side?-22:-25,y=gesture?64:76
+   const x=side?gesture?-26:-22:gesture?-29:-25,y=gesture?60:76
    arm(g,side?-1:-14,64,x,y,coat,rose)
    pointer(g,x,y,gesture,false)
   }

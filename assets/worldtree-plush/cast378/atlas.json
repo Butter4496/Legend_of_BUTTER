@@ -8,7 +8,7 @@
     "drone.cjs": "ad7d589d2c2838b02ab37c41f804c10abbeb1c8606f5928e88abbd3021cc6db1",
     "drop.cjs": "43c7717c2ac14b917acd52e1100ade0479ec7df16a08ddf49adbd15501f58efc",
     "erpin.cjs": "ad287d8e28ba520e1ec1665f20787d07870918d1091eba8985c526a920359117",
-    "eshur.cjs": "609e3262a7deebca6678d32d5c6efc88e19d9cf2c3625c9b605ce2126bb11b4c",
+    "eshur.cjs": "3b52110bca39650716e1b6ac4c40a5aac91e0ac84a78facba0a0be16887d60ca",
     "face.cjs": "ad4492c3338bdd42e16fd197fe9d257e06a99a3889d014cfb9139a84bfd9ef3a",
     "foes.cjs": "d5259799aeda17afcd96f17fc35c807f1a31642a3852c7176f6ef17414c2d8f7",
     "fork.cjs": "a8fffa0ae48a1a8211a3c5ad5449effdd3d6b5171181992f7a0c048a616771be",
@@ -50,7 +50,7 @@
         "mistletoe",
         "eshur"
       ],
-      "sha256": "0ac58d838f2c2b8dcffbfb3317ea68a2cf40282e924660b8d46901199b324def"
+      "sha256": "28a025abfebdc76273b7633d590d5b6755f0416875febe35e374e88d8548fa50"
     },
     "erpin": {
       "cell": 160,
