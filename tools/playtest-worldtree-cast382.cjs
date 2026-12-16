@@ -37,7 +37,7 @@ async function expressions(page){
   c.fillStyle='#f8e9cf';c.fillRect(0,0,1000,922)
   c.fillStyle='#264f49';c.fillRect(0,0,1000,76)
   label('마을 사람들의 표정',26,52,33,'#fff5d9')
-  c.textAlign='right';label(current?'버터 G    ·    V383':'버터 G    ·    V373 원화 복원',972,49,22,'#ffe1a1')
+  c.textAlign='right';label(current?'버터 G    ·    V384':'버터 G    ·    V373 원화 복원',972,49,22,'#ffe1a1')
   c.textAlign='center'
   const columns=[163,273,394]
   for(const x of [20,510])for(const [i,t] of ['평소','말할 때','대화창'].entries())

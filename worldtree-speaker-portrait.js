@@ -10,15 +10,22 @@ const windows={
  sari:[26,0,71],veroo:[26,0,71],ifrit:[24,-1,77],belita:[22,-2,82],
  erpin:[48,1,69],neti:[32,8,91],shady:[35,11,84],uros:[35,9,90]
 };
-// Keep the cheeks centred and leave breathing room around the brim,
-// horns and tiara. The same window follows every pose of each face.
-const homeWindows={
+// The launcher still shows the full head, including horns and hats.
+const menuWindows={
  mistletoe:[13,3,102],eshur:[18,3,92],posher:[13,4,102],
  gabia:[15,3,96],naia:[9,4,112],maison:[16,3,96],
  sari:[16,3,96],veroo:[16,3,96],ifrit:[13,4,102],belita:[16,1,96],
  erpin:[22,5,116],neti:[14,4,100],shady:[14,4,100],uros:[22,0,52]
 };
-export function speakerCell(id,s,art){
+// In a 28–54 px speech bubble, frame the eyes, cheeks and mouth. Keep
+// one square per actor through blinks, handovers and the winter call.
+const faceWindows={
+ mistletoe:[38,34,58],eshur:[30,20,61],posher:[32,22,61],
+ gabia:[33,24,57],naia:[32,24,65],maison:[29,20,69],
+ sari:[29,23,69],veroo:[29,23,69],ifrit:[30,30,62],belita:[28,21,63],
+ erpin:[44,28,70],neti:[32,23,62],shady:[31,23,61],uros:[29,9,34]
+};
+export function speakerCell(id,s,art,view='dialogue'){
  const box=windows[id];
  if(!box)return null;
  let sheet=art.npcs,unit=128,row=NPC_ROWS[id],col=0;
@@ -44,7 +51,8 @@ export function speakerCell(id,s,art){
  const key=nativeName(sheet);
  if(key==='relicCast')unit=128;
  if(key==='uros')unit=96;
- return {sheet,unit,col,row,box:key?homeWindows[id]:box};
+ const framing=view==='menu'?menuWindows:faceWindows;
+ return {sheet,unit,col,row,box:key?framing[id]:box};
 }
 export function paintSpeaker(canvas,cell){
  if(!cell||!nativeName(cell.sheet)&&!highResolutionCast(cell.sheet))return false;

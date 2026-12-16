@@ -36,8 +36,8 @@ async function meetings(){
  }
  return starts;
 }
-// Source the launcher's small portraits and chapter buttons from the same
-// cells as the live conversation. A resume must not show a different face.
+// Use the greeting cel in the launcher, with space for the full head.
+// Only the smaller in-game speech bubbles use the close-up.
 async function faces(){
  const sharp=require('sharp');
  const {speakerCell}=await import('../../worldtree-speaker-portrait.js');
@@ -48,7 +48,7 @@ async function faces(){
  const size=96,layers=[],heads={},medals={};
  async function head(id){
   art.conversation={id,at:0};
-  const {sheet,unit,row,col,box:[x,y,w]}=speakerCell(id,{scene:'hub',clock:.45},art);
+  const {sheet,unit,row,col,box:[x,y,w]}=speakerCell(id,{scene:'hub',clock:.45},art,'menu');
   const source=path.join(__dirname,'../../assets',nativeCast[nativeName(sheet)][0]);
   return sharp(source).extract({left:col*unit+x,top:row*unit+y,width:w,height:w})
    .resize(size).webp({lossless:true}).toBuffer();
