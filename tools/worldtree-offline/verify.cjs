@@ -5,6 +5,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),http
 const {once}=require('node:events');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {createServer}=require('./serve.cjs');
+const {visits}=require('./meetings.cjs');
 const folder=process.argv[2],save='butter.elias-treasures.v1',story='playtest.G.369.'+save;
 const launch={executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--mute-audio']};
 const mobile={isMobile:true,hasTouch:true,viewport:{width:844,height:322},deviceScaleFactor:1.5};
@@ -63,12 +64,22 @@ async function scenes(page,location,offline){
  for(const [id,scene] of Object.entries({
   lining:'secretShroud',bud:'witch',gold:'witch',ward2:'watchmere',neti:'relic-bow-boss',rope:'relic-rope-hall',ifrit:'relic-sword-boss',uros:'heartwell',
   erpin:'relic-crown-boss',belita:'relic-rope-boss',shady:'relic-shroud-boss',tailors:'loomhouse',cart:'ashmarket',
-  first:'southwall',sentry:'serviceHall',pass:'highpass',codex:'firstLeaf'
+  first:'southwall',sentry:'serviceHall',pass:'highpass',codex:'firstLeaf',
+  ...Object.fromEntries(visits.map(([id,,scene])=>['talk-'+id,scene]))
  })){
   if(offline)await fromCache(page,location);
   else await page.goto(location);
   await input(page,id);await play(page);
   const state=await store(page);assert.equal(state.scene,scene);
+  if(id.startsWith('talk-')){
+   const [,name]=visits.find(([key])=>'talk-'+key===id);
+   const speaker=id==='talk-garden'?'메죵':name;
+   assert.ok((await page.locator('#inspect').innerText()).includes(speaker),id+' did not offer a conversation');
+   await page.locator('#inspect').tap();
+   await page.locator('#speech [data-portrait]:visible').waitFor();
+   assert.equal(await page.locator('[data-speaker]').textContent(),speaker);
+   assert.equal((await store(page)).equipped,'staff');
+  }
   if(id==='lining'){
    await page.locator('#thumbUse').tap();
    await waitSave(page,k=>JSON.parse(g369store.getItem(k)).worn);
@@ -136,7 +147,7 @@ async function restart(){
   await scenes(page,location,true);
   assert.deepEqual(await stored(page),campaign);
   assert.equal(await page.evaluate(k=>localStorage.getItem(k),save),'unrelated');
-  console.log('Fresh browser with server stopped, deep link and 17 scene starts OK');
+  console.log('Fresh browser with server stopped, deep link and',17+visits.length,'scene starts OK');
  }finally{
   await context?.close();await stop(server);
   fs.rmSync(profile,{recursive:true,force:true});
@@ -176,6 +187,11 @@ async function interrupted(){
   await fromCache(page,location);await ready(page);
   await input(page,'story');await play(page);assert.deepEqual(await store(page),legacy);
   console.log('Original campaign recovered on clean install');
+  // This save resumes within reach of an enemy. Pause in the real menu so
+  // a slow service worker test cannot turn combat damage into a save diff.
+  await page.locator('#journal').tap();
+  await page.locator('#book[open]').waitFor();
+  assert.deepEqual(await stored(page),legacy);
   broken=true;update=true;
   const result=await page.evaluate(async()=>{
    // A new script URL avoids the browser's throttling of repeated update()
@@ -196,6 +212,7 @@ async function interrupted(){
   });
   assert.equal(result,'redundant');
   assert.deepEqual(await page.evaluate(()=>caches.keys()),installed);
+  assert.deepEqual(await stored(page),legacy);
   await fromCache(page,location);await ready(page);
   await input(page,'story');await play(page);
   assert.deepEqual(await store(page),legacy);
@@ -218,7 +235,7 @@ async function file(){
   await page.goto(location);await input(page,'story');await play(page);
   assert.deepEqual(await store(page),campaign);
   assert.deepEqual([...requests],[location]);
-  console.log('Self-contained HTML without network, 17 scenes, reward and campaign OK');
+  console.log('Self-contained HTML without network,',17+visits.length,'scenes, reward and campaign OK');
  }finally{await browser.close();}
 }
 (async()=>{

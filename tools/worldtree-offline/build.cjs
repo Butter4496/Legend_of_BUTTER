@@ -73,6 +73,8 @@ async function build(){
  const cache=path.resolve(process.argv[3]||path.join(folder,'../.butter-avif'));
  fs.mkdirSync(path.join(folder,'g'),{recursive:true});fs.mkdirSync(cache,{recursive:true});
  const files=new Map(),urls={},local={},images={},rehearsals=require('./scenes.json');
+ const {meetings,faces,controls,visits}=require('./meetings.cjs');
+ const meetingsByName=await meetings();
  const {first,ifrit}=require('../../test/fixtures/worldtree-g367-effects.json');
  const {staff:bud}=require('../../test/fixtures/worldtree-g369-swing.json');
  const {gArtPaths}=await import('../../worldtree-art-library.js');
@@ -89,15 +91,17 @@ async function build(){
   .replace(/url\(['"]?(assets\/[^'")]+)['"]?\)/g,(_,key)=>{
    const data=read(key),url=resource(data,path.extname(key));images[url]={name:key,data};return 'url('+url+')';
   });
+ const portraits=await faces(),strip=resource(portraits,'.webp');
+ images[strip]={name:'cast381/faces.webp',data:portraits};
  const menu=template('menu.html').replace(/\.\/g\/([a-z0-9]+\.webp)/g,(_,name)=>{
   const data=fs.readFileSync(path.join(__dirname,'icons',name)),url=resource(data,'.webp');
   images[url]={name,data};return url;
- });
+ }).replace('MEETING_BUTTONS',controls()).replace('MEETING_FACES',strip).replace('MEETING_SIZE',visits.length*100+'%');
  const body=book.slice(book.indexOf('<body'),book.lastIndexOf('</dialog>')+9)
   .replace(/<p><a href="worldtree-six-roots\.html">.*?<\/a><\/p>/,'');
  const head=book.slice(0,book.indexOf('<link rel="icon"')).replace(/<title>.*?<\/title>/,'<title>버터와 여섯 보물 · G V381</title>');
  const header=(links,js,resolve)=>head+links+'<style>'+css+'</style></head>\n'+body+'\n'+menu+
-  '<script>\n(()=>{\n'+js+'\nconst scenes='+inline({...rehearsals,bud,first,ifrit})+',images='+inline(urls)+';\n'+
+  '<script>\n(()=>{\n'+js+'\nconst scenes='+inline({...rehearsals,bud,first,ifrit,...meetingsByName})+',images='+inline(urls)+';\n'+
   'function artURL(key){const url=images[key.split("?")[0].replace("./assets/","")];return asset(url);}\n'+
   resolve+'\n'+template('launcher.js')+'\n})();\n</script></body></html>\n';
  const icons=[];

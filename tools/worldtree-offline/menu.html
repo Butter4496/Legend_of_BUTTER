@@ -121,6 +121,32 @@
  #menuG .device button,#menuG .device a{min-height:30px;padding-block:4px}
  #menuG .chapter{margin:7px 0 5px}
 }
+#menuG #meetG{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+#menuG #meetG button{gap:6px;padding:5px}
+#menuG #meetG strong{font-size:clamp(13px,1.83vw,16px)}
+#menuG .guest{flex:none;width:clamp(31px,5vw,44px);aspect-ratio:1;border-radius:10px;background:#f8e5c6 url(MEETING_FACES) no-repeat;background-size:MEETING_SIZE 100%;box-shadow:inset 0 0 0 1px #6e473738}
+#menuG #meetG button:nth-child(3n+2) .guest{background-color:#d9efe6}
+#menuG #meetG button:nth-child(3n+3) .guest{background-color:#f8dad2}
+@media(max-width:699px) and (min-height:479px),(max-width:539px){
+ #menuG #meetG{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #menuG #meetG strong{font-size:clamp(12px,3.55vw,16px)}
+ #menuG .guest{width:clamp(27px,9.5vw,44px)}
+}
+@media(max-width:375px),(max-height:478px) and (min-width:540px) and (max-width:699px){
+ #menuG #meetG{gap:6px}
+ #menuG #meetG button{padding:3px;gap:3px}
+ #menuG #meetG strong{font-size:12px;letter-spacing:-.04em}
+ #menuG .guest{width:26px;border-radius:7px}
+}
+@media(max-width:411px){
+ #menuG .chapter button{padding-inline:7px}
+ #menuG .chapter span{font-size:11px}
+}
+@media(min-width:700px) and (max-height:365px){
+ #menuG #meetG{gap:6px}
+ #menuG #meetG button{min-height:45px;padding-block:4px}
+ #menuG .guest{width:34px}
+}
 </style>
 <div id="menuG" role="dialog" aria-modal="true" aria-labelledby="gameName">
  <div class="folio">
@@ -129,8 +155,9 @@
    <div class="openers"><button data-start="story"><strong>새 모험 시작</strong><small>이 기기에 저장　›</small></button><button data-start="lining"><span class="medal"></span><span><strong>고요한 안감방</strong><small>감시의 눈 · 입구 복귀</small></span></button></div>
    <div class="chapter">
     <div role="group" aria-label="장면 선택">
-     <button data-group aria-controls="peopleG" aria-pressed="true">인물과 보스</button>
-     <button data-group aria-controls="combatG" aria-pressed="false">전투와 탐험</button>
+     <button data-group aria-controls="peopleG" aria-pressed="true">인물·보스</button>
+     <button data-group aria-controls="meetG" aria-pressed="false">대화</button>
+     <button data-group aria-controls="combatG" aria-pressed="false">전투·탐험</button>
     </div>
     <span>본편 저장은 그대로예요</span>
    </div>
@@ -144,6 +171,7 @@
     <button data-start="tailors"><span class="medal" style="background-image:url(./g/tailors.webp)"></span><span><strong>재봉소</strong><small>세 유령</small></span></button>
     <button data-start="cart"><span class="medal" style="background-image:url(./g/cart.webp)"></span><span><strong>포셔</strong><small>약수레 호위</small></span></button>
    </div>
+   <div class="chapters" id="meetG" hidden>MEETING_BUTTONS</div>
    <div class="chapters" id="combatG" hidden>
     <button data-start="first"><span class="medal" style="background-image:url(./g/first.webp)"></span><span><strong>첫 전투</strong><small>남쪽 성벽길</small></span></button>
     <button data-start="sentry"><span class="medal" style="background-image:url(./g/sentry.webp)"></span><span><strong>경비 드론</strong><small>지하 정비실</small></span></button>

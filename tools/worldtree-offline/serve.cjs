@@ -16,6 +16,8 @@ function createServer(folder,...older){
  // The optional comparison is independent of the game and its offline cache.
  const gallery='Butter-G-381-cast.html';
  if(fs.existsSync(path.join(folder,gallery)))add(gallery);
+ const comparison='Butter-G-381-faces.html';
+ if(fs.existsSync(path.join(folder,comparison)))add(comparison);
  for(const name of fs.readdirSync(path.join(folder,'g')))if(/^[0-9a-f]{16}\.[a-z0-9]+$/.test(name))add('g/'+name);
  // Existing tabs can finish loading their own rooms. Serve only packaged
  // static assets from prior versions and never replace a current URL.
