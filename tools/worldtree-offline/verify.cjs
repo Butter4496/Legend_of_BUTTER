@@ -21,7 +21,15 @@ const play=page=>page.locator('main[aria-busy=false]').waitFor({state:'attached'
 const store=page=>page.evaluate(k=>JSON.parse(window.g369store.getItem(k)),save);
 const stored=page=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),story);
 const waitSave=(page,cond)=>page.waitForFunction(cond,save);
-const input=async(page,id)=>page.locator('[data-start='+id+']').tap();
+const input=async(page,id)=>{
+ const button=page.locator('[data-start='+id+']');
+ if(!await button.isVisible()){
+  const panel=await button.evaluate(n=>n.closest('.chapters').id);
+  await page.locator('[data-group][aria-controls='+panel+']').tap();
+  await page.locator('[aria-pressed=true][aria-controls='+panel+']').waitFor();
+ }
+ await button.tap();
+};
 const errors=[];
 function watch(page){
  page.setDefaultTimeout(16000);
@@ -52,7 +60,11 @@ async function reward(page){
 }
 async function scenes(page,location,offline){
  const campaign=await stored(page);
- for(const [id,scene] of Object.entries({lining:'secretShroud',bud:'witch',gold:'witch',ward2:'watchmere',neti:'relic-bow-boss',rope:'relic-rope-hall',ifrit:'relic-sword-boss',uros:'heartwell'})){
+ for(const [id,scene] of Object.entries({
+  lining:'secretShroud',bud:'witch',gold:'witch',ward2:'watchmere',neti:'relic-bow-boss',rope:'relic-rope-hall',ifrit:'relic-sword-boss',uros:'heartwell',
+  erpin:'relic-crown-boss',belita:'relic-rope-boss',shady:'relic-shroud-boss',tailors:'loomhouse',cart:'ashmarket',
+  first:'southwall',sentry:'serviceHall',pass:'highpass',codex:'firstLeaf'
+ })){
   if(offline)await fromCache(page,location);
   else await page.goto(location);
   await input(page,id);await play(page);
@@ -110,7 +122,7 @@ async function restart(){
   page=watch(context.pages()[0]);
   await fromCache(page,location+'?scene=lining');await play(page);
   assert.equal((await store(page)).scene,'secretShroud');
-  for(const [id,expected] of [['first','southwall'],['ifrit','relic-sword-boss'],['neti','relic-bow-boss'],['rope','relic-rope-hall'],['uros','heartwell']]){
+  for(const [id,expected] of [['first','southwall'],['ifrit','relic-sword-boss'],['neti','relic-bow-boss'],['rope','relic-rope-hall'],['uros','heartwell'],['erpin','relic-crown-boss'],['sentry','serviceHall'],['cart','ashmarket']]){
    await fromCache(page,location+'?scene='+id);await play(page);
    assert.equal((await store(page)).scene,expected);
    if(id==='rope'){
@@ -124,7 +136,7 @@ async function restart(){
   await scenes(page,location,true);
   assert.deepEqual(await stored(page),campaign);
   assert.equal(await page.evaluate(k=>localStorage.getItem(k),save),'unrelated');
-  console.log('Fresh browser with server stopped, deep link and 8 scene starts OK');
+  console.log('Fresh browser with server stopped, deep link and 17 scene starts OK');
  }finally{
   await context?.close();await stop(server);
   fs.rmSync(profile,{recursive:true,force:true});
@@ -198,7 +210,7 @@ async function file(){
   const page=watch(await context.newPage());
   const requests=new Set();
   page.on('request',r=>{if(r.url().startsWith('http'))requests.add(r.url());});
-  await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-373-Mobile.html'),contentType:'text/html; charset=utf-8'}));
+  await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-374-Mobile.html'),contentType:'text/html; charset=utf-8'}));
   await page.goto(location);await ready(page);
   const campaign=await checkStory(page);
   await page.goto(location);await reward(page);
@@ -206,7 +218,7 @@ async function file(){
   await page.goto(location);await input(page,'story');await play(page);
   assert.deepEqual(await store(page),campaign);
   assert.deepEqual([...requests],[location]);
-  console.log('Self-contained HTML without network, 8 scenes, reward and campaign OK');
+  console.log('Self-contained HTML without network, 17 scenes, reward and campaign OK');
  }finally{await browser.close();}
 }
 (async()=>{

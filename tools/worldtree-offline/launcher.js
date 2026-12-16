@@ -21,6 +21,14 @@ function gameStore(id){
   }
  };
 }
+const groups=menu.querySelectorAll('[data-group]');
+for(const group of groups)group.onclick=()=>{
+ for(const option of groups){
+  const active=option===group;
+  option.setAttribute('aria-pressed',String(active));
+  document.getElementById(option.getAttribute('aria-controls')).hidden=!active;
+ }
+};
 for(const button of menu.querySelectorAll('[data-start]'))button.onclick=async()=>{
  const id=button.dataset.start;
  for(const b of menu.querySelectorAll('button'))b.disabled=true;
@@ -33,7 +41,7 @@ for(const button of menu.querySelectorAll('[data-start]'))button.onclick=async()
   menu.remove();
  }catch(err){
   statusLine.textContent='게임을 열 수 없어요. 연결을 확인한 뒤 다시 눌러 주세요.';
-  for(const b of menu.querySelectorAll('[data-start]'))b.disabled=false;
+  for(const b of menu.querySelectorAll('[data-start],[data-group]'))b.disabled=false;
   console.error(err);
  }
 };
