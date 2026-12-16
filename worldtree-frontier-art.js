@@ -1,3 +1,4 @@
+import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {polygon,stroke,rect} from './worldtree-fieldcraft-art.js?v=bloom337';
@@ -14,42 +15,51 @@ function jewel(c,x,y,r,bright=true){
  polygon(c,[[x,y-r*1.4],[x+r*.45,y-r*.28],[x-r*.1,y+r*.43],[x-r*.53,y]],bright?'#da6976':'#bc8993');
  rect(c,x-r*.10,y-r*.65,Math.max(1,r*.25),1,bright?'#f6c6aa':'#d4b49e');
 }
-const lifts={5:3,6:6,7:7,8:3,9:-1,10:-2,11:-5};
-function hand(face,pose){
- const d=lifts[pose]??0;
- return face==='down'?[36-d*.43,51-d*.4]:face==='left'?[34-d*.85,50-d*.43]:face==='right'?[59+d*.70,49-d*.43]:[58+d*.48,50-d*.48];
+// Palm locations in the 160 px paintings, indexed by front, left and back.
+// The thorn and flight share a grip so release cannot spawn a second weapon.
+const palms=[
+ [[63,100],[69,94],[95,97]],[[66,83],[65,83],[95,89]],
+ [[55,73],[48,74],[50,73]],[[70,102],[77,97],[90,99]],
+ [[64,93],[69,100],[93,95]],[[61,90],[75,92],[92,95]]
+];
+function hand(face,row){
+ const [x,y]=palms[row][face==='up'?2:face==='down'?0:1];
+ return [face==='right'?160-x:x,y];
+}
+function branchAngle(face,row,throwing=false){
+ const sign=face==='right'||(face==='up'&&row!==2)?1:-1;
+ return sign*(throwing?.92:row===1?.76:face==='down'?.63:.55);
 }
 export function thornfork(c,art,x,y,angle,width,tension=0){
  c.save();c.translate(x,y);c.rotate(angle);c.scale(width/96,width/96);c.translate(-46,-64);
- const pull=[44-tension*7,39+tension*10];
- stroke(c,[[19,12],pull,[67,6]],'#aa788880',1.15);
- if(art.uros?.naturalWidth===1152)c.drawImage(art.uros,0,384,96,96,0,0,96,96);
- else{
-  stroke(c,[[44,83],[46,61],[46,48],[32,34],[19,12]],'#8e7884',5);
-  stroke(c,[[44,82],[46,62],[46,48],[32,34],[19,12]],'#e7d6cb',2.6);
-  stroke(c,[[46,49],[57,34],[66,20],[67,6]],'#eadbcf',3.7);
- }
- if(tension>.35){jewel(c,pull[0],pull[1],2.5+tension);rect(c,pull[0]-1,pull[1]-1,2,1,'#ffe3ad');}c.restore();
+ const pull=[44-tension*7,39+tension*10],b=brush(c);
+ stroke(c,[[19,12],pull,[67,6]],'#bd7c91',1.25);
+ const edge='#865065';
+ // Carved ivory twigs and the garnet on the white headdress use the same light.
+ b.path('M42 85Q45 68 43 49L34 39Q27 31 19 33L26 29L17 21L25 24Q19 19 18 9Q27 12 32 24L31 17Q40 26 42 36L46 42Q54 30 50 14Q58 20 57 27Q65 17 66 4Q73 11 67 24L75 20Q71 30 62 32L58 37L68 34Q64 40 55 41L49 50L47 82L44 86Z','#ead1d2',edge,1.6);
+ b.path('M19 11Q31 16 31 27L44 45L23 22L28 24ZM46 45Q69 20 66 7Q71 18 60 30L65 28L49 45L46 70Z','#fff6e7');
+ b.path('M31 32L39 38L45 46M52 38L57 32M45 74L45 81',null,'#bc8899',1.5);
+ b.path('M41 54L50 51L49 56L42 59ZM42 68L48 66L48 70L42 72Z','#d4a06c',edge,1.3);
+ jewel(c,46,49,4.3);
+ if(tension>.35)jewel(c,pull[0],pull[1],2.5+tension);
+ c.restore();
+}
+export function frontierRow(pose,float){
+ if(float!=null)return [4,0,5,1][float];
+ if(pose>=10)return 3;
+ if(pose>=7&&pose<=8)return 2;
+ return pose===5||pose===6?1:0;
 }
 export function frontierFrame(c,art,x,feet,size,face,pose,options={}){
- const armed=options.armed!==false,clock=options.clock??0,quiet=options.quiet??true;
- if(art.uros?.naturalWidth!==1152){
-  const sx=!armed&&art.cast?.naturalWidth===256?160:face==='left'?80:0;
-  if(art.uros)c.drawImage(art.uros,pose*80,facingColumn[face]*80,80,80,Math.round(x-size/2),Math.round(feet-size*.8),size,size);
-  else c.drawImage(art.cast,sx,384,80,80,Math.round(x-size/2),Math.round(feet-size*.8),size,size);
-  return;
- }
- const k=size/96,left=Math.round(x-size*.5),top=Math.round(feet-size*86/96),[hx,hy]=hand(face,pose);
- const back=face==='up'||face==='right',angle=face==='up'?.27:face==='right'?.34:face==='left'?-.39:-.36;
- const fork=()=>thornfork(c,art,left+hx*k,top+hy*k,angle+(options.throwing?-.46:(pose===5||pose===6?-.15:0)),size*.80,options.tension??0);
- if(options.gems!==false){
-  const d=face==='left'?-1:1,time=quiet?0:clock;
-  jewel(c,x+d*(30+Math.sin(time*.9)*1.8)*k,top+(25+Math.sin(time*1.3)*2)*k,3.3*k);
-  jewel(c,x+d*(39+Math.sin(time*.8+.8)*1.4)*k,top+(39+Math.sin(time+1.6)*2.2)*k,2.4*k,false);
- }
- if(armed&&back)fork();
- drawActorFrame(c,art.uros,pose*96,facingColumn[face]*96,96,96,left,top,size,size,{clock,quiet});
- if(armed&&!back)fork();
+ if(!art.uros)return;
+ const {armed=true,clock=0,quiet=true,tension=0,throwing=false}=options;
+ const row=frontierRow(pose,options.float),k=size/144,[hx,hy]=hand(face,row);
+ const left=Math.round(x-80*k),top=Math.round(feet-134*k);
+ const fork=()=>thornfork(c,art,left+hx*k,top+hy*k,branchAngle(face,row,throwing),size*.77,tension);
+ // Keep the white hair between the viewer and the branch for a rear pose.
+ if(armed&&face==='up')fork();
+ drawActorFrame(c,art.uros,facingColumn[face]*160,row*160,160,160,left,top,160*k,160*k,{clock,quiet,smooth:true});
+ if(armed&&face!=='up')fork();
 }
 export function eclipse(c,restored){
  const x=401,y=111,r=34;
@@ -81,13 +91,18 @@ export function airborneFork(c,s,art,hero,quiet){
  const b=s.uros,pin=b?.pin;if(!pin||b.phase==='forkWind')return;
  const u=cap((s.clock-b.since)/(b.until-b.since)),at=forkPosition(s);if(!at)return;
  const p=pixel(at),h=quiet?0:Math.sin(Math.PI*u)*18;
- const scale=bossScale('uros'),seated=2.76,gripHeight=41*scale,bodyWidth=83*scale,k=bodyWidth/96;
- const [hx,hy]=hand(b.face,7),castX=(hx-48)*k,castY=(86-hy)*k;
+ const scale=bossScale('uros'),seated=2.76,gripHeight=41*scale,k=83*scale/144;
+ const release=b.phase==='forkAir',row=release?1:0,angle=branchAngle(b.face,row,release);
+ // Take the outside arc to and from the ground. A positive full turn
+ // from her left hand would swing the head of the branch across her eyes.
+ const landing=angle<0?seated-TAU:seated;
+ const [hx,hy]=hand(b.face,row),castX=(hx-80)*k;
+ const castY=(134-hy)*k+scale*(6-(quiet?0:Math.sin(s.clock*2.4)*1.5));
  let lift=gripHeight,rotation=seated,dx=-2;
  if(b.phase==='forkAir'){
-  lift=castY*(1-u)+gripHeight*u+h;dx=castX*(1-u)-2*u;rotation=-.36+(seated+.36)*u;
+  lift=castY*(1-u)+gripHeight*u+h;dx=castX*(1-u)-2*u;rotation=angle+(landing-angle)*u;
  }else if(b.phase==='forkBack'){
-  lift=gripHeight*(1-u)+castY*u+h*.5;dx=-2*(1-u)+castX*u;rotation=seated-(seated+.36)*u;
+  lift=gripHeight*(1-u)+castY*u+h*.5;dx=-2*(1-u)+castX*u;rotation=landing+(angle-landing)*u;
  }else rotation+=(quiet?0:Math.sin(s.clock*17)*.035)*(pin.hooked?.45:1);
  ring(c,p,b.phase==='forkAir'||b.phase==='forkBack'?5:4,'#846e742f');
  thornfork(c,art,p.x+dx,p.y-lift,rotation,64*scale,pin.hooked?.5:0);

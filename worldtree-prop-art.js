@@ -445,6 +445,27 @@ register('grateOpen grateShut cellarShut cellarOpen',({box,stroke,path,gem,wash}
 
 // Only these illustrations replace atlas cells. Keep transparent padding for
 // perched and suspended pieces, including the baked-in height of the spring.
+// The sleeping guardians sit in the cave wall. Keep their eyes half closed
+// and stone muted so the moving, green-eyed guardian is distinct in battle.
+register('stoneIdol',({path,stroke,oval,wash})=>{
+ const line='#514261',shade=['#d8cdd8','#978ca8','#665b7a'];
+ oval(20,36,17,2.5,'#39284066',null);
+ path('M3 27Q2 19 9 14Q14 9 23 10Q34 11 37 22Q39 33 31 36Q20 39 9 36Q3 35 3 27Z',wash(10,26,shade),line,1.05);
+ path('M6 24Q8 14 17 13Q28 11 32 19Q34 24 29 28Q26 31 21 32Q10 33 6 24Z',wash(13,20,['#f4e2d4','#cabccc','#91819d']),null);
+ stroke('M9 19Q11 15 16 15M23 13Q27 13 30 16','#fff3d7',1);
+ for(const x of [14,25]){
+  oval(x,23.3,1.3,1.7,'#57445d',null);
+  stroke('M'+(x-2.6)+' 21.5q2.5 -.5 5.2 .1','#5b465c',1.5);
+  stroke('M'+(x-2.3)+' 25l-.7 1.1m2 -.9l-.6 1.1','#bd7d88',.7);
+ }
+ stroke('M17.6 27.4Q19.5 27.9 21.4 27.4','#5f4962',1);
+ for(const x of [7,33]){
+  oval(x,33,5.7,3.6,shade,line,.95);
+  stroke('M'+(x-3)+' 32.5q1 -1.7 3.5 -1.5','#efdccf',.95);
+ }
+ path('M22 13L20 16Q19 12 16 11Q11 11 10 6Q17 5 20 11Q22 4 29 3Q28 10 23 11Z',wash(4,10,['#e3f0a2','#82bf83','#549387']),'#435765',.9);
+ stroke('M21 11Q23 8 26 6M18 11L14 8','#edec97',.74);
+});
 const bounds={
  brake:[1,3,32,21],mountainSpring:[2,14,39,24],glassCart:[2,11,33,28],
  stove:[2,4,23,23],ghostBell:[2,5,23,28],font:[1,4,23,29],fountain:[1,4,39,29],

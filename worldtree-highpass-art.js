@@ -12,7 +12,7 @@ import {SCREE,charmAnchor} from './worldtree-highpass.js?v=dungeons293';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {foePosition} from './worldtree-journey-combat.js?v=gather341';
-import {drawMonsterFrame} from './worldtree-monster-frame.js?v=bounce356';
+import {drawMonsterFrame,FOE_COLUMNS} from './worldtree-monster-frame.js?v=bounce356';
 import {CRAG_ROLLER,cragPosition} from './worldtree-crag.js?v=crag76';
 import {fieldHitAlpha,foeHitRecoil} from './worldtree-foe-hurt.js?v=combat201';
 
@@ -169,6 +169,18 @@ function axe(c,x,y,dir,phase,progress,compact=false){
  if(!rear)oval(c,1,1,2,2,'#e9c2ad');
  c.restore();
 }
+// The bead follows the crook's painted curl in each 128px cell. The caller
+// mirrors, turns and lifts this layer together with the complete body.
+const curls=[
+ [44,50],[44,48],[84,50], [45,48],[44,48],[83,49],
+ [45,49],[44,48],[83,49], [44,42],[44,41],[84,42],
+ [37,66],[29,67],[91,66], [44,47],[43,44],[83,47]
+];
+function chargedCrook(c,key,left,top,scale){
+ const [x,y]=curls[key],dx=left+x*scale,dy=top+y*scale;
+ oval(c,dx,dy,2.8,2.8,'#5b506d');oval(c,dx,dy,2.05,2.05,'#79cabc');
+ oval(c,dx-.5,dy-.6,1,1,'#ffffc8');
+}
 export function packBody(c,s,art,e,quiet){
  const age=s.clock-e.hitAt;if(!e.hp&&age>.32)return;
  const p=groundPixel(foePosition(e,s.clock)),u=cap((s.clock-e.since)/(e.until-e.since)),caster=e.kind==='wizard';
@@ -179,15 +191,17 @@ export function packBody(c,s,art,e,quiet){
  c.save();c.translate(recoil.x,recoil.y);c.globalAlpha*=e.hp?fieldHitAlpha(e,s.clock,quiet):1-cap(age/.32);
  oval(c,p.x,p.y-1,(caster?7:9)*MONSTER_SCALE,3,'#59645e55');
  const x=Math.round(p.x-size/2),y=Math.round(p.y-size*67/80-lift);
+ // The new warrior grips her own axe in every pose.
+ const painted=art.companions.naturalWidth===FOE_COLUMNS*128,separate=!caster&&!painted;
+ const charged=caster&&!e.spent&&e.hp&&e.phase!=='weave';
  const heldAxe=()=>{c.save();c.translate(p.x,p.y-lift);c.scale(MONSTER_SCALE,MONSTER_SCALE);axe(c,0,0,e.face,e.phase,u,art.companions.naturalWidth===896);c.restore();};
- drawMonsterFrame(c,art.companions,12,frame,e.spec.row*4+facingColumn[e.face],x,y,size,size,{clock:s.clock,quiet,phase:e.hp?e.phase:'gone',u,face:e.face,kind:e.kind,under:!caster&&e.face==='up'?heldAxe:null,over:!caster&&e.face!=='up'?heldAxe:null});
- if(caster){
-  c.save();c.translate(p.x,p.y-lift);c.scale(MONSTER_SCALE,MONSTER_SCALE);
-  const dx=(charmAnchor(e).x-e.p.x)*32,dy=e.phase==='weave'?-22:-21;
-  // Feather-band colours and its single recoverable bead come from the two different pieces of the outfit.
-  if(e.face!=='up'){stroke(c,[[-6,-28],[0,-27],[5,-28]],'#74958a',1.4);rect(c,2,-29,2,1,'#c87674');}
-  if(!e.spent){oval(c,dx,dy,2.6,2.6,'#6d8186');oval(c,dx-.4,dy-.5,1.6,1.6,'#c4dbc0');}
-  c.restore();
+ drawMonsterFrame(c,art.companions,12,frame,e.spec.row*4+facingColumn[e.face],x,y,size,size,{clock:s.clock,quiet,phase:e.hp?e.phase:'gone',u,face:e.face,kind:e.kind,accessory:charged?chargedCrook.bind(null,c):null,
+  under:separate&&e.face==='up'?heldAxe:null,over:separate&&e.face!=='up'?heldAxe:null});
+ if(charged&&!painted){
+  const aim=charmAnchor(e).x-e.p.x<0?-1:1,extended=frame===7||frame===8;
+  const dx=p.x+aim*(extended?19:12),dy=p.y-lift-(extended?18:frame===6?34:29);
+  oval(c,dx,dy,2.9,2.9,'#5b506d');oval(c,dx,dy,2.1,2.1,'#79cabc');
+  oval(c,dx-.5,dy-.6,1,1,'#ffffc8');
  }
  c.restore();return y+recoil.y;
 }
@@ -236,9 +250,13 @@ export function packEffects(c,s,quiet){
   if(!e.hp||e.phase!=='weave')continue;
   const other=s.foes.find(a=>a.id===e.healing&&a.hp>0);if(!other)continue;
   const a=foot(charmAnchor(e)),b=foot(foePosition(other,s.clock)),u=cap((s.clock-e.since)/(e.until-e.since));
-  const pts=[above(a,22),[(a.x+b.x)/2,(a.y+b.y)/2-18],above(b,13)];
+  // One bead pulls away from the staff, arriving at the unchanged
+  // simulation launch point before it can become a moving projectile.
+  const pull=quiet?0:1-out(cap(u/.65)),side=a.x>foot(e.p).x?1:-1;
+  const x=a.x+side*4.3*pull,y=a.y-22-7.5*pull;
+  const pts=[[x,y],[(a.x+b.x)/2,(a.y+b.y)/2-18],above(b,13)];
   c.save();c.setLineDash([3,4]);stroke(c,pts,'#779e91',1.6);c.setLineDash([]);c.restore();
-  healingBead(c,a.x,a.y-22,3+u*2);
+  healingBead(c,x,y,3+u*2);
  }
  for(const bead of s.beads??[]){
   const p=foot(bead.p),a=foot(bead.from),h=quiet?14:14+Math.sin((s.clock-bead.start)*8)*1.3;

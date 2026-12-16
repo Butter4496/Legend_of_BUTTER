@@ -2,8 +2,7 @@ import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
 
 // Whole-body frames: front, left, right, back; idle, blink, gesture.
-// Butter and Erpin retain their approved sheets. The other residents share
-// the same layout and foot anchor, including cutscenes and relief carts.
+// Residents keep their layout and foot anchor in cutscenes and duels.
 export const NPC_ROWS={gabia:0,naia:3,ifrit:6,belita:9,posher:12,maison:15,sari:18,veroo:21,mistletoe:24,eshur:27};
 // The existing whole-body poses have three cells. Give each resident a
 // different idle rhythm without moving the feet or stretching their face.
@@ -32,6 +31,13 @@ export function residentShadow(c,x,feet,size=52){
  c.fillStyle='#3d343d55';
  c.beginPath();c.ellipse(x,feet-1,size*.23,size*.058,0,0,Math.PI*2);c.fill();
  c.restore();
+}
+export function residentStride(c,art,sheet,x,feet,face,step,size=46){
+ const k=size/128;
+ residentShadow(c,x,feet,size*(art.npcLayout?.scale??1));
+ drawActorFrame(c,sheet,facingColumn[face]*160,step*160,160,160,
+  Math.round(x-80*k),Math.round(feet-134*k),160*k,160*k,
+  {clock:art.actorClock,quiet:art.actorQuiet??true,smooth:true});
 }
 export function npcFrame(c,art,name,x,feet,face,pose=null,size=46){
  const row=NPC_ROWS[name]+(pose??residentPose(name,art.actorClock));

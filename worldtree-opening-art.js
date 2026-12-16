@@ -1,3 +1,4 @@
+import {codex} from './worldtree-archive-cast.js?v=cast374';
 import {fragments} from './worldtree-interior-details.js?v=bloom337';
 import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
@@ -8,19 +9,18 @@ import {frontierFrame as frontierPose} from './worldtree-frontier-art.js?v=weave
 import {drawButter} from './worldtree-sprites.js?v=bounce356';
 import {mistletoe,scenery,twinkle} from './worldtree-journey-scenery.js?v=gather341';
 import {rect,polygon,stroke,craft} from './worldtree-fieldcraft-art.js?v=bloom337';
-import {npcFrame} from './worldtree-npc-art.js?v=duels295';
+import {npcFrame,residentStride} from './worldtree-npc-art.js?v=duels295';
 
-const W=352,H=146,TAU=Math.PI*2;
+const W=352,H=146,DENSITY=2,TAU=Math.PI*2;
 const unit=v=>Math.min(1,Math.max(0,v));
 function groundShadow(c,x,y,width){
  c.fillStyle='#53455243';c.beginPath();c.ellipse(x,y,width,3,0,0,TAU);c.fill();
 }
 function book(c,t){
  const x=202,y=105;
- polygon(c,[[x-23,y-2],[x-9,y-6],[x,y-3],[x+10,y-7],[x+22,y-3],[x+20,y+2],[x,y+5],[x-20,y+3]],'#926763','#694f51');
- polygon(c,[[x-22,y-4],[x-11,y-9],[x-4,y-8],[x,y-4],[x+7,y-9],[x+17,y-9],[x+21,y-5],[x+9,y-3],[x,y+2],[x-9,y-1]],'#e8d6a4','#a58c70');
- stroke(c,[[x-17,y-4],[x-10,y-6],[x-6,y-5]],'#b7a080');
- stroke(c,[[x+4,y-4],[x+13,y-7],[x+16,y-6]],'#bd9b7b');
+ c.save();c.translate(x,y-4);c.scale(.86,.57);
+ codex(c,0,0,.83,.14,0);
+ c.restore();
  const u=unit(t/1.35),lift=Math.sin(Math.PI*u)*10;
  if(lift>1){
   const edge=x+14-25*u;
@@ -31,10 +31,9 @@ function library(c,art,t){
  const arrival=unit((t-.40)/1.48),float=Math.round(Math.sin(t*1.65)*1.5);
  if(arrival>0){
   c.save();c.globalAlpha=.24+.76*arrival;
-  frontierPose(c,art,203,100-arrival*18+float,65,'left',arrival<.76?2:Math.floor(t*2)%2,{clock:t,quiet:false});
+  frontierPose(c,art,203,100-arrival*18+float,65,'left',arrival<.76?2:Math.floor(t*2)%2,{clock:t,quiet:art.actorQuiet});
   c.restore();
  }
- groundShadow(c,138,126,14);
  mistletoe(c,art,138,126,56,'right',t);
  book(c,t);
  for(let i=0;i<6;i++){
@@ -51,18 +50,17 @@ function fire(c,x,y,h,t){
  polygon(c,[[x-4,y],[x-4,y-6],[x-1,y-5],[x+1+sway,y-h*.69],[x+3,y-4],[x+5,y-5],[x+4,y]],'#e3a474');
  rect(c,x-2,y-3,4,3,'#f3c988');
 }
-function refugee(c,art,x,y,id,t,progress){
+function refugee(c,art,x,y,id,progress){
  if(progress>=1)return;
- const walking=progress>0,pose=walking?Math.floor(t*5)%2:0,size=id===0?31:28;
- const bob=walking&&pose?1:0;
- groundShadow(c,x,y,7);
- npcFrame(c,art,id===0?'belita':'posher',x,y-bob,'right',walking?2:0,size);
+ const size=id===0?31:28,walk=id===0?art.walkBelita:art.walkPosher;
+ if(progress>0&&walk)residentStride(c,art,walk,x,y,'right',Math.floor(progress*(id===0?18:14))%4,size);
+ else npcFrame(c,art,id===0?'belita':'posher',x,y,'right',0,size);
 }
 function street(c,art,t){
  for(const [x,y,h] of [[38,49,17],[56,54,14],[99,61,13],[238,54,16],[282,46,19],[337,42,15]])fire(c,x,y,h,t);
  const draw=unit((t-.22)/1.15),pose=draw<.6?5:draw<1?6:9;
  groundShadow(c,145,82,12);
- frontierPose(c,art,145,83+Math.round(Math.sin(t*2)*1.4),79,'right',pose,{clock:t,quiet:false});
+ frontierPose(c,art,145,83+Math.round(Math.sin(t*2)*1.4),79,'right',pose,{clock:t,quiet:art.actorQuiet});
  const fall=unit((t-1.35)/.63);
  if(fall>0&&fall<1){
   const x=161+fall*65,y=50+fall*32;
@@ -70,9 +68,9 @@ function street(c,art,t){
  }
  for(const [i,from,speed] of [[0,245,3],[1,267,2.4]]){
   const u=unit((t-(i?.25:.6))/speed);
-  refugee(c,art,from+(323-from)*u,96-8*u,i,t,u);
+  refugee(c,art,from+(323-from)*u,96-8*u,i,u);
  }
- groundShadow(c,223,126,13);mistletoe(c,art,223,126,52,'left',t);
+ mistletoe(c,art,223,126,52,'left',t);
  for(let i=0;i<5;i++){
   const step=(t*.34+i*.2)%1,xx=229+step*49,yy=108-Math.sin(step*Math.PI)*23;
   if(step>.06&&step<.92)twinkle(c,xx,yy,i%2?1:2,'#dfd8a3');
@@ -87,7 +85,7 @@ function hillside(c,art,t){
  craft(c,art,'witchGate',72,110,1.26);
  fragments(c,72,110,1.22);
  const arrival=unit((t-.1)/1.60),walking=arrival>0&&arrival<1,x=238-29*arrival,y=132-5*arrival;
- groundShadow(c,143,125,13);mistletoe(c,art,143,125,55,'right',t,true);
+ mistletoe(c,art,143,125,55,'right',t,true);
  groundShadow(c,x,y,13);drawButter(c,art.butter,x,y,'left',t,{size:55,sourceLayout:art.butterLayout,quiet:art.actorQuiet,moving:walking,stepSheet:art.steps,walkPhase:arrival*6});
  for(let i=0;i<4;i++){
   const u=(t*.10+i*.24)%1;
@@ -102,8 +100,8 @@ function storyPlate(art,part){
  if(!plates.has(atlas))plates.set(atlas,[]);
  const cached=plates.get(atlas);
  if(cached[part])return cached[part];
- const cv=document.createElement('canvas');cv.width=W;cv.height=H;
- const q=cv.getContext('2d');q.imageSmoothingEnabled=false;
+ const cv=document.createElement('canvas');cv.width=W*DENSITY;cv.height=H*DENSITY;
+ const q=cv.getContext('2d');q.scale(DENSITY,DENSITY);q.imageSmoothingEnabled=true;
  const paint=(key,x,y,k=.5)=>environmentProp(q,art,key,x,y,k);
  const floor=(name,at=0)=>{
   q.save();q.scale(.5,.5);materialFill(q,art,name,0,at*2,W*2,(H-at)*2);q.restore();
@@ -153,8 +151,9 @@ const scenes=[library,street,hillside],poster=[2.16,1.78,2.05];
 export function prologueArt(canvas,art,part,elapsed=0,quiet=false){
  const c=canvas.getContext('2d'),age=quiet?poster[part]:elapsed;
  art.actorClock=age;art.actorQuiet=quiet;
- c.imageSmoothingEnabled=false;
- if(art.eliasAtlas)c.drawImage(storyPlate(art,part),0,0);
+ c.save();c.scale(canvas.width/W,canvas.height/H);
+ c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ if(art.eliasAtlas)c.drawImage(storyPlate(art,part),0,0,W,H);
  else c.drawImage(art.opening,0,part*H,W,H,0,0,W,H);
- scenes[part](c,art,age);
+ scenes[part](c,art,age);c.restore();
 }

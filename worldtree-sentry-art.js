@@ -12,12 +12,20 @@ export function sentryUnder(c,s){
  for(const [a,v] of [[400,262],[426,282],[575,282],[659,218]]){
   b.oval(a,v,5,5,'#925452',ink,1.3);b.oval(a,v-1,3,3,on?brass:'#8ef6c1');
  }
- c.restore();
- for(const [w,h,fill]of [[28,6,ink],[24,10,ink],[24,6,'#7a7191'],[20,8,'#c6c1bf'],[18,6,'#4b405e']])
-  rect(c,x-w,y-h,w*2,2*h,fill);
+ c.translate(x,y);
+ const edge='#634359';
+ b.oval(0,5,26,6,'#4c354952');
+ b.box(-24,-6,48,15,6,'#736984',edge,1.04);
+ b.box(-24,-8,48,14,6,'#b8b5c1',edge,1.02);
+ b.box(-19,-5,38,9,4.5,'#544969',edge,.87);
+ b.path('M-20 -4Q-19 -7 -14 -7H14Q20 -7 21 -4',null,'#f8e8cb',1.22);
+ for(let i=-2;i<=2;i++)b.path('M'+(i*6-1.2)+' -3l2.4 5',null,'#897f9d',1.22);
  for(const d of [-1,1]){
-  rect(c,x+d*22-4,y-4,8,8,ink);rect(c,x+d*22-2,y-2,4,4,on?brass:'#83fbc0');
+  b.oval(d*22,0,4.65,5.3,'#b27268',edge,.97);
+  b.oval(d*22,-.6,3.44,3.95,on?'#e9a952':'#6fd6ac',edge,.8);
+  b.oval(d*22-.55,-1.8,1.65,1.45,on?'#fff4b6':'#d9f9cc');
  }
+ c.restore();
 }
 export function sentryDoor(c,s,door,locked){
  if(!door.sentry&&door.to!=='serviceHall'&&s.scene!=='serviceHall')return false;

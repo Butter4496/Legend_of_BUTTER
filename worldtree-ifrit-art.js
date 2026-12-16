@@ -25,8 +25,9 @@ export function ifritCombatFrame(c,s,b,art,x,feet,quiet,size=55){
  residentShadow(c,x,feet,55);
  const pose=ifritCombatPose(s,b),lift=ifritElevation(s,b);
  const walk=b.move&&!b.move.leap?Math.sin(clamp((s.clock-b.move.start)/b.move.duration)*Math.PI):0;
- drawActorFrame(c,art.ifritCombat,facingColumn[b.face]*128,pose*128,128,128,
-  Math.round(x-size/2),Math.round(feet-118/128*size-lift-walk),size,size,
+ const k=size/128;
+ drawActorFrame(c,art.ifritCombat,facingColumn[b.face]*160,pose*160,160,160,
+  Math.round(x-80*k),Math.round(feet-134*k-lift-walk),160*k,160*k,
   {clock:s.clock,quiet,smooth:true,inkSize:128});
  return true;
 }

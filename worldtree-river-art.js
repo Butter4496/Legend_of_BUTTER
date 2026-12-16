@@ -20,6 +20,7 @@ import {rootedScenery,twinkle} from './worldtree-journey-scenery.js?v=gather341'
 import {foePosition} from './worldtree-journey-combat.js?v=gather341';
 import {drawMonsterFrame} from './worldtree-monster-frame.js?v=bounce356';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
+import {stonePlates,mistRibbon} from './worldtree-guardian-art.js?v=cast374';
 import {stoneArmoured} from './worldtree-sluice.js?v=sluice82';
 import {fieldHitAlpha,foeHitRecoil} from './worldtree-foe-hurt.js?v=combat201';
 import {wardenArmoured,wardenOpen} from './worldtree-mist-warden.js?v=hop244';
@@ -434,28 +435,9 @@ export function fieldFoe(c,s,art,e,quiet=false){
    for(let i=0;i<5;i++){const angle=i*TAU/5;oval(c,xx+Math.cos(angle)*(8+(quiet?4:dust*9)),feet+Math.sin(angle)*3-(quiet?0:Math.sin(dust*Math.PI)*3),2,1,'#d4d1ba');}c.restore();
   }
  }
- if(e.guardian&&e.hp){
-  const shut=stoneArmoured(e),rise=(shut?9:1)*MONSTER_SCALE;
-  for(const sign of [-1,1]){
-   const px=xx+sign*(shut?14:19)*MONSTER_SCALE,py=feet-rise;
-   poly(c,[[px-5,py],[px-4,py-7],[px+1,py-10],[px+5,py-5],[px+4,py+1]],shut?'#82978b':'#9caa91','#5d756f');
-   line(c,[[px-3,py-5],[px,py-7],[px+2,py-4]],shut?'#c1c7a3':'#e2d19e');
-  }
- }
- if(e.warden&&e.hp){
-  const shut=wardenArmoured(e),r=(shut?18:23)*MONSTER_SCALE,cy=feet-12*MONSTER_SCALE-lift;
-  // The same cord/knot is visibly tied across the cloth ward. It parts in
-  // recovery; the approved character cell beneath it is drawn whole.
-  c.save();c.globalAlpha*=shut?.85:.35;
-  c.strokeStyle=shut?'#a4b8ad':'#d3dfc5';c.lineWidth=2;
-  for(const sign of [-1,1]){
-   c.beginPath();c.ellipse(xx+sign*4,cy,r,12,sign*.15,sign<0?Math.PI*.6:-Math.PI*.4,sign<0?Math.PI*1.4:Math.PI*.4);c.stroke();
-  }
-  line(c,[[xx+15,cy-2],[xx+11,cy-5],[xx+11,cy],[xx+17,cy-3],[xx+22,cy-6],[xx+22,cy],[xx+15,cy-2]],'#e7c48a',2);c.restore();
-  if(e.fooled&&e.phase==='wind'){
-   pixel(c,xx-1,cy-28,3,2,'#efe6ce');pixel(c,xx+1,cy-26,2,3,'#efe6ce');pixel(c,xx-1,cy-23,2,2,'#efe6ce');pixel(c,xx-1,cy-19,2,2,'#efe6ce');
-  }
- }
  const top=Math.round(feet-side*67/80-lift);
- drawMonsterFrame(c,art.small,12,frame,e.spec.row*4+facingColumn[e.face],Math.round(xx-side/2),top,side,side,{clock:s.clock,quiet,phase:e.hp?e.phase:'gone',u,face:e.face,kind:e.kind});c.restore();return top;
+ drawMonsterFrame(c,art.small,12,frame,e.spec.row*4+facingColumn[e.face],Math.round(xx-side/2),top,side,side,{clock:s.clock,quiet,phase:e.hp?e.phase:'gone',u,face:e.face,kind:e.kind});
+ if(e.guardian&&e.hp)stonePlates(c,xx,feet-lift,stoneArmoured(e),u,quiet);
+ if(e.warden&&e.hp)mistRibbon(c,xx,feet-lift,wardenArmoured(e),u,quiet,e.fooled&&e.phase==='wind');
+ c.restore();return top;
 }

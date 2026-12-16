@@ -40,11 +40,39 @@ function fanBlades(c,x,y,width,height,face,clock,pose){
  c.restore();
 }
 
+// Each group has front / left / rear. Reflect the entire left pose for right.
+// Keep the anticipation, impact and recoil on the game's own phase clock.
+export const FOE_COLUMNS=18;
+export function creatureKey(pose,face){
+ const action=[0,0,1,0,2,0,3,4,4,0,5,5][pose]??0;
+ return 3*action+(face==='up'?2:face==='down'?0:1);
+}
+function rotorGlints(c,key,x,y,w,h,clock){
+ if(key>=15)return;
+ const side=key%3===1,tilt=key>=3&&key<6?-1:key>=6&&key<9?1:0;
+ const spin=Math.floor(clock*15)%5*Math.PI*2/15;
+ c.save();c.translate(x+w/2,y+h/2);c.scale(w/96,h/96);
+ c.strokeStyle='#ccf3ff9e';c.lineWidth=1.15;c.lineCap='round';
+ // A bank raises the outer engine on one side and lowers the opposite.
+ for(const d of side?[1]:[-1,1]){
+  c.save();
+  c.translate(side?14:d*26,(side?0:-4)+d*tilt*(side?3:8));
+  c.rotate(tilt*.31);
+  c.beginPath();
+  for(let j=0;j<3;j++){
+   const a=spin+j*Math.PI*2/3;
+   c.moveTo(Math.cos(a)*2,Math.sin(a));c.lineTo(Math.cos(a)*7,Math.sin(a)*2.6);
+  }
+  c.stroke();c.restore();
+ }
+ c.restore();
+}
+
 export function drawMonsterFrame(c,sheet,columns,pose,row,x,y,width,height,style){
- // Old diagnostic sheets retain their original whole-cell path. The current
- // Seven painted keys replace twelve repeated slots in four direction rows.
- // Padded128px cells keep a96px unit, so shields do not shrink the body.
- if(sheet.naturalWidth!==7*128){
+ // The loading screen, old studies and test fixtures may still supply
+ // 12-slot sheets or the older seven paintings. Both keep their own layout.
+ const painted=sheet.naturalWidth===FOE_COLUMNS*128;
+ if(!painted&&sheet.naturalWidth!==7*128){
   style.under?.();drawCharacterFrame(c,sheet,columns,pose,row,x,y,width,height,style);style.over?.();return;
  }
  const {phase,u,face,kind,clock,foot=67/80}=style,m=monsterPose(phase,u,clock,face,pose);
@@ -54,14 +82,16 @@ export function drawMonsterFrame(c,sheet,columns,pose,row,x,y,width,height,style
   c.translate(anchorX,anchorY);c.rotate(m.roll);c.scale(m.x,m.y);c.translate(-anchorX,-anchorY);
   style.under?.();
   const lateral=face==='left'||face==='right',neutral=face==='up'?2:lateral?1:0;
-  const key=pose===7||pose===8?face==='up'?6:lateral?4:5:pose===6&&lateral?3:neutral;
+  const key=painted?creatureKey(pose,face):pose===7||pose===8?face==='up'?6:lateral?4:5:pose===6&&lateral?3:neutral;
   const species=kind==='drone'?0:Math.floor(row/4);
   c.save();
   try{
    if(face==='right'){c.translate(2*anchorX,0);c.scale(-1,1);}
-   drawCharacterFrame(c,sheet,7,key,species,x-width/6,y-height/6,width*4/3,height*4/3,{clock,quiet:style.quiet,smooth:true});
+   drawCharacterFrame(c,sheet,painted?FOE_COLUMNS:7,key,species,x-width/6,y-height/6,width*4/3,height*4/3,{clock,quiet:style.quiet,smooth:true});
+   if(painted&&kind==='drone'&&!style.quiet)rotorGlints(c,key,x,y,width,height,clock);
+   if(painted)style.accessory?.(key,x-width/6,y-height/6,width/96);
   }finally{c.restore();}
-  if(kind==='drone')fanBlades(c,x,y,width,height,face,clock,pose);
+  if(!painted&&kind==='drone')fanBlades(c,x,y,width,height,face,clock,pose);
   style.over?.();
  }finally{c.restore();}
 }

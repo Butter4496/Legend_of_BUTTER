@@ -446,9 +446,9 @@ export function relicBossArt(c,s,map,art,treasure,quiet){
    npcFrame(c,{npcs:art.duelNpcs,npcLayout,actorClock,actorQuiet},id==='sword'?'ifrit':'belita',x,feet,b.face,pose,55);
   }
  }else if(id==='crown'&&art.duelQueen){
-  const size=53*(art.npcLayout?.scale??1),row=wind||striking?8:3+residentPose('erpin',s.clock);
+  const size=53*(art.npcLayout?.scale??1),row=wind||striking?8:[0,1,4][residentPose('erpin',s.clock)];
   residentShadow(c,x,feet,size);
-  drawActorFrame(c,art.duelQueen,facingColumn[b.face]*64,row*64,64,64,Math.round(x-size/2),Math.round(feet-size*59/64),size,size,{clock:s.clock,quiet});
+  drawActorFrame(c,art.duelQueen,facingColumn[b.face]*160,row*160,160,160,Math.round(x-size/2),Math.round(feet-size*146/160),size,size,{clock:s.clock,quiet,smooth:true});
  }
  c.restore();
 }

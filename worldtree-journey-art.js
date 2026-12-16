@@ -531,7 +531,7 @@ export function renderer(canvas,art){
     if(e.phase==='tumble'){c.save();tumblePose(c,e,where,s.clock,quiet);fieldFoe(c,s,art,e,quiet);c.restore();}
     else top=fieldFoe(c,s,art,e,quiet);
     if(e.hp&&Number.isFinite(top))foeMarks.push({e,where,top});
-    awarenessMark(c,s,e,where);
+    awarenessMark(c,s,e,where,top,quiet,p);
     if(staffCounterCue(e,s.clock))catchMark(c,where,e.face);
     if(slingOpening(e))openingGlint(c,groundPixel(where),e.face,(s.clock-e.since)/(e.until-e.since),quiet);
    }});

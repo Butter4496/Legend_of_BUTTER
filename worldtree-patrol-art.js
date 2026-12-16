@@ -7,7 +7,7 @@ import {groundPixel} from './worldtree-patrol.js?v=volley252';
 import {foePosition} from './worldtree-journey-combat.js?v=gather341';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {drawMonsterFrame} from './worldtree-monster-frame.js?v=bounce356';
-import {stroke,polygon} from './worldtree-fieldcraft-art.js?v=bloom337';
+import {sentryPlates} from './worldtree-guardian-art.js?v=cast374';
 import {fieldHitAlpha,foeHitRecoil} from './worldtree-foe-hurt.js?v=combat201';
 import {PATROL_FOOT,PATROL_SIZE,droneLift,droneFrame,droneImpactPoint} from './worldtree-patrol-geometry.js?v=volley252';
 
@@ -49,15 +49,7 @@ export function patrolBody(c,s,art,e,quiet){
  oval(c,p.x,p.y-1,(drone?10:9)*MONSTER_SCALE,3,'#51485148');
  const top=drone?frame.y:Math.round(p.y+dy-lift-size*PATROL_FOOT);
  drawMonsterFrame(c,art.patrols,12,pose,row+facingColumn[e.face],drone?frame.x:Math.round(p.x+dx-size/2),top,size,size,{clock:t,quiet,phase:e.hp?e.phase:'gone',u,face:e.face,kind:e.kind,foot:drone?.5:PATROL_FOOT});
- if(e.sentry&&e.hp){
-  c.save();c.translate(p.x,p.y-lift);c.scale(MONSTER_SCALE,MONSTER_SCALE);
-  const closed=sentryArmoured(e),reach=closed?13:21,yy=-19;
-  for(const side of [-1,1]){
-   const xx=side*reach;polygon(c,[[xx-side*3,yy-8],[xx+side*4,yy-5],[xx+side*5,yy+9],[xx-side*3,yy+7]],'#657b77','#48555a');
-   stroke(c,[[xx,yy-6],[xx+side*2,yy+5]],closed?'#c5ac85':'#c9d9ac',2);
-  }
-  oval(c,0,yy+1,closed?2:3,2,closed?'#b56f69':'#e7eab8');c.restore();
- }
+ if(e.sentry&&e.hp)sentryPlates(c,frame.x+size/2,frame.y+size/2,sentryArmoured(e),u,quiet);
  c.restore();return top+recoil.y;
 }
 export function patrolEffects(c,s,quiet){

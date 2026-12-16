@@ -1,3 +1,4 @@
+import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {sidePrize} from './worldtree-reward-art.js?v=ink368';
 import {lockClick} from './worldtree-device-art.js?v=ink368';
 import {glint,honey,mint,rose,settle,unit,oval,wash} from './worldtree-effect-ink.js?v=ink368';
@@ -6,7 +7,7 @@ import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
 import {environmentScenery} from './worldtree-environment-art.js?v=petal334';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=petal334';
 import {drawWorldObject} from './worldtree-object-ink.js?v=round333';
-import {npcFrame} from './worldtree-npc-art.js?v=duels295';
+import {npcFrame,residentStride} from './worldtree-npc-art.js?v=duels295';
 import {banks,bankRim,polygon,rect,sample,stroke,sideDoor} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {towards} from './worldtree-facing.js?v=turn11';
 import {aidPosition,delivered,flaskStatus,CLINIC_UNBAR_SECONDS} from './worldtree-relief.js?v=dungeons293';
@@ -140,16 +141,56 @@ export function pharmacyDoor(c,s,art,e,locked){
 function posher(c,art,face,pose,x,y){
  npcFrame(c,art,'posher',x,y,face,pose);
 }
+function medicineCart(c,x,y,face,spin){
+ c.save();c.translate(x,y);
+ const b=brush(c),profile=face==='left'||face==='right',edge='#6d4255';
+ if(face==='left')c.scale(-1,1);
+ b.oval(0,0,15,3.3,'#4e324647');
+ if(profile){
+  b.path('M-6 -10L-15 -16L-21 -16',null,edge,3);
+  b.path('M-6 -10L-15 -16L-21 -16',null,'#e4ae76',1.33);
+ }
+ // The medicine sits in a low padded tray below the pusher's chin.
+ for(let i=-1;i<=1;i++){
+  c.save();c.translate(i*9,-16+(i===0?1:0));
+  c.rotate(i*.075);
+  b.box(-2.18,-7,4.36,4,.93,'#eab375',edge,.8);
+  b.box(-2.84,-5.4,5.68,2.2,1.09,'#f9d49a',edge,.83);
+  b.oval(0,1,4.51,5,'#f6d8bb',edge,1);
+  b.oval(0,1.55,3.96,3.97,i?'#d25063':'#925990');
+  b.oval(-1.6,-1,1.28,1.7,'#fff2cd');
+  b.path('M.6 3L2.9 1.6',null,'#ffbe8d',1.1);
+  c.restore();
+ }
+ b.box(-14.6,-14,29.2,10,2.65,'#9a5463',edge,.99);
+ b.box(-14.25,-13,28.5,3.1,1.6,'#ffca82',edge,.74);
+ b.box(-13.6,-9.65,27.2,3.4,1.5,'#db906d',null);
+ b.path('M0 -13L3 -10L0 -6L-3 -10Z','#ffde91',edge,.8);
+ for(const d of [-1,1]){
+  c.save();c.translate(d*(profile?8.25:12),-3.8);
+  if(!profile)c.scale(.62,1);
+  b.oval(0,0,4.6,4.6,'#715263',edge,.9);
+  b.oval(0,-.2,3.1,3.1,'#ca9477',edge,.78);
+  c.rotate(spin);
+  b.path('M-2.7 0H2.7M0 -2.7V2.7',null,'#ffe396',.88);
+  b.oval(0,0,1.41,1.41,'#efb667',edge,.65);
+  c.restore();
+ }
+ c.restore();
+}
 export function reliefCart(c,s,art,quiet){
  const at=aidPosition(s);if(!at)return;
  const [x,y]=xy(at.x,at.y),[dx,dy]={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[at.face];
  const push=at.moving&&!quiet,phase=push?Math.floor((s.relief.at+s.relief.u)*3)%3:0;
- const cx=x+dx*7,cy=y+dy*5,px=x-dx*10+(dx===0?-6:0),py=y-dy*9-1;
- const drawCart=()=>{
-  pharmacyPiece(c,art,at.face,cx,cy+(phase===1?1:0),.70);
-  if(at.moving){const a=(s.relief.at+s.relief.u)*7;const ax=cx+(dx?dx*3:10),ay=cy-7;stroke(c,[[ax-2*Math.cos(a),ay-2*Math.sin(a)],[ax+2*Math.cos(a),ay+2*Math.sin(a)]],'#ddba91');}
+ const cx=x+dx*13,cy=y+dy*5,px=x-dx*12,py=y-dy*9-1;
+ const drawCart=()=>medicineCart(c,cx,cy+(phase===1?.45:0),at.face,quiet?0:(s.relief.at+s.relief.u)*7);
+ const drawPosher=()=>{
+  // The cart travels at a distance-based cadence. Keep the forward grip
+  // while parked and do not swap her walking frame for the talking pose.
+  if(!art.walkPosher){posher(c,art,at.face,2,px,py);return;}
+  const frame=at.moving?Math.floor((s.relief.at+s.relief.u)*2.5)%4:1;
+  residentStride(c,art,art.walkPosher,px,py,at.face,frame);
  };
- const drawPosher=()=>posher(c,art,at.face,2,px,py+(phase===1?1:0));
  if(at.face==='up'){drawCart();drawPosher();}
  else{drawPosher();drawCart();}
  if(!at.moving&&s.relief.at>1){

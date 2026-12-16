@@ -9,30 +9,33 @@ import {BOSS_WALK_SHEETS} from './worldtree-boss-walk.js?v=walk306';
 import {ELIAS_SIZE} from './worldtree-elias-cells.js?v=soft332';
 
 const elias='worldtree-elias/';
+const portraits='worldtree-plush/cast374/';
+// The same decoded sheet serves home, duel and notebook poses.
+const sharedSheets={duelNpcs:'npcs',duelQueen:'queenHome',walkUros:'uros'};
 const paths={
  carry:'worldtree-plush/carry358.svg',
  butter:'worldtree-plush/draw350/butter.png',
  eliasAtlas:'worldtree-environment/elias333.png',
- ...Object.fromEntries(Object.entries({staff:'opal',bow:'neti',sword:'ifrit',rope:'belita',shroud:'shady',crown:'erpin',uros:'uros'}).map(([id,name])=>[BOSS_WALK_SHEETS[id],'worldtree-plush/boss-walk306/'+name+'.webp'])),
- ifritCombat:'worldtree-plush/ifrit305/atlas.webp',
- relicCast:'worldtree-plush/cast300/atlas.webp',
+ walkPosher:portraits+'walk-posher.webp',
+ walkOpal:'worldtree-plush/boss-walk306/opal.webp',
+ ...Object.fromEntries(Object.entries({bow:'neti',sword:'ifrit',rope:'belita',shroud:'shady',crown:'erpin'}).map(([id,name])=>[BOSS_WALK_SHEETS[id],portraits+'walk-'+name+'.webp'])),
+ ifritCombat:portraits+'ifrit.webp',
+ relicCast:portraits+'relic.webp',
  relicNetiGear:elias+'neti-arena299.png',
  relicShadyGear:elias+'shady-arena299.png',
  combatFx:'worldtree-plush/overhead186/effects.png',
- // The arena walk cycles still use the original outfits and body proportions.
- duelNpcs:'worldtree-plush/native187/npcs.webp',duelQueen:elias+'journey-erpin-home.webp?v=roseglass47',
- npcs:'worldtree-plush/residents363/npcs.webp',
- cloudpass:elias+'journey-cloudpass.webp?v=waystone45',companions:'worldtree-plush/cast203/journey-mountain-foes.webp',
+ npcs:portraits+'npcs.webp',
+ cloudpass:elias+'journey-cloudpass.webp?v=waystone45',companions:portraits+'pass.webp',
  apothecary:elias+'journey-apothecary.webp?v=amberglass44',
  treasures:elias+'treasures.png?v=reliquary35',scenery:elias+'journey-scenery.png?v=canopies31',
- craft:elias+'journey-fieldcraft.png?v=satchel49',cast:elias+'journey-cast.webp?v=briar46',
+ craft:elias+'journey-fieldcraft.png?v=satchel49',
  opening:elias+'journey-story-plates.webp?v=storybook34',spirits:elias+'journey-spirits.webp?v=springwater40',
- small:'worldtree-plush/cast203/small-foes.webp',patrols:'worldtree-plush/cast203/journey-patrols.webp',witches:elias+'journey-witches.webp?v=amberglass44',
+ small:portraits+'field.webp',patrols:portraits+'patrol.webp',witches:elias+'journey-witches.webp?v=amberglass44',
  town:elias+'journey-witch-town.png?v=knots27',ghosts:elias+'journey-ghosts.webp?v=mistweave43',
- court:elias+'journey-court.png?v=roseglass47',queenHome:'worldtree-plush/residents363/erpin.webp',
+ court:elias+'journey-court.png?v=roseglass47',queenHome:portraits+'erpin.webp',
  roots:elias+'journey-roots.png?v=roots30',village:elias+'journey-village.webp?v=canopies31',
  trail:elias+'journey-trails.webp?v=roadways32',foundry:elias+'journey-foundry.webp?v=foundry36',
- loomwork:elias+'journey-loomwork.webp?v=mistweave43',mire:elias+'journey-marshbanks.webp?v=mistweave43',yard:elias+'journey-switchyard.webp?v=switchyard42',lakeside:elias+'journey-spiritbanks.webp?v=springwater40',cavern:elias+'journey-cavern.webp?v=slate38',uros:elias+'journey-uros.webp?v=briar46',studies:elias+'treasure-studies.webp?v=reliquary35'
+ loomwork:elias+'journey-loomwork.webp?v=mistweave43',mire:elias+'journey-marshbanks.webp?v=mistweave43',yard:elias+'journey-switchyard.webp?v=switchyard42',lakeside:elias+'journey-spiritbanks.webp?v=springwater40',cavern:elias+'journey-cavern.webp?v=slate38',uros:portraits+'uros.webp',studies:elias+'treasure-studies.webp?v=reliquary35'
 };
 const regionSheets={belitien:['town'],witchpalace:['town'],palace:['court'],chapel:['court'],cellar:['roots'],root:['roots'],dig:['foundry']};
 const characterSheets={mistletoe:'npcs',erpin:'queenHome',royalErpin:'queenHome',eshur:'npcs',gabia:'npcs',naia:'npcs',ifrit:'npcs',posher:'npcs',wardPosher:'npcs',belita:'npcs',maison:'npcs',sari:'npcs',veroo:'npcs'};
@@ -62,10 +65,11 @@ export function sceneSheets(s,scene=s.scene,opening=false){
  for(const sheet of ['small','patrols','companions'])if(remainingPatrol(scene,s.cleared,sheet,s))need.add(sheet);
  if(scene==='bakery')need.add('village');
  if((scene==='ashmarket'||scene==='dispensary')&&inTransit(s))need.add('npcs');
+ if(scene==='ashmarket'&&!delivered(s))need.add('walkPosher');
  if(flaskStatus(s))need.add('apothecary');
  if(s.owned.includes('shroud'))need.add('ghosts');
  if(scene==='heartwell'&&!s.root.defeated){need.add('uros');need.add(BOSS_WALK_SHEETS.uros);}
- if(opening)for(const key of ['opening','cast','npcs','uros'])need.add(key);
+ if(opening)for(const key of ['opening','npcs','uros','walkPosher','walkBelita'])need.add(key);
  return [...need];
 }
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -127,16 +131,15 @@ export function createArtLibrary(look){
     if(key==='stroke'&&(sheet.naturalWidth!==extraCount*model01.cell||sheet.naturalHeight!==model01.height*4))throw Error('Invalid swing atlas');
     if(key==='passing'&&(sheet.naturalWidth!==passCount*model01.cell||sheet.naturalHeight!==model01.height*5))throw Error('Invalid G passing poses');
     if(key==='swingSteps'&&(sheet.naturalWidth!==swingSteps.poses.length*swingSteps.width||sheet.naturalHeight!==swingSteps.height*swingSteps.phases*4))throw Error('Invalid G moving swing');
-    if((key==='npcs'||key==='duelNpcs')&&(sheet.naturalWidth!==512||sheet.naturalHeight!==3840))throw Error('Invalid native NPC atlas');
-    if(key==='queenHome'&&(sheet.naturalWidth!==640||sheet.naturalHeight!==1280))throw Error('Invalid Erpin atlas');
-    if(key==='duelQueen'&&(sheet.naturalWidth!==256||sheet.naturalHeight!==576))throw Error('Invalid duel Erpin atlas');
-    if(key==='relicCast'&&(sheet.naturalWidth!==512||sheet.naturalHeight!==768))throw Error('Invalid resident atlas');
-    if(key==='ifritCombat'&&(sheet.naturalWidth!==512||sheet.naturalHeight!==512))throw Error('Invalid Ifrit combat atlas');
-    if(Object.values(BOSS_WALK_SHEETS).includes(key)&&(sheet.naturalWidth!==640||sheet.naturalHeight!==640))throw Error('Invalid boss movement atlas');
+    if(key==='npcs'&&(sheet.naturalWidth!==512||sheet.naturalHeight!==3840))throw Error('Invalid native NPC atlas');
+    if(key==='queenHome'&&(sheet.naturalWidth!==640||sheet.naturalHeight!==1440))throw Error('Invalid Erpin atlas');
+    if((key==='relicCast'||key==='uros')&&(sheet.naturalWidth!==640||sheet.naturalHeight!==960))throw Error('Invalid encounter atlas');
+    if(key==='ifritCombat'&&(sheet.naturalWidth!==640||sheet.naturalHeight!==640))throw Error('Invalid Ifrit combat atlas');
+    if((key==='walkPosher'||Object.values(BOSS_WALK_SHEETS).includes(key))&&(sheet.naturalWidth!==640||sheet.naturalHeight!==640))throw Error('Invalid boss movement atlas');
     if(key==='combatFx'&&(sheet.naturalWidth!==384||sheet.naturalHeight!==256))throw Error('Invalid combat effects atlas');
     if((key==='relicNetiGear'||key==='relicShadyGear')&&(sheet.naturalWidth!==256||sheet.naturalHeight!==128))throw Error('Invalid treasure arena props');
     const foeRows={small:6,patrols:2,companions:2}[key];
-    if(foeRows&&(sheet.naturalWidth!==896||sheet.naturalHeight!==foeRows*128))throw Error('Invalid monster atlas');
+    if(foeRows&&(sheet.naturalWidth!==18*128||sheet.naturalHeight!==foeRows*128))throw Error('Invalid monster atlas');
     if(key==='treasures'){
      const staff=document.createElement('canvas');staff.width=30;staff.height=54;
      const c=staff.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(sheet,...treasureBounds[0],0,0,30,54);art.staff=staff;
@@ -150,6 +153,8 @@ export function createArtLibrary(look){
  }
  function request(key,priority='auto'){
   if(art[key])return Promise.resolve();
+  const source=sharedSheets[key];
+  if(source)return request(source,priority).then(()=>{art[key]=art[source];});
   const current=pending.get(key);
   if(current){
    // A speculative attempt is expendable. A real doorway still gets its full retry budget.

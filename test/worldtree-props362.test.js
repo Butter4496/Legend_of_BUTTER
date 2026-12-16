@@ -5,7 +5,7 @@ import {illustratedProps,propStamp} from '../worldtree-prop-art.js?v=props362';
 import {environmentSprite} from '../worldtree-environment-art.js';
 
 const cells=`
- cellarShut crownCover ropeCover shroudCover staffCover swordCover stove oreCrate phialCase basin
+ stoneIdol cellarShut crownCover ropeCover shroudCover staffCover swordCover stove oreCrate phialCase basin
  brake ferryGlow mountainSpring breadCart oven turnoutBody fordGauge medicine ghostBell indigo madder
  clamp shears pedal font seedWindow socket leafWindow fountain teaTable altar seat valve spring grip
  winch vent bud lampOff cleatIdle prismIdle archLocked gate lift gearbox oreBox pressBox orchardBox

@@ -11,6 +11,7 @@ import {town} from './worldtree-witch-art.js?v=bounce356';
 import {archiveRooms,archiveOpen,ARCHIVE_STAIR,STAIR_UNROLL_SECONDS,FERRY,ferryRow,CLASPS,PRESS_DIE,PRESS_IMPACT_RADIUS,PAGE_SWEEP,pressPosition,fanX} from './worldtree-archive.js?v=dungeons293';
 import {archiveBody} from './worldtree-archive-body.js?v=dungeons293';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
+import {codex,pressBlock} from './worldtree-archive-cast.js?v=cast374';
 import {pageLane} from './worldtree-page-view.js?v=shed342';
 
 const T=32,ink='#402844',wood='#98504d',oak='#de8b55',cream='#fff7cc',copper='#c47745',brass='#ffcb68',blue='#5dd1cb',red='#c8445d';
@@ -378,27 +379,6 @@ export function archiveUnder(c,s,quiet,map){
   if(['track','poise'].includes(e.phase))sight(c,e.aim,e.phase==='poise',u,e.until-s.clock,quiet);
   if(['ruffle','fan'].includes(e.phase))paperWave(c,s,u,quiet);
  }
-}
-function codex(c,x,y,open,flap,mask,tap=false,spread=16+open*11,arch=4+flap*6){
- for(const d of [-1,1]){
-  const pts=[[x,y+5],[x+d*8,y+1],[x+d*(spread-4),y-4-arch],[x+d*(spread+2),y+arch*.35],[x+d*(spread-5),y+9],[x+d*8,y+13],[x,y+11]];
-  polygon(c,pts,'#8f5b61',ink);stroke(c,[[x+d*(spread-5),y-4-arch],[x+d*spread,y+arch*.35],[x+d*(spread-5),y+7]],brass,2);
-  polygon(c,[[x,y+3],[x+d*7,y-2],[x+d*(spread-5),y-7-arch],[x+d*(spread-2),y+1],[x+d*9,y+6],[x,y+9]],'#c0a68c',ink);
-  polygon(c,[[x,y+2],[x+d*7,y-4],[x+d*(spread-6),y-9-arch],[x+d*(spread-3),y-2],[x+d*8,y+4],[x,y+7]],'#eddbaf','#b39782');
-  for(let j=0;j<3;j++)stroke(c,[[x+d*6,y-1+j*2],[x+d*11,y-4+j*2],[x+d*(spread-9),y-7+j*2-arch*.6]],j===1?'#ad8880':'#c9ae91');
-  if(!(mask&(d<0?1:2))){
-   const k=8+flap*3;stroke(c,[[x+d*4,y+4],[x+d*8,y+10],[x+d*(9+k),y+12],[x+d*(12+k),y+17]],ink,4);
-   stroke(c,[[x+d*4,y+3],[x+d*8,y+9],[x+d*(9+k),y+11],[x+d*(12+k),y+16]],tap?'#f3b49a':'#d47c76',2);
-  }
- }
- if(open>.85){stroke(c,[[x-2,y+4],[x,y-3],[x+1,y-9]],'#ad555f',3);rect(c,x-1,y-7,2,5,'#f2b39b');}
-}
-function pressBlock(c,x,y,angle){
- const pts=[[x-17,y+1],[x+7,y-5],[x+20,y],[x-4,y+9]];
- polygon(c,pts,'#b99c78',ink);polygon(c,[[x-17,y+1],[x-4,y+9],[x-4,y+19],[x-17,y+10]],'#8a7070',ink);
- polygon(c,[[x-4,y+9],[x+20,y],[x+20,y+10],[x-4,y+19]],'#9c8274',ink);
- for(const [dx,dy] of [[-11,8],[-5,12],[5,10],[13,7]])rect(c,x+dx,y+dy,3,3,brass);
- brassWheel(c,x,y-5,7,angle);rect(c,x-1,y-17,3,10,copper);
 }
 export function archiveActor(s,hero=null,quiet=false){
  const body=archiveBody(s);if(!body)return null;
