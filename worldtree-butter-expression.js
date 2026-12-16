@@ -1,6 +1,7 @@
 // Presentation only. Use simulation time so pause, travel and slow frames
 // never advance a reaction independently or consume a random number.
-import {model01,strokeBody,walkingPosture} from './worldtree-butter-model.js?v=bounce356';
+import {STAFF} from './worldtree-strikes.js?v=gale327';
+import {model01,frames,strokeBody,walkingPosture} from './worldtree-butter-model.js?v=bounce356';
 
 const reactions={
  hurt:[.73,'ouch'],eatApple:[.8,'chew'],eatBread:[.8,'chew'],candyHeal:[.8,'chew'],
@@ -79,6 +80,11 @@ function line(c,d,color,w){
 function fill(c,d,color){
  c.fillStyle=color;c.fill(new Path2D(d));
 }
+// G's determined look follows the round-eyed pose from Yellow Card.
+// The weight is in the brows and mouth. Only a brief effort closes the eyes.
+function isEffort(mood){
+ return mood==='focus'||mood==='brace'||mood==='squeeze'||mood==='aim';
+}
 // G's little hollow brows are part of the painted bangs. Keep the hair
 // partings on either side, and seat one soft tapered mark in each lock.
 function browsG(c,side,mood){
@@ -92,7 +98,12 @@ function browsG(c,side,mood){
  }
  function brow(x,sign){
   c.save();c.translate(x,mood==='wow'?107.6:109);c.scale(sign,1);
-  if(mood==='focus'||mood==='impact')c.rotate(.26);
+  if(isEffort(mood)){
+   // Keep each tip clear of the parting in its lock.
+   c.translate(side?-.56:sign<0?-.9:.35,-1.4);
+   fill(c,'M-2.8 -1.32 Q-1.1 -.4 1.95 -.04 Q3.4 .38 2.26 1.95 Q-.65 1.87 -2.8 -1.32Z','#894c43');
+   c.restore();return;
+  }
   if(mood==='worried'||mood==='ouch')c.rotate(-.27);
   fill(c,'M-3 1.2 Q-.8 -1.6 2.5 -.55 Q3.3 .2 2.1 .65 Q-.5 -.2 -3 1.2Z','#915546');
   c.restore();
@@ -120,7 +131,13 @@ function eye(c,mood,ink,skin,design,inner,side){
  }
  if(mood==='smile'||mood==='wow'||mood==='wink'&&!inner)return;
  if(design==='G'){
+  // The visible eye in profile is the one that stays on target.
+  if(mood==='aim'&&(side||inner))return;
   lidG(c,side);
+  if(mood==='squeeze'||mood==='aim'){
+   fill(c,'M-5 -3.8 Q-5.2 -4.8 -4.2 -4.2 Q.6 -1.8 4.35 -.87 Q6 .04 4.5 1 Q-.35 1.47 -4.7 3.22 Q-6.3 3.55 -5.64 2.4 Q-4.42 1.08 .92 0 Q-3.9 -1.48 -5 -3.8Z','#733b38');
+   return;
+  }
   // The outer lash carries most of the weight, fading towards the nose.
   if(mood==='chew'||mood==='nibble'||mood==='blink'){
    fill(c,'M-6.7 -.5 Q-5.7 -.2 -5.5 -1.1 C-2.5 1.45 1 2.1 5.4 -.55 Q5.9 -.55 5.35 .2 C2.4 3.8 -2.7 3.7 -5.65 .53Z','#78413d');
@@ -154,12 +171,26 @@ function eye(c,mood,ink,skin,design,inner,side){
    oval(c,-2.3,5.1,2.8,1.35,'#b5eff6');oval(c,-3.3,4.8,1.2,.55,'white');
   }else{
    fill(c,'M-5 -5 L5 -5 L5 -1 Q0 -1.6 -5 -4Z',skin);
-   if(design==='G')fill(c,'M-6.7 -4.6 Q-2.5 -4.6 5.1 -1.8 Q6 -.65 4.6 -.55 Q-2.9 -2.8 -5.6 -2.5Z',ink);
-   else line(c,'M-5.8 -3.6 Q-2 -3.3 5.2 -1.1',ink,thick);
+   line(c,'M-5.8 -3.6 Q-2 -3.3 5.2 -1.1',ink,thick);
   }
  }else if(mood==='chew'||mood==='nibble'){
   line(c,'M-5.1 -.6 Q0 4.5 5.1 -.7',ink,thick);
  }else line(c,'M-5.5 1.7 C-3.5 -4.2 3.5 -4.2 5.4 1.7',ink,thick);
+}
+// Match the brief bite and the open shout to the two attack drawings.
+// The little pout also works for a long hold, such as using the crown.
+function effortMouth(c,mood,skin){
+ const lip='#8c4847';
+ oval(c,0,0,5,4.6,skin);
+ if(mood==='brace'){
+  const d='M-3.6 1 C-3.7 -.6 -2.55 -1.45 -1.32 -1.07 Q-.55 -.81 .4 -1.38 Q2.55 -2.18 3.18 .1 Q3.45 1.47 1.67 1.28 Q.15 .86 -1.46 1.42 Q-3 1.95 -3.6 1Z';
+  fill(c,d,'#fffdf8');line(c,d,'#945550',1.18);
+ }else if(mood==='focus'||mood==='aim'){
+  line(c,'M-3.6 .55 Q-2.55 -1.1 -1 -.42 Q.36 .38 1.6 -.67 Q2.92 -1.3 3.52 .37',lip,1.62);
+ }else{
+  const d='M-3.8 -.95 Q-1 -2.9 2.65 -1.9 Q4 -1.9 3.26 -.2 Q2.1 3.7 -1.25 2.52 Q-2.3 1.12 -3.8 -.95Z';
+  fill(c,d,lip);oval(c,.35,1,2.4,1.55,'#ff9785');line(c,d,lip,1.1);
+ }
 }
 function mouth(c,mood,skin){
  const lip='#8c4847';
@@ -180,6 +211,7 @@ function paint(c,mood,design,side,lids){
  const skin=design==='G'?'#fff2eb':design==='K'?'#ffeae4':'#ffecdf';
  const ink=design==='K'?'#50272e':design?'#673639':'#583c39';
  c.lineCap=c.lineJoin='round';
+ const effort=design==='G'&&isEffort(mood);
  if(design==='G')browsG(c,side,mood);
  const puff=mood==='chew',pink=puff||mood==='happy'||mood==='wink'||mood==='nibble';
  if(pink)for(const cx of cheeks){
@@ -193,9 +225,16 @@ function paint(c,mood,design,side,lids){
   c.save();c.translate(cx,ey);c.scale((cx<mx?1:-1)*r/7,design?1:.9);
   eye(c,lids,ink,skin,design,cx>mx,side);c.restore();
  }
+ if(effort){
+  const flush=c.createLinearGradient(0,113,0,125);
+  flush.addColorStop(0,'#c0606857');flush.addColorStop(1,'#ee737100');
+  fill(c,side?'M70.8 113 Q78 114 89.6 117 L86 126 H70Z':
+   'M65 121 Q68 108 75 113 Q83 116 91 113 Q102 111 103 121 V125 H65Z',flush);
+ }
  if(!mood)return;
  c.translate(mx,my);if(side&&design==='G')c.scale(.79,.92);
- mouth(c,mood,skin);
+ if(effort)effortMouth(c,mood,skin);
+ else mouth(c,mood,skin);
 }
 // Draw on the same pixel grid as the G sheet. Otherwise the expression
 // stays razor sharp while the underlying hair softens with camera zoom.
@@ -212,25 +251,31 @@ function detailG(side,mood,lids){
  details.set(key,tile);
  return tile;
 }
-export function drawExpression(c,mood,layout,frame,row,blink=false,idle=null){
+export function drawExpression(c,mood,layout,frame,row,blink=false,idle=null,strokeAge){
  // A renderer without vector paths can still use the complete baked cel.
  if(row===3||layout?.cell!==168||layout.height!==256||typeof Path2D!=='function')return;
  const side=row!==0,{design}=layout,pivot=design?150:130;
  if(!mood&&design!=='G')return;
- const contact=layout.frames===null?!layout.poseBase&&frame.pose===4:[7,14,21].includes(frame.pose);
- if(mood==='focus'&&contact)mood='impact';
+ const contact=layout.frames===null?!layout.poseBase&&frame.pose===4:
+  frame.pose===frames.staff+1||frame.pose===frames.guard+1||frame.pose===frames.sling+1;
+ const sling=design==='G'&&mood==='focus'&&layout.frames&&frame.pose>=frames.sling;
+ if(mood==='focus'){
+  if(sling)mood=frame.pose===frames.sling?'aim':'wow';
+  else if(contact)mood=design==='G'?'squeeze':'impact';
+  else if(design==='G'&&strokeAge!=null&&strokeAge<STAFF.wind)mood='brace';
+ }
  const {x,y,tilt,weight}=headTransform(layout,frame,side);
  c.save();c.translate(frame.left,frame.top);c.scale(frame.width/layout.cell,frame.height/layout.height);
  if(row===2){c.translate(layout.cell,0);c.scale(-1,1);}
  c.translate(84+x,pivot+y);c.rotate(tilt);c.translate(-84,-pivot);
  if(design==='G'){
-  const rest=blink?'blink':contact?'impact':null;
-  const lids=!mood||mood==='smile'||mood==='wow'||(blink&&mood==='worried')?rest:mood;
+  const rest=blink?'blink':contact&&!sling?'impact':null;
+  const natural=!mood||mood==='focus'||mood==='brace'||mood==='smile'||mood==='wow';
+  const lids=natural||(blink&&mood==='worried')?rest:mood;
   c.imageSmoothingEnabled=true;
-  // The original skipping cels smile with closed eyes. Keep that smile
-  // for happy reactions, and look ahead using G's own open idle eyes.
-  // At this point the pose already supplies the lean, lift and mirror.
-  if(weight!=null&&idle&&!lids){
+  // The skip and middle sling cel have closed eyes baked in. On release
+  // both eyes follow the shot. Keep the same lean, lift and mirror.
+  if(idle&&!lids&&(weight!=null||sling&&contact)){
    const [sx,sy,w,h]=side?[71,115,14,16]:[67,114,35,16];
    c.drawImage(idle,sx,sy+(side?layout.height:0),w,h,sx,sy,w,h);
   }

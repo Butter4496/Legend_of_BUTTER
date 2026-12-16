@@ -30,7 +30,10 @@ test('G uses her own open eyes through both steps and stops, without covering a 
    const crops=read(pose,row,null,false,sample);
    assert.deepEqual(crops,row===3?[]:row===0?[[67,114,35,16,67,114,35,16]]:[[71,371,14,16,71,115,14,16]]);
    assert.deepEqual(read(pose,row,null,true,sample),[]);
-   for(const mood of ['happy','ouch','focus','chew','sparkle'])assert.deepEqual(read(pose,row,mood,false,sample),[]);
+   // Focus now keeps the original gaze instead of painting another iris.
+   assert.deepEqual(read(pose,row,'focus',false,sample),crops);
+   assert.deepEqual(read(pose,row,'focus',true,sample),[]);
+   for(const mood of ['happy','ouch','chew','sparkle'])assert.deepEqual(read(pose,row,mood,false,sample),[]);
   }
   for(const pose of [0,1,6,7,8,9,13,15])assert.deepEqual(read(pose,row),[]);
   assert.deepEqual(read(4,row,null,false,undefined,{...layout,frames:null}),[]);

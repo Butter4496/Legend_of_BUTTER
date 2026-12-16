@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {butterExpression,headTransform,drawExpression} from '../worldtree-butter-expression.js';
 import {drawButter} from '../worldtree-sprites.js';
-import {stepFrames,model01,extraCount,hands,walkingPosture,walkingArms,strokeBody} from '../worldtree-butter-model.js';
+import {stepFrames,model01,extraCount,passStart,hands,walkingPosture,walkingArms,strokeBody} from '../worldtree-butter-model.js';
+import {STAFF} from '../worldtree-strikes.js';
 import {paintPose} from '../tools/look348/poses.mjs';
 import {game,progress,snack} from '../worldtree-journey.js';
 
@@ -82,6 +83,47 @@ test('G holds the same lids through both bites, mirrors the profile and fades th
  assert.equal(flash.length,1);
  assert.equal(flash[0].alpha,.6);
  assert.deepEqual(flash[0].sheet.getContext('2d').layers,chew);
+});
+test('G keeps her eyes through windup, squeezes at contact and sights along the sling with one eye',t=>{
+ const prior=globalThis.Path2D;
+ globalThis.Path2D=class{constructor(d){this.d=d;}};
+ t.after(()=>{if(prior)globalThis.Path2D=prior;else delete globalThis.Path2D;});
+ const noop=()=>{},gradient=()=>({addColorStop:noop});
+ function render(face,pose,strokeAge,page={},expression='focus'){
+  const sourceLayout={...model01,design:'G',...page},atlas={naturalWidth:168*sourceLayout.columns};
+  const marks=[],crops=[],stack=[],eyeline=sourceLayout.design==='K'?127:face==='down'?122:123;
+  let eye=false;
+  const c={globalAlpha:1,beginPath:noop,scale:noop,rotate:noop,createLinearGradient:gradient,createRadialGradient:gradient,
+   save(){stack.push(eye);},restore(){eye=stack.pop();},
+   translate(x,y){if(y===eyeline)eye=true;},
+   ellipse(){if(eye)marks.push('iris');},
+   stroke(path){if(path)marks.push([eye,path.d]);},fill(path){this.stroke(path);},
+   drawImage(sheet,...args){if(sheet===atlas&&args[2]<168)crops.push(args);}
+  };
+  drawButter(c,atlas,84,200,face,.28,{sourceLayout,expression,strokeAge},{pose,left:0,top:0,width:168,height:256});
+  assert.equal(stack.length,0);
+  return {lids:marks.filter(m=>m[0]===true),iris:marks.includes('iris'),marks,crops};
+ }
+ for(const face of ['down','left','right']){
+  const wind=render(face,6,STAFF.wind-.01),contact=render(face,7,STAFF.wind),release=render(face,8,STAFF.wind+.08);
+  for(const still of [wind,release,render(face,17)]){
+   assert.deepEqual(still.lids,[]);assert.deepEqual(still.crops,[]);assert.equal(still.iris,false);
+  }
+  assert.notDeepEqual(wind.marks,release.marks);
+  assert.ok(contact.lids.length>0);
+  // Column four means contact only on the older in-between page.
+  assert.deepEqual(render(face,4,STAFF.wind+.04,{frames:null}).marks,contact.marks);
+  assert.deepEqual(render(face,4,STAFF.wind-.01,{frames:null,poseBase:passStart}).marks,wind.marks);
+  assert.deepEqual(render(face,14).marks,contact.marks);
+  const aim=render(face,20),shot=render(face,21);
+  assert.equal(aim.lids.length,face==='down'?contact.lids.length/2:0);
+  assert.deepEqual(shot.lids,[]);
+  assert.deepEqual(shot.crops,face==='down'?[[67,114,35,16,67,114,35,16]]:[[71,371,14,16,71,115,14,16]]);
+  assert.deepEqual(shot.marks,render(face,22).marks);
+  assert.deepEqual(render(face,21,undefined,{},'ouch').crops,[]);
+  assert.equal(render(face,6,0,{design:'K'}).iris,true);
+ }
+ assert.deepEqual(render('up',7,STAFF.wind).marks,[]);
 });
 test('G and K facial details follow the actual atlas painter across steps, stops and both strike sheets',t=>{
  const old=globalThis.Path2D;globalThis.Path2D=class{rect(){}};
