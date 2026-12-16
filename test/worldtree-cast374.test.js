@@ -26,9 +26,9 @@ function image(traceName,key=traceName){
 const art={npcs:image('npcs'),npcLayout:NATIVE_NPC,uros:image('uros'),
  small:image('small','field'),patrols:image('patrols','patrol'),companions:image('companions','pass')};
 
-test('the offline G list includes all 496 packed body cells exactly once with the declared lossless dimensions',async()=>{
- const paths=gArtPaths().filter(p=>p.includes('/cast374/')).sort();
- assert.deepEqual(paths,Object.keys(sheets).map(k=>'worldtree-plush/cast374/'+k+'.webp').sort());
+test('the G pack retains every sheet name and all 496 original lossless body cells stay intact',async()=>{
+ const paths=gArtPaths().filter(p=>p.startsWith('worldtree-plush/cast')).sort();
+ assert.deepEqual(paths,Object.keys(sheets).map(k=>'worldtree-plush/cast377/'+k+'.webp').sort());
  assert.equal(paths.length,14);assert.equal(Object.keys(sources).length,28);
  let cells=0;
  for(const [name,{cell,foot,cols,rows,sha256}] of Object.entries(sheets)){

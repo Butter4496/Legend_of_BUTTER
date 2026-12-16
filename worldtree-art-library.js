@@ -9,7 +9,7 @@ import {BOSS_WALK_SHEETS} from './worldtree-boss-walk.js?v=walk306';
 import {ELIAS_SIZE} from './worldtree-elias-cells.js?v=soft332';
 
 const elias='worldtree-elias/';
-const portraits='worldtree-plush/cast374/';
+const portraits='worldtree-plush/cast377/';
 // The same decoded sheet serves home, duel and notebook poses.
 const sharedSheets={duelNpcs:'npcs',duelQueen:'queenHome',walkUros:'uros'};
 const paths={

@@ -1,0 +1,192 @@
+{
+  "sources": {
+    "actor.cjs": "64fa4020a46f3dca9fdf1ee693be146da53fefe33724d6a295d318ed0f839f07",
+    "bear.cjs": "2ba802c9f9938cfc3c07c907a4ecb6f663eacf0e2b46d0943183e3d5e44e9d70",
+    "belita.cjs": "215d56f8cfdde99ceda930d21484b7e1b74d3cac65db36ddca1b38805f8951ea",
+    "brush.cjs": "63afbc84db7e55ed42854ea58ccf87fd76538199c5040e7b2a9a60d1c9dec337",
+    "build.cjs": "2a47e02632dc2c2ecbe52b505edb3c04f9eb2f5e4d08621e0c170ea98d3d9020",
+    "drone.cjs": "fe85319f59555f7178985f350cefd77658f377943e64e81c8fd8a1aa2f06b06b",
+    "drop.cjs": "00e4cd41b04c9cab4d6c226df228853b92440700cdbd97ffe4751e45e44a87fc",
+    "erpin.cjs": "a92e0a4c6e8a9e9167c774c3028169f4d632295c5227c4f8e647bd6541a241c9",
+    "eshur.cjs": "8ae96ccdbf505796c15ff872250448002cc386a79a08d47698f2712eaee5dbc4",
+    "face.cjs": "8ad45da6e548e9fdef9379f3434d958f34a01a706594c426d859a812f8cb25ae",
+    "foes.cjs": "5d8f21fc8500af20ac6c6fc339d85bba87bb8742d891d70bea1ac1ac4d058e70",
+    "fork.cjs": "115903425177b9674bed719477e0a58f7715edd1b085a24bf1eac42c89570297",
+    "gabia.cjs": "22b0c5740a93dee5d98b57b38ce9efe0b656e4004e5e6802d9f19a78f5023bb2",
+    "guard.cjs": "675c4b39805ce9e1d8ff49bbdf22906927d9925236152ace82761b08a535b08d",
+    "ifrit.cjs": "69701bcb5c5696430597e1a6fdd7574e590b17850678e076690e97f6aa6ee6a1",
+    "mistletoe.cjs": "dfea432f129c2890288fdedfdb081a3ecae85677967a4fce1441759e901d166e",
+    "naia.cjs": "4e8298ec37f577cea356d163ae9d1e06b481c4d6cedea0b0bea117d7506d9be3",
+    "neti.cjs": "d675aedb4ac7fb4e99d32a8232308ce0e107a90d89c1b5eb2981521122edf7ec",
+    "outfit.cjs": "db140bc01b554f4f6d8679c79159e6172a83f62fdb07db208100135310e73914",
+    "posher.cjs": "3f2b1a464302b85964ffddf5c041cd9e0bb615073b21f6baca4296cf175afb1a",
+    "pumpkin.cjs": "d6ae87fab6f45449eee96cf7361fe1a966e92882b5c1ef0a768bf05d3eceb604",
+    "raccoon.cjs": "008edbe28ab382e51155b8966ea43125c0d276ee7435782dbed976e053314123",
+    "raider.cjs": "5273c044e189d95794ddb9c307af35c9ec17375ede45c6250683c77939dacd7a",
+    "shady.cjs": "4c0c42db597c713221229d2a1196f79ddbeed8f54f4ba3efef4789e48d07cd93",
+    "sisters.cjs": "a4c507ed3b659b5bc94769231d07680d2396239ae4fa06754b673931360316b8",
+    "stone.cjs": "b0ba4ead4773731525ef67904715ae55c3a242ba8b14d5b73fd5556a23d0078e",
+    "uros.cjs": "dcafe36f0fdef470110809db9bb30becb6bc74ac6b4deda39a04acac44fc98ca",
+    "wizard.cjs": "d3b72f1e654aec7afe403e7847bfb89a303e9433e839cd77795cd0146cb7b29c",
+    "../../worldtree-cast-grips.js": "d6fcd586a547c8cb147e8f907e6d17fef5e0ef79422cfa49422289e0c141fefd"
+  },
+  "sheets": {
+    "npcs": {
+      "cell": 128,
+      "foot": 118,
+      "cols": 4,
+      "rows": 30,
+      "cast": [
+        "gabia",
+        "naia",
+        "ifrit",
+        "belita",
+        "posher",
+        "maison",
+        "sari",
+        "veroo",
+        "mistletoe",
+        "eshur"
+      ],
+      "sha256": "d350262eaa5ba9eb818f536d17024dcaec3e20f1939a2b167efb05bea1f469c2"
+    },
+    "erpin": {
+      "cell": 160,
+      "foot": 146,
+      "cols": 4,
+      "rows": 9,
+      "cast": [
+        "erpin"
+      ],
+      "sha256": "bca2f3daac530c921f0db387b7dd6d6e4436e6679c7083903aa8f570e5e86995"
+    },
+    "relic": {
+      "cell": 160,
+      "foot": 134,
+      "cols": 4,
+      "rows": 6,
+      "cast": [
+        "neti",
+        "shady"
+      ],
+      "sha256": "c5c563fe4e1cf4808b49382d97883cc588f04b9ab2159947e1c645c58c87720d"
+    },
+    "ifrit": {
+      "cell": 160,
+      "foot": 134,
+      "cols": 4,
+      "rows": 4,
+      "cast": [
+        "ifrit"
+      ],
+      "sha256": "7751a6d12bfdeb486f3307e821f1c8a8c7c96e4c395a7e18ceaf01398f7079de"
+    },
+    "walk-neti": {
+      "cell": 160,
+      "foot": 134,
+      "cols": 4,
+      "rows": 4,
+      "cast": [
+        "neti"
+      ],
+      "sha256": "168473eefb8d142292d3599923d43539c705b9b1bfc26a5d0479b870a6b2c22c"
+    },
+    "walk-shady": {
+      "cell": 160,
+      "foot": 134,
+      "cols": 4,
+      "rows": 4,
+      "cast": [
+        "shady"
+      ],
+      "sha256": "b70fe0a1f949dd3751950280a87bd62b041c1daf526b4f3030628825a9fbd594"
+    },
+    "walk-belita": {
+      "cell": 160,
+      "foot": 134,
+      "cols": 4,
+      "rows": 4,
+      "cast": [
+        "belita"
+      ],
+      "sha256": "1fe30f30a6708964ea18b7d002866dbf91aef391713cd0799b4b7c8f4b6d302a"
+    },
+    "walk-erpin": {
+      "cell": 160,
+      "foot": 134,
+      "cols": 4,
+      "rows": 4,
+      "cast": [
+        "erpin"
+      ],
+      "sha256": "3d80bcf4c35f7d008a5846f1c8432f8fee867fe39bd458714f4f51990821f1bf"
+    },
+    "walk-posher": {
+      "cell": 160,
+      "foot": 134,
+      "cols": 4,
+      "rows": 4,
+      "cast": [
+        "posher"
+      ],
+      "sha256": "5a5f8a36a16a4609c6e95abda3a1d0ee76958e2909b6297a0680f53677f3c4d1"
+    },
+    "walk-ifrit": {
+      "cell": 160,
+      "foot": 134,
+      "cols": 4,
+      "rows": 4,
+      "cast": [
+        "ifrit"
+      ],
+      "sha256": "3dba1118657a49830c7a5d2c989138f48a497d583e16b3060fae91e2f4c77018"
+    },
+    "uros": {
+      "cell": 160,
+      "foot": 134,
+      "cols": 4,
+      "rows": 6,
+      "cast": [
+        "uros"
+      ],
+      "sha256": "22d8c3c212e4a43ad3e98cd19cccdb30490558a5201bdc9963cc964105638298"
+    },
+    "field": {
+      "cell": 128,
+      "foot": 96,
+      "cols": 18,
+      "rows": 6,
+      "cast": [
+        "fork",
+        "raccoon",
+        "stone",
+        "pumpkin",
+        "bear",
+        "drop"
+      ],
+      "sha256": "69bfb5480352738b854c90b09f0566556f7f975bfac8477a5b746a448ec72e43"
+    },
+    "patrol": {
+      "cell": 128,
+      "foot": 96,
+      "cols": 18,
+      "rows": 2,
+      "cast": [
+        "drone",
+        "guard"
+      ],
+      "sha256": "7d65d23c3acc128239fa4af8a0922ba5c0f864ee6ec12ef80e848cd923a27243"
+    },
+    "pass": {
+      "cell": 128,
+      "foot": 96,
+      "cols": 18,
+      "rows": 2,
+      "cast": [
+        "wizard",
+        "raider"
+      ],
+      "sha256": "25ebdafcaf5cbcdcb3f1547bdde8390b6d547106c70e0ecaef6a201fb489f973"
+    }
+  }
+}

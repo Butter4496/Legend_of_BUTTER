@@ -1,3 +1,4 @@
+import {CROOK_BEAD as curls} from './worldtree-cast-grips.js?v=cast375';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {chips} from './worldtree-device-art.js?v=ink368';
 import {out,mint,steel,oval as pebble,flick,wash,settle,parry} from './worldtree-effect-ink.js?v=ink368';
@@ -171,11 +172,6 @@ function axe(c,x,y,dir,phase,progress,compact=false){
 }
 // The bead follows the crook's painted curl in each 128px cell. The caller
 // mirrors, turns and lifts this layer together with the complete body.
-const curls=[
- [44,50],[44,48],[84,50], [45,48],[44,48],[83,49],
- [45,49],[44,48],[83,49], [44,42],[44,41],[84,42],
- [37,66],[29,67],[91,66], [44,47],[43,44],[83,47]
-];
 function chargedCrook(c,key,left,top,scale){
  const [x,y]=curls[key],dx=left+x*scale,dy=top+y*scale;
  oval(c,dx,dy,2.8,2.8,'#5b506d');oval(c,dx,dy,2.05,2.05,'#79cabc');

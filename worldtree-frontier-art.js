@@ -1,3 +1,4 @@
+import {UROS_GRIP as palms} from './worldtree-cast-grips.js?v=cast375';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
@@ -17,11 +18,6 @@ function jewel(c,x,y,r,bright=true){
 }
 // Palm locations in the 160 px paintings, indexed by front, left and back.
 // The thorn and flight share a grip so release cannot spawn a second weapon.
-const palms=[
- [[63,100],[69,94],[95,97]],[[66,83],[65,83],[95,89]],
- [[55,73],[48,74],[50,73]],[[70,102],[77,97],[90,99]],
- [[64,93],[69,100],[93,95]],[[61,90],[75,92],[92,95]]
-];
 function hand(face,row){
  const [x,y]=palms[row][face==='up'?2:face==='down'?0:1];
  return [face==='right'?160-x:x,y];
