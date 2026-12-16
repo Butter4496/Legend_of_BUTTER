@@ -6,7 +6,7 @@ const sharp=require('sharp')
 const repo=path.resolve(__dirname,'../..'),dest=process.argv[2]
 if(!dest)throw Error('Supply a destination')
 fs.mkdirSync(dest,{recursive:true})
-const root=path.resolve(dest,'Butter-G-378-cast'),base='http://gallery.test/'
+const root=path.resolve(dest,'Butter-G-380-cast'),base='http://gallery.test/'
 const cast=[
  ['버터','hero',0],['겨우살이','npcs',24],['에슈르','npcs',27],['에르핀','erpin',0],['포셔','npcs',12],
  ['가비아','npcs',0],['나이아','npcs',3],['메죵','npcs',15],['사리','npcs',18],['베루','npcs',21],
@@ -21,7 +21,7 @@ async function paint(browser,edition){
   const name=new URL(route.request().url()).pathname.slice(1)
   if(!name)return route.fulfill({contentType:'text/html',body:'<!doctype html><body></body>'})
   if(/^worldtree-[\w-]+\.js$/.test(name))return route.fulfill({path:path.join(repo,name)})
-  if(/^assets\/worldtree-plush\/(swish357\/G\.png|cast37[78]\/[\w-]+\.webp)$/.test(name))
+  if(/^assets\/worldtree-plush\/(swish357\/G\.png|cast(378|380)\/[\w-]+\.webp)$/.test(name))
    return route.fulfill({path:path.join(repo,name)})
   return route.abort()
  })
@@ -36,7 +36,8 @@ async function paint(browser,edition){
   const {groundPixel}=await import('/worldtree-patrol.js?v=volley252')
   const sheets={}
   await Promise.all([...new Set([...actors.map(a=>a[1]),'ifrit'])].map(async k=>{
-   const a=new Image();a.src='/assets/worldtree-plush/'+(k==='hero'?'swish357/G.png':'cast'+edition+'/'+k+'.webp');await a.decode();sheets[k]=a
+   const version=['field','patrol','pass'].includes(k)?378:edition
+   const a=new Image();a.src='/assets/worldtree-plush/'+(k==='hero'?'swish357/G.png':'cast'+version+'/'+k+'.webp');await a.decode();sheets[k]=a
   }))
   const c=document.createElement('canvas');c.width=244;c.height=170
   const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high'
@@ -98,11 +99,13 @@ function combine(views){
 ;(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--mute-audio']})
  try{
-  const current=await paint(browser,378),archived=await paint(browser,377)
+  // V379 kept the V378 people. Butter's approved G expressions stay common.
+  const current=await paint(browser,380),archived=await paint(browser,378)
   const now=current.images,prior=archived.images
   const bounds=current.bounds.map((actor,id)=>actor.map((views,face)=>combine([...views,...archived.bounds[id][face]])))
   assert.deepEqual(now[0],prior[0],'Butter G must remain identical')
-  for(let i=1;i<cast.length;i++)assert.notEqual(now[i][0],prior[i][0],cast[i][0])
+  for(let i=1;i<15;i++)for(let j=0;j<12;j++)assert.notEqual(now[i][j],prior[i][j],cast[i][0])
+  for(let i=15;i<cast.length;i++)assert.deepEqual(now[i],prior[i],cast[i][0])
   const names=cast.map(c=>c[0])
   const view=fs.readFileSync(path.join(__dirname,'cast-gallery.html'),'utf8').replace('NAMETOKEN',JSON.stringify(names))
   const chars=Array.from(new Set(view+names.join('')+'1234567890')).join('')
@@ -121,7 +124,7 @@ function combine(views){
   const file=root+'.html'
   fs.writeFileSync(file,view.replace('FONTTOKEN',font.toString('base64'))
    .replace('BOUNDSTOKEN',JSON.stringify(bounds))
-   .replace('FRAMETOKEN',JSON.stringify(now)).replace('BEFORETOKEN',JSON.stringify(prior)))
+   .replace('FRAMETOKEN',JSON.stringify(now)).replace('BEFORETOKEN',JSON.stringify([null,...prior.slice(1,15)])))
   await verify(browser,file)
  }finally{await browser.close()}
 })().catch(e=>{console.error(e.message.slice(0,800));process.exitCode=1})
@@ -169,7 +172,8 @@ async function verify(browser,file){
   // might otherwise pass while clipping a hand or a staff on narrow screens.
   const cut=await page.evaluate(()=>{
    const failures=[]
-   for(const mode of ['solo','butter','prior'])for(const id of [1,3,7,10,13,14,19,21,23,24]){
+   for(const mode of ['solo','butter','prior'])for(let id=1;id<names.length;id++){
+    if(mode==='prior'&&!prior[id])continue
     for(let dir=0;dir<4;dir++){
      num=id;f=dir;paired=mode==='butter';compare=mode==='prior';preview()
      if(panel.scrollWidth>panel.clientWidth||panel.scrollHeight>panel.clientHeight)failures.push([mode,id,dir,'panel'])

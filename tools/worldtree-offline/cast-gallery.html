@@ -2,7 +2,7 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>버터의 모험 도감 · G V378</title>
+<title>버터의 모험 도감 · G V380</title>
 <style>
 @font-face{font-family:pop;src:url(data:font/woff2;base64,FONTTOKEN)}
 *{box-sizing:border-box}
@@ -119,7 +119,7 @@ figure:last-child figcaption{color:var(--teal)}
   </svg></div>
   <div><small>버터와 여섯 보물</small><h1>버터의 모험 도감</h1></div>
  </div>
- <div class="edition"><div class="plate">G<i></i>V378</div><div class="type">캐릭터 도감</div></div>
+ <div class="edition"><div class="plate">G<i></i>V380</div><div class="type">캐릭터 도감</div></div>
 </header>
 <div class="toolbar"></div>
 <section><h2>마을 사람과 보스<span>버터 외 14명</span></h2><div class="cards"></div></section>
@@ -135,10 +135,10 @@ figure:last-child figcaption{color:var(--teal)}
  <button class="close" aria-label="닫기">×</button>
  <div class="stage">
   <figure hidden><div class="frame"><img class="butterRef" alt=""></div><figcaption></figcaption></figure>
-  <figure><div class="frame"><img class="subject" alt=""></div><figcaption hidden>V378</figcaption></figure>
+  <figure><div class="frame"><img class="subject" alt=""></div><figcaption hidden>V380</figcaption></figure>
  </div>
  <div class="options"><button class="pair" aria-pressed="false">버터와 나란히</button>
- <button class="compare" aria-pressed="false">V377과 나란히</button></div>
+ <button class="compare" aria-pressed="false">V379와 나란히</button></div>
 </dialog>
 <script>
 const bounds=BOUNDSTOKEN,names=NAMETOKEN,frames=FRAMETOKEN,prior=BEFORETOKEN
@@ -189,17 +189,19 @@ const butterRef=$('.butterRef')
 new ResizeObserver(fit).observe($('.stage'))
 function preview(){
  setState(panel,f,p);$('#focusName').textContent=names[num];const img=$('.stage .subject')
+ if(!prior[num])compare=false
  const together=num!==0&&(paired||compare)
  const ref=butterRef,button=$('.pair')
- button.hidden=$('.compare').hidden=num===0
+ button.hidden=num===0
+ $('.compare').hidden=!prior[num]
  button.setAttribute('aria-pressed',String(paired))
  $('.compare').setAttribute('aria-pressed',String(compare))
  $('.stage').classList.toggle('together',together)
  $('.stage').classList.toggle('comparing',compare)
  ref.closest('figure').hidden=!together
  $('.stage figure:last-child figcaption').hidden=!together
- $('.stage figure:last-child figcaption').textContent=compare?'V378':names[num]
- $('.stage figure:first-child figcaption').textContent=compare?'V377':'버터 G'
+ $('.stage figure:last-child figcaption').textContent=compare?'V380':names[num]
+ $('.stage figure:first-child figcaption').textContent=compare?'V379':'버터 G'
  if(together){
   ref.src=compare?source(num,f,p,prior):source(0,f,p)
   ref.alt=compare?names[num]+' 이전 그림':'버터'
