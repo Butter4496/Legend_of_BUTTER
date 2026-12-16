@@ -1,3 +1,4 @@
+import {attackIcon,dashIcon,toolIcon} from './worldtree-command-art.js?v=polish373';
 import {puzzleId,nextPuzzle,puzzleNames} from './worldtree-relic-trials.js?v=vault360';
 import {APPLE_CAPACITY} from './worldtree-orchard.js?v=lane336';
 import {screenTravel} from './worldtree-screen-travel.js?v=passage359';
@@ -275,7 +276,7 @@ function refresh(){
  }
  const weapon=primaryWeapon(s),tool=relicUseTool(s);
  if(weapon!==shownPrimary&&art.treasures){
-  shownPrimary=weapon;icon($('staffIcon'),art,weapon);
+  shownPrimary=weapon;attackIcon($('staffIcon'),art,weapon);
   const label=(weapon==='sword'?'이프리트의 검 내려찍기':'지팡이 휘두르기')+' · Z';
   for(const id of ['attack','thumbAttack'])describeControl($(id),label);
  }
@@ -380,7 +381,11 @@ function refresh(){
  const dropYarn=!!s.thread&&tool!=='staff',shownTool=dropYarn?'thread':tool;
  const charge=!dropYarn&&tool==='bow'?Math.round(Math.max(0,(s.dashReady-s.clock)/dashRecovery(s))*16):0;
  if(charge!==chargeShown){chargeShown=charge;$('use').style.setProperty('--wait',charge/16);}
- if(art&&equipment!==shownTool){equipment=shownTool;icon($('toolIcon'),art,equipment);icon($('thumbToolIcon'),art,equipment);}
+ const picture=shownTool==='staff'?(s.lanternOn?'lampOn':'lampOff'):shownTool;
+ if(art&&equipment!==picture){
+  equipment=picture;
+  for(const id of ['toolIcon','thumbToolIcon'])toolIcon($(id),art,picture);
+ }
  const toggle=dropYarn?null:tool==='staff'?s.lanternOn:tool==='shroud'?s.worn:tool==='crown'?s.focus:null;
  const isLamp=!dropYarn&&tool==='staff';
  const toolDescription=dropYarn?'수선 잠시 멈추기':isLamp?'지팡이 · 등불 '+(s.lanternOn?'켜짐':'꺼짐'):tool?relic(tool).name:'';
@@ -502,6 +507,10 @@ function showIntro(){
  const page=storyPage();
  if(page>=PROLOGUE.length){if(intro.open)intro.close();return;}
  const [title,line]=PROLOGUE[page];set('introTitle',title);set('introLine',line);
+ const leaves=$('storyLeaves');
+ if(!leaves.children.length)for(const _ of PROLOGUE)leaves.append(document.createElement('i'));
+ leaves.setAttribute('aria-label',PROLOGUE.length+'장 중 '+(page+1)+'장');
+ for(const [i,leaf] of [...leaves.children].entries())leaf.classList.toggle('current',i===page);
  set('skip',memoryPage===null?'건너뛰기':'닫기');
  set('advance',page<PROLOGUE.length-1?'다음':memoryPage===null?'버터로 시작':returnToBook?'수첩으로':'모험으로');
  readingTime=0;paintedStory=-1;paintedArcher=null;art.ensureUros();paintStory();
@@ -928,7 +937,7 @@ function warmDoor(from){
 function showField(){
  clearTimeout(arrivalTimer);arrival.hidden=true;failed=false;ready=true;acrossRoom=false;last=0;fieldSize='';
  fieldStage.setAttribute('aria-busy','false');
- if(!draw){draw=renderer(cv,art);icon($('heartIcon'),art,'dropHeart');icon($('slingIcon'),art,'sling');icon($('staffIcon'),art,'staff');icon($('dashIcon'),art,'bow');}
+ if(!draw){draw=renderer(cv,art);icon($('heartIcon'),art,'dropHeart');icon($('slingIcon'),art,'sling');attackIcon($('staffIcon'),art,'staff');dashIcon($('dashIcon'));}
  showIntro();refresh();
  if(!document.hidden){const view=travel.active?travel.arrive(s,trial):draw(s,trial);notices.place(s,view,speech.place(s,view));}
  if(!intro.open&&!book.open&&!pantry.isOpen())cv.focus({preventScroll:true});

@@ -28,3 +28,193 @@
 @media(any-pointer:coarse) and (orientation:landscape) {
  #speech.battleVoice {max-width:min(458px,max(190px,100vw - 344px))}
 }
+
+/* Warm paper, plum outlines, and the same copper lip as the lantern. */
+:root {
+ --binding:#694958;
+ --page:#fff4d9;
+ --reed:#41665c;
+ --rim:inset 0 2px #fff9e3ac,inset 0 -3px #9e572620,0 2px #4525404d;
+ --folio:inset 0 0 0 3px #f9e5b8,inset 0 0 0 4px #d19b664f,0 4px #37223c55;
+}
+/* Only the picture and words belong to the prologue. Keep the field in
+   layout for the camera while the dialog owns keyboard and touch input. */
+body:has(#intro[open]) main :is(.hud,.start,.touch,#inspect,#bossStatus) {visibility:hidden}
+dialog::backdrop {background:radial-gradient(ellipse at 50% 42%,#32223688,#21192bd1)}
+#intro::backdrop {background:radial-gradient(ellipse at 50% 47%,#422943ac,#1f182bfa)}
+#intro,#book,#pantry,#quickGear {
+ border:2px solid var(--binding);
+ border-radius:17px;
+ background-color:var(--page);
+ box-shadow:var(--folio);
+ color:#563f43;
+}
+#intro {background:#ffeabe;box-shadow:0 0 0 1px #efc890,0 5px #37243c66}
+#intro #opening {border-color:#98614e;image-rendering:auto}
+#intro .openingStory {
+ background:linear-gradient(114deg,#ffefd0,#fff6df 50%,#ffedcc);
+ box-shadow:inset 0 2px #fffcdf;
+}
+#intro :is(header,.bookactions){align-items:center}
+#intro h1 {color:#3c6057;text-wrap:balance;word-break:keep-all}
+#intro .speaker,#speech:not(.battleVoice) .speechName {
+ background:#f4d9b1;
+ color:#744340;
+ padding:3px 10px;
+ border-radius:7px 13px 13px 7px;
+ box-shadow:inset 3px 0 #b36456;
+}
+#introLine {color:#573f42;text-wrap:pretty;overflow-wrap:anywhere}
+#intro .bookactions {gap:5px}
+#intro .bookactions button {
+ border-radius:11px;
+ background:#ffefcc;
+ border-color:#bc906b;
+ color:#785549;
+ box-shadow:var(--rim);
+}
+#intro .bookactions #advance {
+ border-color:#304e45;
+ background:linear-gradient(#568471,#41665c);
+ color:#fff7d9;
+ box-shadow:inset 0 1px #b7d9a8,inset 0 -3px #243d4036,0 2px #6c4d5361;
+}
+#intro #advance:focus-visible {outline:2px solid #c48543;outline-offset:2px}
+#storyLeaves {display:flex;gap:7px;align-items:center;justify-content:center}
+#storyLeaves i {
+ width:8px;height:8px;
+ border-radius:60% 12%;
+ transform:rotate(-15deg);
+ background:#f4d9aa;
+ border:1px solid #bc845c;
+}
+#storyLeaves i.current {background:#65937a;border-color:#436151;transform:rotate(-15deg) scale(1.32)}
+@media(max-height:480px) and (min-width:480px){
+ #intro[open] {
+  display:grid;
+  width:min(94vw,760px);
+  grid-template-columns:minmax(0,1.18fr) minmax(215px,1fr);
+  background:#37283c;
+  align-items:stretch;
+ }
+ #intro #opening {align-self:center;border:0}
+ #intro .openingStory {display:flex;flex-direction:column;justify-content:center;padding:13px}
+ #intro h1 {font-size:19px}
+ #introLine {min-height:0;margin:7px 0 10px}
+ #intro .bookactions button {padding-inline:9px}
+}
+@media(max-height:480px) and (max-width:479px) {
+ #intro #opening {max-height:calc(100dvh - 214px);object-fit:contain;background:#37283c}
+ #intro .openingStory {padding:8px 12px 11px}
+ #introLine {min-height:0;margin:6px 0 9px;line-height:1.5}
+}
+@media(max-width:370px),(max-width:680px) and (orientation:landscape){
+ #intro .bookactions button {padding-inline:8px}
+ #intro .speaker {font-size:13px;padding:3px 7px}
+ #intro h1 {font-size:17px}
+ #storyLeaves {gap:4px}
+ #storyLeaves i {width:6px;height:6px}
+}
+
+/* Field and receipt cards retain their original collision measurements. */
+#speech:not(.battleVoice) {
+ --bubble:#fff5de;
+ --outline:#79535a;
+ color:#563f43;
+ box-shadow:inset 0 0 0 2px #ffe5b95c,0 3px #52374d48;
+ overflow-wrap:anywhere;
+ text-wrap:pretty;
+}
+#speech:not(.battleVoice) .speechName {display:inline-flex;padding:1px 9px;margin-bottom:5px}
+#fieldNotice,#fieldNotice[data-kind=treasure],#inspect {
+ color:#5d4241;
+ border-color:#835955;
+ background:#fff4dbfa;
+ border-radius:12px;
+ box-shadow:inset 0 0 0 2px #f7cb8052,0 2px #45254055;
+}
+#fieldNotice[data-kind=treasure] {
+ border-color:#74444e;
+ background:linear-gradient(125deg,#ffe0a8,#fff5da 34%);
+ box-shadow:inset 0 0 0 2px #fff6da,inset 0 0 0 3px #d6a169,0 3px #45254055;
+}
+#fieldNotice strong {color:#395f52}
+#fieldNotice canvas,#book #chapterImage {
+ background:radial-gradient(closest-side,#fffae0 63%,#eed2a2 94%,transparent);
+}
+#inspect kbd,#fieldNotice kbd {background:var(--reed);color:#fff9dc;border-radius:5px}
+#bossStatus {border-color:#d2a18a;border-radius:12px;background:#39283cf5;color:#fff2d2}
+#bossStatus .bossHealth {border-color:#ba8a7d;background:#261d32}
+#bossStatus .bossHealth i {background:linear-gradient(#ffd497,#ed826c)}
+
+/* Keep the room map, sticky headers and all existing hit boxes. */
+#book .bookhead,#pantry .bookhead,#book nav {background:var(--page)}
+#book .bookhead,#pantry .bookhead {border-bottom:1px solid #d4ae86}
+#book h1,#book h2,#pantry h2,#quickHeading {color:var(--reed)}
+#book :is(button,a),#pantry button,#quickGear button {border-radius:9px}
+#book nav button,#quickChoices button,#book #gearList button {
+ background-color:#f7e6c5;
+ border-color:#c69c73;
+ color:#614448;
+ border-radius:10px;
+ box-shadow:inset 0 2px #fffae497,inset 0 -2px #bd876519;
+}
+#book nav button[aria-selected=true] {
+ background:var(--reed);border-color:#3a504e;color:#fff4d4;
+ box-shadow:inset 0 2px #8eb88c80,inset 0 -2px #34364b3d;
+}
+#book #gearList button[aria-pressed=true],#quickChoices [aria-pressed=true] {
+ background:#d9e7c5;border-color:#668875;color:#315447;
+ box-shadow:inset 0 0 0 2px #f2ffd566;
+}
+#quickChoices [data-marked=true] {outline-color:#965331}
+
+/* Differentiate the warm strike, green dash and lavender tool without
+   changing the size or order of any keyboard or touch target. */
+.hud :is(#hp,#attack,#dash,#use,#ranged,#snack,#swap,#previousGear,#lanternToggle),.start {
+ color:#594044;border:1px solid var(--binding);border-radius:10px;
+ background:linear-gradient(#fff6dd,#ffe9bb);
+ box-shadow:var(--rim);
+}
+.hud #hp {border-radius:12px}
+#hp .meter {border-radius:5px;background:#70515b;border-color:#89505a}
+#hpFill {background:linear-gradient(#ffc8a5,#ff917c 35%,#ee696b 95%)}
+.hud #attack {background:linear-gradient(#ffefc6,#ffc392)}
+.hud #dash {background:linear-gradient(#f1f6db,#bcdecb)}
+.hud #use {background:linear-gradient(#fff5e1,#ebd6e3)}
+.hud #previousGear {background:linear-gradient(#f7edd6,#e3d6bd)}
+.hud .slot kbd {
+ right:2px;bottom:2px;
+ font:400 11px/14px pop,system-ui,sans-serif;
+ border-radius:5px;
+ background:#674a55;
+ color:#fff5d5;
+}
+.hud #dash kbd {background:var(--reed)}
+.hud #attack kbd {background:#924b40}
+.hud #use kbd {background:#644664}
+.hud #stoneCount,.hud #snackCount {color:#653f3f}
+.hud :is(#use,#lanternToggle)[aria-pressed=true],
+.touch #thumbUse[aria-pressed=true] {
+ background:linear-gradient(#fff6d6,#ffd482);
+ box-shadow:inset 0 0 0 2px #fffcdb,inset 0 0 0 3px #cf9453,0 2px #4530484f;
+}
+.hud :is(#dash,#use)[data-refined=true] {border-color:#9b592f;box-shadow:inset 0 0 0 2px #e8b75a,0 2px #753d3059}
+.hud #dash[data-state=queued],.hud #attack[data-chain=rush] {box-shadow:inset 0 0 0 2px #fff2b1,0 0 0 2px #d27e34}
+@media(any-pointer:coarse){
+ .touch :is(.pad,.thumb) button {
+  border:1px solid var(--binding);box-shadow:var(--rim);
+  background-color:#fff2cfe6;color:#553e43;
+ }
+ .touch .pad {background:#3d25392e;border-radius:17px}
+ .touch .pad button {border-radius:14px;font-size:19px}
+ .touch .pad::after {border:1px solid #77485480;background:#fff3d765}
+ .touch #thumbAttack {background-color:#ffcc9fec;color:#6b3639}
+ .touch #thumbDash {background-color:#d1ead7e8;color:#305447}
+ .touch #thumbUse {background-color:#f1deede6}
+ .touch #thumbUse[data-tool-hold=pending] {box-shadow:inset 0 0 0 3px #74a68c}
+ .touch .thumb button:is(:active,[data-held=true]),.touch #thumbUse[aria-pressed=true]:active,
+ .hud button:enabled:active,.start:active,#inspect:active {
+  background:#ffc379;box-shadow:inset 0 3px #a8684352;
+ }
+}
