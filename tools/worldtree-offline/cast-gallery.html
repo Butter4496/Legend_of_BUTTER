@@ -2,7 +2,7 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>버터의 모험 도감 · G V376</title>
+<title>버터의 모험 도감 · G V377</title>
 <style>
 @font-face{font-family:pop;src:url(data:font/woff2;base64,FONTTOKEN)}
 *{box-sizing:border-box}
@@ -56,7 +56,7 @@ dialog img{display:block;width:min(100%,51vh);margin:auto;aspect-ratio:244/170;o
 .stage{position:relative;background:radial-gradient(ellipse at center,var(--tone),transparent 67%)}
 .stage button{position:absolute;top:44%;border:1px solid #be9060;background:#ffeecb;border-radius:50%;width:37px;height:37px;font-size:24px;z-index:3}
 .previous{left:0}.next{right:0}
-.poster .toolbar{display:none}.poster .hint{display:none}.poster footer::before{content:'버터 G와 V374 전신 그림 24종　·　정면'}
+.poster .toolbar{display:none}.poster .hint{display:none}.poster footer::before{content:'버터 G와 새 전신 그림 24종　·　정면'}
 @media(max-width:950px){.cards{grid-template-columns:repeat(4,1fr)}.card .label{font-size:21px}.toolbar{padding:12px}.row button{padding-inline:11px}}
 @media(max-width:700px){
  body{padding:8px;font-size:15px}main{border-radius:22px}.crest{width:48px;height:50px;border-radius:24px 24px 13px 13px;box-shadow:inset 0 0 0 2px #d8a565,inset 0 0 0 4px #ffedb4,0 1px #96683c}
@@ -78,9 +78,9 @@ dialog [hidden]{display:none}
 .bodies img{min-width:0;margin:0}
 .stage.together .bodies{background:radial-gradient(ellipse at 24% center,#ebcf8866,transparent 47%)}
 .together img{flex:none;width:57%;margin-inline:-9%}
-.pair{margin:10px auto 0;background:#fff0c1;color:var(--walnut);border:1px solid #b48c5e;border-radius:14px;padding:8px 20px}
-.pair[aria-pressed=true]{background:var(--teal);color:#fff5d7}
-@media(max-height:480px) and (orientation:landscape){.stage{min-height:145px}.pair{font-size:14px;margin-top:8px}}
+.options{display:flex;justify-content:center;gap:6px}.options button{margin:10px 0 0;background:#fff0c1;color:var(--walnut);border:1px solid #b48c5e;border-radius:14px;padding:8px 12px;white-space:nowrap;font-size:clamp(13px,3.65vw,17px)}
+.options button[aria-pressed=true]{background:var(--teal);color:#fff5d7}
+@media(max-height:480px) and (orientation:landscape){.stage{min-height:145px}.options button{font-size:13px;margin-top:8px;padding:7px 9px}}
 </style>
 <body>
 <main>
@@ -96,24 +96,25 @@ dialog [hidden]{display:none}
   </svg></div>
   <div><small>버터와 여섯 보물</small><h1>버터의 모험 도감</h1></div>
  </div>
- <div class="edition"><div class="plate">G<i></i>V376</div><div class="type">V374 그림</div></div>
+ <div class="edition"><div class="plate">G<i></i>V377</div><div class="type">캐릭터 도감</div></div>
 </header>
 <div class="toolbar"></div>
 <section><h2>마을 사람과 보스<span>버터 외 14명</span></h2><div class="cards"></div></section>
 <section><h2>길에서 만나는 적<span>10종</span></h2><div class="cards"></div></section>
-<footer><span class="hint">그림을 누르면 버터와 나란히 볼 수 있어요.</span><small>트릭컬 리바이브 © EPID Games　·　팬게임 일러스트</small></footer>
+<footer><span class="hint">그림을 눌러 버터나 이전 그림과 비교해 보세요.</span><small>트릭컬 리바이브 © EPID Games　·　팬게임 일러스트</small></footer>
 </main>
 <dialog aria-labelledby="focusName"><h2 id="focusName"></h2><button class="close" aria-label="닫기">×</button>
  <div class="stage"><button class="previous" aria-label="이전 인물">‹</button><div class="bodies"><img class="butterRef" alt="버터" hidden><img class="subject" alt=""></div><button class="next" aria-label="다음 인물">›</button></div>
- <button class="pair" aria-pressed="false">버터와 나란히</button>
+ <div class="options"><button class="pair" aria-pressed="false">버터와 나란히</button>
+ <button class="compare" aria-pressed="false">이전 그림과 나란히</button></div>
 </dialog>
 <script>
-const names=NAMETOKEN,frames=FRAMETOKEN
+const names=NAMETOKEN,frames=FRAMETOKEN,prior=BEFORETOKEN
 const tones=['#ebcf88','#d4dda4','#ffd599','#ffc8ba','#efbed0','#d5cbbc','#bcdeef','#d6bdb7','#c4d7cd','#d8cce4','#c2d3d1','#ffbf94','#e7bac4','#c5daeb','#d0bed9','#f4c4b4','#f0d3a6','#c0d1ad','#f4d787','#efc5ad','#b4ded9','#aadbd0','#e2c4cf','#c2d2e1','#cfc0e9']
 const faces=['정면','왼쪽','오른쪽','뒷모습'],poses=['기본','반응','행동']
 const $=s=>document.querySelector(s),panel=$('dialog'),cards=document.querySelectorAll('.cards')
-let f=0,p=0,num=0,paired=false
-const source=(id,face,pose)=>'data:image/webp;base64,'+frames[id][face*3+pose]
+let f=0,p=0,num=0,paired=false,compare=false
+const source=(id,face,pose,items=frames)=>'data:image/webp;base64,'+items[id][face*3+pose]
 function buttons(host,list,label,action){
  const row=document.createElement('div');row.className='row';row.setAttribute('role','group');row.setAttribute('aria-label',label)
  list.forEach((v,k)=>{const b=document.createElement('button');b.textContent=v;b.onclick=()=>action(k);b.setAttribute('aria-pressed',String(!k));row.append(b)})
@@ -129,13 +130,17 @@ function mainView(){
 }
 function preview(){
  setState(panel,f,p);$('#focusName').textContent=names[num];const img=$('.stage .subject')
- const together=num!==0&&paired
+ const together=num!==0&&(paired||compare)
  const ref=$('.butterRef'),button=$('.pair')
- button.hidden=num===0
- button.setAttribute('aria-pressed',String(together))
+ button.hidden=$('.compare').hidden=num===0
+ button.setAttribute('aria-pressed',String(paired))
+ $('.compare').setAttribute('aria-pressed',String(compare))
  $('.stage').classList.toggle('together',together)
  ref.hidden=!together
- if(together)ref.src=source(0,f,p)
+ if(together){
+  ref.src=compare?source(num,f,p,prior):source(0,f,p)
+  ref.alt=compare?names[num]+' 이전 그림':'버터'
+ }
  img.src=source(num,f,p);img.alt=names[num]+' '+faces[f]+' '+poses[p];panel.style.setProperty('--tone',tones[num])
 }
 for(const holder of [$('.toolbar'),panel]){
@@ -150,7 +155,8 @@ names.forEach((name,id)=>{
  button.onclick=()=>{num=id;preview();panel.showModal()}
  cards[Number(id>=15)].append(button)
 })
-$('.pair').onclick=()=>{paired=!paired;preview()}
+$('.pair').onclick=()=>{paired=!paired;compare=false;preview()}
+$('.compare').onclick=()=>{compare=!compare;paired=false;preview()}
 $('.previous').onclick=()=>{num=(num+names.length-1)%names.length;preview()}
 $('.next').onclick=()=>{num=(num+1)%names.length;preview()}
 $('.close').onclick=()=>panel.close()

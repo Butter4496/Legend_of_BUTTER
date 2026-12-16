@@ -4,17 +4,17 @@ const types={'.js':'text/javascript; charset=utf-8','.html':'text/html; charset=
  '.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.svg':'image/svg+xml'};
 function createServer(folder,...older){
  const files=new Map();
- function add(name,source=folder){
+ function add(name,source=folder,key='/'+name){
   const type=types[path.extname(name)];
   if(!type)throw Error('Unknown game resource '+name);
   const data=fs.readFileSync(path.join(source,name));
   const gzip=/^text|svg|json/.test(type)?zlib.gzipSync(data,{level:6}):null;
-  files.set('/'+name,{data,gzip,type});
+  files.set(key,{data,gzip,type});
  }
- const portable='Butter-G-376-Mobile.html';
+ const portable='Butter-G-377-Mobile.html';
  for(const name of ['worldtree.html','butter-worker.js','butter.webmanifest',portable])add(name);
  // The optional comparison is independent of the game and its offline cache.
- const gallery='Butter-G-376-cast.html';
+ const gallery='Butter-G-377-cast.html';
  if(fs.existsSync(path.join(folder,gallery)))add(gallery);
  for(const name of fs.readdirSync(path.join(folder,'g')))if(/^[0-9a-f]{16}\.[a-z0-9]+$/.test(name))add('g/'+name);
  // Existing tabs can finish loading their own rooms. Serve only packaged
@@ -22,20 +22,25 @@ function createServer(folder,...older){
  for(const previous of older)for(const name of fs.readdirSync(path.join(previous,'g'))){
   if(!files.has('/g/'+name)&&/^(play\.js|(\d\d|[0-9a-f]{16})\.(png|svg|webp|woff2|js))$/.test(name))add('g/'+name,previous);
  }
+ // Keep the last restored drawing set playable if its self-contained
+ // game is present. No cache installation or new service worker scope.
+ const prior='Butter-G-376-Mobile.html';
+ const classic=older.find(dir=>fs.existsSync(path.join(dir,prior)));
+ if(classic)add(prior,classic,'/classic.html');
  return http.createServer((req,res)=>{
   const key=req.url.split('?')[0];
   res.setHeader('Cache-Control','no-store');
   res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('X-Content-Type-Options','nosniff');
   if(!['GET','HEAD'].includes(req.method))return res.writeHead(405).end();
-  if(['/', '/index.html'].includes(key)||/^\/Butter-G-3(69|70|71|72|73|74|75|76)\.html$/.test(key)){
+  if(['/', '/index.html'].includes(key)||/^\/Butter-G-3(69|70|71|72|73|74|75|76|77)\.html$/.test(key)){
    return res.writeHead(302,{Location:'/worldtree.html'+req.url.slice(key.length)}).end();
   }
-  if(key==='/Butter-G-375-cast.html'&&files.has('/'+gallery)){
+  if(/^\/Butter-G-37[56]-cast\.html$/.test(key)&&files.has('/'+gallery)){
    return res.writeHead(302,{Location:'/'+gallery}).end();
   }
   // Earlier menus can request the download after the game has updated.
-  const downloading=key==='/'+portable||/^\/Butter-G-3(71|72|73|74|75)-Mobile\.html$/.test(key);
+  const downloading=key==='/'+portable||/^\/Butter-G-3(71|72|73|74|75|76)-Mobile\.html$/.test(key);
   const file=files.get(downloading?'/'+portable:key);
   if(!file)return res.writeHead(404).end('Not found');
   if(downloading)res.setHeader('Content-Disposition','attachment; filename="'+portable+'"');
