@@ -1,0 +1,194 @@
+{
+  "sources": {
+    "actor.cjs": "64fa4020a46f3dca9fdf1ee693be146da53fefe33724d6a295d318ed0f839f07",
+    "bear.cjs": "5f5b3f1599d92d8d0c3b3031b2c078d4e4adfcf14ec88f48f9ca95dc322ef8a7",
+    "belita.cjs": "b579bf1861969b8c0222d3364ced20db814cbac92abdb2dcf0dc1bbeeed64892",
+    "brush.cjs": "690df3d8c8ced1b1f108e4ddc4a44e2845af517bb78793d64d36932afd261ca6",
+    "build.cjs": "ff9d60b1c517c1f0227629bf65993172a24e667e236e2a3398d8cbf343fc381d",
+    "drone.cjs": "ad7d589d2c2838b02ab37c41f804c10abbeb1c8606f5928e88abbd3021cc6db1",
+    "drop.cjs": "43c7717c2ac14b917acd52e1100ade0479ec7df16a08ddf49adbd15501f58efc",
+    "erpin.cjs": "ad287d8e28ba520e1ec1665f20787d07870918d1091eba8985c526a920359117",
+    "eshur.cjs": "609e3262a7deebca6678d32d5c6efc88e19d9cf2c3625c9b605ce2126bb11b4c",
+    "face.cjs": "ad4492c3338bdd42e16fd197fe9d257e06a99a3889d014cfb9139a84bfd9ef3a",
+    "foes.cjs": "d5259799aeda17afcd96f17fc35c807f1a31642a3852c7176f6ef17414c2d8f7",
+    "fork.cjs": "a8fffa0ae48a1a8211a3c5ad5449effdd3d6b5171181992f7a0c048a616771be",
+    "gabia.cjs": "14b0f845fff5b00a094f50162c5788b908990f2829d1a7d288c81f3daab0dee6",
+    "guard.cjs": "d81139e20f2388118913d7f27f9c423fd0bb9de5d068d7b57c995a07973c0e92",
+    "ifrit.cjs": "64e580880cdd60464ff50bba01bb803d3fc9a5adbea9d7f481157010649b492d",
+    "locks.cjs": "62c7dbb60b97627630fc5714d1c123067cc5427fbde10138d76bc40fe1d6cc57",
+    "mistletoe.cjs": "4efd2068bb42673c2e9fb019011c6f9beba9a593afc08931a184f3838ef74a06",
+    "naia.cjs": "69288ffeed55ad2bfb862e1ff5f32147dfe9bf82b441ea35c6b944f6544859bc",
+    "neti.cjs": "ff2ce0f19c9fd797a7b1e95b04c85fae63996a6df8395db2b636b68aee592d06",
+    "outfit.cjs": "ccc58f404c15732c7d5022de60592c2a0b8f35934de36786a036ec9b6536750d",
+    "posher.cjs": "b674c5d10deb97330269ac867fe7b0c985da9c07775865d445f2f5e64d92b460",
+    "pumpkin.cjs": "2e1ee27f6035fd3ec1e7091b2f9e46f34a672dabccc4ee2dac6ff0a323bd1b52",
+    "raccoon.cjs": "0cd6983d74011f3cc54a525dd166f63dbd8dcc1ff932b2a472f01a82c2018e59",
+    "raider.cjs": "8357259340b28f8c65c3179e1c73a2c1ab23a43bc4c2781789917a524d3bca91",
+    "shady.cjs": "4f87406ccf7866240f01b8f0920fc9157c1345108df82621112571d04d5fd130",
+    "silhouette.cjs": "fab11a5c4c7706e63d980ef02ee855f3a2b5a5119ed4267883c5bde5d8f2e005",
+    "sisters.cjs": "8d1f33faf840912e7c93ca0b34c20168e0226768e580143bbb2e2ac7ba8e02cb",
+    "stone.cjs": "36292426eb7b62298280a2f0d013c7c9ddb97817abd7d903e9f50d1830c128ba",
+    "uros.cjs": "af1bf8500d6628d5e34fc810808aded97df07d971cc251902bfae77c610dce35",
+    "wizard.cjs": "b31e9a592995c2c6496da5635577081f8204e3514c177af0250c1ba573fe1afe",
+    "../../worldtree-cast-grips.js": "d6fcd586a547c8cb147e8f907e6d17fef5e0ef79422cfa49422289e0c141fefd"
+  },
+  "sheets": {
+    "npcs": {
+      "cell": 128,
+      "foot": 118,
+      "cols": 4,
+      "rows": 30,
+      "cast": [
+        "gabia",
+        "naia",
+        "ifrit",
+        "belita",
+        "posher",
+        "maison",
+        "sari",
+        "veroo",
+        "mistletoe",
+        "eshur"
+      ],
+      "sha256": "0ac58d838f2c2b8dcffbfb3317ea68a2cf40282e924660b8d46901199b324def"
+    },
+    "erpin": {
+      "cell": 160,
+      "foot": 146,
+      "cols": 4,
+      "rows": 9,
+      "cast": [
+        "erpin"
+      ],
+      "sha256": "28edf47a3267fc3909fd26544a798c33a28e3927d2180f287a9fd0d671ec9461"
+    },
+    "relic": {
+      "cell": 160,
+      "foot": 134,
+      "cols": 4,
+      "rows": 6,
+      "cast": [
+        "neti",
+        "shady"
+      ],
+      "sha256": "270be7852006679a44015e7e72edcc5f4c4b143c75026ef61a50f92f149b86f0"
+    },
+    "ifrit": {
+      "cell": 160,
+      "foot": 134,
+      "cols": 4,
+      "rows": 4,
+      "cast": [
+        "ifrit"
+      ],
+      "sha256": "cdb4c27cc9e21d9b8fc47e6d9faef6a5bf0d51cf8e1a3d9e3067dddaa0d10bf5"
+    },
+    "walk-neti": {
+      "cell": 160,
+      "foot": 134,
+      "cols": 4,
+      "rows": 4,
+      "cast": [
+        "neti"
+      ],
+      "sha256": "69c701977841b31cf064df4e080e0f3c69f157469513b6f2f538b74c742385e8"
+    },
+    "walk-shady": {
+      "cell": 160,
+      "foot": 134,
+      "cols": 4,
+      "rows": 4,
+      "cast": [
+        "shady"
+      ],
+      "sha256": "4c69184942e86157e1be98d513d2ed47ac7f415d9e96401fa09b750269824542"
+    },
+    "walk-belita": {
+      "cell": 160,
+      "foot": 134,
+      "cols": 4,
+      "rows": 4,
+      "cast": [
+        "belita"
+      ],
+      "sha256": "ed829f0fa0e7dff561d39cbf536618a19ed9053996cd0f56eea8c7a234be994b"
+    },
+    "walk-erpin": {
+      "cell": 160,
+      "foot": 134,
+      "cols": 4,
+      "rows": 4,
+      "cast": [
+        "erpin"
+      ],
+      "sha256": "c8ea276c04af741f2074d497b9e7ab4c228f7b8de803cadc86f1b28c7b2b1155"
+    },
+    "walk-posher": {
+      "cell": 160,
+      "foot": 134,
+      "cols": 4,
+      "rows": 4,
+      "cast": [
+        "posher"
+      ],
+      "sha256": "2d69a71dce85b18b83731bd130d3bb136e84c99b0fb3228b4aadbd28a8aaf603"
+    },
+    "walk-ifrit": {
+      "cell": 160,
+      "foot": 134,
+      "cols": 4,
+      "rows": 4,
+      "cast": [
+        "ifrit"
+      ],
+      "sha256": "d01cc57bc44945e8cbbffb41b191a4851e4892d6991672caaaf06b1cff49d63f"
+    },
+    "uros": {
+      "cell": 160,
+      "foot": 134,
+      "cols": 4,
+      "rows": 6,
+      "cast": [
+        "uros"
+      ],
+      "sha256": "194dda6bc110295c78cace6e1b2c8801e8ad0772846fbc5801e0ae491da98587"
+    },
+    "field": {
+      "cell": 128,
+      "foot": 96,
+      "cols": 18,
+      "rows": 6,
+      "cast": [
+        "fork",
+        "raccoon",
+        "stone",
+        "pumpkin",
+        "bear",
+        "drop"
+      ],
+      "sha256": "5b1fd12673da997d61db4aaea37326ce41dfe53eb72c0863c4d54fa11323e64a"
+    },
+    "patrol": {
+      "cell": 128,
+      "foot": 96,
+      "cols": 18,
+      "rows": 2,
+      "cast": [
+        "drone",
+        "guard"
+      ],
+      "sha256": "ad9dbb1dbf5a304883cfabf24712c9e79702d447a2808b6de2996eef85ffd331"
+    },
+    "pass": {
+      "cell": 128,
+      "foot": 96,
+      "cols": 18,
+      "rows": 2,
+      "cast": [
+        "wizard",
+        "raider"
+      ],
+      "sha256": "d5db50e2fae1fa3b350f39afef7b129335e78525378408b39922a29d3035c618"
+    }
+  }
+}

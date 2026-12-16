@@ -28,7 +28,7 @@ const art={npcs:image('npcs'),npcLayout:NATIVE_NPC,uros:image('uros'),
 
 test('the G pack retains every sheet name and all 496 original lossless body cells stay intact',async()=>{
  const paths=gArtPaths().filter(p=>p.startsWith('worldtree-plush/cast')).sort();
- assert.deepEqual(paths,Object.keys(sheets).map(k=>'worldtree-plush/cast377/'+k+'.webp').sort());
+ assert.deepEqual(paths,Object.keys(sheets).map(k=>'worldtree-plush/cast378/'+k+'.webp').sort());
  assert.equal(paths.length,14);assert.equal(Object.keys(sources).length,28);
  let cells=0;
  for(const [name,{cell,foot,cols,rows,sha256}] of Object.entries(sheets)){
