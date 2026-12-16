@@ -61,7 +61,8 @@ test('G381 has one complete illustration source per actor and immutable inputs f
  assert.deepEqual(Object.keys(sheets).sort(),Object.keys(score.repertory).sort());
  assert.equal(cast.size,14);
  const live=gArtPaths().filter(f=>f.includes('/cast381/')).sort();
- assert.deepEqual(live,[...Object.keys(sheets),'voice'].map(k=>'worldtree-plush/cast381/'+k+'.webp').sort());
+ assert.deepEqual(live,[]);
+ assert.deepEqual((await readdir(folder)).filter(f=>f.endsWith('.webp')).sort(),[...Object.keys(sheets),'voice'].map(k=>k+'.webp').sort());
  assert.deepEqual((await readdir(new URL('ink/',src))).sort(),[...cast].map(id=>id+'.cjs').sort());
  const modules=(await readdir(src,{recursive:true})).filter(p=>p.endsWith('.cjs'));
  const external=['../../worldtree-cast-grips.js','../../worldtree-resident-hands.js','../../worldtree-cast-sheet.js','../cast378/silhouette.cjs'];

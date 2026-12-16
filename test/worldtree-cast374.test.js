@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {nativeCast} from '../worldtree-native-cast.js?v=cast382';
+import {readFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {gArtPaths,createArtLibrary} from '../worldtree-art-library.js';
+import {createArtLibrary} from '../worldtree-art-library.js';
 import {game} from '../worldtree-journey.js';
 import {NPC_ROWS,npcFrame} from '../worldtree-npc-art.js';
 import {NATIVE_NPC} from '../worldtree-actor-density.js';
@@ -26,10 +27,10 @@ function image(traceName,key=traceName){
 const art={npcs:image('npcs'),npcLayout:NATIVE_NPC,uros:image('uros'),
  small:image('small','field'),patrols:image('patrols','patrol'),companions:image('companions','pass')};
 
-test('the G pack retains every sheet name and all 496 original lossless body cells stay intact',async()=>{
- const paths=gArtPaths().filter(p=>p.startsWith('worldtree-plush/cast')).sort();
- assert.deepEqual(paths,Object.keys(sheets).map(k=>'worldtree-plush/cast'+(['pass','field','patrol'].includes(k)?378:381)+'/'+k+'.webp').concat('worldtree-plush/cast381/voice.webp').sort());
- assert.equal(paths.length,15);assert.equal(Object.keys(sources).length,28);
+test('the G374 archive retains all 496 original lossless body cells',async()=>{
+ const paths=(await readdir(folder)).filter(file=>file.endsWith('.webp'));
+ assert.deepEqual(paths.sort(),Object.keys(sheets).map(k=>k+'.webp').sort());
+ assert.equal(paths.length,14);assert.equal(Object.keys(sources).length,28);
  let cells=0;
  for(const [name,{cell,foot,cols,rows,sha256}] of Object.entries(sheets)){
   const bytes=await readFile(new URL(name+'.webp',folder));
@@ -45,15 +46,16 @@ test('the G pack retains every sheet name and all 496 original lossless body cel
 
 test('home, duel, opening and notebook requests share decoded sheets, including simultaneous warmups',async t=>{
  const downloads=[];
- const live=JSON.parse(await readFile(new URL('../cast381/atlas.json',folder))).sheets;
  class Sheet{
   decode(){
-   const key=new URL(this.src).pathname.split('/').pop().split('.')[0];
-   if(sheets[key]){
-    const {cols,rows,cell}=live[key]??sheets[key];
-    downloads.push(key);this.naturalWidth=cols*cell;this.naturalHeight=rows*cell;
-   }
-   else this.naturalWidth=this.naturalHeight=1;
+   const path=new URL(this.src).pathname;
+   const match=Object.entries(nativeCast).find(([,spec])=>path.endsWith('/'+spec[0]));
+   if(match){
+    const [key,[,width,height]]=match;
+    downloads.push(key);this.naturalWidth=width;this.naturalHeight=height;
+   }else if(path.includes('/boss-walk306/')){
+    downloads.push('walk-'+path.split('/').pop());this.naturalWidth=this.naturalHeight=640;
+   }else this.naturalWidth=this.naturalHeight=1;
    return Promise.resolve();
   }
  }
@@ -64,10 +66,11 @@ test('home, duel, opening and notebook requests share decoded sheets, including 
  for(const scene of ['relic-rope-boss','relic-crown-boss','relic-sword-boss','heartwell'])library.warm(s,scene);
  await library.ensureUros();
  await new Promise(resolve=>setImmediate(resolve));
- for(const [alias,key] of [['duelQueen','queenHome'],['duelNpcs','npcs'],['walkUros','uros']]){
+ for(const [alias,key] of [['duelQueen','queenHome'],['duelNpcs','npcs'],['walkErpin','queenHome'],['walkBelita','npcs']]){
   assert.ok(library[key],key);assert.equal(library[alias],library[key]);
  }
- for(const key of ['npcs','erpin','uros'])assert.equal(downloads.filter(d=>d===key).length,1,key);
+ assert.ok(library.walkUros);assert.notEqual(library.walkUros,library.uros);
+ for(const key of ['npcs','queenHome','uros','walk-uros.webp'])assert.equal(downloads.filter(d=>d===key).length,1,key);
 });
 
 test('resident blinks and gestures stay in their own row and keep a common ground line in all four directions',()=>{
@@ -150,15 +153,12 @@ test('Neti charges in her gloves and Erpin at the staff gem, leaving the eyes an
    const before=structuredClone(b),c=recordingCanvas();
    relicChargeAir(c.context,s,b,quiet);
    const [,x,y]=c.calls.find(([op])=>op==='translate');
-   const dx=x-272,height=251-y;
-   if(id==='crown'){
-    assert.equal(Math.sign(dx),face==='left'||face==='down'?-1:1);
-    assert.ok(Math.abs(dx)>18&&height>43&&height<54);
-   }else{
-    if(face==='down')assert.ok(Math.abs(dx)<1);
-    else assert.equal(Math.sign(dx),face==='left'?-1:1);
-    assert.ok(height>29&&height<38);
-   }
+   const queen=id==='crown',k=queen?53*NATIVE_NPC.scale/160:52/128;
+   const gem={down:[36,38],left:[55,38],right:[105,38],up:[124,38]};
+   const palm={down:[64,83],left:[36,83],right:[92,83],up:[91,94]};
+   const [gx,gy]=(queen?gem:palm)[face];
+   assert.ok(Math.abs(x-272-(Math.round(272-(queen?80:64)*k)+gx*k-272)*1.5)<1e-6);
+   assert.ok(Math.abs(y-251-(Math.round(251-(queen?146:118)*k)+gy*k-251)*1.5)<1e-6);
    assert.deepEqual(b,before);
    const ended=recordingCanvas();
    relicChargeAir(ended.context,s,{...b,phase:'hunt'},quiet);

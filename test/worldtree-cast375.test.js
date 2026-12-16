@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readdir,readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {gArtPaths} from '../worldtree-art-library.js';
 import {NPC_ROWS} from '../worldtree-npc-art.js';
 import {airborneFork,frontierFrame} from '../worldtree-frontier-art.js';
 import {groundPixel} from '../worldtree-patrol.js';
@@ -25,8 +24,8 @@ test('all drawings and shared grip marks match the inputs to the packaged sheets
 
 test('G retains the 374 layout and keeps all 496 previous 375 cells available for comparison',async()=>{
  const prior=JSON.parse(await readFile(new URL('../cast374/atlas.json',folder))).sheets;
- const paths=gArtPaths().filter(p=>p.startsWith('worldtree-plush/cast'));
- assert.deepEqual(paths.sort(),Object.keys(prior).map(name=>'worldtree-plush/cast'+(['pass','field','patrol'].includes(name)?378:381)+'/'+name+'.webp').concat('worldtree-plush/cast381/voice.webp').sort());
+ const paths=(await readdir(folder)).filter(name=>name.endsWith('.webp'));
+ assert.deepEqual(paths.sort(),Object.keys(prior).map(name=>name+'.webp').sort());
  assert.deepEqual(Object.keys(sheets).sort(),Object.keys(prior).sort());
  const actors=new Set(),foes=new Set();
  let humanCells=0,enemyCells=0;

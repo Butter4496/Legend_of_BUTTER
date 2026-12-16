@@ -53,7 +53,7 @@ function fire(c,x,y,h,t){
 function refugee(c,art,x,y,id,progress){
  if(progress>=1)return;
  const size=id===0?31:28,walk=id===0?art.walkBelita:art.walkPosher;
- if(progress>0&&walk)residentStride(c,art,walk,x,y,'right',Math.floor(progress*(id===0?18:14))%4,size);
+ if(progress>0&&walk)residentStride(c,art,walk,x,y,'right',Math.floor(progress*(id===0?18:14))%4,size,false,id===0?'belita':'posher');
  else npcFrame(c,art,id===0?'belita':'posher',x,y,'right',0,size);
 }
 function street(c,art,t){

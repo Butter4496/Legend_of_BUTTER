@@ -15,7 +15,7 @@ import {SCENES} from './worldtree-journey-world.js?v=gather341';
 import {dangerGround,shotFoot,shotCharge,chargeBud} from './worldtree-danger-art.js?v=ink368';
 import {glint,wash,settle,mint,honey,rose,steel,flick} from './worldtree-effect-ink.js?v=ink368';
 import {urosPosition,coverBetween,SEED_RADIUS,ARROW_RADIUS,WAVE_PAD} from './worldtree-uros.js?v=gather341';
-import {bossWalkState} from './worldtree-boss-walk.js?v=walk306';
+import {bossWalkFrame} from './worldtree-boss-walk.js?v=walk306';
 import {bossPose,bossScale} from './worldtree-boss-feedback.js?v=weave339';
 import {twinkle} from './worldtree-journey-scenery.js?v=gather341';
 import {frontierFrame,airborneFork,forkUnder,forkBursts,eclipse} from './worldtree-frontier-art.js?v=weave339';
@@ -520,9 +520,8 @@ export function drawUros(c,s,art,quiet=false){
  c.save();bossPose(c,s,b,x,y,quiet);c.globalAlpha=alpha*fieldHitAlpha(b,s.clock,quiet);oval(c,x,y+1,14,3.7,'#65546778');
  const armed=!['forkAir','forkGround','forkBack','forkPull'].includes(b.phase)&&!fall;
  c.shadowColor='#351338ee';c.shadowBlur=3;c.shadowOffsetY=1.5;
- const float=bossWalkState(s,b,'uros')?.frame;
- frontierFrame(c,art,x,y+bob-6,size,b.face,pose,{armed,clock:s.clock,quiet,float:hurt?null:float,
-  tension:b.phase==='aim'?Math.min(1,age/.84):0,throwing:b.phase==='forkWind'});
+ if(!bossWalkFrame(c,s,b,art,'uros',x,y+bob-6,quiet,{shadow:false}))
+  frontierFrame(c,art,x,y+bob-6,size,b.face,pose,{armed,clock:s.clock,quiet,tension:b.phase==='aim'?Math.min(1,age/.84):0,throwing:b.phase==='forkWind'});
  c.restore();
 }
 export function forkActor(c,s,art,hero,quiet){

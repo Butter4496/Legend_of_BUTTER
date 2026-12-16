@@ -1,5 +1,5 @@
 import {NATIVE_NPC} from './worldtree-actor-density.js?v=focus187';
-import {speakerPortrait} from './worldtree-speaker-portrait.js?v=cast381';
+import {speakerPortrait} from './worldtree-speaker-portrait.js?v=cast382';
 import {RELIC_DUNGEONS,relicBossPosition} from './worldtree-relic-dungeons.js?v=weave339';
 import {position,activeProp} from './worldtree-journey.js?v=shed342';
 import {SCENES} from './worldtree-journey-world.js?v=gather341';

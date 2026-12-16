@@ -1,3 +1,4 @@
+import {nativeName} from './worldtree-native-cast.js?v=cast382';
 import {expandedCast} from './worldtree-cast-sheet.js?v=cast381';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {drawGrove} from './worldtree-groves.js?v=gather341';
@@ -53,6 +54,34 @@ export function slingshot(c,art,x,feet,size,side=1){
  drawWorldObject(c,art.scenery,sx+30,sy+32,38,54,-Math.round(w/2),-size,w,size);c.restore();
 }
 export function mistletoe(c,art,x,feet,size,face,clock,carrying=false){
+ if(carrying&&art.staff&&nativeName(art.npcs)==='npcs'){
+  const pose=conversationCel(art,'mistletoe',clock)??residentPose('mistletoe',clock);
+  const w=size*art.npcLayout.scale,k=w/128;
+  const front=face==='down',offering=pose===2,back=face==='up';
+  const dir=face==='right'||back?1:-1;
+  const handX=front?(offering?59:66):64+dir*(offering?23:21);
+  const handY=offering?90:99;
+  // Draw the grip under the visible fingers, outside the eye line. The
+  // palms are in different places in the folded and outstretched poses.
+  function held(){
+   c.save();
+   c.translate(Math.round(x-w/2)+handX*k,Math.round(feet-118*k)+handY*k);
+   c.scale(-dir*k,k);
+   if(!back){
+    c.beginPath();c.rect(-98,-98,196,196);c.moveTo(5.1,0);
+    c.ellipse(0,0,5.1,4.6,0,0,Math.PI*2);c.clip('evenodd');
+   }
+   c.rotate(front?-1.13:-.75);
+   c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+   if(art.studies?.naturalWidth===768)c.drawImage(art.studies,22,8,66,114,-33.2,-55.6,47.2,81.6);
+   else c.drawImage(art.staff,-31.6,-55.6,45,81.6);
+   c.restore();
+  }
+  if(back)held();
+  npcFrame(c,art,'mistletoe',x,feet,face,pose,size,clock);
+  if(!back)held();
+  return;
+ }
  if(carrying&&expandedCast(art.npcs)&&art.staff){
   npcFrame(c,art,'mistletoe',x,feet,face,null,size,clock,true);return;
  }

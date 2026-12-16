@@ -1,3 +1,4 @@
+import {nativeName} from './worldtree-native-cast.js?v=cast382';
 import {UROS_GRIP as palms} from './worldtree-cast-grips.js?v=cast375';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
@@ -15,6 +16,13 @@ function jewel(c,x,y,r,bright=true){
  polygon(c,[[x,y-r*1.45],[x+r*.83,y-r*.24],[x+r*.50,y+r*.55],[x-r*.12,y+r*1.18],[x-r*.78,y+r*.05]],bright?'#a23f58':'#a96e7c',rgb.ink);
  polygon(c,[[x,y-r*1.4],[x+r*.45,y-r*.28],[x-r*.1,y+r*.43],[x-r*.53,y]],bright?'#da6976':'#bc8993');
  rect(c,x-r*.10,y-r*.65,Math.max(1,r*.25),1,bright?'#f6c6aa':'#d4b49e');
+}
+// The release and the return use the same palm as the corresponding
+// complete poses in the twelve-column drawing, including the arm lift.
+const lifts={5:3,6:6,7:7,8:3,9:-1,10:-2,11:-5};
+function originalHand(face,pose){
+ const d=lifts[pose]??0;
+ return face==='down'?[36-d*.43,51-d*.4]:face==='left'?[34-d*.85,50-d*.43]:face==='right'?[59+d*.70,49-d*.43]:[58+d*.48,50-d*.48];
 }
 // Palm locations in the 160 px paintings, indexed by front, left and back.
 // The thorn and flight share a grip so release cannot spawn a second weapon.
@@ -49,6 +57,16 @@ export function frontierRow(pose,float){
 export function frontierFrame(c,art,x,feet,size,face,pose,options={}){
  if(!art.uros)return;
  const {armed=true,clock=0,quiet=true,tension=0,throwing=false}=options;
+ if(nativeName(art.uros)==='uros'){
+  const k=size/96,left=Math.round(x-size/2),top=Math.round(feet-86*k);
+  const [hx,hy]=originalHand(face,pose),back=face==='up'||face==='right';
+  const angle=branchAngle(face,pose===5||pose===6?1:0,throwing);
+  const fork=()=>thornfork(c,art,left+hx*k,top+hy*k,angle,size*.77,tension);
+  if(armed&&back)fork();
+  drawActorFrame(c,art.uros,pose*96,facingColumn[face]*96,96,96,left,top,size,size,{clock,quiet});
+  if(armed&&!back)fork();
+  return;
+ }
  const row=frontierRow(pose,options.float),k=size/144,[hx,hy]=hand(face,row);
  const left=Math.round(x-80*k),top=Math.round(feet-134*k);
  const fork=()=>thornfork(c,art,left+hx*k,top+hy*k,branchAngle(face,row,throwing),size*.77,tension);
@@ -92,13 +110,15 @@ export function airborneFork(c,s,art,hero,quiet){
  const span=Math.hypot(pin.at.x-pin.origin.x,pin.at.y-pin.origin.y);
  const long=cap((span-1.5)/2.5),arc=quiet?0:Math.sin(Math.PI*u);
  const h=arc*(2+16*long);
- const scale=bossScale('uros'),seated=2.76,gripHeight=41*scale,k=83*scale/144;
+ const original=nativeName(art.uros)==='uros';
+ const scale=bossScale('uros'),seated=2.76,gripHeight=41*scale,k=83*scale/(original?96:144);
  const release=b.phase==='forkAir',row=release?1:0,angle=branchAngle(b.face,row,release);
  // Take the outside arc to and from the ground. A positive full turn
  // from her left hand would swing the head of the branch across her eyes.
  const landing=angle<0?seated-TAU:seated;
- const [hx,hy]=hand(b.face,row),castX=(hx-80)*k;
- const castY=(134-hy)*k+scale*(6-(quiet?0:Math.sin(s.clock*2.4)*1.5));
+ const [hx,hy]=original?originalHand(b.face,release?6:0):hand(b.face,row);
+ const castX=(hx-(original?48:80))*k;
+ const castY=((original?86:134)-hy)*k+scale*(6-(quiet?0:Math.sin(s.clock*2.4)*1.5));
  let lift=gripHeight,rotation=seated,dx=-2;
  if(b.phase==='forkAir'){
   lift=castY*(1-u)+gripHeight*u+h;dx=castX*(1-u)-2*u;rotation=angle+(landing-angle)*u;

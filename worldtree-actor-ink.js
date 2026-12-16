@@ -1,3 +1,4 @@
+import {nativeName,paintNative} from './worldtree-native-cast.js?v=cast382';
 import {paintCast} from './worldtree-cast-sheet.js?v=cast381';
 // A faint moving ink edge, drawn UNDER the unchanged complete source cell.
 // The face, body, feet and pose remain at their normal coordinates. This is
@@ -34,6 +35,7 @@ function inkMask(sheet,sx,sy,sw,sh,inkSize,cel){
  }catch{return null;}
 }
 export function drawActorFrame(c,sheet,sx,sy,sw,sh,x,y,width,height,{clock=0,quiet=true,smooth=false,seed=0,inkSize=128,cel}={}){
+ if(nativeName(sheet))return paintNative(c,sheet,sx,sy,sw,sh,x,y,width,height);
  if((sw===128||sw===160)&&sw===sh&&paintCast(c,sheet,sx,sy,x,y,width,height))return;
  const smoothing=c.imageSmoothingEnabled;c.imageSmoothingEnabled=smooth;
  if(!quiet){

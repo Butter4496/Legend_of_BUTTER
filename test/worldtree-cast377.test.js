@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {gArtPaths} from '../worldtree-art-library.js';
 import {NPC_ROWS} from '../worldtree-npc-art.js';
 import {FOE_COLUMNS} from '../worldtree-monster-frame.js';
 
@@ -21,9 +20,9 @@ for(const [version,previous] of [[377,375],[378,377]]){
 
  check('preserves all actors, direction columns and foot anchors',async()=>{
   assert.deepEqual(Object.keys(sheets).sort(),Object.keys(original).sort());
-  const files=Object.keys(sheets).map(name=>'worldtree-plush/cast'+(['pass','field','patrol'].includes(name)?378:381)+'/'+name+'.webp').concat('worldtree-plush/cast381/voice.webp');
-  assert.deepEqual(gArtPaths().filter(url=>url.startsWith('worldtree-plush/cast')).sort(),files.sort());
-  assert.equal(files.length,15); // 14 atlas files and the six-pose cold-start copy
+  const files=(await readdir(new URL('cast'+version+'/',art))).filter(file=>file.endsWith('.webp'));
+  assert.deepEqual(files.sort(),Object.keys(sheets).map(key=>key+'.webp').sort());
+  assert.equal(files.length,14);
   const ids=new Set(),kinds=new Set();
   let people=0,foes=0;
   for(const [name,{sha256,...layout}] of Object.entries(sheets)){

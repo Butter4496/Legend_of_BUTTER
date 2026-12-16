@@ -268,7 +268,8 @@ const whispers=bossWhispers();let weaponStudyRequested=false;
 function refresh(){
  playCues(s,SCENES[s.scene].relicDungeon,sound);
  save();if(!ready)return;
- if(has(s,'staff')&&!art.studies&&!weaponStudyRequested){
+ // Mistletoe has the staff in hand before the player receives it.
+ if((s.scene==='witch'||has(s,'staff'))&&!art.studies&&!weaponStudyRequested){
   weaponStudyRequested=true;
   // Reuse the existing larger treasure drawing. A failed optional decode keeps
   // the working small sheet; it never interrupts combat or starts a retry loop.

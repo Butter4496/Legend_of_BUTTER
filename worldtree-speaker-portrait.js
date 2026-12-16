@@ -1,3 +1,4 @@
+import {nativeName,paintNative} from './worldtree-native-cast.js?v=cast382';
 import {NPC_ROWS,conversationCel,queenCel} from './worldtree-npc-art.js?v=duels295';
 import {highResolutionCast,paintCast} from './worldtree-cast-sheet.js?v=cast381';
 
@@ -9,13 +10,23 @@ const windows={
  sari:[26,0,71],veroo:[26,0,71],ifrit:[24,-1,77],belita:[22,-2,82],
  erpin:[48,1,69],neti:[32,8,91],shady:[35,11,84],uros:[35,9,90]
 };
+// All coordinates refer to the actual V373 paintings. Their hat, hair and
+// horn silhouettes extend considerably farther sideways than the later set.
+const homeWindows={
+ mistletoe:[13,3,102],eshur:[18,3,92],posher:[13,4,102],
+ gabia:[16,3,96],naia:[12,3,104],maison:[16,3,96],
+ sari:[16,3,96],veroo:[16,3,96],ifrit:[14,4,100],belita:[16,1,96],
+ erpin:[30,7,102],neti:[14,4,100],shady:[14,4,100],uros:[22,0,52]
+};
 export function speakerCell(id,s,art){
  const box=windows[id];
  if(!box)return null;
  let sheet=art.npcs,unit=128,row=NPC_ROWS[id],col=0;
  const cel=conversationCel(art,id,s.clock)??0;
  if(id==='mistletoe'&&!sheet&&art.winterVoice){
-  sheet=art.winterVoice;col=cel%3;row=cel>=3?1:0;
+  sheet=art.winterVoice;
+  if(nativeName(sheet))row=cel;
+  else{col=cel%3;row=cel>=3?1:0;}
  }else if(id==='erpin'){
   const atCourt=s.scene==='throneHall';
   const role=atCourt&&s.owned.includes('crown')?'home':atCourt&&s.calm>.28?'offer':'worn';
@@ -29,13 +40,20 @@ export function speakerCell(id,s,art){
   row+=cel%3;
   if(cel>=3)col=4;
  }
- return {sheet,unit,col,row,box};
+ const key=nativeName(sheet);
+ if(key==='relicCast')unit=128;
+ if(key==='uros')unit=96;
+ return {sheet,unit,col,row,box:key?homeWindows[id]:box};
 }
 export function paintSpeaker(canvas,cell){
- if(!cell||!highResolutionCast(cell.sheet))return false;
+ if(!cell||!nativeName(cell.sheet)&&!highResolutionCast(cell.sheet))return false;
  const {sheet,unit,col,row,box:[x,y,w]}=cell;
  const ctx=canvas.getContext('2d'),scale=canvas.width/w;
  ctx.clearRect(0,0,canvas.width,canvas.height);
+ if(nativeName(sheet)){
+  paintNative(ctx,sheet,col*unit,row*unit,unit,unit,-x*scale,-y*scale,unit*scale,unit*scale);
+  return true;
+ }
  return paintCast(ctx,sheet,col*unit,row*unit,-x*scale,-y*scale,unit*scale,unit*scale);
 }
 export function speakerPortrait(canvas,art,speakers){

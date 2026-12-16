@@ -1,3 +1,4 @@
+import {nativeName} from './worldtree-native-cast.js?v=cast382';
 import {activationAge,wirePoint,sealResponse,slideContact,lockClick} from './worldtree-device-art.js?v=ink368';
 import {glint as shine,flick,unit,mint,honey} from './worldtree-effect-ink.js?v=ink368';
 import {mirrorBeam} from './worldtree-crown-fx.js?v=ink368';
@@ -446,7 +447,7 @@ export function relicBossArt(c,s,map,art,treasure,quiet){
    npcFrame(c,{npcs:art.duelNpcs,npcLayout,actorClock,actorQuiet},id==='sword'?'ifrit':'belita',x,feet,b.face,pose,55);
   }
  }else if(id==='crown'&&art.duelQueen){
-  const size=53*(art.npcLayout?.scale??1),row=wind||striking?8:[0,1,4][residentPose('erpin',s.clock)];
+  const size=53*(art.npcLayout?.scale??1),row=wind||striking?(nativeName(art.duelQueen)?4:8):[0,1,4][residentPose('erpin',s.clock)];
   residentShadow(c,x,feet,size);
   drawActorFrame(c,art.duelQueen,facingColumn[b.face]*160,row*160,160,160,Math.round(x-size/2),Math.round(feet-size*146/160),size,size,{clock:s.clock,quiet,smooth:true});
  }

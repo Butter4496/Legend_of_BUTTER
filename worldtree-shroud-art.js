@@ -342,7 +342,7 @@ export function shroudProp(c,s,art,o,x,y,face,quiet){
   const near=Math.abs(s.p.x-o.x)+Math.abs(s.p.y-o.y)<4;
   const turn=near?face:working?(i===2?'left':i===0?'right':'down'):'down',beat=(s.clock+i*.7)%3.4;
   const seam=s.events.findLast(e=>e.type==='stitch'&&e.index===i),age=seam?s.clock-seam.t:2;
-  const reacting=age<.85,pose=reacting||working&&beat>.55&&beat<1.3?2:null;
+  const reacting=age<.85,pose=reacting||working&&art.conversation?.id!==o.kind&&beat>.55&&beat<1.3?2:null;
   const direction=reacting?(i===0?'right':i===1?'down':'left'):turn;
   npcFrame(c,art,o.kind,x,y,direction,pose);
   if(reacting&&i===1){const u=age/.85;stroke(c,[[x-5+u*3,y-14+u*9],[x-2+u*5,y-13+u*10]],'#e3cfac',1.5);}

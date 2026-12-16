@@ -1,4 +1,7 @@
-import {ERPIN_GEM as jewel,NETI_ARC as palms,NETI_GLOVES as gloves} from './worldtree-cast-grips.js?v=cast375';
+// Pixel contacts on the complete V373 cels, before world scaling.
+const jewel={down:[36,38],left:[55,38],right:[105,38],up:[124,38]};
+const palms={down:[64,83],left:[36,83],right:[92,83],up:[91,94]};
+const gloves={down:[64,94],left:[61,94],right:[67,94],up:[91,94]};
 import {unit,out,settle,glint,mint,wash,flick} from './worldtree-effect-ink.js?v=ink368';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
 import {relicHazardRadius,GROUND_PAD} from './worldtree-relic-attack-plan.js?v=weave339';
@@ -93,7 +96,7 @@ export function relicHazardGround(c,s,b,h){
  c.restore();
 }
 // The front and rear poses hold the staff on opposite sides. Measure the
-// gem and palm in each 160px painting, relative to the same planted origin
+// gem and palm in each painting, relative to the same planted origin
 // used for the body. Projectile starts and floor warnings stay in world space.
 function chargeAt(c,s,b,x,y,quiet){
  const staff=b.id==='crown',k=staff?53*BUTTER_SCALE/160:52/128;
@@ -101,9 +104,10 @@ function chargeAt(c,s,b,x,y,quiet){
  const [cx,cy]=contacts[b.face]??contacts.down;
  const shift=s.events?.length?bossFlinch(s,b,quiet):{x:0,y:0};
  const scale=bossScale(b.id);
- const dx=Math.round(x-80*k)-x+cx*k,dy=Math.round(y+11-(staff?146:134)*k)-(y+11)+cy*k;
+ const center=staff?80:64;
+ const dx=Math.round(x-center*k)-x+cx*k,dy=Math.round(y+11-(staff?146:118)*k)-(y+11)+cy*k;
  c.translate(x+shift.x+dx*scale,y+11+shift.y+dy*scale);
- return cx<80?-1:1;
+ return cx<center?-1:1;
 }
 export function relicChargeAir(c,s,b,quiet){
  if(!b.hp||b.phase!=='wind')return;

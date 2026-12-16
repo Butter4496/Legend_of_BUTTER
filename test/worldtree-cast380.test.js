@@ -30,7 +30,7 @@ test('G 380 delivers 14 characters and keeps the three existing monster sheets',
   const {sha256:old,...oldLayout}=prior[name];
   assert.deepEqual(layout,{...oldLayout,cols,rows:name==='npcs'?32:oldLayout.rows},name);
   assert.notEqual(sha256,old,name);
-  assert.ok(paths.includes('worldtree-plush/cast381/'+name+'.webp'),name);
+  assert.ok(!paths.includes('worldtree-plush/cast380/'+name+'.webp'),name);
   const data=await readFile(new URL(name+'.webp',folder));
   assert.equal(hash(data),sha256,name);
   assert.equal(data.toString('ascii',8,16),'WEBPVP8L');

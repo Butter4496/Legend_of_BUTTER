@@ -1,5 +1,6 @@
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
-import {residentShadow} from './worldtree-npc-art.js?v=duels295';
+import {nativeName} from './worldtree-native-cast.js?v=cast382';
+import {residentShadow,residentStride} from './worldtree-npc-art.js?v=duels295';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 
 export const BOSS_WALK_SHEETS={staff:'walkOpal',bow:'walkNeti',sword:'walkIfrit',rope:'walkBelita',shroud:'walkShady',crown:'walkErpin',uros:'walkUros'};
@@ -40,6 +41,10 @@ export function bossWalkFrame(c,s,b,art,id,x,feet,quiet,{standing=false,shadow=t
  const pose=bossWalkState(s,b,id);
  if(!pose&&!standing)return false;
  const frame=pose?.frame??(b.phase==='rush'?0:1),size=BOSS_WALK_SIZE[id],k=size/128;
+ if(nativeName(sheet)){
+  residentStride(c,art,sheet,x,feet,b.face,pose?.moving?frame:null,size,false,id==='crown'?'erpin':'belita');
+  return true;
+ }
  if(shadow)residentShadow(c,x,feet,size);
  drawActorFrame(c,sheet,facingColumn[b.face]*160,frame*160,160,160,
   Math.round(x-80*k),Math.round(feet-134*k),160*k,160*k,

@@ -1,3 +1,4 @@
+import {nativeName} from './worldtree-native-cast.js?v=cast382';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {sidePrize} from './worldtree-reward-art.js?v=ink368';
 import {lockClick} from './worldtree-device-art.js?v=ink368';
@@ -175,18 +176,26 @@ function medicineCart(c,x,y,face,spin){
  }
  c.restore();
 }
-// Join the wheels to the two painted hands. The bar stays under her fingers
+// Join the handle to the outstretched hand. The bar stays under her fingers
 // in profile, and in front of the cloak when she pushes towards the player.
-function pushBar(c,px,py,cx,cy,face,frame){
+function pushBar(c,px,py,cx,cy,face,frame,art,step){
  if(face==='up')return;
  const front=face==='down',sign=face==='left'?-1:1;
- const k=46/128,left=Math.round(px-80*k),top=Math.round(py-134*k);
- const hand=front?CART_FRONT_Y:CART_HAND_Y[frame];
- const x=left+(front?80:80+sign*CART_HAND_X)*k,y=top+hand*k;
+ const original=nativeName(art.walkPosher)==='npcs';
+ const k=46/128*(original?art.npcLayout.scale:1);
+ const center=original?64:80;
+ const left=Math.round(px-center*k),top=Math.round(py-(original?118:134)*k);
+ const lift=step!=null&&step%2&&!art.actorQuiet?1.8:0;
+ const hand=original?80-lift:front?CART_FRONT_Y:CART_HAND_Y[frame];
+ const x=left+(front?center:center+sign*(original?20:CART_HAND_X))*k,y=top+hand*k;
  c.save();c.lineCap='round';c.lineJoin='round';
  for(const [tone,width] of [['#6d4255',2.65],['#ffc37d',1.18]]){
   c.beginPath();
-  if(front){
+  if(original&&front){
+   c.moveTo(x-7.3,y+1.6);c.lineTo(cx-10,cy-10);
+   c.moveTo(x+5,y+1.6);c.lineTo(cx+10,cy-10);
+   c.moveTo(x-7.3,y+1.6);c.lineTo(x+5,y+1.6);
+  }else if(front){
    c.moveTo(x-5.15,y+1);c.lineTo(cx-10,cy-10);
    c.moveTo(x+5.15,y+1);c.lineTo(cx+10,cy-10);
    c.moveTo(x-5.5,y+1);c.lineTo(x+5.5,y+1);
@@ -214,17 +223,18 @@ export function reliefCart(c,s,art,quiet){
  const push=at.moving&&!quiet,phase=push?Math.floor((index+u)*3)%3:0;
  const drawCart=()=>medicineCart(c,cx,cy+(phase===1?.45:0),face,quiet?0:(index+u)*7);
  const frame=at.moving?Math.floor((index+u)*2.5)%4:1;
+ const step=at.moving?frame:null;
  const drawPosher=()=>{
   // The cart travels at a distance-based cadence. Keep the forward grip
   // while parked and do not swap her walking frame for the talking pose.
   if(!art.walkPosher){posher(c,art,face,2,px,py);return;}
-  residentStride(c,art,art.walkPosher,px,py,face,frame,46,true);
+  residentStride(c,art,art.walkPosher,px,py,face,nativeName(art.walkPosher)?step:frame,46,true);
  };
  if(face==='up'){drawCart();drawPosher();}
  else{
-  if(face!=='down')pushBar(c,px,py,cx,cy,face,frame);
+  if(face!=='down')pushBar(c,px,py,cx,cy,face,frame,art,step);
   drawPosher();
-  if(face==='down')pushBar(c,px,py,cx,cy,face,frame);
+  if(face==='down')pushBar(c,px,py,cx,cy,face,frame,art,step);
   drawCart();
  }
  if(!at.moving&&index>1&&!quiet){

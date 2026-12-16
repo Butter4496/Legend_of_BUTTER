@@ -1,3 +1,4 @@
+import {nativeName} from './worldtree-native-cast.js?v=cast382';
 import {expandedCast,highResolutionCast} from './worldtree-cast-sheet.js?v=cast381';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
@@ -58,6 +59,10 @@ export function residentCel(name,clock=0){
  const breath=beat/(rhythm.period/2)%1;
  return breath>=.22&&breath<.57?3:0;
 }
+const greetingHold={
+ mistletoe:1.02,eshur:.64,naia:.83,gabia:.94,maison:.7,sari:.59,veroo:.87,
+ ifrit:.79,belita:1,erpin:.85,posher:1.08
+};
 // A single greeting, a blink and a relaxed hold. Only an unscripted
 // resident may respond. Scene poses, attacks and walking keep their clocks.
 export function conversationCel(art,name,clock){
@@ -65,6 +70,15 @@ export function conversationCel(art,name,clock){
  if(!voice||voice.id!==name)return null;
  const age=clock-voice.at;
  if(age<0)return null;
+ // V373 has a single, complete gesture and one blink per direction.
+ // Let each speaker finish the gesture before closing the eyes. Do not
+ // index the extra half-poses from the later eight-column sheets.
+ if(nativeName(name==='erpin'?art.queenHome:art.npcs??art.winterVoice)){
+  const hold=greetingHold[name]??.83;
+  if(age<hold)return 2;
+  const beat=(age-hold)%(rhythms[name]?.period??5);
+  return beat>=.27&&beat<.43?1:0;
+ }
  const extra=art.actorQuiet===false;
  if(extra&&age<.16)return age<.08?4:5;
  if(age<1.04)return 2;
@@ -85,7 +99,37 @@ export function residentShadow(c,x,feet,size=52){
  c.beginPath();c.ellipse(x,feet-1,size*.23,size*.058,0,0,Math.PI*2);c.fill();
  c.restore();
 }
-export function residentStride(c,art,sheet,x,feet,face,step,size=46,pushing=false){
+// In the village paintings the hem already covers the legs. Leave the
+// complete painting intact. Only the tip of the planted shoe shows below
+// it in the two contact beats, using the original shoe and stitching colours.
+const hems={
+ posher:{side:6,front:8,sole:'#532631',leather:'#8b5058'},
+ belita:{side:7,front:9,sole:'#4b2128',leather:'#754044'},
+ erpin:{side:3,front:11,sole:'#854938',leather:'#ffe1ad'}
+};
+function stepUnderHem(c,name,face,step,x,y,k){
+ const {side,front,sole,leather}=hems[name],stride=step===0?1:-1;
+ const sign=face==='right'?1:face==='left'?-1:0;
+ const toe=sign||stride,dx=sign?sign*(side+(stride>0?3:0)):stride*front;
+ c.save();c.translate(x+dx*k,y);c.scale(k*toe,k);
+ c.beginPath();c.moveTo(-5,-5);c.lineTo(4,-5);
+ c.quadraticCurveTo(sign?10:7,-2,sign?9:6,1);
+ c.quadraticCurveTo(2,3,-5,1);c.closePath();
+ c.fillStyle=leather;c.fill();c.lineWidth=1.8;c.strokeStyle=sole;c.stroke();c.restore();
+}
+export function residentStride(c,art,sheet,x,feet,face,step,size=46,pushing=false,name=pushing?'posher':'belita'){
+ if(nativeName(sheet)){
+  const queen=name==='erpin',unit=queen?160:128,foot=queen?146:118;
+  const w=size*(art.npcLayout?.scale??1),k=w/unit;
+  const row=queen?0:NPC_ROWS[name]+(pushing?2:0);
+  const left=Math.round(x-w/2),top=Math.round(feet-foot*k);
+  residentShadow(c,x,feet,w);
+  const contact=step===0||step===2;
+  if(contact)stepUnderHem(c,name,face,step,left+w/2,top+foot*k,k);
+  const rise=step!=null&&!contact&&!art.actorQuiet?k*1.8:0;
+  drawActorFrame(c,sheet,facingColumn[face]*unit,row*unit,unit,unit,left,top-rise,w,w);
+  return;
+ }
  const k=size/128;
  const bank=pushing&&(sheet.naturalWidth===1280||sheet.naturalWidth===2560)?4:0;
  residentShadow(c,x,feet,size*(art.npcLayout?.scale??1));
@@ -97,7 +141,8 @@ export function npcFrame(c,art,name,x,feet,face,pose=null,size=46,clock=art.acto
  const layout=art.npcLayout??{cell:64,unit:64,foot:59,scale:1,smooth:false,inkSize:128};
  const expanded=layout.cell===128&&expandedCast(art.npcs);
  const extra=art.actorQuiet===false&&expanded;
- const cel=pose??(expanded?conversationCel(art,name,clock):null)??(extra?residentCel(name,clock):residentPose(name,clock));
+ const responds=expanded||nativeName(art.npcs)==='npcs';
+ const cel=pose??(responds?conversationCel(art,name,clock):null)??(extra?residentCel(name,clock):residentPose(name,clock));
  let row=NPC_ROWS[name]+cel%3,col=facingColumn[face]+(cel>=3?4:0);
  size*=layout.scale;
  const left=Math.round(x-size/2),top=Math.round(feet-size*layout.foot/layout.unit);
