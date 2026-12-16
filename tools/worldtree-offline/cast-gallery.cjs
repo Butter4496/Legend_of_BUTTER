@@ -6,7 +6,7 @@ const sharp=require('sharp')
 const repo=path.resolve(__dirname,'../..'),dest=process.argv[2]
 if(!dest)throw Error('Supply a destination')
 fs.mkdirSync(dest,{recursive:true})
-const root=path.resolve(dest,'Butter-G-380-cast'),base='http://gallery.test/'
+const root=path.resolve(dest,'Butter-G-381-cast'),base='http://gallery.test/'
 const cast=[
  ['버터','hero',0],['겨우살이','npcs',24],['에슈르','npcs',27],['에르핀','erpin',0],['포셔','npcs',12],
  ['가비아','npcs',0],['나이아','npcs',3],['메죵','npcs',15],['사리','npcs',18],['베루','npcs',21],
@@ -21,12 +21,13 @@ async function paint(browser,edition){
   const name=new URL(route.request().url()).pathname.slice(1)
   if(!name)return route.fulfill({contentType:'text/html',body:'<!doctype html><body></body>'})
   if(/^worldtree-[\w-]+\.js$/.test(name))return route.fulfill({path:path.join(repo,name)})
-  if(/^assets\/worldtree-plush\/(swish357\/G\.png|cast(378|380)\/[\w-]+\.webp)$/.test(name))
+  if(/^assets\/worldtree-plush\/(swish357\/G\.png|cast(378|380|381)\/[\w-]+\.webp)$/.test(name))
    return route.fulfill({path:path.join(repo,name)})
   return route.abort()
  })
  await page.goto(base)
  const frames=await page.evaluate(async ({actors,edition})=>{
+  const {registerCastSheet,paintCast}=await import('/worldtree-cast-sheet.js?v=cast381')
   const {drawButter}=await import('/worldtree-sprites.js?v=bounce356')
   const {model01}=await import('/worldtree-butter-model.js?v=bounce356')
   const {frontierFrame}=await import('/worldtree-frontier-art.js')
@@ -38,14 +39,17 @@ async function paint(browser,edition){
   await Promise.all([...new Set([...actors.map(a=>a[1]),'ifrit'])].map(async k=>{
    const version=['field','patrol','pass'].includes(k)?378:edition
    const a=new Image();a.src='/assets/worldtree-plush/'+(k==='hero'?'swish357/G.png':'cast'+version+'/'+k+'.webp');await a.decode();sheets[k]=a
+   if(version===381&&k!=='hero')registerCastSheet(a,k)
   }))
   const c=document.createElement('canvas');c.width=244;c.height=170
   const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high'
   const vals=[],x=122,y=151,faces=['down','left','right','up']
   for(const [i,[name,key0,row]] of actors.entries()){
-   const images=[]
+   const images=[],density=edition===381&&i>0&&i<15?2:1
+   c.width=244*density;c.height=170*density;g.scale(density,density)
+   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high'
    for(const [j,face] of faces.entries())for(let pose=0;pose<3;pose++){
-    g.clearRect(0,0,c.width,c.height)
+    g.clearRect(0,0,244,170)
     const key=i===11&&pose===2?'ifrit':key0
     if(i===0)drawButter(g,sheets.hero,x,y,face,.4,{sourceLayout:{...model01,design:'G'},size:110,quiet:true,expression:[null,'wow','happy'][pose]})
     else if(i===14)frontierFrame(g,sheets,x,y,143,face,[0,10,7][pose],{quiet:true,armed:pose!==1})
@@ -53,7 +57,9 @@ async function paint(browser,edition){
      const index=key==='erpin'?[0,1,8][pose]:key==='ifrit'?1:row+pose
      const w=key==='npcs'?128:160,foot=key==='erpin'?146:w===128?118:134
      const scale=key==='erpin'?.84:w===128?1.02:.97
-     g.drawImage(sheets[key],j*w,index*w,w,w,x-w*scale/2,y-foot*scale,w*scale,w*scale)
+     const dest=[x-w*scale/2,y-foot*scale,w*scale,w*scale]
+     if(edition===381)paintCast(g,sheets[key],j*w,index*w,...dest)
+     else g.drawImage(sheets[key],j*w,index*w,w,w,...dest)
     }else if(i===23){
      const s=game({v:1,scene:'highpass',p:{x:8,y:8},face:'up',owned:['staff','bow','sword']})
      const e=s.foes.find(v=>v.kind==='wizard')
@@ -67,7 +73,8 @@ async function paint(browser,edition){
     const arr=g.getImageData(0,0,c.width,c.height).data
     let xl=c.width,xr=0,yt=c.height,yb=0
     for(let k=3;k<arr.length;k+=4)if(arr[k]>70){let xx=(k>>2)%c.width,yy=Math.floor((k>>2)/c.width);xl=Math.min(xl,xx);xr=Math.max(xr,xx);yt=Math.min(yt,yy);yb=Math.max(yb,yy)}
-    images.push([c.toDataURL('image/png').split(',')[1],[xl,yt,xr,yb]])
+    const box=[xl,yt,xr,yb].map((v,i)=>i<2?Math.floor(v/density):Math.ceil((v+1)/density)-1)
+    images.push([c.toDataURL('image/png').split(',')[1],box])
    }
    vals.push(images)
   }
@@ -99,8 +106,8 @@ function combine(views){
 ;(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--mute-audio']})
  try{
-  // V379 kept the V378 people. Butter's approved G expressions stay common.
-  const current=await paint(browser,380),archived=await paint(browser,378)
+  // Retain V380's logical field size for every angle and action.
+  const current=await paint(browser,381),archived=await paint(browser,380)
   const now=current.images,prior=archived.images
   const bounds=current.bounds.map((actor,id)=>actor.map((views,face)=>combine([...views,...archived.bounds[id][face]])))
   assert.deepEqual(now[0],prior[0],'Butter G must remain identical')
@@ -127,7 +134,7 @@ function combine(views){
    .replace('FRAMETOKEN',JSON.stringify(now)).replace('BEFORETOKEN',JSON.stringify([null,...prior.slice(1,15)])))
   await verify(browser,file)
  }finally{await browser.close()}
-})().catch(e=>{console.error(e.message.slice(0,800));process.exitCode=1})
+})().catch(e=>{console.error(e.stack?.slice(0,1100)??e.message);process.exitCode=1})
 
 async function verify(browser,file){
  for(const [w,h]of [[1158,1500],[390,844],[568,320],[320,568]]){
@@ -194,7 +201,31 @@ async function verify(browser,file){
   assert.ok(!await pair.isVisible()&&!await ref.isVisible()&&!await compare.isVisible())
   await press(page.locator('.close'))
   await page.evaluate(()=>Promise.all([...document.querySelectorAll('.card img')].map(i=>i.decode())))
+  await press(page.locator('.lineup'))
+  await page.evaluate(async()=>Promise.all([...document.querySelectorAll('.oldpic img')].map(i=>i.decode())))
+  assert.equal(await page.locator('.card:visible').count(),14)
+  assert.equal(await page.locator('.card .oldpic img:visible').count(),14)
+  assert.ok(await page.evaluate(()=>innerWidth===document.body.scrollWidth&&[...document.querySelectorAll('.oldpic')].every(el=>{
+   const id=Number(el.closest('.card').dataset.id),other=el.nextElementSibling
+   const a=el.getBoundingClientRect(),b=other.getBoundingClientRect()
+   return el.firstChild.src===source(id,f,p,prior)&&other.firstChild.src===source(id,f,p)&&
+    a.width>0&&Math.abs(a.width-b.width)<1&&Math.abs(a.y-b.y)<1&&a.right<=b.left+.01
+  })))
+  await press(page.locator('.toolbar .row[aria-label="방향"] button').last())
+  assert.ok(await page.locator('.oldpic img').first().evaluate(el=>el.src===source(1,3,2,prior)))
+  await press(page.locator('.card:visible').first())
+  assert.equal(await page.locator('dialog h2').textContent(),'겨우살이')
+  await press(page.locator('.previous'))
+  assert.equal(await page.locator('dialog h2').textContent(),'우로스')
+  assert.equal(await compare.getAttribute('aria-pressed'),'true')
+  await press(page.locator('.close'))
+  await press(page.locator('.lineup'))
+  assert.equal(await page.locator('.card:visible').count(),25)
+  assert.equal(await page.locator('.oldpic img').count(),0)
   if(w===390){
+   await page.goto(base+'album.html#all')
+   await page.reload()
+   assert.equal(await page.locator('.card:visible').count(),14)
    await page.goto(base+'album.html#13-3-2')
    await page.reload()
    assert.equal(await page.locator('dialog h2').textContent(),'셰이디')
