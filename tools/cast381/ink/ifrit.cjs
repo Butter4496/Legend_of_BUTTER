@@ -37,7 +37,7 @@ function helmet(p,s){
   }
   if(!s.side)on(-17.78,42.27,sun,s.cast?-7:2,true)
   on(s.side?-14.11:4.49,42.09,sun,s.cast?8:-3.01)
-  on(s.side?-21.34:-7.32,51,()=>{
+  on(s.side?-17.44:-7.32,50.73,()=>{
    if(s.hurt||s.blink)pen('M-3.27 -.11Q-.73 -3.17 2.81 .22',edge,1.16)
    else if(s.speak>.5||s.cast)shape('M-3.81 -2.53L4.08 -3.01C3.61 4.61 -2.91 3.81 -3.81 -2.53Z',glow,edge,1.07)
    else pen('M-3.19 -.89Q-2.09 2.51 .07 -.37Q2.41 1.24 3.64 -1.42',edge,1.19)

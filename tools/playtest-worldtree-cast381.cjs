@@ -1,5 +1,6 @@
 // Run with Playwright against a locally served checkout of worldtree.html.
-// The two extra groups exist only in this isolated browser context. They
+// The sewing room and garden use their own guests. The two extra
+// groups in town and the bakery exist only in this isolated browser context. They
 // use the normal map's prop dispatch, y sorting, occlusion and NPC clocks.
 // No data or code is installed in the running game or in a user's profile.
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright')
@@ -8,8 +9,10 @@ const fs=require('node:fs/promises'),path=require('node:path')
 const url=new URL('worldtree.html?butter=G',process.argv[2]||'http://127.0.0.1:4173/')
 const dir=process.argv[3]
 const stages={
- hub:{x:13,y:5,speaker:'에르핀',guests:[['gabia',11,5],['naia',15,5],['belita',15,7],['ifrit',11,7]]},
- bakery:{x:10,y:7,speaker:'에슈르',guests:[['mistletoe',8,7],['erpin',12,7],['belita',13,6]]}
+ hub:{x:13,y:5,id:'erpin',speaker:'에르핀',guests:[['gabia',11,5],['naia',15,5],['belita',15,7],['ifrit',11,7]]},
+ bakery:{x:10,y:7,id:'eshur',speaker:'에슈르',guests:[['mistletoe',8,7],['erpin',12,7],['belita',13,6]]},
+ loomhouse:{x:14,y:6,id:'sari',speaker:'사리'},
+ palaceGarden:{x:7,y:11,face:'right',id:'maison',speaker:'메죵'}
 }
 const screens={desktop:[952,652,1],mobile:[390,844,2],landscape:[668,340,2]}
 const slot='butter.elias-treasures.v1'
@@ -21,11 +24,18 @@ async function play(browser,mode,scene){
   const errors=[],page=await context.newPage()
   page.on('pageerror',e=>errors.push(e.message))
   page.on('response',r=>{if(!r.ok())errors.push(r.status()+' '+r.url())})
-  const {x,y,guests,speaker}=stages[scene]
-  await page.addInitScript(({slot,scene,x,y})=>{
-   localStorage.setItem(slot,JSON.stringify({v:1,scene,p:{x,y},face:'up',owned:['staff','bow','sword','rope']}))
-  },{slot,scene,x,y})
-  await page.route(/worldtree-journey-world\.js(\?|$)/,async route=>{
+  const {x,y,face='up',guests,speaker,id}=stages[scene]
+  const garden=scene==='palaceGarden'
+  const save={v:1,scene,p:{x,y},face,owned:['staff','bow','sword','rope']}
+  if(!guests){
+   save.owned.push('shroud')
+   save.veil={stitches:3,hemmed:true,reached:garden,latch:garden}
+   save.court={inside:garden}
+  }
+  await page.addInitScript(({slot,save})=>{
+   localStorage.setItem(slot,JSON.stringify(save))
+  },{slot,save})
+  if(guests)await page.route(/worldtree-journey-world\.js(\?|$)/,async route=>{
    const response=await route.fetch()
    const props=guests.map(([kind,x,y])=>({kind,x,y}))
    const add='\nSCENES.'+scene+'.props.push(...'+JSON.stringify(props)+');'
@@ -98,7 +108,9 @@ async function play(browser,mode,scene){
    assert.ok(b,control)
    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2,id:1}]})
   }
-  const actions={4:['e',true],5:['e',false],36:['ArrowRight',true],42:['ArrowRight',false],47:['ArrowLeft',true],58:['ArrowLeft',false],62:['ArrowRight',true],69:['ArrowRight',false]}
+  const first=garden?'ArrowDown':'ArrowRight'
+  const actions={4:['e',true],5:['e',false],36:[first,true],42:[first,false],
+   47:['ArrowLeft',true],58:['ArrowLeft',false],62:['ArrowRight',true],69:['ArrowRight',false]}
   await page.clock.fastForward(240)
   for(let i=0;i<76;i++){
    if(actions[i])await input(...actions[i])
@@ -108,11 +120,14 @@ async function play(browser,mode,scene){
   assert.deepEqual(errors,[])
   const poses=trace.flatMap(e=>e.poses)
   const appeared=[...new Set(poses.map(p=>p[0]))]
-  for(const id of [scene==='hub'?'erpin':'eshur',...guests.map(g=>g[0])]){
+  const expected=guests?[id,...guests.map(g=>g[0])]:
+   mode==='desktop'||garden?['maison','sari','veroo']:[id]
+  for(const id of expected){
    assert.ok(appeared.includes(id),id+' missing')
    assert.ok(new Set(poses.filter(p=>p[0]===id).map(v=>v.slice(1,4).join('/'))).size>1,id+' never moved')
   }
-  assert.ok(trace.some(e=>e.name===speaker))
+  assert.ok(trace.some(e=>e.name===speaker),'no dialogue for '+speaker+' in '+scene)
+  if(!guests)assert.equal(trace.at(-1).saved.veil.latch,garden)
   if(!process.env.CAST_ARCHIVE)assert.ok(trace.filter(e=>e.name===speaker).every(e=>e.portrait))
   assert.ok(new Set(trace.map(e=>e.player.x)).size>=3)
   console.log(mode,scene,appeared.join('/'),trace.filter(t=>t.name===speaker).length,'speaking frames')

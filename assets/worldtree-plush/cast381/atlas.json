@@ -3,20 +3,20 @@
     "build.cjs": "1ae76bc87285319fe629970793633b34ce329ec81a8ef9fe2c0251863aab8755",
     "clasp.cjs": "5d276d94ce7e78500ffd377323b89fd3fb19a6899c1dceaf51db63ed2c109681",
     "ink.cjs": "fb2747885bb1fd157a43d86ccb0355720d3ce81ce838cc860c9c603b8f524068",
-    "ink/belita.cjs": "108714ab7a548ea499e0d6b3eb725b4d662488090db7f12b2078dcab64b7e53c",
-    "ink/erpin.cjs": "77e31d2f263e1976d2cccb184a5e69a380eb1c6d9f155f3b5aa9d2c591924adb",
-    "ink/eshur.cjs": "a8771ae7b51b960a93c89a43f3660f6d4d82438a51156582343826c992c64d1b",
-    "ink/gabia.cjs": "ad4fb89b05764fd79f8ef008dea81f9bad01cf67d74461da1f174ce1173b1226",
-    "ink/ifrit.cjs": "4a2a5d91a5987f677b20b92a60655448eb31d45c896430ef02183d8f8bddfbd0",
-    "ink/maison.cjs": "43b2cef79801687ac2661730364429d105174877d32ec3c591ac4bf1868d901e",
-    "ink/mistletoe.cjs": "8a4a84f8e54b12e813e753bac9b789d27c7120df8d79a3a3766c918ae43bead4",
-    "ink/naia.cjs": "af015f8d1968a9f030199c92def233e935877bab0a81d151658b39ebd4e4b36b",
-    "ink/neti.cjs": "d3f1bb411512b99b3fc7a6982ac2fa9ebbc0f3de4ba3c7d9a251deea2d0ddf90",
-    "ink/posher.cjs": "d37ec72847acee586ee1794fac6e0bb9196948358d3c18be6c696e3ada278790",
-    "ink/sari.cjs": "98ee7dab3223203cf5a7c751a8fef355af90a5e22bda0d945b55898d61c4df32",
-    "ink/shady.cjs": "5ceafd0017b797a82202794cab763d48524e6706352ac1bba5c3c0ffded1ef72",
-    "ink/uros.cjs": "5f162d9b482644d36bf91ff256770a2fc588205403a2c5e5f57c5501e9ae98fa",
-    "ink/veroo.cjs": "45f793e0d7fb387c542566f0f7acac4538a307c20c9cb29c3fd6e9c74b48c518",
+    "ink/belita.cjs": "855dbd7c7c6e9fcfd4a8b9fbb435a41a95fe38ca639180099cd285cd7be1a195",
+    "ink/erpin.cjs": "5f2d5aa40427f4794c83b8d80b35bbc6cf375c016c33f7d42658d15489f5966d",
+    "ink/eshur.cjs": "52b8231f02eef9bcbea147624f75b37507edb021b195c30e173c4701d6b368c8",
+    "ink/gabia.cjs": "f1714a7ed2e65732552ff8c1b3da09b896b3b6484baeb1d0c410b77fbba6ac9a",
+    "ink/ifrit.cjs": "d8349a06c03556956f8442b97a53060e79e7b66d98ed270a9964bab113c9e80d",
+    "ink/maison.cjs": "e56db54ef6e9c5aad1bcaf175ea1aadfc3ff22fa6d14ec715a89ce946605c2d1",
+    "ink/mistletoe.cjs": "776e8f1dcdd981c6716d435ea88af53b49e6c527d719ee501130b1fbdb3d5833",
+    "ink/naia.cjs": "1fd476fa569c2c32bd03330b789492959b50d7af3e26e92d3da1b5d110eafd5f",
+    "ink/neti.cjs": "3847e1cf77eb24d825635bc5e7a2904cc79fdb174459db3bfbfe67e0461a9c9b",
+    "ink/posher.cjs": "6a7c0f3f5b7377acb14fdb32c4b1521cdc22f8df2711cc04522dfb0d0561d859",
+    "ink/sari.cjs": "a9bcf7e6be40022f71e597281f5a8496bda41ee1bbfc9e2a4323df69f8872c4a",
+    "ink/shady.cjs": "e0314b5901f3d488f01cef389b21e59b0e802003bdc583554656ab1cc4adfccc",
+    "ink/uros.cjs": "fc85b76aef7514f013b4a4810d2af491c61bf4fee67136eb23cebd15a95b9f22",
+    "ink/veroo.cjs": "dfb82cc27ae60d433c95a912d4e9cc9eef8a008e8e16d7ab480529d5c2f7e531",
     "score.cjs": "1c68c6966d0404fc625c68249ef7d2c8f07de25b25b8d80b3a1530614e229960",
     "../cast378/silhouette.cjs": "fab11a5c4c7706e63d980ef02ee855f3a2b5a5119ed4267883c5bde5d8f2e005",
     "../../worldtree-cast-grips.js": "d6fcd586a547c8cb147e8f907e6d17fef5e0ef79422cfa49422289e0c141fefd",
@@ -41,7 +41,7 @@
         "mistletoe",
         "eshur"
       ],
-      "sha256": "ad6f1de62b94ba5351088d7dadeb923d4776db901c306d14cc207556ac0ced85"
+      "sha256": "15281a08568231aedbd06801fa8b0125c98e49286ada338a2f5d2a88d33f5657"
     },
     "erpin": {
       "cell": 320,
@@ -51,7 +51,7 @@
       "cast": [
         "erpin"
       ],
-      "sha256": "c4288c02bafacb0b9c4ed975529aae976808d478c2d3c4d713805fafc01c7473"
+      "sha256": "ecd5579937ac96c03fb81534d4756cf6d23f77f495ee6549ad368f5d602186ad"
     },
     "relic": {
       "cell": 320,
@@ -62,7 +62,7 @@
         "neti",
         "shady"
       ],
-      "sha256": "b4575f3ddebca01ea5f050737b29119b63529e573dd1c08b10e224b34062bf28"
+      "sha256": "83e500983fdb5b2e4bc46c50a1f9f88c4c658dec3167e69a00be14f774a52937"
     },
     "ifrit": {
       "cell": 320,
@@ -72,7 +72,7 @@
       "cast": [
         "ifrit"
       ],
-      "sha256": "908513b89914d72a232c434f4af56c40cd884c697839a458c94eb613ba5fde6d"
+      "sha256": "a594768cc43ea91b1e7bdf7a7e87222547cb8e97afbcf438b41a07fb0cb9df73"
     },
     "walk-neti": {
       "cell": 320,
@@ -82,7 +82,7 @@
       "cast": [
         "neti"
       ],
-      "sha256": "48c31ad3d9ac00b1848e41bba5a85ac94d67f912a89a73c270184e6587a44ccc"
+      "sha256": "7e52046b48d6a7b389891a59df9642f76bd70e3dfe3e80e4e9b83cc2fc20e00a"
     },
     "walk-shady": {
       "cell": 320,
@@ -92,7 +92,7 @@
       "cast": [
         "shady"
       ],
-      "sha256": "9365b82b5c68bbb522ffc58100d333adec9184649a943fb9f1c2043e549cfea4"
+      "sha256": "568cf57a64d1a8a7789c203fcf042580832b3872f2e4706e312991a6e56bf0f3"
     },
     "walk-belita": {
       "cell": 320,
@@ -102,7 +102,7 @@
       "cast": [
         "belita"
       ],
-      "sha256": "a1ea2aacfd4aa929e83a150e58433126df7f94d88bc26cff33834cd5539d1279"
+      "sha256": "58d10306f705b4534b744f1f7d3ebe4be4d4fe289af24d29440869e00832e099"
     },
     "walk-erpin": {
       "cell": 320,
@@ -112,7 +112,7 @@
       "cast": [
         "erpin"
       ],
-      "sha256": "0408a9eeffc457f951192345f5eda64e954f4041270a5790b9e58db2f9701312"
+      "sha256": "fbc88f5bb78502c6599b8026c38bf1cc1a8474aa5be28636a068011d8093acdd"
     },
     "walk-posher": {
       "cell": 320,
@@ -122,7 +122,7 @@
       "cast": [
         "posher"
       ],
-      "sha256": "449dcb4748704c5111208be0047b63c156366377d40ff72eea49b08073637d24"
+      "sha256": "389b60a6880bcf7e4145c11efbd65d76150af908424ca14924c383edac90905e"
     },
     "walk-ifrit": {
       "cell": 320,
@@ -132,7 +132,7 @@
       "cast": [
         "ifrit"
       ],
-      "sha256": "5f9f405aa6d123213c061e5a6f2553d485cf625bc54f707b0b15fd27b9e2c5ca"
+      "sha256": "51d8e5e5af603251685ac6befd5b10fba3b74b34fc5392bbe019d5c270d00abb"
     },
     "uros": {
       "cell": 320,
@@ -142,7 +142,7 @@
       "cast": [
         "uros"
       ],
-      "sha256": "13750de2780cd517f79fa48bf9dafb87dc7a8864a4608672648a3f9d600178f8"
+      "sha256": "729bb2a0310a3ae87bb8c5723ca7eeb23492539e19a4513f6a57fee563e4e88f"
     }
   },
   "remote": {

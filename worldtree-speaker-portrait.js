@@ -7,7 +7,7 @@ const windows={
  mistletoe:[30,-1,67],eshur:[27,-1,68],posher:[23,-2,78],
  gabia:[23,-1,75],naia:[20,-2,84],maison:[26,0,71],
  sari:[26,0,71],veroo:[26,0,71],ifrit:[24,-1,77],belita:[22,-2,82],
- erpin:[30,3,93],neti:[32,8,91],shady:[35,11,84],uros:[35,9,90]
+ erpin:[48,1,69],neti:[32,8,91],shady:[35,11,84],uros:[35,9,90]
 };
 export function speakerCell(id,s,art){
  const box=windows[id];

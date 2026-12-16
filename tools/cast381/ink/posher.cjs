@@ -56,11 +56,11 @@ function smock(p,s){
    p.spot(-19.37,76.46,.86,.94,'fff')
   }
   if(s.side){
-   const hem=s.walk?100.33-s.step*2.11:107.69
-   const x=s.walk?-10.36+s.step*4.79:-16.39
-   shape(`M-10.94 68.24C-13.3 79.26 -12.92 89.31 ${x} ${hem}Q-1.39 96.11 9.89 80.76L8.47 68.34Z`,coat,cocoa,1.09)
-   fill(`M-6.79 72.08Q-12.87 77.22 ${x+1.14} ${hem-3}Q-3.26 83.59 1.18 77.97Z`,'a96d73')
-   pen(`M${x+1.61} ${hem-3.68}L-6.16 92.47L-6.97 89.96L-4.21 90.81L.43 85.43L.18 83.62L2.56 84.01L7.26 79.14`,cocoa,1.1)
+   const hem=s.walk?103.69-s.step*1.57:107.69
+   const x=s.walk?-14.85+s.step*.77:-16.39
+   shape(`M-10.94 68.24C-13.3 79.26 -11.62 89.31 ${x} ${hem}C${x+5.41} ${hem-2.38} -1.39 94.35 9.89 80.76L8.47 68.34Z`,coat,cocoa,1.09)
+   fill(`M-6.79 72.08Q-12.87 77.22 ${x+1.14} ${hem-3}Q-9.01 90.65 -6.09 86.28L-6.07 89.23Q-1.11 82.3 1.18 77.97Z`,'a96d73')
+   pen(`M${x+1.61} ${hem-3.68}Q-9.41 95.95 -6.44 92.51L-6.97 89.96L-4.21 90.81L.43 85.43L.18 83.62L2.56 84.01L7.26 79.14`,cocoa,1.1)
   }else on(0,70,()=>{
    shape('M-12.39 -.67C-18.46 11.21 -20.17 30.43 -28.51 43.82C-16.52 37.9 -9.1 29.64 1.74 20.78Q11.58 11.04 13.1 10.21Q12.73 3.68 8.72 -2.65Z',coat,cocoa,1.18)
    fill('M-12.35 1.26C-13.21 6.74 -16.15 13.79 -17.05 20.34Q-15.19 14.3 -8.37 7.14Q-11.45 14.29 -9.59 17.1Q-5.4 13.16 .05 1.36Z','a96971')
@@ -71,7 +71,7 @@ function smock(p,s){
   shape('M-10.73 47.62Q-4.9 52.7 -1.68 51.41L.95 54.46L4.39 52.17L8.52 54.8L9.5 49.84L2.85 45.08Z','fff4ef',cocoa,1.01)
   shape('M-14.84 67.47Q-5.54 70.34 10.78 66.05L12.39 69.34Q-2.41 73.16 -14.08 70.2Z','65343e',cocoa,.88)
   pen('M6.11 67.58L8.87 71.34L5.45 73.28',cocoa,1.24)
-  if(!s.walk||!s.side||s.step!==1)tonic(p,9.22,75.91,-11+s.step*13+s.speak*4.93)
+  tonic(p,9.22,75.91,-11+s.step*13+s.speak*4.93)
  })
 }
 function hat(p,s){
@@ -128,7 +128,7 @@ function glance(p,s){
   pen('M-3.54 2.02L-2.85 -.39M-.68 1.81L.32 -1.25M2.26 1.28L3.23 -.85','de7577',.87)
  })
  on(side?-17.34:-.02,33.71,()=>sleepy(p,s,false),s.speak*3.23)
- on(side?-21.43:-8.44,43.07,()=>{
+ on(side?-19.63:-8.44,42.71,()=>{
   if(s.speak>.5)shape('M-2.6 -.83Q-.44 -.31 .08 -1.11Q1.14 -.06 2.36 -.74Q1.79 1.94 -.61 2.1Q-1.95 2.01 -2.6 -.83Z','d87778',cocoa,.93)
   else pen('M-2.42 -.03Q-1.63 1.29 -.49 .03Q.05 1.38 2.14 -.44',cocoa,1.05)
  })
@@ -175,12 +175,14 @@ function muse(p,s){
  })
 }
 function work(p,s){
- const {on,shape,pen,sweep}=p
+ const {on,shape,pen,sweep,fill}=p
  function hold(x,y){
   const a=s.side?-.86:-8.14,w=x-a,h=y-55
   on(a,55,()=>{
    shape(`M3.48 -1.23Q-1.15 -5.87 -4.31 .72L${w*.44-1} ${h-4.65}L${w+.88} ${h-3.98}l1.33 8.12Q${w*.46} ${h+6.87} ${w*.29} ${h+3.31}Q5.63 4.49 3.48 -1.23Z`,coat,cocoa,1.09)
+   fill(`M${w+2.64} ${h+1.78}Q${w*.59} ${h+3.57} ${w*.41} ${h+.04}L.13 3.21Q${w*.42} ${h+8.01} ${w+2.64} ${h+3.09}Z`,'72424f')
    sweep(-2,2.8,w*.48,h-2.89,w+3.02,h-1.7,'b9777b',1.34)
+   if(s.side)pen(`M${w+4.39} ${h-3.97}l.82 8.37`,cocoa,.9)
   })
   on(x,y,()=>{
    shape('M-4.51 -.48Q-6.15 -2.92 -2.54 -4.51C.62 -6.35 3.19 -4.04 4.28 .64Q3.14 5.23 -.45 4.17Q-3.67 4.73 -3.71 2.08Q-5.11 1.29 -4.51 -.48Z',silk,cocoa,1.09)
@@ -211,10 +213,10 @@ module.exports=function posher(p,s){
  const offset=s.pushing?(s.side?-2.58:s.back?.76:-.71):s.side?.1:-.76
  const tilt=s.walk?s.step*1.07+(s.pushing?(s.side?-2.71:1.09):0):-3.59*s.speak
  if(!s.back)on(0,dy,()=>mane(p,s))
- // The long lining falls behind the knees. In the side run the front
- // stocking crosses the diagonal seam on alternating contacts.
+ // Both knees pass behind the wrap. The upper fold stays over the
+ // near thigh as the hem lifts, even when the legs switch places.
  if(s.side){
-  const billow=s.walk?s.step*4.35:0
+  const billow=s.walk?s.step*2.71:0
   shape(`M-11.66 63.91Q-12.11 97.41 -16.4 109.46C-1.23 114.47 14.76 111.84 ${24.91-billow} 104.17Q12.74 86.32 8.3 65.37Z`,'774552',cocoa,1.19)
   fill('M-11 86L2.13 74.19L7.1 85.51L13.37 108.29Q-.44 111.98 -13.31 108.99Z','653542')
   p.sweep(11.17,81.93,12.64,92.49,17.35,99.82,'9f6360',1.28)
@@ -223,13 +225,8 @@ module.exports=function posher(p,s){
   fill('M-9.63 79.27Q-9.55 105.17 -23.56 113.93L1.77 111.38L7.99 93Z','643441')
  })
  shoes(p,s,false)
- const cross=s.walk&&s.side&&s.step===1
- if(!cross)shoes(p,s,true)
+ shoes(p,s,true)
  if(!s.back)on(offset,dy*.64,()=>smock(p,s))
- if(cross){
-  shoes(p,s,true)
-  tonic(p,offset+5.68,75+dy*.77,2)
- }
  if(s.back)on(s.pushing?.89:0,dy,()=>mane(p,s),s.pushing?-1.69:0)
  if(s.walk&&!s.back)work(p,s)
  on(offset,dy+2.03,()=>{

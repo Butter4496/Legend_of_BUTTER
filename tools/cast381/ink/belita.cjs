@@ -69,7 +69,7 @@ function regent(p,s){
   if(!side)on(-19.33,37.73,()=>gaze(true),-1.21,true)
   // The near eye changes with the actual cheek shown to the viewer.
   on(side?-12.34:5.13,37.42,()=>gaze(s.reversed),s.speak*3.04)
-  on(side?-22.23:-7.29,46.77,()=>{
+  on(side?-19.64:-7.29,46.34,()=>{
    if(s.speak>.48)shape('M-2.54 -.74Q-.39 -2.11 2.46 -1.41Q1.77 2.52 -2.54 -.74Z','b9464d',edge,.91)
    else sweep(-2.29,-.24,.07,-1.04,2.07,-.48,edge,1.25)
   })

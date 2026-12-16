@@ -395,6 +395,12 @@ export function courtProp(c,s,art,o,x,y,face,p=s.p){
  }
  const piece={courtyardTree:'tree',fountain:'fountain',lightFont:'font',lightSocket:'socket',teaTable:'table',altar:'altar',kneeler:'seat',courtColumn:'column',courtRose:'rose'}[o.kind];
  if(!piece)return false;
+ // The paving directly behind Maison shares her hairline at the usual
+ // foot anchor. Set the garden pots back on the upper lip of their tiles.
+ if(piece==='rose'&&s.scene==='palaceGarden'){
+  courtPiece(c,art,piece,x,y-19,.72);
+  return true;
+ }
  const scale=piece==='tree'?1.12:piece==='table'?.88:piece==='font'||piece==='socket'?.83:piece==='altar'?1:piece==='column'?.95:.85;
  c.save();
  if(piece==='tree')c.globalAlpha*=treeOpacity(p,o,x,y,scale);
