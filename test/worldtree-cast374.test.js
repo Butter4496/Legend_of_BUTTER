@@ -11,6 +11,8 @@ import {frontierFrame,frontierRow} from '../worldtree-frontier-art.js';
 import {fieldFoe} from '../worldtree-river-art.js';
 import {relicChargeAir} from '../worldtree-relic-telegraph-art.js';
 import {chargeBud} from '../worldtree-danger-art.js';
+import {reliefCart} from '../worldtree-apothecary-art.js';
+import {AID_ROUTE} from '../worldtree-relief.js';
 import {FOE_COLUMNS,creatureKey} from '../worldtree-monster-frame.js';
 import {packBody,packEffects} from '../worldtree-highpass-art.js';
 import {vigorFixtures,recordingCanvas} from '../tools/worldtree-vigor-fixtures.mjs';
@@ -161,6 +163,35 @@ test('Neti charges in her gloves and Erpin at the staff gem, leaving the eyes an
    chargeBud(bud.context,b.p,.1,quiet);
    const [,x0,y0]=bud.calls.find(([op])=>op==='translate');
    assert.equal(x0,272);assert.ok(y0+8<251-78);
+  }
+ }
+});
+
+test('the medicine cart parks side-on at the first tie and rounds both bends without changing route state',t=>{
+ const original=globalThis.Path2D;
+ globalThis.Path2D=class {};
+ t.after(()=>{if(original===undefined)delete globalThis.Path2D;else globalThis.Path2D=original;});
+ const sheets={...art,walkPosher:image('walk-posher')};
+ for(const quiet of [false,true]){
+  let last;
+  for(let at=0;at<AID_ROUTE.length-1;at++)for(let step=0;step<30;step++){
+   const s={scene:'ashmarket',relief:{at,u:step/30},clock:5};
+   const before=structuredClone(s),c=recordingCanvas();
+   reliefCart(c.context,s,sheets,quiet);assert.deepEqual(s,before);
+   assert.equal(c.images.length,1);
+   const [key,sx,sy,w,h,x,y]=c.images[0].args;
+   assert.equal(key,'walk-posher');assert.deepEqual([w,h],[160,160]);
+   assert.ok(sy>=0&&sy<640);
+   if(at===3&&!step)assert.equal(sx,facingColumn.right*160);
+   if(at===12&&!step)assert.equal(sx,facingColumn.down*160);
+   if(last)assert.ok(Math.hypot(x-last.x,y-last.y)<4,'heel jump at '+at+'+'+step);
+   last={x,y};
+   if(at===20){
+    const [,axleX,axleY]=c.calls.find(([op])=>op==='translate');
+    assert.equal(sx,facingColumn.up*160);
+    assert.ok(axleY-23<y-5,'bottles clear the back of the hat');
+    assert.ok(Math.abs(axleX-x-80*46/128)<10);
+   }
   }
  }
 });

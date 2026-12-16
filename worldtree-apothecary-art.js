@@ -10,7 +10,7 @@ import {drawWorldObject} from './worldtree-object-ink.js?v=round333';
 import {npcFrame,residentStride} from './worldtree-npc-art.js?v=duels295';
 import {banks,bankRim,polygon,rect,sample,stroke,sideDoor} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {towards} from './worldtree-facing.js?v=turn11';
-import {aidPosition,delivered,flaskStatus,CLINIC_UNBAR_SECONDS} from './worldtree-relief.js?v=dungeons293';
+import {AID_ROUTE,aidPosition,delivered,flaskStatus,CLINIC_UNBAR_SECONDS} from './worldtree-relief.js?v=dungeons293';
 
 const parts=['shop','stair','shelves','retort','cot','chest','press','basin','ruin','ash','lamp','phial','down','left','right','up','bellArch','stackDoor'];
 const ink='#432642',wood='#803b4d',cream='#fff2b0';
@@ -146,10 +146,6 @@ function medicineCart(c,x,y,face,spin){
  const b=brush(c),profile=face==='left'||face==='right',edge='#6d4255';
  if(face==='left')c.scale(-1,1);
  b.oval(0,0,15,3.3,'#4e324647');
- if(profile){
-  b.path('M-6 -10L-15 -16L-21 -16',null,edge,3);
-  b.path('M-6 -10L-15 -16L-21 -16',null,'#e4ae76',1.33);
- }
  // The medicine sits in a low padded tray below the pusher's chin.
  for(let i=-1;i<=1;i++){
   c.save();c.translate(i*9,-16+(i===0?1:0));
@@ -178,23 +174,60 @@ function medicineCart(c,x,y,face,spin){
  }
  c.restore();
 }
+// Join the wheels to the two painted hands. The bar stays under her fingers
+// in profile, and in front of the cloak when she pushes towards the player.
+function pushBar(c,px,py,cx,cy,face,frame){
+ if(face==='up')return;
+ const front=face==='down',sign=face==='left'?-1:1;
+ const k=46/128,left=Math.round(px-80*k),top=Math.round(py-134*k);
+ const hand=front?82:[85,80,86,80][frame];
+ const x=left+(front?80:80+sign*27)*k,y=top+hand*k;
+ c.save();c.lineCap='round';c.lineJoin='round';
+ for(const [tone,width] of [['#6d4255',2.65],['#ffc37d',1.18]]){
+  c.beginPath();
+  if(front){
+   c.moveTo(x-5.15,y+1);c.lineTo(cx-10,cy-10);
+   c.moveTo(x+5.15,y+1);c.lineTo(cx+10,cy-10);
+   c.moveTo(x-5.5,y+1);c.lineTo(x+5.5,y+1);
+  }else{
+   c.moveTo(x-3*sign,y);c.lineTo(x+4*sign,y);c.lineTo(cx-6*sign,cy-9);
+  }
+  c.strokeStyle=tone;c.lineWidth=width;c.stroke();
+ }
+ c.restore();
+}
+// Wheel axle and planted heels, relative to the one occupied route point.
+// Leave the bottles visible beyond the brim when travelling north.
+const offsets={left:[-13,0,12,-1],right:[13,0,-12,-1],up:[4,-20,-3,12],down:[0,6,0,-10]};
 export function reliefCart(c,s,art,quiet){
  const at=aidPosition(s);if(!at)return;
- const [x,y]=xy(at.x,at.y),[dx,dy]={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[at.face];
- const push=at.moving&&!quiet,phase=push?Math.floor((s.relief.at+s.relief.u)*3)%3:0;
- const cx=x+dx*13,cy=y+dy*5,px=x-dx*12,py=y-dy*9-1;
- const drawCart=()=>medicineCart(c,cx,cy+(phase===1?.45:0),at.face,quiet?0:(s.relief.at+s.relief.u)*7);
+ const [x,y]=xy(at.x,at.y),{at:index,u}=s.relief;
+ const here=AID_ROUTE[index],prev=AID_ROUTE[index-1];
+ // While waiting at a bend Posher is still holding the incoming handle.
+ // Round the corner over the first part of the next step, even after reload.
+ const from=prev?towards(here.x-prev.x,here.y-prev.y):at.face;
+ const a=offsets[from],b=offsets[at.face],t=unit(u/.72),v=t*t*(3-2*t);
+ const turning=from==='up'?.76:at.face==='up'?.24:.5;
+ const face=v<turning?from:at.face,mix=i=>a[i]+v*(b[i]-a[i]);
+ const cx=x+mix(0),cy=y+mix(1),px=x+mix(2),py=y+mix(3);
+ const push=at.moving&&!quiet,phase=push?Math.floor((index+u)*3)%3:0;
+ const drawCart=()=>medicineCart(c,cx,cy+(phase===1?.45:0),face,quiet?0:(index+u)*7);
+ const frame=at.moving?Math.floor((index+u)*2.5)%4:1;
  const drawPosher=()=>{
   // The cart travels at a distance-based cadence. Keep the forward grip
   // while parked and do not swap her walking frame for the talking pose.
-  if(!art.walkPosher){posher(c,art,at.face,2,px,py);return;}
-  const frame=at.moving?Math.floor((s.relief.at+s.relief.u)*2.5)%4:1;
-  residentStride(c,art,art.walkPosher,px,py,at.face,frame);
+  if(!art.walkPosher){posher(c,art,face,2,px,py);return;}
+  residentStride(c,art,art.walkPosher,px,py,face,frame);
  };
- if(at.face==='up'){drawCart();drawPosher();}
- else{drawPosher();drawCart();}
- if(!at.moving&&s.relief.at>1){
-  const blink=((s.clock*.7)%3);if(blink<.45)rect(c,cx+4,cy-26,2,2,'#ffe0ad');
+ if(face==='up'){drawCart();drawPosher();}
+ else{
+  if(face!=='down')pushBar(c,px,py,cx,cy,face,frame);
+  drawPosher();
+  if(face==='down')pushBar(c,px,py,cx,cy,face,frame);
+  drawCart();
+ }
+ if(!at.moving&&index>1&&!quiet){
+  const blink=(s.clock*.7)%3;if(blink<.45)glint(c,cx+8,cy-20,2.45*Math.sin(blink*Math.PI/.45),honey);
  }
 }
 const devices={sickCot:['cot',.88],phialCrate:['chest',.72],wardBasin:['basin',.74],herbPress:['press',.8],still:['retort',.9]};
