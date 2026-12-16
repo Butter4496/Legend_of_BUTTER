@@ -19,8 +19,8 @@ async function stop(server){
 }
 const ready=async page=>{
  await page.locator('#offlineState[data-ready=true]').waitFor();
- assert.match(await page.title(),/G V382$/);
- assert.match(await page.locator('#menuG .volume').textContent(),/V382$/);
+ assert.match(await page.title(),/G V383$/);
+ assert.match(await page.locator('#menuG .volume').textContent(),/V383$/);
 };
 const play=page=>page.locator('main[aria-busy=false]').waitFor({state:'attached'});
 const store=page=>page.evaluate(k=>JSON.parse(window.g369store.getItem(k)),save);
@@ -224,6 +224,12 @@ async function interrupted(){
  }finally{await browser.close();await stop(server);}
 }
 async function file(){
+ const online=fs.readFileSync(path.join(folder,'worldtree.html'),'utf8');
+ const strip=online.match(/#menuG \.guest\{[^}]*url\(\.\/(g\/[0-9a-f]{16}\.webp)\)/);
+ assert.ok(strip,'Missing launcher portraits');
+ const original=fs.readFileSync(path.join(folder,strip[1])).toString('base64');
+ const offline=fs.readFileSync(path.join(folder,'Butter-G-383-Mobile.html'),'utf8');
+ assert.ok(offline.includes('url(data:image/webp;base64,'+original+')'),'Launcher faces were recompressed');
  const browser=await chromium.launch(launch);
  try{
   const context=await browser.newContext({...mobile,offline:true});
@@ -231,7 +237,7 @@ async function file(){
   const page=watch(await context.newPage());
   const requests=new Set();
   page.on('request',r=>{if(r.url().startsWith('http'))requests.add(r.url());});
-  await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-382-Mobile.html'),contentType:'text/html; charset=utf-8'}));
+  await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-383-Mobile.html'),contentType:'text/html; charset=utf-8'}));
   await page.goto(location);await ready(page);
   const campaign=await checkStory(page);
   await page.goto(location);await reward(page);

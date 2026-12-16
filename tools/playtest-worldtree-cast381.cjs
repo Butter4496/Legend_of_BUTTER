@@ -14,6 +14,12 @@ const stages={
  loomhouse:{x:14,y:6,id:'sari',speaker:'사리'},
  palaceGarden:{x:7,y:11,face:'right',id:'maison',speaker:'메죵'}
 }
+// For the four V383 subjects, put the style reference in the same
+// group at the same zoom. This affects only the in-browser fixture.
+if(process.env.CAST_WINTER){
+ stages.hub.guests=[['gabia',11,5],['naia',15,5],['mistletoe',15,7],['ifrit',11,7]]
+ stages.bakery.guests=[['mistletoe',8,7],['erpin',12,7],['naia',13,6],['gabia',8,9],['ifrit',12,9]]
+}
 const screens={desktop:[952,652,1],mobile:[390,844,2],landscape:[668,340,2]}
 const slot='butter.elias-treasures.v1'
 

@@ -2,7 +2,7 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>버터의 모험 도감 · G V382</title>
+<title>버터의 모험 도감 · G V383</title>
 <style>
 @font-face{font-family:pop;src:url(data:font/woff2;base64,FONTTOKEN)}
 *{box-sizing:border-box}
@@ -107,25 +107,19 @@ figure:last-child figcaption{color:var(--teal)}
 .lineup{padding:10px 15px;border-radius:12px;border:1px solid #c49963;background:#fff7e6;line-height:1.3;white-space:nowrap}
 .lineup[aria-pressed=true]{background:#316551;color:#fff5d7;border-color:#275743}
 .cards>.card .editionLabel,.cards>.card .oldpic{display:none}
-.album section+section,.album .card[data-id="0"]{display:none}
+.album section+section{display:none}
 .album section{padding-bottom:22px}
-.album .cards{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media(min-width:921px){.album .card:nth-last-child(2){grid-column-start:2}}
+.album .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 .album .cards>.card{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 3px 11px}
-.album .cards>.card[data-id="0"]{display:none}
+.album .cards>.card:not(.changed){display:none}
 .album .cards .oldpic{display:grid;--tone:#efdbc6}
 .album .cards .label{grid-row:1;grid-column:1/3;color:#305844;font-size:21px;margin:0 auto}
 .album .cards .editionLabel{display:block;font-size:14px;color:#8e6254}
 .album .cards .editionLabel:last-child{color:#2c6450}
 .album .cards .pic:nth-of-type(2){border-left:1px dotted #d5b280}
 .album .cards .pic{width:100%}
-@media(max-width:920px){.album .cards{grid-template-columns:repeat(3,minmax(0,1fr))} .lineup{padding:8px 12px;font-size:15px}}
-@media(min-width:681px) and (max-width:920px){
- .album .cards{grid-template-columns:repeat(6,minmax(0,1fr))}
- .album .card{grid-column:span 2}
- .album .card:nth-last-child(2){grid-column:2/span 2}
-}
-@media(max-width:680px){.album .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:920px){.lineup{padding:8px 12px;font-size:15px}}
+@media(max-width:680px){
  .album .cards>.card{padding:8px 2px 7px}.album .cards .label{font-size:17px}.album .cards .editionLabel{font-size:12px}
  .lineup{padding:6px 15px}.toolbar{gap:6px}}
 @media(max-width:435px){.lineup{display:block;width:100%}.album .cards .label{font-size:16px}}
@@ -144,7 +138,7 @@ figure:last-child figcaption{color:var(--teal)}
   </svg></div>
   <div><small>버터와 여섯 보물</small><h1>버터의 모험 도감</h1></div>
  </div>
- <div class="edition"><div class="plate">G<i></i>V382</div><div class="type">V373 원화</div></div>
+ <div class="edition"><div class="plate">G<i></i>V383</div><div class="type">정령과 여왕</div></div>
 </header>
 <div class="toolbar"></div>
 <section><h2 id="rosterTitle">마을 사람과 보스<span>버터 외 14명</span></h2><div class="cards"></div></section>
@@ -160,17 +154,19 @@ figure:last-child figcaption{color:var(--teal)}
  <button class="close" aria-label="닫기">×</button>
  <div class="stage">
   <figure hidden><div class="frame"><img class="butterRef" alt=""></div><figcaption></figcaption></figure>
-  <figure><div class="frame"><img class="subject" alt=""></div><figcaption hidden>V382</figcaption></figure>
+  <figure><div class="frame"><img class="subject" alt=""></div><figcaption hidden>V383</figcaption></figure>
  </div>
- <div class="options"><button class="pair" aria-pressed="false">버터와 나란히</button>
- <button class="compare" aria-pressed="false">V381과 나란히</button></div>
+ <div class="options"><button class="pair" aria-pressed="false">버터 G</button>
+ <button class="winter" aria-pressed="false">겨우살이</button>
+ <button class="compare" aria-pressed="false">V373 원화</button></div>
 </dialog>
 <script>
 const bounds=BOUNDSTOKEN,names=NAMETOKEN,frames=FRAMETOKEN,prior=BEFORETOKEN
 const tones=['#ebcf88','#d4dda4','#ffd599','#ffc8ba','#efbed0','#d5cbbc','#bcdeef','#d6bdb7','#c4d7cd','#d8cce4','#c2d3d1','#ffbf94','#e7bac4','#c5daeb','#d0bed9','#f4c4b4','#f0d3a6','#c0d1ad','#f4d787','#efc5ad','#b4ded9','#aadbd0','#e2c4cf','#c2d2e1','#cfc0e9']
 const faces=['정면','왼쪽','오른쪽','뒷모습'],poses=['기본','반응','행동']
 const $=s=>document.querySelector(s),panel=$('dialog'),cards=document.querySelectorAll('.cards')
-let f=0,p=0,num=0,paired=false,compare=false,album=false
+const changed=names.map((_,i)=>i).filter(i=>prior[i])
+let f=0,p=0,num=0,paired=null,compare=false,album=false
 const source=(id,face,pose,items=frames)=>'data:image/webp;base64,'+items[id][face*3+pose]
 function buttons(host,list,label,action){
  const row=document.createElement('div');row.className='row';row.setAttribute('role','group');row.setAttribute('aria-label',label)
@@ -200,7 +196,7 @@ function mainView(){
 function fit(){
  if(!panel.open)return
  const images=Array.from(panel.querySelectorAll('figure:not([hidden]) img'))
- const boxes=images.map(img=>bounds[img===butterRef&&paired?0:num][f])
+ const boxes=images.map(img=>bounds[img===butterRef?paired??num:num][f])
  const top=Math.min(...boxes.map(b=>b[1])),bottom=Math.max(158,...boxes.map(b=>b[3]))
  for(const [i,img] of images.entries()){
   const [left,,right]=boxes[i]
@@ -224,22 +220,25 @@ const butterRef=$('.butterRef')
 new ResizeObserver(fit).observe($('.stage'))
 function preview(){
  setState(panel,f,p);$('#focusName').textContent=names[num];const img=$('.stage .subject')
- if(!prior[num])compare=false
- const together=num!==0&&(paired||compare)
+ if(!prior[num]){compare=false;if(paired===1)paired=null}
+ if(num===0)paired=null
+ const together=paired!==null||compare
  const ref=butterRef,button=$('.pair')
  button.hidden=num===0
  $('.compare').hidden=!prior[num]
- button.setAttribute('aria-pressed',String(paired))
+ $('.winter').hidden=!prior[num]
+ $('.winter').setAttribute('aria-pressed',String(paired===1))
+ button.setAttribute('aria-pressed',String(paired===0))
  $('.compare').setAttribute('aria-pressed',String(compare))
  $('.stage').classList.toggle('together',together)
  $('.stage').classList.toggle('comparing',compare)
  ref.closest('figure').hidden=!together
  $('.stage figure:last-child figcaption').hidden=!together
- $('.stage figure:last-child figcaption').textContent=compare?'V382':names[num]
- $('.stage figure:first-child figcaption').textContent=compare?'V381':'버터 G'
+ $('.stage figure:last-child figcaption').textContent=compare?'V383':names[num]
+ $('.stage figure:first-child figcaption').textContent=compare?'V373 원화':paired===1?names[1]:'버터 G'
  if(together){
-  ref.src=compare?source(num,f,p,prior):source(0,f,p)
-  ref.alt=compare?names[num]+' 이전 그림':'버터'
+  ref.src=compare?source(num,f,p,prior):source(paired,f,p)
+  ref.alt=compare?names[num]+' 이전 그림':names[paired]
  }
  img.src=source(num,f,p);img.alt=names[num]+' '+faces[f]+' '+poses[p];panel.style.setProperty('--tone',tones[num]);fit()
 }
@@ -252,15 +251,15 @@ for(const holder of [$('.toolbar'),panel]){
 const lineup=document.createElement('button')
 lineup.className='lineup'
 lineup.setAttribute('aria-pressed','false')
-lineup.textContent='14명 전후 비교'
+lineup.textContent='4명 전후 비교'
 lineup.onclick=()=>{
  album=!album
  lineup.setAttribute('aria-pressed',String(album))
- lineup.textContent=album?'전체 도감으로':'14명 전후 비교'
+ lineup.textContent=album?'전체 도감으로':'4명 전후 비교'
  $('main').classList.toggle('album',album)
- $('#rosterTitle').innerHTML=album?'인물 14명<span>V381과 복원한 원화</span>':'마을 사람과 보스<span>버터 외 14명</span>'
- $('.hint').textContent=album?'그림을 눌러 두 모습을 확대해 보세요.':'그림을 눌러 버터나 이전 그림과 비교해 보세요.'
- compare=album;paired=false
+ $('#rosterTitle').innerHTML=album?'정령과 여왕<span>V373 원화와 V383</span>':'마을 사람과 보스<span>버터 외 14명</span>'
+ $('.hint').textContent=album?'인물을 눌러 겨우살이와 나란히 볼 수 있어요.':'그림을 눌러 버터나 이전 그림과 비교해 보세요.'
+ compare=album;paired=null
  mainView()
 }
 $('.toolbar').append(lineup)
@@ -269,16 +268,19 @@ names.forEach((name,id)=>{
  button.innerHTML='<span class="label">'+name+'</span>'
  const pic='<span class="pic"><img alt=""></span>'
  if(prior[id]){
+  button.classList.add('changed')
   button.insertAdjacentHTML('afterbegin','<span class="pic oldpic"></span>'+pic)
-  button.insertAdjacentHTML('beforeend','<span class="editionLabel">V381</span><span class="editionLabel">V382</span>')
+  button.insertAdjacentHTML('beforeend','<span class="editionLabel">V373</span><span class="editionLabel">V383</span>')
  }else button.insertAdjacentHTML('afterbegin',pic)
- button.onclick=()=>{num=id;if(album){compare=true;paired=false}preview();panel.showModal();fit()}
+ button.onclick=()=>{num=id;if(album){compare=true;paired=null}preview();panel.showModal();fit()}
  cards[Number(id>=15)].append(button)
 })
-$('.pair').onclick=()=>{paired=!paired;compare=false;preview()}
-$('.compare').onclick=()=>{compare=!compare;paired=false;preview()}
+for(const [id,control] of ['.pair','.winter'].entries())
+ $(control).onclick=()=>{paired=paired===id?null:id;compare=false;preview()}
+$('.compare').onclick=()=>{compare=!compare;paired=null;preview()}
 function select(change){
- num=album?(num-1+change+14)%14+1:(num+change+names.length)%names.length
+ if(album)num=changed[(changed.indexOf(num)+change+changed.length)%changed.length]
+ else num=(num+change+names.length)%names.length
  preview()
 }
 $('.previous').onclick=()=>select(-1)

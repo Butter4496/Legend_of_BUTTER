@@ -11,7 +11,7 @@ const hash=data=>crypto.createHash('sha256').update(data).digest();
 const tag=data=>hash(data).toString('hex').slice(0,16);
 const inline=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const encoded=(type,data)=>'data:'+type+';base64,'+data.toString('base64');
-const release='382',mobileFile='Butter-G-'+release+'-Mobile.html';
+const release='383',mobileFile='Butter-G-'+release+'-Mobile.html';
 
 async function bundle(){
  const r=await esbuild.build({
@@ -36,9 +36,9 @@ async function bundle(){
 async function phoneAsset(name,data,cache){
  const ext=path.extname(name),raw=()=>encoded(types[ext],data);
  if(!['.png','.webp'].includes(ext)||data.length<45000)return raw();
- // The compact V373 paintings already fit on the phone. Keep their exact
+ // The native-size character paintings already fit on the phone. Keep their exact
  // pixels, including the cold-start portrait and the movement frames.
- if(/\/(residents363|cast300|boss-walk306|ifrit305)\/|\/(voice382|journey-uros)\.webp$/.test(name))return raw();
+ if(/\/(residents383|cast300|boss-walk306)\/|\/(voice382|journey-uros)\.webp$/.test(name))return raw();
  const hero=/\/(swish357|grip352|swing369|cast378)\//.test(name);
  const quality=hero?60:name.endsWith('elias333.png')?64:51;
  const file=path.join(cache,tag(data)+'-'+quality+'.avif');
@@ -95,7 +95,9 @@ async function build(){
    const data=read(key),url=resource(data,path.extname(key));images[url]={name:key,data};return 'url('+url+')';
   });
  const {strip:portraits,medals}=await faces(),strip=resource(portraits,'.webp');
- images[strip]={name:'residents363/faces.webp',data:portraits};
+ // The menu puts all twelve faces on one strip, above the AVIF cutoff.
+ // Preserve the same fine eyelids and highlights as the in-game portraits.
+ images[strip]={name:'worldtree-plush/residents383/faces.webp',data:portraits};
  const menu=template('menu.html').replace(/\.\/g\/([a-z0-9]+\.webp)/g,(_,name)=>{
   const data=medals[name]??fs.readFileSync(path.join(__dirname,'icons',name)),url=resource(data,'.webp');
   images[url]={name,data};return url;

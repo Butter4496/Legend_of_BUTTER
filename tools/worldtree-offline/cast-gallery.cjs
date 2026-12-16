@@ -6,7 +6,7 @@ const sharp=require('sharp')
 const repo=path.resolve(__dirname,'../..'),dest=process.argv[2]
 if(!dest)throw Error('Supply a destination')
 fs.mkdirSync(dest,{recursive:true})
-const root=path.resolve(dest,'Butter-G-382-cast'),base='http://gallery.test/'
+const root=path.resolve(dest,'Butter-G-383-cast'),base='http://gallery.test/'
 const cast=[
  ['버터','hero',0],['겨우살이','npcs',24],['에슈르','npcs',27],['에르핀','erpin',0],['포셔','npcs',12],
  ['가비아','npcs',0],['나이아','npcs',3],['메죵','npcs',15],['사리','npcs',18],['베루','npcs',21],
@@ -21,13 +21,12 @@ async function paint(browser,edition){
   const name=new URL(route.request().url()).pathname.slice(1)
   if(!name)return route.fulfill({contentType:'text/html',body:'<!doctype html><body></body>'})
   if(/^worldtree-[\w-]+\.js$/.test(name))return route.fulfill({path:path.join(repo,name)})
-  if(/^assets\/(worldtree-plush\/(swish357\/G\.png|(cast378|cast381|residents363|cast300|ifrit305)\/[\w-]+\.webp)|worldtree-elias\/journey-uros\.webp)$/.test(name))
+  if(/^assets\/(worldtree-plush\/(swish357\/G\.png|(cast378|residents363|residents383|cast300)\/[\w-]+\.webp)|worldtree-elias\/journey-uros\.webp)$/.test(name))
    return route.fulfill({path:path.join(repo,name)})
   return route.abort()
  })
  await page.goto(base)
  const frames=await page.evaluate(async ({actors,edition})=>{
-  const {registerCastSheet,paintCast}=await import('/worldtree-cast-sheet.js?v=cast381')
   const {drawButter}=await import('/worldtree-sprites.js?v=bounce356')
   const {model01}=await import('/worldtree-butter-model.js?v=bounce356')
   const {frontierFrame}=await import('/worldtree-frontier-art.js')
@@ -36,35 +35,30 @@ async function paint(browser,edition){
   const {game}=await import('/worldtree-journey.js')
   const {groundPixel}=await import('/worldtree-patrol.js?v=volley252')
   const {nativeCast,markNative}=await import('/worldtree-native-cast.js?v=cast382')
-  const originals={npcs:'npcs',erpin:'queenHome',ifrit:'ifritCombat',relic:'relicCast',uros:'uros'}
+  const actorsByKey={npcs:'npcs',erpin:'queenHome',relic:'relicCast',uros:'uros'}
+  const original={npcs:'worldtree-plush/residents363/npcs.webp',erpin:'worldtree-plush/residents363/erpin.webp'}
   const sheets={}
-  await Promise.all([...new Set([...actors.map(a=>a[1]),'ifrit'])].map(async k=>{
-   const version=['field','patrol','pass'].includes(k)?378:edition
-   const key=version===382&&originals[k]
+  await Promise.all([...new Set(actors.map(a=>a[1]))].map(async k=>{
+   const key=actorsByKey[k],file=edition===382&&original[k]
    const a=new Image()
-   a.src=key?'/assets/'+nativeCast[key][0]:'/assets/worldtree-plush/'+(k==='hero'?'swish357/G.png':'cast'+version+'/'+k+'.webp')
-   await a.decode();sheets[k]=key?markNative(a,key):a
-   if(version===381&&k!=='hero')registerCastSheet(a,k)
+   a.src='/assets/'+(file||(key?nativeCast[key][0]:'worldtree-plush/'+(k==='hero'?'swish357/G.png':'cast378/'+k+'.webp')))
+   await a.decode();sheets[k]=key&&!file?markNative(a,key):a
   }))
   const c=document.createElement('canvas');c.width=244;c.height=170
   const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high'
   const vals=[],x=122,y=151,faces=['down','left','right','up']
-  for(const [i,[name,key0,row]] of actors.entries()){
-   const images=[],density=edition===381&&i>0&&i<15?2:1
-   c.width=244*density;c.height=170*density;g.scale(density,density)
+  for(const [i,[name,key,row]] of actors.entries()){
+   const images=[]
    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high'
    for(const [j,face] of faces.entries())for(let pose=0;pose<3;pose++){
     g.clearRect(0,0,244,170)
-    const key=i===11&&pose===2?'ifrit':key0
     if(i===0)drawButter(g,sheets.hero,x,y,face,.4,{sourceLayout:{...model01,design:'G'},size:110,quiet:true,expression:[null,'wow','happy'][pose]})
     else if(i===14)frontierFrame(g,sheets,x,y,143,face,[0,10,7][pose],{quiet:true,armed:pose!==1})
     else if(i<15){
-     const index=key==='erpin'?[0,1,edition===382?4:8][pose]:key==='ifrit'?1:row+pose
-     const w=key==='npcs'||edition===382&&key!=='erpin'?128:160,foot=key==='erpin'?146:w===128?118:134
-     const scale=key==='erpin'?.84:w===128?1.02:.97
-     const dest=[x-w*scale/2,y-foot*scale,w*scale,w*scale]
-     if(edition===381)paintCast(g,sheets[key],j*w,index*w,...dest)
-     else g.drawImage(sheets[key],j*w,index*w,w,w,...dest)
+     // Use the actual greeting for all residents, including Ifrit.
+     const queen=key==='erpin',index=queen?[0,1,4][pose]:row+pose
+     const w=queen?160:128,foot=queen?146:118,scale=queen?.84:1.02
+     g.drawImage(sheets[key],j*w,index*w,w,w,x-w*scale/2,y-foot*scale,w*scale,w*scale)
     }else if(i===23){
      const s=game({v:1,scene:'highpass',p:{x:8,y:8},face:'up',owned:['staff','bow','sword']})
      const e=s.foes.find(v=>v.kind==='wizard')
@@ -78,7 +72,7 @@ async function paint(browser,edition){
     const arr=g.getImageData(0,0,c.width,c.height).data
     let xl=c.width,xr=0,yt=c.height,yb=0
     for(let k=3;k<arr.length;k+=4)if(arr[k]>70){let xx=(k>>2)%c.width,yy=Math.floor((k>>2)/c.width);xl=Math.min(xl,xx);xr=Math.max(xr,xx);yt=Math.min(yt,yy);yb=Math.max(yb,yy)}
-    const box=[xl,yt,xr,yb].map((v,i)=>i<2?Math.floor(v/density):Math.ceil((v+1)/density)-1)
+    const box=[xl,yt,xr,yb]
     images.push([c.toDataURL('image/png').split(',')[1],box])
    }
    vals.push(images)
@@ -112,12 +106,14 @@ function combine(views){
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--mute-audio']})
  try{
   // Render the actual field paintings at one common ground point.
-  const current=await paint(browser,382),archived=await paint(browser,381)
+  const current=await paint(browser,383),archived=await paint(browser,382)
   const now=current.images,prior=archived.images
   const bounds=current.bounds.map((actor,id)=>actor.map((views,face)=>combine([...views,...archived.bounds[id][face]])))
-  assert.deepEqual(now[0],prior[0],'Butter G must remain identical')
-  for(let i=1;i<15;i++)for(let j=0;j<12;j++)assert.notEqual(now[i][j],prior[i][j],cast[i][0])
-  for(let i=15;i<cast.length;i++)assert.deepEqual(now[i],prior[i],cast[i][0])
+  const changed=new Set(['이프리트','가비아','나이아','에르핀'])
+  for(const [i,[name]] of cast.entries()){
+   if(changed.has(name))for(let j=0;j<12;j++)assert.notEqual(now[i][j],prior[i][j],name+' '+j)
+   else assert.deepEqual(now[i],prior[i],name)
+  }
   const names=cast.map(c=>c[0])
   const view=fs.readFileSync(path.join(__dirname,'cast-gallery.html'),'utf8').replace('NAMETOKEN',JSON.stringify(names))
   const chars=Array.from(new Set(view+names.join('')+'1234567890')).join('')
@@ -136,7 +132,7 @@ function combine(views){
   const file=root+'.html'
   fs.writeFileSync(file,view.replace('FONTTOKEN',font.toString('base64'))
    .replace('BOUNDSTOKEN',JSON.stringify(bounds))
-   .replace('FRAMETOKEN',JSON.stringify(now)).replace('BEFORETOKEN',JSON.stringify([null,...prior.slice(1,15)])))
+   .replace('FRAMETOKEN',JSON.stringify(now)).replace('BEFORETOKEN',JSON.stringify(prior.map((row,i)=>changed.has(names[i])?row:null))))
   await verify(browser,file)
  }finally{await browser.close()}
 })().catch(e=>{console.error(e.stack?.slice(0,1100)??e.message);process.exitCode=1})
@@ -161,36 +157,38 @@ async function verify(browser,file){
   assert.equal(metrics.size[0],metrics.size[1]);assert.equal(metrics.total,25)
   const press=async loc=>w<900?loc.tap():loc.click()
   await press(page.locator('.toolbar .row button').nth(2))
-  await press(page.locator('.card').nth(12))
+  await press(page.locator('.card').nth(5))
   await press(page.locator('dialog .row[aria-label="자세"] button').last())
   const pair=page.locator('dialog .pair')
   const ref=page.locator('dialog .butterRef')
   await press(pair)
   assert.ok(await ref.isVisible())
   assert.ok(await ref.evaluate(el=>el.src===source(0,2,2)))
+  await press(page.locator('dialog .winter'))
+  assert.ok(await ref.evaluate(el=>el.src===source(1,2,2)))
   const compare=page.locator('dialog .compare')
   await press(compare)
   await ref.evaluate(el=>el.decode())
-  assert.ok(await ref.evaluate(el=>el.src===source(12,2,2,prior)))
+  assert.ok(await ref.evaluate(el=>el.src===source(5,2,2,prior)))
   assert.equal(await pair.getAttribute('aria-pressed'),'false')
   await press(page.locator('.next'))
   await page.evaluate(()=>document.querySelector('dialog .subject').decode())
-  assert.equal(await page.locator('dialog h2').textContent(),'셰이디')
-  assert.ok(await ref.evaluate(el=>el.src===source(13,2,2,prior)))
-  assert.ok(await page.locator('.subject').evaluate(el=>el.src===source(13,2,2)))
+  assert.equal(await page.locator('dialog h2').textContent(),'나이아')
+  assert.ok(await ref.evaluate(el=>el.src===source(6,2,2,prior)))
+  assert.ok(await page.locator('.subject').evaluate(el=>el.src===source(6,2,2)))
   const box=await page.locator('dialog').boundingBox()
   assert.ok(box.height<=h&&box.width<=w)
   // Check image extents, not the transparent canvas rectangle. A comparison
   // might otherwise pass while clipping a hand or a staff on narrow screens.
   const cut=await page.evaluate(()=>{
    const failures=[]
-   for(const mode of ['solo','butter','prior'])for(let id=1;id<names.length;id++){
-    if(mode==='prior'&&!prior[id])continue
+   for(const mode of ['solo','butter','winter','prior'])for(let id=1;id<names.length;id++){
+    if((mode==='prior'||mode==='winter')&&!prior[id])continue
     for(let dir=0;dir<4;dir++){
-     num=id;f=dir;paired=mode==='butter';compare=mode==='prior';preview()
+     num=id;f=dir;paired=mode==='butter'?0:mode==='winter'?1:null;compare=mode==='prior';preview()
      if(panel.scrollWidth>panel.clientWidth||panel.scrollHeight>panel.clientHeight)failures.push([mode,id,dir,'panel'])
      for(const img of panel.querySelectorAll('figure:not([hidden]) img')){
-      const [l,t,r,b]=bounds[img===butterRef&&paired?0:id][dir]
+      const [l,t,r,b]=bounds[img===butterRef?paired??id:id][dir]
       const view=img.parentElement.getBoundingClientRect(),pic=img.getBoundingClientRect()
       const x=pic.x-view.x,y=pic.y-view.y,k=pic.width/244
       if(x+l*k<1||y+t*k<1||x+r*k>view.width-1||y+b*k>view.height-1)failures.push([mode,id,dir])
@@ -208,8 +206,8 @@ async function verify(browser,file){
   await page.evaluate(()=>Promise.all([...document.querySelectorAll('.card img')].map(i=>i.decode())))
   await press(page.locator('.lineup'))
   await page.evaluate(async()=>Promise.all([...document.querySelectorAll('.oldpic img')].map(i=>i.decode())))
-  assert.equal(await page.locator('.card:visible').count(),14)
-  assert.equal(await page.locator('.card .oldpic img:visible').count(),14)
+  assert.equal(await page.locator('.card:visible').count(),4)
+  assert.equal(await page.locator('.card .oldpic img:visible').count(),4)
   assert.ok(await page.evaluate(()=>innerWidth===document.body.scrollWidth&&[...document.querySelectorAll('.oldpic')].every(el=>{
    const id=Number(el.closest('.card').dataset.id),other=el.nextElementSibling
    const a=el.getBoundingClientRect(),b=other.getBoundingClientRect()
@@ -217,11 +215,11 @@ async function verify(browser,file){
     a.width>0&&Math.abs(a.width-b.width)<1&&Math.abs(a.y-b.y)<1&&a.right<=b.left+.01
   })))
   await press(page.locator('.toolbar .row[aria-label="방향"] button').last())
-  assert.ok(await page.locator('.oldpic img').first().evaluate(el=>el.src===source(1,3,2,prior)))
+  assert.ok(await page.locator('.oldpic img').first().evaluate(el=>el.src===source(3,3,2,prior)))
   await press(page.locator('.card:visible').first())
-  assert.equal(await page.locator('dialog h2').textContent(),'겨우살이')
+  assert.equal(await page.locator('dialog h2').textContent(),'에르핀')
   await press(page.locator('.previous'))
-  assert.equal(await page.locator('dialog h2').textContent(),'우로스')
+  assert.equal(await page.locator('dialog h2').textContent(),'이프리트')
   assert.equal(await compare.getAttribute('aria-pressed'),'true')
   await press(page.locator('.close'))
   await press(page.locator('.lineup'))
@@ -230,12 +228,12 @@ async function verify(browser,file){
   if(w===390){
    await page.goto(base+'album.html#all')
    await page.reload()
-   assert.equal(await page.locator('.card:visible').count(),14)
-   await page.goto(base+'album.html#13-3-2')
+   assert.equal(await page.locator('.card:visible').count(),4)
+   await page.goto(base+'album.html#6-3-2')
    await page.reload()
-   assert.equal(await page.locator('dialog h2').textContent(),'셰이디')
-   assert.ok(await ref.evaluate(el=>el.src===source(13,3,2,prior)))
-   assert.ok(await page.locator('.subject').evaluate(el=>el.src===source(13,3,2)))
+   assert.equal(await page.locator('dialog h2').textContent(),'나이아')
+   assert.ok(await ref.evaluate(el=>el.src===source(6,3,2,prior)))
+   assert.ok(await page.locator('.subject').evaluate(el=>el.src===source(6,3,2)))
   }
   console.log(w,metrics,box.height,errors)
   assert.deepEqual(errors,[])
