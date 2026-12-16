@@ -93,9 +93,16 @@ function queen(g,s){
  const rod=()=>staff(g,staffX,handY-(act?34:39),dx*(act?12:7))
  const wings=()=>{
   if(side)at(43,22+wind,()=>wing(g),act?-22:0)
-  else both(()=>at(-37,24+wind,()=>wing(g),act?16:-5,-1,1))
+  else both(i=>at(-37,24+wind+(back&&offer&&i===-1?16:0),()=>wing(g),act?16:-5,-1,1))
  }
- if(back)rod()
+ if(back){
+  rod()
+  if(offer){
+   sleeve(g,-13,23,-45,18,paper,'eca9aa',gold)
+   at(-44,15,()=>crown(g),-12,.61)
+   mitten(g,-44,18)
+  }
+ }
  if(!back)wings()
  if(!back)at(s.headX,s.headY,()=>downHair(g,s))
  steps(g,s,{boot:'fff2e6',shine:'ffd998',sock:'fffcef',trim:shade})

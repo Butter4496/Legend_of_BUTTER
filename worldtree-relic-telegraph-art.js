@@ -1,3 +1,4 @@
+import {ERPIN_GEM as jewel,NETI_ARC as palms,NETI_GLOVES as gloves} from './worldtree-cast-grips.js?v=cast375';
 import {unit,out,settle,glint,mint,wash,flick} from './worldtree-effect-ink.js?v=ink368';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
 import {relicHazardRadius,GROUND_PAD} from './worldtree-relic-attack-plan.js?v=weave339';
@@ -94,9 +95,6 @@ export function relicHazardGround(c,s,b,h){
 // The front and rear poses hold the staff on opposite sides. Measure the
 // gem and palm in each 160px painting, relative to the same planted origin
 // used for the body. Projectile starts and floor warnings stay in world space.
-const jewel={down:[36,55],left:[44,65],right:[116,65],up:[124,55]};
-const palms={down:[80,82],left:[48,77],right:[112,77],up:[116,79]};
-const gloves={down:[80,96],left:[65,94],right:[95,94],up:[103,95]};
 function chargeAt(c,s,b,x,y,quiet){
  const staff=b.id==='crown',k=staff?53*BUTTER_SCALE/160:52/128;
  const contacts=staff?jewel:relicCastPose('neti',b,s.clock)===2?palms:gloves;

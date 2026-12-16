@@ -1,3 +1,4 @@
+import {UROS_GRIP as palms} from './worldtree-cast-grips.js?v=cast375';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
@@ -17,11 +18,6 @@ function jewel(c,x,y,r,bright=true){
 }
 // Palm locations in the 160 px paintings, indexed by front, left and back.
 // The thorn and flight share a grip so release cannot spawn a second weapon.
-const palms=[
- [[63,100],[69,94],[95,97]],[[66,83],[65,83],[95,89]],
- [[55,73],[48,74],[50,73]],[[70,102],[77,97],[90,99]],
- [[64,93],[69,100],[93,95]],[[61,90],[75,92],[92,95]]
-];
 function hand(face,row){
  const [x,y]=palms[row][face==='up'?2:face==='down'?0:1];
  return [face==='right'?160-x:x,y];
@@ -90,7 +86,12 @@ export function forkUnder(c,s,map,quiet){
 export function airborneFork(c,s,art,hero,quiet){
  const b=s.uros,pin=b?.pin;if(!pin||b.phase==='forkWind')return;
  const u=cap((s.clock-b.since)/(b.until-b.since)),at=forkPosition(s);if(!at)return;
- const p=pixel(at),h=quiet?0:Math.sin(Math.PI*u)*18;
+ const p=pixel(at);
+ // On a short lob the grip used to rise through the face before the tip
+ // reached the floor. Keep the near arc out by the casting arm instead.
+ const span=Math.hypot(pin.at.x-pin.origin.x,pin.at.y-pin.origin.y);
+ const long=cap((span-1.5)/2.5),arc=quiet?0:Math.sin(Math.PI*u);
+ const h=arc*(2+16*long);
  const scale=bossScale('uros'),seated=2.76,gripHeight=41*scale,k=83*scale/144;
  const release=b.phase==='forkAir',row=release?1:0,angle=branchAngle(b.face,row,release);
  // Take the outside arc to and from the ground. A positive full turn
@@ -104,6 +105,7 @@ export function airborneFork(c,s,art,hero,quiet){
  }else if(b.phase==='forkBack'){
   lift=gripHeight*(1-u)+castY*u+h*.5;dx=-2*(1-u)+castX*u;rotation=landing+(angle-landing)*u;
  }else rotation+=(quiet?0:Math.sin(s.clock*17)*.035)*(pin.hooked?.45:1);
+ if(b.phase==='forkAir'||b.phase==='forkBack')dx+=Math.sign(castX)*arc*12*(1-long);
  ring(c,p,b.phase==='forkAir'||b.phase==='forkBack'?5:4,'#846e742f');
  thornfork(c,art,p.x+dx,p.y-lift,rotation,64*scale,pin.hooked?.5:0);
 }

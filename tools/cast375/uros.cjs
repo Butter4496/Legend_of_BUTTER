@@ -64,7 +64,9 @@ function gown(g,s){
  const {p,flat,at,line,gem,both}=g
  const {side,back,row}=s
  const sway=[0,5,-6,0,9,-9][row]
- at(0,21,()=>{
+ // Let the hem follow the turning petals, keeping the lowest point level.
+ const lift=side?[0,1,-1.5,0,2,-2.35][row]:0
+ at(0,21+lift,()=>{
   both(i=>at(-10,3,()=>{
    p(low,'M1 -5Q2 6 -11 10L-22 26L-16 22Q-13 16 -3 23L6 7Z',edge,1.31)
    p(pearl,'M1 -1Q-4 11 -13 15L-10 31Q-6 28 .6 23L6 8Z',edge,1.34)

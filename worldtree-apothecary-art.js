@@ -180,15 +180,15 @@ function pushBar(c,px,py,cx,cy,face,frame){
  if(face==='up')return;
  const front=face==='down',sign=face==='left'?-1:1;
  const k=46/128,left=Math.round(px-80*k),top=Math.round(py-134*k);
- const hand=front?82:[85,80,86,80][frame];
+ const hand=(front?93:95)-(frame%2)*2;
  const x=left+(front?80:80+sign*27)*k,y=top+hand*k;
  c.save();c.lineCap='round';c.lineJoin='round';
  for(const [tone,width] of [['#6d4255',2.65],['#ffc37d',1.18]]){
   c.beginPath();
   if(front){
-   c.moveTo(x-5.15,y+1);c.lineTo(cx-10,cy-10);
-   c.moveTo(x+5.15,y+1);c.lineTo(cx+10,cy-10);
-   c.moveTo(x-5.5,y+1);c.lineTo(x+5.5,y+1);
+   c.moveTo(x-6.35,y+1);c.lineTo(cx-10,cy-10);
+   c.moveTo(x+6.35,y+1);c.lineTo(cx+10,cy-10);
+   c.moveTo(x-6.4,y+1);c.lineTo(x+6.4,y+1);
   }else{
    c.moveTo(x-3*sign,y);c.lineTo(x+4*sign,y);c.lineTo(cx-6*sign,cy-9);
   }
@@ -198,7 +198,7 @@ function pushBar(c,px,py,cx,cy,face,frame){
 }
 // Wheel axle and planted heels, relative to the one occupied route point.
 // Leave the bottles visible beyond the brim when travelling north.
-const offsets={left:[-13,0,12,-1],right:[13,0,-12,-1],up:[4,-20,-3,12],down:[0,6,0,-10]};
+const offsets={left:[-18,0,12,-1],right:[18,0,-12,-1],up:[4,-20,-3,12],down:[0,6,0,-10]};
 export function reliefCart(c,s,art,quiet){
  const at=aidPosition(s);if(!at)return;
  const [x,y]=xy(at.x,at.y),{at:index,u}=s.relief;

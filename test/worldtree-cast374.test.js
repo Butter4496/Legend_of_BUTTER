@@ -27,8 +27,9 @@ const art={npcs:image('npcs'),npcLayout:NATIVE_NPC,uros:image('uros'),
  small:image('small','field'),patrols:image('patrols','patrol'),companions:image('companions','pass')};
 
 test('the offline G list includes all 496 packed body cells exactly once with the declared lossless dimensions',async()=>{
- const paths=gArtPaths().filter(p=>p.includes('/cast374/')).sort();
- assert.deepEqual(paths,Object.keys(sheets).map(k=>'worldtree-plush/cast374/'+k+'.webp').sort());
+ // V375 must still supply all fourteen sheet layouts of the archived cast.
+ const paths=gArtPaths().filter(p=>p.includes('/cast375/')).sort();
+ assert.deepEqual(paths,Object.keys(sheets).map(k=>'worldtree-plush/cast375/'+k+'.webp').sort());
  assert.equal(paths.length,14);assert.equal(Object.keys(sources).length,28);
  let cells=0;
  for(const [name,{cell,foot,cols,rows,sha256}] of Object.entries(sheets)){
