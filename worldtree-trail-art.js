@@ -1,3 +1,4 @@
+import {marshPaths} from './worldtree-marsh-paths.js?v=polish373';
 import {crank} from './worldtree-prop-art.js?v=props362';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {aqueduct,basin,millShed,millRotor} from './worldtree-waterside-art.js?v=petal334';
@@ -128,6 +129,7 @@ function patternedFootpath(c,map,pal,art){
   }else if(n%6===2)stroke(c,[[u,v],[u+4,v-1],[u+7,v-1]],pal.spark);
  }
  const trails=[...routes[id],...roadRuns(map).map(line=>[24,line])];
+ if(id==='fenroad')return marshPaths(c,art,trails.map(([w,line])=>[w,line.map(xy)]),{midpoints:true});
  if(!terrainEdge(c,art,id==='freightCut'?'haul':'dirt',(q,tone,d)=>{for(const [width,pts]of trails)path(q,pts,width+d,tone);}))paintFootpaths(c,id,pal,trails,materialPattern(c,art,'dirt'));
 }
 function wall(c,left,right,y,art){
@@ -305,7 +307,8 @@ export function trailBeyond(c,map,left,top,width,height,art){
   if(map.openField&&art?.eliasAtlas)return orchardBeyond(c,art,map,view);
   water(c,map.id,pal,view,art,map);
   const exits=roadExtensions(map,Math.ceil(Math.max(width,height))+2).map(([,line])=>[24,line]);
-  paintFootpaths(c,map.id,pal,[...routes[map.id],...exits]);
+  if(map.id==='fenroad')marshPaths(c,art,exits.map(([w,line])=>[w,line.map(xy)]),{details:false});
+  else paintFootpaths(c,map.id,pal,[...routes[map.id],...exits]);
  });
 }
 function waterWheel(c,clock){

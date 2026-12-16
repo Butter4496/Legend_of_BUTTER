@@ -4,7 +4,8 @@ import {sluiceCatch,watchingSeal} from './worldtree-expedition-art.js?v=grove367
 import {spires,lookout} from './worldtree-landmarks.js?v=bloom337';
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
 import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
-import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=petal334';
+import {marshPaths} from './worldtree-marsh-paths.js?v=polish373';
+import {materialFill} from './worldtree-environment-tiles.js?v=petal334';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=round333';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
 import {mireWater,marshTrees,mirePiece,millHouse,passageArch,clothRails,handwheel,openEye,pupilAt,loomFitting} from './worldtree-mire-art.js?v=gather341';
@@ -50,7 +51,7 @@ function branchForest(c,map,art){
  }
 }
 export const lanes={
- watchmere:[[[70,297],[198,296],[254,294],[326,284],[404,284],[467,291],[551,297],[621,279],[654,217],[656,113]],[[171,433],[170,378],[185,317],[205,286]]],
+ watchmere:[[[112,304],[198,296],[254,294],[326,284],[404,284],[467,291],[551,297],[621,279],[654,217],[656,113]],[[176,432],[173,378],[185,317],[198,296]]],
  dyeYard:[[[208,85],[208,150],[208,205],[237,239],[265,268],[317,270],[350,272],[367,302],[402,307],[430,301],[448,274],[502,272],[567,263],[616,249],[675,239],[688,240],[688,207]],[[149,379],[223,351],[278,310],[302,282],[324,273]],[[336,272],[336,240],[336,176],[528,176],[528,144]]],
  hedgepath:[[[112,496],[112,241],[169,241],[232,229],[297,203],[355,209],[420,252],[501,283],[575,299],[651,323],[656,380]]]
 };
@@ -67,19 +68,7 @@ function outdoor(c,map,art){
   if(k%4===1)stroke(c,[[a-7,b+3],[a-3,b+2],[a,b+2]],'#b7b296',2);
  }
  const tails=roadRuns(map).map(points=>points.map(([x,y])=>px({x,y})));
- const roads=[...lanes[map.id],...tails];
- if(!terrainEdge(c,art,'dirt',(q,tone,d)=>{for(const pts of roads)stroke(q,pts,tone,23+d);}))for(const pts of roads){
-  // Broken grassy margins and irregular muddy passes keep the route continuous at forks.
-  c.lineJoin=c.lineCap='round';stroke(c,pts,'#a9a58c',24);stroke(c,pts,'#b4aa8f',17);
-  for(let i=1;i<pts.length;i++){
-   const [x,y]=pts[i-1],[ex,ey]=pts[i],len=Math.hypot(ex-x,ey-y),dx=(ex-x)/len,dy=(ey-y)/len;
-   for(let d=0;d<len;d+=6){
-    const k=sample(Math.round(x+d),Math.round(y+d)),a=x+dx*d,b=y+dy*d,offset=(k%2?1:-1)*(5+k%8),xx=a-dy*offset,yy=b+dx*offset;
-    polygon(c,[[xx-6,yy+1],[xx-4,yy-2],[xx,yy-3],[xx+5,yy-2],[xx+7,yy+1],[xx+2,yy+2],[xx-2,yy+3]],k%3?'#aba78a':'#a0a084');
-    if(k%5===0){stroke(c,[[a-3,b],[a,b-1],[a+3,b-1]],'#9d9782');rect(c,a,b-2,2,1,'#c3b69a');}
-   }
-  }
- }
+ marshPaths(c,art,[...lanes[map.id],...tails].map(points=>[23,points]));
  if(!material)for(let y=7;y<544;y+=13)for(let x=0;x<800;x+=19){
   const k=sample(x,y);if(k%4>1)continue;const a=x+k%10,b=y+(k>>>6)%8;
   stroke(c,[[a,b],[a+4,b-1],[a+10,b-1]],k%3===0?'#92977e':'#b4b29a');

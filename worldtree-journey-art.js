@@ -56,6 +56,7 @@ import {bellPair,witchScene,witchFloor,witchDoor,witchUnder,witchPerson,gatherUn
 import {shroudScene,shroudFloor,shroudDoor,shroudUnder,shroudProp,shroudOver,yarnSpool} from './worldtree-shroud-art.js?v=gather341';
 import {courtScene,courtFloor,courtDoor,courtUnder,courtProp,prismActor,courtLight,facetLight} from './worldtree-court-art.js?v=bow343';
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
+import {marshPaths} from './worldtree-marsh-paths.js?v=polish373';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=petal334';
 import {fieldProp,craft,stroke} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {WIDTH,HEIGHT,DIRECTIONS,same} from './worldtree-world.js?v=relic23';
@@ -165,9 +166,14 @@ function fieldBeyond(c,map,left,top,width,height,art){
   else if(pass||id==='foot'){
    c.fillStyle=pass?'#87cada':'#779682';c.fillRect(x,y,w,h);
   }else if(!river&&!materialFill(c,art,'mire',x,y,w,h))mireBackdrop(c,map,x,y,w,h);
+  const routes=roadExtensions(map,Math.ceil(Math.max(width,height))+1);
+  if(!yard&&!pass&&!river){
+   const trails=routes.map(([,line])=>[id==='reedgate'?(line[1][0]<0?34:30):23,line.map(([x,y])=>[(x+.5)*T,(y+.5)*T])]);
+   return marshPaths(c,art,trails,{details:false});
+  }
   const ink=materialPattern(c,art,pass?'haul':'dirt')??'#edc370';
-  for(const [,line] of roadExtensions(map,Math.ceil(Math.max(width,height))+1)){
-   const size=yard?60:pass?33:river?52:id==='reedgate'?(line[1][0]<0?34:30):23;
+  for(const [,line] of routes){
+   const size=yard?60:pass?33:52;
    stroke(c,line.map(([a,b])=>[(a+.5)*T,(b+(yard?.68:.5))*T]),ink,size);
   }
  });

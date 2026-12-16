@@ -13,7 +13,8 @@ import {fragments} from './worldtree-interior-details.js?v=bloom337';
 import {strata} from './worldtree-strata.js?v=petal334';
 import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
 import {environmentScenery} from './worldtree-environment-art.js?v=petal334';
-import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=petal334';
+import {marshPaths} from './worldtree-marsh-paths.js?v=polish373';
+import {materialFill} from './worldtree-environment-tiles.js?v=petal334';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=round333';
 import {npcFrame,residentPose} from './worldtree-npc-art.js?v=duels295';
 import {burntBank} from './worldtree-apothecary-art.js?v=bloom337';
@@ -98,8 +99,7 @@ function lobby(c,x,y,w,h){
  for(let u=x+10;u<x+w-4;u+=15){polygon(c,[[u,y+6],[u+3,y+9],[u,y+12],[u-3,y+9]],'#c7a292');}
 }
 function wetRoad(c,pts,width,art){
- const points=pts.map(([x,y])=>pos({x,y}));c.save();c.lineJoin='round';c.lineCap='round';
- stroke(c,points,'#5aac74',width+3);stroke(c,points,materialPattern(c,art,'dirt')??'#edc370',width);c.restore();
+ marshPaths(c,art,[[width,pts.map(([x,y])=>pos({x,y}))]]);
 }
 function surface(c,map,art){
  const id=map.id,p=palettes[id],decks=movingDecks(id);
