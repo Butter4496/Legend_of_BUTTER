@@ -1,0 +1,149 @@
+{
+  "sources": {
+    "actor.cjs": "f0f7c327dd8733ba22c3e11d7836f2c768961ba428f8f2906fb7004e79ca3746",
+    "belita.cjs": "143794a095d4850ce4229ee6d723fc67b5b716deab061d14df6640a5147dcc5d",
+    "build.cjs": "5bd5894f137e2e62361cf87f1aca99eea3a9a975a77bbcf685a622f88b3bd1ad",
+    "erpin.cjs": "05fac9b23e5fa816f793c40e49262d1b8ddab1c75361a8d733f6b498d42d82b2",
+    "eshur.cjs": "18c260e20219eb8724897d86669d4c6851aa014ffebff4eae9cd74d55f82a0e5",
+    "gabia.cjs": "145adff363e4c89d87d34ce2af89d07c0fbbba1b7afbae55b35b8f0db60c2778",
+    "ifrit.cjs": "39d6904913188970a5d6832ff5dfe61829f5e6a46bd6a5f1653965402b25eafd",
+    "mistletoe.cjs": "ed43df6bfac350ba876f9bd98a6afd0950c00c5b19d119e02dbbe59db404f719",
+    "naia.cjs": "51c05995e118e537130ec69909679e339d1f67fa26e828f420a086c5e1647071",
+    "neti.cjs": "5616c09033b056a225128b4b17d2a6656285833049f3e5d3ef2dfd3aabcd324f",
+    "portrait.cjs": "5ad71f6eac71f4d73c0980ec4b218ee123ad850872c9055bf0ca2507e95e5cb1",
+    "posher.cjs": "3c536a8b9678722177b24aa8bf219b776e5818ece62b0cf5aa917f4cf2dc310f",
+    "shady.cjs": "e4f4c942e9fde54afc4ca9ed5172e3b86e9f76bacd94093c40b2def0b93b1e69",
+    "sisters.cjs": "aa364903cd7add0d73cfa0572a4acd20df13691422e934dcf163a26b22b597c9",
+    "stage.cjs": "6428c76e304f037a5f076175fff6d68c9d7d0b4ef1704796024ba51fdc8a677b",
+    "uros.cjs": "fce6114d77c0f00cb6a128ff56d75bd5c1bbe5c86c1ffdd486cefc2a266fbfd7",
+    "../cast378/actor.cjs": "64fa4020a46f3dca9fdf1ee693be146da53fefe33724d6a295d318ed0f839f07",
+    "../cast378/brush.cjs": "690df3d8c8ced1b1f108e4ddc4a44e2845af517bb78793d64d36932afd261ca6",
+    "../cast378/build.cjs": "ff9d60b1c517c1f0227629bf65993172a24e667e236e2a3398d8cbf343fc381d",
+    "../cast378/outfit.cjs": "ccc58f404c15732c7d5022de60592c2a0b8f35934de36786a036ec9b6536750d",
+    "../cast378/silhouette.cjs": "fab11a5c4c7706e63d980ef02ee855f3a2b5a5119ed4267883c5bde5d8f2e005",
+    "../../worldtree-cast-grips.js": "d6fcd586a547c8cb147e8f907e6d17fef5e0ef79422cfa49422289e0c141fefd",
+    "../../worldtree-resident-hands.js": "a5eab6cd5890ad65d49a61345240342c481d7f09390088f7a470f4b1fce66ca5"
+  },
+  "sheets": {
+    "npcs": {
+      "cell": 128,
+      "foot": 118,
+      "cols": 8,
+      "rows": 32,
+      "cast": [
+        "gabia",
+        "naia",
+        "ifrit",
+        "belita",
+        "posher",
+        "maison",
+        "sari",
+        "veroo",
+        "mistletoe",
+        "eshur"
+      ],
+      "sha256": "d40d4b2df36d8380865337a33c34195a36af4c30a2951d79cd1cc838dfae4205"
+    },
+    "erpin": {
+      "cell": 160,
+      "foot": 146,
+      "cols": 4,
+      "rows": 9,
+      "cast": [
+        "erpin"
+      ],
+      "sha256": "9ad442396a40e49cc5074b6dfb7b3f5dcb509c7c9dcb01d1891bea5de771fe06"
+    },
+    "relic": {
+      "cell": 160,
+      "foot": 134,
+      "cols": 4,
+      "rows": 6,
+      "cast": [
+        "neti",
+        "shady"
+      ],
+      "sha256": "9aab89eb95b8fb3b7b607ba8d2f7ed4feaceffcb75c13ebd9f6fd45dba627fa2"
+    },
+    "ifrit": {
+      "cell": 160,
+      "foot": 134,
+      "cols": 4,
+      "rows": 4,
+      "cast": [
+        "ifrit"
+      ],
+      "sha256": "24d6a725cdea6ff227a52754b7ce86288ace0a08af5da2c04966923e3543cc5c"
+    },
+    "walk-neti": {
+      "cell": 160,
+      "foot": 134,
+      "cols": 4,
+      "rows": 4,
+      "cast": [
+        "neti"
+      ],
+      "sha256": "7906e935ba3326e2be3ad5b50eb3618080e9ed8730e6cf0a51c76d78a51c150a"
+    },
+    "walk-shady": {
+      "cell": 160,
+      "foot": 134,
+      "cols": 4,
+      "rows": 4,
+      "cast": [
+        "shady"
+      ],
+      "sha256": "a4cb59a3c78dd3ac67f4e884195162c2c3d912332537ffe8b009e39ee5840183"
+    },
+    "walk-belita": {
+      "cell": 160,
+      "foot": 134,
+      "cols": 4,
+      "rows": 4,
+      "cast": [
+        "belita"
+      ],
+      "sha256": "31a382fe56e4191edd86d30677e4917b55c936fa690aec77e43f9a57c7695328"
+    },
+    "walk-erpin": {
+      "cell": 160,
+      "foot": 134,
+      "cols": 4,
+      "rows": 4,
+      "cast": [
+        "erpin"
+      ],
+      "sha256": "3381f27d542dcd60584e1e6d20ed45b9596a209d0d5d0b2cdfbb3ebf9555a2be"
+    },
+    "walk-posher": {
+      "cell": 160,
+      "foot": 134,
+      "cols": 8,
+      "rows": 4,
+      "cast": [
+        "posher"
+      ],
+      "sha256": "8bbadc2f9a22a24a7b13f395cb3c54651ac3407f132a1a590740db1e1a6fde9d"
+    },
+    "walk-ifrit": {
+      "cell": 160,
+      "foot": 134,
+      "cols": 4,
+      "rows": 4,
+      "cast": [
+        "ifrit"
+      ],
+      "sha256": "1792ccecb98619b5fd1d81b7e01ded30a723e3345ed009e5dc90d85accd4bc36"
+    },
+    "uros": {
+      "cell": 160,
+      "foot": 134,
+      "cols": 4,
+      "rows": 6,
+      "cast": [
+        "uros"
+      ],
+      "sha256": "97b253129564b6f9bf4de903ebe4227b1b4f834f9dab99b688cda4998e378744"
+    }
+  }
+}

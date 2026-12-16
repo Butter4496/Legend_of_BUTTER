@@ -482,7 +482,7 @@ export function witchPerson(c,s,art,o,x,y,face,treasure,quiet=false){
  const pose=residentPose(o.kind,s.clock);
  const carries=o.kind==='belita'&&!s.owned.includes('rope'),dx=face==='left'?-9:9;
  if(carries&&face==='up')treasure(c,art,'rope',x+dx,y-9,20);
- npcFrame(c,art,o.kind,x,y,face,pose);
+ npcFrame(c,art,o.kind,x,y,face,null,46,s.clock);
  if(carries&&face!=='up')treasure(c,art,'rope',x+dx,y-8+(pose===2?-2:0),20);
  return true;
 }

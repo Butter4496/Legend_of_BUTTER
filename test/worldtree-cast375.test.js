@@ -26,7 +26,7 @@ test('all drawings and shared grip marks match the inputs to the packaged sheets
 test('G retains the 374 layout and keeps all 496 previous 375 cells available for comparison',async()=>{
  const prior=JSON.parse(await readFile(new URL('../cast374/atlas.json',folder))).sheets;
  const paths=gArtPaths().filter(p=>p.startsWith('worldtree-plush/cast'));
- assert.deepEqual(paths.sort(),Object.keys(prior).map(name=>'worldtree-plush/cast378/'+name+'.webp').sort());
+ assert.deepEqual(paths.sort(),Object.keys(prior).map(name=>'worldtree-plush/cast'+(['pass','field','patrol'].includes(name)?378:380)+'/'+name+'.webp').sort());
  assert.deepEqual(Object.keys(sheets).sort(),Object.keys(prior).sort());
  const actors=new Set(),foes=new Set();
  let humanCells=0,enemyCells=0;

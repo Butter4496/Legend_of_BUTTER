@@ -52,7 +52,9 @@ export function slingshot(c,art,x,feet,size,side=1){
  drawWorldObject(c,art.scenery,sx+30,sy+32,38,54,-Math.round(w/2),-size,w,size);c.restore();
 }
 export function mistletoe(c,art,x,feet,size,face,clock,carrying=false){
- const pose=residentPose('mistletoe',clock);
+ if(carrying&&art.npcs?.naturalWidth===1024&&art.staff){
+  npcFrame(c,art,'mistletoe',x,feet,face,null,size,clock,true);return;
+ }
  function staff(){
   // The handle is 20px into the 30px-wide sprite. Pivot it at her palm
   // and turn the broad end outwards, away from the eye and headband.
@@ -64,7 +66,7 @@ export function mistletoe(c,art,x,feet,size,face,clock,carrying=false){
   c.scale(-1,1);c.drawImage(art.staff,-12,-22,18,32);c.restore();
  }
  if(carrying&&face==='up')staff();
- npcFrame(c,art,'mistletoe',x,feet,face,pose,size);
+ npcFrame(c,art,'mistletoe',x,feet,face,null,size,clock);
  if(carrying&&face!=='up')staff();
 }
 

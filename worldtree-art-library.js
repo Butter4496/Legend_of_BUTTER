@@ -9,7 +9,8 @@ import {BOSS_WALK_SHEETS} from './worldtree-boss-walk.js?v=walk306';
 import {ELIAS_SIZE} from './worldtree-elias-cells.js?v=soft332';
 
 const elias='worldtree-elias/';
-const portraits='worldtree-plush/cast378/';
+const creatures='worldtree-plush/cast378/';
+const portraits='worldtree-plush/cast380/';
 // The same decoded sheet serves home, duel and notebook poses.
 const sharedSheets={duelNpcs:'npcs',duelQueen:'queenHome',walkUros:'uros'};
 const paths={
@@ -25,12 +26,12 @@ const paths={
  relicShadyGear:elias+'shady-arena299.png',
  combatFx:'worldtree-plush/overhead186/effects.png',
  npcs:portraits+'npcs.webp',
- cloudpass:elias+'journey-cloudpass.webp?v=waystone45',companions:portraits+'pass.webp',
+ cloudpass:elias+'journey-cloudpass.webp?v=waystone45',companions:creatures+'pass.webp',
  apothecary:elias+'journey-apothecary.webp?v=amberglass44',
  treasures:elias+'treasures.png?v=reliquary35',scenery:elias+'journey-scenery.png?v=canopies31',
  craft:elias+'journey-fieldcraft.png?v=satchel49',
  opening:elias+'journey-story-plates.webp?v=storybook34',spirits:elias+'journey-spirits.webp?v=springwater40',
- small:portraits+'field.webp',patrols:portraits+'patrol.webp',witches:elias+'journey-witches.webp?v=amberglass44',
+ small:creatures+'field.webp',patrols:creatures+'patrol.webp',witches:elias+'journey-witches.webp?v=amberglass44',
  town:elias+'journey-witch-town.png?v=knots27',ghosts:elias+'journey-ghosts.webp?v=mistweave43',
  court:elias+'journey-court.png?v=roseglass47',queenHome:portraits+'erpin.webp',
  roots:elias+'journey-roots.png?v=roots30',village:elias+'journey-village.webp?v=canopies31',
@@ -131,11 +132,12 @@ export function createArtLibrary(look){
     if(key==='stroke'&&(sheet.naturalWidth!==extraCount*model01.cell||sheet.naturalHeight!==model01.height*4))throw Error('Invalid swing atlas');
     if(key==='passing'&&(sheet.naturalWidth!==passCount*model01.cell||sheet.naturalHeight!==model01.height*5))throw Error('Invalid G passing poses');
     if(key==='swingSteps'&&(sheet.naturalWidth!==swingSteps.poses.length*swingSteps.width||sheet.naturalHeight!==swingSteps.height*swingSteps.phases*4))throw Error('Invalid G moving swing');
-    if(key==='npcs'&&(sheet.naturalWidth!==512||sheet.naturalHeight!==3840))throw Error('Invalid native NPC atlas');
+    if(key==='npcs'&&(sheet.naturalWidth!==1024||sheet.naturalHeight!==4096))throw Error('Invalid native NPC atlas');
     if(key==='queenHome'&&(sheet.naturalWidth!==640||sheet.naturalHeight!==1440))throw Error('Invalid Erpin atlas');
     if((key==='relicCast'||key==='uros')&&(sheet.naturalWidth!==640||sheet.naturalHeight!==960))throw Error('Invalid encounter atlas');
     if(key==='ifritCombat'&&(sheet.naturalWidth!==640||sheet.naturalHeight!==640))throw Error('Invalid Ifrit combat atlas');
-    if((key==='walkPosher'||Object.values(BOSS_WALK_SHEETS).includes(key))&&(sheet.naturalWidth!==640||sheet.naturalHeight!==640))throw Error('Invalid boss movement atlas');
+    if(key==='walkPosher'&&(sheet.naturalWidth!==1280||sheet.naturalHeight!==640))throw Error('Invalid Posher atlas');
+    if(Object.values(BOSS_WALK_SHEETS).includes(key)&&(sheet.naturalWidth!==640||sheet.naturalHeight!==640))throw Error('Invalid boss movement atlas');
     if(key==='combatFx'&&(sheet.naturalWidth!==384||sheet.naturalHeight!==256))throw Error('Invalid combat effects atlas');
     if((key==='relicNetiGear'||key==='relicShadyGear')&&(sheet.naturalWidth!==256||sheet.naturalHeight!==128))throw Error('Invalid treasure arena props');
     const foeRows={small:6,patrols:2,companions:2}[key];

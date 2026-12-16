@@ -8,6 +8,7 @@ import {environmentScenery} from './worldtree-environment-art.js?v=petal334';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=petal334';
 import {drawWorldObject} from './worldtree-object-ink.js?v=round333';
 import {npcFrame,residentStride} from './worldtree-npc-art.js?v=duels295';
+import {CART_HAND_X,CART_HAND_Y,CART_FRONT_Y} from './worldtree-resident-hands.js?v=cast380';
 import {banks,bankRim,polygon,rect,sample,stroke,sideDoor} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {towards} from './worldtree-facing.js?v=turn11';
 import {AID_ROUTE,aidPosition,delivered,flaskStatus,CLINIC_UNBAR_SECONDS} from './worldtree-relief.js?v=dungeons293';
@@ -180,8 +181,8 @@ function pushBar(c,px,py,cx,cy,face,frame){
  if(face==='up')return;
  const front=face==='down',sign=face==='left'?-1:1;
  const k=46/128,left=Math.round(px-80*k),top=Math.round(py-134*k);
- const hand=front?82:[85,80,86,80][frame];
- const x=left+(front?80:80+sign*27)*k,y=top+hand*k;
+ const hand=front?CART_FRONT_Y:CART_HAND_Y[frame];
+ const x=left+(front?80:80+sign*CART_HAND_X)*k,y=top+hand*k;
  c.save();c.lineCap='round';c.lineJoin='round';
  for(const [tone,width] of [['#6d4255',2.65],['#ffc37d',1.18]]){
   c.beginPath();
@@ -217,7 +218,7 @@ export function reliefCart(c,s,art,quiet){
   // The cart travels at a distance-based cadence. Keep the forward grip
   // while parked and do not swap her walking frame for the talking pose.
   if(!art.walkPosher){posher(c,art,face,2,px,py);return;}
-  residentStride(c,art,art.walkPosher,px,py,face,frame);
+  residentStride(c,art,art.walkPosher,px,py,face,frame,46,true);
  };
  if(face==='up'){drawCart();drawPosher();}
  else{

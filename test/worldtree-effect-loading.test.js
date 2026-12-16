@@ -45,7 +45,7 @@ function assets(t,make){
   async decode(){
    const path=new URL(this.src).pathname;
    const n=path.includes('/steps/')?stepFrames.length:path.includes('/swing/')?extraCount:model01.columns;
-   [this.naturalWidth,this.naturalHeight]=path.endsWith('/npcs.webp')?[512,3840]:
+   [this.naturalWidth,this.naturalHeight]=path.endsWith('/npcs.webp')?[1024,4096]:
     path.endsWith('/elias333.png')?[1024,1512]:
     path.endsWith('/swing369/G-steps.webp')?[swingSteps.width*swingSteps.poses.length,swingSteps.height*4*swingSteps.phases]:
     path.includes('/swing369/')?[passCount*model01.cell,5*model01.height]:[n*model01.cell,model01.height*4];
