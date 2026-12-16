@@ -9,6 +9,8 @@ import {NATIVE_NPC} from '../worldtree-actor-density.js';
 import {facingColumn} from '../worldtree-facing.js';
 import {frontierFrame,frontierRow} from '../worldtree-frontier-art.js';
 import {fieldFoe} from '../worldtree-river-art.js';
+import {relicChargeAir} from '../worldtree-relic-telegraph-art.js';
+import {chargeBud} from '../worldtree-danger-art.js';
 import {FOE_COLUMNS,creatureKey} from '../worldtree-monster-frame.js';
 import {packBody,packEffects} from '../worldtree-highpass-art.js';
 import {vigorFixtures,recordingCanvas} from '../tools/worldtree-vigor-fixtures.mjs';
@@ -130,6 +132,35 @@ test('Uros uses complete bodies in float, attack and recovery, and the thrown br
    assert.deepEqual(c.images[0].args.slice(0,5),['uros',160*col,160*row,160,160]);
    assert.equal(c.calls.some(([op])=>op==='fill'),armed);
    assert.ok(c.calls.flat().every(v=>typeof v!=='number'||Number.isFinite(v)));
+  }
+ }
+});
+
+test('Neti charges in her gloves and Erpin at the staff gem, leaving the eyes and headgear clear',()=>{
+ const s={clock:3.9,events:[]};
+ for(const [id,attack] of [['bow','rail'],['crown','gold'],['crown','fan']]){
+  for(const face of Object.keys(facingColumn))for(const quiet of [false,true]){
+   const b={id,attack,face,phase:'wind',hp:3,p:{x:8,y:7},since:3,until:4};
+   const before=structuredClone(b),c=recordingCanvas();
+   relicChargeAir(c.context,s,b,quiet);
+   const [,x,y]=c.calls.find(([op])=>op==='translate');
+   const dx=x-272,height=251-y;
+   if(id==='crown'){
+    assert.equal(Math.sign(dx),face==='left'||face==='down'?-1:1);
+    assert.ok(Math.abs(dx)>18&&height>43&&height<54);
+   }else{
+    if(face==='down')assert.ok(Math.abs(dx)<1);
+    else assert.equal(Math.sign(dx),face==='left'?-1:1);
+    assert.ok(height>29&&height<38);
+   }
+   assert.deepEqual(b,before);
+   const ended=recordingCanvas();
+   relicChargeAir(ended.context,s,{...b,phase:'hunt'},quiet);
+   assert.deepEqual(ended.calls,[]);
+   const bud=recordingCanvas();
+   chargeBud(bud.context,b.p,.1,quiet);
+   const [,x0,y0]=bud.calls.find(([op])=>op==='translate');
+   assert.equal(x0,272);assert.ok(y0+8<251-78);
   }
  }
 });

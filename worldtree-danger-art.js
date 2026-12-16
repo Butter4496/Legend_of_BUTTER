@@ -89,7 +89,9 @@ export function dangerGround(c,zones,quiet=false){
 export function chargeBud(c,at,left,quiet=false,high=false){
  if(left<0)return;
  const p=groundPixel(at),u=heat(left),ready=left<=.205;
- c.save();c.translate(p.x,p.y-(high?105:78));
+ // Clear the crown, horns and the jewel above Uros's head, including
+ // the lower dot of the folded bud. Both stay inside the boss camera box.
+ c.save();c.translate(p.x,p.y-(high?112:90));
  // The two petals fold in towards the warning, even when the footprint
  // below the caster is covered. Keep only the colour change in quiet mode.
  for(const side of [-1,1]){

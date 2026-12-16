@@ -2,7 +2,9 @@ import {unit,out,settle,glint,mint,wash,flick} from './worldtree-effect-ink.js?v
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
 import {relicHazardRadius,GROUND_PAD} from './worldtree-relic-attack-plan.js?v=weave339';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
-import {bossScale} from './worldtree-boss-feedback.js?v=weave339';
+import {bossScale,bossFlinch} from './worldtree-boss-feedback.js?v=weave339';
+import {BUTTER_SCALE} from './worldtree-actor-density.js?v=focus187';
+import {relicCastPose} from './worldtree-relic-cast-art.js?v=cycles308';
 
 const T=32,tau=Math.PI*2,ink='#57404b',cream='#fff1cc';
 export const RELIC_FX_COLORS={
@@ -89,6 +91,22 @@ export function relicHazardGround(c,s,b,h){
  }
  c.restore();
 }
+// The front and rear poses hold the staff on opposite sides. Measure the
+// gem and palm in each 160px painting, relative to the same planted origin
+// used for the body. Projectile starts and floor warnings stay in world space.
+const jewel={down:[36,55],left:[44,65],right:[116,65],up:[124,55]};
+const palms={down:[80,82],left:[48,77],right:[112,77],up:[116,79]};
+const gloves={down:[80,96],left:[65,94],right:[95,94],up:[103,95]};
+function chargeAt(c,s,b,x,y,quiet){
+ const staff=b.id==='crown',k=staff?53*BUTTER_SCALE/160:52/128;
+ const contacts=staff?jewel:relicCastPose('neti',b,s.clock)===2?palms:gloves;
+ const [cx,cy]=contacts[b.face]??contacts.down;
+ const shift=s.events?.length?bossFlinch(s,b,quiet):{x:0,y:0};
+ const scale=bossScale(b.id);
+ const dx=Math.round(x-80*k)-x+cx*k,dy=Math.round(y+11-(staff?146:134)*k)-(y+11)+cy*k;
+ c.translate(x+shift.x+dx*scale,y+11+shift.y+dy*scale);
+ return cx<80?-1:1;
+}
 export function relicChargeAir(c,s,b,quiet){
  if(!b.hp||b.phase!=='wind')return;
  const u=warningProgress(s,b),[x,y]=point(b.p);
@@ -96,19 +114,25 @@ export function relicChargeAir(c,s,b,quiet){
   const lift=40*bossScale(b.id);
   for(const side of [-1,0,1])shard(c,x+side*7,y-lift-Math.abs(side)*3,3+u*2,'#f5d8cf');
  }else if(b.id==='crown'){
-  const gold=b.attack==='gold',px=x+14*bossScale(b.id),py=y-29*bossScale(b.id);
+  c.save();
+  const side=chargeAt(c,s,b,x,y,quiet),gold=b.attack==='gold';
   if(gold){
-   star(c,px,py,6+u*4,'#ffe2a0');star(c,px,py,3+u*2,'#fff5d9',null);
-   for(const side of [-1,1])oval(c,px+side*(14-u*4),py-3,2,2,'#f4d39c');
+   star(c,0,0,5.5+u*3.3,'#ffe2a0');star(c,0,0,2.5+u*2,'#fff5d9',null);
+   for(const sign of [-1,1])oval(c,side*5,sign*(10-u*3),1.5,1.5,'#fff3af');
   }else{
    for(let i=0;i<3;i++){
     const a=i*tau/3+(quiet?0:u*.8);
-    star(c,px+Math.cos(a)*(8-u*3),py+Math.sin(a)*(8-u*3),4+u,'#edaccd');
+    star(c,side*(3+Math.cos(a)*(7-u*2)),Math.sin(a)*(7-u*2),3.5+u,'#edaccd');
    }
   }
+  c.restore();
  }else if(b.id==='bow'){
-  const k=bossScale(b.id);
-  stroke(c,[[x-9*k,y-25*k],[x-3*k,y-30*k],[x,y-23*k],[x+7*k,y-28*k]],'#c1e8d7',2);
+  c.save();
+  const side=chargeAt(c,s,b,x,y,quiet),l=7+u*4;
+  c.scale(side,1);
+  const bolt=[[-l,2],[-2,-3],[1,2],[l,-2.5]];
+  stroke(c,bolt,'#41616b',3.15);stroke(c,bolt,'#c1f6e2',1.65);
+  c.restore();
  }else if(b.id==='sword'&&b.attack==='campfire'){
   for(const side of [-1,1])ember(c,x+side*15,y+6,2+u,.5);
  }
