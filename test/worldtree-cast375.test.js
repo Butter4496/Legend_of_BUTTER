@@ -23,10 +23,10 @@ test('all drawings and shared grip marks match the inputs to the packaged sheets
  for(const name of files)assert.equal(digest(await readFile(new URL(name,sourcesDir))),sources[name],name);
 });
 
-test('G loads the new 316 people and 180 field cells with the original layouts and anchors',async()=>{
+test('G restores the 374 art and keeps all 496 superseded 375 cells available for comparison',async()=>{
  const prior=JSON.parse(await readFile(new URL('../cast374/atlas.json',folder))).sheets;
  const paths=gArtPaths().filter(p=>p.startsWith('worldtree-plush/cast'));
- assert.deepEqual(paths.sort(),Object.keys(prior).map(name=>'worldtree-plush/cast375/'+name+'.webp').sort());
+ assert.deepEqual(paths.sort(),Object.keys(prior).map(name=>'worldtree-plush/cast374/'+name+'.webp').sort());
  assert.deepEqual(Object.keys(sheets).sort(),Object.keys(prior).sort());
  const actors=new Set(),foes=new Set();
  let humanCells=0,enemyCells=0;
