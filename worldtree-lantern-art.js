@@ -1,4 +1,4 @@
-import {glint,honey,flick} from './worldtree-effect-ink.js?v=ink368';
+import {glint,honey,flick,wash,oval} from './worldtree-effect-ink.js?v=ink368';
 import {DARK_ROOMS,lanternRadius,lanternLit,lampLit,lightPolygon} from './worldtree-lantern.js?v=weave339';
 const T=32,W=800,H=544;
 function pool(c,map,at,r,strength,occlude=true){
@@ -12,17 +12,47 @@ function pool(c,map,at,r,strength,occlude=true){
  g.addColorStop(.75,'rgba(0,0,0,'+(strength*.56)+')');g.addColorStop(1,'rgba(0,0,0,0)');
  c.globalCompositeOperation='destination-out';c.fillStyle=g;c.fillRect(x-radius,y-radius,radius*2,radius*2);c.restore();
 }
+// The staff command and all fourteen standing lamps share the same glass,
+// brass lip and wick. The centre of the glass is also the existing spark.
+export function brassLantern(c,x,y,on,scale=1,flutter=0){
+ const ink='#684752';
+ c.save();c.translate(x,y);c.scale(scale,scale);
+ oval(c,0,-6.9,1.95,2.15,null,ink,.95);
+ // Tinted facets on the far side, warm reflection on the near side.
+ c.beginPath();c.moveTo(-4.55,-4);c.quadraticCurveTo(-5.1,1,-3.75,5.4);
+ c.lineTo(3.75,5.4);c.quadraticCurveTo(5.1,1,4.55,-4);c.closePath();
+ wash(c,on?'#eca361':'#756378',ink,1);
+ oval(c,-.2,.1,3.65,4.9,on?'#ffe69b':'#958b9a');
+ if(on){
+  c.beginPath();c.moveTo(.55+flutter,-3.9);
+  c.bezierCurveTo(1.2,-.7,4,2.9,.1,4.1);
+  c.bezierCurveTo(-3.9,3.5,-2.4,-.3,.55+flutter,-3.9);wash(c,'#fffde0');
+ }else{
+  oval(c,0,3.9,1.8,1.15,'#534356');
+ }
+ c.beginPath();c.moveTo(-2.8,-1.6);c.quadraticCurveTo(-3.25,-.6,-2.98,.35);
+ wash(c,null,on?'#fffdee':'#e6d6be',.8);
+ // Domed hood and flared foot echo the arched doorways in these rooms.
+ c.beginPath();c.moveTo(-5.7,-3.9);c.quadraticCurveTo(-.3,-10,5.7,-3.9);
+ c.quadraticCurveTo(6.5,-2.2,3.8,-2.55);c.quadraticCurveTo(0,-3,-3.8,-2.55);
+ c.quadraticCurveTo(-6.5,-2.2,-5.7,-3.9);wash(c,'#c07f62',ink,.95);
+ c.beginPath();c.moveTo(-4,4.3);c.quadraticCurveTo(0,5.2,4,4.3);
+ c.bezierCurveTo(4.25,6.2,7.3,6.05,5.35,7.75);
+ c.quadraticCurveTo(0,8.65,-5.35,7.75);c.bezierCurveTo(-7.3,6.05,-4.25,6.2,-4,4.3);
+ wash(c,'#b7735b',ink,.95);
+ c.beginPath();c.moveTo(-3,-4.4);c.quadraticCurveTo(-1.3,-6,.25,-5.75);
+ c.moveTo(-3.65,5.95);c.quadraticCurveTo(-1.25,6.55,1.55,6.25);wash(c,null,'#ffdc93',1);
+ c.restore();
+}
 export function lanternFixtures(c,s,quiet){
  const room=DARK_ROOMS[s.scene];if(!room)return [];
  // The entrance pool lights the existing stair; it has no standing sconce.
  return room.lamps.filter(lamp=>lamp.fixture!==false).map(lamp=>({y:Math.floor(lamp.y)+.01,paint:()=>{
   const x=Math.round(lamp.x*T),y=Math.round(lamp.y*T)-18;
-  c.fillStyle='#534a47';c.fillRect(x-4,y-3,8,13);c.fillRect(x-6,y+10,12,3);
-  c.fillStyle='#a68a60';c.fillRect(x-3,y-2,6,10);c.fillRect(x-5,y-4,10,2);
   const on=lampLit(s,lamp);
-  c.fillStyle=on?'#ffe4a0':'#726a5b';c.fillRect(x-2,y,4,6);
+  oval(c,x,y+12,7.8,1.95,'#422e4647');
+  brassLantern(c,x,y+3.1,on,1.06,quiet?0:.4*Math.sin(x+s.clock*5));
   if(on){
-   c.fillStyle='#fff2c9';c.fillRect(x-1,y,2,4);
    const spark=s.events.findLast(e=>e.type==='lampLit'&&e.id===lamp.id),age=spark?s.clock-spark.t:Infinity;
    if(age>=0&&age<.47){
     const u=age/.47;
