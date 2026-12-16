@@ -10,7 +10,8 @@ export const GROVES={
   ['oak',56,111,1.08],['youngOak',112,118,.82],['oakLean',185,104,1.03],['youngOak',237,95,.83],['hedgeBloom',150,121,.79],['hedge',206,120,.72],
   ['hedge',25,119,.85],['hedge',85,120,.64],
   ['hedgeBloom',112,211,.76],
-  ['alder',774,215,1.08],['hedge',750,219,.68],['youngOak',782,296,.94],
+  // Below the entire east crossing, including the travelling foot pose.
+  ['alder',779,219,.76],['hedge',750,219,.68],['youngOak',782,296,.94],
   // Two copses frame the road out of town, leaving the sign and the steps clear.
   ['hedge',30,359],['oakLean',88,378],['hedgeBloom',131,354,.74],['hedge',219,353,.74],
   ['alder',34,407,1.14],['youngOak',133,400,.84],['oak',205,406,1.06],['hedge',261,418,.8],
