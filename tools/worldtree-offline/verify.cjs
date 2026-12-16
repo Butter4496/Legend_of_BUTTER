@@ -17,7 +17,11 @@ async function stop(server){
  if(!server?.listening)return;
  const closed=once(server,'close');server.close();server.closeAllConnections();await closed;
 }
-const ready=page=>page.locator('#offlineState[data-ready=true]').waitFor();
+const ready=async page=>{
+ await page.locator('#offlineState[data-ready=true]').waitFor();
+ assert.match(await page.title(),/G V382$/);
+ assert.match(await page.locator('#menuG .volume').textContent(),/V382$/);
+};
 const play=page=>page.locator('main[aria-busy=false]').waitFor({state:'attached'});
 const store=page=>page.evaluate(k=>JSON.parse(window.g369store.getItem(k)),save);
 const stored=page=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),story);
@@ -227,7 +231,7 @@ async function file(){
   const page=watch(await context.newPage());
   const requests=new Set();
   page.on('request',r=>{if(r.url().startsWith('http'))requests.add(r.url());});
-  await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-381-Mobile.html'),contentType:'text/html; charset=utf-8'}));
+  await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-382-Mobile.html'),contentType:'text/html; charset=utf-8'}));
   await page.goto(location);await ready(page);
   const campaign=await checkStory(page);
   await page.goto(location);await reward(page);

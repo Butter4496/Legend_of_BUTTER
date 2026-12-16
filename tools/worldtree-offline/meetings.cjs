@@ -36,14 +36,23 @@ async function meetings(){
  }
  return starts;
 }
-// Pack only the 11 faces and one group thumbnail. Reuse the live portrait
-// windows, including the transparent margin above the first cell.
+// Source the launcher's small portraits and chapter buttons from the same
+// cells as the live conversation. A resume must not show a different face.
 async function faces(){
  const sharp=require('sharp');
  const {speakerCell}=await import('../../worldtree-speaker-portrait.js');
- const {INK_DENSITY:k,castLayout,castSource}=await import('../../worldtree-cast-sheet.js');
- const art={npcs:'npcs',queenHome:'erpin'},empty={r:0,g:0,b:0,alpha:0};
- const size=96,layers=[],heads={};
+ const {markNative,nativeCast,nativeName}=await import('../../worldtree-native-cast.js?v=cast382');
+ const art={},empty={r:0,g:0,b:0,alpha:0};
+ for(const [key,[,naturalWidth,naturalHeight]] of Object.entries(nativeCast))
+  art[key]=markNative({naturalWidth,naturalHeight},key);
+ const size=96,layers=[],heads={},medals={};
+ async function head(id){
+  art.conversation={id,at:0};
+  const {sheet,unit,row,col,box:[x,y,w]}=speakerCell(id,{scene:'hub',clock:.45},art);
+  const source=path.join(__dirname,'../../assets',nativeCast[nativeName(sheet)][0]);
+  return sharp(source).extract({left:col*unit+x,top:row*unit+y,width:w,height:w})
+   .resize(size).webp({lossless:true}).toBuffer();
+ }
  for(const [i,[id]] of visits.entries()){
   if(id==='garden'){
    for(const [j,who] of ['maison','veroo','sari'].entries()){
@@ -52,18 +61,18 @@ async function faces(){
    }
    continue;
   }
-  art.conversation={id,at:0};
-  const {sheet,row,col,box:[x,y,w]}=speakerCell(id,{scene:'hub',clock:.45},art);
-  const [u,v]=castSource(castLayout(sheet),col,row);
-  const source=path.join(__dirname,'../../assets/worldtree-plush/cast381',sheet+'.webp');
-  const pad=Math.max(0,-k*y);
-  const face=sharp(source).extract({left:u+k*x,top:v+k*y+pad,width:k*w,height:k*w-pad});
-  const cut=await face.extend({top:pad,bottom:0,left:0,right:0,background:empty}).png().toBuffer();
-  const input=heads[id]=await sharp(cut).resize(size).png().toBuffer();
+  const input=heads[id]=await head(id);
   layers.push({input,left:i*size,top:0});
  }
- return sharp({create:{width:visits.length*size,height:size,channels:4,background:empty}})
+ const strip=await sharp({create:{width:visits.length*size,height:size,channels:4,background:empty}})
   .composite(layers).webp({lossless:true}).toBuffer();
+ for(const id of ['erpin','neti','ifrit','belita','shady','uros','cart','tailors']){
+  const key=id==='cart'?'posher':id;
+  medals[id+'.webp']=id==='tailors'?
+   await sharp(strip).extract({left:(visits.length-1)*size,top:0,width:size,height:size}).webp({lossless:true}).toBuffer():
+   heads[key]??await head(key);
+ }
+ return {strip,medals};
 }
 function controls(){
  return visits.map(([id,name],i)=>

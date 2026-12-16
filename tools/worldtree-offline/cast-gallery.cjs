@@ -6,7 +6,7 @@ const sharp=require('sharp')
 const repo=path.resolve(__dirname,'../..'),dest=process.argv[2]
 if(!dest)throw Error('Supply a destination')
 fs.mkdirSync(dest,{recursive:true})
-const root=path.resolve(dest,'Butter-G-381-cast'),base='http://gallery.test/'
+const root=path.resolve(dest,'Butter-G-382-cast'),base='http://gallery.test/'
 const cast=[
  ['버터','hero',0],['겨우살이','npcs',24],['에슈르','npcs',27],['에르핀','erpin',0],['포셔','npcs',12],
  ['가비아','npcs',0],['나이아','npcs',3],['메죵','npcs',15],['사리','npcs',18],['베루','npcs',21],
@@ -21,7 +21,7 @@ async function paint(browser,edition){
   const name=new URL(route.request().url()).pathname.slice(1)
   if(!name)return route.fulfill({contentType:'text/html',body:'<!doctype html><body></body>'})
   if(/^worldtree-[\w-]+\.js$/.test(name))return route.fulfill({path:path.join(repo,name)})
-  if(/^assets\/worldtree-plush\/(swish357\/G\.png|cast(378|380|381)\/[\w-]+\.webp)$/.test(name))
+  if(/^assets\/(worldtree-plush\/(swish357\/G\.png|(cast378|cast381|residents363|cast300|ifrit305)\/[\w-]+\.webp)|worldtree-elias\/journey-uros\.webp)$/.test(name))
    return route.fulfill({path:path.join(repo,name)})
   return route.abort()
  })
@@ -35,10 +35,15 @@ async function paint(browser,edition){
   const {packBody}=await import('/worldtree-highpass-art.js')
   const {game}=await import('/worldtree-journey.js')
   const {groundPixel}=await import('/worldtree-patrol.js?v=volley252')
+  const {nativeCast,markNative}=await import('/worldtree-native-cast.js?v=cast382')
+  const originals={npcs:'npcs',erpin:'queenHome',ifrit:'ifritCombat',relic:'relicCast',uros:'uros'}
   const sheets={}
   await Promise.all([...new Set([...actors.map(a=>a[1]),'ifrit'])].map(async k=>{
    const version=['field','patrol','pass'].includes(k)?378:edition
-   const a=new Image();a.src='/assets/worldtree-plush/'+(k==='hero'?'swish357/G.png':'cast'+version+'/'+k+'.webp');await a.decode();sheets[k]=a
+   const key=version===382&&originals[k]
+   const a=new Image()
+   a.src=key?'/assets/'+nativeCast[key][0]:'/assets/worldtree-plush/'+(k==='hero'?'swish357/G.png':'cast'+version+'/'+k+'.webp')
+   await a.decode();sheets[k]=key?markNative(a,key):a
    if(version===381&&k!=='hero')registerCastSheet(a,k)
   }))
   const c=document.createElement('canvas');c.width=244;c.height=170
@@ -54,8 +59,8 @@ async function paint(browser,edition){
     if(i===0)drawButter(g,sheets.hero,x,y,face,.4,{sourceLayout:{...model01,design:'G'},size:110,quiet:true,expression:[null,'wow','happy'][pose]})
     else if(i===14)frontierFrame(g,sheets,x,y,143,face,[0,10,7][pose],{quiet:true,armed:pose!==1})
     else if(i<15){
-     const index=key==='erpin'?[0,1,8][pose]:key==='ifrit'?1:row+pose
-     const w=key==='npcs'?128:160,foot=key==='erpin'?146:w===128?118:134
+     const index=key==='erpin'?[0,1,edition===382?4:8][pose]:key==='ifrit'?1:row+pose
+     const w=key==='npcs'||edition===382&&key!=='erpin'?128:160,foot=key==='erpin'?146:w===128?118:134
      const scale=key==='erpin'?.84:w===128?1.02:.97
      const dest=[x-w*scale/2,y-foot*scale,w*scale,w*scale]
      if(edition===381)paintCast(g,sheets[key],j*w,index*w,...dest)
@@ -106,8 +111,8 @@ function combine(views){
 ;(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--mute-audio']})
  try{
-  // Retain V380's logical field size for every angle and action.
-  const current=await paint(browser,381),archived=await paint(browser,380)
+  // Render the actual field paintings at one common ground point.
+  const current=await paint(browser,382),archived=await paint(browser,381)
   const now=current.images,prior=archived.images
   const bounds=current.bounds.map((actor,id)=>actor.map((views,face)=>combine([...views,...archived.bounds[id][face]])))
   assert.deepEqual(now[0],prior[0],'Butter G must remain identical')

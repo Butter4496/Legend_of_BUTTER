@@ -11,7 +11,7 @@ const hash=data=>crypto.createHash('sha256').update(data).digest();
 const tag=data=>hash(data).toString('hex').slice(0,16);
 const inline=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const encoded=(type,data)=>'data:'+type+';base64,'+data.toString('base64');
-const mobileFile='Butter-G-381-Mobile.html';
+const release='382',mobileFile='Butter-G-'+release+'-Mobile.html';
 
 async function bundle(){
  const r=await esbuild.build({
@@ -36,7 +36,10 @@ async function bundle(){
 async function phoneAsset(name,data,cache){
  const ext=path.extname(name),raw=()=>encoded(types[ext],data);
  if(!['.png','.webp'].includes(ext)||data.length<45000)return raw();
- const hero=/\/(swish357|grip352|swing369|cast378|cast380|cast381)\//.test(name);
+ // The compact V373 paintings already fit on the phone. Keep their exact
+ // pixels, including the cold-start portrait and the movement frames.
+ if(/\/(residents363|cast300|boss-walk306|ifrit305)\/|\/(voice382|journey-uros)\.webp$/.test(name))return raw();
+ const hero=/\/(swish357|grip352|swing369|cast378)\//.test(name);
  const quality=hero?60:name.endsWith('elias333.png')?64:51;
  const file=path.join(cache,tag(data)+'-'+quality+'.avif');
  if(!fs.existsSync(file)){
@@ -91,15 +94,15 @@ async function build(){
   .replace(/url\(['"]?(assets\/[^'")]+)['"]?\)/g,(_,key)=>{
    const data=read(key),url=resource(data,path.extname(key));images[url]={name:key,data};return 'url('+url+')';
   });
- const portraits=await faces(),strip=resource(portraits,'.webp');
- images[strip]={name:'cast381/faces.webp',data:portraits};
+ const {strip:portraits,medals}=await faces(),strip=resource(portraits,'.webp');
+ images[strip]={name:'residents363/faces.webp',data:portraits};
  const menu=template('menu.html').replace(/\.\/g\/([a-z0-9]+\.webp)/g,(_,name)=>{
-  const data=fs.readFileSync(path.join(__dirname,'icons',name)),url=resource(data,'.webp');
+  const data=medals[name]??fs.readFileSync(path.join(__dirname,'icons',name)),url=resource(data,'.webp');
   images[url]={name,data};return url;
  }).replace('MEETING_BUTTONS',controls()).replace('MEETING_FACES',strip).replace('MEETING_SIZE',visits.length*100+'%');
  const body=book.slice(book.indexOf('<body'),book.lastIndexOf('</dialog>')+9)
   .replace(/<p><a href="worldtree-six-roots\.html">.*?<\/a><\/p>/,'');
- const head=book.slice(0,book.indexOf('<link rel="icon"')).replace(/<title>.*?<\/title>/,'<title>버터와 여섯 보물 · G V381</title>');
+ const head=book.slice(0,book.indexOf('<link rel="icon"')).replace(/<title>.*?<\/title>/,'<title>버터와 여섯 보물 · G V'+release+'</title>');
  const header=(links,js,resolve)=>head+links+'<style>'+css+'</style></head>\n'+body+'\n'+menu+
   '<script>\n(()=>{\n'+js+'\nconst scenes='+inline({...rehearsals,bud,first,ifrit,...meetingsByName})+',images='+inline(urls)+';\n'+
   'function artURL(key){const url=images[key.split("?")[0].replace("./assets/","")];return asset(url);}\n'+
