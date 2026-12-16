@@ -77,6 +77,7 @@ export function drawCarry(c,art,x,y,face,clock,options,id,pose){
   c.translate(hand.x,hand.y);
   if(face==='down'||face==='left')c.scale(-1,1);
   c.rotate(pose==null?tilt+sway:0);
+  if(pose==null&&options.carryScale!=null)c.scale(options.carryScale,options.carryScale);
   item(c,art,id,layout.design,behind);
  }
  c.restore();

@@ -6,6 +6,24 @@ import {STAFF_ROW,STAFF_POSES,staffPalm} from './worldtree-resident-hands.js?v=c
 // Whole-body frames: front, left, right, back; idle, blink, gesture.
 // Residents keep their layout and foot anchor in cutscenes and duels.
 export const NPC_ROWS={gabia:0,naia:3,ifrit:6,belita:9,posher:12,maison:15,sari:18,veroo:21,mistletoe:24,eshur:27};
+// When standing nose to nose, the mallet would cover most of a profile.
+// Put long items away in the last step, using the actual ground position.
+// Only visible residents count, so a moved seamstress leaves no empty trigger.
+export function greetingCarryScale(props,cart,p,face){
+ const dx=face==='right'?1:face==='left'?-1:0;
+ if(!dx)return 1;
+ let gap=2;
+ function consider(at){
+  const d=dx*(at.x-p.x);
+  if(at.y===p.y&&d>0&&d<gap)gap=d;
+ }
+ if(cart)consider(cart);
+ for(const o of props){
+  if(Object.hasOwn(NPC_ROWS,o.kind)||o.kind==='erpin'||o.kind==='royalErpin'||o.kind==='wardPosher')consider(o);
+ }
+ const t=Math.max(0,gap-1);
+ return t*t*(3-2*t);
+}
 // Roles outside town (duels, handovers, etc.) also use these three beats.
 const rhythms={
  gabia:{period:6.4,blink:[4.6,4.8],gesture:[2.2,3.15]},

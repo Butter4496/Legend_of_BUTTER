@@ -52,8 +52,12 @@ async function play(browser,mode,scene){
   // for the archived 1x sheet as well as the current packed 2x sheet.
   await page.addInitScript(()=>{
    const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
-   window.cast381=[]
+   window.cast381=[];window.mallet381=0
    proto.drawImage=function(image,...args){
+    if(this.canvas.id==='field'&&args.length===8&&image.src?.match(/\/(treasures\.png|treasure-studies\.webp)/)){
+     const k=image.naturalWidth===768?2:1
+     if(args[0]===11*k&&args[1]===4*k&&args[2]===33*k&&args[3]===57*k)window.mallet381++
+    }
     if(this.canvas.id==='field'&&args.length===8&&image.src?.match(/\/(npcs|erpin)\.webp/)){
      const [x,y,w]=args,col=x/w,row=y/w
      const key=image.src.includes('/npcs.webp')?'npcs':'erpin'
@@ -87,7 +91,8 @@ async function play(browser,mode,scene){
     }):[]
     const inside=texts.every(r=>r.left>=bounds.left&&r.right<=bounds.right&&r.top>=bounds.top&&r.bottom<=bounds.bottom)
     const inView=!visible||bounds.left>=0&&bounds.top>=0&&bounds.right<=innerWidth+.5&&bounds.bottom<=innerHeight+.5
-    return {scene:s.scene,t:s.clock,player:s.p,view:draw.view,poses:window.cast381.splice(0),
+    const held=window.mallet381;window.mallet381=0
+    return {scene:s.scene,t:s.clock,player:s.p,view:draw.view,poses:window.cast381.splice(0),held,
      cover,name:visible?bubble.querySelector('[data-speaker]').textContent:null,
      portrait:visible&&!!bubble.querySelector('[data-portrait]:not([hidden])'),inside,inView,
      saved:JSON.parse(localStorage.getItem(slot))}
@@ -128,6 +133,13 @@ async function play(browser,mode,scene){
   }
   assert.ok(trace.some(e=>e.name===speaker),'no dialogue for '+speaker+' in '+scene)
   if(!guests)assert.equal(trace.at(-1).saved.veil.latch,garden)
+  if(garden){
+   assert.ok(trace.every(f=>f.saved.equipped==='staff'))
+   const hello=trace.slice(8,34)
+   assert.ok(hello.every(f=>f.name===speaker))
+   assert.ok(hello.every(f=>process.env.CAST_ARCHIVE?f.held>0:f.held===0),'staff crossed a face')
+   assert.ok(trace.slice(42,57).some(f=>f.held>0),'staff did not return on leaving')
+  }
   if(!process.env.CAST_ARCHIVE)assert.ok(trace.filter(e=>e.name===speaker).every(e=>e.portrait))
   assert.ok(new Set(trace.map(e=>e.player.x)).size>=3)
   console.log(mode,scene,appeared.join('/'),trace.filter(t=>t.name===speaker).length,'speaking frames')

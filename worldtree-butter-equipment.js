@@ -188,6 +188,7 @@ export function drawEquipped(c,art,x,y,face,clock,options,weapon,pose){
   c.scale(scale,scale);c.drawImage(sheet,133*r,3*r,51*r,57*r,-13.25,-39.65,51,57);
  }else{
   if(face==='right'||face==='up')c.scale(-1,1);
+  if(pose==null&&options.carryScale!=null)c.scale(options.carryScale,options.carryScale);
   const grip=stroke?.grip??(hand.d?43:37);
   c.scale(1.94,1.94);c.drawImage(sheet,11*r,4*r,33*r,57*r,-23,-grip,33,57);
  }

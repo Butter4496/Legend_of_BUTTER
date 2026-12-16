@@ -4,7 +4,7 @@ import {readFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {gArtPaths} from '../worldtree-art-library.js';
 import {castLayout,castSource,expandedCast,highResolutionCast,registerCastSheet,paintCast} from '../worldtree-cast-sheet.js?v=cast381';
-import {NPC_ROWS,conversationCel,npcFrame,residentStride,queenCel} from '../worldtree-npc-art.js';
+import {NPC_ROWS,conversationCel,npcFrame,residentStride,queenCel,greetingCarryScale} from '../worldtree-npc-art.js';
 import {speakerCell,paintSpeaker,speakerPortrait} from '../worldtree-speaker-portrait.js';
 import {NATIVE_NPC} from '../worldtree-actor-density.js';
 import {drawActorFrame} from '../worldtree-actor-ink.js';
@@ -18,6 +18,25 @@ const {sheets,sources,remote}=JSON.parse(await readFile(new URL('atlas.json',fol
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const cast=new Set(Object.values(sheets).flatMap(v=>v.cast));
 const directions=['down','left','right','up'];
+
+test('a horizontal greeting clears both profiles over the last step, even before the first line',()=>{
+ const p={x:7,y:11};
+ for(const kind of [...Object.keys(NPC_ROWS),'erpin','royalErpin','wardPosher','aidCart']){
+  for(const dx of [1,-1]){
+   const person={kind,x:p.x+dx,y:p.y},cart=kind==='aidCart';
+   const at=(x,y=p.y,face=dx===1?'right':'left')=>greetingCarryScale(cart?[]:[person],cart?person:null,{x,y},face);
+   const approach=[1,.75,.5,.25,0].map(d=>at(p.x-d*dx));
+   assert.deepEqual(approach,[1,.84375,.5,.15625,0]);
+   assert.equal(at(p.x,p.y,dx===1?'left':'right'),1);
+   assert.equal(at(p.x,p.y+1),1);
+   assert.equal(at(p.x,p.y,'up'),1);
+   assert.equal(at(p.x,p.y,'down'),1);
+  }
+ }
+ const props=[{kind:'courtRose',x:8,y:11},{kind:'sari',x:10,y:10}];
+ assert.equal(greetingCarryScale(props,null,p,'right'),1);
+ assert.equal(greetingCarryScale([],null,p,'right'),1);
+});
 
 function load(name){
  const {cell,cols,rows}=sheets[name];

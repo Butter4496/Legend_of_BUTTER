@@ -63,6 +63,7 @@ import {WIDTH,HEIGHT,DIRECTIONS,same} from './worldtree-world.js?v=relic23';
 import {drawButter} from './worldtree-sprites.js?v=bounce356';
 import {BUTTER_WORLD_SIZE,BUTTER_SCALE} from './worldtree-actor-density.js?v=focus187';
 import {carryItem,drawCarry} from './worldtree-carry.js?v=carry358';
+import {greetingCarryScale} from './worldtree-npc-art.js?v=duels295';
 import {drawEquipped,strokePose,visibleMelee} from './worldtree-butter-equipment.js?v=bounce356';
 import {swingMotion} from './worldtree-swing-motion.js?v=swing369';
 import {frames,hands} from './worldtree-butter-model.js?v=bounce356';
@@ -246,7 +247,7 @@ function object(c,s,art,o,quiet,lead,p){
  scenery(c,art,o.kind,x,y,o.sceneryScale??1);
 }
 
-function butter(c,s,art,p,quiet,offered,flight){
+function butter(c,s,art,p,quiet,offered,flight,props,cart){
  const airborne=flight?.active&&flight.after<0;
  const age=s.clock-s.shotAt,shooting=age<SLING_POSE_DURATION,casting=s.clock-s.castAt<.23,tool=relicUseTool(s);
  const swing=visibleMelee(s);
@@ -343,6 +344,13 @@ function butter(c,s,art,p,quiet,offered,flight){
   return;
  }
  const id=carryItem(s,tool);
+ // Movement, attack and item-use poses keep their original grips and clocks.
+ // Only the carried item retracts toward the palm on approaching a speaker.
+ if(props&&!casting&&!s.leap&&!s.glide&&(id==='staff'||id==='sword'||id==='bow')){
+  const k=greetingCarryScale(props,cart,p,face);
+  if(k===0)return drawCarry(c,art,x,y,face,s.clock,options,null);
+  if(k<1)options.carryScale=k;
+ }
  const palm=drawCarry(c,art,x,y,face,s.clock,options,id);
  if(id==='rope'&&palm){
   if(!step)return palm;
@@ -474,7 +482,8 @@ export function renderer(canvas,art){
   if(memory&&s.clock>=memory.t+memory.delay)lampFootsteps(c,memory.steps,s.clock-memory.t-memory.delay,quiet);
   expeditionFloor(c,s,quiet);
   gatherUnder(c,s,p,quiet,art.butterLayout.design);
-  const stack=m.props.filter(o=>activeProp(s,o)).map(o=>({y:o.y,paint:()=>{object(c,s,art,o,quiet,s.expedition?null:lead,p);restMarker(c,s,o);}}));
+  const props=m.props.filter(o=>activeProp(s,o));
+  const stack=props.map(o=>({y:o.y,paint:()=>{object(c,s,art,o,quiet,s.expedition?null:lead,p);restMarker(c,s,o);}}));
   cargoLayer(c,s,art,stack,quiet);
   stack.push(...secretActors(c,s,art,quiet));
   const rolling=cragActor(c,s,art,quiet);if(rolling)stack.push(rolling);
@@ -543,7 +552,7 @@ export function renderer(canvas,art){
   if(m.relicDungeon&&s.relicBoss)stack.push({y:relicBossPosition(s).y,paint:()=>relicBossArt(c,s,m,art,treasureAt,quiet)});
   const offered=s.clock-s.pickupAt<2&&s.events.findLast(e=>e.type==='acquire'&&!e.stowed&&e.id===s.equipped);
   let ropePalm;
-  if(!options.hidePlayer)stack.push({y:p.y,paint:()=>{ropePalm=butter(c,s,art,p,quiet,offered,flight);}});
+  if(!options.hidePlayer)stack.push({y:p.y,paint:()=>{ropePalm=butter(c,s,art,p,quiet,offered,flight,props,aid);}});
   stack.sort((a,b)=>a.y-b.y);for(const actor of stack)actor.paint();
   if(s.relicBoss)relicDuelAir(c,s,m.relicDungeon,quiet,art);
   // Keep the actionable dash-finish cue above bodies, without an HP display.
