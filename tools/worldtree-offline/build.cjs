@@ -11,7 +11,7 @@ const hash=data=>crypto.createHash('sha256').update(data).digest();
 const tag=data=>hash(data).toString('hex').slice(0,16);
 const inline=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const encoded=(type,data)=>'data:'+type+';base64,'+data.toString('base64');
-const mobileFile='Butter-G-375-Mobile.html';
+const mobileFile='Butter-G-376-Mobile.html';
 
 async function bundle(){
  const r=await esbuild.build({
@@ -36,9 +36,8 @@ async function bundle(){
 async function phoneAsset(name,data,cache){
  const ext=path.extname(name),raw=()=>encoded(types[ext],data);
  if(!['.png','.webp'].includes(ext)||data.length<45000)return raw();
- const hero=/\/(swish357|grip352|swing369|cast375)\//.test(name);
- // Preserve the fine ink across pale cheeks in the file-only edition.
- const quality=name.includes('/cast375/')?73:hero?60:name.endsWith('elias333.png')?64:51;
+ const hero=/\/(swish357|grip352|swing369|cast374)\//.test(name);
+ const quality=hero?60:name.endsWith('elias333.png')?64:51;
  const file=path.join(cache,tag(data)+'-'+quality+'.avif');
  if(!fs.existsSync(file)){
   const avif=await sharp(data).avif({quality,effort:4,chromaSubsampling:hero?'4:4:4':'4:2:0'}).toBuffer();
@@ -96,7 +95,7 @@ async function build(){
  });
  const body=book.slice(book.indexOf('<body'),book.lastIndexOf('</dialog>')+9)
   .replace(/<p><a href="worldtree-six-roots\.html">.*?<\/a><\/p>/,'');
- const head=book.slice(0,book.indexOf('<link rel="icon"')).replace(/<title>.*?<\/title>/,'<title>버터와 여섯 보물 · G V375</title>');
+ const head=book.slice(0,book.indexOf('<link rel="icon"')).replace(/<title>.*?<\/title>/,'<title>버터와 여섯 보물 · G V376</title>');
  const header=(links,js,resolve)=>head+links+'<style>'+css+'</style></head>\n'+body+'\n'+menu+
   '<script>\n(()=>{\n'+js+'\nconst scenes='+inline({...rehearsals,bud,first,ifrit})+',images='+inline(urls)+';\n'+
   'function artURL(key){const url=images[key.split("?")[0].replace("./assets/","")];return asset(url);}\n'+

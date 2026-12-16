@@ -11,10 +11,10 @@ function createServer(folder,...older){
   const gzip=/^text|svg|json/.test(type)?zlib.gzipSync(data,{level:6}):null;
   files.set('/'+name,{data,gzip,type});
  }
- const portable='Butter-G-375-Mobile.html';
+ const portable='Butter-G-376-Mobile.html';
  for(const name of ['worldtree.html','butter-worker.js','butter.webmanifest',portable])add(name);
  // The optional comparison is independent of the game and its offline cache.
- const gallery='Butter-G-375-cast.html';
+ const gallery='Butter-G-376-cast.html';
  if(fs.existsSync(path.join(folder,gallery)))add(gallery);
  for(const name of fs.readdirSync(path.join(folder,'g')))if(/^[0-9a-f]{16}\.[a-z0-9]+$/.test(name))add('g/'+name);
  // Existing tabs can finish loading their own rooms. Serve only packaged
@@ -28,11 +28,14 @@ function createServer(folder,...older){
   res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('X-Content-Type-Options','nosniff');
   if(!['GET','HEAD'].includes(req.method))return res.writeHead(405).end();
-  if(['/', '/index.html'].includes(key)||/^\/Butter-G-3(69|70|71|72|73|74|75)\.html$/.test(key)){
+  if(['/', '/index.html'].includes(key)||/^\/Butter-G-3(69|70|71|72|73|74|75|76)\.html$/.test(key)){
    return res.writeHead(302,{Location:'/worldtree.html'+req.url.slice(key.length)}).end();
   }
+  if(key==='/Butter-G-375-cast.html'&&files.has('/'+gallery)){
+   return res.writeHead(302,{Location:'/'+gallery}).end();
+  }
   // Earlier menus can request the download after the game has updated.
-  const downloading=key==='/'+portable||/^\/Butter-G-3(71|72|73|74)-Mobile\.html$/.test(key);
+  const downloading=key==='/'+portable||/^\/Butter-G-3(71|72|73|74|75)-Mobile\.html$/.test(key);
   const file=files.get(downloading?'/'+portable:key);
   if(!file)return res.writeHead(404).end('Not found');
   if(downloading)res.setHeader('Content-Disposition','attachment; filename="'+portable+'"');

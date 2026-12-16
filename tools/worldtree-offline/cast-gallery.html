@@ -2,7 +2,7 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>버터의 모험 도감 · G V375</title>
+<title>버터의 모험 도감 · G V376</title>
 <style>
 @font-face{font-family:pop;src:url(data:font/woff2;base64,FONTTOKEN)}
 *{box-sizing:border-box}
@@ -56,7 +56,7 @@ dialog img{display:block;width:min(100%,51vh);margin:auto;aspect-ratio:244/170;o
 .stage{position:relative;background:radial-gradient(ellipse at center,var(--tone),transparent 67%)}
 .stage button{position:absolute;top:44%;border:1px solid #be9060;background:#ffeecb;border-radius:50%;width:37px;height:37px;font-size:24px;z-index:3}
 .previous{left:0}.next{right:0}
-.poster .toolbar{display:none}.poster .hint{display:none}.poster footer::before{content:'버터 G 원본과 새 전신 그림 24종　·　정면'}
+.poster .toolbar{display:none}.poster .hint{display:none}.poster footer::before{content:'버터 G와 V374 전신 그림 24종　·　정면'}
 @media(max-width:950px){.cards{grid-template-columns:repeat(4,1fr)}.card .label{font-size:21px}.toolbar{padding:12px}.row button{padding-inline:11px}}
 @media(max-width:700px){
  body{padding:8px;font-size:15px}main{border-radius:22px}.crest{width:48px;height:50px;border-radius:24px 24px 13px 13px;box-shadow:inset 0 0 0 2px #d8a565,inset 0 0 0 4px #ffedb4,0 1px #96683c}
@@ -72,6 +72,15 @@ dialog img{display:block;width:min(100%,51vh);margin:auto;aspect-ratio:244/170;o
 @media(max-height:480px) and (orientation:landscape){dialog{display:none}dialog[open]{display:grid;grid-template-columns:47% 53%;align-content:center;width:min(92vw,680px);min-height:202px}dialog h2{align-self:center}dialog .stage{grid-column:1;grid-row:1/5;align-self:center}.stage button{width:30px;height:30px;font-size:19px}.row button{font-size:15px}}
 @media(max-height:670px){dialog .row{margin-top:6px}dialog{padding:17px}dialog .row button{padding:8px 0}}
 @media(max-height:480px) and (orientation:landscape){dialog{padding:18px 24px 14px}dialog h2{font-size:22px}dialog img{width:min(100%,55vh)}dialog .row{margin-top:8px}}
+dialog [hidden]{display:none}
+.stage{display:grid;place-items:center;min-height:min(35vh,54vw,266px)}
+.bodies{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;overflow:hidden}
+.bodies img{min-width:0;margin:0}
+.stage.together .bodies{background:radial-gradient(ellipse at 24% center,#ebcf8866,transparent 47%)}
+.together img{flex:none;width:57%;margin-inline:-9%}
+.pair{margin:10px auto 0;background:#fff0c1;color:var(--walnut);border:1px solid #b48c5e;border-radius:14px;padding:8px 20px}
+.pair[aria-pressed=true]{background:var(--teal);color:#fff5d7}
+@media(max-height:480px) and (orientation:landscape){.stage{min-height:145px}.pair{font-size:14px;margin-top:8px}}
 </style>
 <body>
 <main>
@@ -87,23 +96,24 @@ dialog img{display:block;width:min(100%,51vh);margin:auto;aspect-ratio:244/170;o
   </svg></div>
   <div><small>버터와 여섯 보물</small><h1>버터의 모험 도감</h1></div>
  </div>
- <div class="edition"><div class="plate">G<i></i>V375</div><div class="type">캐릭터 시트</div></div>
+ <div class="edition"><div class="plate">G<i></i>V376</div><div class="type">V374 그림</div></div>
 </header>
 <div class="toolbar"></div>
 <section><h2>마을 사람과 보스<span>버터 외 14명</span></h2><div class="cards"></div></section>
 <section><h2>길에서 만나는 적<span>10종</span></h2><div class="cards"></div></section>
-<footer><span class="hint">그림을 누르면 같은 자세의 이전 모습도 볼 수 있어요.</span><small>트릭컬 리바이브 © EPID Games　·　팬게임 일러스트</small></footer>
+<footer><span class="hint">그림을 누르면 버터와 나란히 볼 수 있어요.</span><small>트릭컬 리바이브 © EPID Games　·　팬게임 일러스트</small></footer>
 </main>
 <dialog aria-labelledby="focusName"><h2 id="focusName"></h2><button class="close" aria-label="닫기">×</button>
- <div class="stage"><button class="previous" aria-label="이전 인물">‹</button><img alt=""><button class="next" aria-label="다음 인물">›</button></div>
+ <div class="stage"><button class="previous" aria-label="이전 인물">‹</button><div class="bodies"><img class="butterRef" alt="버터" hidden><img class="subject" alt=""></div><button class="next" aria-label="다음 인물">›</button></div>
+ <button class="pair" aria-pressed="false">버터와 나란히</button>
 </dialog>
 <script>
-const names=NAMETOKEN,frames=FRAMETOKEN,prior=BEFORETOKEN
+const names=NAMETOKEN,frames=FRAMETOKEN
 const tones=['#ebcf88','#d4dda4','#ffd599','#ffc8ba','#efbed0','#d5cbbc','#bcdeef','#d6bdb7','#c4d7cd','#d8cce4','#c2d3d1','#ffbf94','#e7bac4','#c5daeb','#d0bed9','#f4c4b4','#f0d3a6','#c0d1ad','#f4d787','#efc5ad','#b4ded9','#aadbd0','#e2c4cf','#c2d2e1','#cfc0e9']
 const faces=['정면','왼쪽','오른쪽','뒷모습'],poses=['기본','반응','행동']
 const $=s=>document.querySelector(s),panel=$('dialog'),cards=document.querySelectorAll('.cards')
-let f=0,p=0,num=0,version=0
-const source=(id,face,pose)=>'data:image/webp;base64,'+(version?prior:frames)[id][face*3+pose]
+let f=0,p=0,num=0,paired=false
+const source=(id,face,pose)=>'data:image/webp;base64,'+frames[id][face*3+pose]
 function buttons(host,list,label,action){
  const row=document.createElement('div');row.className='row';row.setAttribute('role','group');row.setAttribute('aria-label',label)
  list.forEach((v,k)=>{const b=document.createElement('button');b.textContent=v;b.onclick=()=>action(k);b.setAttribute('aria-pressed',String(!k));row.append(b)})
@@ -111,21 +121,28 @@ function buttons(host,list,label,action){
 }
 function setState(host,dir,pose){
  const row=host.querySelectorAll('.row')
- for(const [n,i] of [dir,pose,version].entries())for(const [j,b] of Array.from(row[n].children).entries())b.setAttribute('aria-pressed',String(i===j))
+ for(const [n,i] of [dir,pose].entries())for(const [j,b] of Array.from(row[n].children).entries())b.setAttribute('aria-pressed',String(i===j))
 }
 function mainView(){
  setState($('.toolbar'),f,p)
  for(const [id,im] of Array.from(document.querySelectorAll('.card img')).entries())im.src=source(id,f,p)
 }
 function preview(){
- setState(panel,f,p);$('#focusName').textContent=names[num];const img=$('.stage img')
+ setState(panel,f,p);$('#focusName').textContent=names[num];const img=$('.stage .subject')
+ const together=num!==0&&paired
+ const ref=$('.butterRef'),button=$('.pair')
+ button.hidden=num===0
+ button.setAttribute('aria-pressed',String(together))
+ $('.stage').classList.toggle('together',together)
+ ref.hidden=!together
+ if(together)ref.src=source(0,f,p)
  img.src=source(num,f,p);img.alt=names[num]+' '+faces[f]+' '+poses[p];panel.style.setProperty('--tone',tones[num])
 }
 for(const holder of [$('.toolbar'),panel]){
  const draw=()=>holder===panel?preview():mainView()
  buttons(holder,faces,'방향',i=>{f=i;draw()})
  buttons(holder,poses,'자세',i=>{p=i;draw()})
- buttons(holder,['지금 375','이전 374'],'비교',i=>{version=i;draw()})
+
 }
 names.forEach((name,id)=>{
  const button=document.createElement('button');button.dataset.id=id;button.className='card';button.style.setProperty('--tone',tones[id])
@@ -133,6 +150,7 @@ names.forEach((name,id)=>{
  button.onclick=()=>{num=id;preview();panel.showModal()}
  cards[Number(id>=15)].append(button)
 })
+$('.pair').onclick=()=>{paired=!paired;preview()}
 $('.previous').onclick=()=>{num=(num+names.length-1)%names.length;preview()}
 $('.next').onclick=()=>{num=(num+1)%names.length;preview()}
 $('.close').onclick=()=>panel.close()

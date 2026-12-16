@@ -1,11 +1,11 @@
-// Optional, private side-by-side reference. No game saves or running server.
-// node tools/worldtree-offline/cast-gallery.cjs <package-dir> <V374 JS directory>
+// Optional in-game drawing reference. No game saves or running server.
+// node tools/worldtree-offline/cast-gallery.cjs <package-dir>
 const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process')
 const assert=require('node:assert/strict'),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright')
-const repo=path.resolve(__dirname,'../..'),[dest,oldCode]=process.argv.slice(2)
-if(!dest||!oldCode)throw Error('Supply a destination and the V374 source directory')
+const repo=path.resolve(__dirname,'../..'),dest=process.argv[2]
+if(!dest)throw Error('Supply a destination')
 fs.mkdirSync(dest,{recursive:true})
-const root=path.resolve(dest,'Butter-G-375-cast'),base='http://gallery.test/'
+const root=path.resolve(dest,'Butter-G-376-cast'),base='http://gallery.test/'
 const cast=[
  ['버터','hero',0],['겨우살이','npcs',24],['에슈르','npcs',27],['에르핀','erpin',0],['포셔','npcs',12],
  ['가비아','npcs',0],['나이아','npcs',3],['메죵','npcs',15],['사리','npcs',18],['베루','npcs',21],
@@ -13,21 +13,19 @@ const cast=[
  ['불효자손','field',0],['라쿤아치','field',1],['동석','field',2],['호바깅','field',3],['머곰','field',4],
  ['루파루','field',5],['드론 S형','patrol',0],['막을레용','patrol',1],['지원할레용','pass',0],['수인 광전사','pass',1]
 ]
-async function paint(browser,edition){
+async function paint(browser){
  const page=await browser.newPage({offline:true})
- const src=edition===375?repo:oldCode
- // Each revision uses its own renderer so detachable parts stay in the
- // correct hands. Both sets of lossless sheets are preserved in this tree.
+ // Use the same sheet URLs and prop renderer as the game.
  await page.route('**/*',route=>{
   const name=new URL(route.request().url()).pathname.slice(1)
   if(!name)return route.fulfill({contentType:'text/html',body:'<!doctype html><body></body>'})
-  if(/^worldtree-[\w-]+\.js$/.test(name))return route.fulfill({path:path.join(src,name)})
-  if(/^assets\/worldtree-plush\/(swish357\/G\.png|cast37[45]\/[\w-]+\.webp)$/.test(name))
+  if(/^worldtree-[\w-]+\.js$/.test(name))return route.fulfill({path:path.join(repo,name)})
+  if(/^assets\/worldtree-plush\/(swish357\/G\.png|cast374\/[\w-]+\.webp)$/.test(name))
    return route.fulfill({path:path.join(repo,name)})
   return route.abort()
  })
  await page.goto(base)
- const frames=await page.evaluate(async({actors,edition})=>{
+ const frames=await page.evaluate(async actors=>{
   const {drawButter}=await import('/worldtree-sprites.js?v=bounce356')
   const {model01}=await import('/worldtree-butter-model.js?v=bounce356')
   const {frontierFrame}=await import('/worldtree-frontier-art.js')
@@ -37,7 +35,7 @@ async function paint(browser,edition){
   const {groundPixel}=await import('/worldtree-patrol.js?v=volley252')
   const sheets={}
   await Promise.all([...new Set([...actors.map(a=>a[1]),'ifrit'])].map(async k=>{
-   const a=new Image();a.src='/assets/worldtree-plush/'+(k==='hero'?'swish357/G.png':'cast'+edition+'/'+k+'.webp');await a.decode();sheets[k]=a
+   const a=new Image();a.src='/assets/worldtree-plush/'+(k==='hero'?'swish357/G.png':'cast374/'+k+'.webp');await a.decode();sheets[k]=a
   }))
   const c=document.createElement('canvas');c.width=244;c.height=170
   const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high'
@@ -72,12 +70,12 @@ async function paint(browser,edition){
    vals.push(images)
   }
   return vals
- },{actors:cast,edition})
+ },cast)
  await page.close()
  for(const [k,row] of frames.entries()){
   assert.equal(row.length,12)
   for(const [i,[,[l,t,r,b]]] of row.entries()){
-   assert.ok(l>0&&t>0&&r<243&&b<169&&r>l&&b>t,[edition,cast[k][0],i,l,t,r,b])
+   assert.ok(l>0&&t>0&&r<243&&b<169&&r>l&&b>t,[cast[k][0],i,l,t,r,b])
   }
  }
  return frames.map(row=>row.map(x=>x[0]))
@@ -85,8 +83,7 @@ async function paint(browser,edition){
 ;(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--mute-audio']})
  try{
-  const now=await paint(browser,375),prior=await paint(browser,374)
-  assert.deepEqual(now[0],prior[0],'Butter G must remain identical')
+  const now=await paint(browser)
   const names=cast.map(c=>c[0])
   const view=fs.readFileSync(path.join(__dirname,'cast-gallery.html'),'utf8').replace('NAMETOKEN',JSON.stringify(names))
   const chars=Array.from(new Set(view+names.join('')+'1234567890')).join('')
@@ -104,7 +101,7 @@ async function paint(browser,edition){
   }
   const file=root+'.html'
   fs.writeFileSync(file,view.replace('FONTTOKEN',font.toString('base64'))
-   .replace('FRAMETOKEN',JSON.stringify(now)).replace('BEFORETOKEN',JSON.stringify(prior)))
+   .replace('FRAMETOKEN',JSON.stringify(now)))
   await verify(browser,file)
  }finally{await browser.close()}
 })().catch(e=>{console.error(e.message.slice(0,800));process.exitCode=1})
@@ -131,27 +128,21 @@ async function verify(browser,file){
   await press(page.locator('.toolbar .row button').nth(2))
   await press(page.locator('.card').nth(12))
   await press(page.locator('dialog .row[aria-label="자세"] button').last())
-  const sel=page.locator('dialog .row[aria-label="비교"] button')
-  const get=()=>page.evaluate(()=>document.querySelector('dialog img').src)
-  const current=await get()
-  await press(sel.last())
-  assert.ok(current!==await get())
-  await press(sel.first())
-  assert.ok(current===await get())
+  const pair=page.locator('dialog .pair')
+  const ref=page.locator('dialog .butterRef')
+  await press(pair)
+  assert.ok(await ref.isVisible())
+  assert.ok(await ref.evaluate(el=>el.src===source(0,2,2)))
   await press(page.locator('.next'))
-  await page.evaluate(()=>document.querySelector('dialog img').decode())
+  await page.evaluate(()=>document.querySelector('dialog .subject').decode())
   assert.equal(await page.locator('dialog h2').textContent(),'셰이디')
   const box=await page.locator('dialog').boundingBox()
   assert.ok(box.height<=h&&box.width<=w)
   await press(page.locator('.close'))
   await page.waitForFunction(()=>document.querySelector('.toolbar .row[aria-label="자세"] button:last-child').getAttribute('aria-pressed')==='true')
-  const originals=()=>page.evaluate(()=>Array.from(document.querySelectorAll('.card img'),el=>el.src))
-  const neo=await originals()
-  await press(page.locator('.toolbar .row[aria-label="비교"] button').last())
-  const past=await originals()
-  assert.equal(neo.filter((v,i)=>v!==past[i]).length,24)
-  assert.equal(neo[0],past[0])
-  await press(page.locator('.toolbar .row[aria-label="비교"] button').first())
+  await press(page.locator('.card').first())
+  assert.ok(!await pair.isVisible()&&!await ref.isVisible())
+  await press(page.locator('.close'))
   await page.evaluate(()=>Promise.all([...document.querySelectorAll('.card img')].map(i=>i.decode())))
   console.log(w,metrics,box.height,errors)
   assert.deepEqual(errors,[])
