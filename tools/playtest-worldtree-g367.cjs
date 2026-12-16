@@ -6,6 +6,8 @@ const path=require('node:path');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 
 const route=fs.readFileSync(path.join(__dirname,'worldtree-g367.keys'),'utf8').trim().split(/\r?\n/);
+// Optional comparison artifacts come from this disposable browser only.
+const record=process.env.G367_PROGRESS,shots=process.env.G367_SHOTS;
 const url=new URL('worldtree.html?butter=G',process.argv[2]||'http://127.0.0.1:4173/');
 const keymap={l:'ArrowLeft',d:'ArrowDown',r:'ArrowRight',u:'ArrowUp',sp:'Space',en:'Enter'};
 const gear=['staff','bow','sword','rope','shroud','crown'];
@@ -54,6 +56,11 @@ async function play(browser){
  const ready=()=>page.locator('main[aria-busy=false]').waitFor({state:'attached'});
  const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('butter.elias-treasures.v1')));
  await page.goto(url.href);await ready();
+ const progress=[];
+ if(shots){
+  fs.mkdirSync(shots,{recursive:true});
+  await page.evaluate(()=>document.fonts.ready);
+ }
  let elapsed=0,presses=0,verified=0,lastScene,finished;
  async function advance(ms){
   assert.ok(Number.isFinite(ms)&&ms>=0);
@@ -88,6 +95,8 @@ async function play(browser){
   assert.deepEqual(stamp,[scene,...values.map(Number)],'save mismatch at '+label+' after '+elapsed+' ms: '+stamp.join(' '));
   assert.deepEqual(s.owned,gear.slice(0,s.owned.length),label);
   if(checks[label])assert.ok(checks[label](s),'mechanism mismatch at '+label);
+  if(record)progress.push([label,s]);
+  if(shots)await page.screenshot({path:path.join(shots,String(verified).padStart(3,'0')+'-'+label+'.png')});
   if(scene!==lastScene)console.log(label,scene,elapsed);
   if(label==='home')finished=s;
   if(label==='homeReload')assert.deepEqual(s,finished,'a reload changed the final save');
@@ -99,6 +108,7 @@ async function play(browser){
  assert.deepEqual(finished.secrets.found,[]);
  assert.ok(sheets.size>=3,'G, steps and attack sheets');
  assert.deepEqual(errors,[]);
+ if(record)fs.writeFileSync(record,JSON.stringify(progress));
  console.log({rooms:finished.seen.length,verified,presses,elapsed,home:finished.root.home});
 }
 

@@ -2,6 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {drawExpression} from '../worldtree-butter-expression.js';
 import {model01,stepFrames} from '../worldtree-butter-model.js';
+import {chargeBud,dangerGround} from '../worldtree-danger-art.js';
+import {bossImpact} from '../worldtree-boss-impact-art.js';
+import {bridgePlanks} from '../worldtree-relic-duel-effects.js';
+import {SCENES} from '../worldtree-journey-world.js';
+import {roadOverlap} from '../worldtree-screen-travel.js';
+import {roadExtensions} from '../worldtree-journey-scenery.js';
+import {strata} from '../worldtree-strata.js';
+import {brassLantern,lanternFixtures} from '../worldtree-lantern-art.js';
+import {DARK_ROOMS} from '../worldtree-lantern.js';
 
 test('G uses her own open eyes through both steps and stops, without covering a blink, reaction or weapon pose',t=>{
  const prior=globalThis.Path2D;
@@ -28,9 +37,6 @@ test('G uses her own open eyes through both steps and stops, without covering a 
   assert.deepEqual(read(4,row,null,false,undefined,{...layout,design:'K'}),[]);
  }
 });
-
-import {chargeBud,dangerGround} from '../worldtree-danger-art.js';
-import {bossImpact} from '../worldtree-boss-impact-art.js';
 
 function pen(draw){
  const marks=[];
@@ -68,8 +74,6 @@ test('a blocked hit, partial damage and a direct blow leave distinct silhouettes
  }
 });
 
-import {bridgePlanks} from '../worldtree-relic-duel-effects.js';
-import {SCENES} from '../worldtree-journey-world.js';
 test('bridges build from the walkable side even on return, along every parallel row',()=>{
  for(const {relicDungeon:room} of Object.values(SCENES)){
   if(!room)continue;
@@ -85,9 +89,6 @@ test('bridges build from the walkable side even on return, along every parallel 
   }
  }
 });
-
-import {roadOverlap} from '../worldtree-screen-travel.js';
-import {roadExtensions} from '../worldtree-journey-scenery.js';
 
 test('the two road captures meet across one short overlap and are unmodified at rest',()=>{
  for(const [w,h,tile] of [[390,844,52],[844,322,35],[952,652,63]])for(const dir of ['up','right','down','left']){
@@ -107,7 +108,6 @@ test('the two road captures meet across one short overlap and are unmodified at 
  assert.equal(south[1][0][0],SCENES.southwall.openField.exits.city.x);
 });
 
-import {strata} from '../worldtree-strata.js';
 test('the chamber stone fills the overscan in both states, even without the optional atlas',()=>{
  const view={x:-84,y:-239,w:1000,h:1064};
  for(const [theme,base] of [['amethyst','#211836'],['moss','#18323d']]){
@@ -115,4 +115,26 @@ test('the chamber stone fills the overscan in both states, even without the opti
    ['fillStyle',base],['fillRect',-84,-239,1000,1064]
   ]);
  }
+});
+
+test('standing lamps use the same glass as the tool and do not double the light at entrances',()=>{
+ const outline=on=>pen(c=>brassLantern(c,0,0,on));
+ assert.notDeepEqual(outline(true),outline(false));
+ const shape=marks=>marks.filter(([k])=>k==='ellipse').slice(0,2);
+ assert.deepEqual(shape(outline(true)),shape(outline(false)));
+ let total=0;
+ for(const [scene,room] of Object.entries(DARK_ROOMS)){
+  const s={scene,clock:1,events:[],litLamps:new Set(),secrets:{lamps:0}};
+  const real=room.lamps.filter(l=>l.fixture!==false);
+  const marks=pen(c=>{
+   const lamps=lanternFixtures(c,s,true);
+   assert.equal(lamps.length,real.length,scene);
+   for(const lamp of lamps)lamp.paint();
+  });
+  assert.equal(marks.filter(([k])=>k==='save').length,real.length);
+  assert.deepEqual(marks.filter(([k])=>k==='translate').map(([,x])=>x),real.map(l=>Math.round(l.x*32)));
+  assert.equal(s.litLamps.size,0);
+  total+=real.length;
+ }
+ assert.equal(total,14);
 });
