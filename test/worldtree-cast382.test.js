@@ -38,9 +38,11 @@ function artAt(clock=0){
  }
  return art;
 }
-test('G loads the unchanged V373 illustrations, the original specialist walks and the established ten field monsters',async()=>{
+test('G keeps the entire V373 archive intact and replaces only the four designated residents and their poses',async()=>{
  const live=gArtPaths().filter(f=>/\/(residents\d+|cast\d+|ifrit\d+|boss-walk\d+)\/|\/(journey-uros|voice\d+)\.webp$/.test(f));
- assert.deepEqual(live.sort(),[...Object.keys(original),...['field','pass','patrol'].map(k=>'worldtree-plush/cast378/'+k+'.webp')].sort());
+ const retained=Object.keys(original).filter(p=>!/(residents363|ifrit305|boss-walk306\/ifrit)/.test(p));
+ const revisions=['npcs','erpin','ifrit-offer','ifrit-duel','ifrit-walk'].map(k=>'worldtree-plush/residents383/'+k+'.webp');
+ assert.deepEqual(live.sort(),[...retained,...revisions,...['field','pass','patrol'].map(k=>'worldtree-plush/cast378/'+k+'.webp')].sort());
  for(const [path,digest] of Object.entries(original)){
   assert.equal(hash(await readFile(new URL('../assets/'+path,import.meta.url))),digest,path);
  }
@@ -50,7 +52,7 @@ test('G loads the unchanged V373 illustrations, the original specialist walks an
   assert.throws(()=>markNative({...copy,naturalHeight:naturalHeight-1},name),/Invalid character sheet/);
  }
 });
-test('eleven greetings use a whole V373 cel for the body and the matching front cel for the portrait',()=>{
+test('eleven greetings use a whole V373-layout cel for the body and the matching front cel for the portrait',()=>{
  for(const name of [...Object.keys(NPC_ROWS),'erpin']){
   const art=artAt(),queen=name==='erpin',unit=queen?160:128,sheet=queen?art.queenHome:art.npcs;
   const seen=new Set();
@@ -125,7 +127,7 @@ test('only the one held staff is painted, at the active hand, behind the hair on
   assert.equal(calls.some(([op])=>op==='clip'),face!=='up');
  }
 });
-test('every original battle pose and all queen handoffs stay within the actual native sheet',t=>{
+test('every battle pose and all queen handoffs stay within the actual native sheet',t=>{
  const path=globalThis.Path2D;
  globalThis.Path2D=class {};
  t.after(()=>{if(path===undefined)delete globalThis.Path2D;else globalThis.Path2D=path;});

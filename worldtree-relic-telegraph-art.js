@@ -1,5 +1,5 @@
-// Pixel contacts on the complete V373 cels, before world scaling.
-const jewel={down:[36,38],left:[55,38],right:[105,38],up:[124,38]};
+// Pixel contacts on Erpin’s V383 staff and Neti’s V373 gloves, before world scaling.
+const jewel={down:[39,40],left:[53,41],right:[107,41],up:[118,40]};
 const palms={down:[64,83],left:[36,83],right:[92,83],up:[91,94]};
 const gloves={down:[64,94],left:[61,94],right:[67,94],up:[91,94]};
 import {unit,out,settle,glint,mint,wash,flick} from './worldtree-effect-ink.js?v=ink368';

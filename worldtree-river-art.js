@@ -7,6 +7,7 @@ import {drawGrove} from './worldtree-groves.js?v=gather341';
 import {materialFill,materialPattern,terrainEdge} from './worldtree-environment-tiles.js?v=petal334';
 import {OBJECT_EDGE} from './worldtree-object-ink.js?v=round333';
 import {FIELD_SIZE,MONSTER_SCALE} from './worldtree-monster-style.js?v=actors183';
+import {offersSword} from './worldtree-native-cast.js?v=cast382';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
 import {packTell,packBody} from './worldtree-highpass-art.js?v=bounce356';
 import {patrolTell,patrolBody} from './worldtree-patrol-art.js?v=bounce356';
@@ -355,17 +356,12 @@ export function stoneArt(c,s,art,p,quiet=false){
  }else if(!work&&sluiceLift(s)>0)pixel(c,x-4,y-4,4,3,'#bed8ae');
  if(s.flashUntil>s.clock)twinkle(c,x+3,y-10,3,'#ffe3b1');
 }
-export function riverProp(c,s,art,o,x,y,face,heldRelic){
+export function riverProp(c,s,art,o,x,y,face){
  if(o.kind==='naia'||o.kind==='ifrit'){
   const fire=o.kind==='ifrit';
   const action=s.events.findLast(e=>fire?e.type==='acquire'&&e.id==='sword':e.type==='spring'),gesturing=action&&s.clock-action.t<(fire?1.3:1.55);
   const pose=gesturing?2:null;
-  const blade=fire&&!s.owned.includes('sword'),behind=face==='up'||face==='right';
-  const hand=()=>{const dx=face==='left'?-10:face==='up'?-12:12;
-   c.save();c.translate(x+dx,y-9);c.rotate(face==='left'?-.36:face==='up'?-.22:.12);heldRelic(c,art,'sword',0,1,28);c.restore();};
-  if(blade&&behind)hand();
-  npcFrame(c,art,o.kind,x,y,face,pose);
-  if(blade&&!behind)hand();
+  npcFrame(c,art,o.kind,x,y,face,pose,46,art.actorClock,fire&&offersSword(s));
   return true;
  }
  if(o.kind==='lampNote'){

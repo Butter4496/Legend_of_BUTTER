@@ -493,7 +493,7 @@ export function erpin(c,art,x,feet,size,face,clock,role='worn',calm=0){
  const dir={down:0,left:1,right:2,up:3}[face],cell=160,foot=146;
  const talking=conversationCel(art,'erpin',clock);
  const idle=talking===null?residentPose('erpin',clock):talking<3?talking:0;
- const row=queenCel(role,calm,idle);
+ const row=queenCel(role,calm,idle,art.queenHome);
  residentShadow(c,x,feet,size);
  drawActorFrame(c,art.queenHome,dir*cell,row*cell,cell,cell,Math.round(x-size/2),Math.round(feet-size*foot/cell),size,size,{clock,quiet:art.actorQuiet??true,smooth:true});
 }

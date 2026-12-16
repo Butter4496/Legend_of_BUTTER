@@ -1,4 +1,4 @@
-import {nativeName,paintNative} from './worldtree-native-cast.js?v=cast382';
+import {nativeName,paintNative,offersSword} from './worldtree-native-cast.js?v=cast382';
 import {NPC_ROWS,conversationCel,queenCel} from './worldtree-npc-art.js?v=duels295';
 import {highResolutionCast,paintCast} from './worldtree-cast-sheet.js?v=cast381';
 
@@ -10,13 +10,13 @@ const windows={
  sari:[26,0,71],veroo:[26,0,71],ifrit:[24,-1,77],belita:[22,-2,82],
  erpin:[48,1,69],neti:[32,8,91],shady:[35,11,84],uros:[35,9,90]
 };
-// All coordinates refer to the actual V373 paintings. Their hat, hair and
-// horn silhouettes extend considerably farther sideways than the later set.
+// Keep the cheeks centred and leave breathing room around the brim,
+// horns and tiara. The same window follows every pose of each face.
 const homeWindows={
  mistletoe:[13,3,102],eshur:[18,3,92],posher:[13,4,102],
- gabia:[16,3,96],naia:[12,3,104],maison:[16,3,96],
- sari:[16,3,96],veroo:[16,3,96],ifrit:[14,4,100],belita:[16,1,96],
- erpin:[30,7,102],neti:[14,4,100],shady:[14,4,100],uros:[22,0,52]
+ gabia:[15,3,96],naia:[9,4,112],maison:[16,3,96],
+ sari:[16,3,96],veroo:[16,3,96],ifrit:[13,4,102],belita:[16,1,96],
+ erpin:[22,5,116],neti:[14,4,100],shady:[14,4,100],uros:[22,0,52]
 };
 export function speakerCell(id,s,art){
  const box=windows[id];
@@ -31,12 +31,13 @@ export function speakerCell(id,s,art){
   const atCourt=s.scene==='throneHall';
   const role=atCourt&&s.owned.includes('crown')?'home':atCourt&&s.calm>.28?'offer':'worn';
   sheet=art.queenHome;unit=160;
-  row=queenCel(role,s.calm,cel<3?cel:0);
+  row=queenCel(role,s.calm,cel<3?cel:0,sheet);
  }else if(id==='neti'||id==='shady'){
   sheet=art.relicCast;unit=160;row=(id==='neti'?0:3)+(cel===1?1:0);
  }else if(id==='uros'){
   sheet=art.uros;unit=160;row=0;
  }else{
+  if(id==='ifrit'&&offersSword(s)&&art.ifritOffer){sheet=art.ifritOffer;row=0;}
   row+=cel%3;
   if(cel>=3)col=4;
  }

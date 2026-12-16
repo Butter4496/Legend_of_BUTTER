@@ -1,4 +1,4 @@
-import {markNative,nativeCast} from './worldtree-native-cast.js?v=cast382';
+import {markNative,nativeCast,offersSword} from './worldtree-native-cast.js?v=cast382';
 import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=weave339';
 import {inTransit,delivered,flaskStatus} from './worldtree-relief.js?v=dungeons293';
 import {NATIVE_NPC} from './worldtree-actor-density.js?v=focus187';
@@ -19,7 +19,7 @@ const paths={
  butter:'worldtree-plush/draw350/butter.png',
  eliasAtlas:'worldtree-environment/elias333.png',
  ...portraits,
- ...Object.fromEntries(Object.entries({staff:'opal',bow:'neti',sword:'ifrit',shroud:'shady',uros:'uros'}).map(([id,name])=>[BOSS_WALK_SHEETS[id],'worldtree-plush/boss-walk306/'+name+'.webp'])),
+ ...Object.fromEntries(Object.entries({staff:'opal',bow:'neti',shroud:'shady',uros:'uros'}).map(([id,name])=>[BOSS_WALK_SHEETS[id],'worldtree-plush/boss-walk306/'+name+'.webp'])),
  relicNetiGear:elias+'neti-arena299.png',
  relicShadyGear:elias+'shady-arena299.png',
  combatFx:'worldtree-plush/overhead186/effects.png',
@@ -55,6 +55,7 @@ export function sceneSheets(s,scene=s.scene,opening=false){
   }
  }
  if(s.owned.includes('staff'))need.add('combatFx');
+ if(offersSword(s,scene))need.add('ifritOffer');
  if(map.trail)need.add('trail');
  for(const p of map.props){
   if(SEAMSTRESSES.includes(p.kind)&&scene!==seamstressHome(s))continue;

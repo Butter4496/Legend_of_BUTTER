@@ -41,7 +41,10 @@ export function bossWalkFrame(c,s,b,art,id,x,feet,quiet,{standing=false,shadow=t
  const pose=bossWalkState(s,b,id);
  if(!pose&&!standing)return false;
  const frame=pose?.frame??(b.phase==='rush'?0:1),size=BOSS_WALK_SIZE[id],k=size/128;
- if(nativeName(sheet)){
+ // Only actors sharing their standing sheet need the hem step. Ifrit's
+ // native movement sheet has all four full-body strides of its own.
+ const kind=nativeName(sheet);
+ if(kind==='queenHome'||kind==='npcs'){
   residentStride(c,art,sheet,x,feet,b.face,pose?.moving?frame:null,size,false,id==='crown'?'erpin':'belita');
   return true;
  }

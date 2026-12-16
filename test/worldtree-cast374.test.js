@@ -154,7 +154,7 @@ test('Neti charges in her gloves and Erpin at the staff gem, leaving the eyes an
    relicChargeAir(c.context,s,b,quiet);
    const [,x,y]=c.calls.find(([op])=>op==='translate');
    const queen=id==='crown',k=queen?53*NATIVE_NPC.scale/160:52/128;
-   const gem={down:[36,38],left:[55,38],right:[105,38],up:[124,38]};
+   const gem={down:[39,40],left:[53,41],right:[107,41],up:[118,40]};
    const palm={down:[64,83],left:[36,83],right:[92,83],up:[91,94]};
    const [gx,gy]=(queen?gem:palm)[face];
    assert.ok(Math.abs(x-272-(Math.round(272-(queen?80:64)*k)+gx*k-272)*1.5)<1e-6);

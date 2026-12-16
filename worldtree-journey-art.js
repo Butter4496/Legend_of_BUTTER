@@ -238,7 +238,7 @@ function object(c,s,art,o,quiet,lead,p){
  if(fieldProp(c,s,art,o.kind,x,y)){if(o.kind==='breadCart')stallGoods(c,s,art,x,y,quiet);return;}
  if(machineProp(c,s,o,art))return;
  const face=towards(s.p.x-o.x,s.p.y-o.y,'down');
- if(netiProp(c,s,art,o,x,y,quiet,treasureAt,p)||passProp(c,art,o,x,y)||pharmacyProp(c,s,art,o,x,y,quiet)||yardProp(c,s,art,o,x,y)||cavernProp(c,s,art,o,x,y,face)||trailProp(c,s,art,o,x,y)||bakeryProp(c,s,art,o,x,y,face)||rootProp(c,s,art,o,x,y)||courtProp(c,s,art,o,x,y,face,p)||shroudProp(c,s,art,o,x,y,face,quiet)||witchPerson(c,s,art,o,x,y,face,treasureAt,quiet)||riverProp(c,s,art,o,x,y,face,treasureAt))return;
+ if(netiProp(c,s,art,o,x,y,quiet,treasureAt,p)||passProp(c,art,o,x,y)||pharmacyProp(c,s,art,o,x,y,quiet)||yardProp(c,s,art,o,x,y)||cavernProp(c,s,art,o,x,y,face)||trailProp(c,s,art,o,x,y)||bakeryProp(c,s,art,o,x,y,face)||rootProp(c,s,art,o,x,y)||courtProp(c,s,art,o,x,y,face,p)||shroudProp(c,s,art,o,x,y,face,quiet)||witchPerson(c,s,art,o,x,y,face,treasureAt,quiet)||riverProp(c,s,art,o,x,y,face))return;
  if(o.kind==='erpin'){erpin(c,art,x,y,44,face,s.clock);return;}
  if(o.kind==='mistletoe'){
   mistletoe(c,art,x,y,47,face,s.clock,!has(s,'staff'));

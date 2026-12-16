@@ -87,10 +87,11 @@ export function conversationCel(art,name,clock){
  if(beat>=.19&&beat<.35)return 1;
  return extra&&beat>.8&&beat<1.68?3:0;
 }
-export function queenCel(role,calm,idle){
- // Keep the crown in her hand for the entire offer, including the blink.
+export function queenCel(role,calm,idle,sheet){
+ // The 9th row adds a speaking offer. Older paintings hold the same
+ // crown in her hand through the line, including the blink.
  return role==='home'?[2,5,6][idle]
-  :role==='offer'&&calm>.60?(idle===1?7:3)
+  :role==='offer'&&calm>.60?[3,7,sheet?.naturalHeight===9*160?8:3][idle]
   :[0,1,4][idle];
 }
 export function residentShadow(c,x,feet,size=52){
@@ -137,17 +138,19 @@ export function residentStride(c,art,sheet,x,feet,face,step,size=46,pushing=fals
   Math.round(x-80*k),Math.round(feet-134*k),160*k,160*k,
   {clock:art.actorClock,quiet:art.actorQuiet??true,smooth:true});
 }
-export function npcFrame(c,art,name,x,feet,face,pose=null,size=46,clock=art.actorClock,staff=false){
+export function npcFrame(c,art,name,x,feet,face,pose=null,size=46,clock=art.actorClock,carrying=false){
+ // Before the handover the sword and Ifrit's hands share a whole cel.
+ const offer=carrying&&name==='ifrit'?art.ifritOffer:null;
  const layout=art.npcLayout??{cell:64,unit:64,foot:59,scale:1,smooth:false,inkSize:128};
  const expanded=layout.cell===128&&expandedCast(art.npcs);
  const extra=art.actorQuiet===false&&expanded;
  const responds=expanded||nativeName(art.npcs)==='npcs';
  const cel=pose??(responds?conversationCel(art,name,clock):null)??(extra?residentCel(name,clock):residentPose(name,clock));
- let row=NPC_ROWS[name]+cel%3,col=facingColumn[face]+(cel>=3?4:0);
+ let row=(offer?0:NPC_ROWS[name])+cel%3,col=facingColumn[face]+(cel>=3?4:0);
  size*=layout.scale;
  const left=Math.round(x-size/2),top=Math.round(feet-size*layout.foot/layout.unit);
  residentShadow(c,x,feet,size);
- const held=staff&&expanded&&name==='mistletoe';
+ const held=carrying&&expanded&&name==='mistletoe';
  const overCloak=held&&highResolutionCast(art.npcs);
  const index=STAFF_POSES[cel];
  function drawStaff(){
@@ -166,7 +169,7 @@ export function npcFrame(c,art,name,x,feet,face,pose=null,size=46,clock=art.acto
   row=STAFF_ROW+index%2;col=facingColumn[face]+(index>=2?4:0);
   if(!overCloak)drawStaff();
  }
- drawActorFrame(c,art.npcs,col*layout.cell,row*layout.cell,layout.cell,layout.cell,
+ drawActorFrame(c,offer??art.npcs,col*layout.cell,row*layout.cell,layout.cell,layout.cell,
   left,top,size,size,
   {clock,quiet:art.actorQuiet??true,smooth:layout.smooth,seed:NPC_ROWS[name],inkSize:layout.inkSize});
  if(overCloak)drawStaff();
