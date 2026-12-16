@@ -52,7 +52,7 @@ async function reward(page){
 }
 async function scenes(page,location,offline){
  const campaign=await stored(page);
- for(const [id,scene] of Object.entries({lining:'secretShroud',bud:'witch',gold:'witch',ward2:'watchmere',ifrit:'relic-sword-boss',uros:'heartwell'})){
+ for(const [id,scene] of Object.entries({lining:'secretShroud',bud:'witch',gold:'witch',ward2:'watchmere',neti:'relic-bow-boss',rope:'relic-rope-hall',ifrit:'relic-sword-boss',uros:'heartwell'})){
   if(offline)await fromCache(page,location);
   else await page.goto(location);
   await input(page,id);await play(page);
@@ -110,10 +110,21 @@ async function restart(){
   page=watch(context.pages()[0]);
   await fromCache(page,location+'?scene=lining');await play(page);
   assert.equal((await store(page)).scene,'secretShroud');
+  for(const [id,expected] of [['first','southwall'],['ifrit','relic-sword-boss'],['neti','relic-bow-boss'],['rope','relic-rope-hall'],['uros','heartwell']]){
+   await fromCache(page,location+'?scene='+id);await play(page);
+   assert.equal((await store(page)).scene,expected);
+   if(id==='rope'){
+    await page.locator('#thumbUse').tap();
+    await page.waitForFunction(k=>JSON.parse(g369store.getItem(k)).dungeons.seals.includes('rope-passage'),save);
+   }
+   assert.deepEqual(await stored(page),campaign);
+  }
+  await fromCache(page,location+'?scene=story');await ready(page);
+  assert.ok(await page.locator('[data-start=story]').isVisible());
   await scenes(page,location,true);
   assert.deepEqual(await stored(page),campaign);
   assert.equal(await page.evaluate(k=>localStorage.getItem(k),save),'unrelated');
-  console.log('Fresh browser with server stopped, deep link and 6 scene starts OK');
+  console.log('Fresh browser with server stopped, deep link and 8 scene starts OK');
  }finally{
   await context?.close();await stop(server);
   fs.rmSync(profile,{recursive:true,force:true});
@@ -187,7 +198,7 @@ async function file(){
   const page=watch(await context.newPage());
   const requests=new Set();
   page.on('request',r=>{if(r.url().startsWith('http'))requests.add(r.url());});
-  await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-372-Mobile.html'),contentType:'text/html; charset=utf-8'}));
+  await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-373-Mobile.html'),contentType:'text/html; charset=utf-8'}));
   await page.goto(location);await ready(page);
   const campaign=await checkStory(page);
   await page.goto(location);await reward(page);
@@ -195,7 +206,7 @@ async function file(){
   await page.goto(location);await input(page,'story');await play(page);
   assert.deepEqual(await store(page),campaign);
   assert.deepEqual([...requests],[location]);
-  console.log('Self-contained HTML without network, 6 scenes, reward and campaign OK');
+  console.log('Self-contained HTML without network, 8 scenes, reward and campaign OK');
  }finally{await browser.close();}
 }
 (async()=>{

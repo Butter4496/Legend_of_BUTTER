@@ -37,7 +37,10 @@ for(const button of menu.querySelectorAll('[data-start]'))button.onclick=async()
   console.error(err);
  }
 };
-if(new URLSearchParams(location.search).get('scene')==='lining'){
+// Only offer the same in-memory rehearsals that appear in the menu.
+const scene=new URLSearchParams(location.search).get('scene');
+const shortcut=[...menu.querySelectorAll('[data-start]')].find(b=>b.dataset.start===scene&&Object.hasOwn(scenes,scene));
+if(shortcut){
  try{history.replaceState(null,'',location.pathname);}catch{}
- menu.querySelector('[data-start=lining]').click();
+ shortcut.click();
 }
