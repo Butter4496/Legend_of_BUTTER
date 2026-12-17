@@ -1,10 +1,61 @@
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {droneImpactPoint} from './worldtree-patrol-geometry.js?v=volley252';
-import {strike,settle,unit,honey,ember,mint,plum} from './worldtree-effect-ink.js?v=ink368';
+import {strike,settle,unit,honey,ember,mint,plum,wash} from './worldtree-effect-ink.js?v=ink368';
 import {foeHitRecoil,foeInvulnerable} from './worldtree-foe-hurt.js?v=combat201';
 import {BUTTER_WORLD_SIZE} from './worldtree-actor-density.js?v=focus187';
 const T=32,cap=u=>Math.max(0,Math.min(1,u));
 const pixel=(c,x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);};
+// Curl in towards the committed facing, keeping the middle open for the
+// creature itself and its short staff-parry glint. No guide over future tiles.
+export function attackTell(c,e,at,u,quiet){
+ const [dx,dy]=DIRECTIONS[e.face],slam=e.kind==='stone',rush=e.kind==='raccoon'||e.kind==='raider';
+ const weight=e.kind==='raider'||e.kind==='bear'||e.guardian?1.2:1;
+ const load=quiet?.68:u*u*(3-2*u),spread=weight*(22-4*load);
+ const start=weight*(-5+16*load),tip=start+weight*(rush?9+3*load:8);
+ const [ink,mid,light]=ember;
+ c.save();c.translate((at.x+.5)*T,(at.y+.5)*T-(slam?1:5));
+ if(!slam)c.rotate(Math.atan2(dy,dx));
+ c.globalAlpha*=quiet?.88:.65+.35*load;
+ for(const side of [-1,1]){
+  c.save();c.scale(1,side);
+  c.beginPath();
+  if(slam){
+   // A ground slam fans out on both sides, regardless of facing.
+   c.moveTo(-12,spread*.52);c.quadraticCurveTo(0,spread*1.35,12,spread*.52);
+   c.quadraticCurveTo(0,spread*.94,-12,spread*.52);
+  }else{
+   c.moveTo(start,spread);
+   c.quadraticCurveTo(start+1,spread-3,tip,spread-7);
+   c.quadraticCurveTo(start+5,spread+3,start,spread);
+  }
+  c.closePath();wash(c,mid,ink,.88);
+  c.strokeStyle=light;c.lineWidth=1.2;c.beginPath();
+  if(slam){c.moveTo(-5,spread*.8);c.quadraticCurveTo(0,spread*.91,5,spread*.8);}
+  else{c.moveTo(start+3,spread-1.3);c.lineTo(tip-3,spread-4);}
+  c.stroke();c.restore();
+ }
+ c.restore();
+}
+
+// Trace only the part of the charge covered in the past 120 ms. Sample
+// both points from the simulation so an axe's lead-in and landing stay still.
+export function chargeTrail(c,e,at,prev,quiet){
+ const dx=at.x-prev.x,dy=at.y-prev.y,distance=Math.hypot(dx,dy)*T;
+ if(distance<1)return;
+ const length=Math.min(quiet?16:26,distance),r=e.kind==='raider'?19:16;
+ c.save();c.translate((at.x+.5)*T,(at.y+.5)*T-5);c.rotate(Math.atan2(dy,dx));
+ c.globalAlpha*=(quiet?.54:.76)*unit(distance/9);
+ for(const side of [-1,1]){
+  c.save();c.scale(1,side);
+  c.beginPath();c.moveTo(1,r-4);
+  c.quadraticCurveTo(-.32*length,r+5,-length,r-.5);
+  c.quadraticCurveTo(-.25*length,r+1,1,r-4);
+  c.closePath();wash(c,honey[2],ember[0],.88);
+  c.restore();
+ }
+ c.restore();
+}
+
 // The spark stays at the contact point. These short strokes follow a
 // surviving target out of the swing, ending with its actual hurt interval.
 export function hitRays(c,{e,where,top},bodies,hero,time,quiet){

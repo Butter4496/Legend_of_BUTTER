@@ -201,19 +201,6 @@ export function packBody(c,s,art,e,quiet){
  }
  c.restore();return y+recoil.y;
 }
-export function packTell(c,s,e,quiet){
- if(e.kind!=='raider')return false;
- if(!e.hp||!['wind','strike'].includes(e.phase))return true;
- const u=cap((s.clock-e.since)/(e.until-e.since)),at=groundPixel(foePosition(e,s.clock));
- const dx=e.face==='left'?-1:e.face==='right'?1:0,dy=dx?0:e.face==='up'?-1:1,normal=[-dy,dx];
- if(e.phase==='strike'&&!quiet){
-  for(let i=0;i<3;i++){
-   const f=(u*2.6+i/3)%1,q=3+f*12,x=at.x-dx*q+normal[0]*(i-1)*3,y=at.y-dy*q+normal[1]*(i-1)*2;
-   stroke(c,[[x-dx*3,y-dy*3],[x,y-2]],'#d9cba8',1.6);
-  }
- }
- return true;
-}
 
 // Plus marks are reserved for a heal or its cast. A broken charm visibly
 // separates into two halves, including when Butter intercepted at full HP.

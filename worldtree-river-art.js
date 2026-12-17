@@ -1,5 +1,5 @@
 import {slideContact} from './worldtree-device-art.js?v=ink368';
-import {flick as warningFlare} from './worldtree-effect-ink.js?v=ink368';
+import {attackTell,chargeTrail} from './worldtree-impact-art.js?v=weave339';
 import {fragments} from './worldtree-interior-details.js?v=bloom337';
 import {fireStair,pier,steppingStone,boulder} from './worldtree-waterside-art.js?v=petal334';
 import {brush,miniature} from './worldtree-field-miniatures.js?v=petal334';
@@ -9,7 +9,7 @@ import {OBJECT_EDGE} from './worldtree-object-ink.js?v=round333';
 import {FIELD_SIZE,MONSTER_SCALE} from './worldtree-monster-style.js?v=actors183';
 import {offersSword} from './worldtree-native-cast.js?v=cast382';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
-import {packTell,packBody} from './worldtree-highpass-art.js?v=bounce356';
+import {packBody} from './worldtree-highpass-art.js?v=bounce356';
 import {patrolTell,patrolBody} from './worldtree-patrol-art.js?v=bounce356';
 import {lakePiece,lakeDepth,lakeBeyond,lakeBotanics,school,wetArch,lakeLock,lakeChannel} from './worldtree-lakeside-art.js?v=gather341';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
@@ -376,21 +376,13 @@ export function riverProp(c,s,art,o,x,y,face){
 }
 export function warnTiles(c,s,e,quiet=false){
  if(patrolTell(c,s,e,quiet))return;
- if(e.hp&&e.phase==='wind'&&e.kind!=='drop'){
-  const [x,y]=px(foePosition(e,s.clock)),u=unit((s.clock-e.since)/(e.until-e.since));
-  const aim=e.face==='up'?-1:e.face==='down'?1:0;
-  const spread=quiet?17:19-4*u;
-  c.save();
-  for(const side of [-1,1]){
-   const fx=x+side*spread,fy=y+5+aim*6;
-   warningFlare(c,fx,fy,side*3,-5*(quiet?1:.7+.45*u),1.72,u>.74?'#ffedac':'#ffaf5f','#844252',.84);
-  }
-  c.restore();
- }
- if(packTell(c,s,e,quiet))return;
  if(!e.hp||e.phase!=='wind'&&e.phase!=='strike')return;
  const wind=e.phase==='wind',u=unit((s.clock-e.since)/(e.until-e.since)),at=foePosition(e,s.clock),[fx,fy]=px(at);
- // Keep the tell on the current body, never on a future target.
+ if(wind&&e.kind!=='drop')attackTell(c,e,at,u,quiet);
+ if(!wind&&(e.kind==='raccoon'||e.kind==='raider')){
+  chargeTrail(c,e,at,foePosition(e,Math.max(e.since,s.clock-.12)),quiet);
+  return;
+ }
  if(e.kind==='drop'&&e.tip){
   const [x,y]=px(e.tip);
   if(wind&&u>.45){

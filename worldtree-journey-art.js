@@ -577,7 +577,7 @@ export function renderer(canvas,art){
     else top=fieldFoe(c,s,art,e,quiet);
     if(e.hp&&Number.isFinite(top))foeMarks.push({e,where,top});
     awarenessMark(c,s,e,where,top,quiet,p);
-    if(staffCounterCue(e,s.clock))catchMark(c,where,e.face);
+    if(Number.isFinite(top)&&staffCounterCue(e,s.clock))catchMark(c,where,top,p);
     if(slingOpening(e))openingGlint(c,groundPixel(where),e.face,(s.clock-e.since)/(e.until-e.since),quiet);
    }});
   }

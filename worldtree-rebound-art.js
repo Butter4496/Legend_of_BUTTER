@@ -1,4 +1,4 @@
-import {strike,flick,oval,mint,honey,ember,unit} from './worldtree-effect-ink.js?v=ink368';
+import {strike,flick,oval,mint,honey,ember,unit,glint} from './worldtree-effect-ink.js?v=ink368';
 import {barriers} from './worldtree-rebound.js?v=gale327';
 import {rect,polygon,stroke} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
@@ -59,11 +59,20 @@ export function wrappedCandy(c,x,y){
  polygon(c,[[-5,-2],[-2,-5],[3,-4],[5,-1],[4,3],[0,5],[-4,3]],'#df997d','#9a685c');
  stroke(c,[[-3,1],[-1,-2],[2,-3]],'#ffe9af',2);c.restore();
 }
-export function catchMark(c,at,face){
- const [dx,dy]=DIRECTIONS[face],x=Math.round((at.x+.5)*32+dx*10),y=Math.round((at.y+.88)*32-23+dy*3);
- stroke(c,[[x-8,y-3],[x-5,y],[x-8,y+3]],'#795a53',3);stroke(c,[[x+8,y-3],[x+5,y],[x+8,y+3]],'#795a53',3);
- stroke(c,[[x-8,y-3],[x-5,y],[x-8,y+3]],'#fff1bc',2);stroke(c,[[x+8,y-3],[x+5,y],[x+8,y+3]],'#fff1bc',2);
- polygon(c,[[x,y-6],[x+2,y-2],[x+5,y],[x+2,y+2],[x,y+5],[x-2,y+2],[x-4,y],[x-2,y-2]],'#ffefb4','#ad7758');
+// Let the enemy's eyes and the staff stay visible through the parry beat.
+// The overhead glint moves to the outer ear in close, vertical combat.
+export function catchMark(c,at,top,hero){
+ const x=(at.x+.5)*32,y=top+1;
+ const dx=(at.x-hero.x)*32,feet=(hero.y+.88)*32;
+ const beside=Math.abs(dx)<26&&y+7>feet-51&&y-7<feet;
+ c.save();c.translate(x+(beside?(dx<0?-27:27):0),y+(beside?26:0));
+ for(const side of [-1,1]){
+  c.save();c.scale(side,1);
+  c.beginPath();c.moveTo(8,-2.6);c.quadraticCurveTo(7,-.5,5.4,0);c.quadraticCurveTo(7,.5,8,2.6);
+  c.lineCap='round';c.lineJoin='round';c.lineWidth=3;c.strokeStyle=honey[0];c.stroke();
+  c.lineWidth=1.3;c.strokeStyle=honey[2];c.stroke();c.restore();
+ }
+ glint(c,0,0,6,honey);c.restore();
 }
 export function tumblePose(c,e,at,t,quiet){
  if(e.phase!=='tumble'||quiet)return;

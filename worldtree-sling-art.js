@@ -63,10 +63,17 @@ export function incomingHit(c,e,age,quiet){
  // A strike coming from the north clears the top of the head. At other
  // angles hug the shoulder or boot instead of rotating across the face.
  const r=16+v*3+14*Math.max(0,-Math.sin(a));
- c.beginPath();c.moveTo(r-4,-14);c.quadraticCurveTo(r+8,0,r-4,14);
- c.quadraticCurveTo(r+2,0,r-4,-14);wash(c,rose[1],rose[0],1);
- for(const s of [-1,1])flick(c,r+2,s*6,5,s*5,1.5,rose[2],rose[0],.86);
- flick(c,r+5,0,8-u*5,0,1.8,rose[1],rose[0],.86);
+ // Keep a single point of contact. The two edges peel away from it
+ // instead of three separate spikes hovering along the player's foot.
+ const arc=quiet?13:6+11*out(u/.66);
+ for(const side of [-1,1]){
+  c.save();c.scale(1,side);
+  c.beginPath();c.moveTo(r-2,0);
+  c.quadraticCurveTo(r-1,arc*.5,r-6,arc);
+  c.quadraticCurveTo(r+3,arc*.55,r+2,0);
+  c.closePath();wash(c,rose[1],rose[0],.87);c.restore();
+ }
+ glint(c,r+.5,0,quiet?4:2+5*(1-u)**2,rose,.18);
  c.restore();
 }
 export function slingImpact(c,e,age,quiet=false){
