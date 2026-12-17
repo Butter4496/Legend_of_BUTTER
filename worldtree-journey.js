@@ -1125,7 +1125,7 @@ function combatInput(s,repeat){
  }
  // Repeat on the same simulation beat at 30 and 60 Hz. Never overwrite a
  // deliberate turn, tool, dash, hook or landing follow with an extra swing.
- if(repeat&&!s.buffer&&!s.finisher&&!s.hook&&!s.glide&&!s.motion?.dash&&!s.motion?.exit&&
+ if(repeat&&s.clock>=s.recoveryUntil&&!s.buffer&&!s.finisher&&!s.hook&&!s.glide&&!s.motion?.dash&&!s.motion?.exit&&
     !s.motion?.rushStop&&!s.dashLeft&&!s.leap&&s.clock+1e-8>=s.attackReady)attack(s);
 }
 export function tick(s,elapsed,held=null,repeat=false){
@@ -1134,6 +1134,14 @@ export function tick(s,elapsed,held=null,repeat=false){
  let left=Math.max(0,Math.min(.12,elapsed));
  while(left>1e-8){
   if(s.finisher){const dt=Math.min(left,Math.max(1e-8,finisherBeat(s)));advanceClock(s,dt);left-=dt;continue;}
+  // Defeat clears old holds. A fresh held direction should lead the first
+  // swing on standing up, even on a frame spanning the end of recovery.
+  if(s.clock<s.recoveryUntil&&(held||repeat)&&!s.buffer){
+   const dt=Math.min(left,s.recoveryUntil-s.clock);
+   advanceClock(s,dt);left-=dt;
+   if(held&&s.clock>=s.recoveryUntil)pressDirection(s,held);
+   continue;
+  }
   combatInput(s,repeat);
   if(!s.motion){
    if(s.leap&&!s.dashLeft){returnLanding(s,position(s),s.leap,s.dashFace);continue;}

@@ -627,14 +627,16 @@ function act(command){
  refresh();cv.focus({preventScroll:true});
 }
 function begin(id,face){
- if((!ready&&!acrossRoom)||document.hidden||book.open||intro.open||quick.isOpen()||pantry.isOpen()||ready&&s.clock<s.recoveryUntil||held.get(id)===face)return;
+ if((!ready&&!acrossRoom)||document.hidden||book.open||intro.open||quick.isOpen()||pantry.isOpen()||held.get(id)===face)return;
  const previous=[...held.values()].at(-1);
  held.delete(id);held.set(id,face);
  if(!ready)return;
- if(!travel.active&&previous!==face)pressDirection(s,face,id);refresh();
+ if(!travel.active&&s.clock>=s.recoveryUntil&&previous!==face)pressDirection(s,face,id);refresh();
 }
 function beginAttack(id){
- if(travel.active||(!ready&&!acrossRoom)||document.hidden||book.open||intro.open||quick.isOpen()||pantry.isOpen()||ready&&s.clock<s.recoveryUntil||firing.has(id))return;
+ // A new hold can begin during recovery or the arrival animation. act()
+ // still rejects taps until playable, and lifting the finger stops the hold.
+ if((!ready&&!acrossRoom)||document.hidden||book.open||intro.open||quick.isOpen()||pantry.isOpen()||firing.has(id))return;
  const first=firing.size===0;firing.add(id);if(ready&&first)act('attack');
 }
 function resume(){

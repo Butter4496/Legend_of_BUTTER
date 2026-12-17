@@ -86,3 +86,21 @@ test('a later equipment change, empty pouch or scene exit cannot release a stale
   assert.equal(events('shot').length,0);assert.equal(s.purse.stones,stock);
  }
 });
+
+test('new holds during the stand-up animation resume together in the held direction, released ones expire',()=>{
+ for(const dt of frames)for(const release of [false,true]){
+  const s=game({...structuredClone(first),hp:1});
+  for(let i=0;i<4/dt&&!s.recoveryUntil;i++)tick(s,dt);
+  assert.ok(s.recoveryUntil>s.clock+.35);
+  const origin={...s.p},ready=s.recoveryUntil;
+  while(s.clock<ready-.15)tick(s,Math.min(dt,ready-.14-s.clock),'left',true);
+  assert.equal(s.motion,null);assert.equal(s.melee,null);assert.deepEqual(s.p,origin);
+  while(s.clock<ready+.2)tick(s,dt,release?null:'left',!release);
+  const swing=s.events.find(e=>e.type==='staffWind');
+  if(release){assert.equal(swing,undefined);assert.deepEqual(s.p,origin);}
+  else{
+   assert.equal(swing.face,'left');close(swing.t,ready);
+   assert.equal(s.p.x,origin.x-1);assert.equal(s.p.y,origin.y);
+  }
+ }
+});
