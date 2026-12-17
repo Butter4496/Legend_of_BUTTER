@@ -15,6 +15,24 @@ async function point(page,selector,mobile){
 async function run(browser){
  for(const device of ['phone','short','keyboard']){
   const mobile=device!=='keyboard';
+  await check(browser,device,null,async({page,until,tap,read})=>{
+   await point(page,'#skip',mobile);await until(200);
+   await tap(200,'right',350);await tap(650,'left',650);await tap(1400,'up');
+   await until(1610);
+   const button=page.locator('#inspect');
+   assert.match(await button.textContent(),/겨우살이에게 지팡이 받기/);
+   if(mobile)assert.equal((await button.boundingBox()).height,48);
+   // The head is in the centre of the path, above Butter's back. These
+   // are screen points from the actual G view, not a game-state hook.
+   const {width,height}=page.viewportSize(),x=width/2,y=height/2-(device==='phone'?94:29);
+   const click=(x,y)=>mobile?page.touchscreen.tap(x,y):page.mouse.click(x,y);
+   await click(x+95,y);await until(1710);assert.ok(!(await read()).equipped);
+   await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x+45,y);
+   await page.mouse.move(x,y);await page.mouse.up();await until(1810);
+   assert.ok(!(await read()).equipped);
+   await click(x,y);await until(2100);assert.equal((await read()).equipped,'staff');
+  });
+  console.log(device,'direct pickup, drag cancellation and blank tap OK');
   await check(browser,device,first,async({tap,counter,until,read,page})=>{
    // Turn back to the right. The lookout now charges across our facing.
    await tap(0,'left');await tap(210,'right');await until(1225);

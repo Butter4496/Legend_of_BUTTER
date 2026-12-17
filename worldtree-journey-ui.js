@@ -34,6 +34,7 @@ import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-wor
 import {createArtLibrary,renderer,atlas,regionStamp,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=vault360';
 import {screenDensity} from './worldtree-render-density.js?v=quality314';
 import {musicFrame,binderySound,prepareSound,unlockSound,attuneSound,toolSound,slingSound,combatSound,foeSound,ropeSound,clothSound,glassSound,rootSound,mineSound,stoneSound,patrolSound,phialSound,passSound,thornSound} from './worldtree-sound.js?v=weave339';
+import {bindFieldPress,fieldHitTarget} from './worldtree-field-press.js?v=field387';
 import {secondaryButtons} from './worldtree-secondary-press.js?v=touchflow102';
 import {contactPause} from './worldtree-finisher.js?v=weave339';
 import {finisherBearing} from './worldtree-finisher-art.js?v=bounce356';
@@ -234,8 +235,13 @@ const describeControl=(element,text)=>{
 };
 const inputDevice=kind=>{if(document.body.dataset.inputDevice!==kind)document.body.dataset.inputDevice=kind;};
 addEventListener('pointerdown',()=>inputDevice('pointer'),true);
+const resetFieldPress=bindFieldPress(cv,$('inspect'),(x,y)=>{
+ if(!ready||travel.active||book.open||intro.open||quick.isOpen()||pantry.isOpen())return null;
+ return fieldHitTarget(s,nearby(s),draw.view,x,y);
+},()=>act('inspect'));
 let acrossRoom=false;
 function clear({keepHeld=false}={}){
+ resetFieldPress();
  const pointers=new Set([...captured,...held.keys(),...firing].filter(id=>typeof id==='number'));
  const kept=touchControls?.reset({keepHeld})??new Set();
  acrossRoom=keepHeld;
@@ -354,6 +360,7 @@ function refresh(){
   if(boss.getAttribute('aria-label')!==name){boss.querySelector('span').textContent=name;boss.setAttribute('aria-label',name);}
  }
  const inspect=$('inspect');reflect(inspect,'hidden',!o||pantry.isOpen()||!!bossWhisperId(s));
+ if((inspect.hidden||s.motion)&&(inspect.dataset.direct||cv.style.cursor))resetFieldPress();
  if(o){
   let label=freightActionLabel(s,o)??sumpActionLabel(s,o);
   if(o.kind==='mistletoe'&&!has(s,'staff'))label='겨우살이에게 지팡이 받기';
