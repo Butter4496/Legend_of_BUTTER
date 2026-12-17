@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {check}=require('./playtest-worldtree-g385.cjs');
-const {first}=require('../test/fixtures/worldtree-g367-effects.json');
+const {first,glass2}=require('../test/fixtures/worldtree-g367-effects.json');
 const {ward2}=require('./worldtree-offline/scenes.json');
 
 async function point(page,selector,mobile){
@@ -31,6 +31,11 @@ async function run(browser){
    await page.mouse.move(x,y);await page.mouse.up();await until(1810);
    assert.ok(!(await read()).equipped);
    await click(x,y);await until(2100);assert.equal((await read()).equipped,'staff');
+   if(device==='phone'){
+    await page.setViewportSize({width:390,height:351});await until(2250);
+    const r=await button.boundingBox(),controls=await page.locator('.thumb').boundingBox();
+    assert.ok(r.height<=66&&r.y+r.height<controls.y);
+   }
   });
   console.log(device,'direct pickup, drag cancellation and blank tap OK');
   await check(browser,device,first,async({tap,counter,until,read,page})=>{
@@ -65,12 +70,43 @@ async function run(browser){
    assert.equal((await read()).previous,'rope');
    assert.equal(await page.locator('#quickGear').isVisible(),false);
    await point(page,'#swap',mobile);await until(700);
+   assert.equal(await page.locator('#quickChoices [data-relic=rope] small').innerText(),'당기기');
+   assert.ok(await page.locator('#quickGear').evaluate(el=>el.clientWidth===el.scrollWidth&&el.clientHeight===el.scrollHeight));
    await point(page,'#quickChoices [data-relic=bow]',mobile);await until(850);
    assert.equal((await read()).equipped,'bow');
    if(mobile)assert.equal(await page.locator('#thumbUse span').innerText(),'활');
+   await point(page,'#journal',mobile);await until(950);
+   await point(page,'[aria-controls=keys]',mobile);await until(1050);
+   const visible=await page.locator('#keys [data-device][aria-pressed=true]').getAttribute('data-device');
+   assert.equal(visible,mobile?'touch':'keyboard');
+   assert.ok(await page.locator('#keys').evaluate(panel=>{
+    const {top,bottom}=panel.getBoundingClientRect();
+    return ['sound','music'].every(id=>{
+     const box=document.getElementById(id).getBoundingClientRect();
+     return box.top>=top&&box.bottom<=bottom;
+    });
+   }));
+   const audio=page.locator('#sound');
+   await point(page,'#sound',mobile);assert.equal(await audio.getAttribute('aria-pressed'),'false');
+   await point(page,'#sound',mobile);assert.equal(await audio.getAttribute('aria-pressed'),'true');
+   await point(page,'[data-device=gamepad]',mobile);
+   assert.match(await page.locator('#keys dl').innerText(),/오른쪽 스틱/);
+   await point(page,'#closeBook',mobile);await until(1200);
+   assert.equal((await read()).equipped,'bow');
   });
   console.log(device,'side-facing dodge, loot count, one-tap swap, reload and equipment tray OK');
  }
+ await check(browser,'short',glass2,async({page,until})=>{
+  await point(page,'#swap',true);await until(150);
+  const row=()=>page.locator('#quickChoices button').evaluateAll(keys=>new Set(keys.map(b=>b.offsetTop)).size);
+  assert.equal(await row(),1);
+  await page.setViewportSize({width:420,height:351});await until(350);
+  assert.equal(await row(),2);
+  assert.ok(await page.locator('#quickGear').evaluate(g=>g.clientWidth===g.scrollWidth&&g.clientHeight===g.scrollHeight));
+  await point(page,'#quickChoices [data-relic=crown]',true);await until(500);
+  assert.equal(await page.locator('#quickGear').isVisible(),false);
+ });
+ console.log('six tools fit after resizing into a narrow window');
 }
 if(require.main===module)(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined});

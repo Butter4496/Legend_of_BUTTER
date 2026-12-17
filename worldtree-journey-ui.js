@@ -20,7 +20,8 @@ import {freightActionLabel} from './worldtree-freight-status.js?v=gather341';
 import {scoreFor} from './worldtree-score.js?v=audio232';
 import {chapterMemory,winterReply} from './worldtree-return.js?v=voices189';
 import {notebookSeal} from './worldtree-waymark-art.js?v=vault360';
-import {quickGear} from './worldtree-quick-gear.js?v=gather341';
+import {quickGear} from './worldtree-quick-gear.js?v=field387';
+import {controlGuide} from './worldtree-control-guide.js?v=field387';
 import {bindTouchControls} from './worldtree-touch.js?v=weave339';
 import {pantryShop} from './worldtree-pantry.js?v=gather341';
 import {breadHealing,breadCount,breadCapacity} from './worldtree-journey-forage.js?v=gather341';
@@ -448,10 +449,12 @@ function refresh(){
  notices.show(s,fighting?'':text,paused||!!fighting||returning?.after<.11);
  speech.say(s,fighting?dialogue:text,paused,fighting&&!spoken&&voice?voice:{});
 }
+const showControls=controlGuide($('keys'));
 function selectTab(i,focus=false){
  tabIndex=(i+tabs.length)%tabs.length;
  tabs.forEach((button,n)=>{const active=n===tabIndex;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;$(button.getAttribute('aria-controls')).hidden=!active;});
  if(tabIndex===1)maps.show();
+ if(!$('keys').hidden)showControls(document.body.dataset.inputDevice);
  if(tabs[tabIndex].getAttribute('aria-controls')==='pack'&&!art.studies){
   art.ensureStudies().then(loaded=>{if(loaded&&book.open&&!$('pack').hidden)illustrateTreasure($('study'),art,selectedItem);});
  }

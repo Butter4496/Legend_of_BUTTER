@@ -9,8 +9,8 @@ import {onSlab} from './worldtree-cave.js?v=dungeons293';
 import {freightLift} from './worldtree-mine.js?v=gather341';
 import {crownReturnReady} from './worldtree-crown-return.js?v=weave339';
 import {same} from './worldtree-world.js?v=relic23';
+import {treasureActions} from './worldtree-control-guide.js?v=field387';
 
-const actions={staff:'휘두르기 · X로 불 켜기/끄기',bow:'질주',sword:'기본 공격 교체 · 내려찍기 · 돌추 밀기',rope:'주변 적 모으기 · 발판 고정',shroud:'은신 · 첫 근접 기습 2배',crown:'왕관 세우기'};
 const stoneRest='돌판이 멎었다. 모래가 눌린 자리에 납작한 돌이 드러났다. 내려서 걸을 수 있다.';
 const freightRising='저울의 추가 내려가며 승강기의 철창을 끌어올리고 있다.';
 const crownRaised='버터가 왕관의 보석을 세웠다. 방향으로 빛을 겨누고 X로 내릴 수 있다.';
@@ -136,12 +136,11 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
   if(!note&&!text.trim())note=crownPulseNote(s);
   activeGift=false;
   if(gift&&s.clock-gift.at>=.25){
-   const item=relic(gift.id),remedy=s.owned.includes(item.remedy)?relic(item.remedy):null;
-   note={kind:'treasure',icon:gift.id,title:(compactFeedback?.matches?item.short:item.name)+' 획득',body:actions[gift.id],key:gift.id==='staff'||gift.id==='sword'&&s.dungeons?'Z':'X',detail:remedy?'부작용 상쇄 · '+remedy.short:''};
-   const shortcut=gift.id==='bow'&&quickBowHint();
-   if(shortcut)note.key=shortcut;
-   const labels=controlLabels();
-   if(labels?.Z==='공격'&&s.owned.length>1)note.detail+=(note.detail?' · ':'')+labels.X+' 길게: 보물 선택';
+   const item=relic(gift.id),hint=treasureActions[gift.id];
+   const primary=gift.id==='staff'||gift.id==='sword'&&s.dungeons;
+   const key=primary?'Z':(gift.id==='bow'&&quickBowHint())||'X';
+   note={kind:'treasure',icon:gift.id,title:(compactFeedback?.matches?item.short:item.name)+' 획득',
+    key,body:hint.action,detail:hint.detail};
    activeGift=true;
   }
   const upgrade=s.events.findLast(e=>e.type==='treasureUpgrade'&&s.clock-e.t<5);

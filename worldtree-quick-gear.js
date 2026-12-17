@@ -1,3 +1,4 @@
+import {treasureActions} from './worldtree-control-guide.js?v=field387';
 import {TREASURES,relic} from './worldtree-journey-world.js?v=gather341';
 
 export function quickGear({dialog,trigger,choices,close,icon,state,canOpen,pause,resume,wear}){
@@ -21,8 +22,13 @@ export function quickGear({dialog,trigger,choices,close,icon,state,canOpen,pause
  }
  function place(){
   if(!dialog.open)return;
-  columns=matchMedia('(any-pointer:coarse)').matches&&innerHeight<=420&&innerWidth>=420?state().owned.length:Math.min(3,state().owned.length);
+  const count=state().owned.length;
+  columns=matchMedia('(any-pointer:coarse)').matches&&innerHeight<=420?count:Math.min(3,count);
   choices.style.setProperty('--columns',columns);
+  if(columns>3&&choices.scrollWidth>choices.clientWidth){
+   columns=3;
+   choices.style.setProperty('--columns',columns);
+  }
   const r=origin.getBoundingClientRect(),box=dialog.getBoundingClientRect(),gap=7;
   const x=Math.max(gap,Math.min(innerWidth-box.width-gap,r.right-box.width*.62));
   const y=Math.max(gap,Math.min(innerHeight-box.height-gap,origin===trigger?r.bottom+6:r.top-box.height-8));
@@ -33,9 +39,10 @@ export function quickGear({dialog,trigger,choices,close,icon,state,canOpen,pause
   choices.replaceChildren(...s.owned.map(id=>{
    const item=relic(id),b=document.createElement('button'),cv=document.createElement('canvas'),label=document.createElement('span'),key=document.createElement('kbd');
    cv.width=cv.height=40;cv.setAttribute('aria-hidden','true');icon(cv,id);
-   b.type='button';b.dataset.relic=id;b.setAttribute('aria-pressed',String(id===s.equipped));b.setAttribute('aria-label',item.name+(id===s.equipped?' · 장착 중':' 장착'));
+   const hint=document.createElement('small');hint.textContent=treasureActions[id].short;
+   b.type='button';b.dataset.relic=id;b.setAttribute('aria-pressed',String(id===s.equipped));b.setAttribute('aria-label',item.name+' · '+hint.textContent+(id===s.equipped?' · 장착 중':' 장착'));
    label.textContent=item.short+(s.upgrades?.has(id)?' +':'');key.textContent=String(TREASURES.indexOf(item)+1);key.setAttribute('aria-hidden','true');
-   b.append(cv,label,key);
+   b.append(cv,label,hint,key);
    b.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();closeTray(id);};
    b.onclick=e=>{if(e.detail===0)closeTray(id);};b.onfocus=()=>select(id,false);return b;
   }));

@@ -112,3 +112,44 @@
 @media(any-pointer:coarse) and (max-height:480px) and (min-aspect-ratio:1/1) {
  #inspect {max-width:calc(100% - var(--left) - var(--right) - 316px);font-size:15px;padding:6px 10px}
 }
+
+/* When the two thumb areas nearly meet, stack the prompt under START.
+   Keep the action itself legible even in a split-screen browser. */
+@media(any-pointer:coarse) and (max-height:480px) and (min-aspect-ratio:1/1) and (max-width:489px) {
+ #inspect {
+  inset:calc(var(--top) + 54px) var(--right) auto auto;transform:none;
+  max-width:calc(100% - var(--left) - var(--right) - 162px);
+ }
+ main:has(#snack:not([hidden])) #inspect {max-width:calc(100% - var(--left) - var(--right) - 216px)}
+ #inspect:has(span:not(:empty)) kbd {display:none}
+}
+
+/* Keep the gesture target large enough for a fingertip even on the short
+   landscape tray. A verb under each name also distinguishes bow and sling. */
+#quickChoices {grid-template-columns:repeat(var(--columns,3),minmax(65px,1fr))}
+#quickChoices canvas {image-rendering:auto}
+#quickChoices button {min-width:65px;min-height:74px;padding:4px 5px 6px}
+#quickChoices small {color:#77594c;font:12px/1.15 pop,sans-serif;white-space:nowrap}
+#quickChoices [aria-pressed=true] small {color:#365945}
+#quickClose {min-width:44px;min-height:44px}
+#keys .controlHead,#keys .controlHead div {display:flex;gap:5px}
+#keys .controlHead {justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+#keys .controlHead button {flex:auto;margin:0;min-height:44px;padding-inline:10px}
+#keys button[data-device][aria-pressed=true] {color:#fff9dd;background:var(--reed);border-color:#375548}
+#keys :is(#music,#sound)[aria-pressed=true] {background:#e0edce;color:#355541;border-color:#a4b481}
+#keys dl {
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;
+ margin:4px 0 14px;font-size:15px;
+}
+#keys dl>div {display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid #d7b98377;padding:7px 0}
+#keys dt {color:var(--reed);flex:none}
+#keys dd {margin:0;text-align:right;word-break:keep-all;line-height:1.4}
+#keys details {border-top:1px solid #dab784}
+#keys summary {cursor:pointer;padding:12px 2px;line-height:1.5;color:#60423d}
+#keys details[open] summary {color:var(--reed)}
+#keys details p {margin:0 4px 10px;word-break:keep-all;line-height:1.65}
+@media(max-width:570px) {
+ #keys .controlHead div {width:100%}
+ #keys dl {grid-template-columns:1fr}
+ #keys .controlHead button {padding-inline:5px}
+}
