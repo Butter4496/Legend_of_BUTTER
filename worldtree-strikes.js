@@ -3,6 +3,14 @@ import {firstCover} from './worldtree-patrol.js?v=volley252';
 import {catchesRush,facesRush} from './worldtree-rebound.js?v=gale327';
 
 export const STAFF={wind:.12,active:.21,duration:.34,recovery:.43,reach:1.42,contactHold:.07,handoff:.04};
+// A previous blow may still have a glint on screen. Only use the
+// contact belonging to this swing, including when it is cancelled.
+export function guardContactTime(events,swing){
+ if(!swing.hit)return;
+ return events?.findLast(e=>e.t>=swing.start+STAFF.wind-1e-8&&
+  (e.type==='guardHit'||e.type==='relicDeflect'||e.type==='urosShield'))?.t;
+}
+
 export const SLING_RECOVERY=.85;
 export const SLING_POSE_DURATION=.22;
 const COUNTER_EARLY=.20,COUNTER_LATE=.10;

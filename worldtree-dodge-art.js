@@ -5,8 +5,8 @@ import {glint,honey,wash,unit} from './worldtree-effect-ink.js?v=ink368';
 const cool=['#425875','#8ac6de','#eeffff'];
 const ease=u=>u*u*(3-2*u);
 
-// Displace the complete drawing and held item together. The shadow stays
-// at the feet, and even an immediate counter is planted by real contact.
+// G cels carry the weight transfer. Keep the legacy transform available
+// for the original sheets when the optional page is unavailable.
 export function dodgePose(s,quiet){
  const d=s.dodge;
  if(!d||s.finisher||s.hook||s.motion?.dash||s.worn||s.leap||s.glide||s.clock<s.secretCaughtUntil)return null;
@@ -42,11 +42,10 @@ export function dodgeWake(c,x,y,pose,quiet){
 
 export function dodgeGlint(c,x,y,pose,quiet){
  const {hit,side}=pose;
- if(hit>=.32)return;
- const u=unit(hit/.32);
- c.save();c.translate(x+side*(quiet?25:24+5*u),y-(quiet?31:27+7*u));
+ if(hit>=.19)return;
+ const u=unit(hit/.19);
+ c.save();c.translate(x+side*(quiet?23:22+3*u),y-(quiet?21:20+4*u));
  c.globalAlpha*=1-ease(unit((u-.36)/.64));
- glint(c,0,0,quiet?5.6:6.4+.95*Math.sin(Math.PI*2*u),honey,.11);
- glint(c,-5*side,5,2.6,honey,-.18);
+ glint(c,0,0,quiet?4.4:4.7+.7*Math.sin(Math.PI*2*u),honey,.11);
  c.restore();
 }

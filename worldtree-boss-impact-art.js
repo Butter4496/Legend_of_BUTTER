@@ -20,12 +20,15 @@ function guard(c,x,y,dx,dy,u,quiet,chip){
  c.restore();
 }
 
-export function bossImpact(c,e,age,quiet=false){
+export function bossImpact(c,e,age,quiet=false,answered=false){
  const kind=bossHitKind(e),blocked=e.type==='relicDeflect'||e.type==='urosShield';
  if(!kind&&!blocked||age<0||age>=(blocked?.18:kind==='chip'?.21:.32))return;
  const scale=bossScale(e.id??(e.type==='urosHit'||e.type==='urosShield'?'uros':'staff'));
  const [dx,dy]=DIRECTIONS[e.face??'down'],cx=(e.at.x+.5)*32,feet=(e.at.y+.88)*32;
- const x=cx-dx*12,y=feet-14*scale-dy*7;
+ // A counter aims at the centre of the guard with the head of the
+ // weapon. Keep the rim on the defender, off the lunging hero's eyes.
+ const close=answered&&(blocked||kind==='chip');
+ const x=cx-dx*(close?4:12),y=feet-(close?12:14)*scale-dy*7;
  if(blocked){
   guard(c,x,y,dx,dy,age/.18,quiet,false);
   parry(c,x-2*dx,y-2*dy,dx,dy,age/.18,quiet);return;

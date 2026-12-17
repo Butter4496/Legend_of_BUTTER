@@ -1,3 +1,5 @@
+import {actionCell,actionColumns} from './worldtree-action-cels.js?v=foot386';
+import {advancingCel} from './worldtree-swing-steps.js?v=swing369';
 import {hands,walkingPosture} from './worldtree-butter-model.js?v=bounce356';
 import {butterFrame,drawButter} from './worldtree-sprites.js?v=bounce356';
 import {drawEquipped} from './worldtree-butter-equipment.js?v=bounce356';
@@ -39,7 +41,8 @@ function item(c,art,id,design,behind){
 }
 function crown(c,art,frame,face,focus){
  const side=face==='left'||face==='right';
- const gait=walkingPosture(side,frame.pose,art.butterLayout.design,frame.sample);
+ const gait=frame.stance?{x:frame.stance.lean,y:frame.stance.dip,tilt:frame.stance.tilt}:
+  walkingPosture(side,frame.pose,art.butterLayout.design,frame.sample);
  const sign=face==='right'?1:-1;
  const k=art.studies?.naturalWidth===768?2:1;
  const width=side?42:60;
@@ -55,15 +58,20 @@ function crown(c,art,frame,face,focus){
 }
 export function drawCarry(c,art,x,y,face,clock,options,id,pose){
  if(id==='staff')return drawEquipped(c,art,x,y,face,clock,options,id);
- const layout=art.butterLayout;
+ const cel=options.slipCel;
+ const stance=cel!=null&&art.action?actionCell(face,cel):null;
+ const layout=stance?{...art.butterLayout,columns:actionColumns,frames:null,sourceRow:stance.row}:art.butterLayout;
  const opts={...options,sourceLayout:layout};
  const frame=butterFrame(x,y,clock,opts);
- if(pose!=null)frame.pose=pose;
- const body=()=>drawButter(c,art.butter,x,y,face,clock,opts,frame);
+ if(stance){frame.pose=stance.col;frame.stance=stance.body;}
+ else if(pose!=null)frame.pose=pose;
+ const walking=stance&&options.swingStep!=null?
+  advancingCel(art,'action',face,cel,frame,layout,options.swingStep):null;
+ const body=()=>drawButter(c,walking??(stance?art.action:art.butter),x,y,face,clock,opts,frame);
  if(!id)return body();
  const {left,top,width,height}=frame;
  const sx=width/layout.cell,sy=height/layout.height;
- const hand=hands(face,frame.pose,layout.design,frame.sample);
+ const hand=stance??hands(face,frame.pose,layout.design,frame.sample);
  const behind=face==='up'&&id!=='crown';
  if(!behind)body();
  c.save();c.translate(left,top);c.scale(sx,sy);
@@ -76,7 +84,7 @@ export function drawCarry(c,art,x,y,face,clock,options,id,pose){
   const sway=pose==null&&!options.quiet?Math.sin(phase-.55)*(options.walkWeight??0)*swing+.023*Math.sin(clock*3.1):0;
   c.translate(hand.x,hand.y);
   if(face==='down'||face==='left')c.scale(-1,1);
-  c.rotate(pose==null?tilt+sway:0);
+  c.rotate(stance?tilt+(Math.abs(stance.angle)-.68)*.6:pose==null?tilt+sway:0);
   if(pose==null&&options.carryScale!=null)c.scale(options.carryScale,options.carryScale);
   item(c,art,id,layout.design,behind);
  }

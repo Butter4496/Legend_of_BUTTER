@@ -1,3 +1,4 @@
+import {actionCount,actionColumns,actionSteps} from './worldtree-action-cels.js?v=foot386';
 import {markNative,nativeCast,offersSword} from './worldtree-native-cast.js?v=cast382';
 import {RELIC_DUNGEONS} from './worldtree-relic-dungeons.js?v=weave339';
 import {inTransit,delivered,flaskStatus} from './worldtree-relief.js?v=dungeons293';
@@ -88,7 +89,7 @@ async function imageAt(path,attempt,priority){
   return img;
  }finally{clearTimeout(timer);}
 }
-// Retain the two alternate movement sheets at native size. A decoded <img>
+// Retain the alternate movement sheets at native size. A decoded <img>
 // can be evicted before the first step or swing, stalling that input frame.
 async function actionSheet(sheet){
  if(!globalThis.createImageBitmap)return sheet;
@@ -104,7 +105,8 @@ function actorSheets(design){
   butter:design?'worldtree-plush/swish357/'+design+'.png':paths.butter,
   stroke:design?'worldtree-plush/grip352/swing/'+design+'.png':'worldtree-plush/arc351/butter.png',
   steps:design&&'worldtree-plush/swish357/steps/'+design+'.png',
-  passing:'worldtree-plush/swing369/G.png',swingSteps:'worldtree-plush/swing369/G-steps.webp'
+  passing:'worldtree-plush/swing369/G.png',swingSteps:'worldtree-plush/swing369/G-steps.webp',
+  action:'worldtree-plush/action386/G.webp',actionSteps:'worldtree-plush/action386/G-steps.webp'
  };
 }
 // The offline edition needs every room, including rooms never opened online.
@@ -114,7 +116,7 @@ export function gArtPaths(){
 export function createArtLibrary(look){
  const design=look==='G'||look==='K'?look:null;
  const extras=design?['eliasAtlas','stroke','steps']:['eliasAtlas','stroke'];
- if(design==='G')extras.push('passing','swingSteps');
+ if(design==='G')extras.push('passing','swingSteps','action','actionSteps');
  const actorPaths=actorSheets(design);
  const pending=new Map(),attempts=new Map(),warmFailures=new Set(),environmentFailures=new Set();
  const art={uros:null,studies:null,butterLayout:design?{...model01,design}:model01,npcLayout:NATIVE_NPC,staffGripX:20,prepare,prepareAll,warm,ensureStudies:()=>optionalImage('studies'),ensureUros:()=>optionalImage('uros')};
@@ -130,6 +132,8 @@ export function createArtLibrary(look){
     if(key==='stroke'&&(sheet.naturalWidth!==extraCount*model01.cell||sheet.naturalHeight!==model01.height*4))throw Error('Invalid swing atlas');
     if(key==='passing'&&(sheet.naturalWidth!==passCount*model01.cell||sheet.naturalHeight!==model01.height*5))throw Error('Invalid G passing poses');
     if(key==='swingSteps'&&(sheet.naturalWidth!==swingSteps.poses.length*swingSteps.width||sheet.naturalHeight!==swingSteps.height*swingSteps.phases*4))throw Error('Invalid G moving swing');
+    if(key==='action'&&(sheet.naturalWidth!==actionColumns*model01.cell||sheet.naturalHeight!==model01.height*8))throw Error('Invalid G action poses');
+    if(key==='actionSteps'&&(sheet.naturalWidth!==actionCount*actionSteps.width||sheet.naturalHeight!==actionSteps.height*actionSteps.phases*4))throw Error('Invalid G moving action');
     if(Object.hasOwn(nativeCast,key))markNative(sheet,key);
     if(Object.values(BOSS_WALK_SHEETS).includes(key)&&(sheet.naturalWidth!==640||sheet.naturalHeight!==640))throw Error('Invalid boss movement atlas');
     if(key==='combatFx'&&(sheet.naturalWidth!==384||sheet.naturalHeight!==256))throw Error('Invalid combat effects atlas');

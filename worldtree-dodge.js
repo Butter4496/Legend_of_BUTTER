@@ -1,3 +1,5 @@
+import {STAFF,guardContactTime} from './worldtree-strikes.js?v=gale327';
+
 // One evasive hop on the current footing. The move never owns a tile,
 // changes collision, or substitutes for a bow crossing or a puzzle tool.
 export const DODGE={window:.20,landing:.24,cooldown:.95,counter:.46};
@@ -14,8 +16,16 @@ export function dodge(s){
  if(!dodgeState(s).enabled)return false;
  // A deliberate dodge cancels even a raised weapon. Nothing has struck yet
  // in that case. A miss still pays the remainder of the original recovery.
- s.melee=null;s.lastMelee=null;s.buffer=null;
+ // A cancelled swing can still be on screen. Carry its last grip into
+ // the retreat without retaining targets, active attacks or queued input.
+ const m=s.melee;
  s.dodge={start:s.clock,face:s.face,hit:null};
+ if(m&&m.face===s.face&&s.clock-m.start<(m.weapon==='sword'?STAFF.duration:STAFF.recovery)){
+  const guardAt=m.weapon==='staff'||m.sequence?.counter?guardContactTime(s.events,m):undefined;
+  s.dodge.cut={weapon:m.weapon,held:s.equipped,face:m.face,start:m.start,continued:m.continued,guardAt,
+   linkTargets:!!m.linkTargets,sequence:{beat:m.sequence?.beat,counter:m.sequence?.counter}};
+ }
+ s.melee=null;s.lastMelee=null;s.buffer=null;
  s.attackReady=Math.max(s.attackReady,s.clock+DODGE.landing);
  return true;
 }

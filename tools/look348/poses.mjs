@@ -14,8 +14,9 @@ export function paintPose(c,k,v,row,i,hand){
  const two=block||wind||hit||recover;
  const body=hand.body;
  const dy=walk?walk.y:body?body.dip:wind?-4:hit?6:recover?2:hook?[-2,2,3,0][i-9]:block?[0,4,-3,1][i-13]:dash?[4,1,5][i-17]:shoot?[0,-2,1][i-20]:0;
- const dx=walk?walk.x:body?(side?body.lean:Math.round(body.lean*.38)):side?(wind?3:hit?-7:recover?-3:hook?[2,-7,-4,3][i-9]:block?[0,4,5,1][i-13]:dash?-7:shoot?[0,3,1][i-20]:0):0;
- const angle=walk?walk.tilt:body?body.tilt*(side?1:.42):side?(wind?.085:hit?-.15:recover?-.06:dash?-.18:hook?[.04,-.13,-.07,.06][i-9]:block?[0,.04,.13,.06][i-13]:shoot?[0,.055,.015][i-20]:0):0;
+ const accent=body?.feet;
+ const dx=walk?walk.x:accent?body.lean:body?(side?body.lean:Math.round(body.lean*.38)):side?(wind?3:hit?-7:recover?-3:hook?[2,-7,-4,3][i-9]:block?[0,4,5,1][i-13]:dash?-7:shoot?[0,3,1][i-20]:0):0;
+ const angle=walk?walk.tilt:accent?body.tilt:body?body.tilt*(side?1:.42):side?(wind?.085:hit?-.15:recover?-.06:dash?-.18:hook?[.04,-.13,-.07,.06][i-9]:block?[0,.04,.13,.06][i-13]:shoot?[0,.055,.015][i-20]:0):0;
  const ink=k?'#4a2629':'#673634',skin='#ffede4',edge=k?2.3:1.8;
  const line=(d,color,width)=>{c.strokeStyle=color;c.lineWidth=width;c.stroke(new Path2D(d));};
  const fill=(d,color)=>{c.fillStyle=color;c.fill(new Path2D(d));};
@@ -32,7 +33,10 @@ export function paintPose(c,k,v,row,i,hand){
   // their roots as in the front view makes crossed legs on every other step.
   const x=84+sign*(side?(stride?4-3.3*stride.weight:4):7)+dx,y=hip+dy-3;
   let toe=84+sign*(side?(lunge?16:6):(lunge?13:8)),lift=0,bend=0;
-  if(body&&!stride)toe=84+sign*body.stance*(side?1:.8);
+  if(accent&&!stride){
+   const n=sign<0?0:1;
+   toe=84+accent[n];lift=accent[n+2];bend=side?-Math.min(6,Math.max(0,dy*.62+lift*.42)):sign*lift*.21;
+  }else if(body&&!stride)toe=84+sign*body.stance*(side?1:.8);
   else if(stride){
    // A planted boot rolls backwards. The heel tucks under the skirt
    // before the bent knee opens. Opposite feet are half a cycle apart.
@@ -41,7 +45,7 @@ export function paintPose(c,k,v,row,i,hand){
    const heel=[0,0,0,0,0,0,0,0,0,3.8,8.2,11.6,12.8,11.3,7.5,2.9][n];
    const idle=84+sign*(side?6:8);
    const active=side?84+sign*.7+travel*(k?12.4:14.2):84+sign*(8+.8*Math.sin(n*Math.PI/8));
-   toe=idle+(active-idle)*w;
+   toe=idle+(active-idle)*w+(accent?dx:0);
    // The lowered contact stance leaves less room for the trailing heel.
    lift=hand.stride?Math.min(heel,Math.max(0,186-y)):heel*w;
    // The support knee yields on contact. The free knee leads its
@@ -66,13 +70,13 @@ export function paintPose(c,k,v,row,i,hand){
  const walkingLegs=walk||i>=6;
  const flow=()=>{
   c.save();c.translate(84+dx,150+dy);c.rotate(angle);c.translate(-84,-150);
-  const mask=paintFlow(c,k,side,back,walk,ink,edge,fill,line);
+  const mask=paintFlow(c,k,side,back,walk??body.flow,ink,edge,fill,line);
   c.restore();
   return mask;
  };
  // In side and front views the legs occlude the tail. From behind,
  // the tail covers the legs and the long hair covers both shoulders.
- let mask=walk&&!back&&flow();
+ let mask=(walk||body?.flow)&&!back&&flow();
  if(walkingLegs){leg(-1);leg(1);}
  const {x:hx,y:hy,angle:a,d}=hand;
  const px=hx-d*Math.sin(a),py=hy+d*Math.cos(a);
@@ -116,6 +120,7 @@ export function paintPose(c,k,v,row,i,hand){
   walkingArm(arms[1],true);
   mask=flow();
  }
+ if(!walk&&body?.flow&&back)mask=flow();
  if(!walk&&back&&i<17){
   grip(hx,hy,true);
   if(two)grip(px,py,true);
@@ -182,7 +187,9 @@ export function paintPose(c,k,v,row,i,hand){
     oval(x,y,r,3.4,easing?'#ff8a8338':'#ff8a8390');
     if(!easing&&r>4)line('M'+(x-1.5)+' '+(y-.7)+' l-.8 1.4 m3.6 -1.4 l-.8 1.4','#ffddd4',.95);
    }
-  }else if(body?.dip>=8||i===1||hit||i===14||i===21){
+  // A crouch keeps the eyes on the target. Only the old impact poses
+  // close their eyes on the deepest dip.
+  }else if((!accent&&body?.dip>=8)||i===1||hit||i===14||i===21){
    const eyes=side?k?[[72,127,4.5],[87,127,6.5]]:[[78,123,5]]:k?[[74,127,6.8],[94,127,6.8]]:[[75,122,6.4],[94,122,6.4]];
    for(const [x,y,r] of eyes){
     oval(x,y,r,6.9,'#fff4ed');

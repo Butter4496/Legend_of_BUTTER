@@ -1,3 +1,4 @@
+import {sidestep,actionStroke} from './worldtree-action-motion.js?v=foot386';
 import {dodgePose,dodgeWake,dodgeGlint} from './worldtree-dodge-art.js?v=tempo385';
 import {staffCue} from './worldtree-gear-light.js?v=ink368';
 import {groundResponse,swordContact} from './worldtree-device-art.js?v=ink368';
@@ -248,11 +249,14 @@ function object(c,s,art,o,quiet,lead,p){
  scenery(c,art,o.kind,x,y,o.sceneryScale??1);
 }
 
-function butter(c,s,art,p,quiet,offered,flight,props,cart){
+function butter(c,s,art,p,quiet,offered,flight,props,cart,foreground){
  const airborne=flight?.active&&flight.after<0;
  const slip=!offered&&!flight?.active&&dodgePose(s,quiet);
  const age=s.clock-s.shotAt,shooting=age<SLING_POSE_DURATION&&(!slip||s.shotAt>s.dodge.start),casting=s.clock-s.castAt<.23,tool=relicUseTool(s);
  const swing=visibleMelee(s);
+ const keyed=art.butterLayout.design==='G'&&art.action&&(!s.motion||art.actionSteps);
+ const footwork=keyed&&!s.hook&&!s.tether;
+ const planted=footwork&&slip;
  const face=s.finisher?.face??swing?.face??(shooting?s.slingFace:s.face);
  const [aimX,aimY]=DIRECTIONS[face],kick=shooting?slingRecoil(age)*(quiet?.25:1):0;
  const ground=groundPixel(p),air=leapHeight(s,p)+(flight?.lift??0),x=ground.x-aimX*kick,y=ground.y+HERO_PLANT-aimY*kick-air;
@@ -261,12 +265,12 @@ function butter(c,s,art,p,quiet,offered,flight,props,cart){
   const phase=(DASH_TILES-1-s.dashLeft+(s.clock-s.motion.start)/s.motion.duration)/DASH_TILES;
   rushWake(c,x,y,s.motion.face,phase,quiet);
  }
- heroGroundShadow(c,ground.x,ground.y,s.finisher?finisherPose(s.finisher,s.clock).lift+air:air+(slip?.lift??0));
+ heroGroundShadow(c,ground.x,ground.y,s.finisher?finisherPose(s.finisher,s.clock).lift+air:air+(planted?0:slip?.lift??0));
  if(slip)dodgeWake(c,ground.x,ground.y,slip,quiet);
  const stride=gait(s);
  const step=!airborne&&butterWalk(s,stride,!!(art.swingSteps&&art.passing&&art.stroke));
  c.save();
- if(slip){c.translate(x+slip.x,y-slip.lift);c.rotate(slip.angle);c.translate(-x,-y);}
+ if(slip&&!planted){c.translate(x+slip.x,y-slip.lift);c.rotate(slip.angle);c.translate(-x,-y);}
  if(flight?.active)tiltReturningHero(c,x,y,flight);
  if(step){c.translate(x+step.x,y+step.y);c.rotate(step.angle);c.translate(-x,-y);}
  try{
@@ -291,6 +295,18 @@ function butter(c,s,art,p,quiet,offered,flight,props,cart){
    return drawCarry(c,art,x,y,flight.face,s.clock,options,carryItem(s,tool),frames.guard+(flight.braced?1:0));
   }
  }
+ if(planted?.airborne&&!swing&&!shooting){
+  const weapon=s.dodge.cut?.weapon??carryItem(s,tool);
+  const stroke=sidestep(face,weapon,slip.age,s.dodge);
+  options.expression=slip.hit<Infinity?'focus':'brace';
+  options.attack=0;options.moving=true;
+  options.swingStep=step&&!step.settling?step.phase:null;
+  if(weapon!=='staff'&&weapon!=='sword'){
+   options.slipCel=stroke.cel;
+   return drawCarry(c,art,x,y,face,s.clock,options,weapon);
+  }
+  return drawEquipped(c,art,x,y,face,s.clock,{...options,stroke},weapon,stroke.pose);
+ }
  if(slip?.airborne&&!swing&&!shooting&&!s.motion){
   options.expression=slip.hit<Infinity?'focus':'brace';
   options.attack=0;
@@ -307,16 +323,23 @@ function butter(c,s,art,p,quiet,offered,flight,props,cart){
   looseCloth(c,release,at.x,at.y+HERO_PLANT,options.size,quiet);
  }
  const hood=!offered&&!shooting&&!release&&wearingHood(s)?hoodedArt(art):null;
- const special=!offered&&!shooting&&combatCell(s);
- if(special){
+ const special=!offered&&!shooting&&combatCell(s,!!(keyed&&swing?.sequence?.counter&&art.passing&&art.stroke));
+ const shield=keyed&&swing&&special?.action==='guard'&&art.passing&&art.stroke;
+ if(special&&!shield){
   drawEquipped(c,art,x,y,face,s.clock,options,special.action==='guard'?'staff':null,frames[special.action]+special.frame);
   return;
  }
  if(!offered&&swing){
   const dressed=hood??art;
-  const stroke=dressed.passing&&dressed.stroke&&dressed.butterLayout.design==='G'?swingMotion(swing,s.clock,tool):null;
+  const full=dressed.passing&&dressed.stroke&&dressed.butterLayout.design==='G';
+  const boss=s.relicBoss??s.uros;
+  const near=boss?.hp>0&&Math.hypot(boss.p.x-p.x,boss.p.y-p.y)<1.25;
+  const close=near?(aimX?22:face==='up'?16:3):0;
+  const stroke=!full?null:keyed&&!hood?actionStroke(swing,s.clock,tool,s.dodge,special?.contactAt,close):swingMotion(swing,s.clock,tool);
   const pose=stroke?.pose??strokePose(swing,s.clock,!!dressed.stroke);
+  const forward=keyed&&face==='down'&&stroke;
   drawEquipped(c,dressed,x,y,face,s.clock,{...options,stroke,strokeAge:s.clock-swing.start,
+   foreground:forward?foreground:null,
    swingStep:step&&!step.settling?step.phase:null},swing.weapon,pose);
   if(release&&swing.fromShroud)rollHood(c,art,x,y,options,swing,release.fold,pose);
   return;
@@ -564,8 +587,11 @@ export function renderer(canvas,art){
   }
   if(m.relicDungeon&&s.relicBoss)stack.push({y:relicBossPosition(s).y,paint:()=>relicBossArt(c,s,m,art,treasureAt,quiet)});
   const offered=s.clock-s.pickupAt<2&&s.events.findLast(e=>e.type==='acquire'&&!e.stowed&&e.id===s.equipped);
-  let ropePalm;
-  if(!options.hidePlayer)stack.push({y:p.y,paint:()=>{ropePalm=butter(c,s,art,p,quiet,offered,flight,props,aid);}});
+  let ropePalm,toolLayer;
+  if(!options.hidePlayer){
+   stack.push({y:p.y,paint:()=>{ropePalm=butter(c,s,art,p,quiet,offered,flight,props,aid,paint=>{toolLayer=paint;});}});
+   if(s.melee?.face==='down')stack.push({y:p.y+1.42,paint:()=>toolLayer?.()});
+  }
   stack.sort((a,b)=>a.y-b.y);for(const actor of stack)actor.paint();
   if(s.relicBoss)relicDuelAir(c,s,m.relicDungeon,quiet,art);
   // Keep the actionable dash-finish cue above bodies, without an HP display.
@@ -608,7 +634,8 @@ export function renderer(canvas,art){
    }
    if(e.type==='staffSwing')staffExtension(c,e,age,quiet);
    foeImpact(c,e,age,quiet,s.foes);
-   bossImpact(c,e,age,quiet);
+   const answered=art.action&&s.melee?.sequence?.counter&&e.t>=s.melee.start;
+   bossImpact(c,e,age,quiet,answered);
    if(e===offered)acquiredTreasure(c,art,e,p,s.face,age,quiet,treasureAt);
   }
   if(!s.expedition&&!s.motion&&!s.events.some(e=>e.type==='acquire'))toolRubbing(c,art,nearbyToolMark(s),treasureAt,slingshot);

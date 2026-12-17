@@ -1,6 +1,6 @@
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
 import {wearingHood} from './worldtree-hood.js?v=bounce356';
-import {STAFF} from './worldtree-strikes.js?v=gale327';
+import {guardContactTime} from './worldtree-strikes.js?v=gale327';
 import {BUTTER_WORLD_SIZE} from './worldtree-actor-density.js?v=focus187';
 import {bossOpen} from './worldtree-boss-cycles.js?v=weave339';
 
@@ -14,22 +14,21 @@ function cell(action,face,frame){
 function cast(face,age,reach,duration){
  return cell('hook',face,age<reach*.42?0:age<reach?1:age<duration-.06?2:3);
 }
-export function combatCell(s){
+export function combatCell(s,bladeReaction=false){
  const {clock,melee:m,hook:h,face,events}=s;
  if(s.finisher||s.motion?.dash||s.leap||s.glide||wearingHood(s))return null;
  if(h)return cast(h.face,clock-h.start,h.castTime,h.end-h.start);
  if(m){
   const boss=s.relicBoss??s.uros;
-  if(m.weapon!=='staff'||!boss?.hp)return null;
+  if(!boss?.hp||m.weapon!=='staff'&&!(bladeReaction&&m.weapon==='sword'&&m.hit))return null;
   if(!m.hit){
    const near=Math.hypot(boss.p.x-s.p.x,boss.p.y-s.p.y)<2;
    return near&&!bossOpen(boss,clock)?cell('guard',m.face,0):null;
   }
-  const hit=events.findLast(e=>e.t>=m.start+STAFF.wind-1e-8&&
-   (e.type==='guardHit'||e.type==='relicDeflect'||e.type==='urosShield'));
-  if(!hit)return null;
-  const recoil=clock-hit.t;
-  return cell('guard',m.face,recoil<.055?1:recoil<.155?2:3);
+  const contactAt=guardContactTime(events,m);
+  if(contactAt==null)return null;
+  const recoil=clock-contactAt;
+  return {...cell('guard',m.face,recoil<.055?1:recoil<.155?2:3),contactAt};
  }
  if(s.motion)return null;
  const rope=events.findLast(e=>e.type==='throwRope'||e.type==='relicTied');

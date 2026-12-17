@@ -54,6 +54,10 @@ const classic=[
 ];
 export function headTransform(layout,frame,side){
  const {design}=layout;
+ if(frame.stance){
+  const {lean:x,dip:y,tilt}=frame.stance;
+  return {x,y,tilt};
+ }
  // The two strike pages share column numbers, but have different postures.
  const i=frame.pose+(layout.frames===null?layout.poseBase??model01.columns:0);
  const body=strokeBody(i),walk=walkingPosture(side,i,design,frame.sample);
@@ -256,8 +260,8 @@ export function drawExpression(c,mood,layout,frame,row,blink=false,idle=null,str
  if(row===3||layout?.cell!==168||layout.height!==256||typeof Path2D!=='function')return;
  const side=row!==0,{design}=layout,pivot=design?150:130;
  if(!mood&&design!=='G')return;
- const contact=layout.frames===null?!layout.poseBase&&frame.pose===4:
-  frame.pose===frames.staff+1||frame.pose===frames.guard+1||frame.pose===frames.sling+1;
+ const contact=!frame.stance&&(layout.frames===null?!layout.poseBase&&frame.pose===4:
+  frame.pose===frames.staff+1||frame.pose===frames.guard+1||frame.pose===frames.sling+1);
  const sling=design==='G'&&mood==='focus'&&layout.frames&&frame.pose>=frames.sling;
  if(mood==='focus'){
   if(sling)mood=frame.pose===frames.sling?'aim':'wow';

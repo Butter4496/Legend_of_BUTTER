@@ -1,3 +1,4 @@
+import {actionColumns,actionCell} from './worldtree-action-cels.js?v=foot386';
 import {staffPoint,staffLight} from './worldtree-gear-light.js?v=ink368';
 import {STAFF} from './worldtree-strikes.js?v=gale327';
 import {hands,model01,extraCount,passCount,passStart,overhand} from './worldtree-butter-model.js?v=bounce356';
@@ -129,73 +130,106 @@ function ribbon(c,outer,fade,quiet,staff){
 // Both attacks and carry use one complete unarmed cell. Rotate the selected
 // treasure about the palm, leaving the same knuckles in front of its handle.
 export function drawEquipped(c,art,x,y,face,clock,options,weapon,pose){
- const layout=art.butterLayout;
- const back=face==='up'&&options.stroke?overhand.findIndex(([id])=>id===pose):-1;
+ const layout=art.butterLayout,cel=options.stroke?.cel;
+ const stance=cel!=null&&art.action?actionCell(face,cel):null;
+ const back=!stance&&face==='up'&&options.stroke?overhand.findIndex(([id])=>id===pose):-1;
  const passing=art.passing&&(back>=0||pose>=passStart&&pose<passStart+passCount);
  const supplemental=art.stroke&&pose>=extra&&pose<extra+extraCount;
  // Extra page columns 2..5 are attacks too. Never composite walking eyelids.
- const sourceLayout=passing?{...layout,columns:passCount,frames:null,poseBase:passStart,sourceRow:back>=0?4:undefined}:
+ const sourceLayout=stance?{...layout,columns:actionColumns,frames:null,sourceRow:stance.row}:passing?{...layout,columns:passCount,frames:null,poseBase:passStart,sourceRow:back>=0?4:undefined}:
   supplemental?{...layout,columns:extraCount,frames:null}:layout;
  const opts={...options,sourceLayout,stepSheet:pose==null?options.stepSheet:null,attack:0,moving:pose!=null||options.moving};
  const frame=butterFrame(x,y,clock,opts);
- if(pose!=null)frame.pose=back>=0?back:passing?pose-passStart:supplemental?pose-extra:pose;
+ if(stance){frame.pose=stance.col;frame.stance=stance.body;}
+ else if(pose!=null)frame.pose=back>=0?back:passing?pose-passStart:supplemental?pose-extra:pose;
  const {left,top,width,height}=frame;
- const page=passing?'passing':supplemental?'stroke':'butter';
- const walking=options.stroke&&options.swingStep!=null&&art.swingSteps?
-  advancingCel(art,page,face,pose,frame,sourceLayout,options.swingStep):null;
+ const page=stance?'action':passing?'passing':supplemental?'stroke':'butter';
+ const walking=options.stroke&&options.swingStep!=null?
+  advancingCel(art,page,face,stance?cel:pose,frame,sourceLayout,options.swingStep):null;
  const body=()=>drawButter(c,walking??art[page],x,y,face,clock,opts,frame);
  // Only shared two-hand strike cels may expose the blade.
- if(!weapon||(weapon==='sword'&&!passing&&!supplemental&&!layout.staffFrames.includes(pose)))return body();
- const hand=hands(face,pose??frame.pose,layout.design,frame.sample);
+ if(!weapon||(weapon==='sword'&&!stance&&!passing&&!supplemental&&!layout.staffFrames.includes(pose)))return body();
+ const hand=stance??hands(face,pose??frame.pose,layout.design,frame.sample);
  const behind=face==='up',stroke=options.stroke;
+ if(stroke?.thrust&&!options.quiet){
+  // Short, straight speed line beside the actual head. Leave the hands
+  // and the middle of the target completely clear.
+  const {thrust:a,tip:b}=stroke;
+  const length=Math.hypot(b.x-a.x,b.y-a.y);
+  if(length>6){
+   c.save();c.translate(left,top);c.scale(width/layout.cell,height/layout.height);
+   c.translate(a.x,a.y);c.rotate(Math.atan2(b.y-a.y,b.x-a.x));
+   c.globalAlpha*=.88*stroke.opacity;
+   c.beginPath();c.moveTo(0,-8);
+   c.quadraticCurveTo(length*.46,-12,length,-10);
+   c.quadraticCurveTo(length*.62,-15,0,-8);
+   c.fillStyle='#fff0be';c.fill();c.restore();
+  }
+ }
  if(stroke?.trail){
+  // Keep arcs behind the face even when the tool reaches into the next row.
   c.save();c.translate(left,top);c.scale(width/layout.cell,height/layout.height);
   ribbon(c,stroke.trail,stroke.opacity,options.quiet,weapon==='staff');
   c.restore();
  }
+ if(!behind&&options.foreground){
+  // A point-blank enemy in the next row can cover the whole mallet.
+  // Draw only the reaching tool in front of that row. Keep the boots,
+  // shadow and torso at their original depth and reuse the same wrists.
+  body();
+  const matrix=c.getTransform(),opacity=c.globalAlpha;
+  options.foreground(()=>{
+   c.save();c.setTransform(matrix);c.globalAlpha=opacity;
+   weaponLayer();c.restore();
+  });
+  return;
+ }
  if(!behind)body();
- c.save();
- c.translate(left,top);c.scale(width/layout.cell,height/layout.height);
- if(!stroke&&weapon==='staff'&&art.stroke)malletSweep(c,face,layout.design,options.strokeAge,options.quiet);
- if(!stroke&&weapon==='sword'&&art.stroke)drawCut(c,face,layout.design,options.strokeAge,options.quiet);
- c.translate(hand.x,hand.y);
- const weight=options.walkWeight??(options.moving?1:0);
- const angle=pose==null&&frame.pose<6
-  ?staffCarryAngle(face,hand,options.walkPhase??clock*10,weight,clock)
-  :hand.angle;
- c.rotate(angle);
- if(options.hurt&&Math.floor(clock*12)%2)c.globalAlpha*=.6;
- if(!behind){
-  c.beginPath();c.rect(-150,-150,300,300);
-  const radius=layout.design?(hand.d?4.85:3.8):5.8;
-  for(const offset of hand.d?[0,hand.d]:[0]){
-   c.moveTo(radius,offset);c.ellipse(0,offset,radius,radius-.1,0,0,Math.PI*2);
-  }
-  c.clip('evenodd');
- }
- if(stroke){
-  // Keep the holes fixed to the drawn fists while the handle rotates.
-  c.rotate(-angle);c.translate(stroke.gripX-hand.x,stroke.gripY-hand.y);c.rotate(stroke.angle);
- }
- const fine=art.studies?.naturalWidth===768,r=fine?2:1,sheet=fine?art.studies:art.treasures;
- c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
- if(weapon==='sword'){
-  // Align the grip (13.25,39.65) → (4.25,52.65) to the line between
-  // the palms. Shrinking around the old icon centre missed the lower fist.
-  if(face==='right'||behind&&stroke)c.scale(-1,1);
-  c.rotate(-gripTilt);
-  const scale=stroke?.scale??bladeScale;
-  c.scale(scale,scale);c.drawImage(sheet,133*r,3*r,51*r,57*r,-13.25,-39.65,51,57);
- }else{
-  if(face==='right'||face==='up')c.scale(-1,1);
-  if(pose==null&&options.carryScale!=null)c.scale(options.carryScale,options.carryScale);
-  const grip=stroke?.grip??(hand.d?43:37);
-  c.scale(1.94,1.94);c.drawImage(sheet,11*r,4*r,33*r,57*r,-23,-grip,33,57);
- }
- c.restore();
- if(weapon==='staff'&&options.staffCue){
-  const point=stroke?[left+stroke.tip.x*width/layout.cell,top+stroke.tip.y*height/layout.height]:staffPoint(frame,layout,hand,angle);
-  staffLight(c,point,options.staffCue,x,y,options.quiet);
- }
+ weaponLayer();
  if(behind)body();
+ function weaponLayer(){
+  c.save();
+  c.translate(left,top);c.scale(width/layout.cell,height/layout.height);
+  if(!stroke&&weapon==='staff'&&art.stroke)malletSweep(c,face,layout.design,options.strokeAge,options.quiet);
+  if(!stroke&&weapon==='sword'&&art.stroke)drawCut(c,face,layout.design,options.strokeAge,options.quiet);
+  c.translate(hand.x,hand.y);
+  const weight=options.walkWeight??(options.moving?1:0);
+  const angle=!stance&&pose==null&&frame.pose<6
+   ?staffCarryAngle(face,hand,options.walkPhase??clock*10,weight,clock)
+   :hand.angle;
+  c.rotate(angle);
+  if(options.hurt&&Math.floor(clock*12)%2)c.globalAlpha*=.6;
+  if(!behind){
+   c.beginPath();c.rect(-150,-150,300,300);
+   const radius=layout.design?(hand.d?4.85:3.8):5.8;
+   for(const offset of hand.d?[0,hand.d]:[0]){
+    c.moveTo(radius,offset);c.ellipse(0,offset,radius,radius-.1,0,0,Math.PI*2);
+   }
+   c.clip('evenodd');
+  }
+  if(stroke){
+   // Keep the holes fixed to the drawn fists while the handle rotates.
+   c.rotate(-angle);c.translate(stroke.gripX-hand.x,stroke.gripY-hand.y);c.rotate(stroke.angle);
+  }
+  const fine=art.studies?.naturalWidth===768,r=fine?2:1,sheet=fine?art.studies:art.treasures;
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  if(weapon==='sword'){
+   // Align the grip (13.25,39.65) → (4.25,52.65) to the line between
+   // the palms. Shrinking around the old icon centre missed the lower fist.
+   if(face==='right'||behind&&stroke)c.scale(-1,1);
+   c.rotate(-gripTilt);
+   const scale=stroke?.scale??bladeScale;
+   c.scale(scale,scale);c.drawImage(sheet,133*r,3*r,51*r,57*r,-13.25,-39.65,51,57);
+  }else{
+   if(face==='right'||face==='up')c.scale(-1,1);
+   if(pose==null&&options.carryScale!=null)c.scale(options.carryScale,options.carryScale);
+   const grip=stroke?.grip??(hand.d?43:37);
+   c.scale(1.94,1.94);c.drawImage(sheet,11*r,4*r,33*r,57*r,-23,-grip,33,57);
+  }
+  c.restore();
+  if(weapon==='staff'&&options.staffCue){
+   const point=stroke?[left+stroke.tip.x*width/layout.cell,top+stroke.tip.y*height/layout.height]:staffPoint(frame,layout,hand,angle);
+   staffLight(c,point,options.staffCue,x,y,options.quiet);
+  }
+ }
 }

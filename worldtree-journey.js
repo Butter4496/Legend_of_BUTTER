@@ -971,8 +971,15 @@ function startMelee(s,weapon,face,linkTargets=null){
  // A grounded bow hit can precede Z/X without a weapon swap or a shorter
  // enemy hurt clock. Only its actually struck ordinary targets qualify.
  if(!linkTargets&&s.lastMelee?.weapon==='bow')linkTargets=requestMeleeFollow(s,weapon,face)?.targets??null;
- if(counterReady(s))s.dodge.spent=true;
+ // The animation can follow through on the previous beat. These tags
+ // expire with the sequence and do not open links or change the hit clock.
+ const previous=s.lastMelee,counter=counterReady(s);
+ if(counter)s.dodge.spent=true;
  const sequence=beginMeleeSequence(s,weapon,!!linkTargets);
+ sequence.face=face;sequence.counter=counter;
+ const repeated=!counter&&!linkTargets&&previous?.face===face&&previous.weapon===weapon&&
+  s.clock-previous.start<=STAFF.recovery+.14&&s.clock>=previous.start+STAFF.recovery-1e-8;
+ sequence.beat=repeated?(previous.beat+1)%3:0;
  s.attackReady=s.clock+STAFF.recovery;s.melee={weapon,face,start:s.clock,hit:false,contacts:new Set(),bossContact:false,sequence,...(linkTargets?{linkTargets}:{})};
  event(s,weapon==='sword'?'swordWind':'staffWind',{at:{...position(s)},face,life:STAFF.duration});
 }

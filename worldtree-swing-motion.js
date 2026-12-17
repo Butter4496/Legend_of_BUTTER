@@ -24,7 +24,7 @@ const edgeAngle=Math.atan2(36.5,38.5)-gripTilt,edgeLength=Math.hypot(36.5,38.5);
 function slope(a,b){
  return a*b>0?2*a*b/(a+b):0;
 }
-function tracks(keys){
+export function tracks(keys){
  const knots=keys.map(([t,...values],i)=>{
   const prev=keys[i-1],next=keys[i+1];
   const speed=values.map((v,k)=>!prev||!next?0:slope(
@@ -90,22 +90,30 @@ function makePath(face,sword,link,blade){
   if(!link&&!blade&&!i)pose=rest;
   if(!link&&blade&&!rear&&t<.026)pose=t<.020?gather:23;
   const [angle,x,y]=path(t);
-  let gripX=x,gripY=y;
-  if(!rear){
-   // Aim between both knuckles and track the moving wrist. Allow the shaft
-   // to slide along the palms, with less than a pixel of sideways play.
-   const h=hands(face,pose,'G'),sn=Math.sin(angle),cs=Math.cos(angle);
-   const cx=h.x+(sn-Math.sin(h.angle))*h.d/2,cy=h.y+(Math.cos(h.angle)-cs)*h.d/2;
-   const along=limit((x-cx)*sn-(y-cy)*cs,3.2),across=limit((x-cx)*cs+(y-cy)*sn,.9);
-   gripX=cx+along*sn+across*cs;gripY=cy-along*cs+across*sn;
-  }
   const load=(link?1:ease(clamp(t/.055)))*(1-ease(clamp((t-.23)/(end-.23))));
-  const scale=1+.15*load,grip=37+6*load;
-  const tilt=angle+(sword?-sign*edgeAngle:0);
-  const reach=sword?edgeLength*scale:(grip-10)*1.94;
-  const dx=Math.sin(tilt)*reach,dy=-Math.cos(tilt)*reach;
-  return {pose,angle,gripX,gripY,scale,grip,tip:{x:gripX+dx,y:gripY+dy,dx,dy}};
+  return alignedStroke(face,sword,pose,rear?null:hands(face,pose,'G'),angle,x,y,load);
  };
+}
+
+// Keep the handle in the baked fists even between two drawings. Only
+// the distance along the shaft can slide as the forward palm rolls.
+export function alignedStroke(face,sword,pose,h,angle,x,y,load){
+ let gripX=x,gripY=y;
+ if(h){
+  const sn=Math.sin(angle),cs=Math.cos(angle);
+  const cx=h.x+(sn-Math.sin(h.angle))*h.d/2,cy=h.y+(Math.cos(h.angle)-cs)*h.d/2;
+  const along=limit((x-cx)*sn-(y-cy)*cs,3.2);
+  // Leave less lateral play at the edge of a held wrist drawing.
+  const room=4.25-Math.abs(Math.sin(angle-h.angle)*h.d/2);
+  const across=limit((x-cx)*cs+(y-cy)*sn,Math.max(0,Math.min(.9,room)));
+  gripX=cx+along*sn+across*cs;gripY=cy-along*cs+across*sn;
+ }
+ const scale=1+.15*load,grip=37+6*load;
+ const sign=face==='right'||face==='up'?1:-1;
+ const tilt=angle+(sword?-sign*edgeAngle:0);
+ const reach=sword?edgeLength*scale:(grip-10)*1.94;
+ const dx=Math.sin(tilt)*reach,dy=-Math.cos(tilt)*reach;
+ return {pose,angle,gripX,gripY,scale,grip,tip:{x:gripX+dx,y:gripY+dy,dx,dy}};
 }
 
 const paths=new Map();
