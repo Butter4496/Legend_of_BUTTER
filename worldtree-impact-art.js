@@ -8,31 +8,32 @@ const pixel=(c,x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.
 // Curl in towards the committed facing, keeping the middle open for the
 // creature itself and its short staff-parry glint. No guide over future tiles.
 export function attackTell(c,e,at,u,quiet){
- const [dx,dy]=DIRECTIONS[e.face],slam=e.kind==='stone',rush=e.kind==='raccoon'||e.kind==='raider';
+ const slam=e.kind==='stone',rush=e.kind==='raccoon'||e.kind==='raider';
+ const [dx,dy]=slam?[1,0]:DIRECTIONS[e.face];
+ const x=(at.x+.5)*T,y=(at.y+.5)*T-(slam?1:5);
  const weight=e.kind==='raider'||e.kind==='bear'||e.guardian?1.2:1;
  const load=quiet?.68:u*u*(3-2*u),spread=weight*(22-4*load);
  const start=weight*(-5+16*load),tip=start+weight*(rush?9+3*load:8);
  const [ink,mid,light]=ember;
- c.save();c.translate((at.x+.5)*T,(at.y+.5)*T-(slam?1:5));
- if(!slam)c.rotate(Math.atan2(dy,dx));
+ c.save();
  c.globalAlpha*=quiet?.88:.65+.35*load;
  for(const side of [-1,1]){
-  c.save();c.scale(1,side);
+  const point=(ahead,across)=>[x+dx*ahead-dy*across*side,y+dy*ahead+dx*across*side];
   c.beginPath();
   if(slam){
    // A ground slam fans out on both sides, regardless of facing.
-   c.moveTo(-12,spread*.52);c.quadraticCurveTo(0,spread*1.35,12,spread*.52);
-   c.quadraticCurveTo(0,spread*.94,-12,spread*.52);
+   c.moveTo(...point(-12,spread*.52));c.quadraticCurveTo(...point(0,spread*1.35),...point(12,spread*.52));
+   c.quadraticCurveTo(...point(0,spread*.94),...point(-12,spread*.52));
   }else{
-   c.moveTo(start,spread);
-   c.quadraticCurveTo(start+1,spread-3,tip,spread-7);
-   c.quadraticCurveTo(start+5,spread+3,start,spread);
+   c.moveTo(...point(start,spread));
+   c.quadraticCurveTo(...point(start+1,spread-3),...point(tip,spread-7));
+   c.quadraticCurveTo(...point(start+5,spread+3),...point(start,spread));
   }
   c.closePath();wash(c,mid,ink,.88);
   c.strokeStyle=light;c.lineWidth=1.2;c.beginPath();
-  if(slam){c.moveTo(-5,spread*.8);c.quadraticCurveTo(0,spread*.91,5,spread*.8);}
-  else{c.moveTo(start+3,spread-1.3);c.lineTo(tip-3,spread-4);}
-  c.stroke();c.restore();
+  if(slam){c.moveTo(...point(-5,spread*.8));c.quadraticCurveTo(...point(0,spread*.91),...point(5,spread*.8));}
+  else{c.moveTo(...point(start+3,spread-1.3));c.lineTo(...point(tip-3,spread-4));}
+  c.stroke();
  }
  c.restore();
 }
