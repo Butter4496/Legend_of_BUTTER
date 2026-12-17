@@ -150,18 +150,18 @@
 </style>
 <div id="menuG" role="dialog" aria-modal="true" aria-labelledby="gameName">
  <div class="folio">
-  <div class="cover"><div class="butter" aria-hidden="true"></div><div><div class="volume">버터 G　·　모험 체험판 V384</div><h1 id="gameName">버터와 여섯 보물</h1></div></div>
+  <div class="cover"><div class="butter" aria-hidden="true"></div><div><div class="volume">버터 G　·　모험 체험판 V385</div><h1 id="gameName">버터와 여섯 보물</h1></div></div>
   <div class="paper">
    <div class="openers"><button data-start="story"><strong>새 모험 시작</strong><small>이 기기에 저장　›</small></button><button data-start="lining"><span class="medal"></span><span><strong>고요한 안감방</strong><small>감시의 눈 · 입구 복귀</small></span></button></div>
    <div class="chapter">
     <div role="group" aria-label="장면 선택">
-     <button data-group aria-controls="peopleG" aria-pressed="true">인물·보스</button>
+     <button data-group aria-controls="peopleG" aria-pressed="false">인물·보스</button>
      <button data-group aria-controls="meetG" aria-pressed="false">대화</button>
-     <button data-group aria-controls="combatG" aria-pressed="false">전투·탐험</button>
+     <button data-group aria-controls="combatG" aria-pressed="true">전투·탐험</button>
     </div>
     <span>본편 저장은 그대로예요</span>
    </div>
-   <div class="chapters" id="peopleG">
+   <div class="chapters" id="peopleG" hidden>
     <button data-start="erpin"><span class="medal" style="background-image:url(./g/erpin.webp)"></span><span><strong>에르핀</strong><small>왕관 겨루기</small></span></button>
     <button data-start="neti"><span class="medal" style="background-image:url(./g/neti.webp)"></span><span><strong>네티</strong><small>시계실 전원</small></span></button>
     <button data-start="ifrit"><span class="medal" style="background-image:url(./g/ifrit.webp)"></span><span><strong>이프리트</strong><small>불씨 제련소</small></span></button>
@@ -172,8 +172,8 @@
     <button data-start="cart"><span class="medal" style="background-image:url(./g/cart.webp)"></span><span><strong>포셔</strong><small>약수레 호위</small></span></button>
    </div>
    <div class="chapters" id="meetG" hidden>MEETING_BUTTONS</div>
-   <div class="chapters" id="combatG" hidden>
-    <button data-start="first"><span class="medal" style="background-image:url(./g/first.webp)"></span><span><strong>첫 전투</strong><small>남쪽 성벽길</small></span></button>
+   <div class="chapters" id="combatG">
+    <button data-start="first"><span class="medal" style="background-image:url(./g/first.webp)"></span><span><strong>첫 전투</strong><small>회피 후 반격</small></span></button>
     <button data-start="sentry"><span class="medal" style="background-image:url(./g/sentry.webp)"></span><span><strong>경비 드론</strong><small>지하 정비실</small></span></button>
     <button data-start="pass"><span class="medal" style="background-image:url(./g/pass.webp)"></span><span><strong>산길 습격</strong><small>무너진 돌길</small></span></button>
     <button data-start="codex"><span class="medal" style="background-image:url(./g/codex.webp)"></span><span><strong>날뛰는 책</strong><small>금서 열람실</small></span></button>
@@ -186,7 +186,7 @@
   <div class="device">
    <span id="offlineState" aria-live="polite">오프라인 준비 중</span>
    <button id="installGame" aria-controls="deviceHelp" aria-expanded="false" disabled>홈 화면에 추가</button>
-   <a id="gameFile" download href="./Butter-G-384-Mobile.html" hidden>실행 파일 받기</a>
+   <a id="gameFile" download href="./Butter-G-385-Mobile.html" hidden>실행 파일 받기</a>
   </div>
   <p id="deviceHelp" hidden></p>
   <div class="tips"><span><b>방향키</b> 이동</span><span><b>Z</b> 공격</span><span><b>E</b> 조사</span><span><b>1–6</b> 장비 선택</span><span><b>X</b> 사용</span><span><b>V</b> 질주</span><span><b>M</b> 수첩</span></div>
