@@ -813,12 +813,15 @@ function strikeSurface(s,p,o,barrier){
 }
 // A stone is loaded more slowly than Butter can put the sling away. Keep a
 // single, aimed handoff separate from the E prompt (which checks its tile).
-const SHOT_BUFFER=.16;
+// Melee hit-stop consumes 32 ms of real thumb time. Allow one extra
+// mobile frame on the put-away, without advancing the actual launch.
+const SHOT_BUFFER=.16,MELEE_SHOT_BUFFER=.20;
 export function slingInput(s){
  const readyAt=Math.max(s.shotReady,s.attackReady),wait=Math.max(0,readyAt-s.clock);
  const queued=s.buffer?.combat==='sling';
  const available=!(s.dungeons&&!s.purse.stones||s.hook||s.finisher||s.clock<s.recoveryUntil||s.motion?.exit);
- return {readyAt,wait,queued,enabled:available&&!queued&&(!wait||wait<=SHOT_BUFFER+1e-8&&
+ const window=s.melee?.hit&&s.attackReady>=s.shotReady?MELEE_SHOT_BUFFER:SHOT_BUFFER;
+ return {readyAt,wait,queued,enabled:available&&!queued&&(!wait||wait<=window+1e-8&&
   !s.buffer&&!s.motion?.dash&&!s.dashLeft&&!s.glide)};
 }
 export function pressSling(s){

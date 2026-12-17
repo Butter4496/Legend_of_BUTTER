@@ -36,7 +36,8 @@ test('a stone queued in melee recovery waits for the struck body and consumes am
   const {s,wait,events}=play(first,dt),stock=s.purse.stones;
   wait(.3);pressAttack(s);wait(.15);
   assert.equal(slingInput(s).enabled,false);pressSling(s);assert.equal(s.buffer,null);
-  wait(.16);assert.ok(slingInput(s).enabled);pressSling(s);assert.ok(slingInput(s).queued);
+  // A 300 ms thumb interval with hit-stop and a display frame already spent.
+  wait(.09);assert.ok(slingInput(s).enabled);pressSling(s);assert.ok(slingInput(s).queued);
   pressSling(s);assert.equal(s.purse.stones,stock);
   const copy=game(progress(s));assert.equal(copy.buffer,null);assert.equal(copy.purse.stones,stock);
   wait(.48);assert.equal(events('shot').length,1);
