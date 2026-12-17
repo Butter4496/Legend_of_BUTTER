@@ -1,4 +1,5 @@
-import {attackIcon,dashIcon,toolIcon} from './worldtree-command-art.js?v=polish373';
+import {DODGE,dodge,dodgeState,dodgeSuccess,counterReady} from './worldtree-dodge.js?v=tempo385';
+import {attackIcon,dashIcon,dodgeIcon,toolIcon} from './worldtree-command-art.js?v=polish373';
 import {puzzleId,nextPuzzle,puzzleNames} from './worldtree-relic-trials.js?v=vault360';
 import {APPLE_CAPACITY} from './worldtree-orchard.js?v=lane336';
 import {screenTravel} from './worldtree-screen-travel.js?v=passage359';
@@ -44,7 +45,7 @@ import {bossSound,deviceSound} from './worldtree-sound.js?v=weave339';
 import {bowMovesSlab} from './worldtree-cave.js?v=dungeons293';
 const $=id=>document.getElementById(id),cv=$('field'),book=$('book'),intro=$('intro');
 const dashCaption=$('thumbDash').querySelector('span');
-secondaryButtons(document.body,'.pad button,#attack,#thumbAttack,#use,#thumbUse,#thumbDash');
+secondaryButtons(document.body,'.pad button,#attack,#thumbAttack,#use,#thumbUse,#thumbDash,#dodge,#thumbDodge');
 const maps=mapBook($('atlas'),atlas,regionStamp);
 const tabs=[...book.querySelectorAll('[role=tab]')],held=new Map(),firing=new Set(),captured=new Set();
 let touchControls=null;
@@ -289,11 +290,17 @@ function refresh(){
  reflect(lamp,'hidden',!s.dungeons||noStaff);
  if(lamp.getAttribute('aria-pressed')!==String(s.lanternOn))lamp.setAttribute('aria-pressed',String(s.lanternOn));
  for(const id of ['attack','thumbAttack'])reflect($(id),'disabled',noStaff);
- const dash=quickBowState(s);
+ const dash=quickBowState(s),step=dodgeState(s),riposte=counterReady(s);
+ for(const id of ['dodge','thumbDodge']){
+  const b=$(id);reflect(b,'hidden',noStaff);reflect(b,'disabled',!step.enabled);
+  recoveryRim(b,step.remaining,DODGE.cooldown);
+  reflect(b.dataset,'state',dodgeSuccess(s)?'counter':step.remaining>DODGE.cooldown-DODGE.window?'active':'');
+  describeControl(b,'회피 · Shift / R3'+(step.remaining?' · '+(Math.ceil(step.remaining*10)/10).toFixed(1)+'초':''));
+ }
  const queuedHit=s.buffer?.rush||s.buffer?.attack||s.buffer?.follow||s.lastMelee?.follow||
   s.buffer?.combat&&s.buffer.combat!=='sling';
  const chase=s.hook?(s.buffer?.hook?'예약':'연계'):s.worn&&s.dungeons&&!s.relicBoss&&!s.uros?'기습 ×2':
-  queuedHit?'예약':groundRush(s)?'연계':s.melee?.pursuit&&!s.melee.hit?'추격':'';
+  (riposte||dodgeSuccess(s)&&s.melee)?'반격':queuedHit?'예약':groundRush(s)?'연계':s.melee?.pursuit&&!s.melee.hit?'추격':'';
  set('thumbAttackHint',chase);
  for(const id of ['attack','thumbAttack']){
   recoveryRim($(id),s.attackReady-s.clock,STAFF.recovery);
@@ -566,6 +573,7 @@ function act(command){
  const departure=['inspect','use'].includes(command)?travel.capture(s,0,true):null;
  const oldScene=s.scene,oldOwned=s.owned.length,carriedThread=!!s.thread,hp=s.hp,eventStart=s.events.length,tool=relicUseTool(s);
  if(command==='attack')pressAttack(s);
+ if(command==='dodge'&&dodge(s)&&sound)combatSound('dodge');
  if(command==='lantern'&&toggleLantern(s)&&sound)toolSound(6,true);
  if(command==='shoot'&&pressSling(s)&&sound)slingSound('release');
  const used=command==='dash'?quickBow(s,{feedback:true}):command==='use'?use(s):false;
@@ -658,7 +666,7 @@ function rehearse(chapter){
  equipment=undefined;clear();book.close();prepareView();
 }
 tabs.forEach((t,i)=>t.onclick=()=>selectTab(i,true));
-for(const [id,cmd] of Object.entries({inspect:'inspect',previousGear:'previous',snack:'snack',ranged:'shoot',lanternToggle:'lantern'})){
+for(const [id,cmd] of Object.entries({inspect:'inspect',previousGear:'previous',snack:'snack',ranged:'shoot',dodge:'dodge',lanternToggle:'lantern'})){
  const button=$(id);button.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();act(cmd);};
  button.onclick=e=>{if(e.detail===0)act(cmd);};
 }
@@ -703,7 +711,8 @@ addEventListener('keydown',e=>{
  if(code==='Tab'&&!e.shiftKey&&s.owned.length>1&&(e.target===cv||e.target===document.body)){e.preventDefault();if(!e.repeat)quick.open();return;}
  if(arrows[code]){e.preventDefault();if(!e.repeat)begin(code,arrows[code]);return;}
  if(['Enter','NumpadEnter','Escape','KeyM'].includes(code)){e.preventDefault();if(!e.repeat)journal();return;}
- const cmd={KeyZ:'attack',Space:'shoot',KeyE:'inspect',KeyX:'use',KeyV:'dash',KeyC:'previous',KeyH:'snack',KeyL:'lantern'}[code];
+ if((code==='ShiftLeft'||code==='ShiftRight')&&e.target instanceof HTMLButtonElement)return;
+ const cmd={KeyZ:'attack',ShiftLeft:'dodge',ShiftRight:'dodge',Space:'shoot',KeyE:'inspect',KeyX:'use',KeyV:'dash',KeyC:'previous',KeyH:'snack',KeyL:'lantern'}[code];
  if(cmd){e.preventDefault();if(!e.repeat){if(cmd==='attack')beginAttack(code);else act(cmd);}}
  const number=/^(?:Digit|Numpad)([1-6])$/.exec(code),shortcut=number?TREASURES[Number(number[1])-1].id:null;if(shortcut){e.preventDefault();if(!e.repeat&&equip(s,shortcut))refresh();}
 });
@@ -786,6 +795,7 @@ function pollPad(time){
   if(now[0])beginAttack('pad');else firing.delete('pad');
   if(pressed(7))act('shoot');
   if(pressed(6))act('dash');
+  if(pressed(11))act('dodge');
   if(pressed(3))quick.open();
   else if(pressed(5))act('previous');
   else if(pressed(4))act('snack');
@@ -845,6 +855,7 @@ function loop(now){
     else if(e.type==='chime')ropeSound('chime');
     else if(e.type==='catchReady')slingSound('ready');
     else if(e.type==='rebound')slingSound('rebound');
+    else if(e.type==='dodgeSlip')combatSound('dodgeSlip');
     else if(e.type==='sluiceSeal')unlockSound();
     else if(e.type==='breakBarrier')mineSound('boards');
     else if(e.type==='swing')swordSound(e.t,false);
@@ -946,7 +957,7 @@ function warmDoor(from){
 function showField(){
  clearTimeout(arrivalTimer);arrival.hidden=true;failed=false;ready=true;acrossRoom=false;last=0;fieldSize='';
  fieldStage.setAttribute('aria-busy','false');
- if(!draw){draw=renderer(cv,art);icon($('heartIcon'),art,'dropHeart');icon($('slingIcon'),art,'sling');attackIcon($('staffIcon'),art,'staff');dashIcon($('dashIcon'));}
+ if(!draw){draw=renderer(cv,art);icon($('heartIcon'),art,'dropHeart');icon($('slingIcon'),art,'sling');attackIcon($('staffIcon'),art,'staff');dashIcon($('dashIcon'));dodgeIcon($('dodgeIcon'));}
  showIntro();refresh();
  if(!document.hidden){const view=travel.active?travel.arrive(s,trial):draw(s,trial);notices.place(s,view,speech.place(s,view));}
  if(!intro.open&&!book.open&&!pantry.isOpen())cv.focus({preventScroll:true});

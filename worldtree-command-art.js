@@ -40,3 +40,18 @@ export function toolIcon(canvas,art,tool){
  brassLantern(c,width*.46,height*.525,on,Math.min(width,height)/20);
  if(on)glint(c,width*.83,height*.25,width*.127,honey);
 }
+
+export function dodgeIcon(canvas){
+ const {c,width,height}=uiSurface(canvas);
+ c.save();c.scale(width/40,height/40);
+ // A pair of slipstreams and the same four-point glint as a clean dodge.
+ c.beginPath();c.moveTo(4,23);c.bezierCurveTo(9,6,31,2,36,15);
+ c.bezierCurveTo(28,8,15,14,11,25);c.quadraticCurveTo(9,29,7,30);
+ c.quadraticCurveTo(8,24,4,23);
+ wash(c,'#81bcde','#485674',1.5);
+ c.beginPath();c.moveTo(4,15);c.quadraticCurveTo(7,8,16,6);wash(c,null,'#6a789a',1.6);
+ c.beginPath();c.moveTo(14,27);c.quadraticCurveTo(17,16,30,15);c.quadraticCurveTo(20,18,19,28);
+ wash(c,'#fff4c4','#605472',1.25);
+ glint(c,29,12,8,honey,.13);
+ c.restore();
+}

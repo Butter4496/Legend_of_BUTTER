@@ -1,3 +1,4 @@
+import {dodgeContact} from './worldtree-dodge.js?v=tempo385';
 import {hookedPosition} from './worldtree-rope-combat.js?v=gather341';
 import {paired} from './worldtree-cargo.js?v=lane336';
 import {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
@@ -139,6 +140,9 @@ export function foePosition(e,time){
  if(e.finishAt)return e.finishAt;
  if(e.finishReturn)return mix(e.finishReturn.from,e.finishReturn.to,unit((time-e.since)/(e.until-e.since)));
  const flying=flyingPosition(e,time);if(flying)return flying;
+ if(e.brake&&e.phase==='resting'&&e.brake.start===e.since&&time<e.since+.10){
+  return mix(e.brake.from,e.p,1-(1-unit((time-e.since)/.10))**2);
+ }
  const u=unit((time-e.since)/(e.until-e.since));
  if(e.phase==='step')return mix(e.p,e.to,u);
  const charging=rushPosition(e,time);if(charging)return charging;
@@ -416,6 +420,19 @@ function advancePellet(s,t0,obstacle){
   shot.to=point;shot.flight=Math.max(.001,Math.hypot(point.x-shot.from.x,point.y-shot.from.y)*.038);s.pellet=null;
  }else if(s.clock>=shot.t+shot.flight)s.pellet=null;
 }
+// A slipped charge would otherwise cross the player before the .12 s
+// downswing. Let the runner lose its footing on its last free approach tile.
+// When moving bodies crowd the lane there may be no such tile. Do not warp
+// the attacker through either body, a newly closed gate or a barrier.
+function brakeRush(s,e,rush,from,obstacle){
+ const [dx,dy]=DIRECTIONS[rush.face];
+ const n=Math.max(0,Math.floor((from.x-rush.p.x)*dx+(from.y-rush.p.y)*dy+1e-8));
+ const p=shift(rush.p,dx,dy,n);
+ if(obstacle(p)||same(p,s.p)||s.motion&&same(p,s.motion.to)||
+    s.foes.some(o=>o!==e&&o.hp&&(same(o.p,p)||o.phase==='step'&&same(o.to,p))))return;
+ e.brake={from:{...from},start:s.clock};e.p=p;e.tip=null;e.targets=[];
+ phase(e,'resting',s.clock,.68);
+}
 function fieldHit(s,hero,fall,kind,from){
  if(s.clock<s.immuneUntil)return false;
  interruptFinisher(s,'hurt');
@@ -526,9 +543,15 @@ export function advanceField(s,t0,hero,solid,fall,fromHero=hero,obstacle=solid,{
    const cloth=s.scene==='dyeYard'&&Math.abs(cover.y-CLOTH_LINE.y)<.9&&Math.abs(cover.x-screenAlong(s))<.8;
    s.events.push({type:'foeCover',id:e.id,at:cover,t:s.clock,surface:cloth?'cloth':'solid'});continue;
   }
-  e.connected=true;if(fieldHit(s,at,fall,e.kind,contact?.foe??e.p))return;
+  e.connected=true;
+  if(dodgeContact(s,at,e.kind,source)){
+   if(contact)brakeRush(s,e,rush,contact.foe,obstacle);
+   continue;
+  }
+  if(fieldHit(s,at,fall,e.kind,contact?.foe??e.p))return;
  }
- advancePulses(s,t0,fromHero,hero,projectile,(at,shot)=>fieldHit(s,at,fall,'drone',shot.from),fieldPulseActions);
+ advancePulses(s,t0,fromHero,hero,projectile,(at,shot)=>
+  !dodgeContact(s,at,'drone',shot.from)&&fieldHit(s,at,fall,'drone',shot.from),fieldPulseActions);
  flyBeads(s,t0,fromHero,hero,solid,foePosition);
 }
 function returnedPulseHit(s,at,shot,time,solid){

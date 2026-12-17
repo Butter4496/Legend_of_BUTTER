@@ -1,0 +1,43 @@
+// One evasive hop on the current footing. The move never owns a tile,
+// changes collision, or substitutes for a bow crossing or a puzzle tool.
+export const DODGE={window:.20,landing:.24,cooldown:.95,counter:.46};
+
+export function dodgeState(s){
+ const remaining=Math.max(0,(s.dodge?.start??-Infinity)+DODGE.cooldown-s.clock);
+ const locked=!s.owned.includes('staff')||s.clock<s.recoveryUntil||s.clock<s.secretCaughtUntil||
+  !!(s.finisher||s.hook||s.glide||s.leap||s.dashLeft||s.motion?.dash||s.motion?.exit||
+     s.worn||s.thread||s.focus||s.tether||s.ferryTrip?.rider);
+ return {remaining,enabled:!locked&&remaining<=1e-8};
+}
+
+export function dodge(s){
+ if(!dodgeState(s).enabled)return false;
+ // A deliberate dodge cancels even a raised weapon. Nothing has struck yet
+ // in that case. A miss still pays the remainder of the original recovery.
+ s.melee=null;s.lastMelee=null;s.buffer=null;
+ s.dodge={start:s.clock,face:s.face,hit:null};
+ s.attackReady=Math.max(s.attackReady,s.clock+DODGE.landing);
+ return true;
+}
+
+export function dodgeSuccess(s){
+ return s.dodge?.hit!=null&&s.clock<s.dodge.hit+.32;
+}
+
+export function counterReady(s){
+ return s.dodge?.hit!=null&&s.clock<s.dodge.hit+DODGE.counter&&!s.dodge.spent;
+}
+
+export function dodgeContact(s,hero,kind,from){
+ const d=s.dodge;
+ if(!d||s.clock<d.start||s.clock>d.start+DODGE.window+1e-8||s.clock<s.immuneUntil||
+    s.finisher||s.hook||s.motion?.dash||s.leap||s.glide||s.worn||s.focus)return false;
+ if(d.hit==null){
+  d.hit=s.clock;
+  // A well-timed evasion only releases the melee hand. A follow still needs
+  // input, reach and line of sight. No damage, reload or armor is awarded.
+  s.attackReady=s.clock;
+  s.events.push({type:'dodgeSlip',t:s.clock,at:{...hero},face:d.face,kind,from:from&&{...from},life:.38});
+ }
+ return true;
+}

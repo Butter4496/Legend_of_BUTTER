@@ -1,3 +1,4 @@
+import {dodgePose,dodgeWake,dodgeGlint} from './worldtree-dodge-art.js?v=tempo385';
 import {staffCue} from './worldtree-gear-light.js?v=ink368';
 import {groundResponse,swordContact} from './worldtree-device-art.js?v=ink368';
 import {dropPose,receipt,provision,chestPrize,grassLeaves} from './worldtree-reward-art.js?v=ink368';
@@ -249,7 +250,8 @@ function object(c,s,art,o,quiet,lead,p){
 
 function butter(c,s,art,p,quiet,offered,flight,props,cart){
  const airborne=flight?.active&&flight.after<0;
- const age=s.clock-s.shotAt,shooting=age<SLING_POSE_DURATION,casting=s.clock-s.castAt<.23,tool=relicUseTool(s);
+ const slip=!offered&&!flight?.active&&dodgePose(s,quiet);
+ const age=s.clock-s.shotAt,shooting=age<SLING_POSE_DURATION&&(!slip||s.shotAt>s.dodge.start),casting=s.clock-s.castAt<.23,tool=relicUseTool(s);
  const swing=visibleMelee(s);
  const face=s.finisher?.face??swing?.face??(shooting?s.slingFace:s.face);
  const [aimX,aimY]=DIRECTIONS[face],kick=shooting?slingRecoil(age)*(quiet?.25:1):0;
@@ -259,10 +261,12 @@ function butter(c,s,art,p,quiet,offered,flight,props,cart){
   const phase=(DASH_TILES-1-s.dashLeft+(s.clock-s.motion.start)/s.motion.duration)/DASH_TILES;
   rushWake(c,x,y,s.motion.face,phase,quiet);
  }
- heroGroundShadow(c,ground.x,ground.y,s.finisher?finisherPose(s.finisher,s.clock).lift+air:air);
+ heroGroundShadow(c,ground.x,ground.y,s.finisher?finisherPose(s.finisher,s.clock).lift+air:air+(slip?.lift??0));
+ if(slip)dodgeWake(c,ground.x,ground.y,slip,quiet);
  const stride=gait(s);
  const step=!airborne&&butterWalk(s,stride,!!(art.swingSteps&&art.passing&&art.stroke));
  c.save();
+ if(slip){c.translate(x+slip.x,y-slip.lift);c.rotate(slip.angle);c.translate(-x,-y);}
  if(flight?.active)tiltReturningHero(c,x,y,flight);
  if(step){c.translate(x+step.x,y+step.y);c.rotate(step.angle);c.translate(-x,-y);}
  try{
@@ -286,6 +290,15 @@ function butter(c,s,art,p,quiet,offered,flight,props,cart){
    options.moving=false;
    return drawCarry(c,art,x,y,flight.face,s.clock,options,carryItem(s,tool),frames.guard+(flight.braced?1:0));
   }
+ }
+ if(slip?.airborne&&!swing&&!shooting&&!s.motion){
+  options.expression=slip.hit<Infinity?'focus':'brace';
+  options.attack=0;
+  if(tool==='staff'){
+   const beat=slip.age<.04?0:slip.age<.10?1:slip.age<.165?2:3;
+   return drawEquipped(c,art,x,y,face,s.clock,options,'staff',frames.guard+beat);
+  }
+  return drawCarry(c,art,x,y,face,s.clock,options,carryItem(s,tool));
  }
  if(!offered&&s.finisher){drawFinisher(c,s,art,p,x,y,{...options,quiet});return;}
  const release=!offered&&hoodRelease(s);
@@ -358,7 +371,7 @@ function butter(c,s,art,p,quiet,offered,flight,props,cart){
   return [x+step.x+dx*Math.cos(step.angle)-dy*Math.sin(step.angle),
           y+step.y+dx*Math.sin(step.angle)+dy*Math.cos(step.angle)];
  }
- }finally{c.restore();}
+ }finally{c.restore();if(slip)dodgeGlint(c,ground.x,ground.y,slip,quiet);}
 }
 export function renderer(canvas,art){
  const roomBackground=roomBackdrop();

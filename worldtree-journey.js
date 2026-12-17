@@ -1,3 +1,4 @@
+import {DODGE,dodgeContact,counterReady} from './worldtree-dodge.js?v=tempo385';
 import {fieldNote,clockNote} from './worldtree-field-notes.js?v=journal367';
 import {restoreExpedition,equipmentLock,wheelBarrier,briars,behindThicket,fireflower,bloom} from './worldtree-expedition.js?v=grove367';
 import {castHook,cancelHook,advanceHook,takeGathered} from './worldtree-rope-combat.js?v=gather341';
@@ -188,7 +189,7 @@ export function game(raw,{campaign=false}={}){
   lanternOn:owned.includes('staff')&&data.lanternOn!==false,litLamps:restoreLamps(data.litLamps),
   latches,heard:known(data.heard,Object.keys(TRANSMISSIONS)),seen:known(data.seen,Object.keys(SCENES)),revealed:known(data.revealed,Object.keys(SCENES)),
   archive,returned:latches.has('main')&&data.returned===true,clock:0,revision:0,notice:0,message:'',messageUntil:0,doorUntil:-1,
-  motion:null,turn:null,strides:0,walkEnded:-1,dashLeft:0,dashFace:null,buffer:null,dashReady:0,shotReady:0,attackReady:0,melee:null,finisher:null,recoveryUntil:0,flashUntil:0,castAt:-5,shotAt:-5,pickupAt:-8,events:[],
+  motion:null,turn:null,strides:0,walkEnded:-1,dashLeft:0,dashFace:null,buffer:null,dashReady:0,shotReady:0,attackReady:0,melee:null,finisher:null,dodge:null,recoveryUntil:0,flashUntil:0,castAt:-5,shotAt:-5,pickupAt:-8,events:[],
   water,earth,relief:reliefState(data.relief,witch,owned.includes('sword')),drying:dryingLine(data.drying),railMove:null,glide:null,slabTurnUntil:0,witch,tether:null,veil,court,root,rig,trails,thread:null,worn:owned.includes('shroud')&&(data.equipped==='shroud'||!!(dungeons&&map.relicDungeon?.id==='shroud'&&map.relicDungeon.part==='boss'&&!dungeons.cleared.has('shroud')))&&data.worn===true,orchard:restoreOrchard(data.orchard,SCENES),purse:provisions(data.purse,cleared,validDrop,rig.freight?FREIGHT_PAY:0,archive.stair,!!dungeons,stoneCapacity({cargo})),hp:Number.isInteger(data.hp)&&data.hp>0?Math.min(data.hp,vitality):vitality,cleared,immuneUntil:0,checkpoint:{...spawn}};
  // Older saves retain their equipped tool. Put the last other acquired treasure in the return slot.
  secretEntry(s);
@@ -355,7 +356,7 @@ function enter(s,door){
  if(validFace(door.arriveFace))s.face=door.arriveFace;
  else if(back)s.face=({up:'down',right:'left',down:'up',left:'right'})[back.face];
  s.doorUntil=first&&door.to==='entry'?s.clock+DOOR_SECONDS:-1;s.flashUntil=0;s.events=[];s.dashLeft=0;s.buffer=null;
- s.sceneChanged=true;s.hook=null;s.gathered=null;s.hookReady=0;s.dashTargets=null;s.glide=null;s.turn=null;s.walkEnded=-1;s.tether=null;s.cart=null;s.cartRest=null;s.pending=null;s.leap=null;s.pinAt=null;s.bridgeAt=null;s.inFlight=null;s.shotAt=-5;s.melee=null;s.lastMelee=null;
+ s.sceneChanged=true;s.dodge=null;s.hook=null;s.gathered=null;s.hookReady=0;s.dashTargets=null;s.glide=null;s.turn=null;s.walkEnded=-1;s.tether=null;s.cart=null;s.cartRest=null;s.pending=null;s.leap=null;s.pinAt=null;s.bridgeAt=null;s.inFlight=null;s.shotAt=-5;s.melee=null;s.lastMelee=null;
  s.thread=null;resetArchive(s);resetCourt(s);prepareWatch(s);rootEntry(s);enterUros(s);secretEntry(s);
  if(aidSolid(s,s.p)){
   const arrivalMap=SCENES[s.scene],clear=Object.values(DIRECTIONS).map(dir=>shift(s.p,...dir)).find(p=>!blocked(s,p)&&!doorAt(arrivalMap,p));
@@ -912,7 +913,8 @@ function pursuitTargets(s,face){
 // Record one press, never a repeating source, and leave movement independent.
 export function pressAttack(s){
  const weapon=primaryWeapon(s);
- if(!s.buffer&&!s.melee&&s.clock<s.attackReady&&s.shotAt>=0&&s.clock-s.shotAt<STAFF.recovery&&
+ const switching=s.shotAt>=0&&s.clock-s.shotAt<STAFF.recovery||s.dodge&&s.clock-s.dodge.start<DODGE.landing;
+ if(switching&&!s.buffer&&!s.melee&&s.clock<s.attackReady&&
     has(s,'staff')&&!s.motion?.dash&&!s.motion?.exit&&!s.dashLeft&&!s.glide&&!s.hook&&!s.finisher&&s.clock>=s.recoveryUntil){
   s.buffer={combat:weapon,face:s.turn?.face??s.face,readyAt:s.attackReady};
   return true;
@@ -966,6 +968,7 @@ function startMelee(s,weapon,face,linkTargets=null){
  // A grounded bow hit can precede Z/X without a weapon swap or a shorter
  // enemy hurt clock. Only its actually struck ordinary targets qualify.
  if(!linkTargets&&s.lastMelee?.weapon==='bow')linkTargets=requestMeleeFollow(s,weapon,face)?.targets??null;
+ if(counterReady(s))s.dodge.spent=true;
  const sequence=beginMeleeSequence(s,weapon,!!linkTargets);
  s.attackReady=s.clock+STAFF.recovery;s.melee={weapon,face,start:s.clock,hit:false,contacts:new Set(),bossContact:false,sequence,...(linkTargets?{linkTargets}:{})};
  event(s,weapon==='sword'?'swordWind':'staffWind',{at:{...position(s)},face,life:STAFF.duration});
@@ -1036,12 +1039,15 @@ function recover(s){
  interruptFinisher(s);
  const from={...position(s)};
  s.hp=maxHealth(s);s.p={...s.checkpoint};s.hook=null;s.gathered=null;s.dashTargets=null;s.glide=null;s.thread=null;s.tether=null;s.motion=null;s.leap=null;s.buffer=null;s.turn=null;s.walkEnded=-1;s.dashLeft=0;s.immuneUntil=s.clock+2;
- s.recoveryUntil=s.clock+.65;
+ s.recoveryUntil=s.clock+.65;s.dodge=null;
  s.inFlight=null;s.pending=null;s.shotAt=-5;s.melee=null;s.lastMelee=null;resetArchive(s);resetCourt(s);prepareWatch(s);rootEntry(s);enterUros(s);enterRelicRoom(s,SCENES[s.scene]);populateField(s);event(s,'recover',{at:{...s.p},from,life:.85});
  cue(s,'버터가 숨을 고르고 길목에 다시 섰다. 보물과 열어 둔 길은 간직하고 있다.');
 }
 function harm(s,hero,reason,kind,from){
  if(s.clock<s.immuneUntil)return false;
+ // Boss attacks count as resolved on a dodge. Environmental hazards (steam,
+ // surveillance glyphs and the chapel eyes) keep their own rules.
+ if((s.relicBoss?.hp||s.uros?.hp||kind==='ink')&&dodgeContact(s,hero,kind,from))return true;
  interruptFinisher(s,'hurt');
  s.hp--;s.revision++;s.immuneUntil=s.clock+1.35;event(s,'hurt',{at:{...hero},kind,from:from&&{...from}});
  if(!s.hp)resolveLethal(s,hero);else cue(s,reason,2.5);return true;
@@ -1101,7 +1107,10 @@ function combatReadyAt(s){
 }
 function nextCombatBeat(s,repeat){
  const input=s.buffer?.combat?combatReadyAt(s):repeat?s.attackReady:0;
- return Math.min(meleeBeat(s),input>s.clock+1e-8?input-s.clock:Infinity);
+ // Split a long display frame at the end of the dodge window, before
+ // resolving the next swept body contact.
+ const end=s.dodge?s.dodge.start+DODGE.window:0;
+ return Math.min(meleeBeat(s),input>s.clock+1e-8?input-s.clock:Infinity,end>s.clock+1e-8?end-s.clock:Infinity);
 }
 function combatInput(s,repeat){
  if(s.buffer?.combat){
