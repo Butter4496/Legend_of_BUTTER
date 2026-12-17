@@ -63,7 +63,7 @@ async function check(browser,device,save,play){
    assert.equal(await page.locator(mobile?'#thumbDodge':'#dodge').getAttribute('data-state'),'counter');
   }
   const read=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
-  await play({press,tap,counter,read,until});
+  await play({press,tap,counter,read,until,page});
   assert.deepEqual(errors,[]);
  }finally{await page.close();}
 }
@@ -87,6 +87,21 @@ async function run(browser){
   });
   console.log(device,'Ifrit sword telegraph');
  }
+ await check(browser,'short',{...ifrit,hp:4,purse:{...ifrit.purse,bun:true}},async({page,until})=>{
+  let ms=0;
+  for(const [width,height] of [[568,320],[320,568],[390,844],[844,390],[360,800]]){
+   await page.setViewportSize({width,height});await until(ms+=150);
+   const fit=await page.evaluate(()=>{
+    const line=document.querySelector('#speech'),r=line.getBoundingClientRect();
+    const hud=document.querySelectorAll('.hud,.pad,.thumb,.start,#bossStatus');
+    return line.dataset.side==='edge'&&r.width>0&&r.x>=0&&r.right<=innerWidth&&r.y>=0&&r.bottom<=innerHeight&&
+     getComputedStyle(line).visibility!=='hidden'&&Array.from(hud,e=>e.getBoundingClientRect())
+      .every(b=>!b.width||r.right<=b.left||r.left>=b.right||r.bottom<=b.top||r.top>=b.bottom);
+   });
+   assert.ok(fit,'whisper after rotation to '+width+'x'+height);
+  }
+ });
+ console.log('Boss text and controls on rotation OK');
  for(const reverse of [false,true])await check(browser,'phone',first,async({tap,until,read})=>{
   await tap(150,reverse?'attack':'shot',75);await tap(reverse?458:840,reverse?'shot':'attack',65);
   await until(1775);

@@ -61,3 +61,8 @@
   max-width:192px;font-size:13px;padding:2px 5px;line-height:1.25;
  }
 }
+@media(any-pointer:coarse) and (max-aspect-ratio:5/4) and (max-height:700px) {
+ main[data-arena=true] #speech.battleVoice {
+  font-size:13px;padding:3px 6px;line-height:1.27;
+ }
+}

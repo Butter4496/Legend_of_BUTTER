@@ -253,6 +253,8 @@ export function speechBubbles(element,field,blockers,art){
   if(dirty){
    if(resetWidth){element.style.maxWidth='';resetWidth=false;}
    const area=layer.getBoundingClientRect(),canvas=field.getBoundingClientRect();
+   // Preserve a reading position through motion, never through a rotation.
+   if(layout&&(layout.w!==area.width||layout.h!==area.height))caption=null;
    layout={w:area.width,h:area.height,dx:canvas.x-area.x,dy:canvas.y-area.y,fieldW:canvas.width,fieldH:canvas.height,size:{w:element.offsetWidth,h:element.offsetHeight},obstacles:blockers.map(el=>{
     const r=el.getBoundingClientRect();return {x:r.x-area.x,y:r.y-area.y,w:r.width,h:r.height,fixed:true};
    }).filter(r=>r.w&&r.h),measurements:new Map()};dirty=false;
@@ -297,7 +299,7 @@ export function speechBubbles(element,field,blockers,art){
    const a=project(box.left+1.5,box.top+1.5),b=project(box.right-1.5,box.bottom-1.5);
    const floor={x:a.x,y:a.y,w:b.x-a.x,h:b.y-a.y,fixed:true};
    caption=transmissionPosition(layout,layout.size,[...obstacles,floor],caption,s.clock);
-  }
+  }else if(duel)caption=null;
   const edge=duel?(caption||whisperPosition(layout,layout.size,obstacles)):actor.remote&&caption;
   const at=edge||fitBubble({x:head.x,top:head.y,bottom:feet.y,half:view.tile*.57},layout.size,layout,obstacles,max=>{
    if(!layout.measurements.has(max)){
