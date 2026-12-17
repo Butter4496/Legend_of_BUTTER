@@ -1,5 +1,6 @@
 // Run after npm start. Requires Playwright and Chromium, outside the unit suite.
-// Only keys and the browser clock drive the game. The page and save are read-only here.
+// Set G367_TOUCH=1 (portrait) or G367_TOUCH=landscape to use the on-screen controls.
+// Only browser inputs and the clock drive the game. The save is read-only here.
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
@@ -43,7 +44,10 @@ const checks={
 };
 
 async function play(browser){
- const page=await browser.newPage({viewport:{width:952,height:652}});
+ const reference={width:952,height:652};
+ const phone=process.env.G367_TOUCH==='landscape'?{width:844,height:390}:
+  process.env.G367_TOUCH==='1'?{width:390,height:844}:null;
+ const page=await browser.newPage(phone?{viewport:phone,isMobile:true,hasTouch:true}:{viewport:reference});
  const errors=[],sheets=new Set();
  page.on('pageerror',error=>errors.push(error.message));
  page.on('response',r=>{
@@ -56,6 +60,7 @@ async function play(browser){
  const ready=()=>page.locator('main[aria-busy=false]').waitFor({state:'attached'});
  const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('butter.elias-treasures.v1')));
  await page.goto(url.href);await ready();
+ const touch=phone&&await require('./worldtree-touch-replay.cjs')(page,reference,gear,ready);
  const progress=[];
  if(shots){
   fs.mkdirSync(shots,{recursive:true});
@@ -66,9 +71,12 @@ async function play(browser){
   assert.ok(Number.isFinite(ms)&&ms>=0);
   while(ms>0){
    const step=Math.min(50,ms);
-   await page.clock.fastForward(step);
-   // Let a new region finish decoding before advancing its simulation.
-   if(await page.evaluate(()=>document.querySelector('main')?.getAttribute('aria-busy')==='true'))await ready();
+   if(touch)await touch.step(step);
+   else{
+    await page.clock.fastForward(step);
+    // Let a new region finish decoding before advancing its simulation.
+    if(await page.evaluate(()=>document.querySelector('main')?.getAttribute('aria-busy')==='true'))await ready();
+   }
    ms-=step;elapsed+=step;
   }
  }
@@ -77,6 +85,7 @@ async function play(browser){
   if(/^\d+$/.test(op))return advance(Number(op));
   const [ch,duration]=op.split(':'),keys=ch.split('+').map(k=>keymap[k]||k);
   presses++;
+  if(touch)return touch.press(keys,Number(duration),advance);
   for(const key of keys)await page.keyboard.down(key);
   await advance(Number(duration));
   for(const key of keys)await page.keyboard.up(key);
@@ -109,6 +118,7 @@ async function play(browser){
  assert.ok(sheets.size>=3,'G, steps and attack sheets');
  assert.deepEqual(errors,[]);
  if(record)fs.writeFileSync(record,JSON.stringify(progress));
+ if(touch)console.log(touch.stats);
  console.log({rooms:finished.seen.length,verified,presses,elapsed,home:finished.root.home});
 }
 
