@@ -206,7 +206,9 @@ let shownPrimary;
 let selectedItem,hintDepth=0,hpShown=-1,maxShown=-1,lastWound=null,flaskShown,chargeShown=-1,lastRecovery=null,lastCrownRest=null;
 const art=createArtLibrary(new URLSearchParams(location.search).get('butter')??'G'),fieldStage=cv.parentElement,arrival=$('arrival');
 const speech=speechBubbles($('speech'),cv,[...document.querySelectorAll('.hud,.start,.pad,.thumb,#inspect,#bossStatus')],art);
-const controlLabels=()=>document.body.dataset.inputDevice==='gamepad'?{Z:'A',X:'X',V:'LT',E:'B'}:document.body.dataset.inputDevice==='keyboard'?null:matchMedia('(any-pointer:coarse)').matches?{Z:'공격',X:({staff:'등불',sword:'검',rope:'밧줄',shroud:'수의',crown:'왕관'})[relicUseTool(s)]??'도구',V:bowMovesSlab(s)?'돌판 밀기':'돌진',E:'조사'}:null;
+const toolNames={staff:'등불',bow:'활',sword:'검',rope:'밧줄',shroud:'수의',crown:'왕관'};
+const hud=document.querySelector('.hud');
+const controlLabels=()=>document.body.dataset.inputDevice==='gamepad'?{Z:'A',X:'X',V:'LT',E:'B'}:document.body.dataset.inputDevice==='keyboard'?null:matchMedia('(any-pointer:coarse)').matches?{Z:'공격',X:toolNames[relicUseTool(s)]??'도구',V:bowMovesSlab(s)?'돌판 밀기':'돌진',E:'조사'}:null;
 const notices=fieldNotices($('fieldNotice'),(canvas,id)=>icon(canvas,art,id),cv,[...document.querySelectorAll('.hud,.start,.pad,.thumb,#inspect,#bossStatus')],$('speechLayer'),()=>controlLabels()?.V??'V',controlLabels);
 let requestId=0,failed=false,arrivalTimer,restoreNotebook=false;
 let draw,last=0,saved=-1,savedClock=0,equipment,lastGear,tabIndex=0,ready=false,padIndex=null,padId='',nextPadProbe=0,buttons=[],padFace=null,neutral=true;
@@ -283,7 +285,8 @@ function refresh(){
  }
  const weapon=primaryWeapon(s),tool=relicUseTool(s);
  if(weapon!==shownPrimary&&art.treasures){
-  shownPrimary=weapon;attackIcon($('staffIcon'),art,weapon);
+  shownPrimary=weapon;
+  for(const id of ['staffIcon','thumbWeaponIcon'])attackIcon($(id),art,weapon);
   const label=(weapon==='sword'?'이프리트의 검 내려찍기':'지팡이 휘두르기')+' · Z';
   for(const id of ['attack','thumbAttack'])describeControl($(id),label);
  }
@@ -372,6 +375,11 @@ function refresh(){
   lastGear=s.previous;icon($('previousIcon'),art,lastGear);
   if(lastGear){const name=relic(lastGear).name;$('previousGear').title='직전 보물 · '+name+' (C)';$('previousGear').setAttribute('aria-label',name+' 다시 장착');}
  }
+ const gold=String(s.purse.gold);
+ if($('fieldGold').dataset.amount!==gold){
+  $('fieldGold').dataset.amount=gold;$('fieldGold').setAttribute('aria-label','보유 골드 '+gold);
+  set('goldCount',gold);
+ }
  const flask=flaskStatus(s);
  if(flaskShown!==flask){
   flaskShown=flask;const bottle=$('flaskStatus'),health=$('hp');
@@ -396,6 +404,8 @@ function refresh(){
  const foodLabel=gain?foodName+' 먹기 · 체력 +'+gain+' · '+count+'개 (H)':'체력이 가득 찼다 · '+foodName+' '+count+'개';
  if(food.title!==foodLabel){food.title=foodLabel;food.setAttribute('aria-label',foodLabel);}
  set('snackCount',String(count));
+ // The touch HUD loses a whole row when only the staff is available.
+ reflect(hud.dataset,'layout',[noStaff,!!count,s.owned.length>1,!!s.previous,!!s.dungeons,gold.length].join('-'));
  const dropYarn=!!s.thread&&tool!=='staff',shownTool=dropYarn?'thread':tool;
  const charge=!dropYarn&&tool==='bow'?Math.round(Math.max(0,(s.dashReady-s.clock)/dashRecovery(s))*16):0;
  if(charge!==chargeShown){chargeShown=charge;$('use').style.setProperty('--wait',charge/16);}
@@ -413,7 +423,7 @@ function refresh(){
   else if(control.getAttribute('aria-pressed')!==String(toggle))control.setAttribute('aria-pressed',String(toggle));
  }
  const touchTool=$('thumbUse'),canChoose=s.owned.length>1;
- const caption=touchTool.querySelector('span'),touchCaption=({staff:'등불',sword:'검',rope:'밧줄',shroud:'수의',crown:'왕관'})[!dropYarn&&tool]??'도구';
+ const caption=touchTool.querySelector('span'),touchCaption=toolNames[!dropYarn&&tool]??'도구';
  if(caption.textContent!==touchCaption)caption.textContent=touchCaption;
  const touchLabel=isLamp?toolDescription+' · 탭해서 '+(s.lanternOn?'끄기':'켜기'):dropYarn?toolDescription:toolDescription?toolDescription+' 사용':'보물 사용';
  describeControl(touchTool,touchLabel+(canChoose?' · 길게 누르거나 위로 밀어 보물 선택':''));
@@ -961,7 +971,14 @@ function showField(){
  reflect(fieldStage.dataset,'arena',String(isArena(SCENES[s.scene])));
  clearTimeout(arrivalTimer);arrival.hidden=true;failed=false;ready=true;acrossRoom=false;last=0;fieldSize='';
  fieldStage.setAttribute('aria-busy','false');
- if(!draw){draw=renderer(cv,art);icon($('heartIcon'),art,'dropHeart');icon($('slingIcon'),art,'sling');attackIcon($('staffIcon'),art,'staff');dashIcon($('dashIcon'));dodgeIcon($('dodgeIcon'));}
+ if(!draw){
+  draw=renderer(cv,art);
+  icon($('heartIcon'),art,'dropHeart');icon($('coinIcon'),art,'coin');
+  for(const id of ['slingIcon','thumbSlingIcon'])icon($(id),art,'sling');
+  for(const id of ['staffIcon','thumbWeaponIcon'])attackIcon($(id),art,'staff');
+  for(const id of ['dashIcon','thumbDashIcon'])dashIcon($(id));
+  for(const id of ['dodgeIcon','thumbDodgeIcon'])dodgeIcon($(id));
+ }
  showIntro();refresh();
  if(!document.hidden){const view=travel.active?travel.arrive(s,trial):draw(s,trial);notices.place(s,view,speech.place(s,view));}
  if(!intro.open&&!book.open&&!pantry.isOpen())cv.focus({preventScroll:true});
