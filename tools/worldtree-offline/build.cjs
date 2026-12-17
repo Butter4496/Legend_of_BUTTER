@@ -11,7 +11,7 @@ const hash=data=>crypto.createHash('sha256').update(data).digest();
 const tag=data=>hash(data).toString('hex').slice(0,16);
 const inline=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const encoded=(type,data)=>'data:'+type+';base64,'+data.toString('base64');
-const release='385',mobileFile='Butter-G-'+release+'-Mobile.html';
+const release='386',mobileFile='Butter-G-'+release+'-Mobile.html';
 
 async function bundle(){
  const r=await esbuild.build({
@@ -36,9 +36,9 @@ async function bundle(){
 async function phoneAsset(name,data,cache){
  const ext=path.extname(name),raw=()=>encoded(types[ext],data);
  if(!['.png','.webp'].includes(ext)||data.length<45000)return raw();
- // The native-size character paintings already fit on the phone. Keep their exact
- // pixels, including the cold-start portrait and the movement frames.
- if(/\/(residents383|cast300|boss-walk306)\/|\/(voice382|journey-uros)\.webp$/.test(name))return raw();
+ // Keep the native portraits. Keep both halves of each new G pose lossless
+ // too: the shoe patch meets unchanged pixels at the edge of the apron.
+ if(/\/(residents383|cast300|boss-walk306|action386)\/|\/(voice382|journey-uros)\.webp$/.test(name))return raw();
  const hero=/\/(swish357|grip352|swing369|cast378)\//.test(name);
  const quality=hero?60:name.endsWith('elias333.png')?64:51;
  const file=path.join(cache,tag(data)+'-'+quality+'.avif');

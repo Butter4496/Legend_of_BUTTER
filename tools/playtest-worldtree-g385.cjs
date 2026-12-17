@@ -117,7 +117,8 @@ async function run(browser){
  });
  console.log('Touch handoffs, two-finger restart and release before landing OK');
 }
-(async()=>{
+module.exports={check};
+if(require.main===module)(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined});
  try{await run(browser);}finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
