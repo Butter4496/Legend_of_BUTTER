@@ -41,3 +41,23 @@
   mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2px),#000 calc(100% - 1px),transparent);
  }
 }
+
+/* In a landscape duel keep the middle lane clear. The thumb attack is
+   already present, so the extra keyboard shortcut can yield its HUD cell. */
+@media(any-pointer:coarse) and (min-aspect-ratio:5/4) {
+ main[data-arena=true] .hud {grid-template-columns:repeat(3,48px);width:156px}
+ main[data-arena=true] .hud #attack {display:none}
+ main[data-arena=true] .hud #use {grid-column:1}
+ main[data-arena=true] .hud #lanternToggle {grid-column:2}
+ main[data-arena=true] .hud :is(#swap,#snack) {grid-column:3}
+ main[data-arena=true] .hud:has(#snack:not([hidden])) #hp {width:102px;grid-column:1/3;gap:4px;padding-inline:5px}
+ main[data-arena=true] .hud .meter {flex:1;min-width:0}
+ main[data-arena=true] #speech.battleVoice {
+  max-width:clamp(198px,50vw - 172px,312px);padding:4px 7px;line-height:1.32;
+ }
+}
+@media(any-pointer:coarse) and (min-aspect-ratio:5/4) and (max-width:740px) {
+ main[data-arena=true] #speech.battleVoice {
+  max-width:192px;font-size:13px;padding:2px 5px;line-height:1.25;
+ }
+}

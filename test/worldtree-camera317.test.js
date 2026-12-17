@@ -88,3 +88,24 @@ test('three transient transition surfaces obey the mobile memory budget, even on
   const d=travelDensity(w,h,dpr);assert.ok(d>0&&d<=dpr);assert.ok(Math.floor(w*d)*Math.floor(h*d)*4*3<=TRAVEL_BUDGET);
  }
 });
+
+test('touch duels enlarge the floor without losing a body at any edge or chasing a moving hero',()=>{
+ for(const [w,h] of [[568,320],[844,322],[640,360],[390,844],[360,640],[320,568]]){
+  const area=space(w,h,{
+   hud:{right:w>h?172:219,bottom:118},start:{left:w-90,bottom:64},
+   pad:{width:144,right:160,top:h-158},thumb:{left:w-172}
+  });
+  for(const m of Object.values(SCENES).filter(m=>m.relicDungeon?.part==='boss'||m.id==='heartwell')){
+   const cam=createRoomCamera(),box=cameraBounds(m);
+   const full=Math.min(explorationScale(w,h),(area.right-area.left)/(box.right-box.left),(area.bottom-area.top)/(box.bottom-box.top));
+   const a=cam.read(m,{x:12,y:9},w,h,area,0);
+   assert.ok(a.tile>=full*1.08,m.id+' '+w+'x'+h);
+   for(const [y,row] of m.tiles.entries())for(let x=0;x<row.length;x++)if(row[x]==='.'){
+    const p={x,y},b=butterBounds(p),frame=cam.read(m,p,w,h,area,.1);
+    for(const key of ['tile','left','top'])assert.ok(Math.abs(frame[key]-a[key])<1e-8,m.id+' '+key);
+    assert.ok((b.left-frame.left)*frame.tile>=area.left&&(b.right-frame.left)*frame.tile<=area.right);
+    assert.ok((b.top-frame.top)*frame.tile>=area.top&&(b.bottom-frame.top)*frame.tile<=area.bottom);
+   }
+  }
+ }
+});

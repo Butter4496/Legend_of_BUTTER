@@ -5,6 +5,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Four original pixels per 60 Hz frame, with sixteen pixels per map tile.
 // Ordinary walking follows immediately; a discontinuous target has a speed cap.
 export const CAMERA_SPEED=15;
+export const isArena=map=>map.relicDungeon?.part==='boss'||map.id==='heartwell';
 export function cameraBounds(map){
  let left=25,right=0,top=17,bottom=0;
  for(let y=0;y<map.tiles.length;y++)for(let x=0;x<map.tiles[y].length;x++)if(map.tiles[y][x]==='.'){
@@ -78,11 +79,17 @@ export function createRoomCamera(){
   const next=map.id+','+w+','+h+','+width+','+height;
   if(key!==next){
    key=next;bounds=cameraBounds(map);scale=explorationScale(w,h);prior=null;driftX=driftY=0;
+   // On touch screens spend the decorative wall margin on the fight.
+   // Leave room outside the playable floor for the entire standing body,
+   // including the tallest head at the north edge.
+   if(isArena(map)&&space.controls.pad?.width){
+    bounds.left+=.74;bounds.right-=.74;bounds.top+=.20;bounds.bottom-=1;
+   }
    // A boss arena is established as one fixed shot on entry. Its changing
    // phase, cast target and living/dead state can never zoom the room again.
    const fit=Math.min(scale,(space.right-space.left)/(bounds.right-bounds.left),(space.bottom-space.top)/(bounds.bottom-bounds.top));
    const small=bounds.right-bounds.left<=15&&bounds.bottom-bounds.top<=10.5&&fit>=scale*.75;
-   if(small||map.relicDungeon?.part==='boss'||map.id==='heartwell')scale=fit;
+   if(small||isArena(map))scale=fit;
    roadMargins(map,bounds,width/scale,height/scale);
   }
   const vw=width/scale,vh=height/scale;
@@ -122,7 +129,8 @@ export function createRoomCamera(){
   // Reserve the same complete body at a mobile map edge, without pulling
   // back or changing the room's scale when an action button appears.
   if(space.controls.pad?.width){
-   const b=butterBounds(p),ceiling=Math.max(space.top,(space.header?.bottom??space.top-8)+8);
+   const outside=isArena(map)&&space.header?.right<=space.left;
+   const b=butterBounds(p),ceiling=outside?space.top:Math.max(space.top,(space.header?.bottom??space.top-8)+8);
    const loX=b.right-width/scale,hiX=b.left,loY=b.bottom-height/scale,hiY=b.top+(space.top-ceiling)/scale;
    if(loX<=hiX&&(!optical||w>=h))x=clamp(x,loX,hiX);
    if(loY<=hiY)y=clamp(y,loY,hiY);

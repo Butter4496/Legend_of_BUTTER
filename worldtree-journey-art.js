@@ -28,7 +28,7 @@ import {staffCounterCue,SLING_POSE_DURATION} from './worldtree-strikes.js?v=gale
 import {foeImpact,rushWake,hitRays} from './worldtree-impact-art.js?v=weave339';
 import {bossImpact} from './worldtree-boss-impact-art.js?v=weave339';
 import {bossCameraKick} from './worldtree-boss-feedback.js?v=weave339';
-import {createRoomCamera,unobstructedFrame,reflectedLight} from './worldtree-camera.js?v=lane336';
+import {isArena,createRoomCamera,unobstructedFrame,reflectedLight} from './worldtree-camera.js?v=lane336';
 import {warmWrap} from './worldtree-pantry-art.js?v=crag76';
 import {tiedBarrier,crossingFloor,wrappedCandy,catchMark,tumblePose,splinters,sinkPose,splash,wallBurst} from './worldtree-rebound-art.js?v=bloom337';
 import {WINDOWS} from './worldtree-crown.js?v=dungeons293';
@@ -430,7 +430,7 @@ export function renderer(canvas,art){
   const quiet=!!motionPreference?.matches,live=position(s),touch=!!coarse?.matches;
   const flight=eyeReturn(s,live,quiet),p=flight?.point??live;
   art.actorClock=s.clock;art.actorQuiet=quiet;
-  const size=w+','+h+','+touch;
+  const size=w+','+h+','+touch+','+isArena(m);
   if(size!==frameSize){
    const origin=canvas.getBoundingClientRect(),rect=selector=>{
     const r=document.querySelector(selector)?.getBoundingClientRect();

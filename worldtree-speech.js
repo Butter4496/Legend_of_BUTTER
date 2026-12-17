@@ -1,3 +1,4 @@
+import {cameraBounds} from './worldtree-camera.js?v=lane336';
 import {NATIVE_NPC} from './worldtree-actor-density.js?v=focus187';
 import {speakerPortrait} from './worldtree-speaker-portrait.js?v=cast382';
 import {RELIC_DUNGEONS,relicBossPosition} from './worldtree-relic-dungeons.js?v=weave339';
@@ -289,7 +290,15 @@ export function speechBubbles(element,field,blockers,art){
     element.style.visibility='hidden';return;
    }
   }
-  const edge=duel?whisperPosition(layout,layout.size,obstacles):actor.remote&&caption;
+  // On landscape phones the margin beside the room often fits the whole
+  // whisper. Reserve the playable floor as well as the live danger marks.
+  if(duel&&layout.w>layout.h*1.25&&layout.obstacles.some(o=>o.y>layout.h/2)){
+   const box=layout.floor??=cameraBounds(SCENES[s.scene]);
+   const a=project(box.left+1.5,box.top+1.5),b=project(box.right-1.5,box.bottom-1.5);
+   const floor={x:a.x,y:a.y,w:b.x-a.x,h:b.y-a.y,fixed:true};
+   caption=transmissionPosition(layout,layout.size,[...obstacles,floor],caption,s.clock);
+  }
+  const edge=duel?(caption||whisperPosition(layout,layout.size,obstacles)):actor.remote&&caption;
   const at=edge||fitBubble({x:head.x,top:head.y,bottom:feet.y,half:view.tile*.57},layout.size,layout,obstacles,max=>{
    if(!layout.measurements.has(max)){
     element.style.maxWidth=max+'px';layout.measurements.set(max,{w:element.offsetWidth,h:element.offsetHeight});

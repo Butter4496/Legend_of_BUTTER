@@ -1,3 +1,4 @@
+import {isArena} from './worldtree-camera.js?v=lane336';
 import {DODGE,dodge,dodgeState,dodgeSuccess,counterReady} from './worldtree-dodge.js?v=tempo385';
 import {attackIcon,dashIcon,dodgeIcon,toolIcon} from './worldtree-command-art.js?v=polish373';
 import {puzzleId,nextPuzzle,puzzleNames} from './worldtree-relic-trials.js?v=vault360';
@@ -955,6 +956,7 @@ function warmDoor(from){
  }
 }
 function showField(){
+ reflect(fieldStage.dataset,'arena',String(isArena(SCENES[s.scene])));
  clearTimeout(arrivalTimer);arrival.hidden=true;failed=false;ready=true;acrossRoom=false;last=0;fieldSize='';
  fieldStage.setAttribute('aria-busy','false');
  if(!draw){draw=renderer(cv,art);icon($('heartIcon'),art,'dropHeart');icon($('slingIcon'),art,'sling');attackIcon($('staffIcon'),art,'staff');dashIcon($('dashIcon'));dodgeIcon($('dodgeIcon'));}
