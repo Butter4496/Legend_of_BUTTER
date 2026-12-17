@@ -8,7 +8,7 @@ import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {sentryOf} from './worldtree-sentry.js?v=foundry68';
 import {sluiceStone} from './worldtree-sluice.js?v=sluice82';
 import {wardenOf} from './worldtree-mist-warden.js?v=hop244';
-import {SLING_RECOVERY} from './worldtree-strikes.js?v=gale327';
+import {SLING_RECOVERY,STAFF} from './worldtree-strikes.js?v=gale327';
 import {oldHome} from './worldtree-neti.js?v=home100';
 import {speechBubbles,speechLine} from './worldtree-speech.js?v=shed342';
 import {eyeReturnTiming} from './worldtree-eye-return.js?v=return371';
@@ -27,7 +27,7 @@ import {journalEntry} from './worldtree-itinerary.js?v=bounce356';
 import {practiceIndex,chapterIllustration} from './worldtree-notebook.js?v=vault360';
 import {mapBook} from './worldtree-map-book.js?v=vault360';
 import {supplyPlaces} from './worldtree-resupply.js?v=bounce356';
-import {SAVE,game,loadCampaign,progress,position,pressDirection,tick,use,groundRush,quickBowState,quickBow,interact,nearby,attack,primaryWeapon,toggleLantern,shoot,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=vault360';
+import {SAVE,game,loadCampaign,progress,position,pressDirection,tick,use,groundRush,quickBowState,quickBow,interact,nearby,pressAttack,primaryWeapon,toggleLantern,pressSling,slingInput,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=vault360';
 import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-world.js?v=gather341';
 import {createArtLibrary,renderer,atlas,regionStamp,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=vault360';
 import {screenDensity} from './worldtree-render-density.js?v=quality314';
@@ -201,7 +201,7 @@ const requestedTrial=trialParam==='neti'?'oldhome':trialParam;
 let trial=puzzleId(requestedTrial)||relicTrialId(requestedTrial)||['hook','ambush','sentry','oldhome','chute','library','folio','trailhead','mine','lake','field','witch','marsh','palace','roots','uros','roads','freight','cave','patrol','yard','relief','pass','crag','thorn','glass','orchard','staff','sluice'].includes(requestedTrial)?requestedTrial:null;
 let s=trial?trialRun(trial):campaign;
 let shownPrimary;
-let selectedItem,hintDepth=0,hpShown=-1,maxShown=-1,lastWound=null,flaskShown,chargeShown=-1,slingShown=-1,lastRecovery=null,lastCrownRest=null;
+let selectedItem,hintDepth=0,hpShown=-1,maxShown=-1,lastWound=null,flaskShown,chargeShown=-1,lastRecovery=null,lastCrownRest=null;
 const art=createArtLibrary(new URLSearchParams(location.search).get('butter')??'G'),fieldStage=cv.parentElement,arrival=$('arrival');
 const speech=speechBubbles($('speech'),cv,[...document.querySelectorAll('.hud,.start,.pad,.thumb,#inspect,#bossStatus')],art);
 const controlLabels=()=>document.body.dataset.inputDevice==='gamepad'?{Z:'A',X:'X',V:'LT',E:'B'}:document.body.dataset.inputDevice==='keyboard'?null:matchMedia('(any-pointer:coarse)').matches?{Z:'공격',X:({staff:'등불',sword:'검',rope:'밧줄',shroud:'수의',crown:'왕관'})[relicUseTool(s)]??'도구',V:bowMovesSlab(s)?'돌판 밀기':'돌진',E:'조사'}:null;
@@ -265,6 +265,10 @@ const pantry=pantryShop($('pantry'),{
 });
 const playCues=fieldCues({combat:combatSound,boss:bossSound,device:deviceSound});
 const whispers=bossWhispers();let weaponStudyRequested=false;
+function recoveryRim(button,wait,duration){
+ const value=String(Math.ceil(Math.min(1,Math.max(0,wait/duration))*32)/32);
+ if(button.style.getPropertyValue('--wait')!==value)button.style.setProperty('--wait',value);
+}
 function refresh(){
  playCues(s,SCENES[s.scene].relicDungeon,sound);
  save();if(!ready)return;
@@ -286,9 +290,13 @@ function refresh(){
  if(lamp.getAttribute('aria-pressed')!==String(s.lanternOn))lamp.setAttribute('aria-pressed',String(s.lanternOn));
  for(const id of ['attack','thumbAttack'])reflect($(id),'disabled',noStaff);
  const dash=quickBowState(s);
- const chase=s.hook?(s.buffer?.hook?'예약':'연계'):s.worn&&s.dungeons&&!s.relicBoss&&!s.uros?'기습 ×2':s.buffer?.rush||s.buffer?.dash&&s.buffer.follow?'예약':groundRush(s)?'연계':s.melee?.pursuit&&!s.melee.hit?'추격':'';
+ const queuedHit=s.buffer?.rush||s.buffer?.attack||s.buffer?.follow||s.lastMelee?.follow||
+  s.buffer?.combat&&s.buffer.combat!=='sling';
+ const chase=s.hook?(s.buffer?.hook?'예약':'연계'):s.worn&&s.dungeons&&!s.relicBoss&&!s.uros?'기습 ×2':
+  queuedHit?'예약':groundRush(s)?'연계':s.melee?.pursuit&&!s.melee.hit?'추격':'';
  set('thumbAttackHint',chase);
  for(const id of ['attack','thumbAttack']){
+  recoveryRim($(id),s.attackReady-s.clock,STAFF.recovery);
   const state=chase?'rush':'';
   if($(id).dataset.chain!==state)$(id).dataset.chain=state;
  }
@@ -300,23 +308,24 @@ function refresh(){
  for(const id of ['dash','thumbDash']){
   const control=$(id);reflect(control,'hidden',!has(s,'bow'));reflect(control,'disabled',false);
   reflect(control.dataset,'refined',String(s.upgrades.has('bow')));reflect(control.dataset,'state',dash.kind);
-  const wait=String(Math.min(1,dash.remaining/dashRecovery(s)));
-  if(control.style.getPropertyValue('--wait')!==wait)control.style.setProperty('--wait',wait);
+  recoveryRim(control,dash.remaining,dashRecovery(s));
   const action=['ready','step'].includes(dash.kind)?(slab?'돌판 밀기':'총 돌진'):slab&&dash.kind==='queued'?'돌판 밀기 예약':dash.label;
   const label=(finishReady?'내려찍기 가능':action)+(dash.remaining?' · '+dash.remaining.toFixed(1)+'초':'')+(!slab&&dash.kind==='ready'&&!finishReady?' · 접촉 타격 · 마무리 표시의 적은 내려찍기':'')+(!slab&&s.upgrades.has('bow')?' · 강한 밀치기 · 지상 돌진 중 방향키로 한 번 꺾기':'')+' · V / LT';
   if(control.title!==label){control.title=label;control.setAttribute('aria-label',label);}
  }
- const reload=Math.max(0,Math.max(s.shotReady,s.attackReady)-s.clock),reloading=reload>0;
+ const sling=slingInput(s),reload=sling.wait,reloading=reload>0;
  const limited=!!s.dungeons,stones=s.purse.stones;
- for(const id of ['ranged','thumbRanged'])reflect($(id),'disabled',reloading||limited&&stones===0);
+ for(const id of ['ranged','thumbRanged']){
+  reflect($(id),'disabled',!sling.enabled);
+  recoveryRim($(id),reload,SLING_RECOVERY);
+  reflect($(id).dataset,'state',sling.queued?'queued':sling.enabled&&reloading?'buffer':'');
+ }
  set('stoneCount',limited?String(stones):'');
  set('thumbStoneCount',limited?String(stones):'');
- const touchSling=limited?'새총 · 짱돌 '+stones+'개':'새총 한 발';
+ const touchSling=(limited?'새총 · 짱돌 '+stones+'개':'새총 한 발')+(sling.queued?' · 예약':reloading&&sling.enabled?' · 연계 가능':'');
  if($('thumbRanged').getAttribute('aria-label')!==touchSling)$('thumbRanged').setAttribute('aria-label',touchSling);
- const slingLabel=limited?'새총 · 짱돌 '+stones+'개 · Space':reloading?'새총 준비 중':'새총 한 발 · Space / 마우스 오른쪽';
+ const slingLabel=touchSling+' · Space / 마우스 오른쪽';
  if($('ranged').getAttribute('aria-label')!==slingLabel)$('ranged').setAttribute('aria-label',slingLabel);
- const slingFrame=Math.round(Math.min(1,reload/SLING_RECOVERY)*16);
- if(slingFrame!==slingShown){slingShown=slingFrame;$('ranged').style.setProperty('--wait',slingFrame/16);}
  const o=nearby(s),sentry=sentryOf(s),guardian=sluiceStone(s),warden=wardenOf(s),elite=sentry||guardian||warden,boss=$('bossStatus'),relicBoss=relicBossView(s)??urosBossView(s),visible=!!(s.uros||s.compositor?.book||elite||relicBoss)&&!book.open&&!intro.open&&!pantry.isOpen();
  if(boss.hidden===visible)boss.hidden=!visible;
  const bossHealth=boss.querySelector('.bossHealth');
@@ -556,9 +565,9 @@ function act(command){
  if(command==='inspect'&&['bakeryTill','breadWrap','breadCart','breadDisplay'].includes(nearby(s)?.kind)){pantry.open();refresh();return;}
  const departure=['inspect','use'].includes(command)?travel.capture(s,0,true):null;
  const oldScene=s.scene,oldOwned=s.owned.length,carriedThread=!!s.thread,hp=s.hp,eventStart=s.events.length,tool=relicUseTool(s);
- if(command==='attack')attack(s);
+ if(command==='attack')pressAttack(s);
  if(command==='lantern'&&toggleLantern(s)&&sound)toolSound(6,true);
- if(command==='shoot'&&shoot(s)&&sound)slingSound('release');
+ if(command==='shoot'&&pressSling(s)&&sound)slingSound('release');
  const used=command==='dash'?quickBow(s,{feedback:true}):command==='use'?use(s):false;
  if(used&&sound){
   if(s.glide)stoneSound('push');
@@ -796,7 +805,7 @@ function loop(now){
   const scene=s.scene,from=s.p,latches=s.latches.size,clock=s.clock,cart=s.cart,priorEvent=s.events.at(-1);
   const heldTime=Math.min(impactPause,elapsed);impactPause-=heldTime;
   const departure=travel.capture(s,elapsed-heldTime);
-  tick(s,elapsed-heldTime,[...held.values()].at(-1));
+  tick(s,elapsed-heldTime,[...held.values()].at(-1),firing.size>0);
   impactPause=Math.max(impactPause,contactPause(s.events,pausedContacts));
   // Don't carry a held direction through the throw and out the entrance.
   const recovery=s.events.findLast(e=>e.type==='recover'||e.type==='secretCaught');
@@ -816,8 +825,6 @@ function loop(now){
    impactPause=0;
    if(!ready){requestAnimationFrame(loop);return;}
   }else if(from!==s.p)warmDoor(from);
-  // Auto-repeat must not replace a deliberate dash or add another landing tap.
-  if(firing.size&&s.clock>=s.attackReady&&!s.buffer?.follow&&!s.buffer?.hook&&!s.buffer?.dash&&!s.buffer?.rush&&!s.motion?.dash&&!s.dashLeft&&!s.motion?.rushStop)act('attack');
   if(sound){
    if(s.latches.size>latches)combatSound('chest');
    if(s.events.some(e=>e.t>clock&&e.type==='land'))combatSound('hit');
@@ -832,6 +839,7 @@ function loop(now){
     else if(e.type==='staffSurface')slingSound(e.surface);
     else if(e.type==='grassBrush'&&e.sound)combatSound('foliage');
     else if(e.type==='dash')toolSound(5,true);
+    else if(e.type==='shot')slingSound('release');
     else if(e.type==='hookLand')ropeSound('catch');
     else if(e.type==='shakeTree')slingSound('wood');
     else if(e.type==='chime')ropeSound('chime');

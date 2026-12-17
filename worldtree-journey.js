@@ -810,19 +810,54 @@ function strikeSurface(s,p,o,barrier){
  }
  return 'stone';
 }
-export function shoot(s){
+// A stone is loaded more slowly than Butter can put the sling away. Keep a
+// single, aimed handoff separate from the E prompt (which checks its tile).
+const SHOT_BUFFER=.16;
+export function slingInput(s){
+ const readyAt=Math.max(s.shotReady,s.attackReady),wait=Math.max(0,readyAt-s.clock);
+ const queued=s.buffer?.combat==='sling';
+ const available=!(s.dungeons&&!s.purse.stones||s.hook||s.finisher||s.clock<s.recoveryUntil||s.motion?.exit);
+ return {readyAt,wait,queued,enabled:available&&!queued&&(!wait||wait<=SHOT_BUFFER+1e-8&&
+  !s.buffer&&!s.motion?.dash&&!s.dashLeft&&!s.glide)};
+}
+export function pressSling(s){
+ const input=slingInput(s);
+ if(!input.enabled){
+  if(!input.wait&&s.dungeons&&!s.purse.stones)shoot(s); // No-ammo hint on a shortcut.
+  return false;
+ }
+ const face=s.turn?.face??s.face;
+ // Don't spend a buffered stone against the protection of the ordinary foe
+ // we just struck. A turn, a miss, armor or a different lane earns no delay.
+ let readyAt=input.readyAt;
+ const m=s.lastMelee;
+ if(!s.buffer&&m?.contactAt!=null&&m.weapon!=='bow'&&m.scene===s.scene&&s.clock-m.contactAt<STAFF.recovery){
+  const origin=position(s),[dx,dy]=DIRECTIONS[face];
+  for(const e of s.foes){
+   if(!m.contacts.has(e.id)||!e.hp||e.hurtAt!==m.contactAt||e.hurtUntil<=readyAt)continue;
+   const p=foePosition(e,s.clock),x=p.x-origin.x,y=p.y-origin.y;
+   if(x*dx+y*dy>0&&Math.abs(x*dy-y*dx)<=.48)readyAt=e.hurtUntil;
+  }
+ }
+ if(readyAt<=s.clock)return shoot(s,face);
+ cancelMeleeFollow(s);
+ s.buffer={combat:'sling',face,readyAt};
+ return false;
+}
+export function shoot(s,face=s.turn?.face??s.face){
  if(s.hook)return false;
  forgetContext(s);
- if(s.intro<PROLOGUE.length||s.clock<s.recoveryUntil||s.clock<s.shotReady||s.clock<s.attackReady)return false;
+ if(s.intro<PROLOGUE.length||s.clock<s.recoveryUntil||s.clock+1e-8<s.shotReady||s.clock+1e-8<s.attackReady)return false;
  if(s.dungeons){
   if(!s.purse.stones){cue(s,'짱돌이 없다. 풀숲이나 쓰러뜨린 적을 살펴보자.',1.65);return false;}
   if(s.purse.stones){s.purse.stones--;s.revision++;}
  }
  cancelRopeLoot(s);
  finishHandoff(s);
- if(s.buffer?.rush)s.buffer=null;
- s.shotReady=s.clock+SLING_RECOVERY;s.attackReady=s.shotReady;s.melee=null;s.shotAt=s.clock;s.focus=false;breakShroud(s);layYarn(s,cue);
- const face=s.turn?.face??s.face;s.slingFace=face;
+ if(s.buffer?.rush||s.buffer?.combat)s.buffer=null;
+ s.lastMelee=null;
+ s.shotReady=s.clock+SLING_RECOVERY;s.attackReady=s.clock+STAFF.recovery;s.melee=null;s.shotAt=s.clock;s.focus=false;breakShroud(s);layYarn(s,cue);
+ s.slingFace=face;
  const from={...position(s)},map=SCENES[s.scene],[dx,dy]=DIRECTIONS[face];
  const cell={x:Math.round(from.x),y:Math.round(from.y)};let to=shift(from,dx,dy,5),hit=null;
  let surface=strikeSurface(s,shift(cell,dx,dy,5),null,false);
@@ -857,8 +892,9 @@ function queueRushAttack(s,weapon){
  if(!groundRush(s))return false;
  // One tap per rush. Keep steering live through the last joint. Re-read the
  // facing on arrival so an upgraded corner dash can still turn.
- if(s.attackReady>s.clock+STAFF.recovery-STAFF.wind+1e-8)return false;
- s.buffer={rush:weapon,expiresAt:s.clock+DASH_TILES*DASH_STEP+.10+DASH_INPUT_BUFFER};
+ const afterShot=s.shotAt>=0&&!s.melee&&s.attackReady<=s.shotAt+STAFF.recovery+1e-8;
+ if(!afterShot&&s.attackReady>s.clock+STAFF.recovery-STAFF.wind+1e-8)return false;
+ s.buffer={rush:weapon,expiresAt:Math.max(s.attackReady+.04,s.clock+DASH_TILES*DASH_STEP+.10+DASH_INPUT_BUFFER)};
  return true;
 }
 function pursuitTargets(s,face){
@@ -872,6 +908,17 @@ function pursuitTargets(s,face){
  }
  return targets;
 }
+// Touch, keyboard and pad taps can arrive before the sling pose finishes.
+// Record one press, never a repeating source, and leave movement independent.
+export function pressAttack(s){
+ const weapon=primaryWeapon(s);
+ if(!s.buffer&&!s.melee&&s.clock<s.attackReady&&s.shotAt>=0&&s.clock-s.shotAt<STAFF.recovery&&
+    has(s,'staff')&&!s.motion?.dash&&!s.motion?.exit&&!s.dashLeft&&!s.glide&&!s.hook&&!s.finisher&&s.clock>=s.recoveryUntil){
+  s.buffer={combat:weapon,face:s.turn?.face??s.face,readyAt:s.attackReady};
+  return true;
+ }
+ return attack(s,weapon);
+}
 export function attack(s,weapon=primaryWeapon(s)){
  forgetContext(s);
  if(!has(s,'staff')||s.intro<PROLOGUE.length||s.clock<s.recoveryUntil||s.glide||s.finisher)return false;
@@ -883,7 +930,7 @@ export function attack(s,weapon=primaryWeapon(s)){
  }
  if(queueRushAttack(s,weapon))return true;
  if(s.motion?.dash||s.dashLeft)return false;
- if(s.clock<s.attackReady){
+ if(s.clock+1e-8<s.attackReady){
   const follow=requestMeleeFollow(s,weapon,s.turn?.face??s.face);
   if(follow){s.buffer=null;if(follow.targets)beginFollow(s,follow);}
   return !!follow;
@@ -1048,11 +1095,37 @@ function advanceClock(s,dt){
  const follow=takeMeleeFollow(s);if(follow)beginFollow(s,follow);
  advanceRopeLoot(s,SCENES[s.scene],p=>blocked(s,p),cue,position(s));
 }
-export function tick(s,elapsed,held=null){
+function combatReadyAt(s){
+ // A successful sling interrupt can bring the melee follow forward.
+ return s.buffer.combat==='sling'?s.buffer.readyAt:Math.min(s.buffer.readyAt,s.attackReady);
+}
+function nextCombatBeat(s,repeat){
+ const input=s.buffer?.combat?combatReadyAt(s):repeat?s.attackReady:0;
+ return Math.min(meleeBeat(s),input>s.clock+1e-8?input-s.clock:Infinity);
+}
+function combatInput(s,repeat){
+ if(s.buffer?.combat){
+  const {combat,face}=s.buffer,readyAt=combatReadyAt(s);
+  if(s.clock+1e-8<readyAt)return;
+  s.buffer=null;
+  if(s.clock>readyAt+.12||s.motion?.dash||s.motion?.exit||s.dashLeft||s.glide||s.hook||s.finisher||s.clock<s.recoveryUntil)return;
+  if(combat==='sling')shoot(s,face);
+  else if(combat==='sword'&&s.motion)s.buffer={attack:combat,face};
+  else primarySwing(s,combat,face);
+  return;
+ }
+ // Repeat on the same simulation beat at 30 and 60 Hz. Never overwrite a
+ // deliberate turn, tool, dash, hook or landing follow with an extra swing.
+ if(repeat&&!s.buffer&&!s.finisher&&!s.hook&&!s.glide&&!s.motion?.dash&&!s.motion?.exit&&
+    !s.motion?.rushStop&&!s.dashLeft&&!s.leap&&s.clock+1e-8>=s.attackReady)attack(s);
+}
+export function tick(s,elapsed,held=null,repeat=false){
  if(s.intro<PROLOGUE.length)return;
+ const scene=s.scene;
  let left=Math.max(0,Math.min(.12,elapsed));
  while(left>1e-8){
   if(s.finisher){const dt=Math.min(left,Math.max(1e-8,finisherBeat(s)));advanceClock(s,dt);left-=dt;continue;}
+  combatInput(s,repeat);
   if(!s.motion){
    if(s.leap&&!s.dashLeft){returnLanding(s,position(s),s.leap,s.dashFace);continue;}
    if(s.hook){
@@ -1070,7 +1143,7 @@ export function tick(s,elapsed,held=null){
      const dt=Math.min(left,s.attackReady-s.clock);advanceClock(s,dt);left-=dt;continue;
     }
    }
-   if(s.buffer&&!s.buffer.rush&&(s.buffer.readyAt??0)<=s.clock){
+   if(s.buffer&&!s.buffer.rush&&!s.buffer.combat&&(s.buffer.readyAt??0)<=s.clock){
     const queued=s.buffer;s.buffer=null;
     const atTarget=!queued.at||same(s.p,queued.at)&&s.face===queued.face&&nearby(s)?.useTool===queued.item;
     if(queued.inspect){
@@ -1102,16 +1175,17 @@ export function tick(s,elapsed,held=null){
     if(direction)startStep(s,direction);
    }
    if(!s.motion){
-    const until=meleeBeat(s);
+    const until=nextCombatBeat(s,repeat);
     const step=Math.min(left,until>1e-8?until:left);advanceClock(s,step);left-=step;continue;
    }
   }
-  const m=s.motion,remaining=Math.max(0,m.start+m.duration-s.clock),until=meleeBeat(s);
+  const m=s.motion,remaining=Math.max(0,m.start+m.duration-s.clock),until=nextCombatBeat(s,repeat);
   const dt=Math.min(remaining,left,until>1e-8?until:left);
   advanceClock(s,dt);left-=dt;
   if(s.motion!==m)break;
   if(remaining-dt<1e-8){finishStep(s);if(s.sceneChanged){s.sceneChanged=false;break;}}
  }
+ if(elapsed>0&&s.scene===scene)combatInput(s,repeat);
  s.events=s.events.filter(e=>s.clock-e.t<(e.life??(e.type==='acquire'?2:.85)));
 }
 function rangedPrompt(s){
