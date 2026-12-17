@@ -544,7 +544,7 @@ export function advanceField(s,t0,hero,solid,fall,fromHero=hero,obstacle=solid,{
    s.events.push({type:'foeCover',id:e.id,at:cover,t:s.clock,surface:cloth?'cloth':'solid'});continue;
   }
   e.connected=true;
-  if(dodgeContact(s,at,e.kind,source)){
+  if(dodgeContact(s,at,e.kind,source,e.id)){
    if(contact)brakeRush(s,e,rush,contact.foe,obstacle);
    continue;
   }

@@ -12,7 +12,7 @@ export function dodgeState(s){
  return {remaining,enabled:!locked&&remaining<=1e-8};
 }
 
-export function dodge(s){
+export function dodge(s,steering=false){
  if(!dodgeState(s).enabled)return false;
  // A deliberate dodge cancels even a raised weapon. Nothing has struck yet
  // in that case. A miss still pays the remainder of the original recovery.
@@ -20,6 +20,7 @@ export function dodge(s){
  // the retreat without retaining targets, active attacks or queued input.
  const m=s.melee;
  s.dodge={start:s.clock,face:s.face,hit:null};
+ if(steering||s.motion||s.turn)s.dodge.steered=true;
  if(m&&m.face===s.face&&s.clock-m.start<(m.weapon==='sword'?STAFF.duration:STAFF.recovery)){
   const guardAt=m.weapon==='staff'||m.sequence?.counter?guardContactTime(s.events,m):undefined;
   s.dodge.cut={weapon:m.weapon,held:s.equipped,face:m.face,start:m.start,continued:m.continued,guardAt,
@@ -38,12 +39,15 @@ export function counterReady(s){
  return s.dodge?.hit!=null&&s.clock<s.dodge.hit+DODGE.counter&&!s.dodge.spent;
 }
 
-export function dodgeContact(s,hero,kind,from){
+export function dodgeContact(s,hero,kind,from,attacker){
  const d=s.dodge;
  if(!d||s.clock<d.start||s.clock>d.start+DODGE.window+1e-8||s.clock<s.immuneUntil||
     s.finisher||s.hook||s.motion?.dash||s.leap||s.glide||s.worn||s.focus)return false;
  if(d.hit==null){
   d.hit=s.clock;
+  // Remember only the source of the first real body contact. Projectiles,
+  // floor hazards and boss patterns do not nominate a nearby enemy.
+  if(attacker!=null)d.attacker=attacker;
   // A well-timed evasion only releases the melee hand. A follow still needs
   // input, reach and line of sight. No damage, reload or armor is awarded.
   s.attackReady=s.clock;

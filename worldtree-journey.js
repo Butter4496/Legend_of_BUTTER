@@ -563,6 +563,7 @@ function startStep(s,face,dash=false,dismount=false){
 export function walk(s,face){return startStep(s,face);}
 export function pressDirection(s,face,source){
  if(!validFace(face)||s.intro<PROLOGUE.length)return false;
+ if(s.dodge&&!s.dodge.spent)s.dodge.steered=true;
  if(s.buffer?.inspect&&face!==s.buffer.face)forgetContext(s);
  if(s.melee?.weapon==='sword'&&!s.melee.hit){s.turn={face,source};return true;}
  if(onSlab(s)&&!s.glide&&s.face===face)s.slabTurnUntil=0;
@@ -922,9 +923,9 @@ export function pressAttack(s){
   s.buffer={combat:weapon,face:s.turn?.face??s.face,readyAt:s.attackReady};
   return true;
  }
- return attack(s,weapon);
+ return attack(s,weapon,true);
 }
-export function attack(s,weapon=primaryWeapon(s)){
+export function attack(s,weapon=primaryWeapon(s),answer=false){
  forgetContext(s);
  if(!has(s,'staff')||s.intro<PROLOGUE.length||s.clock<s.recoveryUntil||s.glide||s.finisher)return false;
  if(s.motion&&!s.motion.dash&&(s.buffer?.item==='rope'||s.buffer?.item==='shroud')){
@@ -943,7 +944,29 @@ export function attack(s,weapon=primaryWeapon(s)){
  if(weapon==='sword'&&s.motion){
   s.buffer={attack:weapon,face:s.turn?.face??s.face};s.turn=null;return true;
  }
- return primarySwing(s,weapon,s.turn?.face??s.face);
+ const face=s.turn?.face??s.face;
+ return primarySwing(s,weapon,answer?counterFace(s,weapon,face):face);
+}
+// On a stationary, unaimed reply, turn once towards the attacker we slipped.
+// The normal wind-up and collision still decide whether that attack connects.
+// A charging foe is already braking onto its free tile during the wind-up.
+function counterFace(s,weapon,face){
+ const d=s.dodge;
+ if(!counterReady(s)||d.attacker==null||d.steered||s.motion||s.turn||face!==d.face||face!==s.face)return face;
+ const e=s.foes.find(f=>f.id===d.attacker&&f.hp>0);
+ if(!e)return face;
+ const at=e.brake&&e.phase==='resting'&&e.brake.start===e.since?e.p:foePosition(e,s.clock);
+ const next=towards(at.x-s.p.x,at.y-s.p.y,face);
+ if(next===face)return face;
+ const solid=p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p);
+ const canHit=f=>{
+  if(weapon==='staff')return staffReach(s.p,at,f,solid,staffScale(s));
+  const front=shift(s.p,...DIRECTIONS[f]);
+  return dist(front,at)<.8&&!solid(front);
+ };
+ if(canHit(face)||!canHit(next))return face;
+ s.face=next;s.revision++;
+ return next;
 }
 function primarySwing(s,weapon,face,pursuit=null){
  const fromShroud=s.worn,ambush=shroudAmbushTargets(s);
@@ -1130,16 +1153,17 @@ function combatInput(s,repeat){
   if(s.clock>readyAt+.12||s.motion?.dash||s.motion?.exit||s.dashLeft||s.glide||s.hook||s.finisher||s.clock<s.recoveryUntil)return;
   if(combat==='sling')shoot(s,face);
   else if(combat==='sword'&&s.motion)s.buffer={attack:combat,face};
-  else primarySwing(s,combat,face);
+  else primarySwing(s,combat,counterFace(s,combat,face));
   return;
  }
  // Repeat on the same simulation beat at 30 and 60 Hz. Never overwrite a
  // deliberate turn, tool, dash, hook or landing follow with an extra swing.
  if(repeat&&s.clock>=s.recoveryUntil&&!s.buffer&&!s.finisher&&!s.hook&&!s.glide&&!s.motion?.dash&&!s.motion?.exit&&
-    !s.motion?.rushStop&&!s.dashLeft&&!s.leap&&s.clock+1e-8>=s.attackReady)attack(s);
+    !s.motion?.rushStop&&!s.dashLeft&&!s.leap&&s.clock+1e-8>=s.attackReady)attack(s,primaryWeapon(s),true);
 }
 export function tick(s,elapsed,held=null,repeat=false){
  if(s.intro<PROLOGUE.length)return;
+ if(held&&s.dodge&&!s.dodge.steered&&!s.dodge.spent)s.dodge.steered=true;
  const scene=s.scene;
  let left=Math.max(0,Math.min(.12,elapsed));
  while(left>1e-8){

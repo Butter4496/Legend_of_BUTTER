@@ -574,7 +574,7 @@ function act(command){
  const departure=['inspect','use'].includes(command)?travel.capture(s,0,true):null;
  const oldScene=s.scene,oldOwned=s.owned.length,carriedThread=!!s.thread,hp=s.hp,eventStart=s.events.length,tool=relicUseTool(s);
  if(command==='attack')pressAttack(s);
- if(command==='dodge'&&dodge(s)&&sound)combatSound('dodge');
+ if(command==='dodge'&&dodge(s,held.size>0)&&sound)combatSound('dodge');
  if(command==='lantern'&&toggleLantern(s)&&sound)toolSound(6,true);
  if(command==='shoot'&&pressSling(s)&&sound)slingSound('release');
  const used=command==='dash'?quickBow(s,{feedback:true}):command==='use'?use(s):false;
