@@ -22,6 +22,18 @@ import {relicBossPosition} from './worldtree-relic-bosses.js?v=weave339';
 import {opalNodes,netiNodes,ropeNodes} from './worldtree-boss-cycles.js?v=weave339';
 import {bossScale} from './worldtree-boss-feedback.js?v=weave339';
 
+// The drawing loop can run before ResizeObserver sees a freshly shown
+// interaction button. Read only the logical state here, no forced layout.
+export function blockerKey(elements){
+ let key='';
+ for(const el of elements){
+  key+=el.hidden?'0':'1';
+  if(!el.hidden&&(el.id==='inspect'||el.id==='bossStatus'))key+=el.textContent;
+  if(el.dataset?.layout)key+=el.dataset.layout;
+ }
+ return key;
+}
+
 const overlaps=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 const padded=o=>{
  const gap=o.gap??8;

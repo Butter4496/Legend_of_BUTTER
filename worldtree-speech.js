@@ -5,7 +5,7 @@ import {RELIC_DUNGEONS,relicBossPosition} from './worldtree-relic-dungeons.js?v=
 import {position,activeProp} from './worldtree-journey.js?v=shed342';
 import {SCENES} from './worldtree-journey-world.js?v=gather341';
 import {aidPosition} from './worldtree-relief.js?v=dungeons293';
-import {endingLandmarks,actionNoticeZones} from './worldtree-notice-space.js?v=shed342';
+import {blockerKey,endingLandmarks,actionNoticeZones} from './worldtree-notice-space.js?v=shed342';
 import {bossScale} from './worldtree-boss-feedback.js?v=weave339';
 
 const speakers={겨우살이:['mistletoe'],에르핀:['erpin','royalErpin'],가비아:['gabia'],나이아:['naia'],이프리트:['ifrit'],벨리타:['belita'],포셔:['posher','wardPosher'],메죵:['maison'],사리:['sari'],베루:['veroo'],에슈르:['eshur']};
@@ -67,6 +67,20 @@ export function speechActor(s,line){
  return {x:p.x+.5,foot:p.y+.84,height:1.36,remote:true};
 }
 const overlap=(a,b)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
+// A tail should meet its speaker, even if clamping the bubble to a safe
+// screen edge would otherwise put it over another person's head.
+function reachesActor(r,actor){
+ const vertical=r.side==='above'||r.side==='below';
+ if(vertical){
+  const tip=r.side==='above'?r.y+r.h+13:r.y-13;
+  return Math.abs(tip-(r.side==='above'?actor.top:actor.bottom))<=9&&
+   actor.x>=r.x+18-actor.half&&actor.x<=r.x+r.w-18+actor.half;
+ }
+ const tip=r.side==='left'?r.x+r.w+13:r.x-13;
+ return Math.abs(tip-(actor.x+(r.side==='left'?-actor.half:actor.half)))<=9&&
+  r.y+18<=actor.bottom&&r.y+r.h-18>=actor.top;
+}
+
 export function bubblePosition(actor,size,bounds,obstacles,previous){
  const {w,h}=size,{x,top,bottom}=actor,gap=13,mid=(top+bottom)/2;
  const candidates=[
@@ -82,7 +96,8 @@ export function bubblePosition(actor,size,bounds,obstacles,previous){
   if(strict&&!(c.side==='above'?rect.y+h<=top-gap:c.side==='below'?rect.y>=bottom+gap:c.side==='left'?rect.x+w<=x-actor.half-gap:rect.x>=x+actor.half+gap))return;
   const displacement=Math.abs(rect.x-c.x)+Math.abs(rect.y-c.y);
   const blocked=overlap(rect,body)*12+obstacles.reduce((sum,o)=>sum+overlap(rect,o)*(o.weight??10),0);
-  const score=blocked+displacement*.8+index*16-(c.side===previous?10:0);
+  const detached=!reachesActor({...rect,side:c.side},actor);
+  const score=blocked+displacement*.8+index*16-(c.side===previous?10:0)+(detached?bounds.w+bounds.h:0);
   if(!best||blocked===0&&bestBlocked>0||(blocked===0)===(bestBlocked===0)&&score<best.score){best={...rect,side:c.side,score};bestBlocked=blocked;}
  }
  for(const [index,c] of candidates.entries()){
@@ -92,7 +107,7 @@ export function bubblePosition(actor,size,bounds,obstacles,previous){
    consider(startX,c.y,c,index);
   }
  }
- if(bestBlocked>0){
+ if(bestBlocked>0||!reachesActor(best,actor)){
   // A nearby character can leave a free band between their head and the HUD.
   // Try obstacle edges on both axes only when the ordinary sides are blocked.
   for(const [index,c] of candidates.entries()){
@@ -101,7 +116,11 @@ export function bubblePosition(actor,size,bounds,obstacles,previous){
     xs.push(o.x-w-gap,o.x+o.w+gap);
     ys.push(o.y-h-gap,o.y+o.h+gap);
    }
-   for(const xx of xs)for(const yy of ys)consider(xx,yy,c,index,true);
+   // A clear but detached bubble only needs to slide along one axis.
+   // Search diagonally only if every clear edge is still occupied.
+   if(index<2)for(const xx of xs)consider(xx,c.y,c,index,true);
+   else for(const yy of ys)consider(c.x,yy,c,index,true);
+   if(bestBlocked>0)for(const xx of xs)for(const yy of ys)consider(xx,yy,c,index,true);
   }
  }
  best.blocked=bestBlocked;
@@ -141,7 +160,7 @@ function clearCaption(actor,size,bounds,obstacles){
 
 export function fitBubble(actor,size,bounds,obstacles,measure,previous){
  const original=bubblePosition(actor,size,bounds,obstacles,previous);
- if(original.blocked===0)return original;
+ if(original.blocked===0&&reachesActor(original,actor))return original;
  // Reflow into a real side/gap before accepting overlap on a short screen.
  // The caller measures the full text at each width; font size stays unchanged.
  const gap=13,widths=new Set(),fixed=obstacles.filter(o=>o.fixed);
@@ -159,12 +178,13 @@ export function fitBubble(actor,size,bounds,obstacles,measure,previous){
   // Preserve a wider readable caption if the tail would cost extra lines.
   if(caption?.blocked===0&&smaller.h>caption.h+18)return caption;
   const at=bubblePosition(actor,smaller,bounds,obstacles,previous);
-  if(at.blocked===0)return {...at,maxWidth:width};
+  if(at.blocked===0&&reachesActor(at,actor))return {...at,maxWidth:width};
   if(caption?.blocked===0)continue;
   const fit=clearCaption(actor,smaller,bounds,obstacles);
   if(fit&&(!caption||fit.blocked<caption.blocked))caption={...fit,maxWidth:width};
  }
- return caption??original;
+ if(original.blocked===0&&caption?.blocked!==0)return {...original,side:'edge',tail:0};
+ return caption??(reachesActor(original,actor)?original:{...original,side:'edge',tail:0});
 }
 
 // During a duel, leave the band between Butter and the boss clear. The
@@ -234,7 +254,7 @@ export function speechBubbles(element,field,blockers,art){
   record=next;element.hidden=!line||paused||record.waiting||record.scene!==s.scene;
   if(portrait(s,element.hidden?null:line))dirty=resetWidth=true;
   if(!element.hidden){
-   const mask=blockers.reduce((bits,el,i)=>el.hidden?bits:bits|(1<<i),0);
+   const mask=blockerKey(blockers);
    if(mask!==visibleControls){
     visibleControls=mask;dirty=resetWidth=true;element.style.visibility='hidden';
    }

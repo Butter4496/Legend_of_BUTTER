@@ -2,7 +2,7 @@ import {SECRET_RETURNS} from './worldtree-secret-fields.js?v=secrets313';
 import {REFINEMENTS,refined} from './worldtree-treasure-growth.js?v=weave339';
 import {speechLine} from './worldtree-speech.js?v=shed342';
 import {relic} from './worldtree-journey-world.js?v=gather341';
-import {fitNotice,noticeZones} from './worldtree-notice-space.js?v=shed342';
+import {blockerKey,fitNotice,noticeZones} from './worldtree-notice-space.js?v=shed342';
 import {bowTrialStep} from './worldtree-bow-trial.js?v=secrets313';
 import {swordTrialStep} from './worldtree-sword-trial.js?v=secrets313';
 import {onSlab} from './worldtree-cave.js?v=dungeons293';
@@ -94,6 +94,7 @@ export function noticeControlLabels(note,labels){
 export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,quickBowHint=()=>null,controlLabels=()=>null){
  const title=element.querySelector('[data-notice-title]'),body=element.querySelector('[data-notice-body]'),key=element.querySelector('kbd'),detail=element.querySelector('[data-notice-detail]'),picture=element.querySelector('canvas');
  const compactFeedback=typeof matchMedia==='function'?matchMedia('(any-pointer:coarse) and (max-height:480px) and (min-aspect-ratio:3/2)'):null;
+ let controlsKey;
  let state,record,gift,seenGift,last='',pictureId,dirty=true,resetWidth=true,layout,previous=null,retry=0,activeGift=false,rebound=null,lastReturn=-Infinity;
  if(field){
   const observer=new ResizeObserver(entries=>{dirty=true;if(entries.some(e=>e.target!==element))resetWidth=true;});
@@ -162,8 +163,16 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
    '내려찍기가 끊겨 원래 둑으로 돌아왔다.':'원래 둑으로 돌아왔다.'};
   element.hidden=!note||paused;
   if(!note)return;
+  if(field&&!element.hidden){
+   const current=blockerKey(blockers);
+   if(controlsKey!==current){
+    controlsKey=current;dirty=resetWidth=true;retry=0;
+    element.dataset.fit='false';
+   }
+  }
   const signature=JSON.stringify(note);
   if(signature!==last){
+   if(field)element.dataset.fit='false';
    last=signature;dirty=true;previous=null;element.dataset.kind=note.kind;element.dataset.icon=note.icon??'';
    title.textContent=note.title??'';title.hidden=!note.title;body.textContent=note.body;
    key.textContent=note.key??'';key.hidden=!note.key;detail.textContent=note.detail??'';detail.hidden=!note.detail;
