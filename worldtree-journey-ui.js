@@ -54,7 +54,9 @@ let touchControls=null;
 const arrows={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
 let raw,sound=true,music=true;
 try{raw=JSON.parse(localStorage.getItem(SAVE));sound=localStorage.getItem('worldtree-sfx')!=='off';const stored=localStorage.getItem('worldtree-music');music=stored===null?sound:stored==='on';}catch{}
-const campaign=loadCampaign(raw);
+// Only the launcher's disposable practice sessions mount this button.
+const restartPractice=$('restartPractice'),practiceSeed=restartPractice&&JSON.stringify(raw);
+let campaign=loadCampaign(raw);
 function trialRun(chapter){
  if(chapter==='hook'||chapter==='ambush'){
   const rope=chapter==='hook',owned=TREASURES.slice(0,5).map(t=>t.id);
@@ -676,15 +678,19 @@ $('music').onclick=()=>{music=!music;try{localStorage.setItem('worldtree-music',
 function wakeFieldAudio(){if(music||sound)unlockSound();}
 addEventListener('pointerdown',wakeFieldAudio,{once:true,capture:true});addEventListener('keydown',wakeFieldAudio,{once:true,capture:true});
 $('wear').onclick=()=>{equip(s,selectedItem);book.close();refresh();};
-function rehearse(chapter){
+function rehearse(chapter,restart=false){
  travel.cancel();
- if(!trial)save();
+ if(restart&&practiceSeed){
+  campaign=loadCampaign(JSON.parse(practiceSeed));
+  saved=-1;savedClock=0;impactPause=0;
+ }else if(!trial)save();
  trial=chapter;s=trial?trialRun(trial):campaign;
  const url=new URL(location.href);
  if(trial)url.searchParams.set('trial',trial);else url.searchParams.delete('trial');
  if(url.href!==location.href)history.replaceState(null,'',url);
  equipment=undefined;clear();book.close();prepareView();
 }
+if(restartPractice)restartPractice.onclick=()=>rehearse(null,true);
 tabs.forEach((t,i)=>t.onclick=()=>selectTab(i,true));
 for(const [id,cmd] of Object.entries({inspect:'inspect',previousGear:'previous',snack:'snack',ranged:'shoot',dodge:'dodge',lanternToggle:'lantern'})){
  const button=$(id);button.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();act(cmd);};

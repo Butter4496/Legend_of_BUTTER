@@ -11,7 +11,7 @@ const hash=data=>crypto.createHash('sha256').update(data).digest();
 const tag=data=>hash(data).toString('hex').slice(0,16);
 const inline=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const encoded=(type,data)=>'data:'+type+';base64,'+data.toString('base64');
-const release='386',mobileFile='Butter-G-'+release+'-Mobile.html';
+const release='387',mobileFile='Butter-G-'+release+'-Mobile.html';
 
 async function bundle(){
  const r=await esbuild.build({
@@ -81,6 +81,8 @@ async function build(){
  const {first,ifrit}=require('../../test/fixtures/worldtree-g367-effects.json');
  const {staff:bud}=require('../../test/fixtures/worldtree-g369-swing.json');
  const {gArtPaths}=await import('../../worldtree-art-library.js');
+ const {SCENES}=await import('../../worldtree-journey-world.js');
+ const locations=Object.fromEntries(Object.entries(SCENES).map(([id,scene])=>[id,scene.name.split(' · ')[0]]));
  function resource(data,ext){
   const name='g/'+tag(data)+ext;files.set(name,data);return './'+name;
  }
@@ -98,6 +100,10 @@ async function build(){
  // The menu puts all twelve faces on one strip, above the AVIF cutoff.
  // Preserve the same fine eyelids and highlights as the in-game portraits.
  images[strip]={name:'worldtree-plush/residents383/faces.webp',data:portraits};
+ // The two original G idle cells share a ground anchor. Crop the same
+ // empty margins from both, keeping every part of the pose intact.
+ medals['idle.webp']=await sharp(read('assets/worldtree-plush/swish357/G.png'))
+  .extract({left:0,top:66,width:336,height:148}).webp({lossless:true}).toBuffer();
  const menu=template('menu.html').replace(/\.\/g\/([a-z0-9]+\.webp)/g,(_,name)=>{
   const data=medals[name]??fs.readFileSync(path.join(__dirname,'icons',name)),url=resource(data,'.webp');
   images[url]={name,data};return url;
@@ -106,7 +112,7 @@ async function build(){
   .replace(/<p><a href="worldtree-six-roots\.html">.*?<\/a><\/p>/,'');
  const head=book.slice(0,book.indexOf('<link rel="icon"')).replace(/<title>.*?<\/title>/,'<title>버터와 여섯 보물 · G V'+release+'</title>');
  const header=(links,js,resolve)=>head+links+'<style>'+css+'</style></head>\n'+body+'\n'+menu+
-  '<script>\n(()=>{\n'+js+'\nconst scenes='+inline({...rehearsals,bud,first,ifrit,...meetingsByName})+',images='+inline(urls)+';\n'+
+  '<script>\n(()=>{\n'+js+'\nconst scenes='+inline({...rehearsals,bud,first,ifrit,...meetingsByName})+',locations='+inline(locations)+',images='+inline(urls)+';\n'+
   'function artURL(key){const url=images[key.split("?")[0].replace("./assets/","")];return asset(url);}\n'+
   resolve+'\n'+template('launcher.js')+'\n})();\n</script></body></html>\n';
  const icons=[];

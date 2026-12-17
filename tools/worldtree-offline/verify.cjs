@@ -19,8 +19,8 @@ async function stop(server){
 }
 const ready=async page=>{
  await page.locator('#offlineState[data-ready=true]').waitFor();
- assert.match(await page.title(),/G V386$/);
- assert.match(await page.locator('#menuG .volume').textContent(),/V386$/);
+ assert.match(await page.title(),/G V387$/);
+ assert.match(await page.locator('#menuG .volume').textContent(),/V387$/);
 };
 const play=page=>page.locator('main[aria-busy=false]').waitFor({state:'attached'});
 const store=page=>page.evaluate(k=>JSON.parse(window.g369store.getItem(k)),save);
@@ -62,6 +62,23 @@ async function reward(page){
  await page.locator('#thumbAttack').tap();await page.waitForTimeout(570);
  await page.locator('[data-face=down]').tap();
  await waitSave(page,k=>JSON.parse(g369store.getItem(k)).purse.gold===1);
+}
+async function retryPractice(page,campaign){
+ const initial=await store(page);
+ assert.equal(initial.scene,'southwall');assert.equal(initial.purse.gold,1);
+ await page.locator('#journal').tap();
+ await page.locator('#restartPractice').tap();
+ await play(page);
+ await waitSave(page,k=>JSON.parse(g369store.getItem(k)).purse.gold===0);
+ const fresh=await store(page);
+ assert.equal(fresh.scene,'southwall');
+ assert.deepEqual(fresh.p,{x:12,y:4});assert.equal(fresh.hp,5);
+ assert.deepEqual(await stored(page),campaign);
+ await page.locator('#journal').tap();
+ await page.locator('#toTitle').tap();
+ await ready(page);
+ assert.equal(await page.locator('[data-start=story] strong').textContent(),'모험 이어하기');
+ assert.deepEqual(await stored(page),campaign);
 }
 async function scenes(page,location,offline){
  const campaign=await stored(page);
@@ -128,7 +145,7 @@ async function restart(){
   await fromCache(page,location);await ready(page);
   assert.equal(await page.locator('[data-start=story] strong').textContent(),'모험 이어하기');
   await input(page,'story');await play(page);assert.deepEqual(await store(page),campaign);
-  await fromCache(page,location);await reward(page);
+  await fromCache(page,location);await reward(page);await retryPractice(page,campaign);
   assert.deepEqual(await stored(page),campaign);
   console.log('Fresh browser with HTTP 503, full campaign resume and trial reward OK');
   await context.close();context=null;
@@ -225,10 +242,10 @@ async function interrupted(){
 }
 async function file(){
  const online=fs.readFileSync(path.join(folder,'worldtree.html'),'utf8');
- const strip=online.match(/#menuG \.guest\{[^}]*url\(\.\/(g\/[0-9a-f]{16}\.webp)\)/);
+ const strip=online.match(/#menuG \.guest\s*\{[^}]*url\(\.\/(g\/[0-9a-f]{16}\.webp)\)/);
  assert.ok(strip,'Missing launcher portraits');
  const original=fs.readFileSync(path.join(folder,strip[1])).toString('base64');
- const offline=fs.readFileSync(path.join(folder,'Butter-G-386-Mobile.html'),'utf8');
+ const offline=fs.readFileSync(path.join(folder,'Butter-G-387-Mobile.html'),'utf8');
  assert.ok(offline.includes('url(data:image/webp;base64,'+original+')'),'Launcher faces were recompressed');
  const browser=await chromium.launch(launch);
  try{
@@ -237,10 +254,10 @@ async function file(){
   const page=watch(await context.newPage());
   const requests=new Set();
   page.on('request',r=>{if(r.url().startsWith('http'))requests.add(r.url());});
-  await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-386-Mobile.html'),contentType:'text/html; charset=utf-8'}));
+  await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-387-Mobile.html'),contentType:'text/html; charset=utf-8'}));
   await page.goto(location);await ready(page);
   const campaign=await checkStory(page);
-  await page.goto(location);await reward(page);
+  await page.goto(location);await reward(page);await retryPractice(page,campaign);
   await scenes(page,location,false);
   await page.goto(location);await input(page,'story');await play(page);
   assert.deepEqual(await store(page),campaign);
