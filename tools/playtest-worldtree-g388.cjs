@@ -55,12 +55,38 @@ async function turn({page,until,read}){
  await move(1,'.pad',0,42);await until(1020);await direction('down');
  await up(1);await until(1150);await direction('');
 }
+function gearWhileWalking(during){
+ return async({page,until,read})=>{
+  const {down,move,up}=await fingers(page);
+  await down(1,'[data-face=up]');await until(50);
+  await down(2,'#thumbUse');await until(335);
+  assert.ok(await page.locator('#quickGear').isVisible());
+  const paused=await read();
+  if(during==='release')await up(1);
+  if(during==='turn')await move(1,'[data-face=left]');
+  await until(435);
+  assert.deepEqual((await read()).p,paused.p);
+  await move(2,'#quickChoices [data-relic=rope]');await until(515);
+  await up(2);await until(975);
+  const current=await read();
+  assert.equal(current.equipped,'rope');
+  if(during==='hold')assert.ok(current.p.y<11);
+  if(during==='turn')assert.ok(current.p.x<5&&current.face==='left');
+  if(during==='release')assert.deepEqual(current.p,{x:5,y:11});
+  else await up(1);
+  await until(1250);const stopped=(await read()).p;
+  await until(1450);assert.deepEqual((await read()).p,stopped);
+  assert.equal(await page.locator('.pad').getAttribute('data-active'),'false');
+ };
+}
 async function run(browser){
  for(const device of ['phone','short']){
   await check(browser,device,ward2,turn);
   console.log(device,'short push, long drag, turn, neutral and restart OK');
   await check(browser,device,{...ward2,hp:2,orchard:{count:3}},onePress);
   console.log(device,'one press per gear, lantern, snack and sling, secondary START OK');
+  for(const gesture of ['hold','turn','release'])await check(browser,device,ward2,gearWhileWalking(gesture));
+  console.log(device,'gear drag honours hold, turn, release during pause');
  }
 }
 

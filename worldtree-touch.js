@@ -108,12 +108,16 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
   el.addEventListener('lostpointercapture',e=>end(e.pointerId,true));
  }
  for(const b of thumb.querySelectorAll('button'))b.onclick=e=>{if(e.detail===0&&command(b))action(command(b));};
- return {reset({keepHeld=false}={}){
-  // A room edge keeps real fingers down. Modal/blur resets still end every
-  // gesture; one-shot tools and their long-press timers never cross rooms.
+ function heldPad(){
+  if(mover===null||!face||!pad.hasPointerCapture(mover))return null;
+  return {id:mover,face};
+ }
+ return {heldPad,reset({keepHeld=false,keepPad=false}={}){
+  // Room edges retain movement and attacks. The tool tray retains just
+  // the physical pad. Blur and ordinary menus still release everything.
   const kept=new Set();
+  if((keepHeld||keepPad)&&mover!==null)kept.add(mover);
   if(keepHeld){
-   if(mover!==null)kept.add(mover);
    for(const [id,button] of actions)if(command(button)==='attack')kept.add(id);
   }
   const ids=[...actions.keys(),...(mover===null?[]:[mover])];

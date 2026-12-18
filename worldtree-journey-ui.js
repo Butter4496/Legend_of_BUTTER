@@ -243,10 +243,10 @@ const resetFieldPress=bindFieldPress(cv,$('inspect'),(x,y)=>{
  return fieldHitTarget(s,nearby(s),draw.view,x,y);
 },()=>act('inspect'));
 let acrossRoom=false;
-function clear({keepHeld=false}={}){
+function clear({keepHeld=false,keepPad=false}={}){
  resetFieldPress();
  const pointers=new Set([...captured,...held.keys(),...firing].filter(id=>typeof id==='number'));
- const kept=touchControls?.reset({keepHeld})??new Set();
+ const kept=touchControls?.reset({keepHeld,keepPad})??new Set();
  acrossRoom=keepHeld;
  if(keepHeld){for(const id of held.keys())kept.add(id);for(const id of firing)kept.add(id);}
  else{held.clear();firing.clear();padFace=null;buttons=[];neutral=true;}
@@ -267,8 +267,16 @@ function save(force=false){
 
 const quick=quickGear({
  dialog:$('quickGear'),trigger:$('swap'),choices:$('quickChoices'),close:$('quickClose'),state:()=>s,icon:(canvas,id)=>icon(canvas,art,id),
- canOpen:()=>ready&&!book.open&&!intro.open&&!pantry.isOpen()&&!document.hidden,pause:()=>{clear();last=0;save(bossTimersRunning());},
- resume,wear:id=>{equip(s,id);refresh();}
+ canOpen:()=>ready&&!book.open&&!intro.open&&!pantry.isOpen()&&!document.hidden,
+ pause:()=>{clear({keepPad:true});last=0;save(bossTimersRunning());},
+ resume:()=>{
+  // Honour the thumb's current position, including a turn or release made
+  // in the tray. Restoring a hold never queues an extra step or attack.
+  const contact=touchControls?.heldPad();
+  if(contact&&!held.size)held.set(contact.id,contact.face);
+  resume();
+ },
+ wear:id=>{equip(s,id);refresh();}
 });
 const pantry=pantryShop($('pantry'),{
  state:()=>s,buy:item=>buySupply(s,item),icon:(canvas,id)=>icon(canvas,art,id),
