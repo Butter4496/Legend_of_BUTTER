@@ -6,10 +6,13 @@ export function secondaryButtons(root,heldButtons){
  root.addEventListener('pointerdown',e=>{
   const button=buttonAt(e);if(!button||!root.contains(button))return;
   if(e.isPrimary||e.pointerType!=='touch'){pending.delete(button);return;}
-  if(e.button!==0||button.disabled||button.matches(heldButtons))return;
+  // Listen on the way back up. Controls that already consumed the press
+  // call preventDefault() before this point. Replaying their click on lift
+  // would eat twice, fire twice or instantly undo a gear change.
+  if(e.defaultPrevented||e.button!==0||button.disabled||button.matches(heldButtons))return;
   const contact={button,x:e.clientX,y:e.clientY,canceled:false};
   pending.set(button,contact);contacts.set(e.pointerId,contact);
- },true);
+ });
  root.addEventListener('click',e=>{
   const button=buttonAt(e);
   if(button&&pending.has(button)&&(e.detail>0||e.pointerType==='touch')){

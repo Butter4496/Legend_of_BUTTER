@@ -1,0 +1,53 @@
+// Two real touch contacts on the source build. Only the initial save is
+// supplied. All subsequent checks use visible controls and the saved game.
+const assert=require('node:assert/strict');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {check}=require('./playtest-worldtree-g385.cjs');
+const {ward2}=require('./worldtree-offline/scenes.json');
+
+async function fingers(page){
+ const cdp=await page.context().newCDPSession(page),points=new Map();
+ async function point(selector,dx=0,dy=0){
+  const r=await page.locator(selector).boundingBox();
+  assert.ok(r&&r.width&&r.height,selector+' is visible');
+  return {x:r.x+r.width/2+dx,y:r.y+r.height/2+dy};
+ }
+ async function send(type,id,selector,dx,dy){
+  const xy=selector?await point(selector,dx,dy):points.get(id);
+  if(type==='End')points.delete(id);else points.set(id,xy);
+  await cdp.send('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints:[{...xy,id}]});
+ }
+ return {down:(...args)=>send('Start',...args),move:(...args)=>send('Move',...args),up:id=>send('End',id)};
+}
+
+async function onePress({page,until,read}){
+ const {down,up}=await fingers(page);
+ await down(1,'.pad');
+ let ms=50;
+ async function once(button,inspect,duration=60){
+  await until(ms);await down(2,button);await until(ms+=duration);
+  inspect(await read());
+  await up(2);await until(ms+=80);
+  inspect(await read());
+ }
+ await once('#previousGear',s=>assert.equal(s.equipped,'rope'));
+ await once('#lanternToggle',s=>assert.equal(s.lanternOn,false));
+ await once('#snack',s=>{assert.equal(s.hp,3);assert.equal(s.orchard.count,2);});
+ await once('#thumbRanged',s=>assert.equal(s.purse.stones,ward2.purse.stones-1),800);
+ // START has click semantics. It must still open under a second finger.
+ await down(2,'#journal');await until(ms+=50);await up(2);await until(ms+=80);
+ assert.ok(await page.locator('#book').isVisible());
+ await up(1);await page.locator('#closeBook').tap();
+ assert.equal(await page.locator('.pad').getAttribute('data-active'),'false');
+}
+async function run(browser){
+ for(const device of ['phone','short']){
+  await check(browser,device,{...ward2,hp:2,orchard:{count:3}},onePress);
+  console.log(device,'one press per gear, lantern, snack and sling, secondary START OK');
+ }
+}
+
+if(require.main===module)(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined});
+ try{await run(browser);}finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

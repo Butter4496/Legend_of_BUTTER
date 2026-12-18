@@ -36,7 +36,7 @@ import {createArtLibrary,renderer,atlas,regionStamp,icon,illustrateTreasure,prol
 import {screenDensity} from './worldtree-render-density.js?v=quality314';
 import {musicFrame,binderySound,prepareSound,unlockSound,attuneSound,toolSound,slingSound,combatSound,foeSound,ropeSound,clothSound,glassSound,rootSound,mineSound,stoneSound,patrolSound,phialSound,passSound,thornSound} from './worldtree-sound.js?v=weave339';
 import {bindFieldPress,fieldHitTarget} from './worldtree-field-press.js?v=field387';
-import {secondaryButtons} from './worldtree-secondary-press.js?v=touchflow102';
+import {secondaryButtons} from './worldtree-secondary-press.js?v=touch388';
 import {contactPause} from './worldtree-finisher.js?v=weave339';
 import {finisherBearing} from './worldtree-finisher-art.js?v=bounce356';
 import {foePosition} from './worldtree-journey-combat.js?v=gather341';
@@ -48,7 +48,7 @@ import {bossSound,deviceSound} from './worldtree-sound.js?v=weave339';
 import {bowMovesSlab} from './worldtree-cave.js?v=dungeons293';
 const $=id=>document.getElementById(id),cv=$('field'),book=$('book'),intro=$('intro');
 const dashCaption=$('thumbDash').querySelector('span');
-secondaryButtons(document.body,'.pad button,#attack,#thumbAttack,#use,#thumbUse,#thumbDash,#dodge,#thumbDodge');
+secondaryButtons(document.body,'.touch button');
 const maps=mapBook($('atlas'),atlas,regionStamp);
 const tabs=[...book.querySelectorAll('[role=tab]')],held=new Map(),firing=new Set(),captured=new Set();
 let touchControls=null;
