@@ -21,29 +21,35 @@ export function padDirection(rect,x,y,previous=null){
 export function startStick(rect,x,y){
  const size=Math.min(rect.width,rect.height),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
  const knob=Math.hypot(x-cx,y-cy)<size*.14;
- return {size,cx,cy,offsetX:knob?x-cx:0,offsetY:knob?y-cy:0,pivotX:0,pivotY:0,extended:false,face:null};
+ return {size,cx,cy,offsetX:knob?x-cx:0,offsetY:knob?y-cy:0,pivotX:0,pivotY:0,peak:0,restedAt:null,face:null};
 }
-export function steerStick(stick,x,y){
- const {size,cx,cy,offsetX,offsetY}=stick,reach=size/6;
- const px=x-cx,py=y-cy,distance=Math.hypot(px,py);
- if(distance>size*.24)stick.extended=true;
- // On the way back to rest, let the pickup point slide towards the drawn
- // centre. Jumping straight between the two can register a reverse tap.
- if(stick.extended&&(offsetX||offsetY)){
-  const t=Math.min(1,Math.max(0,(px*offsetX+py*offsetY)/(offsetX**2+offsetY**2)));
-  const radius=deadZone(size,stick.face);
-  if(distance<radius)stick.offsetX=stick.offsetY=0;
-  else if(Math.hypot(px-offsetX*t,py-offsetY*t)<radius){
-   stick.offsetX=offsetX*t;stick.offsetY=offsetY*t;
-  }
+export function steerStick(stick,x,y,time=0){
+ const {size,cx,cy}=stick,reach=size/6,px=x-cx,py=y-cy;
+ // Once the thumb has rested at the marked centre, a fresh short push
+ // should work even towards the original, off-centre pickup point.
+ if(stick.restedAt!==null&&time-stick.restedAt>=90){
+  stick.peak=stick.offsetX=stick.offsetY=0;stick.restedAt=null;
  }
- const dx=px-stick.offsetX,dy=py-stick.offsetY;
+ const distance=Math.hypot(px,py);
+ stick.peak=Math.max(stick.peak,distance);
+ // Only on the return trip, accept both the pickup point and the drawn
+ // centre as neutral. Settle each axis separately so a diagonal return
+ // cannot turn the character just before the thumb stops.
+ const returning=stick.peak>reach&&stick.peak-distance>=deadZone(size,false);
+ function travel(v,offset){
+  if(!returning||!offset)return v-offset;
+  if(v*offset<=0)return v;
+  return Math.abs(v)<Math.abs(offset)?0:v-offset;
+ }
+ const dx=travel(px,stick.offsetX),dy=travel(py,stick.offsetY);
  // Pulling the thumb straight back must not introduce a reverse step on
  // the original side of the pad. Keep a little weight on the active axis.
  const axis=(v,pivot)=>Math.sign(v)*Math.min(Math.abs(v),Math.max(reach/2,Math.abs(v)-Math.sign(v)*pivot));
  const a=axis(dx,stick.pivotX),b=axis(dy,stick.pivotY);
  const face=directionOf(a,b,size,stick.face);
  const scale=face?Math.min(1,reach/Math.hypot(a,b)):0;
+ if(returning&&!face&&distance<deadZone(size,true))stick.restedAt??=time;
+ else stick.restedAt=null;
  stick.face=face;
  stick.pivotX=face?dx-a*scale:0;
  stick.pivotY=face?dy-b*scale:0;
@@ -66,7 +72,7 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
   }
  }
  function steer(e){
-  const {face:next,x,y}=steerStick(stick,e.clientX,e.clientY);
+  const {face:next,x,y}=steerStick(stick,e.clientX,e.clientY,e.timeStamp);
   pad.style.setProperty('--stick-x',x+'px');
   pad.style.setProperty('--stick-y',y+'px');
   if(next!==face){face=next;if(face)direction(e.pointerId,face);else release(e.pointerId,true);paint();}

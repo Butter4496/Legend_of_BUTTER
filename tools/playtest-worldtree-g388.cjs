@@ -55,6 +55,18 @@ async function turn({page,until,read}){
  await until(950);assert.deepEqual((await read()).p,stopped);
  await move(1,'.pad',0,42);await until(1020);await direction('down');
  await up(1);await until(1150);await direction('');
+ // Return diagonally to the drawn centre after grabbing below it. A false
+ // up press can turn Butter just as she stops, spoiling the next action.
+ await down(1,'.pad',0,19);await until(1205);
+ let ms=1205;
+ for(const x of [16,40,78,62,38,26,22,19,16,13,11,9,7,5,0]){
+  const y=ms<1270?19:Math.round(x*19/78);
+  await move(1,'.pad',x,y);await until(ms+=30);
+  const active=await page.locator('.pad').getAttribute('data-direction');
+  assert.ok(active==='right'||!active,'unexpected '+active+' at '+x+','+y);
+ }
+ await direction('');await up(1);await until(1910);
+ assert.equal((await read()).face,'right');
 }
 function gearWhileWalking(during){
  return async({page,until,read})=>{

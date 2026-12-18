@@ -67,3 +67,31 @@ test('easing an off-centre thumb back to rest never crosses into reverse',()=>{
   assert.equal(move(...axis(-12)).face,vertical?(sign===1?'up':'down'):(sign===1?'left':'right'));
  }
 });
+
+test('a diagonal path back to the centre or pickup keeps the last heading until rest',()=>{
+ for(const offset of [9,15,18,20])for(let angle=0;angle<360;angle+=15){
+  const x=offset*Math.cos(Math.PI*angle/180),y=offset*Math.sin(Math.PI*angle/180);
+  for(const length of [54,78,105,165,260])for(const pickup of [false,true]){
+   const move=press(x,y);
+   move(x,y);move(x+15,y);move(x+length,y);
+   const a=pickup?x:0,b=pickup?y:0;
+   let stopped=false;
+   for(let step=29;step>=0;step--){
+    const face=move(Math.round(a+(x+length-a)*step/30),Math.round(b+(y-b)*step/30)).face;
+    if(face===null)stopped=true;
+    else assert.ok(!stopped&&face==='right',[angle,offset,length,step,face].join(' '));
+   }
+   assert.ok(stopped);
+  }
+ }
+});
+
+test('an off-centre grip can still turn promptly, then restart from a pause at the centre',()=>{
+ const stick=startStick(pad,88,323);
+ const move=(x,y,t)=>steerStick(stick,88+x,304+y,t).face;
+ assert.equal(move(0,19,0),null);
+ assert.equal(move(75,19,40),'right');
+ assert.equal(move(75,-14,90),'up');
+ assert.equal(move(0,0,135),null);
+ assert.equal(move(0,10,250),'down');
+});
