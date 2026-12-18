@@ -64,6 +64,29 @@ function checkLoss(m,from,to,total){
 }
 
 async function run(browser){
+ await check(browser,'phone',first,async({page,until})=>{
+  await page.evaluate(()=>{
+   document.getElementById('journal').click();
+   document.querySelector('[aria-controls=keys]').click();
+   document.querySelector('#battleSignals summary').click();
+  });
+  let time=0;
+  for(const [width,height] of [[390,844],[568,320],[320,568],[844,390]]){
+   await page.setViewportSize({width,height});await until(time+=150);
+   const samples=await page.locator('#battleSignals').evaluate(panel=>{
+    const keys=panel.closest('#keys');
+    const drawn=Array.from(panel.querySelectorAll('canvas'),c=>{
+     const {data}=c.getContext('2d').getImageData(0,0,c.width,c.height);
+     return !!c.getAttribute('aria-label')&&data.some((v,i)=>i%4===3&&v>0);
+    });
+    return {open:panel.open&&panel.clientHeight>0,count:panel.querySelectorAll('li').length,
+     drawn,button:panel.querySelector('li span').textContent,
+     fits:keys.scrollWidth<=keys.clientWidth+1&&panel.scrollWidth<=panel.clientWidth+1};
+   });
+   assert.deepEqual(samples,{open:true,count:8,drawn:Array(7).fill(true),button:'반격',fits:true});
+  }
+  console.log('illustrated combat guide fits portrait and landscape');
+ });
  for(const device of ['phone','short','keyboard','pad']){
   const mobile=device==='phone'||device==='short';
   await check(browser,device,first,async({page,tap,until,read})=>{
@@ -94,6 +117,17 @@ async function run(browser){
    await tap(1725,'attack');offer(await feedback(),false);
    await until(1950);offer(await feedback(),false);
    assert.equal((await read()).hp,first.hp);
+  });
+  // A delayed slide can arrive after the real dodge. The offer is valid
+  // while the thumb is still over evade, and spent as soon as it crosses.
+  if(mobile)await check(browser,device,first,async({page,press,tap,until,read})=>{
+   const feedback=await watch(page,true);
+   await press(1350,'evade');await until(1550);offer(await feedback(),true);
+   await press(1600,'attack','Move');await until(1650);offer(await feedback(),false);
+   await press(1675,'attack','End');await until(1850);offer(await feedback(),false);
+   await tap(2100,'down');await until(2700);
+   const saved=await read();
+   assert.equal(saved.hp,first.hp);assert.equal(saved.purse.gold,1);
   });
   await check(browser,device,first,async({page,tap,until,read})=>{
    const feedback=await watch(page,mobile);

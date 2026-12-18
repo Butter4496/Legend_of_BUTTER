@@ -66,6 +66,12 @@ export function dodgeSlip(c,event,age,p,quiet,{tile,offsetX,offsetY,frame}){
  c.save();c.translate((Math.round(cx)-offsetX)/scale,(Math.round(cy-rise)-offsetY)/scale);
  c.scale(1/scale,1/scale);
  c.globalAlpha*=1-ease(unit((u-.62)/.38));
+ slipMark(c,size);
+ c.restore();
+}
+
+export function slipMark(c,size){
+ c.save();
  c.lineJoin='round';c.lineWidth=3.4;c.strokeStyle='#334868';c.fillStyle='#d5faff';
  c.textAlign='center';c.textBaseline='middle';c.font=size+'px pop, sans-serif';
  c.strokeText('회피',3,1);c.fillText('회피',3,1);

@@ -1,3 +1,9 @@
+import {signal} from './worldtree-foe-awareness-art.js?v=field206';
+import {rushMark} from './worldtree-rebound-art.js?v=bloom337';
+import {dodgeWake,slipMark} from './worldtree-dodge-art.js?v=tempo385';
+import {glint,strike,honey} from './worldtree-effect-ink.js?v=ink368';
+import {guardShield} from './worldtree-boss-impact-art.js?v=weave339';
+
 // The tray and its first-use card share the same verbs. Lore and the
 // relationships between relics are kept on their full notebook pages.
 export const treasureActions={
@@ -24,7 +30,31 @@ const actions=[
  ['수첩','START','M · Esc · Enter','START']
 ];
 
+// Still samples use the field painters. They need no combat state, clock
+// or particles running behind the open notebook.
+const samples={
+ notice:c=>{c.scale(1.6,1.6);signal(c,0,-5.5,false);},
+ rush:c=>{c.scale(1.55,1.55);rushMark(c,0,.7);},
+ wake:c=>dodgeWake(c,3,6,{age:.08,side:1},true),
+ slip:c=>slipMark(c,15),
+ opening:c=>glint(c,0,0,10,honey,.06),
+ hit:c=>{c.scale(1.3,1.3);strike(c,-2,0,1,0,.09,false);},
+ block:c=>guardShield(c,2,0,1,0,.1,true,21)
+};
+function paintSignals(panel){
+ for(const canvas of panel.querySelectorAll('canvas[data-signal]')){
+  canvas.width=156;canvas.height=102;
+  const c=canvas.getContext('2d');
+  c.setTransform(3,0,0,3,78,51);
+  samples[canvas.dataset.signal](c);
+ }
+}
+
 export function controlGuide(root){
+ const signals=root.querySelector('#battleSignals');
+ signals.addEventListener('toggle',()=>{
+  if(signals.open)document.fonts.ready.then(()=>paintSignals(signals));
+ });
  const devices=[...root.querySelectorAll('[data-device]')],list=root.querySelector('dl');
  function show(name){
   const index=['touch','keyboard','gamepad'].indexOf(name);

@@ -11,14 +11,15 @@
 <link rel="stylesheet" href="worldtree-polish373.css?v=polish373">
 <link rel="stylesheet" href="worldtree-speaker-portrait.css?v=cast381">
 <link rel="stylesheet" href="worldtree-action.css?v=cue389">
-<link rel="stylesheet" href="worldtree-field.css?v=cue389">
+<link rel="stylesheet" href="worldtree-field.css?v=guide389">
 <link rel="stylesheet" href="worldtree-touch.css?v=touch388">
 <script type="importmap">
 {"imports":{
  "./worldtree-butter-combat-poses.js?v=bounce356":"./worldtree-butter-combat-poses.js?v=foot386",
  "./worldtree-strikes.js?v=gale327":"./worldtree-strikes.js?v=foot386",
  "./worldtree-dodge.js?v=tempo385":"./worldtree-dodge.js?v=field387",
- "./worldtree-dodge-art.js?v=tempo385":"./worldtree-dodge-art.js?v=cue389",
+ "./worldtree-dodge-art.js?v=tempo385":"./worldtree-dodge-art.js?v=guide389",
+ "./worldtree-control-guide.js?v=touch388":"./worldtree-control-guide.js?v=guide389",
  "./worldtree-swing-steps.js?v=swing369":"./worldtree-swing-steps.js?v=foot386",
  "./worldtree-swing-motion.js?v=swing369":"./worldtree-swing-motion.js?v=foot386",
  "./worldtree-finisher.js?v=weave339":"./worldtree-finisher.js?v=tempo385",
@@ -56,7 +57,7 @@
  "./worldtree-thorn.js?v=weave339":"./worldtree-thorn.js?v=ink368",
  "./worldtree-notice-space.js?v=shed342":"./worldtree-notice-space.js?v=field387",
  "./worldtree-relic-telegraph-art.js?v=weave339":"./worldtree-relic-telegraph-art.js?v=cast383",
- "./worldtree-boss-impact-art.js?v=weave339":"./worldtree-boss-impact-art.js?v=cue389",
+ "./worldtree-boss-impact-art.js?v=weave339":"./worldtree-boss-impact-art.js?v=guide389",
  "./worldtree-effect-ink.js?v=ink368":"./worldtree-effect-ink.js?v=cue389",
  "./worldtree-boss-feedback.js?v=weave339":"./worldtree-boss-feedback.js?v=cue389",
  "./worldtree-secret-art.js?v=bow343":"./worldtree-secret-art.js?v=return371",
@@ -73,7 +74,7 @@
  "./worldtree-neti-art.js?v=gather341":"./worldtree-neti-art.js?v=floor370",
  "./worldtree-journey-forage.js?v=gather341":"./worldtree-journey-forage.js?v=ink368",
  "./worldtree-sling-art.js?v=grip352":"./worldtree-sling-art.js?v=cue389",
- "./worldtree-rebound-art.js?v=bloom337":"./worldtree-rebound-art.js?v=cue389",
+ "./worldtree-rebound-art.js?v=bloom337":"./worldtree-rebound-art.js?v=guide389",
  "./worldtree-combat-fx.js?v=secrets194b":"./worldtree-combat-fx.js?v=ink368",
  "./worldtree-butter-equipment.js?v=bounce356":"./worldtree-butter-equipment.js?v=foot386",
  "./worldtree-carry.js?v=carry358":"./worldtree-carry.js?v=foot386",
@@ -230,18 +231,26 @@
    <div role="group" aria-label="소리 설정"><button id="music" aria-pressed="true">음악 켜짐</button><button id="sound" aria-pressed="true">효과음 켜짐</button></div>
    <div role="group" aria-label="조작 방식 보기"><button data-device="touch">터치</button><button data-device="keyboard">키보드</button><button data-device="gamepad">게임패드</button></div>
   </div>
+  <details id="battleSignals"><summary>전투 신호 · 회피와 반격</summary>
+   <ul>
+    <li><canvas data-signal="notice" role="img" aria-label="노란 느낌표 하나"></canvas>적이 버터를 발견했어요.</li>
+    <li><canvas data-signal="rush" role="img" aria-label="빨간 느낌표 두 개"></canvas>적이 곧 달려들어요.</li>
+    <li><canvas data-signal="wake" role="img" aria-label="발밑의 파란 선"></canvas>버터가 피하는 중이에요.</li>
+    <li><canvas data-signal="slip" role="img" aria-label="파란 회피 글씨"></canvas>공격을 피했어요.</li>
+    <li><span>반격</span>금빛 공격 버튼을 누르세요.</li>
+    <li><canvas data-signal="opening" role="img" aria-label="적 옆의 금빛 별"></canvas>적에게 빈틈이 생겼어요.</li>
+    <li><canvas data-signal="hit" role="img" aria-label="타격 불꽃"></canvas>공격이 맞은 자리예요.</li>
+    <li><canvas data-signal="block" role="img" aria-label="푸른 방패"></canvas>보스가 완전히 막았어요.</li>
+   </ul>
+   <p>공격이 닿기 직전에 회피를 눌러요. 회피 버튼에서 아래로 짧게 밀면 공격까지 한 번에 입력돼요. 이때는 한 번 더 누를 필요가 없어요.</p>
+   <p>방향을 놓고 반격하면 가까이서 공격한 적을 돌아봐요. 방향을 누르면 그쪽으로 공격해요.</p>
+   <p>돌진 직전에 적을 마주 보고 지팡이로 받아칠 수 있어요. 일반 적이 공격을 준비할 때 새총으로 맞히면 공격을 끊을 수 있어요.</p>
+   <p>버터나 보스가 피해를 입으면 체력 막대에서 깎인 부분만 잠깐 밝아져요.</p>
+  </details>
   <dl aria-label="기본 조작"></dl>
   <details><summary>터치로 이동하고 보물 바꾸기</summary>
    <p>왼쪽 패드를 밀어 걸어요. 손을 떼지 않고 가려는 쪽으로 살짝 꺾어 보세요. 가운데로 돌아오면 멈춰요. 조사 버튼이 뜨면 인물이나 물건을 직접 눌러도 돼요.</p>
    <p>오른쪽 보물 그림을 짧게 누르면 바로 써요. 길게 누르거나 위로 밀면 보물 목록이 열려요. 원하는 보물 위에서 손을 떼세요. 왼손으로 패드를 누르고 있으면 바꾼 뒤에도 계속 걸어요. 왼쪽 위의 ↶ 버튼으로 직전 보물을 다시 들어요.</p>
-  </details>
-  <details><summary>회피와 반격</summary>
-   <p>공격이 닿기 직전에 피하면 버터 곁에 파란 ‘회피’가 떠요. 공격 버튼이 금빛 ‘반격’으로 바뀌는 동안 눌러 보세요.</p>
-   <p>터치할 때는 회피를 누른 채 아래로 짧게 밀어도 돼요. 이때는 공격까지 한 번에 입력돼요.</p>
-   <p>방향을 놓고 반격하면 가까이서 공격한 적을 돌아봐요. 다른 방향을 직접 누르면 그쪽으로 공격해요.</p>
-   <p>적 옆에 빨간 느낌표 두 개가 뜨면 곧 달려들어요. 가까이 있다면 적을 바라보고 지팡이로 받아칠 수 있어요.</p>
-   <p>공격을 준비하는 일반 적에게 새총을 맞히면 공격을 끊을 수 있어요. 적 옆에 금빛 별이 보이면 빈틈이 생긴 거예요.</p>
-   <p>보스가 공격을 완전히 막으면 푸른 방패가 떠요. 피해를 주면 체력 막대에서 깎인 부분만 잠깐 밝아져요.</p>
   </details>
   <details><summary>연속 공격과 돌진</summary>
    <p>공격을 누르고 있으면 계속 휘둘러요. 새총을 쏜 직후 공격하면 재장전 중에도 근접 공격을 이을 수 있어요.</p>

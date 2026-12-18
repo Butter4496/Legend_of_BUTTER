@@ -64,7 +64,10 @@ export function wrappedCandy(c,x,y){
 export function catchMark(c,at,top,hero){
  const x=(at.x+.5)*32,dx=(at.x-hero.x)*32,feet=(hero.y+.88)*32;
  const side=dx<0?-1:1,beside=Math.abs(dx)<26&&top+8>feet-52&&top-8<feet;
- c.save();c.translate(x+side*(beside?23:8),top+(beside?24:4));c.scale(side,1);
+ rushMark(c,x+side*(beside?23:8),top+(beside?24:4),side);
+}
+export function rushMark(c,x,y,side=1){
+ c.save();c.translate(x,y);c.scale(side,1);
  for(const i of [0,1]){
   c.save();c.translate(i?3:-2.6,i?1:0);c.rotate(i?.36:.09);
   c.beginPath();c.moveTo(-1.25,1.4);c.lineTo(-2.2,-5.8);

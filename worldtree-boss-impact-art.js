@@ -4,7 +4,7 @@ import {strike,flick,settle,ember,honey,mint,steel,unit,out,wash} from './worldt
 
 // Full blocks keep the shield upright in every facing. Two short strokes
 // bounce back towards the attacker. There is no damage burst underneath.
-function shield(c,x,y,dx,dy,u,quiet,tile){
+export function guardShield(c,x,y,dx,dy,u,quiet,tile){
  const recoil=quiet?0:Math.sin(Math.PI*unit(u*1.6))*1.8;
  c.save();c.translate(x+dx*recoil,y+dy*recoil);
  // On a short screen the arena zooms out to fit both danger and exits.
@@ -54,7 +54,7 @@ export function bossImpact(c,e,age,quiet=false,answered=false,tile=32){
  const close=answered&&(blocked||kind==='chip');
  const x=cx-dx*(close?4:12),y=feet-(close?12:14)*scale-dy*7;
  if(blocked){
-  shield(c,x,y,dx,dy,age/.25,quiet,tile);return;
+  guardShield(c,x,y,dx,dy,age/.25,quiet,tile);return;
  }
  if(kind==='chip'){
   splitGuard(c,x,y,dx,dy,age/.21,quiet);
