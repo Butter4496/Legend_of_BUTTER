@@ -26,6 +26,7 @@ import {drawSignpost,destinationMemory} from './worldtree-waymark-art.js?v=vault
 import {localBearings,nearbyToolMark,toolRubbing,lampFootsteps} from './worldtree-landmark-art.js?v=gather341';
 import {lanternLighting,lanternFixtures} from './worldtree-lantern-art.js?v=weave339';
 import {staffCounterCue,SLING_POSE_DURATION} from './worldtree-strikes.js?v=gale327';
+import {foeInvulnerable} from './worldtree-foe-hurt.js?v=combat201';
 import {foeImpact,rushWake,hitRays} from './worldtree-impact-art.js?v=weave339';
 import {bossImpact} from './worldtree-boss-impact-art.js?v=weave339';
 import {bossCameraKick} from './worldtree-boss-feedback.js?v=weave339';
@@ -576,9 +577,11 @@ export function renderer(canvas,art){
     if(e.phase==='tumble'){c.save();tumblePose(c,e,where,s.clock,quiet);fieldFoe(c,s,art,e,quiet);c.restore();}
     else top=fieldFoe(c,s,art,e,quiet);
     if(e.hp&&Number.isFinite(top))foeMarks.push({e,where,top});
-    awarenessMark(c,s,e,where,top,quiet,p);
     if(Number.isFinite(top)&&staffCounterCue(e,s.clock))catchMark(c,where,top,p);
-    if(slingOpening(e))openingGlint(c,groundPixel(where),e.face,(s.clock-e.since)/(e.until-e.since),quiet);
+    else awarenessMark(c,s,e,where,top,quiet,p);
+    if(slingOpening(e)&&!foeInvulnerable(e,s.clock)&&e.phase!=='stun'){
+     openingGlint(c,groundPixel(where),groundPixel(p),(s.clock-e.since)/(e.until-e.since),quiet);
+    }
    }});
   }
   if(s.uros){

@@ -1,4 +1,4 @@
-import {strike,flick,oval,mint,honey,ember,unit,glint} from './worldtree-effect-ink.js?v=ink368';
+import {strike,flick,oval,mint,honey,ember,unit,wash} from './worldtree-effect-ink.js?v=ink368';
 import {barriers} from './worldtree-rebound.js?v=gale327';
 import {rect,polygon,stroke} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
@@ -59,20 +59,23 @@ export function wrappedCandy(c,x,y){
  polygon(c,[[-5,-2],[-2,-5],[3,-4],[5,-1],[4,3],[0,5],[-4,3]],'#df997d','#9a685c');
  stroke(c,[[-3,1],[-1,-2],[2,-3]],'#ffe9af',2);c.restore();
 }
-// Let the enemy's eyes and the staff stay visible through the parry beat.
-// The overhead glint moves to the outer ear in close, vertical combat.
+// The two warm strokes belong to a charging enemy. Keep them next to
+// its ear when Butter is directly above it, even on the first bridge.
 export function catchMark(c,at,top,hero){
- const x=(at.x+.5)*32,y=top+1;
- const dx=(at.x-hero.x)*32,feet=(hero.y+.88)*32;
- const beside=Math.abs(dx)<26&&y+7>feet-51&&y-7<feet;
- c.save();c.translate(x+(beside?(dx<0?-27:27):0),y+(beside?26:0));
- for(const side of [-1,1]){
-  c.save();c.scale(side,1);
-  c.beginPath();c.moveTo(8,-2.6);c.quadraticCurveTo(7,-.5,5.4,0);c.quadraticCurveTo(7,.5,8,2.6);
-  c.lineCap='round';c.lineJoin='round';c.lineWidth=3;c.strokeStyle=honey[0];c.stroke();
-  c.lineWidth=1.3;c.strokeStyle=honey[2];c.stroke();c.restore();
+ const x=(at.x+.5)*32,dx=(at.x-hero.x)*32,feet=(hero.y+.88)*32;
+ const side=dx<0?-1:1,beside=Math.abs(dx)<26&&top+8>feet-52&&top-8<feet;
+ c.save();c.translate(x+side*(beside?23:8),top+(beside?24:4));c.scale(side,1);
+ for(const i of [0,1]){
+  c.save();c.translate(i?3:-2.6,i?1:0);c.rotate(i?.36:.09);
+  c.beginPath();c.moveTo(-1.25,1.4);c.lineTo(-2.2,-5.8);
+  c.quadraticCurveTo(-2.25,-8.3,0,-8.3);c.quadraticCurveTo(2.28,-8.3,2.15,-5.8);
+  c.lineTo(1.25,1.4);c.quadraticCurveTo(0,2.6,-1.25,1.4);c.closePath();
+  wash(c,'#ff7151','#733347',1.05);
+  c.beginPath();c.moveTo(-.73,-6.3);c.lineTo(-.55,-3.8);wash(c,null,'#ffefd1',.92);
+  oval(c,0,5,1.54,1.54,'#ffe7ab','#733347',1);
+  c.restore();
  }
- glint(c,0,0,6,honey);c.restore();
+ c.restore();
 }
 export function tumblePose(c,e,at,t,quiet){
  if(e.phase!=='tumble'||quiet)return;

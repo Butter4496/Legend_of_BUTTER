@@ -125,7 +125,7 @@ function trialRun(chapter){
  }
  if(chapter==='orchard'){
   const run=game({v:1,scene:'southwall',p:{x:5,y:10},checkpoint:{x:5,y:10},hp:4,face:'right',owned:['staff'],equipped:'staff'});
-  run.message='널다리 말뚝의 금 간 부분을 밀어 보자. 가까이 온 라쿤아치의 귀 옆이 반짝이면 지팡이로 받아쳐 보자!';run.messageUntil=4.7;return run;
+  run.message='널다리 말뚝의 금 간 부분을 밀어 보자. 라쿤아치 옆에 빨간 느낌표가 뜰 때 지팡이로 받아쳐 보자!';run.messageUntil=4.7;return run;
  }
  if(chapter==='crag'){
   return game({v:1,scene:'highpass',p:{x:6,y:8},face:'right',owned:['staff','bow','sword'],equipped:'staff',hp:5,water:{spring:true,hearth:1,lake:3},latches:['main','practice'],seen:['foot','highpass','basaltRun'],heard:['lake','foot']});

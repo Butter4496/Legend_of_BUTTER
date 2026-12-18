@@ -43,11 +43,15 @@ export function slingFlight(c,shot,age,quiet=false){
  }
  pebble(c,x,y,6.9);c.restore();
 }
-export function openingGlint(c,feet,face,fraction,quiet){
- const side=face==='left'?-1:1;
- const lift=quiet?0:2*Math.sin(unit(fraction/.24)*Math.PI);
+// An open guard is the only sustained gold glint on an enemy. Put it
+// on the free shoulder rather than over the eyes or the attacking hand.
+export function openingGlint(c,feet,hero,fraction,quiet){
+ const dx=feet.x-hero.x,side=dx<0?-1:1;
+ const lift=quiet?0:1.6*Math.sin(unit(fraction/.24)*Math.PI);
+ let x=feet.x+side*16,y=feet.y-18-lift;
+ if(Math.abs(x-hero.x)<25&&y>hero.y-55&&y<hero.y+4)x=hero.x+side*25;
  c.save();c.globalAlpha*=unit((1-fraction)*9);
- glint(c,feet.x+side*11,feet.y-24-lift,4.6+lift);c.restore();
+ glint(c,x,y,5.1+lift,honey,.06);c.restore();
 }
 const overhead=new Set(['drop','pumpkin','seed','ember','thorn']);
 export function incomingHit(c,e,age,quiet){
