@@ -1,0 +1,52 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {startStick,steerStick} from '../worldtree-touch.js';
+
+const pad={left:16,top:232,width:144,height:144};
+function press(x=0,y=0){
+ const stick=startStick(pad,x+88,y+304);
+ return (u,v)=>steerStick(stick,u+88,v+304);
+}
+
+test('a short thumb movement starts once and can settle without repeated taps',()=>{
+ const move=press();
+ const steps=[0,3,7,10,14,12,15,11,8,6,8,6,0];
+ assert.deepEqual(steps.map(x=>move(x,0).face),
+  [null,null,null,'right','right','right','right','right','right',null,null,null,null]);
+});
+
+test('the knob settles under the thumb, while a tap on an arrow starts immediately',()=>{
+ for(const [x,y,face] of [[0,1,'down'],[1,0,'right'],[0,-1,'up'],[-1,0,'left']]){
+  const move=press(16*y,-16*x);
+  assert.equal(move(16*y,-16*x).face,null);
+  assert.equal(move(16*y+x*11,-16*x+y*11).face,face);
+  assert.equal(move(16*y+x*58,-16*x+y*58).face,face);
+  assert.equal(move(16*y,-16*x).face,null);
+  assert.equal(move(0,0).face,null);
+  assert.equal(press(48*x,48*y)(48*x,48*y).face,face);
+ }
+});
+
+test('an extended stick turns with the same travel on either side of the pad',()=>{
+ for(const reach of [48,75,110,180])for(const sign of [-1,1])for(const bend of [-1,1]){
+  const move=press(),x=sign*reach;
+  move(0,0);move(x,0);
+  assert.equal(move(x,15*bend).face,sign===1?'right':'left');
+  assert.equal(move(x,33*bend).face,bend===1?'down':'up');
+  assert.equal(move(x,54*bend).face,bend===1?'down':'up');
+  assert.equal(move(0,0).face,null);
+ }
+});
+
+test('a straight outward drag and return cannot produce an extra side or reverse step',()=>{
+ for(let angle=0;angle<360;angle++){
+  const move=press(),x=Math.cos(Math.PI*angle/180),y=Math.sin(Math.PI*angle/180);
+  const original=move(x*12,y*12).face;
+  for(const n of [22,38,72,108,125,108,90,72,37,16,10]){
+   const point=move(n*x,n*y);
+   assert.equal(point.face,original,'heading '+angle);
+   assert.ok(Math.hypot(point.x,point.y)<=25);
+  }
+  assert.equal(move(-2*x,-2*y).face,null);
+ }
+});

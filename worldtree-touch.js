@@ -1,16 +1,46 @@
-// Cardinal movement uses the entire pad, including the gaps between arrows.
-// A small neutral centre and angular hysteresis keep thumb drift from chattering.
-export function padDirection(rect,x,y,previous=null){
- const dx=x-rect.left-rect.width/2,dy=y-rect.top-rect.height/2;
- const ax=Math.abs(dx),ay=Math.abs(dy),dead=Math.min(rect.width,rect.height)*.10;
+// Use separate thresholds to start and stop. At the standard 144px size a
+// 10px nudge starts a walk; the next few pixels of tremor cannot restart it.
+function directionOf(dx,dy,size,previous){
+ const ax=Math.abs(dx),ay=Math.abs(dy),dead=previous?Math.max(7,size*.05):Math.max(9,size/16);
  if(Math.hypot(dx,dy)<dead)return null;
  const horizontal=dx<0?'left':'right',vertical=dy<0?'up':'down';
  if(previous===horizontal&&ax>=ay*.78)return horizontal;
  if(previous===vertical&&ay>=ax*.78)return vertical;
  return ax>ay?horizontal:vertical;
 }
+export function padDirection(rect,x,y,previous=null){
+ return directionOf(x-rect.left-rect.width/2,y-rect.top-rect.height/2,Math.min(rect.width,rect.height),previous);
+}
+
+// Catch the centre knob where it was touched. Arrow presses still move on
+// contact. The virtual pivot follows a long drag so a turn takes roughly
+// the same travel even if the thumb has run outside the pad.
+export function startStick(rect,x,y){
+ const size=Math.min(rect.width,rect.height),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+ const knob=Math.hypot(x-cx,y-cy)<size*.14;
+ return {size,cx,cy,offsetX:knob?x-cx:0,offsetY:knob?y-cy:0,pivotX:0,pivotY:0,extended:false,face:null};
+}
+export function steerStick(stick,x,y){
+ const {size,cx,cy}=stick,reach=size/6;
+ // Do not change the pickup point mid-turn. After dragging beyond the
+ // knob, returning either to it or the marked centre must stop the walk.
+ const distance=Math.hypot(x-cx,y-cy);
+ if(distance>size*.24)stick.extended=true;
+ if(stick.extended&&distance<size*.06)stick.offsetX=stick.offsetY=0;
+ const dx=x-cx-stick.offsetX,dy=y-cy-stick.offsetY;
+ // Pulling the thumb straight back must not introduce a reverse step on
+ // the original side of the pad. Keep a little weight on the active axis.
+ const axis=(v,pivot)=>Math.sign(v)*Math.min(Math.abs(v),Math.max(reach/2,Math.abs(v)-Math.sign(v)*pivot));
+ const a=axis(dx,stick.pivotX),b=axis(dy,stick.pivotY);
+ const face=directionOf(a,b,size,stick.face);
+ const scale=face?Math.min(1,reach/Math.hypot(a,b)):0;
+ stick.face=face;
+ stick.pivotX=face?dx-a*scale:0;
+ stick.pivotY=face?dy-b*scale:0;
+ return {face,x:Math.round(a*scale),y:Math.round(b*scale)};
+}
 export function bindTouchControls(pad,thumb,{direction,attack,action,release,capture,canChooseTools=()=>false,chooseTools=()=>false,chainTool=()=>{}}){
- let mover=null,face=null;const actions=new Map(),pendingTools=new Map();
+ let mover=null,stick=null,face=null;const actions=new Map(),pendingTools=new Map();
  const command=button=>button?.dataset.command;
  const buttonAt=(x,y)=>{const b=document.elementFromPoint(x,y)?.closest('button');return b&&thumb.contains(b)&&!b.disabled&&!b.hidden?b:null;};
  const inside=(el,x,y,gap=0)=>{const r=el.getBoundingClientRect();return x>=r.left-gap&&x<=r.right+gap&&y>=r.top-gap&&y<=r.bottom+gap;};
@@ -19,9 +49,9 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
   for(const b of thumb.querySelectorAll('button'))b.dataset.held=String([...actions.values()].includes(b));
  };
  function steer(e){
-  const rect=pad.getBoundingClientRect(),next=padDirection(rect,e.clientX,e.clientY,face);
-  pad.style.setProperty('--stick-x',Math.max(-20,Math.min(20,(e.clientX-rect.left-rect.width/2)*.35))+'px');
-  pad.style.setProperty('--stick-y',Math.max(-20,Math.min(20,(e.clientY-rect.top-rect.height/2)*.35))+'px');
+  const {face:next,x,y}=steerStick(stick,e.clientX,e.clientY);
+  pad.style.setProperty('--stick-x',x+'px');
+  pad.style.setProperty('--stick-y',y+'px');
   if(next!==face){face=next;if(face)direction(e.pointerId,face);else release(e.pointerId,true);paint();}
  }
  function cancelTool(id){
@@ -47,12 +77,13 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
  }
  function end(id,cancel=false){
   const useOnRelease=pendingTools.has(id)&&!cancel;cancelTool(id);
-  if(id===mover){mover=null;face=null;pad.style.removeProperty('--stick-x');pad.style.removeProperty('--stick-y');release(id,cancel);}
+  if(id===mover){mover=null;stick=null;face=null;pad.style.removeProperty('--stick-x');pad.style.removeProperty('--stick-y');release(id,cancel);}
   if(actions.has(id)){actions.delete(id);release(id,cancel);}paint();
   if(useOnRelease)action('use');
  }
  pad.addEventListener('pointerdown',e=>{
   if(e.button!==0||mover!==null)return;e.preventDefault();mover=e.pointerId;face=null;
+  stick=startStick(pad.getBoundingClientRect(),e.clientX,e.clientY);
   pad.setPointerCapture(mover);capture(mover);steer(e);paint();
  });
  pad.addEventListener('pointermove',e=>{if(e.pointerId===mover){e.preventDefault();steer(e);}});

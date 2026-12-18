@@ -40,8 +40,25 @@ async function onePress({page,until,read}){
  await up(1);await page.locator('#closeBook').tap();
  assert.equal(await page.locator('.pad').getAttribute('data-active'),'false');
 }
+async function turn({page,until,read}){
+ const {down,move,up}=await fingers(page);
+ const direction=face=>page.locator('.pad[data-direction="'+face+'"]').waitFor({state:'attached',timeout:2500});
+ await down(1,'.pad');await until(40);
+ await move(1,'.pad',10,0);await until(85);await direction('right');
+ await move(1,'.pad',75,0);await until(130);
+ await move(1,'.pad',75,-15);await until(160);await direction('right');
+ await move(1,'.pad',75,-33);await until(205);await direction('up');
+ await move(1,'.pad');await until(320);await direction('');
+ await until(670);
+ const stopped=(await read()).p;
+ await until(950);assert.deepEqual((await read()).p,stopped);
+ await move(1,'.pad',0,42);await until(1020);await direction('down');
+ await up(1);await until(1150);await direction('');
+}
 async function run(browser){
  for(const device of ['phone','short']){
+  await check(browser,device,ward2,turn);
+  console.log(device,'short push, long drag, turn, neutral and restart OK');
   await check(browser,device,{...ward2,hp:2,orchard:{count:3}},onePress);
   console.log(device,'one press per gear, lantern, snack and sling, secondary START OK');
  }
