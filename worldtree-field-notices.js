@@ -9,7 +9,7 @@ import {onSlab} from './worldtree-cave.js?v=dungeons293';
 import {freightLift} from './worldtree-mine.js?v=gather341';
 import {crownReturnReady} from './worldtree-crown-return.js?v=weave339';
 import {same} from './worldtree-world.js?v=relic23';
-import {treasureActions} from './worldtree-control-guide.js?v=field387';
+import {treasureActions} from './worldtree-control-guide.js?v=touch388';
 
 const stoneRest='돌판이 멎었다. 모래가 눌린 자리에 납작한 돌이 드러났다. 내려서 걸을 수 있다.';
 const freightRising='저울의 추가 내려가며 승강기의 철창을 끌어올리고 있다.';

@@ -120,7 +120,17 @@ async function gearFlick({page,until,read}){
  const rope=await point('#quickChoices [data-relic=rope]');
  await move(1,'#thumbUse',-8,4);await until(320);await up(1);await until(440);
  assert.ok(await tray.isVisible());
+ // The native close event can arrive a frame later. Give control back
+ // during the tap itself so a queued close cannot reset the boss clock.
+ const closed=await page.evaluateHandle(()=>{
+  const atTap=[];
+  document.getElementById('quickClose').addEventListener('click',()=>{
+   atTap.push(document.getElementById('thumbUse').getAttribute('aria-expanded'));
+  },{once:true});
+  return atTap;
+ });
  await page.locator('#quickClose').tap();await until(610);
+ assert.deepEqual(await closed.jsonValue(),['false']);await closed.dispose();
  assert.ok(!await tray.isVisible());assert.ok(!await page.locator('#book').isVisible());
  assert.equal((await read()).equipped,'shroud');
  await down(1,'#thumbUse');await until(680);await move(1,rope);await until(725);

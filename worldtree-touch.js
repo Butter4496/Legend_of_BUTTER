@@ -53,6 +53,9 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
  let mover=null,stick=null,face=null;const actions=new Map(),pendingTools=new Map();
  const command=button=>button?.dataset.command;
  const buttons=[...thumb.querySelectorAll('button')];
+ // Some touch engines retarget a fast move to the canvas before capture
+ // takes effect. Follow only IDs that began on these controls.
+ const padTrack=pad.ownerDocument??pad,thumbTrack=thumb.ownerDocument??thumb;
  function paint(){
   const active=String(mover!==null);
   if(pad.dataset.active!==active)pad.dataset.active=active;
@@ -104,7 +107,7 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
   stick=startStick(pad.getBoundingClientRect(),e.clientX,e.clientY);
   pad.setPointerCapture(mover);capture(mover);steer(e);paint();
  });
- pad.addEventListener('pointermove',e=>{if(e.pointerId===mover){e.preventDefault();steer(e);}});
+ padTrack.addEventListener('pointermove',e=>{if(e.pointerId===mover){e.preventDefault();steer(e);}});
  thumb.addEventListener('pointerdown',e=>{
   if(e.button!==0)return;
   const layout=thumbLayout(thumb,buttons);
@@ -114,7 +117,7 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
   actions.set(e.pointerId,{layout,button:null});
   change(e.pointerId,b,e);
  });
- thumb.addEventListener('pointermove',e=>{
+ thumbTrack.addEventListener('pointermove',e=>{
   const contact=actions.get(e.pointerId);if(!contact)return;
   e.preventDefault();
   const b=slideTarget(contact,e.clientX,e.clientY),pending=pendingTools.get(e.pointerId);
@@ -125,7 +128,7 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
   }
   change(e.pointerId,b,e);
  });
- for(const el of [pad,thumb]){
+ for(const el of new Set([padTrack,thumbTrack])){
   el.addEventListener('pointerup',e=>{
    // Some touchscreens only deliver the end of a fast flick on release.
    // Never launch a tool, a second dodge or a shot while lifting a finger.
@@ -137,8 +140,8 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
    end(e.pointerId);
   });
   el.addEventListener('pointercancel',e=>end(e.pointerId,true));
-  el.addEventListener('lostpointercapture',e=>end(e.pointerId,true));
  }
+ for(const el of [pad,thumb])el.addEventListener('lostpointercapture',e=>end(e.pointerId,true));
  for(const b of buttons)b.onclick=e=>{if(e.detail===0&&command(b))action(command(b));};
  function heldPad(){
   if(mover===null||!face||!pad.hasPointerCapture(mover))return null;

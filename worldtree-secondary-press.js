@@ -1,11 +1,14 @@
 // Browsers need not synthesize a click for a second simultaneous touch.
 // Keep ordinary primary clicks/scrolling and keyboard activation native.
 export function secondaryButtons(root,heldButtons){
- const pending=new WeakMap(),contacts=new Map();
+ const pending=new WeakMap(),contacts=new Map(),touches=new Set();
  const buttonAt=e=>e.target?.closest?.('button');
  root.addEventListener('pointerdown',e=>{
+  // WebKit can report both contacts as primary when their events arrive
+  // separately. Count the touch on the pad, even when it hit the knob.
+  if(e.pointerType==='touch')touches.add(e.pointerId);
   const button=buttonAt(e);if(!button||!root.contains(button))return;
-  if(e.isPrimary||e.pointerType!=='touch'){pending.delete(button);return;}
+  if(e.pointerType!=='touch'||(e.isPrimary&&touches.size===1)){pending.delete(button);return;}
   // Listen on the way back up. Controls that already consumed the press
   // call preventDefault() before this point. Replaying their click on lift
   // would eat twice, fire twice or instantly undo a gear change.
@@ -24,6 +27,7 @@ export function secondaryButtons(root,heldButtons){
   if(contact&&Math.hypot(e.clientX-contact.x,e.clientY-contact.y)>10)contact.canceled=true;
  },true);
  function release(e,activate){
+  touches.delete(e.pointerId);
   const contact=contacts.get(e.pointerId);if(!contact)return;contacts.delete(e.pointerId);
   const button=contact.button;
   // Match ordinary button release semantics; a drag/scroll is not a selection.
@@ -36,5 +40,11 @@ export function secondaryButtons(root,heldButtons){
  }
  addEventListener('pointerup',e=>release(e,true),true);
  addEventListener('pointercancel',e=>release(e,false),true);
- addEventListener('blur',()=>{for(const id of contacts.keys())release({pointerId:id},false);});
+ function reset(){
+  touches.clear();
+  for(const id of contacts.keys())release({pointerId:id},false);
+ }
+ addEventListener('blur',reset);
+ addEventListener('pagehide',reset);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)reset();});
 }

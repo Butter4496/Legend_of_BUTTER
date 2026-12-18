@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {bindTouchControls} from '../worldtree-touch.js';
 
 // Physical pointer events and captures only; no game actors, clocks or saves.
-function fixture(t){
+function fixture(t,retarget=false){
  const events=[],held=new Map(),firing=new Set(),captured=new Set(),commands=[],menus=[];
  class Element{
   constructor(rect,command=null){this.rect=rect;this.dataset=command?{command}:{};this.listeners=new Map();this.pointers=new Set();this.properties=new Map();this.style={setProperty:(k,v)=>this.properties.set(k,v),removeProperty:k=>this.properties.delete(k)};this.disabled=false;this.hidden=false;}
@@ -19,6 +19,8 @@ function fixture(t){
  }
  const pad=new Element({left:0,top:0,width:100,height:100}),thumb=new Element({left:150,top:0,width:200,height:200});
  const attack=new Element({left:260,top:110,width:44,height:44},'attack'),dash=new Element({left:180,top:110,width:44,height:44},'dash'),use=new Element({left:270,top:40,width:44,height:44},'use');
+ const surface=new Element({left:0,top:0,width:360,height:240});
+ if(retarget)pad.ownerDocument=thumb.ownerDocument=surface;
  thumb.children=[attack,dash,use];const previous=globalThis.document;
  globalThis.document={elementFromPoint(x,y){return thumb.children.find(b=>{const r=b.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;})??thumb;}};
  t.after(()=>{if(previous===undefined)delete globalThis.document;else globalThis.document=previous;});
@@ -30,7 +32,7 @@ function fixture(t){
   canChooseTools:()=>true,chooseTools:(...args)=>menus.push(args)
  });
  t.after(()=>controls.reset());
- return {pad,thumb,attack,dash,use,held,firing,captured,commands,menus,events,controls};
+ return {surface,pad,thumb,attack,dash,use,held,firing,captured,commands,menus,events,controls};
 }
 function pressBoth(f){f.pad.emit('pointerdown',1,94,50);f.thumb.emit('pointerdown',2,282,132,f.attack);}
 
@@ -74,4 +76,22 @@ test('ordinary reset still releases every pointer and pending tool action',t=>{
 test('a neutral captured pad also survives a handoff and can resume steering',t=>{
  const f=fixture(t);f.pad.emit('pointerdown',1,50,50);assert.equal(f.held.size,0);
  assert.deepEqual(f.controls.reset({keepHeld:true}),new Set([1]));f.pad.emit('pointermove',1,6,50);assert.equal(f.held.get(1),'left');
+});
+
+test('the first move can reach the field before pointer capture catches up',t=>{
+ const f=fixture(t,true);pressBoth(f);
+ f.surface.emit('pointermove',1,50,8);
+ assert.equal(f.held.get(1),'up');
+ f.surface.emit('pointerup',2,282,132);
+ assert.equal(f.firing.size,0);
+ f.thumb.emit('pointerdown',3,292,62,f.use);
+ f.surface.emit('pointermove',3,180,4);
+ assert.equal(f.menus.length,1);
+ assert.equal(f.menus[0][0],f.use);
+ assert.deepEqual(f.menus[0][1],{pointerId:3,clientX:180,clientY:4,swiped:true});
+ f.surface.emit('pointerup',3,180,4);
+ f.surface.emit('pointercancel',1,50,8);
+ assert.equal(f.held.size,0);
+ assert.equal(f.use.dataset.toolHold,undefined);
+ assert.deepEqual(f.commands,[]);
 });

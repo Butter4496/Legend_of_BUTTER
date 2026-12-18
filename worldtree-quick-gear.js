@@ -1,9 +1,10 @@
-import {treasureActions} from './worldtree-control-guide.js?v=field387';
+import {treasureActions} from './worldtree-control-guide.js?v=touch388';
 import {TREASURES,relic} from './worldtree-journey-world.js?v=gather341';
 
 export function quickGear({dialog,trigger,choices,close,icon,state,canOpen,pause,resume,wear}){
- let picked=null,gesture=null,origin=trigger,columns=3,backdrop=false;
+ let picked=null,gesture=null,origin=null,columns=3,backdrop=false;
  const isOpen=()=>dialog.open;
+ const surface=dialog.ownerDocument;
  const buttons=()=>[...choices.querySelectorAll('button')];
  function select(id,focus=true){
   const chosen=buttons().find(b=>b.dataset.relic===id);if(!chosen)return;
@@ -14,7 +15,14 @@ export function quickGear({dialog,trigger,choices,close,icon,state,canOpen,pause
  function closeTray(id){
   if(!dialog.open)return;
   releaseGesture();if(id&&state().owned.includes(id))wear(id);
-  dialog.close();
+  dialog.close();finish();
+ }
+ function finish(){
+  // A native close event is queued. Return control on this frame, once,
+  // even if that event arrives after the next frame or the next press.
+  if(dialog.open||!origin)return;
+  trigger.setAttribute('aria-expanded','false');origin.setAttribute('aria-expanded','false');
+  origin=null;releaseGesture();resume();
  }
  function releaseGesture(){
   const old=gesture;gesture=null;
@@ -69,16 +77,18 @@ export function quickGear({dialog,trigger,choices,close,icon,state,canOpen,pause
   if(gesture.dragged&&id&&id!==picked)select(id,false);
   return id;
  }
- dialog.addEventListener('pointermove',e=>{
+ // The first move or release can still target the old button while the
+ // dialog is taking capture. Only the pointer that opened it can drag.
+ surface.addEventListener('pointermove',e=>{
   if(e.pointerId===gesture?.id)track(e);
  });
- dialog.addEventListener('pointerup',e=>{
+ surface.addEventListener('pointerup',e=>{
   if(e.pointerId!==gesture?.id)return;
   e.preventDefault();const id=track(e),dragged=gesture.dragged;releaseGesture();
   if(dragged)closeTray(id);
  });
- dialog.addEventListener('pointercancel',e=>{if(e.pointerId===gesture?.id)closeTray();});
- dialog.addEventListener('lostpointercapture',e=>{if(e.pointerId===gesture?.id)closeTray();});
+ surface.addEventListener('pointercancel',e=>{if(e.pointerId===gesture?.id)closeTray();});
+ dialog.addEventListener('lostpointercapture',e=>{if(e.target===dialog&&e.pointerId===gesture?.id)closeTray();});
  dialog.addEventListener('pointerdown',e=>{
   backdrop=false;if(e.target!==dialog||e.button!==0)return;
   const r=dialog.getBoundingClientRect();
@@ -87,7 +97,7 @@ export function quickGear({dialog,trigger,choices,close,icon,state,canOpen,pause
  });
  dialog.addEventListener('click',e=>{if(backdrop&&e.target===dialog)closeTray();});
  dialog.addEventListener('cancel',e=>{e.preventDefault();closeTray();});
- dialog.addEventListener('close',()=>{if(dialog.open)return;trigger.setAttribute('aria-expanded','false');origin.setAttribute('aria-expanded','false');releaseGesture();resume();});
+ dialog.addEventListener('close',finish);
  close.onclick=()=>closeTray();
  addEventListener('resize',place);
  function move(face){
