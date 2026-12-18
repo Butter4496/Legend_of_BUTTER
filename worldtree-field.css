@@ -94,11 +94,11 @@
  .touch .thumb small {margin:0}
  .thumb button:has(small:not(:empty)) span,.thumb small:empty {display:none}
  .touch #thumbDashHint {font:12px/1 pop,sans-serif;white-space:nowrap}
- .touch .thumb #thumbAttack[data-counter=ready] {--ink:#bd641e;background:linear-gradient(#fff7c6,#ffbd63)}
- .touch .thumb #thumbAttack[data-counter=ready] #thumbAttackHint {color:#703320}
+ .touch .thumb #thumbAttack[data-counter=ready] {--ink:#ad521e;background:linear-gradient(#fff6a7,#ffb037)}
+ .touch .thumb #thumbAttack[data-counter=ready] #thumbAttackHint {color:#612533;font-size:19px}
 }
 /* Keep the hotkey visible when the keyboard slot offers a counter. */
-.hud #attack[data-counter=ready] {background:linear-gradient(#fff7c6,#ffbd63)}
+.hud #attack[data-counter=ready] {background:linear-gradient(#fff6a7,#ffb037)}
 .hud #attack[data-counter=ready] canvas {visibility:hidden}
 .hud #attack[data-counter=ready]::before {
  content:"반격";position:absolute;inset:0 0 6px;display:grid;place-items:center;
@@ -160,4 +160,12 @@
  #keys .controlHead div {width:100%}
  #keys dl {grid-template-columns:1fr}
  #keys .controlHead button {padding-inline:5px}
+}
+
+/* Let the actual fill land with the hit. Only the lost portion lingers. */
+#bossStatus .bossHealth {position:relative;height:7px}
+[data-loss] > #hpFill,.bossHealth[data-loss] i {transition:none}
+.meter[data-loss]::before,.bossHealth[data-loss]::before {
+ content:"";position:absolute;top:0;bottom:0;left:var(--loss-start);width:var(--loss-width);
+ background:#fff2be;opacity:var(--loss-alpha);pointer-events:none;
 }

@@ -32,6 +32,17 @@ export function glint(c,x,y,r,palette=honey,tilt=0){
  wash(c,palette[2],palette[0],.77);
  c.restore();
 }
+// Six uneven tips for contact. Keep the four-point glint for openings.
+const burst=[[1,0],[.34,.19],[.42,.86],[-.06,.38],[-.68,.68],[-.35,.11],
+ [-1,0],[-.34,-.19],[-.42,-.86],[.06,-.38],[.68,-.68],[.35,-.11]];
+function impactCore(c,x,y,dx,dy,r,fill,edge){
+ c.beginPath();
+ for(let i=0;i<burst.length;i++){
+  const [a,b]=burst[i];
+  c[i?'lineTo':'moveTo'](x+(dx*a-dy*b)*r,y+(dy*a+dx*b)*r);
+ }
+ c.closePath();wash(c,fill,edge,1);
+}
 // Hits are anchored to the recorded target, never to Butter's later facing.
 // Pressure travels forward. The centre collapses first, leaving open sides.
 export function strike(c,x,y,dx,dy,u,quiet,palette=honey,heavy=false){
@@ -41,20 +52,8 @@ export function strike(c,x,y,dx,dy,u,quiet,palette=honey,heavy=false){
  const span=heavy?1.32:1;
  if(u<.74){
   const r=span*(quiet?6:7.5+2*Math.sin(Math.min(1,u*5)*Math.PI)-6*unit((u-.22)/.52));
-  // Concave four-point core with a longer tip in the impulse direction.
-  c.beginPath();
-  for(let i=0;i<8;i++){
-   const a=i*Math.PI/4+.14,s=i%2?.28:1;
-   const vx=(dx*Math.cos(a)-dy*Math.sin(a))*s,vy=(dy*Math.cos(a)+dx*Math.sin(a))*s;
-   c[i?'lineTo':'moveTo'](x+vx*r,y+vy*r);
-  }
-  c.closePath();wash(c,mid,edge,1);
-  c.beginPath();
-  for(let i=0;i<8;i++){
-   const a=i*Math.PI/4+.14,s=(i%2?.29:.72)*r;
-   c[i?'lineTo':'moveTo'](x+(dx*Math.cos(a)-dy*Math.sin(a))*s,y+(dy*Math.cos(a)+dx*Math.sin(a))*s);
-  }
-  c.closePath();wash(c,'#fff1cb');
+  impactCore(c,x,y,dx,dy,r,mid,edge);
+  impactCore(c,x,y,dx,dy,r*.67,'#fff1cb');
  }
  const reach=(4+rise*6)*span,len=(1-u*.72)*span;
  for(const sign of [-1,1]){

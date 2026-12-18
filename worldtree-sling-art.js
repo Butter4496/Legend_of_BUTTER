@@ -84,7 +84,8 @@ export function slingImpact(c,e,age,quiet=false){
  const water=e.surface==='water',duration=water?.36:.23;if(age<0||age>=duration)return;
  const [dx,dy]=DIRECTIONS[e.face],x=(e.at.x+.5)*T,y=(e.at.y+(e.height??endHeight(e.surface)))*T,u=age/duration;
  c.save();
- if(e.counter)glint(c,x+dy*12-dx*3,y-dx*12-dy*3,(1-u)*5+1);
+ // A counter already has a heavier mint burst. Only the later opening
+ // may put a gold glint by the shoulder once hurt protection has ended.
  if(water){
   const r=quiet?8:4+u*11;
   c.globalAlpha*=unit((1-u)*2);

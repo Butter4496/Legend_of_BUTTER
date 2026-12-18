@@ -29,7 +29,7 @@ import {staffCounterCue,SLING_POSE_DURATION} from './worldtree-strikes.js?v=gale
 import {foeInvulnerable} from './worldtree-foe-hurt.js?v=combat201';
 import {foeImpact,rushWake,hitRays} from './worldtree-impact-art.js?v=weave339';
 import {bossImpact} from './worldtree-boss-impact-art.js?v=weave339';
-import {bossCameraKick} from './worldtree-boss-feedback.js?v=weave339';
+import {bossCameraKick,bossContact} from './worldtree-boss-feedback.js?v=weave339';
 import {isArena,createRoomCamera,unobstructedFrame,reflectedLight} from './worldtree-camera.js?v=lane336';
 import {warmWrap} from './worldtree-pantry-art.js?v=crag76';
 import {tiedBarrier,crossingFloor,wrappedCandy,catchMark,tumblePose,splinters,sinkPose,splash,wallBurst} from './worldtree-rebound-art.js?v=bloom337';
@@ -610,6 +610,7 @@ export function renderer(canvas,art){
   overhangingLeaves(c,art,ground,p);
   packEffects(c,s,quiet);patrolEffects(c,s,quiet);lineInHand(c,s,p,quiet,art.butterLayout.design,ropePalm);shroudOver(c,s,p,quiet);facetLight(c,s,p,quiet);if(rootScene(s.scene))rootOver(c,s,quiet,p,ropePalm);
   const picked=s.events.findLast(e=>e.type==='coin'||e.type==='supplyPickup'||e.type==='weigh');
+  const response=s.events.findLast(bossContact);
   let avoided;
   for(const e of s.events){
    const age=s.clock-e.t;
@@ -639,8 +640,10 @@ export function renderer(canvas,art){
    }
    if(e.type==='staffSwing')staffExtension(c,e,age,quiet);
    foeImpact(c,e,age,quiet,s.foes);
-   const answered=art.action&&s.melee?.sequence?.counter&&e.t>=s.melee.start;
-   bossImpact(c,e,age,quiet,answered);
+   if(e===response){
+    const answered=art.action&&s.melee?.sequence?.counter&&e.t>=s.melee.start;
+    bossImpact(c,e,age,quiet,answered,tile);
+   }
    if(e===offered)acquiredTreasure(c,art,e,p,s.face,age,quiet,treasureAt);
   }
   if(!s.expedition&&!s.motion&&!s.events.some(e=>e.type==='acquire'))toolRubbing(c,art,nearbyToolMark(s),treasureAt,slingshot);

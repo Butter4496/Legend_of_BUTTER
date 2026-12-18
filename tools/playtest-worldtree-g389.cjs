@@ -40,6 +40,29 @@ function offer(state,ready){
  assert.ok(state.clear);
 }
 
+async function meter(page,boss=false){
+ return page.locator(boss?'#bossStatus .bossHealth':'#hp .meter').evaluate(el=>{
+  const meter=el.closest('[role=meter]');
+  const bar=getComputedStyle(el,'::before');
+  return {
+   value:Number(meter.getAttribute('aria-valuenow')),
+   loss:bar.content!=='none'&&+bar.opacity>0,
+   start:parseFloat(el.style.getPropertyValue('--loss-start')),
+   width:parseFloat(el.style.getPropertyValue('--loss-width')),
+   fill:parseFloat(el.querySelector('i').style.width)
+  };
+ });
+}
+function checkLoss(m,from,to,total){
+ assert.equal(m.value,to);
+ assert.equal(m.loss,from!==to);
+ assert.equal(m.fill,to/total*100);
+ if(m.loss){
+  assert.equal(m.start,m.fill);
+  assert.equal(m.width,(from-to)/total*100);
+ }
+}
+
 async function run(browser){
  for(const device of ['phone','short','keyboard','pad']){
   const mobile=device==='phone'||device==='short';
@@ -74,11 +97,29 @@ async function run(browser){
   });
   await check(browser,device,first,async({page,tap,until,read})=>{
    const feedback=await watch(page,mobile);
-   await tap(875,'evade');await until(1800);
+   await tap(875,'evade');await until(1550);
+   checkLoss(await meter(page),first.hp,first.hp-1,first.hp);
+   await until(1850);checkLoss(await meter(page),first.hp-1,first.hp-1,first.hp);
    const hit=await feedback();offer(hit,false);assert.equal(hit.count,0);assert.equal(hit.offered,false);
    assert.equal((await read()).hp,first.hp-1);
   });
   console.log(device,'early miss, successful slip, offer and consumed counter OK');
+  // One quarter on the guard, followed by a fully blocked riposte.
+  // Moving the first blow earlier lets the second connect as well.
+  if(device!=='pad')for(const start of [1850,1825]){
+   await check(browser,device,ifrit,async({page,tap,counter,until,read})=>{
+    checkLoss(await meter(page,true),8,8,8);
+    await tap(0,'up',500);await tap(600,'left',200);await tap(900,'up',200);
+    await tap(1200,'down');await tap(1350,'right');await tap(start,'attack',50);
+    await until(2025);checkLoss(await meter(page,true),8,7.75,8);
+    await counter(2075);await until(2425);
+    const end=start===1850?7.75:7.5;
+    checkLoss(await meter(page,true),7.75,end,8);
+    await until(2875);checkLoss(await meter(page,true),end,end,8);
+    assert.equal((await read()).hp,ifrit.hp);
+   });
+   console.log(device,start===1850?'Ifrit blocked':'Ifrit chip');
+  }
  }
 }
 if(require.main===module)(async()=>{

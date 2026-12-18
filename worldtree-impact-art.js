@@ -6,7 +6,7 @@ import {BUTTER_WORLD_SIZE} from './worldtree-actor-density.js?v=focus187';
 const T=32,cap=u=>Math.max(0,Math.min(1,u));
 const pixel=(c,x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);};
 // Curl in towards the committed facing, keeping the middle open for the
-// creature itself and its short staff-parry glint. No guide over future tiles.
+// creature itself and its paired rush warning. No guide over future tiles.
 export function attackTell(c,e,at,u,quiet){
  const slam=e.kind==='stone',rush=e.kind==='raccoon'||e.kind==='raider';
  const [dx,dy]=slam?[1,0]:DIRECTIONS[e.face];

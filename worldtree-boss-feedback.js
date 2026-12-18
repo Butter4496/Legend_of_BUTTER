@@ -4,6 +4,9 @@ import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 // presentation values never change collision, reach, damage or encounter clocks.
 export const bossScale=id=>id==='uros'?1.3:1.5;
 export const bossHitKind=e=>e.type==='guardHit'?'chip':e.type==='relicHit'||e.type==='urosHit'?e.down?'down':e.segment?'segment':'hit':null;
+// A quick follow-up can arrive while the previous paint is still alive.
+// The guard and its health strip must agree on the most recent outcome.
+export const bossContact=e=>e.type==='relicDeflect'||e.type==='urosShield'||e.type==='recoverContact'&&e.boss||!!bossHitKind(e);
 export const bossAudioCue=e=>bossHitKind(e)??(e.type==='bossOpen'?'open':null);
 export const bossHitPause=e=>({chip:.032,hit:.075,segment:.105,down:.135})[bossHitKind(e)]??0;
 export function latestBossHit(s,id){

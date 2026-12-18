@@ -6,6 +6,7 @@ import {APPLE_CAPACITY} from './worldtree-orchard.js?v=lane336';
 import {screenTravel} from './worldtree-screen-travel.js?v=passage359';
 import {relicBossView,relicTrialId,relicUseTool,campaignDungeons} from './worldtree-relic-dungeons.js?v=vault360';
 import {dashRecovery,REFINEMENTS} from './worldtree-treasure-growth.js?v=weave339';
+import {bossHitKind,bossContact} from './worldtree-boss-feedback.js?v=weave339';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {sentryOf} from './worldtree-sentry.js?v=foundry68';
 import {sluiceStone} from './worldtree-sluice.js?v=sluice82';
@@ -290,6 +291,30 @@ function recoveryRim(button,wait,duration){
  const value=String(Math.ceil(Math.min(1,Math.max(0,wait/duration))*32)/32);
  if(button.style.getPropertyValue('--wait')!==value)button.style.setProperty('--wait',value);
 }
+// Keep the lost segment in place during hit stop. Comparing the same
+// actor's two samples also handles a partly depleted final boss seal.
+function lossTrail(bar){
+ let owner,previous,maximum,strike;
+ return (actor,hp,total,clock,contact)=>{
+  if(owner!==actor||maximum!==total||hp>previous)strike=null;
+  else if(hp<previous){
+   strike=contact&&(contact.type==='hurt'||bossHitKind(contact))?contact:null;
+   if(strike){
+    bar.style.setProperty('--loss-start',100*hp/total+'%');
+    bar.style.setProperty('--loss-width',100*(previous-hp)/total+'%');
+   }
+  }
+  owner=actor;previous=hp;maximum=total;
+  if(strike){
+   const age=clock-strike.t;
+   if(age<0||age>=.30||contact&&contact!==strike)strike=null;
+   else bar.style.setProperty('--loss-alpha',String(Math.min(1,(.30-age)/.13)));
+  }
+  if(bar.hasAttribute('data-loss')!==!!strike)bar.toggleAttribute('data-loss',!!strike);
+ };
+}
+const heroLoss=lossTrail($('hpFill').parentElement);
+const bossLoss=lossTrail($('bossStatus').querySelector('.bossHealth'));
 function refresh(){
  playCues(s,SCENES[s.scene].relicDungeon,sound);
  save();if(!ready)return;
@@ -366,6 +391,7 @@ function refresh(){
  if(boss.hidden===visible)boss.hidden=!visible;
  const bossHealth=boss.querySelector('.bossHealth');
  reflect(bossHealth,'hidden',!relicBoss);
+ bossLoss(s.relicBoss??s.uros,relicBoss?.hp,relicBoss?.maxHp,s.clock,relicBoss&&s.events.findLast(bossContact));
  if(relicBoss){
   const total=String(relicBoss.maxHp),hp=String(relicBoss.hp);
   if(bossHealth.getAttribute('aria-valuemax')!==total)bossHealth.setAttribute('aria-valuemax',total);
@@ -416,6 +442,7 @@ function refresh(){
   }else{health.removeAttribute('aria-description');health.removeAttribute('title');}
  }
  const limit=maxHealth(s),wound=s.hp<limit?s.events.findLast(e=>e.type==='hurt'&&e.attacker&&s.clock-e.t<.8):null;
+ heroLoss(s,s.hp,limit,s.clock,s.events.findLast(e=>e.type==='hurt'));
  if(hpShown!==s.hp||maxShown!==limit||wound!==lastWound){
   lastWound=wound;const attacker=wound?.attacker;
   hpShown=s.hp;maxShown=limit;$('hp').setAttribute('aria-valuemax',limit);$('hp').style.setProperty('--heart-step',100/limit+'%');$('hpFill').style.width=(s.hp/limit*100)+'%';$('hp').setAttribute('aria-valuenow',s.hp);

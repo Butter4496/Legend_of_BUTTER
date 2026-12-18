@@ -1,11 +1,35 @@
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {bossHitKind,bossScale} from './worldtree-boss-feedback.js?v=weave339';
-import {strike,parry,settle,ember,honey,mint,steel,unit,out,wash} from './worldtree-effect-ink.js?v=ink368';
+import {strike,flick,settle,ember,honey,mint,steel,unit,out,wash} from './worldtree-effect-ink.js?v=ink368';
 
-// One small shield held across the direction of the strike. A chip
-// splits the rim but keeps its point of contact under the mint spark.
-function guard(c,x,y,dx,dy,u,quiet,chip){
- const v=quiet?.62:out(u),ink=chip?mint:steel,gap=chip?4+v*2:0;
+// Full blocks keep the shield upright in every facing. Two short strokes
+// bounce back towards the attacker. There is no damage burst underneath.
+function shield(c,x,y,dx,dy,u,quiet,tile){
+ const recoil=quiet?0:Math.sin(Math.PI*unit(u*1.6))*1.8;
+ c.save();c.translate(x+dx*recoil,y+dy*recoil);
+ // On a short screen the arena zooms out to fit both danger and exits.
+ const size=Math.max(1,Math.min(1.65,28/tile));
+ c.scale(size,size);
+ c.globalAlpha*=unit((1-u)*2.8);
+ c.beginPath();c.moveTo(0,-8);
+ c.quadraticCurveTo(3.5,-6,7.5,-6);c.quadraticCurveTo(8,4,0,9);
+ c.quadraticCurveTo(-8,4,-7.5,-6);c.quadraticCurveTo(-3.5,-6,0,-8);
+ wash(c,steel[2],steel[0],1.15);
+ c.beginPath();c.moveTo(0,-5.6);c.lineTo(5.4,-4.1);
+ c.quadraticCurveTo(5,2.8,0,6.4);c.quadraticCurveTo(-5,2.8,-5.4,-4.1);
+ wash(c,'#7090af',steel[0],.8);
+ c.beginPath();c.moveTo(0,-5);c.lineTo(4.9,-3.8);c.quadraticCurveTo(4.4,2.6,0,5.9);
+ wash(c,'#b5d9e4');
+ c.rotate(Math.atan2(dy,dx));
+ const d=quiet?10:8+4*out(u);
+ for(const side of [-1,1])flick(c,-d,side*3,-3.8,side*3.6,1.3,steel[2],steel[0],.8);
+ c.restore();
+}
+
+// Partial damage leaves a gap in the guard with the same warm contact
+// used by normal hits. Keep both halves away from the impact's centre.
+function splitGuard(c,x,y,dx,dy,u,quiet){
+ const v=quiet?.62:out(u),ink=mint,gap=5+v*2;
  c.save();c.translate(x,y);c.rotate(Math.atan2(dy,dx));
  c.globalAlpha*=unit((1-u)*2.3);
  const width=quiet?13:10+5*v;
@@ -20,9 +44,9 @@ function guard(c,x,y,dx,dy,u,quiet,chip){
  c.restore();
 }
 
-export function bossImpact(c,e,age,quiet=false,answered=false){
+export function bossImpact(c,e,age,quiet=false,answered=false,tile=32){
  const kind=bossHitKind(e),blocked=e.type==='relicDeflect'||e.type==='urosShield';
- if(!kind&&!blocked||age<0||age>=(blocked?.18:kind==='chip'?.21:.32))return;
+ if(!kind&&!blocked||age<0||age>=(blocked?.25:kind==='chip'?.21:.32))return;
  const scale=bossScale(e.id??(e.type==='urosHit'||e.type==='urosShield'?'uros':'staff'));
  const [dx,dy]=DIRECTIONS[e.face??'down'],cx=(e.at.x+.5)*32,feet=(e.at.y+.88)*32;
  // A counter aims at the centre of the guard with the head of the
@@ -30,12 +54,11 @@ export function bossImpact(c,e,age,quiet=false,answered=false){
  const close=answered&&(blocked||kind==='chip');
  const x=cx-dx*(close?4:12),y=feet-(close?12:14)*scale-dy*7;
  if(blocked){
-  guard(c,x,y,dx,dy,age/.18,quiet,false);
-  parry(c,x-2*dx,y-2*dy,dx,dy,age/.18,quiet);return;
+  shield(c,x,y,dx,dy,age/.25,quiet,tile);return;
  }
  if(kind==='chip'){
-  guard(c,x,y,dx,dy,age/.21,quiet,true);
-  strike(c,x,y,dx,dy,age/.21,quiet,e.flank?honey:mint);
+  splitGuard(c,x,y,dx,dy,age/.21,quiet);
+  strike(c,x,y,dx,dy,age/.21,quiet,honey);
   return;
  }
  const strong=kind==='segment'||kind==='down'||e.power>1;
