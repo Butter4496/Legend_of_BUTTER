@@ -64,13 +64,16 @@ function checkLoss(m,from,to,total){
 }
 
 async function run(browser){
- await check(browser,'phone',first,async({page,until})=>{
+ await check(browser,'phone',first,async({page,tap,until,read})=>{
+  const feedback=await watch(page,true);
+  await tap(1350,'evade');await until(1550);
+  const start=await feedback();offer(start,true);
   await page.evaluate(()=>{
    document.getElementById('journal').click();
    document.querySelector('[aria-controls=keys]').click();
    document.querySelector('#battleSignals summary').click();
   });
-  let time=0;
+  let time=1550;
   for(const [width,height] of [[390,844],[568,320],[320,568],[844,390]]){
    await page.setViewportSize({width,height});await until(time+=150);
    const samples=await page.locator('#battleSignals').evaluate(panel=>{
@@ -85,7 +88,15 @@ async function run(browser){
    });
    assert.deepEqual(samples,{open:true,count:8,drawn:Array(7).fill(true),button:'반격',fits:true});
   }
-  console.log('illustrated combat guide fits portrait and landscape');
+  // Looking up a signal mid-fight must leave time to act on it.
+  await page.clock.fastForward(10000);
+  const paused=await feedback();offer(paused,true);assert.equal(paused.wait,start.wait);
+  await page.evaluate(()=>document.getElementById('closeBook').click());
+  await until(time+50);offer(await feedback(),true);
+  await tap(time+175,'attack');await tap(time+575,'down');await until(time+1200);
+  const result=await read();
+  assert.equal(result.hp,first.hp);assert.equal(result.purse.gold,1);
+  console.log('illustrated combat guide fits both orientations and preserves the counter');
  });
  for(const device of ['phone','short','keyboard','pad']){
   const mobile=device==='phone'||device==='short';
