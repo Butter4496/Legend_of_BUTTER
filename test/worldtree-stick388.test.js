@@ -50,3 +50,20 @@ test('a straight outward drag and return cannot produce an extra side or reverse
   assert.equal(move(-2*x,-2*y).face,null);
  }
 });
+
+test('easing an off-centre thumb back to rest never crosses into reverse',()=>{
+ for(const offset of [5,12,16,18,20])for(const sign of [-1,1])for(const vertical of [true,false]){
+  const axis=n=>vertical?[0,n*sign]:[n*sign,0];
+  const move=press(...axis(offset));
+  const face=move(...axis(offset+15)).face;
+  move(...axis(78));
+  let stopped=false;
+  for(let i=60;i>=0;i--){
+   const next=move(...axis(i)).face;
+   if(next===null)stopped=true;
+   else assert.ok(!stopped&&next===face,'unexpected '+next+' at '+i+' with pickup '+offset);
+  }
+  assert.ok(stopped);
+  assert.equal(move(...axis(-12)).face,vertical?(sign===1?'up':'down'):(sign===1?'left':'right'));
+ }
+});

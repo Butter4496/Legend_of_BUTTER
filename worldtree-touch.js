@@ -1,8 +1,9 @@
 // Use separate thresholds to start and stop. At the standard 144px size a
 // 10px nudge starts a walk; the next few pixels of tremor cannot restart it.
+const deadZone=(size,moving)=>moving?Math.max(7,size*.05):Math.max(9,size/16);
 function directionOf(dx,dy,size,previous){
- const ax=Math.abs(dx),ay=Math.abs(dy),dead=previous?Math.max(7,size*.05):Math.max(9,size/16);
- if(Math.hypot(dx,dy)<dead)return null;
+ const ax=Math.abs(dx),ay=Math.abs(dy);
+ if(Math.hypot(dx,dy)<deadZone(size,previous))return null;
  const horizontal=dx<0?'left':'right',vertical=dy<0?'up':'down';
  if(previous===horizontal&&ax>=ay*.78)return horizontal;
  if(previous===vertical&&ay>=ax*.78)return vertical;
@@ -21,13 +22,20 @@ export function startStick(rect,x,y){
  return {size,cx,cy,offsetX:knob?x-cx:0,offsetY:knob?y-cy:0,pivotX:0,pivotY:0,extended:false,face:null};
 }
 export function steerStick(stick,x,y){
- const {size,cx,cy}=stick,reach=size/6;
- // Do not change the pickup point mid-turn. After dragging beyond the
- // knob, returning either to it or the marked centre must stop the walk.
- const distance=Math.hypot(x-cx,y-cy);
+ const {size,cx,cy,offsetX,offsetY}=stick,reach=size/6;
+ const px=x-cx,py=y-cy,distance=Math.hypot(px,py);
  if(distance>size*.24)stick.extended=true;
- if(stick.extended&&distance<size*.06)stick.offsetX=stick.offsetY=0;
- const dx=x-cx-stick.offsetX,dy=y-cy-stick.offsetY;
+ // On the way back to rest, let the pickup point slide towards the drawn
+ // centre. Jumping straight between the two can register a reverse tap.
+ if(stick.extended&&(offsetX||offsetY)){
+  const t=Math.min(1,Math.max(0,(px*offsetX+py*offsetY)/(offsetX**2+offsetY**2)));
+  const radius=deadZone(size,stick.face);
+  if(distance<radius)stick.offsetX=stick.offsetY=0;
+  else if(Math.hypot(px-offsetX*t,py-offsetY*t)<radius){
+   stick.offsetX=offsetX*t;stick.offsetY=offsetY*t;
+  }
+ }
+ const dx=px-stick.offsetX,dy=py-stick.offsetY;
  // Pulling the thumb straight back must not introduce a reverse step on
  // the original side of the pad. Keep a little weight on the active axis.
  const axis=(v,pivot)=>Math.sign(v)*Math.min(Math.abs(v),Math.max(reach/2,Math.abs(v)-Math.sign(v)*pivot));
