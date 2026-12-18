@@ -304,29 +304,37 @@ function refresh(){
  if(weapon!==shownPrimary&&art.treasures){
   shownPrimary=weapon;
   for(const id of ['staffIcon','thumbWeaponIcon'])attackIcon($(id),art,weapon);
-  const label=(weapon==='sword'?'이프리트의 검 내려찍기':'지팡이 휘두르기')+' · Z';
-  for(const id of ['attack','thumbAttack'])describeControl($(id),label);
  }
  const lamp=$('lanternToggle'),noStaff=!has(s,'staff');
  reflect(lamp,'hidden',!s.dungeons||noStaff);
  if(lamp.getAttribute('aria-pressed')!==String(s.lanternOn))lamp.setAttribute('aria-pressed',String(s.lanternOn));
- for(const id of ['attack','thumbAttack'])reflect($(id),'disabled',noStaff);
- const dash=quickBowState(s),step=dodgeState(s),riposte=counterReady(s);
+ const dash=quickBowState(s),step=dodgeState(s),slipped=dodgeSuccess(s);
  for(const id of ['dodge','thumbDodge']){
   const b=$(id);reflect(b,'hidden',noStaff);reflect(b,'disabled',!step.enabled);
   recoveryRim(b,step.remaining,DODGE.cooldown);
-  reflect(b.dataset,'state',dodgeSuccess(s)?'counter':step.remaining>DODGE.cooldown-DODGE.window?'active':'');
-  describeControl(b,'회피 · Shift / R3'+(step.remaining?' · '+(Math.ceil(step.remaining*10)/10).toFixed(1)+'초':''));
+  reflect(b.dataset,'state',slipped?'counter':step.remaining>DODGE.cooldown-DODGE.window?'active':'');
+  describeControl(b,(slipped?'회피 성공':'회피')+' · Shift / R3'+(step.remaining?' · '+(Math.ceil(step.remaining*10)/10).toFixed(1)+'초':''));
  }
+ // A slip confirms what just happened. The attack button describes what a
+ // fresh press can do. An already queued swipe often spends the counter on
+ // the exact frame that opened it, so it must not invite a second attack.
  const queuedHit=s.buffer?.rush||s.buffer?.attack||s.buffer?.follow||s.lastMelee?.follow||
   s.buffer?.combat&&s.buffer.combat!=='sling';
+ const answering=counterReady(s)&&!queuedHit&&!s.worn&&!s.hook&&!s.finisher&&!s.glide&&!s.dashLeft&&
+  !s.motion?.dash&&!s.motion?.exit&&s.clock+1e-8>=s.attackReady;
+ const sliding=s.buffer?.combat&&s.dodge&&s.clock<s.dodge.start+DODGE.landing;
  const chase=s.hook?(s.buffer?.hook?'예약':'연계'):s.worn&&s.dungeons&&!s.relicBoss&&!s.uros?'기습 ×2':
-  (riposte||dodgeSuccess(s)&&s.melee)?'반격':queuedHit?'예약':groundRush(s)?'연계':s.melee?.pursuit&&!s.melee.hit?'추격':'';
+  answering?'반격':queuedHit&&!sliding?'예약':groundRush(s)?'연계':s.melee?.pursuit&&!s.melee.hit?'추격':'';
+ const label=(answering?'반격':weapon==='sword'?'이프리트의 검 내려찍기':'지팡이 휘두르기')+' · Z';
  set('thumbAttackHint',chase);
  for(const id of ['attack','thumbAttack']){
-  recoveryRim($(id),s.attackReady-s.clock,STAFF.recovery);
-  const state=chase?'rush':'';
-  if($(id).dataset.chain!==state)$(id).dataset.chain=state;
+  const b=$(id);
+  reflect(b,'disabled',noStaff);
+  describeControl(b,label);
+  reflect(b.dataset,'chain',chase?'rush':'');
+  reflect(b.dataset,'counter',answering?'ready':'');
+  if(answering)recoveryRim(b,s.dodge.hit+DODGE.counter-s.clock,DODGE.counter);
+  else recoveryRim(b,s.attackReady-s.clock,STAFF.recovery);
  }
  const slab=bowMovesSlab(s),bowCaption=slab?'돌판':'돌진';
  if(dashCaption.textContent!==bowCaption)dashCaption.textContent=bowCaption;

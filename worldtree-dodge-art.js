@@ -1,6 +1,6 @@
 import {DODGE} from './worldtree-dodge.js?v=tempo385';
 import {STAFF} from './worldtree-strikes.js?v=gale327';
-import {glint,honey,wash,unit} from './worldtree-effect-ink.js?v=ink368';
+import {wash,unit} from './worldtree-effect-ink.js?v=ink368';
 
 const cool=['#425875','#8ac6de','#eeffff'];
 const ease=u=>u*u*(3-2*u);
@@ -22,9 +22,8 @@ export function dodgePose(s,quiet){
 }
 
 export function dodgeWake(c,x,y,pose,quiet){
- const {age,hit,side}=pose,u=unit(age/DODGE.landing);
+ const {age,side}=pose,u=unit(age/DODGE.landing);
  if(u>=1)return;
- const ink=hit<Infinity?honey:cool;
  c.save();c.translate(x,y);c.scale(side,1);
  c.globalAlpha*=.95*(1-ease(unit((u-.53)/.47)));
  // One thin crescent curls away from the planted foot, low enough to
@@ -34,18 +33,47 @@ export function dodgeWake(c,x,y,pose,quiet){
  c.beginPath();c.moveTo(12,2);
  c.bezierCurveTo(-15,8,-26,-3,-10,-18);
  c.bezierCurveTo(-19,-4,-10,3,12,2);
- wash(c,ink[1],ink[0],.8);
+ wash(c,cool[1],cool[0],.8);
  c.beginPath();c.moveTo(-15,-11);c.quadraticCurveTo(-21,1,1,3);
- wash(c,null,ink[2],.95);
+ wash(c,null,cool[2],.95);
  c.restore();
 }
 
-export function dodgeGlint(c,x,y,pose,quiet){
- const {hit,side}=pose;
- if(hit>=.19)return;
- const u=unit(hit/.19);
- c.save();c.translate(x+side*(quiet?23:22+3*u),y-(quiet?21:20+4*u));
- c.globalAlpha*=1-ease(unit((u-.36)/.64));
- glint(c,0,0,quiet?4.4:4.7+.7*Math.sin(Math.PI*2*u),honey,.11);
+// A slip belongs to the player, even when the enemy passes in front.
+// Draw only the resolved contact, never a dodge press or its cooldown.
+export function dodgeSlip(c,event,age,p,quiet,{tile,offsetX,offsetY,frame}){
+ if(age<0||age>=event.life)return;
+ const u=age/event.life,scale=tile/32;
+ const x=(p.x+.5)*tile+offsetX,y=(p.y+.88)*tile+offsetY;
+ const size=Math.max(13,Math.min(16,Math.round(tile*.31)));
+ const rise=quiet?0:4*ease(unit(u/.52));
+ const above=y-52*scale-size*.82,wide=size*1.65;
+ const clear=(cx,cy)=>cx>wide&&cy>size&&cx<frame.viewport.width-wide&&cy<frame.viewport.height-size&&
+  Object.values(frame.controls).every(r=>!r||cx+wide<r.left||cx-wide>r.right||cy+size<r.top||cy-size>r.bottom);
+ const dx=event.from?event.from.x-event.at.x:0,side=dx>0?-1:1;
+ // Stay clear of the tall boss silhouette on a short landscape display.
+ // A strike from above uses the free shoulder instead of the enemy's feet.
+ const blocked=event.from&&event.from.y<event.at.y-.3&&Math.abs(dx)<.8;
+ let cx=x+(Math.abs(dx)>.1?side*Math.max(0,20-scale*10):0),cy=above;
+ if(blocked||!clear(cx,cy)){
+  const space=23*scale+wide;
+  for(const dir of [side,-side]){
+   const px=x+space*dir,py=y-39*scale;
+   if(clear(px,py)){cx=px;cy=py;break;}
+  }
+ }
+ if(!clear(cx,cy))return;
+ c.save();c.translate((Math.round(cx)-offsetX)/scale,(Math.round(cy-rise)-offsetY)/scale);
+ c.scale(1/scale,1/scale);
+ c.globalAlpha*=1-ease(unit((u-.62)/.38));
+ c.lineJoin='round';c.lineWidth=3.4;c.strokeStyle='#334868';c.fillStyle='#d5faff';
+ c.textAlign='center';c.textBaseline='middle';c.font=size+'px pop, sans-serif';
+ c.strokeText('회피',3,1);c.fillText('회피',3,1);
+ // The two trailing edges echo the blue button, clear of the weapon.
+ c.translate(2-size,0);c.scale(size/16,size/16);
+ c.beginPath();c.moveTo(-1,-5);c.quadraticCurveTo(-7,-5,-12,-1);
+ c.quadraticCurveTo(-5,-3,-2,-1);c.closePath();wash(c,'#c4f5ff',cool[0],1.1);
+ c.beginPath();c.moveTo(-2,1);c.quadraticCurveTo(-6,1,-9,5);
+ c.quadraticCurveTo(-5,3,-2,4);c.closePath();wash(c,'#8bd3ed',cool[0],1.1);
  c.restore();
 }

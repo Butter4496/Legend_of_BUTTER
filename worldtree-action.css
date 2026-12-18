@@ -18,7 +18,7 @@
  opacity:1;background:#a8dcf6;box-shadow:inset 0 0 0 2px #edfaff;
 }
 .hud #dodge[data-state=counter],.touch #thumbDodge[data-state=counter] {
- opacity:1;background:#ffe0a3;box-shadow:inset 0 0 0 2px #ffface;
+ opacity:.84;background:#d1effb;box-shadow:inset 0 0 0 2px #98cfe4;
 }
 @media(any-pointer:coarse){
  .hud #dodge {display:none}

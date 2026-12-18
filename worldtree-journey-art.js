@@ -1,5 +1,5 @@
 import {sidestep,actionStroke} from './worldtree-action-motion.js?v=foot386';
-import {dodgePose,dodgeWake,dodgeGlint} from './worldtree-dodge-art.js?v=tempo385';
+import {dodgePose,dodgeWake,dodgeSlip} from './worldtree-dodge-art.js?v=tempo385';
 import {staffCue} from './worldtree-gear-light.js?v=ink368';
 import {groundResponse,swordContact} from './worldtree-device-art.js?v=ink368';
 import {dropPose,receipt,provision,chestPrize,grassLeaves} from './worldtree-reward-art.js?v=ink368';
@@ -395,7 +395,7 @@ function butter(c,s,art,p,quiet,offered,flight,props,cart,foreground){
   return [x+step.x+dx*Math.cos(step.angle)-dy*Math.sin(step.angle),
           y+step.y+dx*Math.sin(step.angle)+dy*Math.cos(step.angle)];
  }
- }finally{c.restore();if(slip)dodgeGlint(c,ground.x,ground.y,slip,quiet);}
+ }finally{c.restore();}
 }
 export function renderer(canvas,art){
  const roomBackground=roomBackdrop();
@@ -610,8 +610,10 @@ export function renderer(canvas,art){
   overhangingLeaves(c,art,ground,p);
   packEffects(c,s,quiet);patrolEffects(c,s,quiet);lineInHand(c,s,p,quiet,art.butterLayout.design,ropePalm);shroudOver(c,s,p,quiet);facetLight(c,s,p,quiet);if(rootScene(s.scene))rootOver(c,s,quiet,p,ropePalm);
   const picked=s.events.findLast(e=>e.type==='coin'||e.type==='supplyPickup'||e.type==='weigh');
+  let avoided;
   for(const e of s.events){
    const age=s.clock-e.t;
+   if(e.type==='dodgeSlip'&&e.t===s.dodge?.hit)avoided=e;
    if(e.type==='restHeal')restEffect(c,s,e,quiet);
    if(e.type==='foeDown'&&e.surface==='water'){splash(c,e,age,quiet);continue;}
    if(e.type==='bodyImpact'&&e.wall)wallBurst(c,e,age,quiet);
@@ -642,7 +644,9 @@ export function renderer(canvas,art){
    if(e===offered)acquiredTreasure(c,art,e,p,s.face,age,quiet,treasureAt);
   }
   if(!s.expedition&&!s.motion&&!s.events.some(e=>e.type==='acquire'))toolRubbing(c,art,nearbyToolMark(s),treasureAt,slingshot);
-  destinationMemory(c,s,p,quiet);lighting(c,s,m,p,quiet);c.setTransform(1,0,0,1,0,0);
+  destinationMemory(c,s,p,quiet);lighting(c,s,m,p,quiet);
+  if(avoided&&!options.hidePlayer)dodgeSlip(c,avoided,s.clock-avoided.t,p,quiet,{tile,offsetX,offsetY,frame:frameSpace});
+  c.setTransform(1,0,0,1,0,0);
   if(s.clock<s.recoveryUntil){
    c.save();c.globalAlpha=.48*Math.min(1,(s.recoveryUntil-s.clock)/.65);
    c.fillStyle='#51434e';c.fillRect(0,0,canvas.width,canvas.height);c.restore();

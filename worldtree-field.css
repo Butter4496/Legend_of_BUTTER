@@ -94,9 +94,17 @@
  .touch .thumb small {margin:0}
  .thumb button:has(small:not(:empty)) span,.thumb small:empty {display:none}
  .touch #thumbDashHint {font:12px/1 pop,sans-serif;white-space:nowrap}
- .touch .thumb:has(#thumbDodge[data-state=counter]) #thumbAttack[data-chain=rush] {background:linear-gradient(#fff5c2,#ffb775)}
- .touch .thumb:has(#thumbDodge[data-state=counter]) #thumbAttack[data-chain=rush] #thumbAttackHint {color:#753328}
+ .touch .thumb #thumbAttack[data-counter=ready] {--ink:#bd641e;background:linear-gradient(#fff7c6,#ffbd63)}
+ .touch .thumb #thumbAttack[data-counter=ready] #thumbAttackHint {color:#703320}
 }
+/* Keep the hotkey visible when the keyboard slot offers a counter. */
+.hud #attack[data-counter=ready] {background:linear-gradient(#fff7c6,#ffbd63)}
+.hud #attack[data-counter=ready] canvas {visibility:hidden}
+.hud #attack[data-counter=ready]::before {
+ content:"반격";position:absolute;inset:0 0 6px;display:grid;place-items:center;
+ color:#703320;font:15px/1 pop,sans-serif;
+}
+.hud #attack[data-counter=ready]::after {right:18px;background:#bd641e}
 @media(any-pointer:coarse) and (min-aspect-ratio:5/4) {
  main[data-arena=true] .hud:has(#snack:not([hidden])) {width:156px;grid-template-columns:repeat(3,48px)}
  main[data-arena=true] .hud:has(#snack:not([hidden])) .condition {grid-column:1/3}
