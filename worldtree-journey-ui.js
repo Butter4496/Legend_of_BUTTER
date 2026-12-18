@@ -20,7 +20,7 @@ import {freightActionLabel} from './worldtree-freight-status.js?v=gather341';
 import {scoreFor} from './worldtree-score.js?v=audio232';
 import {chapterMemory,winterReply} from './worldtree-return.js?v=voices189';
 import {notebookSeal} from './worldtree-waymark-art.js?v=vault360';
-import {quickGear} from './worldtree-quick-gear.js?v=field387';
+import {quickGear} from './worldtree-quick-gear.js?v=touch388';
 import {controlGuide} from './worldtree-control-guide.js?v=field387';
 import {bindTouchControls} from './worldtree-touch.js?v=touch388';
 import {pantryShop} from './worldtree-pantry.js?v=gather341';
@@ -764,6 +764,11 @@ touchControls=bindTouchControls(pad,document.querySelector('.thumb'),{
  },
  chooseTools:(anchor,pointer)=>quick.open({anchor,pointer}),
  release:(id,cancel)=>{captured.delete(id);if(cancel)forgetSource(id);else{held.delete(id);firing.delete(id);}}
+});
+// Old contact coordinates no longer describe either thumb after rotation.
+// Leave keys, gamepads and normal browser toolbar resizes alone.
+matchMedia('(orientation: landscape)').addEventListener('change',()=>{
+ resetFieldPress();touchControls.reset();quick.releaseGesture();
 });
 function forgetSource(id){held.delete(id);firing.delete(id);if(s.turn?.source===id)s.turn=null;}
 addEventListener('pointerup',e=>{captured.delete(e.pointerId);held.delete(e.pointerId);firing.delete(e.pointerId);},true);

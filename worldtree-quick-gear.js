@@ -2,7 +2,7 @@ import {treasureActions} from './worldtree-control-guide.js?v=field387';
 import {TREASURES,relic} from './worldtree-journey-world.js?v=gather341';
 
 export function quickGear({dialog,trigger,choices,close,icon,state,canOpen,pause,resume,wear}){
- let picked=null,gesture=null,origin=trigger,columns=3;
+ let picked=null,gesture=null,origin=trigger,columns=3,backdrop=false;
  const isOpen=()=>dialog.open;
  const buttons=()=>[...choices.querySelectorAll('button')];
  function select(id,focus=true){
@@ -43,14 +43,18 @@ export function quickGear({dialog,trigger,choices,close,icon,state,canOpen,pause
    b.type='button';b.dataset.relic=id;b.setAttribute('aria-pressed',String(id===s.equipped));b.setAttribute('aria-label',item.name+' · '+hint.textContent+(id===s.equipped?' · 장착 중':' 장착'));
    label.textContent=item.short+(s.upgrades?.has(id)?' +':'');key.textContent=String(TREASURES.indexOf(item)+1);key.setAttribute('aria-hidden','true');
    b.append(cv,label,hint,key);
-   b.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();closeTray(id);};
-   b.onclick=e=>{if(e.detail===0)closeTray(id);};b.onfocus=()=>select(id,false);return b;
+   // Keep the dialog under the finger until the click is consumed. Closing
+   // it on pointerdown can send the same tap to START underneath it.
+   b.onclick=()=>closeTray(id);b.onfocus=()=>select(id,false);return b;
   }));
   choices.style.setProperty('--columns',Math.min(3,s.owned.length));
-  pause();origin=anchor;dialog.showModal();place();select(s.equipped);trigger.setAttribute('aria-expanded','true');origin.setAttribute('aria-expanded','true');
+  pause();backdrop=false;origin=anchor;dialog.showModal();place();select(s.equipped);trigger.setAttribute('aria-expanded','true');origin.setAttribute('aria-expanded','true');
   if(pointer){
    gesture={id:pointer.pointerId,x:pointer.clientX,y:pointer.clientY,dragged:false};
    dialog.setPointerCapture(pointer.pointerId);
+   // The first upward move can already land on a treasure. It happened
+   // before this dialog captured the finger, so replay just the hover.
+   if(pointer.swiped)track(pointer);
   }
   return true;
  }
@@ -59,25 +63,32 @@ export function quickGear({dialog,trigger,choices,close,icon,state,canOpen,pause
   if(e.button!==0)return;e.preventDefault();open({pointer:e});
  };
  trigger.onclick=e=>{if(!dialog.open&&e.detail===0)open();};
+ function track(e){
+  const id=targetAt(e.clientX,e.clientY);
+  if((e.swiped&&id)||Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>=14)gesture.dragged=true;
+  if(gesture.dragged&&id&&id!==picked)select(id,false);
+  return id;
+ }
  dialog.addEventListener('pointermove',e=>{
-  if(e.pointerId!==gesture?.id)return;
-  if(Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>6)gesture.dragged=true;
-  const id=targetAt(e.clientX,e.clientY);if(id)select(id,false);
+  if(e.pointerId===gesture?.id)track(e);
  });
  dialog.addEventListener('pointerup',e=>{
   if(e.pointerId!==gesture?.id)return;
-  e.preventDefault();const dragged=gesture.dragged,id=targetAt(e.clientX,e.clientY);releaseGesture();
+  e.preventDefault();const id=track(e),dragged=gesture.dragged;releaseGesture();
   if(dragged)closeTray(id);
  });
  dialog.addEventListener('pointercancel',e=>{if(e.pointerId===gesture?.id)closeTray();});
  dialog.addEventListener('lostpointercapture',e=>{if(e.pointerId===gesture?.id)closeTray();});
- dialog.addEventListener('pointerdown',e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();
-  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeTray();
+ dialog.addEventListener('pointerdown',e=>{
+  backdrop=false;if(e.target!==dialog||e.button!==0)return;
+  const r=dialog.getBoundingClientRect();
+  backdrop=e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;
+  if(backdrop&&!e.isPrimary)closeTray(); // secondary touches have no native click
  });
+ dialog.addEventListener('click',e=>{if(backdrop&&e.target===dialog)closeTray();});
  dialog.addEventListener('cancel',e=>{e.preventDefault();closeTray();});
  dialog.addEventListener('close',()=>{if(dialog.open)return;trigger.setAttribute('aria-expanded','false');origin.setAttribute('aria-expanded','false');releaseGesture();resume();});
- close.onpointerdown=e=>{if(e.button===0){e.preventDefault();closeTray();}};
- close.onclick=e=>{if(e.detail===0)closeTray();};
+ close.onclick=()=>closeTray();
  addEventListener('resize',place);
  function move(face){
   if(!dialog.open)return;
@@ -100,5 +111,5 @@ export function quickGear({dialog,trigger,choices,close,icon,state,canOpen,pause
   else if(['Enter','Space','KeyX','NumpadEnter'].includes(e.code))closeTray(picked);
   return true;
  }
- return {open,isOpen,move,confirm:()=>closeTray(picked),cancel:()=>closeTray(),keyboard};
+ return {open,isOpen,move,releaseGesture,confirm:()=>closeTray(picked),cancel:()=>closeTray(),keyboard};
 }

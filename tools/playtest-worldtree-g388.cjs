@@ -3,6 +3,7 @@
 const assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {check}=require('./playtest-worldtree-g385.cjs');
+const {first}=require('../test/fixtures/worldtree-g367-effects.json');
 const {ward2}=require('./worldtree-offline/scenes.json');
 
 async function fingers(page){
@@ -13,11 +14,11 @@ async function fingers(page){
   return {x:r.x+r.width/2+dx,y:r.y+r.height/2+dy};
  }
  async function send(type,id,selector,dx,dy){
-  const xy=selector?await point(selector,dx,dy):points.get(id);
+  const xy=typeof selector==='string'?await point(selector,dx,dy):selector??points.get(id);
   if(type==='End')points.delete(id);else points.set(id,xy);
   await cdp.send('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints:[{...xy,id}]});
  }
- return {down:(...args)=>send('Start',...args),move:(...args)=>send('Move',...args),up:id=>send('End',id)};
+ return {point,down:(...args)=>send('Start',...args),move:(...args)=>send('Move',...args),up:id=>send('End',id)};
 }
 
 async function onePress({page,until,read}){
@@ -79,8 +80,96 @@ function gearWhileWalking(during){
   assert.equal(await page.locator('.pad').getAttribute('data-active'),'false');
  };
 }
+async function shortCounter({page,until,read,tap}){
+ const {down,move,up}=await fingers(page);
+ await tap(0,'left');await tap(210,'right');
+ await until(1350);await down(1,'#thumbDodge');await until(1425);
+ await move(1,'#thumbDodge',8,35);await until(1510);
+ assert.equal(await page.locator('#thumbAttack').getAttribute('data-held'),'true');
+ assert.equal(await page.locator('#thumbDodge').getAttribute('data-held'),'false');
+ await up(1);await until(1600);
+ assert.equal(await page.locator('#thumbDodge').getAttribute('data-state'),'counter');
+ await tap(1975,'down');await until(2600);
+ const s=await read();
+ assert.equal(s.hp,first.hp);assert.equal(s.purse.gold,first.purse.gold+1);
+ assert.equal(s.purse.stones,first.purse.stones+2);
+}
+
+async function steadyAim({page,until,read}){
+ const {down,move,up}=await fingers(page);
+ const held=async button=>assert.equal(await page.locator(button).getAttribute('data-held'),'true',button);
+ await down(1,'#thumbDodge',22,0);await until(40);
+ await move(1,'#thumbDodge',32,0);await until(95);await held('#thumbDodge');
+ await up(1);await until(300);
+ assert.equal((await read()).worn,false);
+ await until(1150);await down(1,'#thumbRanged',-28,0);await until(1200);
+ await held('#thumbRanged');await up(1);await until(2150);
+ assert.equal((await read()).purse.stones,ward2.purse.stones-1);
+ await down(1,'#thumbDodge',2,-28);await until(2200);
+ await held('#thumbDodge');await up(1);await until(3275);
+ await down(1,'#thumbAttack',22,32);await until(3350);
+ await held('#thumbAttack');await up(1);await until(3480);
+ assert.equal(await page.locator('.thumb button[data-held=true]').count(),0);
+}
+
+async function gearFlick({page,until,read}){
+ const {down,move,up,point}=await fingers(page);
+ const tray=page.locator('#quickGear');
+ await down(1,'#thumbUse');await until(280);
+ assert.ok(await tray.isVisible());
+ const rope=await point('#quickChoices [data-relic=rope]');
+ await move(1,'#thumbUse',-8,4);await until(320);await up(1);await until(440);
+ assert.ok(await tray.isVisible());
+ await page.locator('#quickClose').tap();await until(610);
+ assert.ok(!await tray.isVisible());assert.ok(!await page.locator('#book').isVisible());
+ assert.equal((await read()).equipped,'shroud');
+ await down(1,'#thumbUse');await until(680);await move(1,rope);await until(725);
+ assert.ok(await page.locator('#quickChoices [data-relic=rope][data-marked=true]').isVisible());
+ await up(1);await until(935);
+ assert.ok(!await tray.isVisible());
+ const s=await read();
+ assert.equal(s.equipped,'rope');assert.equal(s.worn,false);
+}
+async function rotate({page,until,read}){
+ const {down,up,move}=await fingers(page);
+ const {width,height}=page.viewportSize();
+ await down(1,'[data-face=up]');await until(70);
+ await down(2,'#thumbAttack');await until(160);
+ assert.equal(await page.locator('.pad').getAttribute('data-active'),'true');
+ assert.equal(await page.locator('#thumbAttack').getAttribute('data-held'),'true');
+ // Use a fresh contact for the orientation change, with both thumbs held.
+ await move(2,'#thumbRanged');await until(225);
+ assert.equal(await page.locator('#thumbAttack').getAttribute('data-held'),'false');
+ await up(2);await until(725);await down(2,'#thumbAttack');await until(810);
+ assert.equal(await page.locator('#thumbAttack').getAttribute('data-held'),'true');
+ await page.setViewportSize({width:height,height:width});await until(1160);
+ await page.locator('.pad[data-active=false]').waitFor({state:'attached',timeout:3000});
+ assert.equal(await page.locator('.thumb button[data-held=true]').count(),0);
+ await until(1520);const p=(await read()).p;
+ await until(1820);assert.deepEqual((await read()).p,p);
+ // Neither lifting the two old contacts nor starting a new touch should
+ // commit a stale action. Move back down with a fresh press.
+ await up(2);await up(1);await until(1900);
+ await down(1,'[data-face=down]');await until(2100);await up(1);await until(2350);
+ assert.ok((await read()).p.y>p.y);
+}
+async function closeOutside({page,until}){
+ const {down,up}=await fingers(page);
+ await down(1,'#thumbUse');await until(320);await up(1);await until(400);
+ assert.ok(await page.locator('#quickGear').isVisible());
+ await down(1,'#journal');await until(450);await up(1);await until(570);
+ assert.ok(!await page.locator('#quickGear').isVisible());
+ assert.ok(!await page.locator('#book').isVisible());
+}
 async function run(browser){
  for(const device of ['phone','short']){
+  await check(browser,device,ward2,rotate);
+  await check(browser,device,ward2,closeOutside);
+  console.log(device,'release controls on rotation, dismiss without click-through OK');
+  await check(browser,device,first,shortCounter);
+  await check(browser,device,ward2,steadyAim);
+  await check(browser,device,ward2,gearFlick);
+  console.log(device,'short dodge-counter, edge taps, drift and single-move gear flick OK');
   await check(browser,device,ward2,turn);
   console.log(device,'short push, long drag, turn, neutral and restart OK');
   await check(browser,device,{...ward2,hp:2,orchard:{count:3}},onePress);
