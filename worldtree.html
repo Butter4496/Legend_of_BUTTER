@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="worldtree-polish373.css?v=polish373">
 <link rel="stylesheet" href="worldtree-speaker-portrait.css?v=cast381">
 <link rel="stylesheet" href="worldtree-action.css?v=aim390">
-<link rel="stylesheet" href="worldtree-field.css?v=duel390">
+<link rel="stylesheet" href="worldtree-field.css?v=assist390">
 <link rel="stylesheet" href="worldtree-touch.css?v=touch388">
 <link rel="stylesheet" href="worldtree-charms.css?v=bag390">
 <link rel="stylesheet" href="worldtree-letter.css?v=letter390">
@@ -109,8 +109,8 @@
  "./worldtree-itinerary.js?v=bounce356":"./worldtree-itinerary.js?v=journal367",
  "./worldtree-waymarks.js?v=bounce356":"./worldtree-waymarks.js?v=journal367",
  "./worldtree-map-book.js?v=vault360":"./worldtree-map-book.js?v=journal367",
- "./worldtree-journey.js?v=shed342":"./worldtree-journey.js?v=duels390",
- "./worldtree-journey.js?v=vault360":"./worldtree-journey.js?v=duels390",
+ "./worldtree-journey.js?v=shed342":"./worldtree-journey.js?v=assist390",
+ "./worldtree-journey.js?v=vault360":"./worldtree-journey.js?v=assist390",
  "./worldtree-signposts.js?v=sign288":"./worldtree-signposts.js?v=journal367",
  "./worldtree-map-layout.js?v=stairs361":"./worldtree-map-layout.js?v=journal367",
  "./worldtree-journey-trails.js?v=gather341":"./worldtree-journey-trails.js?v=silt367",
@@ -154,7 +154,7 @@
  "./worldtree-speech.js?v=shed342":"./worldtree-speech.js?v=field387"
 }}
 </script>
-<script type="module" src="worldtree-journey-ui.js?v=duels390"></script>
+<script type="module" src="worldtree-journey-ui.js?v=assist390"></script>
 </head>
 <body>
 <main aria-label="버터와 여섯 보물" aria-busy="true">
@@ -289,6 +289,10 @@
   <div class="controlHead">
    <div role="group" aria-label="소리 설정"><button id="music" aria-pressed="true">음악 켜짐</button><button id="sound" aria-pressed="true">효과음 켜짐</button></div>
    <div role="group" aria-label="조작 방식 보기"><button data-device="touch">터치</button><button data-device="keyboard">키보드</button><button data-device="gamepad">게임패드</button></div>
+  </div>
+  <div class="meleeChoice">
+   <button id="meleeAssist" aria-pressed="true" aria-describedby="meleeHelp">방향 보조 켜짐</button>
+   <span id="meleeHelp">멈춰서 공격하면 곁에서 덤비는 적을 돌아봐요. 방향을 누르면 그쪽을 쳐요.</span>
   </div>
   <details id="battleSignals"><summary>전투 신호 · 회피와 반격</summary>
    <ul>

@@ -1,3 +1,4 @@
+import {foeInvulnerable} from './worldtree-foe-hurt.js?v=combat201';
 import {DODGE,dodgeContact,counterReady} from './worldtree-dodge.js?v=tempo385';
 import {fieldNote,clockNote} from './worldtree-field-notes.js?v=journal367';
 import {restoreExpedition,equipmentLock,wheelBarrier,briars,behindThicket,fireflower,bloom} from './worldtree-expedition.js?v=grove367';
@@ -993,7 +994,7 @@ function pursuitTargets(s,face){
 }
 // Touch, keyboard and pad taps can arrive before the sling pose finishes.
 // Record one press, never a repeating source, and leave movement independent.
-export function pressAttack(s){
+export function pressAttack(s,assist=false){
  const weapon=primaryWeapon(s);
  const switching=s.shotAt>=0&&s.clock-s.shotAt<STAFF.recovery||s.dodge&&s.clock-s.dodge.start<DODGE.landing;
  if(switching&&!s.buffer&&!s.melee&&s.clock<s.attackReady&&
@@ -1001,7 +1002,40 @@ export function pressAttack(s){
   s.buffer={combat:weapon,face:s.turn?.face??s.face,readyAt:s.attackReady};
   return true;
  }
+ if(assist&&!switching)faceThreat(s,weapon);
  return attack(s,weapon,true);
+}
+// Only on a fresh neutral press after letting go of movement. The swing
+// still starts here and must connect at the normal, later contact time.
+// Walking, holding, tool chains, dodge replies and puzzles own their facing.
+function faceThreat(s,weapon){
+ if(!has(s,'staff')||s.watch||s.relicBoss?.hp||s.uros?.hp||s.motion||s.turn||s.buffer||
+    s.finisher||s.hook||s.glide||s.leap||s.tether||s.dashLeft||s.gathered||s.worn||s.thread||
+    s.melee||s.inFlight||s.focus||s.clock<s.recoveryUntil||s.clock<s.attackReady||counterReady(s)||
+    s.clock-s.walkEnded<.18||s.lastMelee&&s.clock-s.lastMelee.start<STAFF.recovery+.10)return;
+ const map=SCENES[s.scene],front=shift(s.p,...DIRECTIONS[s.face]);
+ const solid=p=>blocked(s,p)||!!doorAt(map,p);
+ if(propAt(map,front)||solid(front)||map.secret||s.scene==='witch')return;
+ const scale=weapon==='staff'?staffScale(s):refined(s,'sword')?1.18:0;
+ let found=null;
+ for(const e of s.foes){
+  if(!e.hp||e.finishAt)continue;
+  const at=foePosition(e,s.clock);
+  if(dist(s.p,at)>Math.max(1.78,STAFF.reach*scale))continue;
+  const reaches=f=>{
+   if(scale)return staffReach(s.p,at,f,solid,scale);
+   const tile=shift(s.p,...DIRECTIONS[f]);
+   return dist(tile,at)<.8&&!solid(tile);
+  };
+  if(reaches(s.face))return;
+  if(e.sentry||e.guardian||e.warden||e.shove||foeInvulnerable(e,s.clock)||
+    !['wind','strike','resting','stun'].includes(e.phase))continue;
+  const face=towards(at.x-s.p.x,at.y-s.p.y,s.face);
+  if(!reaches(face))continue;
+  if(found&&found!==face)return;
+  found=face;
+ }
+ if(found){s.face=found;s.revision++;}
 }
 export function attack(s,weapon=primaryWeapon(s),answer=false){
  forgetContext(s);

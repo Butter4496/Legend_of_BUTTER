@@ -31,6 +31,29 @@ async function touch(page,device,id){
  }
  await page.clock.fastForward(40);
 }
+async function closeRange(browser,device){
+ for(const enabled of [true,false])await check(browser,device,first,async({page,tap,until,read})=>{
+  const click=id=>touch(page,device,id);
+  if(!enabled){
+   await click('#journal');await click('[aria-controls=keys]');await click('#meleeAssist');
+   assert.equal(await page.locator('#meleeAssist').getAttribute('aria-pressed'),'false');
+   await snap(page,device+'-assist-option');
+   await page.reload();await page.locator('main[aria-busy=false]').waitFor({state:'attached'});
+   await page.clock.fastForward(100);
+   for(let i=0;i<3;i++)await page.clock.fastForward(50);
+   assert.equal(await page.locator('#meleeAssist').getAttribute('aria-pressed'),'false');
+  }
+  await tap(0,'left');await tap(210,'right');await until(865);
+  assert.equal((await read()).face,'right');
+  await tap(1180,'attack',65);await until(1320);
+  await snap(page,device+'-assist-'+enabled);
+  assert.equal((await read()).face,enabled?'down':'right');
+  await until(1810);await tap(1950,'down');await until(2340);
+  const state=await read();
+  assert.equal(state.hp,enabled?5:4);assert.equal(state.purse.gold,enabled?1:0);
+ });
+ console.log(device,'released direction, timed staff parry and manual aim after reload');
+}
 async function precision(browser,device){
  const seed={...first,p:{x:12,y:2},face:'right'};
  await check(browser,device,seed,async({page,until,read})=>{
@@ -317,12 +340,13 @@ async function outing(browser,device){
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--mute-audio']});
  try{
   for(const device of devices){
+   if(process.env.G390_ASSIST_ONLY){await closeRange(browser,device);continue;}
    if(!process.env.G390_OUTINGS_ONLY&&!process.env.G390_CART_ONLY)await precision(browser,device);
    if(process.env.G390_AIM_ONLY)continue;
    if(device==='pad'){await padMenu(browser);continue;}
    if(!process.env.G390_OUTINGS_ONLY)await guardCart(browser,device);
    if(process.env.G390_CART_ONLY)continue;
-   if(!process.env.G390_OUTINGS_ONLY){await netiRhythm(browser,device);await buy(browser,device);await styles(browser,device);}
+   if(!process.env.G390_OUTINGS_ONLY){await closeRange(browser,device);await netiRhythm(browser,device);await buy(browser,device);await styles(browser,device);}
    await outing(browser,device);
   }
   if(!process.env.G390_DEVICES){await precision(browser,'pad');await padMenu(browser);}

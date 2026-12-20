@@ -62,7 +62,8 @@ const maps=mapBook($('atlas'),atlas,regionStamp);
 const tabs=[...book.querySelectorAll('[role=tab]')],held=new Map(),firing=new Set(),captured=new Set();
 let touchControls=null;
 const arrows={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
-let raw,sound=true,music=true;
+let raw,sound=true,music=true,meleeAssist=true;
+try{meleeAssist=localStorage.getItem('worldtree-melee-assist')!=='off';}catch{}
 try{raw=JSON.parse(localStorage.getItem(SAVE));sound=localStorage.getItem('worldtree-sfx')!=='off';const stored=localStorage.getItem('worldtree-music');music=stored===null?sound:stored==='on';}catch{}
 // Only the launcher's disposable practice sessions mount this button.
 const restartPractice=$('restartPractice'),practiceSeed=restartPractice&&JSON.stringify(raw);
@@ -728,7 +729,7 @@ function act(command){
  if(command==='inspect'&&['bakeryTill','breadWrap','breadCart','breadDisplay'].includes(nearby(s)?.kind)){pantry.open();refresh();return;}
  const departure=['inspect','use'].includes(command)?travel.capture(s,0,true):null;
  const oldScene=s.scene,oldOwned=s.owned.length,carriedThread=!!s.thread,hp=s.hp,eventStart=s.events.length,tool=relicUseTool(s);
- if(command==='attack')pressAttack(s);
+ if(command==='attack')pressAttack(s,meleeAssist&&!held.size);
  if(command==='dodge'&&dodge(s,held.size>0)&&sound)combatSound('dodge');
  if(command==='lantern'&&toggleLantern(s)&&sound)toolSound(6,true);
  if(command==='shoot'&&pressSling(s)&&sound)slingSound('release');
@@ -810,6 +811,15 @@ intro.onclose=()=>{resume();if(returnToBook){returnToBook=false;journal();$('rea
 intro.oncancel=e=>{e.preventDefault();advance(true);};
 $('advance').onclick=()=>advance();$('skip').onclick=()=>advance(true);
 $('journal').onclick=journal;$('closeBook').onclick=()=>book.close();
+function showAssist(){
+ set('meleeAssist',meleeAssist?'방향 보조 켜짐':'방향 보조 꺼짐');
+ $('meleeAssist').setAttribute('aria-pressed',String(meleeAssist));
+}
+showAssist();
+$('meleeAssist').onclick=()=>{
+ meleeAssist=!meleeAssist;showAssist();
+ try{localStorage.setItem('worldtree-melee-assist',meleeAssist?'on':'off');}catch{}
+};
 $('hint').onclick=()=>{
  if(entry.field&&!bossWhisperId(s)){set('answer',winterReply(s));$('answer').hidden=false;$('hint').disabled=true;return;}
  set('answer','겨우살이　“'+(hintDepth?entry.task.detail:entry.task.observe)+'”');$('answer').hidden=false;hintDepth++;set('hint',hintDepth===1?'조금 더 알려 줘':'전음 끝');$('hint').disabled=hintDepth>=2;};

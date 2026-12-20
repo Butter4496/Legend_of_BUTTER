@@ -144,7 +144,9 @@
 #keys .controlHead {justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px}
 #keys .controlHead button {flex:auto;margin:0;min-height:44px;padding-inline:10px}
 #keys button[data-device][aria-pressed=true] {color:#fff9dd;background:var(--reed);border-color:#375548}
-#keys :is(#music,#sound)[aria-pressed=true] {background:#e0edce;color:#355541;border-color:#a4b481}
+#keys :is(#music,#sound,#meleeAssist)[aria-pressed=true] {background:#e0edce;color:#355541;border-color:#a4b481}
+#keys .meleeChoice {display:flex;align-items:center;gap:10px;padding:1px 0 9px;font-size:14px;line-height:1.45;word-break:keep-all}
+#keys #meleeAssist {flex:none;min-height:44px;font-size:14px;padding-inline:8px}
 #keys dl {
  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;
  margin:4px 0 14px;font-size:15px;
