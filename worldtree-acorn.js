@@ -44,6 +44,17 @@ export function offerAcorn(s,e,at,hit){
  toss(s,at,e.id,receipts);
 }
 
+// Breaking a real wind-up can be the first link, before the bow.
+// One stone, even through an overlapping group, earns at most one toss.
+// The pellet alone never bats it, pays gold or extends an existing rally.
+export const canInterrupt=s=>active(s)&&s.owned.includes('staff');
+export function offerInterrupt(s,e,at,shot){
+ if(!canInterrupt(s)||!ordinary(e)||s.acorn||dist(at,shot.from)>reach)return;
+ toss(s,at,e.id,new Set([e.id]));
+ s.acorn.interrupt=shot.t;
+ s.acorn.opens=Math.max(s.acorn.opens,shot.t+STAFF.recovery);
+}
+
 function targetable(e,time){
  return ordinary(e)&&e.hp>0&&!e.hook&&!e.finishAt&&!e.finishReturn&&
   (!e.shove||e.phase==='stun')&&!(time<e.hurtUntil);
@@ -176,7 +187,7 @@ export function advanceAcorn(s,hero,solid,loc,hurt,collect){
   // Cancelling the queued follow (e.g. dodge) also cancels its bat.
   // A later ordinary swing must never inherit a different physical tap.
   if(r.press!=null&&r.wind==null&&(s.clock-r.press>.28||
-     !s.lastMelee?.follow&&!s.buffer?.attack))r.press=null;
+     !s.lastMelee?.follow&&!s.buffer?.attack&&!s.buffer?.bat))r.press=null;
   if(r.press==null&&s.clock>r.until){s.acorn=null;return;}
   if(r.wind==null&&(dist(hero,r.from)>reach+1||!clear(hero,r.from,solid))){s.acorn=null;return;}
   if(r.press==null){

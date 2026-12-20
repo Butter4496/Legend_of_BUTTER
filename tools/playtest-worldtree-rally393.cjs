@@ -3,11 +3,11 @@ const assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {check}=require('./playtest-worldtree-g385.cjs');
 const home=require('../test/fixtures/worldtree-home390.json');
-const targets={z:'#thumbAttack',x:'#thumbUse',c:'#previousGear',v:'#thumbDash'};
-const padKeys={z:0,x:2,c:5,v:6};
+const targets={Space:'#thumbRanged',z:'#thumbAttack',x:'#thumbUse',c:'#previousGear',v:'#thumbDash'};
+const padKeys={Space:7,z:0,x:2,c:5,v:6};
 
-async function fromBackpack(browser,device,run){
- await check(browser,device,home,async({page,read})=>{
+async function fromBackpack(browser,device,run,{save=home,tool='bow'}={}){
+ await check(browser,device,save,async({page,read})=>{
   const mobile=['phone','short'].includes(device),pad=device==='pad';
   const cdp=mobile&&await page.context().newCDPSession(page);
   const action=page.locator(mobile?'#thumbAttack':'#attack'),board=page.locator('#linkDrill');
@@ -65,7 +65,7 @@ async function fromBackpack(browser,device,run){
    }
    assert.fail(device+' missing '+mark+' '+await board.innerText());
   }
-  await tap('#journal');await tap('[aria-controls="pack"]');await tap('[data-item="bow"]');
+  await tap('#journal');await tap('[aria-controls="pack"]');await tap('[data-item="'+tool+'"]');
   const snapshot=await read(),url=page.url();
   await run({page,read,mobile,pad,action,board,pass,wait,move,tap,start,expectMark,snapshot,url});
  });

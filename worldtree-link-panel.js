@@ -1,6 +1,7 @@
 import {rallyBoard,acornPin} from './worldtree-rally.js?v=rally393';
 import {rallyCard,countClean,looks} from './worldtree-rally-card.js?v=cup394';
-import {links,rallies,cup,linkTrial,linkFor} from './worldtree-link-practice.js?v=links391';
+import {parryBoard} from './worldtree-parry.js?v=cup394';
+import {links,rallies,parries,cup,linkTrial,linkFor} from './worldtree-link-practice.js?v=links391';
 import {windOpening} from './worldtree-treasure-links.js?v=links391';
 import {canReel} from './worldtree-rope-combat.js?v=gather341';
 
@@ -37,6 +38,7 @@ function hint(l,labels){
 }
 function steps(l,labels){
  const touch=labels?.Z==='공격';
+ if(l.interrupt)return [touch?'새총':labels?.Z==='A'?'RT':'Space',labels?.Z??'Z',labels?.Z??'Z'];
  if((l.move??l.id)==='silk'&&touch)return ['수의','교체','밧줄','공격'];
  const keys=[...l.keys].map(k=>k==='X'&&touch?tools[l.tool]:k==='C'?(labels?.V==='LT'?'RB':'Q'):labels?.[k]??k);
  if(l.id==='light')keys.splice(1,0,'금빛 반사');
@@ -47,15 +49,17 @@ function steps(l,labels){
 // Starting from a backpack never mounts a second campaign or writes a save.
 export function linkPanel($,launch,labels,preview=false,art={}){
  const box=$('linkDrill'),page=$('linkLesson'),pips=$('linkSteps');
- let l=null,choices=[],waiting=false,success=false,combined=false,stamp='',prompt='';
+ let l=null,parry=null,choices=[],waiting=false,success=false,combined=false,stamp='',prompt='';
  const mastered=new Set(),card=rallyCard(),course=rallyBoard($,card);
  art.rallyLook=card.look;
  function select(chapter,campaign){
   l=linkTrial(chapter);waiting=!!l;success=combined=false;stamp=prompt='';
   box.hidden=!l;
   if(!course.reset(l)){launch('link-'+cup[0].id);return;}
+  delete box.dataset.guide;delete box.dataset.combined;
+  parry=null;
   if(!l){preview=false;mastered.clear();return;}
-  choices=(l.pitch?cup:l.move?rallies:links).filter(a=>preview||campaign.owned.includes(a.tool)&&(!a.previous||campaign.owned.includes(a.previous)));
+  choices=(l.interrupt?parries:l.pitch?cup:l.move?rallies:links).filter(a=>preview||campaign.owned.includes(a.tool)&&(!a.previous||campaign.owned.includes(a.previous)));
   $('linkNext').hidden=choices.length<2;
   $('linkBack').hidden=preview;
   box.dataset.link=l.id;
@@ -63,9 +67,11 @@ export function linkPanel($,launch,labels,preview=false,art={}){
   $('linkName').textContent=l.title;
   $('linkTip').textContent=hint(l,labels());
   $('linkNext').title=l.pitch?'일반 랠리로 · N':(choices[(choices.indexOf(l)+1)%choices.length]?.title??'다음')+' · N';
+  if(l.interrupt){waiting=false;parry=parryBoard($,l);}
  }
  function render(s,down=false){
   if(!l)return;
+  if(parry){parry.show(s,steps(l,labels()),down);return;}
   if(l.move){
    const line=labels();
    course.show(s,l,choices,waiting,steps(l,line),linkStage(s,l.move),line?.Z??'Z',down);
@@ -106,9 +112,9 @@ export function linkPanel($,launch,labels,preview=false,art={}){
  }
  function describe(id,enabled,owned){
   const target=linkFor(id);
-  page.hidden=!enabled||!owned.includes(id)||!owned.includes('bow');
+  page.hidden=!enabled||!owned.includes(id)||id!=='staff'&&!owned.includes('bow');
   if(page.hidden)return;
-  const options=links.filter(a=>a.id===target||id==='rope'&&a.id==='reel'||
+  const options=id==='staff'?[parries[0]]:links.filter(a=>a.id===target||id==='rope'&&a.id==='reel'||
    a.id==='silk'&&['rope','shroud'].includes(id)&&owned.includes('rope')&&owned.includes('shroud'));
   if(id==='bow'){
    options.push(rallies[0]);
@@ -155,12 +161,14 @@ export function linkPanel($,launch,labels,preview=false,art={}){
  return {
   select,render,describe,start(s,command){
    waiting=false;
+   parry?.start(s,command);
    if(l?.move&&command)course.input(s,command,linkStage(s,l.move));
   },
-  get waiting(){return waiting||!!course.followup;},get lesson(){return l;},
-  get followup(){return course.followup;},
+  get waiting(){return waiting||!!parry?.waiting||!!(parry??course).followup;},get lesson(){return l;},
+  get followup(){return (parry??course).followup;},
   replay(){
-   if(course.followup==='처음')launch('link-'+rallies[0].id);
+   if(parry?.followup)$(parry.followup==='실전'?'linkNext':'linkRetry').click();
+   else if(course.followup==='처음')launch('link-'+rallies[0].id);
    else if(course.followup)$(course.followup==='다시'?'linkRetry':'linkNext').click();
   },
   keyboard(e){

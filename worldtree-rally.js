@@ -27,7 +27,17 @@ export function battingRound(lesson){
    if(end!==null)return;
    if(s.scene!==lesson.scene){reason='exit';end=s.clock;return;}
    if(opening===null){
-    if(s.acorn&&s.events.some(e=>e.combo===lesson.move&&e.t===s.acorn.start))opening=s.acorn.start;
+    if(lesson.interrupt){
+     // Only interrupting this patrol starts its exercise. An ordinary
+     // pellet, another combo or simply pressing the button cannot score.
+     const e=s.foes.find(e=>e.id===lesson.interrupt);
+     if(s.acorn?.interrupt!=null&&s.acorn.last===lesson.interrupt)opening=s.acorn.start;
+     else{
+      if(!e?.hp||e.phase==='strike'||s.clock>lesson.delay+1.65){reason='missed';end=s.clock;}
+      else if(s.shotAt>=0&&!s.inFlight){reason='shot';end=s.clock;}
+      return;
+     }
+    }else if(s.acorn&&s.events.some(e=>e.combo===lesson.move&&e.t===s.acorn.start))opening=s.acorn.start;
     else{
      if(s.clock>=4.5||missedSetup!==null&&s.clock-missedSetup>=1.1){
       end=s.clock;reason='setup';
@@ -37,10 +47,11 @@ export function battingRound(lesson){
    }
    for(const e of s.events){
     if(e.type!=='acornHit'||e.t<=opening||e.beat!==hits.length+1)continue;
+    if(lesson.interrupt&&!s.events.some(v=>v.t===e.t&&v.cause==='acorn'&&v.id===lesson.interrupt))continue;
     hits.push(!!e.crisp);
     timing.push(e.timing??(e.crisp?'clean':'hit'));
    }
-   won=hits.length===LAST_RETURN;
+   won=hits.length===(lesson.interrupt?2:LAST_RETURN);
    const r=s.acorn;
    if(won||!r||r.beat===0&&r.start!==opening){
     end=s.clock;
@@ -55,7 +66,9 @@ export function battingRound(lesson){
  };
 }
 
-const faults={
+export const faults={
+ missed:['발사 전에 톡!','드론 아래에 두 불이 켜져요. 주황색이 되면 바로 쏴요.'],
+ shot:['조준을 기다려요','드론을 보고 새총이 금빛일 때 한 발만 쏴요.'],
  setup:['먼저 띄워요'],
  exit:['장소 이탈','연습 중에는 이곳에서 도토리를 받아쳐요.'],
  hurt:['피격으로 중단','적이 닿기 전에 조금 더 일찍 쳐도 돼요.'],

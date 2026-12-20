@@ -1,4 +1,4 @@
-import {canWindBat,prepareBat,batAcorn,advanceAcorn,acornBeat} from './worldtree-acorn.js?v=rally393';
+import {canInterrupt,canWindBat,prepareBat,batAcorn,advanceAcorn,acornBeat} from './worldtree-acorn.js?v=rally393';
 import {foeInvulnerable} from './worldtree-foe-hurt.js?v=combat201';
 import {DODGE,dodgeContact,counterReady} from './worldtree-dodge.js?v=tempo385';
 import {fieldNote,clockNote} from './worldtree-field-notes.js?v=journal367';
@@ -47,7 +47,7 @@ import {WALK_SECONDS,DIRECTIONS,dist,same,shift} from './worldtree-world.js?v=re
 import {alongPassage,roadVergeAt} from './worldtree-passages.js?v=lane336';
 import {SCENES,START,PROLOGUE,TREASURES,TRANSMISSIONS,SLUICES,lakeFloodCell,FORD,WINCH,YARD,CONNECTIONS,SPAN,gapAt,roadKey} from './worldtree-journey-world.js?v=gather341';
 import {waterworks,freeWater,drained,rubbleNote,sluiceLift,fordGap,fordJump,waterSolid,pushStone,weightPrompt,weightHint,weightLead,visitSpirit,mistPrompt,inspectMist} from './worldtree-river.js?v=gather341';
-import {hurtFoe,pelletContact,clearedFoes,patrolDefeats,renewPatrol,foePosition,walkBodyInWay,enterField,advanceField,settleDashLanding,swordStrike,swordCleave,staffStrike} from './worldtree-journey-combat.js?v=gather341';
+import {hurtFoe,pelletContact,pelletTime,interruptLane,clearedFoes,patrolDefeats,renewPatrol,foePosition,walkBodyInWay,enterField,advanceField,settleDashLanding,swordStrike,swordCleave,staffStrike} from './worldtree-journey-combat.js?v=gather341';
 import {returnLanding,finishLanding} from './worldtree-touchdown.js?v=return262';
 import {WARDEN_HP,wardenPending,retainOldPassage} from './worldtree-mist-warden.js?v=hop244';
 import {STAFF,SLING_RECOVERY,SLING_POSE_DURATION,staffReach,staffObstacle} from './worldtree-strikes.js?v=gale327';
@@ -993,7 +993,7 @@ export function aimedShot(s,face){
 const guardRadius=.46;
 // Preview the lane as it is now. Nothing is locked on, including a moving
 // enemy or shelf. The launched pellet still sweeps each simulation step.
-export function slingSight(s,face){
+function slingRay(s,face){
  const ray=slingPath(s,face);
  const trim=(center,rx,ry,surface,from=ray.from)=>{
   const relative=p=>({x:p.x-center.x,y:p.y-center.y});
@@ -1012,6 +1012,16 @@ export function slingSight(s,face){
    if(Math.hypot(to.x-boss.at.x,to.y-boss.at.y)<.59)return {...ray,to,surface:'foe'};
   }else if(boss.phase!=='leap')trim(boss.at,guardRadius,guardRadius,'shield');
  }
+ return ray;
+}
+export function slingOpeningNow(s){
+ if(!canInterrupt(s)||s.intro<PROLOGUE.length||!s.purse.stones||s.hook||s.finisher||
+    s.clock<Math.max(s.shotReady,s.attackReady)||
+    !s.foes.some(e=>e.hp>1&&e.phase==='wind'&&!e.sentry&&!e.warden&&!e.guardian))return false;
+ return interruptLane(s,slingRay(s,s.aimFace??s.turn?.face??s.face));
+}
+export function slingSight(s,face){
+ const ray=slingRay(s,face);
  const hit=pelletContact(s,ray.from,ray.to);
  return hit.first?{...ray,to:hit.point,surface:'foe',hit:null}:ray;
 }
@@ -1043,7 +1053,7 @@ export function shoot(s,face=s.turn?.face??s.face){
  s.shotReady=s.clock+SLING_RECOVERY;s.attackReady=s.clock+STAFF.recovery;s.melee=null;s.shotAt=s.clock;s.focus=false;breakShroud(s);layYarn(s,cue);
  s.slingFace=face;
  const {from,to,hit,surface}=slingPath(s,face);
- const flight=Math.max(.045,Math.hypot(to.x-from.x,to.y-from.y)*.038);
+ const flight=pelletTime(from,to);
  const shot={type:'shot',t:s.clock,from,to,face,flight,surface};s.inFlight=shot;s.events.push(shot);
  if(wearing(s,'knot'))shot.knot=true;
  if(hit==='shelfBell')shot.shelfBell=true;
@@ -1091,13 +1101,15 @@ export function pressAttack(s,assist=false){
   s.buffer={combat:weapon,face:s.face,light:true,readyAt:s.clock+.62};return true;
  }
  const switching=s.shotAt>=0&&s.clock-s.shotAt<STAFF.recovery||s.dodge&&s.clock-s.dodge.start<DODGE.landing;
+ const returning=s.acorn?.interrupt===s.shotAt&&canWindBat(s);
  if(switching&&!s.buffer&&!s.melee&&s.clock<s.attackReady&&
     has(s,'staff')&&!s.motion?.dash&&!s.motion?.exit&&!s.dashLeft&&!s.glide&&!s.hook&&!s.finisher&&s.clock>=s.recoveryUntil){
   s.buffer={combat:weapon,face:s.turn?.face??s.face,readyAt:s.attackReady};
+  if(returning){s.buffer.bat=true;s.acorn.press=s.clock;}
   return true;
  }
  if(assist&&!switching)faceThreat(s,weapon);
- const ready=!switching&&canWindBat(s);
+ const ready=switching?returning:canWindBat(s);
  if(ready)s.acorn.press=s.clock;
  const accepted=attack(s,weapon,true);
  if(!accepted&&ready)s.acorn.press=null;
@@ -1390,7 +1402,7 @@ function advanceClock(s,dt){
  }
  if(shot&&s.clock+1e-8>=shot.t+shot.flight){
   if(shot.shelfBell)shelfShot(s,cue);
-  event(s,'slingImpact',{at:{...shot.to},face:shot.face,surface:shot.surface,boss:!!shot.boss,counter:!!shot.counter});s.inFlight=null;
+  event(s,'slingImpact',{at:{...shot.to},face:shot.face,surface:shot.surface,boss:!!shot.boss,counter:!!shot.counter,...(shot.hull?{hull:shot.hull}:{})});s.inFlight=null;
  }
  const follow=takeMeleeFollow(s);if(follow)beginFollow(s,follow);
  advanceRopeLoot(s,SCENES[s.scene],p=>blocked(s,p),cue,position(s));

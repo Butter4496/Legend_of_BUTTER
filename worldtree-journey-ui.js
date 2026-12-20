@@ -45,7 +45,7 @@ import {journalEntry} from './worldtree-itinerary.js?v=bounce356';
 import {practiceIndex,chapterIllustration} from './worldtree-notebook.js?v=vault360';
 import {mapBook} from './worldtree-map-book.js?v=vault360';
 import {supplyPlaces} from './worldtree-resupply.js?v=bounce356';
-import {SAVE,game,loadCampaign,lightAim,veilLane,progress,takeOuting,position,pressDirection,tick,use,groundRush,quickBowState,quickBow,interact,nearby,pressAttack,primaryWeapon,toggleLantern,pressSling,slingInput,canAim,aimedShot,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=vault360';
+import {SAVE,game,loadCampaign,lightAim,veilLane,progress,takeOuting,position,pressDirection,tick,use,groundRush,quickBowState,quickBow,interact,nearby,pressAttack,primaryWeapon,toggleLantern,pressSling,slingInput,slingOpeningNow,canAim,aimedShot,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=vault360';
 import {bindAim} from './worldtree-aim.js?v=aim390';
 import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-world.js?v=gather341';
 import {prepareHood} from './worldtree-hood.js?v=bounce356';
@@ -230,8 +230,8 @@ function trialRun(chapter){
  return run;
 }
 const demo=restartPractice?.dataset.launch;
-const comboDemo=demo==='combo'||demo==='rally'||demo==='cup';
-const chapter=comboDemo?({rally:'link-rally',cup:'link-rally-cup',combo:'link-silk'})[demo]:new URLSearchParams(location.search).get('trial');
+const comboDemo=demo==='combo'||demo==='rally'||demo==='cup'||demo==='parry';
+const chapter=comboDemo?({rally:'link-rally',cup:'link-rally-cup',parry:'link-parry',combo:'link-silk'})[demo]:new URLSearchParams(location.search).get('trial');
 // A deep link or reload always enters the first lane of an unbroken run.
 const trialParam=linkTrial(chapter)?.pitch?'link-rally-cup':chapter;
 const requestedTrial=trialParam==='neti'?'oldhome':trialParam;
@@ -345,7 +345,7 @@ const aim=bindAim(cv,{
  enabled:()=>!practiceLinks.followup&&ready&&!travel.active&&!book.open&&!intro.open&&!pantry.isOpen()&&!quick.isOpen()&&!document.hidden&&
   !held.size&&!firing.size&&!s.watch?.result&&!s.gauntlet?.done&&canAim(s),
  fire:face=>{
-  practiceLinks.start();
+  practiceLinks.start(s,'shoot');
   if(aimedShot(s,face)&&sound)slingSound('release');
   refresh();cv.focus({preventScroll:true});
  }
@@ -449,7 +449,7 @@ const heroLoss=lossTrail($('hpFill').parentElement);
 const bossLoss=lossTrail($('bossStatus').querySelector('.bossHealth'));
 // The rally clock stops while reading the opener or waiting for a
 // retry. Keep listening for input without repainting a paused field.
-let rallyPainted=false;
+let rallyPainted=false,shownAttackHold=false;
 function invalidateRally(){rallyPainted=false;}
 motionSetting.addEventListener('change',invalidateRally);
 cv.addEventListener('contextrestored',invalidateRally);
@@ -458,7 +458,8 @@ function refresh(){
  aim.update();if(s.watch||fieldStage.hasAttribute('data-watch'))watch.fieldNote();
  playCues(s,SCENES[s.scene].relicDungeon,sound);
  save();if(!ready)return;
- practiceLinks.render(s,firing.size>0);
+ shownAttackHold=firing.size>0;
+ practiceLinks.render(s,shownAttackHold);
  // Mistletoe has the staff in hand before the player receives it.
  if((s.scene==='witch'||has(s,'staff'))&&!art.studies&&!weaponStudyRequested){
   weaponStudyRequested=true;
@@ -543,14 +544,16 @@ function refresh(){
  }
  const sling=slingInput(s),reload=sling.wait,reloading=reload>0;
  const limited=!!s.dungeons,stones=s.purse.stones;
+ const cut=sling.enabled&&!reloading&&slingOpeningNow(s);
  for(const id of ['ranged','thumbRanged']){
   reflect($(id),'disabled',!sling.enabled);
   recoveryRim($(id),reload,SLING_RECOVERY);
+  reflect($(id).dataset,'cut',cut?'open':'');
   reflect($(id).dataset,'state',s.aimFace?'aim':sling.queued?'queued':sling.enabled&&reloading?'buffer':'');
  }
  set('stoneCount',limited?String(stones):'');
  set('thumbStoneCount',limited?String(stones):'');
- const touchSling=(limited?'새총 · 짱돌 '+stones+'개':'새총 한 발')+(sling.queued?' · 예약':reloading&&sling.enabled?' · 연계 가능':'');
+ const touchSling=(cut?'공격 끊기 · ':'')+(limited?'새총 · 짱돌 '+stones+'개':'새총 한 발')+(sling.queued?' · 예약':reloading&&sling.enabled?' · 연계 가능':'');
  if($('thumbRanged').getAttribute('aria-label')!==touchSling)$('thumbRanged').setAttribute('aria-label',touchSling);
  const slingLabel=touchSling+' · Space / 마우스 오른쪽 · 제자리 조준 F + 방향';
  if($('ranged').getAttribute('aria-label')!==slingLabel)$('ranged').setAttribute('aria-label',slingLabel);
@@ -1137,6 +1140,9 @@ function loop(now){
  const travelWasActive=travel.active;
  const fieldActive=!document.hidden&&document.hasFocus()&&!intro.open&&!book.open&&!quick.isOpen()&&!pantry.isOpen();
  if(travelWasActive)travel.frame(fieldActive?elapsed:0,trial);
+ // A release while reading a frozen return changes the prompt, not
+ // the clock. Waiting for another tick would leave 떼기 on screen.
+ if(fieldActive&&practiceLinks.waiting&&practiceLinks.lesson?.interrupt&&shownAttackHold!==!!firing.size)refresh();
  if(!travelWasActive&&fieldActive&&!practiceLinks.waiting){
   const scene=s.scene,from=s.p,latches=s.latches.size,clock=s.clock,cart=s.cart,priorEvent=s.events.at(-1);
   const heldTime=Math.min(impactPause,elapsed);impactPause-=heldTime;
@@ -1286,7 +1292,7 @@ function loop(now){
  if(!document.hidden){
   if(intro.open&&document.hasFocus()){readingTime+=elapsed;paintStory();}
   const size=cv.clientWidth+'×'+cv.clientHeight+'@'+screenDensity(cv.clientWidth,cv.clientHeight,devicePixelRatio||1);
-  const still=practiceLinks.waiting&&!!practiceLinks.lesson?.move&&!aim.active;
+  const still=practiceLinks.waiting&&!!(practiceLinks.lesson?.move||practiceLinks.lesson?.interrupt)&&!aim.active;
   const paint=(!still||!rallyPainted)&&document.hasFocus()&&!book.open&&!intro.open&&!quick.isOpen()&&!pantry.isOpen();
   if(!travel.active&&(size!==fieldSize||paint)){
    fieldSize=size;

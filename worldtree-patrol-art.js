@@ -27,9 +27,19 @@ export function patrolTell(c,s,e,quiet){
  const u=clamp((s.clock-e.since)/(e.until-e.since));
  // Charge the real barrels, not a reticle at the shot's future destination.
  for(const barrel of [0,1]){
-  const p=muzzle(e.p,e.face,barrel,s.clock,quiet),r=1.2+u*1.2;
-  oval(c,p.x,p.y,r+.8,r*.8,e.locked?'#aa806e':'#71958a');
-  oval(c,p.x,p.y-.3,r,r*.65,u>.7?'#f1d9a3':'#b7d7bd');
+  const p=muzzle(e.p,e.face,barrel,s.clock,quiet),r=1.25+u*1.22;
+  const edge=e.locked?'#8f4640':'#3a5a60';
+  oval(c,p.x,p.y,r+.87,r+.62,edge);
+  oval(c,p.x,p.y-.18,r,r*.88,e.locked?'#ff9a60':'#82cfbf');
+  oval(c,p.x-.2,p.y-.53,r*.61,r*.56,e.locked?'#fff0a5':'#defff3');
+  if(e.locked){
+   // A taper on each barrel draws in as the pair is about to fire.
+   // Fan them apart in profile so neither lamp covers the other.
+   const [dx,dy]=DIRECTIONS[e.face],side=barrel?1:-1;
+   const span=quiet?4:3+(1-u)*7;
+   flick(c,p.x+dx*(r+1.3),p.y+dy*(r+1.3)+side*Math.abs(dx)*2,
+    dx*span-side*Math.abs(dy)*1.5,dy*span+side*Math.abs(dx)*3.5,1.39,'#ffecad',edge,.75);
+  }
  }
  return true;
 }

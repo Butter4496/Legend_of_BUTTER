@@ -110,7 +110,7 @@ function waiting(c,s,r,hero,quiet,look){
   c.save();c.globalAlpha*=.57;catchRing(c,u,v,1,0,false,quiet,pal);c.restore();
  }
  if(ready){
-  const wait=unit((arrival-s.clock)/(arrival-r.opens));
+  const wait=unit((arrival-s.clock)/Math.max(.001,arrival-r.opens));
   catchRing(c,u,v,wait,j,crisp,quiet,pal);
   if(r.beat===2){
    leaf(c,x+8,y,-.58,1,ember);leaf(c,x-8,y,-1.77,1,ember);
@@ -191,13 +191,15 @@ export function rallyView(view,trial,p,space){
  if(!pad?.width||!thumb||!space.score)return view;
  const {width:w,height:h}=space.viewport,wide=w>h*1.25;
  let {tile,left,top}=view;
- if(trial.startsWith('link-rally3')){
-  // The mountain throw runs four cells north. Reserve the raider's
-  // helmet and wind-up above his feet and both of Butter's feet below.
+ const drone=trial.startsWith('link-parry');
+ if(drone||trial.startsWith('link-rally3')){
+  // Allow for the raider's helmet on the pass or the drone's
+  // antenna in the yard. Keep Butter's feet clear of the stick.
   const ceiling=space.score.bottom+8,bottom=wide||h<520?h-7:pad.top-5;
-  const size=Math.min(tile,Math.max(tile*.75,(bottom-ceiling)/6.67));
+  const high=drone?5.84:6.49;
+  const size=Math.min(tile,Math.max(tile*.75,(bottom-ceiling)/(drone?5.32:6.67)));
   left=p.x+.5-(p.x+.5-left)*tile/size;
-  top=Math.max(p.y+1.16-bottom/size,Math.min(top,6.49-ceiling/size));
+  top=Math.max(p.y+1.16-bottom/size,Math.min(top,high-ceiling/size));
   tile=size;
  }else{
   // The eastbound rush starts to the left of centre so that the foe on

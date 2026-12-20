@@ -478,3 +478,40 @@ main:has(#linkDrill[data-settled=true]) :is(.pad,.thumb button:not(#thumbAttack)
 @media (any-pointer:coarse) and (max-width:510px) and (max-height:480px) {
  main #linkDrill[data-settled=true][data-cup] #linkTip {left:0;transform:none;max-width:calc(100vw - 40px)}
 }
+
+/* A committed wind-up with a clear shot in the current lane. Keep the
+   ammunition count and the actual, unchanged touch target in place. */
+main :is(#ranged,#thumbRanged)[data-cut=open] {
+ border-color:#ad553b;background:linear-gradient(#fff7b9,#ffc95c);
+ box-shadow:inset 0 0 0 2px #fff3bc,0 0 0 2px #a84d39,0 2px 5px #4c22254d;
+}
+main :is(#ranged,#thumbRanged)[data-cut=open] canvas {visibility:hidden}
+main .slingReply {display:none}
+main :is(#ranged,#thumbRanged)[data-cut=open] .slingReply {
+ position:absolute;inset:0 0 13px;display:grid;place-items:center;
+ font:15px/1 pop,sans-serif;color:#713236;pointer-events:none;
+}
+/* The drill pauses only on a valid shot or a clean return. Keep the
+   control in its usual thumb position, including in landscape. */
+#linkDrill[data-link^=parry] #linkTip:empty {display:none}
+#linkDrill[data-link^=parry] .linkRead {min-width:148px}
+main:has(#linkDrill:not([hidden])[data-guide=shoot]) :is(#thumbRanged,#ranged),
+main:has(#linkDrill:not([hidden])[data-guide=attack]) :is(#thumbAttack,#attack) {
+ outline:3px solid #fff6bf;outline-offset:2px;
+ box-shadow:0 0 0 7px #b7553fc9,0 4px 12px #87364d66
+}
+#linkDrill[data-link^=parry] #linkSteps kbd {min-width:32px}
+.hud #attack[data-volley="실전"],.touch .thumb #thumbAttack[data-volley="실전"] {
+ --ink:#98592e;background:linear-gradient(#fff5ab,#ffb863);
+}
+@media (any-pointer:coarse) and (max-width:380px) and (max-height:480px) {
+ #linkDrill[data-link^=parry] .linkRead {min-width:113px}
+ #linkDrill[data-link^=parry] .linkHead {font-size:12px;gap:3px}
+ #linkDrill[data-link^=parry] #linkSteps kbd {min-width:26px;padding-inline:3px}
+ /* Free up the centre of a very small split view. Only this fixed
+    exercise has no use for the lantern. Don't shrink the buttons. */
+ main:has(#linkDrill:not([hidden])[data-link^=parry]) .touch #thumbUse {display:none}
+ main:has(#linkDrill:not([hidden])[data-link^=parry]) .touch #thumbRanged {left:50px}
+ main:has(#linkDrill:not([hidden])[data-link^=parry]) .touch #thumbDodge {left:auto;right:0}
+ main:has(#linkDrill:not([hidden])[data-link^=parry]) .touch .pad {grid-template:repeat(3,44px)/repeat(3,44px)}
+}

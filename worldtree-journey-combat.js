@@ -1,4 +1,4 @@
-import {offerAcorn,LAST_RETURN} from './worldtree-acorn.js?v=rally393';
+import {offerAcorn,offerInterrupt,LAST_RETURN} from './worldtree-acorn.js?v=rally393';
 import {dodgeContact} from './worldtree-dodge.js?v=tempo385';
 import {charmStrike,countSweet,rewardCounter} from './worldtree-charms.js?v=bag390';
 import {driveCatch,passBehind,lightReturn,windDistance} from './worldtree-treasure-links.js?v=links391';
@@ -419,6 +419,26 @@ export function pelletContact(s,a,b){
  }
  return {first,point};
 }
+export const pelletTime=(a,b)=>Math.max(.045,Math.hypot(b.x-a.x,b.y-a.y)*.038);
+// One definition for the actual interruption and the read-only cue.
+// Immunity, armour and charge time are checked again on real contact.
+function interruptible(target,time){
+ return !target.sentry&&!target.guardian&&!target.warden&&target.phase==='wind'&&target.until>time&&
+  (target.kind==='drone'?time-target.since>=LOCK_TIME:target.until-time<=.42);
+}
+export function interruptLane(s,ray){
+ const {first:e,point}=pelletContact(s,ray.from,ray.to);
+ if(!e||e.hp<=1||shieldFaces(e,ray.face)||stoneArmoured(e)||foeInvulnerable(e,s.clock))return false;
+ if(e.kind==='drone'&&!e.locked)return false;
+ // A glancing shot enters the .48 radius later than a centre hit.
+ const p=foePosition(e,s.clock),d=Math.hypot(point.x-ray.from.x,point.y-ray.from.y);
+ const length=Math.hypot(ray.to.x-ray.from.x,ray.to.y-ray.from.y);
+ if(!length)return false;
+ const offset=Math.hypot(p.x-point.x,p.y-point.y);
+ const entry=Math.max(0,d-Math.sqrt(Math.max(0,.48**2-offset**2)));
+ const flight=pelletTime(ray.from,ray.to);
+ return interruptible(e,s.clock+entry/length*flight)&&s.clock+d/length*flight+.02<e.until;
+}
 function advancePellet(s,t0,obstacle){
  const shot=s.pellet;if(!shot)return;
  const a=mix(shot.from,shot.to,unit((t0-shot.t)/shot.flight));
@@ -427,18 +447,18 @@ function advancePellet(s,t0,obstacle){
  if(first){
   const guarded=shieldFaces(first,shot.face);
   shot.counter=false;
+  if(first.kind==='drone')shot.hull=foePosition(first,s.clock);
   const group=impactGroup(s,first,foePosition(first,s.clock),foePosition,s.clock,obstacle,{grounded:false});
   for(const {target} of group){
    const hp=target.hp;
    hurtFoe(s,target,1,shot.face,'sling',shot.from);
    // Interrupt only on an actual, nonlethal pellet hit in the last beat
    // before release. Armor, invulnerability and boss windows take priority.
-   if(!s.dungeons||target.hp===hp||!target.hp||target.sentry||target.warden||target.guardian||
-      target.phase!=='wind'||target.until<=s.clock||
-      (target.kind==='drone'?s.clock-target.since<LOCK_TIME:target.until-s.clock>.42))continue;
+   if(!s.dungeons||target.hp===hp||!target.hp||!interruptible(target,s.clock))continue;
    target.tip=null;target.targets=[];target.locked=false;target.connected=false;
    phase(target,'resting',s.clock,1.45);
    shot.counter=true;
+   offerInterrupt(s,target,foePosition(target,s.clock),shot);
    // Keep the pellet recovery and enemy immunity. Let Z start in time
    // to land as protection ends, even if Butter was already in reach.
    s.attackReady=Math.min(s.attackReady,target.hurtUntil-STAFF.wind+.01);

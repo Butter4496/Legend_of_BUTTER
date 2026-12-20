@@ -1,5 +1,6 @@
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {SLING_GRIP as grip,slingOrigin} from './worldtree-sling-origin.js?v=bindery105';
+import {droneImpactPoint} from './worldtree-patrol-geometry.js?v=volley252';
 import {pebble} from './worldtree-pebble-art.js?v=petal334';
 import {flick,glint,oval,out,parry,rose,mint,honey,steel,strike,unit,wash} from './worldtree-effect-ink.js?v=ink368';
 
@@ -103,11 +104,18 @@ export function incomingHit(c,e,age,quiet){
 }
 export function slingImpact(c,e,age,quiet=false){
  const water=e.surface==='water',duration=water?.36:.23;if(age<0||age>=duration)return;
- const [dx,dy]=DIRECTIONS[e.face],x=(e.at.x+.5)*T,y=(e.at.y+(e.height??endHeight(e.surface)))*T,u=age/duration;
+ const [dx,dy]=DIRECTIONS[e.face],u=age/duration;
+ // A flying target's collision tile is on the floor. Centre the spark
+ // on the near edge of its housing, even for an upward shot.
+ const hull=e.hull&&droneImpactPoint(e.hull,e.t,quiet);
+ const x=hull?hull.x-dx*9:(e.at.x+.5)*T;
+ const y=hull?hull.y-dy*7:(e.at.y+(e.height??endHeight(e.surface)))*T;
  c.save();
  // A counter already has a heavier mint burst. Only the later opening
  // may put a gold glint by the shoulder once hurt protection has ended.
- if(water){
+ if(e.counter){
+  strike(c,x,y,dx,dy,u,quiet,mint,true);
+ }else if(water){
   const r=quiet?8:4+u*11;
   c.globalAlpha*=unit((1-u)*2);
   oval(c,x,y+1,r,r*.35,null,mint[2],1.3);
@@ -115,7 +123,7 @@ export function slingImpact(c,e,age,quiet=false){
  }else if(e.surface==='shield'||e.surface==='metal'){
   parry(c,x,y,dx,dy,u,quiet,e.surface==='metal');
  }else if(e.surface==='foe'){
-  strike(c,x,y,dx,dy,u,quiet,e.counter?mint:honey,e.counter);
+  strike(c,x,y,dx,dy,u,quiet,honey,false);
  }else{
   const stone=e.surface==='stone',cloth=e.surface==='cloth';
   c.globalAlpha*=unit((1-u)*1.8);

@@ -37,8 +37,15 @@ const pitches=[
 ];
 export const cup=rallies.map((l,i)=>({...l,id:l.id+'-cup',pitch:pitches[i],
  title:['황금 랠리','정비교 속구','돌길 결승'][i],lane:i}));
-export const linkTrial=id=>links.find(l=>'link-'+l.id===id)??rallies.find(l=>'link-'+l.id===id)??cup.find(l=>'link-'+l.id===id);
-export const linkFor=tool=>({rope:'drive',shroud:'shade',crown:'light'})[tool]??'wind';
+// Optional first lesson for the starter weapon. Both versions use the
+// same positions, patrol AI, pellet, timings and unmodified two returns.
+export const parries=[true,false].map(guided=>({
+ id:guided?'parry':'parry-fast',title:guided?'새총 반격':'새총 반격 실전',
+ tool:'staff',scene:'works',x:17,y:10,face:'up',interrupt:'yard-drone',guided,
+ delay:.62,keys:'SZZ',hint:'드론이 조준할 때 새총으로 끊고, 돌아온 도토리를 두 번 받아쳐요.'
+}));
+export const linkTrial=id=>parries.find(l=>'link-'+l.id===id)??links.find(l=>'link-'+l.id===id)??rallies.find(l=>'link-'+l.id===id)??cup.find(l=>'link-'+l.id===id);
+export const linkFor=tool=>({staff:'parry',rope:'drive',shroud:'shade',crown:'light'})[tool]??'wind';
 export function linkRun(l){
  const owned=TREASURES.slice(0,TREASURES.findIndex(t=>t.id===l.tool)+1).map(t=>t.id);
  const s=game({v:1,intro:3,scene:l.scene,p:{x:l.x,y:l.y},face:l.face,owned,equipped:l.tool,previous:l.previous,
@@ -49,6 +56,6 @@ export function linkRun(l){
   root:{altar:true,shown:true,valve:'north',cooled:true,crossed:true},latches:['main','practice']
  },{campaign:true});
  if(l.pitch)s.cupPitches=l.pitch;
- for(const e of s.foes)e.until=s.clock+(l.delay??6);
+ for(const e of s.foes)e.until=s.clock+(l.interrupt&&e.id!==l.interrupt?6:l.delay??6);
  return s;
 }

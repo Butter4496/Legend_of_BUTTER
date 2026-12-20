@@ -472,7 +472,7 @@ export function renderer(canvas,art){
   const quiet=!!motionPreference?.matches,live=position(s),touch=!!coarse?.matches;
   const flight=eyeReturn(s,live,quiet),p=flight?.point??live;
   art.actorClock=s.clock;art.actorQuiet=quiet;
-  const course=touch&&typeof trial==='string'&&trial.startsWith('link-rally');
+  const course=touch&&typeof trial==='string'&&(trial.startsWith('link-rally')||trial.startsWith('link-parry'));
   const size=w+','+h+','+touch+','+isArena(m)+','+(course?trial:'');
   if(size!==frameSize){
    const origin=canvas.getBoundingClientRect(),rect=selector=>{
@@ -600,7 +600,7 @@ export function renderer(canvas,art){
    const where=foePosition(e,s.clock),bound=bindingFor(s,e);
    if(bound)drawBridle(c,s,p,e,where,bound,quiet,brace);
    else if(e.shove)carriedWind(c,e,where,s.clock,quiet);
-   warnTiles(c,s,e,quiet);
+   if(e.kind!=='drone')warnTiles(c,s,e,quiet);
    stack.push({y:where.y,paint:()=>{
     let top;
     if(e.sunk){
@@ -613,6 +613,9 @@ export function renderer(canvas,art){
     const flying=e.phase==='tumble';
     if(flying){c.save();tumblePose(c,e,where,s.clock,quiet);}
     const head=fieldFoe(c,s,art,e,quiet);
+    // The barrels sit inside the hull. A charge painted on the floor
+    // is completely hidden by the opaque drone.
+    if(e.kind==='drone')warnTiles(c,s,e,quiet);
     if(bound){
      const at=waist(where,e.kind==='drone',s.clock,quiet);
      bindWaist(c,at.x,at.y,bound,1,quiet);
