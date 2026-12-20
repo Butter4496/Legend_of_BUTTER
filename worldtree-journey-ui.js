@@ -47,6 +47,7 @@ import {supplyPlaces} from './worldtree-resupply.js?v=bounce356';
 import {SAVE,game,loadCampaign,lightAim,veilLane,progress,takeOuting,position,pressDirection,tick,use,groundRush,quickBowState,quickBow,interact,nearby,pressAttack,primaryWeapon,toggleLantern,pressSling,slingInput,canAim,aimedShot,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=vault360';
 import {bindAim} from './worldtree-aim.js?v=aim390';
 import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-world.js?v=gather341';
+import {prepareHood} from './worldtree-hood.js?v=bounce356';
 import {createArtLibrary,renderer,atlas,regionStamp,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=vault360';
 import {screenDensity} from './worldtree-render-density.js?v=quality314';
 import {musicFrame,binderySound,prepareSound,unlockSound,attuneSound,swapSound,toolSound,slingSound,combatSound,foeSound,ropeSound,clothSound,glassSound,rootSound,mineSound,stoneSound,patrolSound,phialSound,passSound,thornSound} from './worldtree-sound.js?v=weave339';
@@ -1274,6 +1275,7 @@ function warmDoor(from){
  }
 }
 function showField(){
+ if(s.scene==='loomhouse'||has(s,'shroud'))prepareHood(art,s.face);
  reflect(fieldStage.dataset,'arena',String(isArena(SCENES[s.scene])));
  clearTimeout(arrivalTimer);arrival.hidden=true;failed=false;ready=true;last=0;fieldSize='';
  fieldStage.setAttribute('aria-busy','false');

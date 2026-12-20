@@ -75,11 +75,15 @@ export function drawButter(c, atlas, x, feet, face, clock, options={}, frame=but
  const buffer=faceG&&c.globalAlpha<1?fadeBuffer(sourceLayout):null;
  const target=buffer?{...frame,left:0,top:0,width:sourceLayout.cell,height:sourceLayout.height}:frame;
  const style=sourceLayout?{clock,quiet,smooth:sourceLayout.smooth??false,sourceHeight:sourceLayout.height??sourceLayout.cell}:null;
- const single=closed&&extra||frame.swingStep!=null,col=frame.sample?.index??(closed?pose-2:pose);
- // A single cached step still uses the moving ink phase of its atlas slot.
- if(single){style.seed=col+row*7;style.cel=frame.swingStep;}
- drawCharacterFrame(buffer??c,closed??sheet,single?1:closed?4:columns,
-  single?0:col,single?0:sourceLayout?.sourceRow??row,target.left,target.top,target.width,target.height,style);
+ const one=closed&&extra||frame.swingStep!=null,col=frame.sample?.index??(closed?pose-2:pose);
+ const src=closed??sheet,srcRow=sourceLayout?.sourceRow??row;
+ // Moving strike cels already have a fitted garment in advancingCel.
+ // All other cels, including a walking blink, use the same source grid.
+ const dressed=frame.swingStep==null&&sourceLayout?.dress?.(src,one?0:col,one?0:srcRow,face,frame,sourceLayout);
+ const single=one||dressed;
+ if(single){style.seed=col+(one?row:srcRow)*7;style.cel=frame.swingStep;}
+ drawCharacterFrame(buffer??c,dressed||src,single?1:closed?4:columns,
+  single?0:col,single?0:srcRow,target.left,target.top,target.width,target.height,style);
  if(options.expression||faceG)drawExpression(buffer??c,options.expression,sourceLayout,target,row,!!closed||(pose===1&&!!sourceLayout?.frames),atlas,options.strokeAge);
  if(buffer){
   c.imageSmoothingEnabled=true;

@@ -1,6 +1,6 @@
 // A single garment fitted to the complete 01 cells. Face, ears, palms,
 // soles and the grip stay in the source sheet, at their original coordinates.
-import {hands,model01,strokeBody,extraCount,passStart,passCount,overhand,walkingPosture,stepFrames} from './worldtree-butter-model.js?v=bounce356';
+import {hands,model01,strokeBody,overhand,walkingPosture,stepFrames} from './worldtree-butter-model.js?v=bounce356';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {STAFF} from './worldtree-strikes.js?v=gale327';
 
@@ -115,40 +115,65 @@ function dressStep(c,face,pose,paint){
  c.save();coverHair(c);paint();c.restore();
  c.save();garment(c,face,pose,0,'G');c.restore();
 }
-function dressPage(sheet,design,count,start,samples){
- const page=document.createElement('canvas');page.width=168*count;page.height=sheet.naturalHeight??sheet.height;
- const c=page.getContext('2d');if(!c)return null;
- if(!design)c.drawImage(sheet,0,0,page.width,page.height,0,0,page.width,page.height);
- const rows=Object.entries(facingColumn);
- if(start===passStart)rows.push(['up',4]);
- for(const [face,row] of rows){
-  for(let pose=0;pose<count;pose++){
-   c.save();c.translate(pose*168,row*256);
-   if(design){
-    // Tuck the longer hair and forelock inside the hood. Keep the palms and boots.
-    c.save();coverHair(c);
-    c.drawImage(sheet,pose*168,row*256,168,256,0,0,168,256);c.restore();
+// First use can land inside a dash. Compose only the visible 168 x 256
+// whole drawing instead of painting 185 cels before the first frame.
+// The curves at the rim depend on subpixel rounding at the original
+// sheet coordinates. Reuse one scratch page for all four sheets and
+// retain only a walk cycle plus a strike in the ready-to-draw pool.
+function wardrobe(design){
+ const {cell,height}=model01,tiles=new Map();
+ const page=document.createElement('canvas');
+ page.width=cell*stepFrames.length;page.height=5*height;
+ const c=page.getContext('2d');
+ if(!c)return null;
+ return function dress(sheet,col,row,face,frame,layout){
+  const {sample}=frame;
+  const base=layout.frames===null?layout.poseBase??model01.columns:0;
+  const pose=layout.sourceRow===4?overhand[frame.pose][0]:sample?.pose??base+frame.pose;
+  const x=(sample?.index??frame.pose)*cell,y=(layout.sourceRow??facingColumn[face])*height;
+  const key=x+':'+y+':'+pose;
+  const entry=tiles.get(key);
+  if(entry){
+   tiles.delete(key);
+   if(entry.sheet===sheet&&entry.tile.width===cell&&entry.tile.height===height){
+    tiles.set(key,entry);return entry.tile;
    }
-   const sample=samples?.[pose];
-   garment(c,face,row===4?overhand[pose][0]:sample?.pose??start+pose,0,design,sample);c.restore();
   }
- }
- return page;
+  const tile=document.createElement('canvas');tile.width=cell;tile.height=height;
+  const out=tile.getContext('2d');if(!out)return null;
+  c.save();c.clearRect(x,y,cell,height);c.translate(x,y);
+  c.save();if(design)coverHair(c);
+  c.drawImage(sheet,col*cell,row*height,cell,height,0,0,cell,height);c.restore();
+  garment(c,face,pose,0,design,sample);c.restore();
+  out.drawImage(page,x,y,cell,height,0,0,cell,height);
+  if(tiles.size>=32){
+   const [old,{tile:expired}]=tiles.entries().next().value;
+   tiles.delete(old);expired.width=expired.height=0;
+  }
+  tiles.set(key,{tile,sheet});
+  return tile;
+ };
 }
 
 export function hoodedArt(art){
  const sheet=art.butter;
  if(!sheet||sheet.naturalWidth!==art.butterLayout.cell*art.butterLayout.columns||sheet.naturalHeight!==1024||!globalThis.document?.createElement||!globalThis.Path2D)return art;
  let result=cache.get(art);
- if(result?.garment.base===sheet&&result.butter.width&&result.butter.height)return result;
+ if(result?.garment.base===sheet)return result;
  const {design}=art.butterLayout;
- const page=dressPage(sheet,design,9,0);
- if(!page)return art;
- const steps=art.steps&&dressPage(art.steps,design,stepFrames.length,0,stepFrames);
- const stroke=art.stroke&&dressPage(art.stroke,design,extraCount,model01.columns);
- const passing=art.passing&&dressPage(art.passing,design,passCount,passStart);
- result=Object.assign(Object.create(art),{butter:page,stroke,passing,steps,butterLayout:{...art.butterLayout,columns:9},garment:{base:sheet,source:art,dressStep}});cache.set(art,result);
+ const dress=wardrobe(design);if(!dress)return art;
+ const butterLayout={...art.butterLayout,dress};
+ result=Object.assign(Object.create(art),{butterLayout,garment:{base:sheet,source:art,dressStep}});
+ cache.set(art,result);
  return result;
+}
+
+// Pay for the scratch surface once, while entering the loom or resuming
+// with the shroud. All other poses wait until they are actually visible.
+export function prepareHood(art,face){
+ if(cache.get(art)?.garment.base===art.butter)return;
+ const {butter,butterLayout:layout}=hoodedArt(art);
+ layout.dress?.(butter,0,facingColumn[face],face,{pose:0},layout);
 }
 
 // Stealth ends on input. The full hood stays through the contact pose.
