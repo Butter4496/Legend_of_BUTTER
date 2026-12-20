@@ -21,6 +21,12 @@
  background:#544153;color:#fff2cf;font:700 14px/1 system-ui;bottom:1px;right:1px;
 }
 @media(any-pointer:coarse) {
+ /* A cold doorway should accept the same holds as a cached one. Keep
+    the thumb targets in place, except at startup or after a failed load. */
+ main[aria-busy=true][data-screen-travel=loading]:has(#retryArt[hidden]) .touch {
+  visibility:visible;pointer-events:auto;
+ }
+ main[data-screen-travel] .touch .thumb button:not(#thumbAttack) {opacity:.55}
  /* The right thumb already has attack and use. Keep the left hand for
     changing equipment, food and a lamp switch while carrying a second tool. */
  main .hud,main[data-arena=true] .hud {

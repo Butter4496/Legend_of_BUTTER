@@ -132,6 +132,9 @@ export function screenTravel(canvas,renderer,{scene,point,quiet=()=>false}){
   frame(seconds,trial){
    if(!trip)return false;
    if(trip.w!==canvas.clientWidth||trip.h!==canvas.clientHeight){release();return false;}
+   // The artwork may finish decoding in a hidden tab, where showField
+   // skips painting. Only a visible, playable room supplies positive time.
+   if(!trip.ready&&seconds>0)this.arrive(trip.to,trial);
    if(trip.ready){
     trip.seconds+=Math.max(0,Math.min(.1,seconds));
     // Even at low frame rates paint one fully dark frame before revealing the exit.

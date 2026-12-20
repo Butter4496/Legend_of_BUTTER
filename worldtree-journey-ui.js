@@ -326,12 +326,14 @@ const aim=bindAim(cv,{
   refresh();cv.focus({preventScroll:true});
  }
 });
-let acrossRoom=false;
+// keepHeld decides which old contacts survive an exit. A NEW hold is
+// independent of those contacts, even after a single tap through a door.
+// The room clock stays paused until both decode and travel have finished.
+const crossing=()=>travel.active&&!failed;
 function clear({keepHeld=false,keepPad=false}={}){
  resetFieldPress();aim.reset();
  const pointers=new Set([...captured,...held.keys(),...firing].filter(id=>typeof id==='number'));
  const kept=touchControls?.reset({keepHeld,keepPad})??new Set();
- acrossRoom=keepHeld;
  if(keepHeld){for(const id of held.keys())kept.add(id);for(const id of firing)kept.add(id);}
  else{held.clear();firing.clear();padFace=null;buttons=[];neutral=true;}
  for(const id of captured)if(!kept.has(id))captured.delete(id);
@@ -806,7 +808,7 @@ function act(command){
 }
 function begin(id,face){
  if(s.gauntlet?.done)return;
- if((!ready&&!acrossRoom)||document.hidden||book.open||intro.open||quick.isOpen()||pantry.isOpen()||held.get(id)===face)return;
+ if((!ready&&!crossing())||document.hidden||book.open||intro.open||quick.isOpen()||pantry.isOpen()||held.get(id)===face)return;
  aim.reset();
  const previous=[...held.values()].at(-1);
  held.delete(id);held.set(id,face);
@@ -819,7 +821,7 @@ function beginAttack(id){
  if(s.gauntlet?.done||s.watch&&(!s.watch.lesson||s.watch.result))return;
  // A new hold can begin during recovery or the arrival animation. act()
  // still rejects taps until playable, and lifting the finger stops the hold.
- if((!ready&&!acrossRoom)||document.hidden||book.open||intro.open||quick.isOpen()||pantry.isOpen()||firing.has(id))return;
+ if((!ready&&!crossing())||document.hidden||book.open||intro.open||quick.isOpen()||pantry.isOpen()||firing.has(id))return;
  const first=firing.size===0;firing.add(id);if(ready&&first)act('attack');
 }
 function resume(){
@@ -892,7 +894,7 @@ for(const id of ['attack']){
 addEventListener('keydown',e=>{
  if(e.altKey||e.metaKey||e.ctrlKey)return;
  if(!ready){
-  if(acrossRoom&&(arrows[e.code]||e.code==='KeyZ')){
+  if(crossing()&&(arrows[e.code]||e.code==='KeyZ')){
    e.preventDefault();inputDevice('keyboard');
    if(!e.repeat){if(arrows[e.code])begin(e.code,arrows[e.code]);else beginAttack(e.code);}
   }
@@ -921,7 +923,7 @@ addEventListener('keyup',e=>{held.delete(e.code);firing.delete(e.code);aim.keyup
 const pad=document.querySelector('.pad');
 touchControls=bindTouchControls(pad,document.querySelector('.thumb'),{
  direction:begin,attack:beginAttack,action:act,capture:id=>captured.add(id),
- canChooseTools:()=>s.owned.length>1,
+ canChooseTools:()=>ready&&!travel.active&&s.owned.length>1,
  chainTool:()=>{
   const tool=relicUseTool(s);
   if(!s.thread&&!s.relicBoss&&!s.uros&&(tool==='rope'&&!s.tether||tool==='shroud'&&!s.worn))act('use');
@@ -972,7 +974,7 @@ function pollPad(time){
  }
  if(now.some((down,i)=>down&&!buttons[i])||f&&f!==padFace)inputDevice('gamepad');
  if(!ready){
-  if(acrossRoom){
+  if(crossing()){
    if(f!==padFace){held.delete('pad');if(f)begin('pad',f);}
    if(now[0])beginAttack('pad');else firing.delete('pad');
    padFace=f;
@@ -1194,7 +1196,7 @@ function warmDoor(from){
 }
 function showField(){
  reflect(fieldStage.dataset,'arena',String(isArena(SCENES[s.scene])));
- clearTimeout(arrivalTimer);arrival.hidden=true;failed=false;ready=true;acrossRoom=false;last=0;fieldSize='';
+ clearTimeout(arrivalTimer);arrival.hidden=true;failed=false;ready=true;last=0;fieldSize='';
  fieldStage.setAttribute('aria-busy','false');
  if(!draw){
   draw=renderer(cv,art);

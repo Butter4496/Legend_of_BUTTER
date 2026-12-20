@@ -23,7 +23,9 @@ test('offset east stair and hall never share a horizontal trajectory',()=>{
   if(i===0||i===100){assert.equal(dark,0);assert.equal(at.y,v.offsetY+(p.y+.88)*v.tile);}
  }
 });
-test('low FPS stair crossing swaps stationary rooms under darkness and leaves the save intact',t=>{
+for(const delayed of [false,true])test(delayed?
+ 'a stair decoded in the background completes on return without changing the save':
+ 'low FPS stair crossing swaps stationary rooms under darkness and leaves the save intact',t=>{
  const s=game({v:1,scene:'relic-bow-east',p:{x:16,y:6},face:'up',owned:['staff','bow'],dungeons:{seals:['bow-east']}},{campaign:true});
  const frames=[],actors=[],stage={dataset:{},removeAttribute(){delete this.dataset.screenTravel;}};
  const ctx={setTransform(){},clearRect(){},save(){},restore(){},drawImage(sheet,x,y){assert.equal(x,0);assert.equal(y,0);},fillRect(){frames.push(this.globalAlpha);}};
@@ -40,7 +42,13 @@ test('low FPS stair crossing swaps stationary rooms under darkness and leaves th
  const snapshot=travel.capture(s,.1);tick(s,.1);
  assert.equal(s.scene,'relic-bow-hall');assert.deepEqual(s.p,{x:17,y:12});
  const saved=progress(s);
- travel.depart(snapshot,s);travel.arrive(s);
+ travel.depart(snapshot,s);
+ if(delayed){
+  travel.frame(0);
+  assert.equal(stage.dataset.screenTravel,'loading');
+  assert.ok(actors.every(([scene])=>scene==='relic-bow-east'));
+  travel.frame(.05);
+ }else travel.arrive(s);
  assert.equal(stage.dataset.screenTravel,'passage-up');
  for(let i=0;i<8;i++)travel.frame(.1);
  assert.ok(frames.includes(1));assert.equal(travel.active,false);
