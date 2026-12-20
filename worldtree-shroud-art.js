@@ -384,7 +384,7 @@ export function shroudOver(c,s,p,quiet=false){
   c.restore();
  }
  const event=s.events.findLast(e=>e.type==='veil'||e.type==='spotted');
- if(!event)return;
+ if(!event||event.rushing)return;
  const age=s.clock-event.t;
  if(event.type==='spotted'){
   const [x,y]=px(event.at);

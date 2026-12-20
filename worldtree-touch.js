@@ -89,9 +89,9 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
  function change(id,button,point){
   const contact=actions.get(id),old=contact.button;
   if(old===button)return;
-  const swipe=pendingTools.has(id)&&command(button)==='attack';
+  const next=command(button),swipe=pendingTools.has(id)&&(next==='attack'||next==='dash');
   cancelTool(id);
-  if(swipe)chainTool();
+  if(swipe)chainTool(next);
   if(old)release(id,true);
   contact.button=button;contact.x=point.clientX;contact.y=point.clientY;
   paint();
@@ -139,7 +139,7 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
    // Some touchscreens only deliver the end of a fast flick on release.
    // Never launch a tool, a second dodge or a shot while lifting a finger.
    const here=actions.get(e.pointerId);
-   if(command(here?.button)==='dodge'){
+   if(['dodge','dash'].includes(command(here?.button))){
     const last=slideTarget(here,e.clientX,e.clientY);
     if(command(last)==='attack')change(e.pointerId,last,e);
    }

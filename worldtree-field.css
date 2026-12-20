@@ -212,3 +212,14 @@
  content:"";position:absolute;top:0;bottom:0;left:var(--loss-start);width:var(--loss-width);
  background:#fff2be;opacity:var(--loss-alpha);pointer-events:none;
 }
+
+#dash[data-link]:not([data-link=""]),#thumbDash[data-link]:not([data-link=""]) {
+ border-color:#527c70;box-shadow:inset 0 0 0 2px #f0ffcf,0 0 0 2px #75c2b0;
+}
+#thumbDash[data-link="뒤잡기"],#dash[data-link="뒤잡기"] {
+ border-color:#814970;box-shadow:inset 0 0 0 2px #fff0e2,0 0 0 2px #d996c9;
+}
+#thumbAttackHint {white-space:nowrap}
+#use[data-reel=ready],#thumbUse[data-reel=ready] {
+ border-color:#b76934;box-shadow:inset 0 0 0 2px #fff2b1,0 0 0 2px #e89a40;
+}

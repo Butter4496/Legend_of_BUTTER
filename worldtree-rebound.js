@@ -48,7 +48,7 @@ export function flyingPosition(e,t){
  if(e.phase==='righting')return lerp(shove.end,shove.home,u);
  return e.p;
 }
-export function launchFoe(s,e,face,at,solid,cause,{distance=cause==='weight'?2:4,surface,peers,strong=false}={}){
+export function launchFoe(s,e,face,at,solid,cause,{distance=cause==='weight'?2:4,surface,peers,strong=false,tied=false}={}){
  const [dx,dy]=DIRECTIONS[face],cell=round(at);
  let end=cell,wall=null,bank=null;
  for(let i=1;i<=distance;i++){
@@ -68,7 +68,7 @@ export function launchFoe(s,e,face,at,solid,cause,{distance=cause==='weight'?2:4
  e.shove={from:{...at},end,home:{...end},face,wall,bank,cause,peers,touched:new Set()};
  e.phase='tumble';e.since=s.clock;e.until=s.clock+.12+.069*Math.hypot(end.x-at.x,end.y-at.y);
  e.tip=null;e.targets=[];e.connected=true;e.hitAt=s.clock;e.hitFace=face;
- s.events.push({type:'rebound',at:{...at},face,cause,t:s.clock,...(strong?{gust:true}:{})});
+ s.events.push({type:'rebound',at:{...at},face,cause,t:s.clock,...(strong?{gust:true}:{}),...(tied?{tied:true}:{})});
 }
 function bodyContact(a,b,p,q){
  // Closest approach of two moving bodies over this tick, including a long frame.

@@ -57,12 +57,29 @@ function* landings(home,dx,dy,radius){
   }
  }
 }
+// Reeling a Bow launch or staff counter early trades the pending ground
+// impact for control. Once landed, respect the impact's real protection.
+export function canReel(e){
+ const r=e.shove;
+ return e.hp>0&&!e.sentry&&!e.guardian&&!e.warden&&r&&!r.bank&&!r.tied&&
+  (r.cause==='bow'||r.cause==='staff')&&(e.phase==='tumble'||e.phase==='stun'&&e.hurtAt===e.since);
+}
+// The runner may still be passing underneath a short throw when X is
+// pressed. Give the outgoing body time to clear her feet before routing
+// a line. It is still moving and can collide or be defeated on the way.
+export function reelAt(s){
+ let at=s.clock;
+ for(const e of s.foes)if(canReel(e)&&e.phase==='tumble'){
+  at=Math.max(at,Math.min(e.since+.13,e.until));
+ }
+ return at;
+}
 export function castHook(s,solid,loc){
  if(s.hook||s.motion||s.finisher||s.lootRope||s.clock<s.attackReady||s.clock<s.hookReady)return false;
  const home={...s.p},[dx,dy]=DIRECTIONS[s.face],radius=gatherRadius(s),available=new Map();
  for(const e of s.foes){
-  if(!e.hp||e.finishAt||e.guardian||e.sentry||e.warden||e.shove||e.finishReturn||
-     e.phase==='strike'||foeInvulnerable(e,s.clock))continue;
+  if(!e.hp||e.finishAt||e.guardian||e.sentry||e.warden||e.finishReturn||e.phase==='strike')continue;
+  if((e.shove||foeInvulnerable(e,s.clock))&&!(s.dungeons&&canReel(e)))continue;
   const from=loc(e,s.clock);
   if(gap(home,from)>radius||solid(cell(from))||firstCover(home,from,solid))continue;
   if(shieldFaces(e,towards(from.x-home.x,from.y-home.y)))continue;
@@ -87,8 +104,13 @@ export function castHook(s,solid,loc){
  }
  const lines=[...chosen.values()];
  if(!lines.length)return false;
- const start=s.clock,end=start+castTime+.09+Math.max(...lines.map(l=>gap(home,l.from)))*.044;
- s.hook={scene:s.scene,face:s.face,start,end,castTime,home,radius,lines};
+ const start=s.clock,travel=castTime+.09+Math.max(...lines.map(l=>gap(home,l.from)))*.044;
+ let end=start+travel;
+ const reel=new Set();
+ for(const e of chosen.keys())if(e.shove){
+  reel.add(e.id);end=Math.max(end,e.hurtUntil??0);e.shove=null;
+ }
+ s.hook={scene:s.scene,face:s.face,start,end,castTime,home,radius,lines,reel};
  s.hookReady=end+.55;s.gathered=null;
  for(const [e,line] of chosen){
   line.start=start;line.end=end;
@@ -96,7 +118,7 @@ export function castHook(s,solid,loc){
   e.hook=line;e.p=cell(line.from);e.tip=null;e.targets=[];e.connected=true;
   e.phase='snared';e.since=start;e.until=end;
  }
- s.events.push({type:'throwRope',hit:true,hook:true,at:home,to:lines[0].from,t:start});
+ s.events.push({type:'throwRope',hit:true,hook:true,at:home,to:lines[0].from,t:start,...(reel.size?{reel:true}:{})});
  return true;
 }
 
@@ -139,7 +161,7 @@ export function advanceHook(s,solid,loc){
  for(const e of s.foes)if(e.hook){release(s,e,true);targets.set(e.id,e.p);}
  s.hook=null;
  if(s.buffer?.hook)s.buffer.readyAt=s.clock;
- s.gathered={targets,face:h.face,home:h.home,scene:h.scene,until:s.clock+stun};
+ s.gathered={targets,reel:h.reel,face:h.face,home:h.home,scene:h.scene,until:s.clock+stun};
  s.events.push({type:'hookLand',at:h.lines[0].to,face:h.face,count:targets.size,t:s.clock,life:.24});
 }
 

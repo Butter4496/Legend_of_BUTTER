@@ -133,7 +133,7 @@ export function relicBossAction(s,map,action,face,notify,origin=s.p){
  if(b.duel.openUntil>0&&!bossOpen(b,s.clock))return false;
  if(b.id==='sword'&&b.phase==='leap'&&melee)return false;
  if(bossOpen(b,s.clock)){
-  if(!melee||!staffReach(origin,at,face,p=>!floor(map,p)))return false;
+  if(!melee||s.melee?.lit!==b.id&&!staffReach(origin,at,face,p=>!floor(map,p)))return false;
   if(action==='staff')return hit(s,b,1,at,notify,face);
   deflect(s,b,at);return true;
  }

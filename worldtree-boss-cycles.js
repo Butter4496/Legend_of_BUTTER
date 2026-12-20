@@ -1,3 +1,4 @@
+import {lightReturn} from './worldtree-treasure-links.js?v=links391';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 // Seven encounters share three seals. The last quarter of each seal is
 // reserved for an exposed hit. Keep integer checkpoints for older saves.
@@ -47,6 +48,7 @@ export function openBossDuel(s,b){
  if(bossOpen(b,s.clock)||b.phase==='reform'||!b.hp)return false;
  Object.assign(b.duel,{saved:true,level:bossLevel(b),openUntil:s.clock+OPEN_SECONDS,reformUntil:0});
  b.phase='stun';b.since=s.clock;b.until=b.duel.openUntil;
+ if((b.id==='uros'||b.id==='crown')&&b.duel.returns)lightReturn(s,b,true);
  b.shots=[];b.hazards=[];b.marks=[];b.wave=null;b.followShot=null;b.plan=null;
  s.revision++;s.events.push({type:'bossOpen',id:id(b),at:{...b.p},t:s.clock,life:OPEN_SECONDS,level:bossLevel(b)});
  return true;
@@ -55,6 +57,7 @@ export function reformBossDuel(s,b){
  // A timeout preserves chip damage. A completed segment starts at full guard.
  if(b.duel.level!==bossLevel(b))b.duel.quarters=0;
  Object.assign(b.duel,{saved:true,level:bossLevel(b),openUntil:0,returns:0,bound:false,reformUntil:s.clock+REFORM_SECONDS});
+ if(s.gleam?.boss)s.gleam=null;
  b.phase='reform';b.since=s.clock;b.until=b.duel.reformUntil;
  b.shots=[];b.hazards=[];b.marks=[];b.wave=null;b.followShot=null;b.plan=null;
  b.broken=0;b.baited=false;b.tied=null;b.chain=0;b.guardReady=false;

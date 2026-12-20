@@ -1,3 +1,5 @@
+import {canReel} from './worldtree-rope-combat.js?v=gather341';
+import {windOpening,shadowTarget,tiedReach} from './worldtree-treasure-links.js?v=links391';
 import {beginGauntlet,settleGauntlet} from './worldtree-gauntlet.js?v=duels390';
 import {gauntletPanel} from './worldtree-gauntlet-panel.js?v=duels390';
 import {startWatch,turnWatch,watchTempo,advanceWatch,finishWatch} from './worldtree-bread-watch.js?v=watch390';
@@ -38,7 +40,7 @@ import {journalEntry} from './worldtree-itinerary.js?v=bounce356';
 import {practiceIndex,chapterIllustration} from './worldtree-notebook.js?v=vault360';
 import {mapBook} from './worldtree-map-book.js?v=vault360';
 import {supplyPlaces} from './worldtree-resupply.js?v=bounce356';
-import {SAVE,game,loadCampaign,progress,takeOuting,position,pressDirection,tick,use,groundRush,quickBowState,quickBow,interact,nearby,pressAttack,primaryWeapon,toggleLantern,pressSling,slingInput,canAim,aimedShot,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=vault360';
+import {SAVE,game,loadCampaign,lightAim,veilLane,progress,takeOuting,position,pressDirection,tick,use,groundRush,quickBowState,quickBow,interact,nearby,pressAttack,primaryWeapon,toggleLantern,pressSling,slingInput,canAim,aimedShot,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=vault360';
 import {bindAim} from './worldtree-aim.js?v=aim390';
 import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-world.js?v=gather341';
 import {createArtLibrary,renderer,atlas,regionStamp,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=vault360';
@@ -450,9 +452,15 @@ function refresh(){
  const answering=counterReady(s)&&!queuedHit&&!s.worn&&!s.hook&&!s.finisher&&!s.glide&&!s.dashLeft&&
   !s.motion?.dash&&!s.motion?.exit&&s.clock+1e-8>=s.attackReady;
  const sliding=s.buffer?.combat&&s.dodge&&s.clock<s.dodge.start+DODGE.landing;
- const chase=s.hook?(s.buffer?.hook?'예약':'연계'):s.worn&&s.dungeons&&!s.relicBoss&&!s.uros?'기습 ×2':
-  answering?'반격':queuedHit&&!sliding?'예약':groundRush(s)?'연계':s.melee?.pursuit&&!s.melee.hit?'추격':'';
- const label=(answering?'반격':weapon==='sword'?'이프리트의 검 내려찍기':'지팡이 휘두르기')+' · Z';
+ const bound=s.gathered?.until>s.clock&&s.gathered.home.x===s.p.x&&s.gathered.home.y===s.p.y&&s.gathered.face===s.face;
+ const pulled=tool==='rope'&&(s.hook||bound);
+ const tied=s.dashTargets?.size&&s.foes.some(e=>e.hp&&e.shove&&s.dashTargets.get(e.id)===e.shove&&tiedReach(s,e.shove,s.face));
+ const wind=!s.motion&&s.dashTargets?.size&&s.foes.some(e=>windOpening(s,e,s.face));
+ const combo=s.gleam&&lightAim(s)?'빛반격':shadowTarget(s)?'기습 ×2':tied?'몰아베기':pulled?'모아치기':wind?'추격':'';
+ const nextHit=combo||(s.worn&&s.dungeons&&!s.relicBoss&&!s.uros?'기습 ×2':
+  answering?'반격':groundRush(s)?'연계':s.melee?.pursuit&&!s.melee.hit?'추격':'');
+ const chase=queuedHit&&!sliding?'예약':nextHit;
+ const label=(combo||(answering?'반격':weapon==='sword'?'이프리트의 검 내려찍기':'지팡이 휘두르기'))+' · Z';
  set('thumbAttackHint',chase);
  for(const id of ['attack','thumbAttack']){
   const b=$(id);
@@ -467,13 +475,15 @@ function refresh(){
  if(dashCaption.textContent!==bowCaption)dashCaption.textContent=bowCaption;
  const finishReady=!slab&&s.foes.some(e=>e.hp===1&&finisherBearing(s,e,foePosition(e,s.clock))==='aligned');
  const canBend=s.upgrades.has('bow')&&s.motion?.dash&&!s.motion.impact&&!s.dashAirborne&&!s.dashBendUsed&&s.dashLeft>0;
- set('thumbDashHint',dash.kind==='queued'?'예약':dash.remaining?((Math.ceil(dash.remaining*10)/10).toFixed(1)+'초'):canBend?'방향 꺾기':dash.kind==='active'?'이동 중':slab?'밀기':finishReady?'내려찍기':'');
+ const linkDash=!slab&&dash.kind==='ready'?(pulled?'밀기':veilLane(s)?'뒤잡기':''):'';
+ set('thumbDashHint',linkDash||(dash.kind==='queued'?'예약':dash.remaining?((Math.ceil(dash.remaining*10)/10).toFixed(1)+'초'):canBend?'방향 꺾기':dash.kind==='active'?'이동 중':slab?'밀기':finishReady?'내려찍기':''));
  for(const id of ['dash','thumbDash']){
   const control=$(id);reflect(control,'hidden',!has(s,'bow'));reflect(control,'disabled',false);
   reflect(control.dataset,'refined',String(s.upgrades.has('bow')));reflect(control.dataset,'state',dash.kind);
   recoveryRim(control,dash.remaining,dashRecovery(s));
   const action=['ready','step'].includes(dash.kind)?(slab?'돌판 밀기':'총 돌진'):slab&&dash.kind==='queued'?'돌판 밀기 예약':dash.label;
-  const label=(finishReady?'내려찍기 가능':action)+(dash.remaining?' · '+dash.remaining.toFixed(1)+'초':'')+(!slab&&dash.kind==='ready'&&!finishReady?' · 접촉 타격 · 마무리 표시의 적은 내려찍기':'')+(!slab&&s.upgrades.has('bow')?' · 강한 밀치기 · 지상 돌진 중 방향키로 한 번 꺾기':'')+' · V / LT';
+  reflect(control.dataset,'link',linkDash);
+  const label=(linkDash||(finishReady?'내려찍기 가능':action))+(dash.remaining?' · '+dash.remaining.toFixed(1)+'초':'')+(!slab&&dash.kind==='ready'&&!finishReady?' · 접촉 타격 · 마무리 표시의 적은 내려찍기':'')+(!slab&&s.upgrades.has('bow')?' · 강한 밀치기 · 지상 돌진 중 방향키로 한 번 꺾기':'')+' · V / LT';
   if(control.title!==label){control.title=label;control.setAttribute('aria-label',label);}
  }
  const sling=slingInput(s),reload=sling.wait,reloading=reload>0;
@@ -580,7 +590,9 @@ function refresh(){
   else if(control.getAttribute('aria-pressed')!==String(toggle))control.setAttribute('aria-pressed',String(toggle));
  }
  const touchTool=$('thumbUse'),canChoose=s.owned.length>1;
- const caption=touchTool.querySelector('span'),touchCaption=toolNames[!dropYarn&&tool]??'도구';
+ const reeling=tool==='rope'&&s.dungeons&&!s.tether&&!s.hook&&s.clock>=(s.hookReady??0)&&s.foes.some(canReel);
+ const caption=touchTool.querySelector('span'),touchCaption=reeling?'회수':toolNames[!dropYarn&&tool]??'도구';
+ for(const id of ['use','thumbUse'])reflect($(id).dataset,'reel',reeling?'ready':'');
  if(caption.textContent!==touchCaption)caption.textContent=touchCaption;
  const touchLabel=isLamp?toolDescription+' · 탭해서 '+(s.lanternOn?'끄기':'켜기'):dropYarn?toolDescription:toolDescription?toolDescription+' 사용':'보물 사용';
  describeControl(touchTool,touchLabel+(canChoose?' · 길게 누르거나 위로 밀어 보물 선택':''));
@@ -924,7 +936,8 @@ const pad=document.querySelector('.pad');
 touchControls=bindTouchControls(pad,document.querySelector('.thumb'),{
  direction:begin,attack:beginAttack,action:act,capture:id=>captured.add(id),
  canChooseTools:()=>ready&&!travel.active&&s.owned.length>1,
- chainTool:()=>{
+ chainTool:next=>{
+  if(next==='dash'&&!has(s,'bow'))return;
   const tool=relicUseTool(s);
   if(!s.thread&&!s.relicBoss&&!s.uros&&(tool==='rope'&&!s.tether||tool==='shroud'&&!s.worn))act('use');
  },
@@ -1081,7 +1094,10 @@ function loop(now){
     else if(e.type==='shakeTree')slingSound('wood');
     else if(e.type==='chime')ropeSound('chime');
     else if(e.type==='catchReady')slingSound('ready');
-    else if(e.type==='rebound')slingSound('rebound');
+    else if(e.type==='rebound'&&!e.tied)slingSound('rebound');
+    else if(e.type==='lightStrike')glassSound('splitGlass');
+    else if(e.type==='ropeDrive')ropeSound('knot');
+    else if(e.type==='veilPass')clothSound('turnLine');
     else if(e.type==='dodgeSlip')combatSound('dodgeSlip');
     else if(e.type==='sluiceSeal')unlockSound();
     else if(e.type==='breakBarrier')mineSound('boards');

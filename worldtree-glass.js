@@ -17,7 +17,9 @@ export function splitRailRay(ray,beforeX,x,row){
 }
 export function finishReflection(s,{keepHeld=false}={}){
  if(!s.focus)return;
- s.focus=false;s.buffer=null;s.turn=null;
+ s.focus=false;
+ if(!keepHeld||!s.buffer?.light)s.buffer=null;
+ s.turn=null;
  s.events.push({type:'crownRest',at:{...s.p},t:s.clock,life:.35,...(keepHeld?{keepHeld:true}:{})});
 }
 export function gardenGlass(data,owned,glass){

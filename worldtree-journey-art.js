@@ -75,10 +75,13 @@ import {swingMotion} from './worldtree-swing-motion.js?v=swing369';
 import {frames,hands} from './worldtree-butter-model.js?v=bounce356';
 import {bladeTrail,staffExtension} from './worldtree-combat-fx.js?v=secrets194b';
 import {towards} from './worldtree-facing.js?v=turn11';
-import {position,gait,gateOpen,exitLocked,has,activeProp,DOOR_SECONDS,DASH_TILES,slingSight} from './worldtree-journey.js?v=vault360';
+import {lightAim,position,gait,gateOpen,exitLocked,has,activeProp,DOOR_SECONDS,DASH_TILES,slingSight} from './worldtree-journey.js?v=vault360';
 import {SCENES,ATLAS,CONNECTIONS,TREASURES,SLUICES,roadKey} from './worldtree-journey-world.js?v=gather341';
 import {riverScene,riverFloor,lakeBeyond,riverDoor,riverUnder,groove,riverProp,stonePosition,stoneArt,fieldFoe,warnTiles} from './worldtree-river-art.js?v=bounce356';
 import {restMarker,restEffect} from './worldtree-rest-art.js?v=gather341';
+import {carriedLight,strikeLight} from './worldtree-crown-fx.js?v=ink368';
+import {shadowTarget} from './worldtree-treasure-links.js?v=links391';
+import {hitch} from './worldtree-tether-art.js?v=ink368';
 import {foePosition,prizeFor,slingOpening} from './worldtree-journey-combat.js?v=gather341';
 import {screenDensity,worldSurface,uiSurface,WORLD_CACHE_BUDGET} from './worldtree-render-density.js?v=quality314';
 import {CROWN_TRIAL} from './worldtree-secret-fields.js?v=secrets313';
@@ -265,9 +268,10 @@ function butter(c,s,art,p,quiet,offered,flight,props,cart,foreground){
  const [aimX,aimY]=DIRECTIONS[face],kick=shooting?slingRecoil(age)*(quiet?.25:1):0;
  const ground=groundPixel(p),air=leapHeight(s,p)+(flight?.lift??0),x=ground.x-aimX*kick,y=ground.y+HERO_PLANT-aimY*kick-air;
  const dh=s.motion?.dash;
+ const veiled=!!s.veilRush&&(dh&&!s.motion.impact&&!s.motion.exit||!!shadowTarget(s));
  if(dh&&!s.motion.recoil){
   const phase=(DASH_TILES-1-s.dashLeft+(s.clock-s.motion.start)/s.motion.duration)/DASH_TILES;
-  rushWake(c,x,y,s.motion.face,phase,quiet);
+  rushWake(c,x,y,s.motion.face,phase,quiet,veiled);
  }
  heroGroundShadow(c,ground.x,ground.y,s.finisher?finisherPose(s.finisher,s.clock).lift+air:air+(planted?0:slip?.lift??0));
  if(slip)dodgeWake(c,ground.x,ground.y,slip,quiet);
@@ -283,7 +287,7 @@ function butter(c,s,art,p,quiet,offered,flight,props,cart,foreground){
  options.expression=butterExpression(s,{offered,action:swing||shooting||casting,moving:stride.moving});
  // Fade the whole pose once, including the item and facial layer. A steady
  // silhouette under the hood stays visible even during recovery.
- if((s.worn||flight?.unfold)&&s.dungeons)c.globalAlpha*=.79;
+ if((s.worn||flight?.unfold||veiled)&&s.dungeons)c.globalAlpha*=.79;
  else if(s.clock<s.immuneUntil){
   const left=s.immuneUntil-s.clock;
   c.globalAlpha*=1-(quiet?.13:.16+.055*Math.sin(13*left))*Math.min(1,left/.18);
@@ -326,7 +330,7 @@ function butter(c,s,art,p,quiet,offered,flight,props,cart,foreground){
   const at=groundPixel(release.at);
   looseCloth(c,release,at.x,at.y+HERO_PLANT,options.size,quiet);
  }
- const hood=!offered&&!shooting&&!release&&wearingHood(s)?hoodedArt(art):null;
+ const hood=!offered&&!shooting&&!release&&(veiled||wearingHood(s))?hoodedArt(art):null;
  const special=!offered&&!shooting&&combatCell(s,!!(keyed&&swing?.sequence?.counter&&art.passing&&art.stroke));
  const shield=keyed&&swing&&special?.action==='guard'&&art.passing&&art.stroke;
  if(special&&!shield){
@@ -582,8 +586,14 @@ export function renderer(canvas,art){
      }
      return;
     }
-    if(e.phase==='tumble'){c.save();tumblePose(c,e,where,s.clock,quiet);fieldFoe(c,s,art,e,quiet);c.restore();}
-    else top=fieldFoe(c,s,art,e,quiet);
+    const flying=e.phase==='tumble';
+    if(flying){c.save();tumblePose(c,e,where,s.clock,quiet);}
+    const head=fieldFoe(c,s,art,e,quiet);
+    if(e.hp&&e.shove?.tied&&s.clock<e.shove.tied.until&&
+       (s.dashTargets?.get(e.id)===e.shove||s.melee?.pursuit?.get(e.id)===e.shove&&!s.melee.hit)){
+     const at=groundPixel(where);hitch(c,at.x,at.y-(e.kind==='drone'?22:11),9.5,true);
+    }
+    if(flying)c.restore();else top=head;
     if(e.hp&&Number.isFinite(top))foeMarks.push({e,where,top});
     if(Number.isFinite(top)&&staffCounterCue(e,s.clock))catchMark(c,where,top,p);
     else awarenessMark(c,s,e,where,top,quiet,p);
@@ -618,11 +628,14 @@ export function renderer(canvas,art){
   secretOver(c,s,quiet,art,treasureAt,flight);courtLight(c,s,p,quiet);pharmacyEffects(c,s,art,p,quiet);
   overhangingLeaves(c,art,ground,p);
   packEffects(c,s,quiet);patrolEffects(c,s,quiet);lineInHand(c,s,p,quiet,art.butterLayout.design,ropePalm);shroudOver(c,s,p,quiet);facetLight(c,s,p,quiet);if(rootScene(s.scene))rootOver(c,s,quiet,p,ropePalm);
+  const gleam=s.gleam??(!s.melee?.hit&&s.melee?.light),aim=s.melee?.face??s.face;
+  if(gleam&&!s.motion?.dash&&lightAim(s,gleam,aim))carriedLight(c,p,aim,s.clock-gleam.start,gleam.until-s.clock,quiet);
   const picked=s.events.findLast(e=>e.type==='coin'||e.type==='supplyPickup'||e.type==='weigh');
   const response=s.events.findLast(bossContact);
   let avoided;
   for(const e of s.events){
    const age=s.clock-e.t;
+   if(e.type==='lightStrike')strikeLight(c,e,age,quiet);
    if(e.type==='dodgeSlip'&&e.t===s.dodge?.hit)avoided=e;
    if(e.type==='restHeal')restEffect(c,s,e,quiet);
    if(e.type==='foeDown'&&e.surface==='water'){splash(c,e,age,quiet);continue;}

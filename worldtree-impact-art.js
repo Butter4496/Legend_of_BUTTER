@@ -97,7 +97,8 @@ function hullPoint(event,quiet,foes){
 }
 // Two feather edges converge at the heel and trail the real dash direction.
 // Progress is continuous across all tiles of the dash (including a turn).
-export function rushWake(c,x,y,face,phase,quiet){
+export function rushWake(c,x,y,face,phase,quiet,veiled=false){
+ const colors=veiled?plum:mint;
  const [dx,dy]=DIRECTIONS[face],u=cap(phase);
  const length=quiet?21:22+20*Math.sin(u*Math.PI);
  c.save();c.translate(x,y-10);c.rotate(Math.atan2(dy,dx));
@@ -108,9 +109,9 @@ export function rushWake(c,x,y,face,phase,quiet){
   c.beginPath();c.moveTo(-3,5);
   c.quadraticCurveTo(-13,14,end,9);
   c.quadraticCurveTo(end*.46,9,-6,2);
-  c.fillStyle=mint[1];c.fill();c.lineJoin='round';c.strokeStyle='#45777bc9';c.lineWidth=.8;c.stroke();
+  c.fillStyle=colors[1];c.fill();c.lineJoin='round';c.strokeStyle=veiled?colors[0]:'#45777bc9';c.lineWidth=.8;c.stroke();
   c.beginPath();c.moveTo(-6,6);c.quadraticCurveTo(-15,11,end,9);
-  c.quadraticCurveTo(-15,9,-6,4);c.fillStyle=mint[2];c.fill();
+  c.quadraticCurveTo(-15,9,-6,4);c.fillStyle=colors[2];c.fill();
   c.restore();
  }
  c.restore();
@@ -137,10 +138,22 @@ export function foeImpact(c,event,age,quiet=false,foes=null){
  const x=(event.at.x+.5)*T,feet=(event.at.y+.88)*T;
  const linked=event.ambush||event.linked||event.hooked;
  const heavy=!!(finish||linked||event.cause==='sword'||event.power>1);
- const colors=event.ambush?plum:heavy?ember:event.cause==='bow'?mint:honey;
+ const colors=event.wind?mint:event.ambush?plum:heavy?ember:event.cause==='bow'?mint:honey;
  if(down||finish)settle(c,x,feet,unit(age/(finish?.4:.34)),quiet,finish?22:15,colors);
  if(event.cause==='sling'||event.cause==='collision'||age>=.24)return;
  const hull=finish?null:hullPoint(event,quiet,foes);
  const [dx,dy]=finish?[0,1]:DIRECTIONS[event.face??'down'];
+ if(event.wind&&age<.20){
+  // The bow wake narrows to the landing. Leave the weapon and centre of
+  // the body clear instead of painting another impact over the same hit.
+  const span=T*Math.hypot(event.at.x-event.from.x,event.at.y-event.from.y)-27;
+  const d=quiet?span:span*(1-(age/.20)**2);
+  c.save();c.translate(x-dx*9,feet-15-dy*9);c.rotate(Math.atan2(dy,dx));
+  c.globalAlpha*=unit(1.4-age*7);
+  c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(-d*.45,-9,-d,0);
+  c.quadraticCurveTo(-d*.4,1,0,0);wash(c,mint[1],mint[0],.73);
+  c.beginPath();c.moveTo(-4,-1);c.quadraticCurveTo(-d*.45,-5,-d*.9,0);wash(c,null,mint[2],1.17);
+  c.restore();
+ }
  strike(c,hull?.x??x-dx*7,hull?.y??feet-16-dy*5,dx,dy,age/.24,quiet,colors,heavy);
 }

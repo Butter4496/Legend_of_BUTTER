@@ -1,5 +1,6 @@
 import {dodgeContact} from './worldtree-dodge.js?v=tempo385';
 import {charmStrike,countSweet,rewardCounter} from './worldtree-charms.js?v=bag390';
+import {driveCatch,passBehind,lightReturn,windDistance} from './worldtree-treasure-links.js?v=links391';
 import {hookedPosition} from './worldtree-rope-combat.js?v=gather341';
 import {paired} from './worldtree-cargo.js?v=lane336';
 import {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
@@ -142,7 +143,7 @@ export function foePosition(e,time){
  if(e.finishAt)return e.finishAt;
  if(e.finishReturn)return mix(e.finishReturn.from,e.finishReturn.to,unit((time-e.since)/(e.until-e.since)));
  const flying=flyingPosition(e,time);if(flying)return flying;
- if(e.brake&&e.phase==='resting'&&e.brake.start===e.since&&time<e.since+.10){
+ if(e.brake&&(e.phase==='resting'||e.phase==='stun')&&e.brake.start===e.since&&time<e.since+.10){
   return mix(e.brake.from,e.p,1-(1-unit((time-e.since)/.10))**2);
  }
  const u=unit((time-e.since)/(e.until-e.since));
@@ -335,6 +336,10 @@ export function hurtFoe(s,e,power,face=s.face,cause='sword',source=s.p){
  const melee=cause==='staff'||cause==='sword';
  const ambush=melee&&s.melee?.ambush?.has(e.id);
  const hooked=melee&&s.melee?.hookStrike?.has(e.id);
+ const wind=melee&&s.melee?.wind?.has(e.id);
+ if(wind)power=1;
+ const combo=!melee?null:s.melee?.lit===e.id?'light':wind?'wind':ambush&&s.melee.behind===e.id?'shade':
+  hooked&&s.melee.reel?.has(e.id)?'reel':hooked&&linked&&e.shove?.tied?'drive':null;
  if(ambush){power*=SHROUD_AMBUSH.power;delete s.melee.ambush;}
  const knot=charmStrike(s,e,cause);
  if(knot)power++;
@@ -344,7 +349,8 @@ export function hurtFoe(s,e,power,face=s.face,cause='sword',source=s.p){
  if(linked)s.melee.linkTargets.delete(e.id);
  if((e.guardian||e.warden)&&e.hp>0)s.revision++;
  const bank=cause==='collision'&&e.shove?.bank;
- s.events.push({type:e.hp?'foeHit':'foeDown',id:e.id,cause,face,power,at,t:s.clock,...(knot?{knot:true}:{}),...(linked?{linked:true}:{}),...(ambush?{ambush:true}:{}),...(hooked?{hooked:true}:{}),...(bank?{surface:'water',life:.74}:{})});
+ if(combo==='light')s.events.push({type:'lightStrike',from:{...source},at:{...at},face,t:s.clock,life:.29});
+ s.events.push({type:e.hp?'foeHit':'foeDown',id:e.id,cause,face,power,at,t:s.clock,...(combo?{combo}:{}),...(knot?{knot:true}:{}),...(linked?{linked:true}:{}),...(ambush?{ambush:true}:{}),...(hooked?{hooked:true}:{}),...(wind?{wind:true,from:{...source}}:{}),...(bank?{surface:'water',life:.74}:{})});
  if(!e.hp){
   if(e.healing){s.events.push({type:'cutBead',at:{...at},t:s.clock});e.healing=null;}
   if(bank)e.sunk=true;
@@ -453,6 +459,11 @@ function fieldHit(s,hero,fall,kind,from){
 // resolver: same bounded group, damage, shields, counter and hurt protection.
 function resolveDashContact(s,contact,fromHero,toHero,obstacle,t0,surface,landing=false){
  const m=s.motion;
+ if(!landing&&s.veilRush&&!s.dashAirborne){
+  if(passBehind(s,contact,obstacle,foePosition))return toHero;
+  s.veilRush=null;
+ }
+ if(!landing&&m.tiedTargets&&driveCatch(s,contact,obstacle,foePosition,surface))return s.motion===m?toHero:contact.hero;
  if(finishDashContact(s,fromHero,toHero,foePosition,obstacle,t0,contact))return s.finisher.from;
  const atContact=other=>mix(foePosition(other,t0),foePosition(other,s.clock),contact.u);
  const group=impactGroup(s,contact.target,contact.at,atContact,s.clock,obstacle);
@@ -570,7 +581,8 @@ function returnedPulseHit(s,at,shot,time,solid){
   if(!e.hp||e.finishAt)continue;
   const p=foePosition(e,time);
   if(Math.hypot(p.x-at.x,p.y-at.y)<.60&&!firstCover(at,p,solid)){
-   const before=e.hp;hurtFoe(s,e,1,shot.face,'crown',shot.from);damaged||=e.hp<before;
+   const before=e.hp;hurtFoe(s,e,1,shot.face,'crown',shot.from);
+   if(e.hp<before){damaged=true;lightReturn(s,e);}
   }
  }
  // Finish only this successful counter, never a newer raise/turn or an
@@ -586,14 +598,20 @@ function meleeOrder(s,origin){
 }
 // A gathered sweep reaches only the bodies still stunned on their assigned
 // tiles. Do not widen ordinary swings or let a closing gate be struck through.
-function gatheredContact(s,e,origin,at,solid){
+function linkedContact(s,e,origin,at,solid){
+ const swing=s.melee;
+ if(swing?.lit===e.id)return true;
+ if(s.dungeons&&swing?.pursuit&&e.shove&&!e.shove.tied&&allowsMeleeFollow(s,e,swing.weapon)&&
+    windDistance(origin,at,swing.face)>1&&!firstCover(origin,at,solid)){
+  (swing.wind??=new Set()).add(e.id);return true;
+ }
  const spot=s.melee?.hookStrike?.get(e.id);
  return spot&&e.phase==='stun'&&same(spot,at)&&!firstCover(origin,at,solid);
 }
 export function swordStrike(s,front,face=s.face,solid=()=>false){
  const targets=meleeOrder(s,s.p).filter(e=>{
   const at=foePosition(e,s.clock);
-  return e.hp&&(dist(at,front)<.8||gatheredContact(s,e,s.p,at,solid));
+  return e.hp&&(dist(at,front)<.8||linkedContact(s,e,s.p,at,solid));
  });
  for(const e of targets)hurtFoe(s,e,2,face,'sword',s.p);
  return targets.length>0;
@@ -601,7 +619,7 @@ export function swordStrike(s,front,face=s.face,solid=()=>false){
 export function swordCleave(s,origin,face,solid){
  for(const e of meleeOrder(s,origin)){
   const at=foePosition(e,s.clock);
-  if(e.hp&&(staffReach(origin,at,face,solid,1.18)||gatheredContact(s,e,origin,at,solid)))hurtFoe(s,e,2,face,'sword',origin);
+  if(e.hp&&(staffReach(origin,at,face,solid,1.18)||linkedContact(s,e,origin,at,solid)))hurtFoe(s,e,2,face,'sword',origin);
  }
 }
 export function staffStrike(s,origin,face,solid,contacts=null){
@@ -609,7 +627,7 @@ export function staffStrike(s,origin,face,solid,contacts=null){
  const swing=s.melee,ambush=swing?.ambush;
  for(const e of meleeOrder(s,origin)){
   const at=foePosition(e,s.clock);
-  if(!e.hp||contacts?.has(e.id)||!(staffReach(origin,at,face,solid,staffScale(s))||gatheredContact(s,e,origin,at,solid)))continue;
+  if(!e.hp||contacts?.has(e.id)||!(staffReach(origin,at,face,solid,staffScale(s))||linkedContact(s,e,origin,at,solid)))continue;
   contacts?.add(e.id);
   hit=true;
   if(foeInvulnerable(e,s.clock)&&!allowsMeleeFollow(s,e,'staff')){recoveringContact(s,e,at,face);continue;}

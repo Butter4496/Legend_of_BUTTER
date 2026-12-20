@@ -167,3 +167,23 @@ export function mirrorBeam(c,ray,time,quiet){
  }
  c.restore();
 }
+
+// The same cut gem that caught the shot sits just outside Butter's
+// silhouette. Draw its path only on the actual weapon contact.
+export function carriedLight(c,p,face,age,left,quiet){
+ if(left<=0)return;
+ const [x,y]=facetPoint(p,face),k=quiet?1:out(age/.1),r=3.8+k*1.35;
+ c.save();c.globalAlpha*=unit(left/.17);
+ glass(c,x,y,honey,r);
+ if(!quiet)glint(c,x+4,y-4,2.4+.45*Math.sin(age*12),honey);
+ c.restore();
+}
+export function strikeLight(c,e,age,quiet){
+ if(age<0||age>=e.life)return;
+ const [x,y]=center(e.from),[u,v]=center(e.at),a=y-8,b=v-(e.boss?13:9);
+ const dx=u-x,dy=b-a,d=Math.hypot(dx,dy),t=age/e.life;
+ c.save();c.globalAlpha*=unit(1.6-1.8*t);
+ if(d>25)ribbon(c,u,b,dx,dy,(d-22)*(quiet?1:1-t*t),honey,quiet);
+ glint(c,u,b,quiet?6:9-4*t,honey,.16);
+ c.restore();
+}

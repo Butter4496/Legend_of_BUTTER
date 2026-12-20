@@ -2,7 +2,8 @@ import {foeInvulnerable} from './worldtree-foe-hurt.js?v=combat201';
 import {DODGE,dodgeContact,counterReady} from './worldtree-dodge.js?v=tempo385';
 import {fieldNote,clockNote} from './worldtree-field-notes.js?v=journal367';
 import {restoreExpedition,equipmentLock,wheelBarrier,briars,behindThicket,fireflower,bloom} from './worldtree-expedition.js?v=grove367';
-import {castHook,cancelHook,advanceHook,takeGathered} from './worldtree-rope-combat.js?v=gather341';
+import {windOpening,tiedReach,tiedSweep,landBehind,shadowTarget,canSlipPast,lightReturning,lightTarget} from './worldtree-treasure-links.js?v=links391';
+import {castHook,cancelHook,advanceHook,takeGathered,canReel,reelAt} from './worldtree-rope-combat.js?v=gather341';
 import {resumeRelay} from './worldtree-relic-relay.js?v=var330';
 import {packCargo,shearBriar,restoreCargo,cargoAt,cargoSolid,cargoPrompt,cargoHint,resetBox,pushBox,pouch,paired,west,east,mill,millApple} from './worldtree-cargo.js?v=lane336';
 import {restoreOrchard,packOrchard,fruitTrees,shakeTree,eatApple} from './worldtree-orchard.js?v=lane336';
@@ -116,7 +117,11 @@ export function progress(s){
  // its settled latch; live geometry still waits for the original PIN_FALL.
  const pinReleased=Number.isFinite(s.pinAt),revealed=[...s.revealed],urosState=packUros(s);
  if(pinReleased&&!s.revealed.has('entry'))revealed.push('entry');
- return {v:1,...(s.expedition?{expedition:{...s.expedition}}:{}),...packCargo(s.cargo),...(s.dungeons?{dungeons:packDungeons(s.dungeons),...(s.relicBoss?.hp?{relicBossHp:s.relicBoss.hp,relicBossState:packRelicBoss(s)}:{})}:{}),scene:s.scene,checkpoint:{...s.checkpoint},p:{...(s.leap||s.p)},face:s.face,owned:[...s.owned],equipped:s.equipped,previous:s.previous,intro:s.intro,lanternOn:s.lanternOn,litLamps:[...s.litLamps],
+ // A crossing can briefly share a tile with the guard. Until both feet
+ // are clear, a reload must return to the last unoccupied footprint.
+ const crossing=s.veilRush?.home&&!s.veilRush.until;
+ const savedFoot=s.leap||(crossing?s.veilRush.home:s.p);
+ return {v:1,...(s.expedition?{expedition:{...s.expedition}}:{}),...packCargo(s.cargo),...(s.dungeons?{dungeons:packDungeons(s.dungeons),...(s.relicBoss?.hp?{relicBossHp:s.relicBoss.hp,relicBossState:packRelicBoss(s)}:{})}:{}),scene:s.scene,checkpoint:{...s.checkpoint},p:{...savedFoot},face:s.face,owned:[...s.owned],equipped:s.equipped,previous:s.previous,intro:s.intro,lanternOn:s.lanternOn,litLamps:[...s.litLamps],
   upgrades:[...s.upgrades],...packCharms(s),...packWatch(s),...packGauntlet(s),secrets:packSecrets(s.secrets),patrolDown:[...s.patrolDown],...(s.latches.has('main')&&!s.latches.has('practice')?{bridgeFolded:true}:{}),
   ...(s.scene==='watchmere'&&s.foes.some(e=>e.warden&&e.hp>0)?{wardenHp:s.foes.find(e=>e.warden&&e.hp>0).hp}:{}),
   latches:[...s.latches],heard:[...s.heard],seen:[...s.seen],roads:[...s.roads],revealed,trails:packTrails(s.trails),returned:s.returned,archive:{...s.archive},rig:{...s.rig,open:s.rig.open||pinReleased},water:{...s.water},earth:packGeology(s.earth),drying:{...s.drying},witch:packRigging(s.witch),veil:{...s.veil},seams:s.seams.map(path=>path.map(p=>({...p}))),thread:s.thread?.map(p=>({...p}))??null,worn:s.worn,court:{...s.court},root:{...s.root},relief:{...s.relief},battleHp:s.uros?.hp||null,...(urosState?{urosState}:{}),guardianHp:s.scene==='lake'?s.foes.find(e=>e.id===SLUICE_STONE&&e.hp>0)?.hp??null:null,purse:packProvisions(s.purse),...packOrchard(s.orchard),hp:s.hp,cleared:[...s.cleared],...packSupport(s)};
@@ -266,6 +271,9 @@ function finishHandoff(s){
 }
 function releaseTool(s){
  cancelHook(s);
+ if(s.motion?.tiedTargets)delete s.motion.tiedTargets;
+ if(!s.veilRush?.home||s.veilRush.until)s.veilRush=null;
+ if(s.dashTargets?.size)s.dashTargets.clear();
  cancelRopeLoot(s);
  cancelMeleeFollow(s);
  finishHandoff(s);
@@ -377,7 +385,7 @@ function enter(s,door){
  if(validFace(door.arriveFace))s.face=door.arriveFace;
  else if(back)s.face=({up:'down',right:'left',down:'up',left:'right'})[back.face];
  s.doorUntil=first&&door.to==='entry'?s.clock+DOOR_SECONDS:-1;s.flashUntil=0;s.events=[];s.dashLeft=0;s.buffer=null;
- s.sceneChanged=true;s.dodge=null;s.hook=null;s.gathered=null;s.hookReady=0;s.dashTargets=null;s.glide=null;s.turn=null;s.walkEnded=-1;s.tether=null;s.cart=null;s.cartRest=null;s.pending=null;s.leap=null;s.pinAt=null;s.bridgeAt=null;s.inFlight=null;s.shotAt=-5;s.melee=null;s.lastMelee=null;
+ s.sceneChanged=true;s.dodge=null;s.hook=null;s.gathered=null;s.veilRush=null;s.gleam=null;s.hookReady=0;s.dashTargets=null;s.glide=null;s.turn=null;s.walkEnded=-1;s.tether=null;s.cart=null;s.cartRest=null;s.pending=null;s.leap=null;s.pinAt=null;s.bridgeAt=null;s.inFlight=null;s.shotAt=-5;s.melee=null;s.lastMelee=null;
  s.thread=null;resetArchive(s);resetCourt(s);prepareWatch(s);rootEntry(s);enterUros(s);secretEntry(s);
  if(aidSolid(s,s.p)){
   const arrivalMap=SCENES[s.scene],clear=Object.values(DIRECTIONS).map(dir=>shift(s.p,...dir)).find(p=>!blocked(s,p)&&!doorAt(arrivalMap,p));
@@ -532,7 +540,7 @@ function startStep(s,face,dash=false,dismount=false){
   if(s.clock<s.slabTurnUntil)return false;
  }
  if(turnFacet(s,face))return false;
- const map=SCENES[s.scene],next=shift(s.p,...DIRECTIONS[face]),duration=dash?DASH_STEP:WALK_SECONDS*cloakPace(s);
+ const map=SCENES[s.scene],next=shift(s.p,...DIRECTIONS[face]),duration=dash?(s.dashStride??DASH_STEP):WALK_SECONDS*cloakPace(s);
  if(s.face!==face){s.face=face;s.revision++;}
  // On open ground a player can cross a road mouth sideways, then turn out.
  // Take the last half-step to the edge without entering the scenery beyond it.
@@ -580,6 +588,7 @@ function startStep(s,face,dash=false,dismount=false){
  const door=doorAt(map,next);
  if(door&&!door.road&&!door.groundEntry&&door.face!==face){s.dashLeft=0;return false;}
  if(!dash&&(walkBodyInWay(s,s.p,next,duration)||bossWalkBlocked(s,s.p,next,duration)))return false;
+ if(!dash)s.dashTargets?.clear();
  s.motion={from:{...s.p},to:next,face,dash,start:s.clock,duration};return true;
 }
 export function walk(s,face){return startStep(s,face);}
@@ -587,6 +596,7 @@ export function pressDirection(s,face,source){
  if(!validFace(face)||s.intro<PROLOGUE.length)return false;
  if(s.dodge&&!s.dodge.spent)s.dodge.steered=true;
  if(s.buffer?.inspect&&face!==s.buffer.face)forgetContext(s);
+ if(s.buffer?.light)s.buffer=null;
  if(s.melee?.weapon==='sword'&&!s.melee.hit){s.turn={face,source};return true;}
  if(onSlab(s)&&!s.glide&&s.face===face)s.slabTurnUntil=0;
  if(!s.motion&&!s.finisher&&!s.dashLeft)return walk(s,face);
@@ -611,7 +621,8 @@ export function position(s){
 function finishStep(s){
  const m=s.motion,map=SCENES[s.scene];s.motion=null;
  if(m.impact){
-  if(s.buffer?.rush&&!m.rushStop)s.buffer=null;
+  s.veilRush=null;
+  if((s.buffer?.rush||s.buffer?.reel)&&!m.rushStop)s.buffer=null;
   if(m.recoil){if(m.landingReturn)finishLanding(s,s.p);return;}
   const cause=m.dash?'dash':'shoulder';
   if(m.cargo)moveCargo(s,m.impact,m.face,true);
@@ -621,6 +632,8 @@ function finishStep(s){
  }
  if(m.exit){enter(s,m.exit);return;}
  s.p=m.to;s.revision++;
+ if(m.dash)landBehind(s);
+ else s.veilRush=null;
  bendDash(s,m,(p,jumping)=>blocked(s,p,s.clock,jumping));
  if(s.scene==='reedgate'&&!s.witch.ring&&onReedBellCord(s,map))ringReedBell(s,cue);
  if(!m.dash){s.strides=(s.strides+1)%2;s.walkEnded=s.clock;}
@@ -668,12 +681,20 @@ export function bowCrossing(s,from,face){
 }
 function dash(s){
  if(s.clock<s.dashReady)return false;
+ s.dashStride=DASH_STEP;
  if(facesCrossing(s))s.leap={...s.p};
  const ok=startStep(s,s.face,true);
  if(ok){
   s.relicRun={...s.p};
-  s.dashBendUsed=false;s.dashTargets=new Map();
+  s.dashBendUsed=false;s.dashTargets=new Map();s.veilRush=null;
   s.dashAirborne=!!s.leap;
+  if(!s.leap&&s.equipped==='rope'&&s.gathered&&!s.motion.exit&&!s.motion.impact){
+   const row=takeGathered(s,s.face);
+   if(row&&[...row.values()].some(p=>same(p,s.motion.to))){
+    // Move with the bound row instead of overtaking the slower launch.
+    s.motion.tiedTargets=row;s.dashStride=s.motion.duration=.105;
+   }
+  }
   s.dashReady=s.clock+dashRecovery(s);s.dashFace=s.face;s.dashLeft=s.motion.impact ? 0 : DASH_TILES-1;
   event(s,'dash',{at:{...s.p},face:s.face});
  }else{
@@ -715,9 +736,32 @@ export function quickBowState(s){
  return {kind:s.motion?'step':'ready',label:onSlab(s)?'돌판 밀기':'총 돌진',remaining:0};
 }
 export function canQuickBow(s){return ['ready','step'].includes(quickBowState(s).kind);}
+// Preview only the first body in a straight, open lane. The sweep checks
+// the real position and the landing again when the charge actually arrives.
+export function veilLane(s){
+ if(!s.worn||!s.dungeons||s.equipped!=='shroud'||!s.foes.length||s.motion||facesCrossing(s))return false;
+ const dir=DIRECTIONS[s.face],solid=p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p);
+ for(let i=1;i<DASH_TILES;i++){
+  const at=shift(s.p,...dir,i);
+  if(solid(at))return false;
+  for(const e of s.foes)if(e.hp){
+   const pos=foePosition(e,s.clock);
+   if(Math.hypot(at.x-pos.x,at.y-pos.y)<.68)return canSlipPast(s,e,at,s.face,solid,foePosition);
+  }
+ }
+ return false;
+}
 export function quickBow(s,{feedback=false}={}){
  forgetContext(s);
  const state=quickBowState(s),face=s.turn?.face??s.face;
+ if(state.kind==='step'&&(s.buffer?.item==='rope'||s.buffer?.item==='shroud')){
+  s.buffer.thenDash=true;return false;
+ }
+ if(s.hook&&(state.kind==='ready'||state.kind==='waiting'&&state.readyAt<=s.hook.end)){
+  const {end,face}=s.hook;
+  s.buffer={hook:true,dash:true,face,readyAt:end,expiresAt:end+.14,follow:s.buffer?.attack};
+  return false;
+ }
  if(state.kind==='step'||state.kind==='waiting'&&state.queueable){
   s.buffer={dash:true,face,readyAt:state.readyAt??s.clock,expiresAt:(state.readyAt??s.clock)+WALK_SECONDS+.14};s.turn=null;return false;
  }
@@ -725,10 +769,15 @@ export function quickBow(s,{feedback=false}={}){
   if(feedback&&state.kind!=='queued')cue(s,state.label,.8);
   return false;
  }
+ const concealed=s.dungeons&&s.worn&&s.equipped==='shroud';
  cancelHook(s);finishHandoff(s);s.melee=null;s.tether=null;s.focus=false;breakShroud(s);s.buffer=null;
  if(s.face!==face){s.face=face;s.revision++;}s.turn=null;
  // A dedicated ability never changes the selected X treasure or its C history.
  const notice=s.notice,used=launchBow(s);
+ if(concealed&&used&&groundRush(s)&&s.foes.some(e=>e.hp>1)){
+  s.veilRush={start:s.clock};
+  const fold=s.events.findLast(e=>e.type==='veil');if(fold)fold.rushing=true;
+ }
  if(!used&&feedback&&s.notice===notice)cue(s,'앞이 막혀 돌진할 수 없다.',.9);
  return used;
 }
@@ -756,6 +805,12 @@ export function use(s){
  if(s.glide||ridingShelf(s))return false;
  if(layYarn(s,cue))return true;
  if(tool==='sword'&&queueRushAttack(s,tool))return true;
+ if(tool==='rope'&&s.dungeons&&!s.tether&&s.clock>=(s.hookReady??0)&&s.foes.length){
+  if(s.buffer?.dash){s.buffer.thenHook=true;return false;}
+  if(groundRush(s)||!s.motion&&!ropeTarget(s)&&s.clock>=s.castAt+.3&&reelAt(s)>s.clock+1e-8){
+   s.buffer={reel:true,follow:s.buffer?.rush||s.buffer?.follow};return false;
+  }
+ }
  if(s.motion){
   if(!s.motion.dash){
    // The turn before X aims this action. A later turn is still a walking input.
@@ -981,14 +1036,15 @@ function queueRushAttack(s,weapon){
  s.buffer={rush:weapon,expiresAt:Math.max(s.attackReady+.04,s.clock+DASH_TILES*DASH_STEP+.10+DASH_INPUT_BUFFER)};
  return true;
 }
-function pursuitTargets(s,face){
+function pursuitTargets(s,face,late=false){
  if(!s.dashTargets?.size)return null;
  const targets=new Map();
  const [dx,dy]=DIRECTIONS[face];
  for(const e of s.foes){
   const shove=s.dashTargets.get(e.id);
   if(!shove||shove!==e.shove||!e.hp||e.phase!=='tumble'&&e.phase!=='stun')continue;
-  if(shove.end.x===s.p.x+dx&&shove.end.y===s.p.y+dy)targets.set(e.id,shove);
+  const adjacent=!late&&shove.end.x===s.p.x+dx&&shove.end.y===s.p.y+dy;
+  if(shove.tied?tiedReach(s,shove,face):adjacent||windOpening(s,e,face))targets.set(e.id,shove);
  }
  return targets;
 }
@@ -996,6 +1052,12 @@ function pursuitTargets(s,face){
 // Record one press, never a repeating source, and leave movement independent.
 export function pressAttack(s,assist=false){
  const weapon=primaryWeapon(s);
+ // A fast reply as the reflected shot flies waits for the actual return.
+ // A missed shot still gets a normal swing. Moving or dodging cancels it.
+ if(!s.motion&&!s.melee&&!s.buffer&&!s.finisher&&!s.turn&&s.clock>=s.attackReady&&
+    s.clock>=s.recoveryUntil&&lightReturning(s)){
+  s.buffer={combat:weapon,face:s.face,light:true,readyAt:s.clock+.62};return true;
+ }
  const switching=s.shotAt>=0&&s.clock-s.shotAt<STAFF.recovery||s.dodge&&s.clock-s.dodge.start<DODGE.landing;
  if(switching&&!s.buffer&&!s.melee&&s.clock<s.attackReady&&
     has(s,'staff')&&!s.motion?.dash&&!s.motion?.exit&&!s.dashLeft&&!s.glide&&!s.hook&&!s.finisher&&s.clock>=s.recoveryUntil){
@@ -1040,13 +1102,13 @@ function faceThreat(s,weapon){
 export function attack(s,weapon=primaryWeapon(s),answer=false){
  forgetContext(s);
  if(!has(s,'staff')||s.intro<PROLOGUE.length||s.clock<s.recoveryUntil||s.glide||s.finisher)return false;
- if(s.motion&&!s.motion.dash&&(s.buffer?.item==='rope'||s.buffer?.item==='shroud')){
+ if(s.buffer?.reel||s.motion&&!s.motion.dash&&(s.buffer?.item==='rope'||s.buffer?.item==='shroud')){
   s.buffer.follow=weapon;return true;
  }
+ if(queueRushAttack(s,weapon))return true;
  if(s.hook){
   s.buffer={hook:true,attack:weapon,face:s.hook.face,readyAt:s.hook.end};return true;
  }
- if(queueRushAttack(s,weapon))return true;
  if(s.motion?.dash||s.dashLeft)return false;
  if(s.clock+1e-8<meleeReady(s,weapon,s.turn?.face??s.face)){
   const follow=requestMeleeFollow(s,weapon,s.turn?.face??s.face);
@@ -1080,8 +1142,10 @@ function counterFace(s,weapon,face){
  s.face=next;s.revision++;
  return next;
 }
-function primarySwing(s,weapon,face,pursuit=null){
- const fromShroud=s.worn,ambush=shroudAmbushTargets(s);
+function primarySwing(s,weapon,face,pursuit=pursuitTargets(s,face,true)){
+ const behind=shadowTarget(s,face);
+ const fromShroud=s.worn||!!behind,ambush=behind?new Set([behind.id]):shroudAmbushTargets(s);
+ s.veilRush=null;
  finishHandoff(s);s.buffer=null;s.focus=false;breakShroud(s);layYarn(s,cue);
  startMelee(s,weapon,face,pursuit?.size?new Set(pursuit.keys()):null);
  if(pursuit?.size){
@@ -1094,8 +1158,12 @@ function primarySwing(s,weapon,face,pursuit=null){
   const delay=Math.max(0,landing+.035-s.clock-STAFF.wind);
   swing.start+=delay;swing.sequence.start+=delay;s.attackReady+=delay;
  }
- const gathered=takeGathered(s,face);
+ const reel=s.gathered?.reel;
+ const gathered=takeGathered(s,face)??tiedSweep(pursuit);
+ s.dashTargets?.clear();
  if(gathered)s.melee.hookStrike=gathered;
+ if(gathered&&reel?.size)s.melee.reel=reel;
+ if(behind)s.melee.behind=behind.id;
  if(fromShroud)s.melee.fromShroud=true;
  if(ambush)s.melee.ambush=ambush;
  return true;
@@ -1116,6 +1184,7 @@ function startMelee(s,weapon,face,linkTargets=null){
   s.clock-previous.start<=STAFF.recovery+.14&&s.clock>=previous.start+STAFF.recovery-1e-8;
  sequence.beat=repeated?(previous.beat+1)%3:0;
  s.attackReady=s.clock+STAFF.recovery;s.melee={weapon,face,start:s.clock,hit:false,contacts:new Set(),bossContact:false,sequence,...(linkTargets?{linkTargets}:{})};
+ if(s.gleam){s.melee.light=s.gleam;s.gleam=null;}
  event(s,weapon==='sword'?'swordWind':'staffWind',{at:{...position(s)},face,life:STAFF.duration});
 }
 function beginFollow(s,follow){
@@ -1149,10 +1218,23 @@ function swordContact(s,face){
  if(s.scene==='highpass'&&same(at,SCREE)&&openScree(s,'sword')){cue(s,'검으로 돌허리를 밀었다. 흰 금을 따라 바위가 갈라지며 옛 발자국이 드러난다.');return;}
  if(!cutArchive(s,at,cue)&&!strikeArchive(s,position(s),face,p=>blocked(s,p),'sword')&&!pushPrism(s,cue)&&!pushStone(s,cue)&&!tipShelf(s,cue)&&!leverRoot(s,cue)&&(s.dungeons||!cutGrass(s,SCENES[s.scene],cue))&&!strikeUros(s,2,at,cue,'sword')&&!refined(s,'sword'))swordStrike(s,at,s.dungeons?face:s.face,p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p));
 }
+export function lightAim(s,mark=s.gleam,face=s.face){
+ return lightTarget(s,mark,position(s),face,p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p),foePosition);
+}
 function advanceStaff(s){
  const swing=s.melee;if(!swing)return;
  if(s.motion?.dash){s.melee=null;return;}
  // Keep the loose cloth moving if a second swing takes over the recovery.
+ if(swing.light&&!swing.hit&&s.clock+1e-8>=swing.start+STAFF.wind){
+  const at=lightAim(s,swing.light,swing.face);
+  if(at){
+   swing.lit=swing.light.id;
+   if(!swing.light.boss){
+    (swing.linkTargets??=new Set()).add(swing.lit);swing.sequence.linked=true;
+   }
+   else event(s,'lightStrike',{from:{...position(s)},at:{...at},face:swing.face,boss:true,life:.29});
+  }
+ }
  if(swing.fromShroud&&!swing.hit&&s.clock+1e-8>=swing.start+STAFF.wind){
   event(s,'shedHood',{at:{...position(s)},face:swing.face,scene:s.scene});
  }
@@ -1168,7 +1250,7 @@ function advanceStaff(s){
   brushGrass(s,map,origin,swing.face,solid,swing.brushContacts??=new Set(),staffScale(s));
   const archiveHit=!swing.archiveContact&&strikeArchive(s,origin,swing.face,solid);
   if(archiveHit)swing.archiveContact=true;
-  const boss=!swing.bossContact&&s.uros?.hp&&urosPosition(s),bossHit=boss&&staffReach(origin,boss,swing.face,solid,staffScale(s))&&strikeUros(s,1,boss,cue,'staff',origin);
+  const boss=!swing.bossContact&&s.uros?.hp&&urosPosition(s),bossHit=boss&&(swing.lit==='uros'||staffReach(origin,boss,swing.face,solid,staffScale(s)))&&strikeUros(s,1,boss,cue,'staff',origin);
   if(bossHit)swing.bossContact=true;
   const surface=!swing.surfaceContact&&staffObstacle(origin,swing.face,solid),object=surface&&(propAt(map,surface.cell)??(cargoSolid(s,surface.cell)?{...surface.cell,kind:'railCrate'}:null));
   const obstacleHit=yieldsToImpact(object)&&strikeLooseObstacle(s,object,'staff',swing.face);
@@ -1184,7 +1266,7 @@ function advanceStaff(s){
 function recover(s){
  interruptFinisher(s);
  const from={...position(s)};
- s.hp=maxHealth(s);s.p={...s.checkpoint};s.hook=null;s.gathered=null;s.dashTargets=null;s.glide=null;s.thread=null;s.tether=null;s.motion=null;s.leap=null;s.buffer=null;s.turn=null;s.walkEnded=-1;s.dashLeft=0;s.immuneUntil=s.clock+2;
+ s.hp=maxHealth(s);s.p={...s.checkpoint};s.hook=null;s.gathered=null;s.veilRush=null;s.gleam=null;s.dashTargets=null;s.glide=null;s.thread=null;s.tether=null;s.motion=null;s.leap=null;s.buffer=null;s.turn=null;s.walkEnded=-1;s.dashLeft=0;s.immuneUntil=s.clock+2;
  s.recoveryUntil=s.clock+.65;s.dodge=null;
  s.inFlight=null;s.pending=null;s.shotAt=-5;s.melee=null;s.lastMelee=null;resetArchive(s);resetCourt(s);prepareWatch(s);rootEntry(s);enterUros(s);enterRelicRoom(s,SCENES[s.scene]);populateField(s);event(s,'recover',{at:{...s.p},from,life:.85});
  cue(s,'버터가 숨을 고르고 길목에 다시 섰다. 보물과 열어 둔 길은 간직하고 있다.');
@@ -1207,6 +1289,9 @@ function advanceClock(s,dt){
  const column=s.scene==='dyeYard'&&s.inFlight?screenAlong(s):null;
  const archive=s.inFlight&&archiveBody(s,.57);
  s.clock+=dt;
+ if(s.gathered?.until<=s.clock)s.gathered=null;
+ if(s.gleam?.until<=s.clock)s.gleam=null;
+ if(s.veilRush&&(s.veilRush.until<=s.clock||!s.veilRush.until&&!groundRush(s)))s.veilRush=null;
  settleShelf(s,before,cue);
  if(s.glide)settleStone(s,cue);
  lightNearbyLamps(s,SCENES[s.scene],position(s));
@@ -1254,6 +1339,7 @@ function advanceClock(s,dt){
  }
 }
 function combatReadyAt(s){
+ if(s.buffer.light)return lightReturning(s)?s.buffer.readyAt:s.clock;
  // A successful sling interrupt can bring the melee follow forward.
  return s.buffer.combat==='sling'?s.buffer.readyAt:Math.min(s.buffer.readyAt,s.attackReady);
 }
@@ -1301,6 +1387,21 @@ export function tick(s,elapsed,held=null,repeat=false){
    if(s.hook){
     const dt=Math.min(left,Math.max(1e-8,s.hook.end-s.clock));advanceClock(s,dt);left-=dt;continue;
    }
+   if(s.buffer?.reel&&!s.dashLeft){
+    const wait=reelAt(s)-s.clock;
+    if(wait>1e-8){const dt=Math.min(left,wait);advanceClock(s,dt);left-=dt;continue;}
+    const {follow}=s.buffer;s.buffer=null;
+    // A mid-rush button is a combat request, never an instruction to pull
+    // a distant bridge, winch or puzzle switch on the destination tile.
+    const caught=relicUseTool(s)==='rope'&&!s.tether&&!ropeTarget(s)&&!s.turn&&
+     s.clock>=s.castAt+.3&&s.clock>=s.recoveryUntil&&s.foes.some(canReel)&&
+     castHook(s,p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p),foePosition);
+    if(caught)s.castAt=s.clock;
+    if(follow){
+     if(caught)attack(s,follow);
+     else s.buffer={rush:follow,expiresAt:s.clock+.20};
+    }
+   }
    if(s.buffer?.rush&&!s.dashLeft){
     const {rush,expiresAt}=s.buffer;
     if(s.clock>expiresAt||s.clock<s.recoveryUntil||s.glide||s.leap||s.attackReady>expiresAt)s.buffer=null;
@@ -1313,7 +1414,7 @@ export function tick(s,elapsed,held=null,repeat=false){
      const dt=Math.min(left,s.attackReady-s.clock);advanceClock(s,dt);left-=dt;continue;
     }
    }
-   if(s.buffer&&!s.buffer.rush&&!s.buffer.combat&&(s.buffer.readyAt??0)<=s.clock){
+   if(s.buffer&&!s.buffer.reel&&!s.buffer.rush&&!s.buffer.combat&&(s.buffer.readyAt??0)<=s.clock){
     const queued=s.buffer;s.buffer=null;
     const atTarget=!queued.at||same(s.p,queued.at)&&s.face===queued.face&&nearby(s)?.useTool===queued.item;
     if(queued.inspect){
@@ -1324,7 +1425,10 @@ export function tick(s,elapsed,held=null,repeat=false){
     }else if(queued.dash){
      if(s.clock<=queued.expiresAt){
       if(s.face!==queued.face){s.face=queued.face;s.revision++;}
-      if(quickBow(s)&&queued.follow)queueRushAttack(s,queued.follow);
+      if(quickBow(s)){
+       if(queued.follow)queueRushAttack(s,queued.follow);
+       if(queued.thenHook&&groundRush(s))use(s);
+      }
      }
     }else if(queued.attack){
      s.face=queued.face;attack(s,queued.attack);
@@ -1333,12 +1437,13 @@ export function tick(s,elapsed,held=null,repeat=false){
     }else if(queued.item===relicUseTool(s)&&atTarget){
      if(s.face!==queued.face){s.face=queued.face;s.revision++;}
      use(s);
-     if(queued.follow&&(s.worn||s.hook))attack(s,queued.follow);
+     if(queued.thenDash&&(s.worn||s.hook))quickBow(s);
+     if(queued.follow&&(s.worn||s.hook||groundRush(s)))attack(s,queued.follow);
     }
    }
    if(!s.motion&&s.dashLeft){
     s.dashLeft--;
-    if(!startStep(s,s.dashFace,true)&&s.buffer?.rush){s.dashLeft=0;continue;}
+    if(!startStep(s,s.dashFace,true)&&(s.buffer?.rush||s.buffer?.reel)){s.dashLeft=0;continue;}
    }
    if(!s.motion&&!(s.melee?.weapon==='sword'&&!s.melee.hit)){
     const direction=s.turn?.face??held;s.turn=null;
@@ -1350,7 +1455,9 @@ export function tick(s,elapsed,held=null,repeat=false){
    }
   }
   const m=s.motion,remaining=Math.max(0,m.start+m.duration-s.clock),until=nextCombatBeat(s,repeat);
-  const dt=Math.min(remaining,left,until>1e-8?until:left);
+  // Give a short, two-tile drive a contact beat even on a long display frame.
+  const hit=m.tiedTargets?m.start+m.duration/3-s.clock:Infinity;
+  const dt=Math.min(remaining,left,until>1e-8?until:left,hit>1e-8?hit:Infinity);
   advanceClock(s,dt);left-=dt;
   if(s.motion!==m)break;
   if(remaining-dt<1e-8){finishStep(s);if(s.sceneChanged){s.sceneChanged=false;break;}}

@@ -27,7 +27,7 @@ export function firstDashContact(s,from,to,loc,solid,before=s.clock){
  const [dx,dy]=DIRECTIONS[m.face],hx=to.x-from.x,hy=to.y-from.y;
  let target,at,best=Infinity;
  for(const e of s.foes){
-  if(e.hp<=0||airborne(e)||e.finishAt)continue;
+  if(e.hp<=0||airborne(e)||e.finishAt||s.veilRush&&s.veilRush.id===e.id&&!s.veilRush.until)continue;
   const a=loc(e,before),p=loc(e,s.clock);
   if(Math.max((a.x-from.x)*dx+(a.y-from.y)*dy,(p.x-from.x)*dx+(p.y-from.y)*dy)<.05)continue;
   // Sweep both bodies over this actual part of the dash. A moving foe may

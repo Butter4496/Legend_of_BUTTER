@@ -1,0 +1,31 @@
+import {game} from './worldtree-journey.js?v=vault360';
+import {TREASURES} from './worldtree-journey-world.js?v=gather341';
+
+// Each exercise loads the real room with the equipment available at that
+// chapter. Only the first patrol delay changes to let the player read.
+export const links=[
+ {id:'wind',title:'바람 추격',tool:'bow',scene:'southwall',x:4,y:7,face:'right',keys:'VZ',
+  hint:'돌진으로 날린 적이 땅에 떨어질 때 바람으로 한 번 더 쳐요.',result:'착지하는 적을 바람으로 맞혔어요.'},
+ {id:'drive',title:'몰아베기',tool:'rope',scene:'reedgate',x:8,y:11,face:'left',keys:'XVZ',
+  hint:'팽팽한 줄을 잡고 함께 밀어요. 벽에 몰면 더 아파요.',result:'묶은 채로 밀어서 벴어요.'},
+ {id:'reel',title:'되당기기',tool:'rope',scene:'southwall',x:4,y:7,face:'right',keys:'VXZ',
+  hint:'먼저 날리고 줄을 걸어요. 떨어지기 전에 당기면 바닥에 부딪히지 않아요.',result:'날린 적을 끌어와 벴어요.'},
+ {id:'shade',title:'그림자 기습',tool:'shroud',scene:'foot',x:10,y:6,face:'left',keys:'XVZ',
+  hint:'적 뒤에 빈칸이 있을 때 숨어서 파고들면 등을 노릴 수 있어요.',result:'등 뒤에서 두 배로 쳤어요.'},
+ {id:'light',title:'빛 반격',tool:'crown',scene:'heartwell',x:12,y:10,face:'up',keys:'XZ',
+  hint:'금빛 탄을 돌려보내고 빛이 닿은 적을 향해 쳐요. 한 번만 멀리 닿아요.',result:'되비친 빛을 따라 지팡이가 닿았어요.'}
+];
+export const linkTrial=id=>links.find(l=>'link-'+l.id===id);
+export const linkFor=tool=>({rope:'drive',shroud:'shade',crown:'light'})[tool]??'wind';
+export function linkRun(l){
+ const owned=TREASURES.slice(0,TREASURES.findIndex(t=>t.id===l.tool)+1).map(t=>t.id);
+ const s=game({v:1,intro:3,scene:l.scene,p:{x:l.x,y:l.y},face:l.face,owned,equipped:l.tool,
+  dungeons:{cleared:owned,earned:owned,master:owned},lanternOn:true,returned:true,
+  water:{spring:true,hearth:1,lake:3,rubble:true,letter:true},
+  witch:{shelf:'right',ties:['bell','reeds','rootspan'],ring:true},
+  veil:{stitches:3,hemmed:true,reached:true,latch:true},court:{met:true,inside:true,glass:true,procession:true},
+  root:{altar:true,shown:true,valve:'north',cooled:true,crossed:true},latches:['main','practice']
+ },{campaign:true});
+ for(const e of s.foes)e.until=s.clock+6;
+ return s;
+}
