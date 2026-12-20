@@ -1,3 +1,5 @@
+import {startWatch,turnWatch,watchTempo,advanceWatch,finishWatch} from './worldtree-bread-watch.js?v=watch390';
+import {watchPanel} from './worldtree-watch-panel.js?v=watch390';
 import {isArena} from './worldtree-camera.js?v=lane336';
 import {DODGE,dodge,dodgeState,dodgeSuccess,counterReady} from './worldtree-dodge.js?v=tempo385';
 import {attackIcon,dashIcon,dodgeIcon,toolIcon} from './worldtree-command-art.js?v=polish373';
@@ -226,6 +228,31 @@ const shop=charmShop(()=>s,bought=>{
  save();supplies();refresh();
  if(sound)combatSound(bought?'coin':'foliage');
 });
+function changeField(next){
+ clear();s=next;equipment=undefined;impactPause=0;last=0;
+ draw?.resetCamera();
+ delete fieldStage.dataset.coach;
+ prepareView();
+}
+const watch=watchPanel({
+ state:()=>s,story:()=>campaign,art:()=>art,
+ launch:step=>changeField(startWatch(game,step)),
+ leave:()=>changeField(campaign)
+});
+function checkWatch(){
+ const w=s.watch;
+ if(!w.result&&advanceWatch(s)){
+  clear();
+  w.tip=finishWatch(campaign,s);
+  if(sound&&w.result==='win')combatSound(w.tip?'coin':'chest');
+ }
+ if(!w.result)return;
+ if(w.result==='win'||w.result==='lost'){
+  if(s.clock-w.clearedAt>=.85)journal();
+ }else if(s.clock-w.clearedAt>=1.55){
+  changeField(startWatch(game,w.lesson,w.retries+1));
+ }
+}
 let lastHomecoming;
 const letter=homeLetter({
  state:()=>s,art:()=>art,scenes:SCENES,
@@ -260,13 +287,13 @@ const describeControl=(element,text)=>{
 const inputDevice=kind=>{if(document.body.dataset.inputDevice!==kind)document.body.dataset.inputDevice=kind;};
 addEventListener('pointerdown',()=>inputDevice('pointer'),true);
 const resetFieldPress=bindFieldPress(cv,$('inspect'),(x,y)=>{
- if(!ready||travel.active||book.open||intro.open||quick.isOpen()||pantry.isOpen())return null;
+ if(s.watch||!ready||travel.active||book.open||intro.open||quick.isOpen()||pantry.isOpen())return null;
  return fieldHitTarget(s,nearby(s),draw.view,x,y);
 },()=>act('inspect'));
 const aim=bindAim(cv,{
  state:()=>s,view:()=>draw?.view,
  enabled:()=>ready&&!travel.active&&!book.open&&!intro.open&&!pantry.isOpen()&&!quick.isOpen()&&!document.hidden&&
-  !held.size&&!firing.size&&canAim(s),
+  !held.size&&!firing.size&&!s.watch?.result&&canAim(s),
  fire:face=>{
   if(aimedShot(s,face)&&sound)slingSound('release');
   refresh();cv.focus({preventScroll:true});
@@ -290,14 +317,17 @@ function bossTimersRunning(){
 }
 function save(force=false){
  const timerDue=bossTimersRunning()&&(s.clock<savedClock||s.clock-savedClock>=.5);
- if(trial||!force&&saved===s.revision&&!timerDue)return;
- try{localStorage.setItem(SAVE,JSON.stringify(progress(s)));saved=s.revision;savedClock=s.clock;set('saveStatus','');}
+ // Sparring never overwrites the campaign with a training field, even
+ // through a visibility change, autosave, mid-retry reload or manual pause.
+ const owner=s.watch?campaign:s;
+ if(trial||!force&&saved===owner.revision&&!timerDue)return;
+ try{localStorage.setItem(SAVE,JSON.stringify(progress(owner)));saved=owner.revision;savedClock=owner.clock;set('saveStatus','');}
  catch{set('saveStatus','이 브라우저에서는 저장할 수 없어요.');}
 }
 
 const quick=quickGear({
  dialog:$('quickGear'),trigger:$('swap'),choices:$('quickChoices'),close:$('quickClose'),state:()=>s,icon:(canvas,id)=>icon(canvas,art,id),
- canOpen:()=>ready&&!book.open&&!intro.open&&!pantry.isOpen()&&!document.hidden,
+ canOpen:()=>ready&&!s.watch&&!book.open&&!intro.open&&!pantry.isOpen()&&!document.hidden,
  pause:()=>{clear({keepPad:true});last=0;save(bossTimersRunning());},
  resume:()=>{
   // Honour the thumb's current position, including a turn or release made
@@ -310,7 +340,7 @@ const quick=quickGear({
 });
 const pantry=pantryShop($('pantry'),{
  state:()=>s,buy:item=>buySupply(s,item),icon:(canvas,id)=>icon(canvas,art,id),
- canOpen:()=>ready&&!book.open&&!intro.open&&!quick.isOpen()&&!document.hidden,
+ canOpen:()=>ready&&!s.watch&&!book.open&&!intro.open&&!quick.isOpen()&&!document.hidden,
  pause:()=>{clear();last=0;save(bossTimersRunning());},resume,
  changed:(item,bought)=>{if(bought&&sound)combatSound(item==='wrap'?'chest':'coin');refresh();}
 });
@@ -345,7 +375,7 @@ function lossTrail(bar){
 const heroLoss=lossTrail($('hpFill').parentElement);
 const bossLoss=lossTrail($('bossStatus').querySelector('.bossHealth'));
 function refresh(){
- aim.update();
+ aim.update();if(s.watch||fieldStage.hasAttribute('data-watch'))watch.fieldNote();
  playCues(s,SCENES[s.scene].relicDungeon,sound);
  save();if(!ready)return;
  // Mistletoe has the staff in hand before the player receives it.
@@ -436,7 +466,7 @@ function refresh(){
   const name=relicBoss?.name??(s.uros?'프론티어 우로스':elite?elite.spec.name:'꺼지지 않는 소환서');
   if(boss.getAttribute('aria-label')!==name){boss.querySelector('span').textContent=name;boss.setAttribute('aria-label',name);}
  }
- const inspect=$('inspect');reflect(inspect,'hidden',!o||pantry.isOpen()||!!bossWhisperId(s));
+ const inspect=$('inspect');reflect(inspect,'hidden',!!s.watch||!o||pantry.isOpen()||!!bossWhisperId(s));
  if((inspect.hidden||s.motion)&&(inspect.dataset.direct||cv.style.cursor))resetFieldPress();
  if(o){
   let label=freightActionLabel(s,o)??sumpActionLabel(s,o);
@@ -604,6 +634,7 @@ $('supplyMap').onclick=()=>{selectTab(1,true);maps.supplies();};
 function journal(){
  if(intro.open||quick.isOpen()||pantry.isOpen()||!ready)return;
  if(book.open){book.close();return;}
+ if(s.watch){musicFrame(null);clear();save();watch.pause();return;}
  // The arrival has already committed. Do not pause its final fade underneath
  // an interactive book: the next outing could otherwise never depart.
  if(travel.active){travel.cancel();draw(s,trial);}
@@ -619,7 +650,7 @@ function journal(){
  $('hint').hidden=!has(s,'staff');$('answer').hidden=true;
  $('readOpening').hidden=s.intro<PROLOGUE.length;hintDepth=0;$('hint').disabled=false;set('hint','겨우살이에게 전음하기');
  set('equipped',s.owned.length+' / '+TREASURES.length+' 소지');
- inventory();supplies();shop.page();letter.page(trial);rehearsals.begin(SCENES[s.scene].region,trial,s.root.home);
+ inventory();supplies();shop.page();letter.page(trial);watch.notebook(!trial&&has(s,'staff'));rehearsals.begin(SCENES[s.scene].region,trial,s.root.home);
  lastHomecoming=s.events.findLast(e=>e.type==='homecoming');
  maps.begin(s,art);set('music',music?'음악 켜짐':'음악 꺼짐');$('music').setAttribute('aria-pressed',String(music));set('sound',sound?'효과음 켜짐':'효과음 꺼짐');$('sound').setAttribute('aria-pressed',String(sound));selectTab(0);book.showModal();book.focus();refresh();
 }
@@ -670,6 +701,8 @@ function swordSound(time,immediate){
  else combatSound(impact?.type==='snip'?'grass':impact?'hit':'swing');
 }
 function act(command){
+ if(s.watch&&(s.watch.result||!['shoot','attack','dodge'].includes(command)||
+    !s.watch.lesson&&command!=='shoot'||s.watch.lesson===1&&command==='shoot'))return;
  aim.reset();
  if(!ready||travel.active||book.open||intro.open||quick.isOpen()||pantry.isOpen()||command!=='dash'&&s.clock<s.recoveryUntil)return;
  if(sound||music)unlockSound();
@@ -735,9 +768,12 @@ function begin(id,face){
  const previous=[...held.values()].at(-1);
  held.delete(id);held.set(id,face);
  if(!ready)return;
- if(!travel.active&&s.clock>=s.recoveryUntil&&previous!==face)pressDirection(s,face,id);refresh();
+ if(s.watch)turnWatch(s,face);
+ else if(!travel.active&&s.clock>=s.recoveryUntil&&previous!==face)pressDirection(s,face,id);
+ refresh();
 }
 function beginAttack(id){
+ if(s.watch&&(!s.watch.lesson||s.watch.result))return;
  // A new hold can begin during recovery or the arrival animation. act()
  // still rejects taps until playable, and lifting the finger stops the hold.
  if((!ready&&!acrossRoom)||document.hidden||book.open||intro.open||quick.isOpen()||pantry.isOpen()||firing.has(id))return;
@@ -749,7 +785,7 @@ function resume(){
  last=0;forgetSource('pad');padFace=null;buttons=[];neutral=true;
  if(!ready)return;if(!intro.open&&!book.open&&!pantry.isOpen())cv.focus({preventScroll:true});refresh();
 }
-book.onclose=resume;
+book.onclose=()=>{if(watch.open&&!book.open)watch.hide();resume();};
 intro.onclose=()=>{resume();if(returnToBook){returnToBook=false;journal();$('readOpening').focus();}openLinkedBook();};
 intro.oncancel=e=>{e.preventDefault();advance(true);};
 $('advance').onclick=()=>advance();$('skip').onclick=()=>advance(true);
@@ -773,7 +809,7 @@ function rehearse(chapter,restart=false){
  const url=new URL(location.href);
  if(trial)url.searchParams.set('trial',trial);else url.searchParams.delete('trial');
  if(url.href!==location.href)history.replaceState(null,'',url);
- equipment=undefined;clear();book.close();prepareView();
+ equipment=undefined;clear();draw?.resetCamera();book.close();prepareView();
 }
 if(restartPractice)restartPractice.onclick=()=>rehearse(null,true);
 tabs.forEach((t,i)=>t.onclick=()=>selectTab(i,true));
@@ -812,7 +848,7 @@ addEventListener('keydown',e=>{
  inputDevice('keyboard');
  const code=e.code;if(quick.keyboard(e))return;
  if(intro.open){if(['KeyE','KeyZ','Space','Enter','NumpadEnter'].includes(code)){if(e.target===$('skip')&&code==='Enter')return;e.preventDefault();if(!e.repeat)advance();}return;}
- if(pantry.keyboard(e)||shop.keyboard(e)||letter.keyboard(e))return;
+ if(pantry.keyboard(e)||shop.keyboard(e)||letter.keyboard(e)||watch.keyboard(e))return;
  if(book.open){
   if(['Escape','KeyM'].includes(code)||['Enter','NumpadEnter'].includes(code)&&[book,$('localChart')].includes(document.activeElement)){e.preventDefault();if(!e.repeat)book.close();}
   else if((tabs.includes(document.activeElement)||document.activeElement===book)&&['ArrowLeft','ArrowRight'].includes(code)){e.preventDefault();selectTab(tabIndex+(code==='ArrowRight'?1:-1),true);}
@@ -826,7 +862,7 @@ addEventListener('keydown',e=>{
  if((code==='ShiftLeft'||code==='ShiftRight')&&e.target instanceof HTMLButtonElement)return;
  const cmd={KeyZ:'attack',ShiftLeft:'dodge',ShiftRight:'dodge',Space:'shoot',KeyE:'inspect',KeyX:'use',KeyV:'dash',KeyC:'previous',KeyH:'snack',KeyL:'lantern'}[code];
  if(cmd){e.preventDefault();if(!e.repeat){if(cmd==='attack')beginAttack(code);else act(cmd);}}
- const number=/^(?:Digit|Numpad)([1-6])$/.exec(code),shortcut=number?TREASURES[Number(number[1])-1].id:null;if(shortcut){e.preventDefault();aim.reset();if(!e.repeat&&equip(s,shortcut))refresh();}
+ const number=/^(?:Digit|Numpad)([1-6])$/.exec(code),shortcut=number?TREASURES[Number(number[1])-1].id:null;if(shortcut&&!s.watch){e.preventDefault();aim.reset();if(!e.repeat&&equip(s,shortcut))refresh();}
 });
 addEventListener('keyup',e=>{held.delete(e.code);firing.delete(e.code);aim.keyup(e);});
 const pad=document.querySelector('.pad');
@@ -907,6 +943,10 @@ function pollPad(time){
   if(pressed(1)||pressed(9))letter.cancel();
   else if(pressed(0))letter.confirm();else if(f&&f!==padFace)letter.move(f);
  }
+ else if(watch.open){
+  if(pressed(1)||pressed(9))watch.back();
+  else if(pressed(0))watch.confirm();else if(f&&f!==padFace)watch.move(f==='right'||f==='down'?1:-1);
+ }
  else if(pressed(9))journal();
  else if(book.open){
   if(pressed(1))book.close();else if(pressed(4)||pressed(5))selectTab(tabIndex+(pressed(5)?1:-1),true);
@@ -945,7 +985,8 @@ function loop(now){
   const scene=s.scene,from=s.p,latches=s.latches.size,clock=s.clock,cart=s.cart,priorEvent=s.events.at(-1);
   const heldTime=Math.min(impactPause,elapsed);impactPause-=heldTime;
   const departure=travel.capture(s,elapsed-heldTime);
-  tick(s,elapsed-heldTime,[...held.values()].at(-1),firing.size>0);
+  if(s.watch)tick(s,(elapsed-heldTime)*watchTempo(s),null,!s.watch.result&&firing.size>0);
+  else tick(s,elapsed-heldTime,[...held.values()].at(-1),firing.size>0);
   impactPause=Math.max(impactPause,contactPause(s.events,pausedContacts));
   // Don't carry a held direction through the throw and out the entrance.
   const recovery=s.events.findLast(e=>e.type==='recover'||e.type==='secretCaught');
@@ -1064,6 +1105,7 @@ function loop(now){
     }
    }
   }
+  if(s.watch)checkWatch();
   refresh();
   // Let the homecoming line land. Moving away or opening the book by hand
   // waives the automatic reading. The letter stays in the notebook.

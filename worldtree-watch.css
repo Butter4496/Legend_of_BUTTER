@@ -1,0 +1,75 @@
+#notes #startWatch {
+ width:100%;display:flex;align-items:center;gap:8px;padding:4px 10px 4px 5px;
+ text-align:left;color:#654237;background:#fff2cb;border-radius:12px;
+ border:1px solid #c49964;box-shadow:inset 0 2px #fffbe9,0 2px #dcb489;margin:11px 0;
+}
+#startWatch canvas {width:40px;height:40px}
+#startWatch strong {font-size:15px;font-weight:400}
+#startWatch span {margin-left:auto;font-size:12px;color:#75563b}
+#book[data-watch] {
+ width:min(450px,calc(100vw - 24px));max-height:calc(100dvh - 20px);
+ padding:0;border:2px solid #794d46;border-radius:18px;box-shadow:0 4px #ae7457,0 20px 48px #2d172a48;
+}
+#book[data-watch]>:not(#watchPage) {display:none}
+#watchPage {padding:14px 17px 17px;overflow:auto;overscroll-behavior:contain}
+#watchPage .watchHead {
+ display:flex;align-items:center;gap:9px;color:#653c3c;margin:-14px -17px 12px;padding:10px 16px 7px;
+ border-bottom:1px solid #c49b66;box-shadow:inset 0 2px #fff8de,0 2px #fff8e6;
+ background-color:#ffe4ad;
+ background-image:linear-gradient(90deg,#e2926e22 50%,transparent 50%),linear-gradient(#e2926e22 50%,transparent 50%);
+ background-size:26px 26px;
+}
+#watchSketch {width:67px;height:67px}
+#watchEyebrow {color:#804a3c;font-size:13px}
+#watchPage h2 {font-size:21px;margin:3px 0 0;color:#653c3c;text-wrap:balance}
+#watchPage h3 {margin:14px 0 3px;color:#44684e;font-size:17px}
+#book #watchPage p {margin:5px 0 8px;font-size:15px;line-height:1.44;word-break:keep-all}
+#watchSteps,.watchActions {display:flex;gap:5px}
+#book #watchPage button {padding:5px 4px;flex:1;min-height:44px;font-size:14px;border-radius:10px;outline-offset:-4px}
+#book #watchPage button[aria-pressed=true],#book #watchPage #watchGo {background:#497362;color:#fff9df;border-color:#375749;box-shadow:0 2px #284838}
+#book #watchGo {flex:1.3}
+#watchPage [data-done=true]::before {content:"✓ ";font-family:system-ui,sans-serif}
+#book #watchControl {background:#fff9e7;padding:9px 11px;border:1px solid #e0c494;border-radius:10px;color:#724539}
+#book #watchPage #watchReward {font-size:13px;color:#7c5a39;margin:12px 0 8px}
+#watchHUD {pointer-events:none;position:absolute;inset:0;z-index:3;display:block}
+#watchMeter,#watchPrompt {
+ position:absolute;display:flex;align-items:center;color:#593840;background:#fff2ce;
+ border:1.4px solid #794d47;border-radius:12px;text-align:center;
+ font:15px/1.35 pop,system-ui,sans-serif;box-shadow:inset 0 2px #fff8df,0 2px #a5745b;
+}
+#watchMeter {left:max(12px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));height:39px;padding:4px 10px;gap:6px}
+#watchBuns {display:flex;align-items:center}
+#watchBuns canvas {width:26px;height:26px}
+#watchBuns [data-lost=true] {filter:grayscale(1);opacity:.3}
+#watchPrompt {
+ bottom:max(25px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+ width:max-content;max-width:calc(100% - 28px);padding:9px 16px;word-break:keep-all;
+ color:#fff6df;background:#3a2a3df5;border-color:#f9da98;box-shadow:0 2px #7c5448;
+}
+main[data-watch] :is(.condition,#inspect,#speechLayer,#fieldNotice,#lanternToggle,#use,#thumbUse,#swap,#thumbDash) {visibility:hidden;pointer-events:none}
+main[data-watch="0"] :is(.pad,#attack,#thumbAttack,#dodge,#thumbDodge),main[data-watch="1"] :is(.pad,#ranged,#thumbRanged) {visibility:hidden;pointer-events:none}
+main[data-coach=dodge] :is(#dodge,#thumbDodge),main[data-coach=attack] :is(#attack,#thumbAttack) {
+ opacity:1;background:#ffe4a0;box-shadow:inset 0 0 0 3px #fff5c5,0 0 0 3px #8e532e,0 0 0 7px #ffe39a;
+}
+main[data-coach=dodge] #watchPrompt,main[data-coach=attack] #watchPrompt {color:#602f26;background:#ffe4a0;border-color:#8e532e}
+@media (any-pointer:coarse) and (orientation:portrait) {
+ #watchPrompt {bottom:calc(180px + env(safe-area-inset-bottom));max-width:calc(100% - 38px)}
+}
+@media (any-pointer:coarse) and (orientation:landscape) {
+ #watchPrompt {bottom:calc(12px + env(safe-area-inset-bottom));max-width:44%;font-size:14px;padding:7px 9px}
+ #watchMeter {height:36px;font-size:14px;padding:3px 7px}
+}
+@media (max-height:480px) {
+ #watchPage {padding:9px 14px}
+ #watchPage .watchHead {padding:5px 16px;margin:-9px -14px 7px}
+ #watchSketch {height:42px;width:42px}
+ #watchEyebrow {display:none}
+ #watchPage h2 {font-size:18px}
+ #watchPage h3 {font-size:15px;margin:7px 0 2px}
+ #book #watchPage p,#book #watchPage #watchReward {font-size:13px;line-height:1.25;margin:5px 0}
+ #book #watchControl {padding:6px}
+}
+@media (any-pointer:coarse) and (orientation:portrait) and (max-height:660px) {
+ #watchPrompt {top:calc(65px + env(safe-area-inset-top));bottom:auto;padding:7px 10px;font-size:14px}
+}
+#watchHUD[hidden],#watchPage [hidden],#watchBuns[hidden],#watchPrompt[hidden],#notes #startWatch[hidden] {display:none}

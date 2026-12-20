@@ -1,3 +1,4 @@
+import {picnic} from './worldtree-watch-art.js?v=watch390';
 import {sidestep,actionStroke} from './worldtree-action-motion.js?v=foot386';
 import {dodgePose,dodgeWake,dodgeSlip} from './worldtree-dodge-art.js?v=tempo385';
 import {staffCue} from './worldtree-gear-light.js?v=ink368';
@@ -521,8 +522,13 @@ export function renderer(canvas,art){
   if(memory&&s.clock>=memory.t+memory.delay)lampFootsteps(c,memory.steps,s.clock-memory.t-memory.delay,quiet);
   expeditionFloor(c,s,quiet);
   gatherUnder(c,s,p,quiet,art.butterLayout.design);
-  const props=m.props.filter(o=>activeProp(s,o));
+  const props=m.props.filter(o=>activeProp(s,o)&&!(s.watch&&o.kind==='coinChest'));
   const stack=props.map(o=>({y:o.y,paint:()=>{object(c,s,art,o,quiet,s.expedition?null:lead,p);restMarker(c,s,o);}}));
+  if(s.watch){
+   picnic(c,s.p);
+   const cart={kind:'breadCart',x:s.p.x+1.45,y:s.p.y-1.15};
+   stack.push({y:cart.y,paint:()=>object(c,s,art,cart,quiet,null,p)});
+  }
   cargoLayer(c,s,art,stack,quiet);
   stack.push(...secretActors(c,s,art,quiet));
   const rolling=cragActor(c,s,art,quiet);if(rolling)stack.push(rolling);
@@ -532,7 +538,7 @@ export function renderer(canvas,art){
   const aid=aidPosition(s);if(aid)stack.push({y:aid.y+.02,paint:()=>reliefCart(c,s,art,quiet)});
   if(s.scene==='dyeYard')stack.push({y:7,paint:()=>movingFrame(c,s,art,quiet)});
   for(const o of m.props){
-   if(o.kind!=='grass'||!s.purse.cut.has(o.id)||o.extraPatch&&!s.dungeons)continue;
+   if(s.watch||o.kind!=='grass'||!s.purse.cut.has(o.id)||o.extraPatch&&!s.dungeons)continue;
    const x=(o.x+.5)*T,y=(o.y+.85)*T;craft(c,art,'stubble',x,y,.82);
    if(s.purse.gathered.has(o.id)||s.purse.emptyGrass.has(o.id))continue;
    const cut=s.events.findLast(e=>e.type==='snip'&&same(e.at,o)),age=cut?s.clock-cut.t:1;
@@ -662,6 +668,9 @@ export function renderer(canvas,art){
   // DOM speech uses this same rounded camera transform, in CSS pixels.
   draw.view={tile,offsetX,offsetY};return draw.view;
  };
+ // Two different sessions can use the same room. A new practice position
+ // must already be touchable in its final place on the first frame.
+ draw.resetCamera=()=>camera.reset();
  // Travel uses this same whole-body painter and the existing two-step gait.
  // The preview clock belongs only to this temporary copy, never the campaign.
  draw.travelPlayer=(context,state,at,seconds)=>{

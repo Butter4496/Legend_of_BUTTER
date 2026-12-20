@@ -75,6 +75,85 @@ async function precision(browser,device){
  });
  console.log(device,'stationary sling, cancel and release');
 }
+async function guardCart(browser,device){
+ const seed={...first,hp:4};
+ await check(browser,device,seed,async({page,press,read})=>{
+  page.setDefaultTimeout(4500);
+  const mobile=device!=='keyboard',shot=name=>snap(page,device+'-cart-'+name);
+  const click=sel=>touch(page,device,sel);
+  const wait=async duration=>{for(let t=0;t<duration;t+=25)await page.clock.fastForward(Math.min(25,duration-t));};
+  async function expect(sel,part){
+   for(let t=0;t<240;t++){
+    if((await page.locator(sel).textContent()).includes(part))return;
+    await wait(25);
+   }
+   await shot('error');
+   throw Error(part+' missing, got '+await page.locator(sel).textContent()+' / '+await page.locator('#watchPrompt').textContent());
+  }
+  const play=async()=>{
+   await click('#watchGo');await page.locator('main[aria-busy=false]').waitFor({state:'attached'});
+  };
+  const counter=async()=>{
+   await press(0,'evade');await wait(70);
+   if(mobile)await press(0,'attack','Move');
+   else{await press(0,'evade','End');await press(0,'attack');}
+   await wait(105);await press(0,'attack','End');
+  };
+  const firstShot=async()=>{
+   await wait(175);
+   if(!mobile){
+    await page.keyboard.down('f');await page.keyboard.press('ArrowDown');await wait(100);await shot('aim');
+    await page.keyboard.up('f');
+   }else{
+    const cdp=await page.context().newCDPSession(page);
+    const [x,y]=device==='short'?[278,167]:[195,378];
+    const send=(event,dy=0)=>cdp.send('Input.dispatchTouchEvent',{type:'touch'+event,touchPoints:[{x,y:y+dy,id:9}]});
+    await send('Start');await wait(65);await send('Move',68);await wait(100);await shot('aim');await send('End',68);
+   }
+   await wait(1140);
+  };
+  await click('#journal');await click('#startWatch');await shot('select');
+  const saved=await read();
+  await play();await firstShot();
+  assert.equal((await read()).purse.gold,1);
+  await click('#watchAgain');await firstShot();
+  assert.equal((await read()).purse.gold,1);
+  await play();await wait(340);await press(0,'evade');await wait(75);await press(0,'evade','End');
+  await expect('#watchPrompt','빨랐');await shot('early');
+  await expect('#watchPrompt',mobile?'지금 회피':'지금 Shift');await shot('dodge');
+  await counter();await wait(475);await shot('answer');await wait(980);
+  assert.equal((await read()).purse.gold,2);
+  await play();await wait(100);await click('#journal');await shot('pause');await wait(700);
+  await play();
+  for(const goal of [3,9]){
+   if(goal===9)await play();
+   for(let k=0;k<goal;k++){
+    const delay=k===0?(goal===3?1440:1580):2000-(k>=6?210:0)+([3,5].includes(k)?-92:[4,8].includes(k)?102:0);
+    await wait(delay);
+    if(k===0||k===8)await shot('attack-'+goal+'-'+k);
+    await counter();await expect('#watchProgress','막은 적 '+(k+1)+' /');
+   }
+   await wait(1080);await shot('cleared'+goal);
+   const now=await read();
+   assert.deepEqual(now.p,saved.p);
+   assert.equal(now.scene,saved.scene);
+   assert.equal(now.hp,seed.hp);
+   assert.equal(now.purse.stones,seed.purse.stones);
+   assert.equal(now.purse.gold,3);
+   assert.equal(now.breadWatch.completed,3);
+   if(goal===9)assert.deepEqual(now.breadWatch,{completed:3,best:9,perfect:true});
+  }
+  await click('#watchBack');await wait(200);await shot('home');
+  assert.equal(await page.locator('#watchHUD').isVisible(),false);
+  await click('#journal');await click('#startWatch');await play();await wait(850);
+  const finish=await read();await page.reload();
+  await page.locator('main[aria-busy=false]').waitFor({state:'attached'});await wait(180);
+  assert.deepEqual(await read(),finish);
+  assert.equal(await page.locator('#watchHUD').isVisible(),false);
+ });
+ console.log(device,'bread order, retry, perfect nine, no duplicate tip and safe reload');
+}
+
 async function netiRhythm(browser,device){
  for(const hold of [true,false])await check(browser,device,neti,async({page,press,tap,until,read})=>{
   const meter=page.locator('#bossStatus [role=meter]');
@@ -246,9 +325,11 @@ async function outing(browser,device){
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--mute-audio']});
  try{
   for(const device of devices){
-   if(!process.env.G390_OUTINGS_ONLY)await precision(browser,device);
+   if(!process.env.G390_OUTINGS_ONLY&&!process.env.G390_CART_ONLY)await precision(browser,device);
    if(process.env.G390_AIM_ONLY)continue;
    if(device==='pad'){await padMenu(browser);continue;}
+   if(!process.env.G390_OUTINGS_ONLY)await guardCart(browser,device);
+   if(process.env.G390_CART_ONLY)continue;
    if(!process.env.G390_OUTINGS_ONLY){await netiRhythm(browser,device);await buy(browser,device);await styles(browser,device);}
    await outing(browser,device);
   }
