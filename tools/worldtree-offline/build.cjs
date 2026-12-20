@@ -89,6 +89,7 @@ async function build(){
  const {linkRun,linkTrial}=await import('../../worldtree-link-practice.js');
  const {progress}=await import('../../worldtree-journey.js');
  const activities={
+  parry:progress(linkRun(linkTrial('link-parry'))),
   rally:progress(linkRun(linkTrial('link-rally'))),
   cup:progress(linkRun(linkTrial('link-rally-cup'))),
   combo:progress(linkRun(linkTrial('link-silk'))),

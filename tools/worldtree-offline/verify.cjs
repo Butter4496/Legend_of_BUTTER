@@ -83,7 +83,7 @@ async function retryPractice(page,campaign){
 async function scenes(page,location,offline){
  const campaign=await stored(page);
  for(const [id,scene] of Object.entries({
-  rally:'southwall',cup:'southwall',combo:'reedgate',watch:'hub',bag:'southwall',run:'witch',
+  parry:'works',rally:'southwall',cup:'southwall',combo:'reedgate',watch:'hub',bag:'southwall',run:'witch',
   lining:'secretShroud',bud:'witch',gold:'witch',ward2:'watchmere',neti:'relic-bow-boss',rope:'relic-rope-hall',ifrit:'relic-sword-boss',uros:'heartwell',
   erpin:'relic-crown-boss',belita:'relic-rope-boss',shady:'relic-shroud-boss',tailors:'loomhouse',cart:'ashmarket',
   first:'southwall',sentry:'serviceHall',pass:'highpass',codex:'firstLeaf',
@@ -93,6 +93,19 @@ async function scenes(page,location,offline){
   else await page.goto(location);
   await input(page,id);await play(page);
   const state=await store(page);assert.equal(state.scene,scene);
+  if(id==='parry'){
+   const drill=page.locator('#linkDrill[data-link=parry]');
+   await page.locator('#thumbRanged[data-cut=open]').tap();
+   for(let i=0;i<2;i++){
+    await page.locator('#linkDrill[data-guide=attack]').waitFor();
+    await page.locator('#thumbAttack[data-sweet=on]').tap();
+   }
+   await page.locator('#linkDrill[data-won=true][data-settled=true]').waitFor();
+   assert.equal(await drill.locator('#linkCount').textContent(),'2 / 2');
+   await page.locator('#thumbAttack[data-volley="실전"]').tap();await play(page);
+   await page.locator('#linkDrill[data-link=parry-fast]').waitFor();
+   assert.deepEqual(await stored(page),campaign);
+  }
   if(id==='cup'){
    const board=page.locator('#linkDrill[data-link="rally-cup"]');
    await board.waitFor();
@@ -254,7 +267,7 @@ async function restart(){
    await fromCache(page,location+'?scene='+id);await play(page);
    await page.locator(selector).waitFor();assert.deepEqual(await stored(page),campaign);
   }
-  for(const [id,expected] of [['cup','southwall'],['rally','southwall'],['combo','reedgate'],['first','southwall'],['ifrit','relic-sword-boss'],['neti','relic-bow-boss'],['rope','relic-rope-hall'],['uros','heartwell'],['erpin','relic-crown-boss'],['sentry','serviceHall'],['cart','ashmarket']]){
+  for(const [id,expected] of [['parry','works'],['cup','southwall'],['rally','southwall'],['combo','reedgate'],['first','southwall'],['ifrit','relic-sword-boss'],['neti','relic-bow-boss'],['rope','relic-rope-hall'],['uros','heartwell'],['erpin','relic-crown-boss'],['sentry','serviceHall'],['cart','ashmarket']]){
    await fromCache(page,location+'?scene='+id);await play(page);
    assert.equal((await store(page)).scene,expected);
    if(id==='rope'){
@@ -268,7 +281,7 @@ async function restart(){
   await scenes(page,location,true);
   assert.deepEqual(await stored(page),campaign);
   assert.equal(await page.evaluate(k=>localStorage.getItem(k),save),'unrelated');
-  console.log('Fresh browser with server stopped, deep link and',22+visits.length,'scene starts OK');
+  console.log('Fresh browser with server stopped, deep link and',23+visits.length,'scene starts OK');
  }finally{
   await context?.close();await stop(server);
   fs.rmSync(profile,{recursive:true,force:true});
@@ -362,7 +375,7 @@ async function file(){
   await page.goto(location);await input(page,'story');await play(page);
   assert.deepEqual(await store(page),campaign);
   assert.deepEqual([...requests],[location]);
-  console.log('Self-contained HTML without network,',22+visits.length,'scenes, reward and campaign OK');
+  console.log('Self-contained HTML without network,',23+visits.length,'scenes, reward and campaign OK');
  }finally{await browser.close();}
 }
 (async()=>{
