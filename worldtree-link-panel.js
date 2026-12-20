@@ -61,11 +61,11 @@ export function linkPanel($,launch,labels,preview=false){
   $('linkTip').textContent=hint(l,labels());
   $('linkNext').title=(choices[(choices.indexOf(l)+1)%choices.length]?.title??'다음')+' · N';
  }
- function render(s){
+ function render(s,down=false){
   if(!l)return;
   if(l.move){
    const line=labels();
-   course.show(s,l,choices,waiting,steps(l,line),linkStage(s,l.move),line?.Z??'Z');
+   course.show(s,l,choices,waiting,steps(l,line),linkStage(s,l.move),line?.Z??'Z',down);
    return;
   }
   if(!success){
@@ -120,7 +120,10 @@ export function linkPanel($,launch,labels,preview=false){
  $('linkNext').onclick=()=>{if(l&&choices.length>1)launch('link-'+choices[(choices.indexOf(l)+1)%choices.length].id);};
  $('linkBack').onclick=()=>launch(null);
  return {
-  select,render,describe,start(){waiting=false;},
+  select,render,describe,start(s,command){
+   waiting=false;
+   if(l?.move&&command)course.input(s,command,linkStage(s,l.move));
+  },
   get waiting(){return waiting||!!course.followup;},get lesson(){return l;},
   get followup(){return course.followup;},
   replay(){if(course.followup)$(course.followup==='다시'?'linkRetry':'linkNext').click();},

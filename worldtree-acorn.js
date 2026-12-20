@@ -17,7 +17,8 @@ const clear=(a,b,solid)=>!solid(atCell(b))&&!firstCover(a,b,solid);
 export const LAST_RETURN=3;
 const windows=[1.18,1.01,.91];
 export const catchAt=r=>r.start+(r.beat?.49:.56);
-export const sweetSpot=(r,t)=>Math.abs(t-catchAt(r))<=.135+1e-8;
+export const SWEET=.135;
+export const sweetSpot=(r,t)=>Math.abs(t-catchAt(r))<=(r.sweet??SWEET)+1e-8;
 const travel=(d,crisp)=>(.115+d*.041)*(crisp?.71:1);
 function toss(s,at,id,receipts,beat=0){
  const start=s.clock,opens=start+(beat===0?.23:.16);
@@ -98,6 +99,7 @@ export function prepareBat(s){
  s.melee.bat=r.beat+1;r.wind=s.melee.start;
  // Grade the tap itself, not the beginning of a buffered swing.
  r.crisp=sweetSpot(r,r.press);
+ r.timing=r.crisp?'clean':r.press<catchAt(r)?'early':'late';
 }
 function availableDrop(s,id,hero,solid){
  const at=s.purse.drops.get(id);
@@ -114,7 +116,7 @@ function pullPrizes(s,r,hero,solid){
  }
 }
 function burst(s,r,at,kind,face,launch){
- s.events.push({type:kind,at:{...at},face,beat:r.beat,crisp:r.crisp,t:s.clock,life:launch?.46:.32,
+ s.events.push({type:kind,at:{...at},face,beat:r.beat,crisp:r.crisp,timing:r.timing,t:s.clock,life:launch?.46:.32,
   ...(launch?{launch}:{})});
 }
 // Only a lethal last contact sends a sprite flying. Close to a wall it

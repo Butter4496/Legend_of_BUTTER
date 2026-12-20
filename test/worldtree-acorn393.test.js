@@ -220,6 +220,27 @@ test('a missed return, wrong opener or room exit ends only the current attempt',
  }
 });
 
+test('the rally distinguishes holding, missing a return, a premature tap and the wrong opener',()=>{
+ for(const reason of ['late','hold','early','setup']){
+  const f=play('rally'),{round,s,pass,tap}=f;
+  if(reason==='setup'){
+   round.input(s,'attack',0);tap('Z');pass(1.2);
+  }else{
+   f.open();f.until(()=>s.acorn);
+   if(reason==='early'){round.input(s,'attack',0);tap('Z');}
+   while(!round.ended&&s.clock<3.5){
+    tick(s,.03,null,reason==='hold');round.update(s,reason==='hold');
+   }
+  }
+  assert.equal(round.reason,reason);
+  const size=round.hits.length;
+  round.update(s,true);assert.equal(round.reason,reason);assert.equal(round.hits.length,size);
+ }
+ const f=play('rally');f.open();
+ for(const [i,offset] of [-.15,.04,.20].entries())f.bat(i+1,offset);
+ assert.deepEqual(f.round.timing,['early','clean','late']);assert.equal(f.round.clean,1);
+});
+
 test('only a lethal third impact tosses a body and a nearby wall shortens the exit arc',()=>{
  for(const mode of ['open','wall','alive']){
   const f=play('rally'),{s,tap,pass,events}=f;

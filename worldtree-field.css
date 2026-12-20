@@ -375,6 +375,11 @@ main .hud :is(#previousGear,#use)[data-lined=ready],main .touch #thumbUse[data-l
  #linkDrill[data-rally=miss][data-settled=true] #linkTip {display:none}
 }
 #linkDrill[data-rally=miss] {border-color:#e49888}
+#linkDrill[data-rally=miss] #linkTip {color:#ffe5ce}
+#linkDrill[data-rally=live] #linkSteps kbd {min-width:43px}
+main :is(#attack,#thumbAttack)[data-volley="떼기"] {
+ background:linear-gradient(#fff3dd,#f8c29d);--ink:#975142;
+}
 #linkDrill[data-rally=miss] #linkName {color:#ffb5a1}
 #linkDrill #linkSteps canvas {width:21px;height:21px;margin-left:3px}
 #linkDrill[data-link=rally3] #linkSteps kbd {min-width:21px;font-size:11px;padding-inline:3px}
@@ -399,7 +404,8 @@ main:has(#linkDrill[data-settled=true]) :is(.pad,.thumb button:not(#thumbAttack)
  opacity:.32;pointer-events:none;
 }
 @media (min-height:290px) and (min-width:511px) and (orientation:landscape) {
- #linkDrill[data-link=rally][data-started=false] #linkTip,
+ #linkDrill[data-link^=rally][data-started=false] #linkTip,
+ #linkDrill[data-rally=miss][data-settled=true] #linkTip,
  #linkDrill[data-rally=won][data-settled=true] #linkTip {
   display:block;max-width:min(360px,100vw - 156px);font-size:12px;
  }
@@ -410,5 +416,12 @@ main:has(#linkDrill[data-settled=true]) :is(.pad,.thumb button:not(#thumbAttack)
  main #linkDrill[data-rally]:not([data-rally=""]) #linkTip {
   left:50%;top:calc(100% + 4px);bottom:auto;max-width:calc(100vw - 18px);
   padding:4px 7px;font-size:12px;
+ }
+}
+
+@media (any-pointer:coarse) and (orientation:landscape) and (min-width:511px) and (max-width:654px) {
+ /* The top-left lantern stays usable even on a short phone. */
+ #linkDrill[data-link^=rally] #linkTip {
+  max-width:calc(100vw - 284px);padding:4px 6px;
  }
 }

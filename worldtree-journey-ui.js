@@ -456,7 +456,7 @@ function refresh(){
  aim.update();if(s.watch||fieldStage.hasAttribute('data-watch'))watch.fieldNote();
  playCues(s,SCENES[s.scene].relicDungeon,sound);
  save();if(!ready)return;
- practiceLinks.render(s);
+ practiceLinks.render(s,firing.size>0);
  // Mistletoe has the staff in hand before the player receives it.
  if((s.scene==='witch'||has(s,'staff'))&&!art.studies&&!weaponStudyRequested){
   weaponStudyRequested=true;
@@ -503,8 +503,11 @@ function refresh(){
  const nextHit=combo||(s.worn&&s.dungeons&&!s.relicBoss&&!s.uros?'기습 ×2':
   answering?'반격':groundRush(s)?'연계':s.melee?.pursuit&&!s.melee.hit?'추격':'');
  const result=practiceLinks.followup;
- const volley=result||(!nextHit&&!queuedHit&&canBat(s)?
-  !s.acorn.target?'줍기':s.acorn.beat===LAST_RETURN-1?'홈런':'튕겨':'');
+ // A held button still auto-attacks. Keep the lift prompt stable while
+ // that swing recovers, without advertising a second hit during a volley.
+ const lift=firing.size&&s.acorn?.chimed&&s.acorn.press==null&&!s.acorn.flight;
+ const volley=result||(!nextHit&&!queuedHit&&(lift||canBat(s))?
+  lift?'떼기':!s.acorn.target?'줍기':s.acorn.beat===LAST_RETURN-1?'홈런':'튕겨':'');
  const chase=volley||(queuedHit&&!sliding?'예약':nextHit);
  const label=(volley||combo||(answering?'반격':weapon==='sword'?'이프리트의 검 내려찍기':'지팡이 휘두르기'))+' · Z';
  set('thumbAttackHint',chase);
@@ -515,7 +518,7 @@ function refresh(){
   reflect(b.dataset,'chain',chase?'rush':'');
   reflect(b.dataset,'counter',answering?'ready':'');
   reflect(b.dataset,'volley',volley);
-  reflect(b.dataset,'sweet',volley&&!result&&sweetSpot(s.acorn,s.clock)?'on':'');
+  reflect(b.dataset,'sweet',volley&&!result&&!lift&&sweetSpot(s.acorn,s.clock)?'on':'');
   if(result)recoveryRim(b,0,1);
   else if(volley)recoveryRim(b,s.acorn.until-s.clock,s.acorn.until-s.acorn.opens);
   else if(answering)recoveryRim(b,s.dodge.hit+DODGE.counter-s.clock,DODGE.counter);
@@ -829,7 +832,7 @@ function act(command){
  if(!ready||travel.active||book.open||intro.open||quick.isOpen()||pantry.isOpen())return;
  if(practiceLinks.followup){if(command==='attack')practiceLinks.replay();return;}
  if(command!=='dash'&&s.clock<s.recoveryUntil)return;
- practiceLinks.start();
+ practiceLinks.start(s,command);
  if(sound||music)unlockSound();
  if(command==='inspect'&&['bakeryTill','breadWrap','breadCart','breadDisplay'].includes(nearby(s)?.kind)){pantry.open();refresh();return;}
  const departure=['inspect','use'].includes(command)?travel.capture(s,0,true):null;

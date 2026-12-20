@@ -1,4 +1,4 @@
-import {canBat,catchAt,sweetSpot,LAST_RETURN} from './worldtree-acorn.js?v=rally393';
+import {canBat,catchAt,sweetSpot,LAST_RETURN,SWEET} from './worldtree-acorn.js?v=rally393';
 import {drawMonsterFrame} from './worldtree-monster-frame.js?v=bounce356';
 import {FIELD_SIZE,COMPANION_SIZE} from './worldtree-monster-style.js?v=actors183';
 import {PATROL_FOOT,PATROL_SIZE} from './worldtree-patrol-geometry.js?v=volley252';
@@ -60,6 +60,24 @@ function catchPoint(hero,face){
  const [x,y]=point(hero),[dx,dy]=DIRECTIONS[face];
  return [x+dx*22+(dy?(dy>0?-17:23):0),y+dy*17+(dy<0?-4:0)];
 }
+// A fixed pocket by the weapon gives the descending seed a destination.
+// Two open crescents close as the glint starts, then drain away. Both the
+// shape and the note work on quiet screens, without a colour-only prompt.
+function catchRing(c,x,y,wait,late,crisp,quiet,pal){
+ const rim=10.6+(quiet?0:4*wait);
+ const gap=crisp?.08:.84*wait+.26;
+ const ink=crisp?honey:pal;
+ c.save();
+ if(crisp)oval(c,x,y,10,10,'#ffdf78','#fff7cc',1.2);
+ c.beginPath();
+ for(const a of [0,Math.PI]){
+  const half=(Math.PI*.5-gap)*(1-late);
+  c.moveTo(x+Math.cos(a-half)*rim,y+Math.sin(a-half)*rim);
+  c.arc(x,y,rim,a-half,a+half);
+ }
+ wash(c,null,ink[0],2.55);wash(c,null,ink[2],1.28);
+ c.restore();
+}
 function waiting(c,s,r,hero,quiet){
  const age=s.clock-r.start,held=r.wind!=null,primed=r.press!=null;
  const take=held?unit((s.clock-r.wind)/.12):0;
@@ -67,9 +85,10 @@ function waiting(c,s,r,hero,quiet){
  const [u,v]=catchPoint(hero,r.side),[dx,dy]=DIRECTIONS[face];
  const x0=(hero.x+.5)*32+dx*18.56,y0=(hero.y+.88)*32+dy*18.56-16;
  // First drop to the bat, then one small hop before it slips away.
- const center=catchAt(r),t=unit((age-.06)/(center-r.start-.06)),j=unit((s.clock-center)/(r.until-center));
+ const span=r.sweet??SWEET,center=catchAt(r),arrival=center-span;
+ const t=unit((age-.06)/(arrival-r.start-.06)),j=unit((s.clock-center-span)/(r.until-center-span));
  const k=t*(2-t);
- const hop=quiet?0:Math.sin(Math.PI*t)*(r.beat?19:24)+j*(1-j)*22;
+ const hop=quiet?0:Math.sin(Math.PI*t)*(r.beat?17:20)+j*(1-j)*18;
  const fall=primed?0:unit((s.clock-r.until+.15)/.15);
  const x=mix(mix(a,u,k),x0,take),y=mix(mix(b,v,k)-hop,y0,take)+fall*fall*12;
  const pal=colors[r.beat],ready=canBat(s);
@@ -77,10 +96,8 @@ function waiting(c,s,r,hero,quiet){
  const theta=-.18+(quiet?0:Math.sin(5*t)*.65-.1*Math.sin(j*6));
  const crisp=ready&&sweetSpot(r,s.clock);
  if(ready){
-  const left=unit((r.until-s.clock)/(r.until-r.opens)),rim=10+(quiet?0:1.5*left);
-  c.beginPath();c.arc(x,y,rim,-Math.PI*.5,Math.PI*(2*left-.5));
-  wash(c,null,pal[0],2.7);wash(c,null,pal[2],1.34);
-  if(crisp)oval(c,x,y,9.4,9.4,'#ffec99','#fff9de',1.25);
+  const wait=unit((arrival-s.clock)/(arrival-r.opens));
+  catchRing(c,u,v,wait,j,crisp,quiet,pal);
   if(r.beat===2){
    leaf(c,x+8,y,-.58,1,ember);leaf(c,x-8,y,-1.77,1,ember);
   }
