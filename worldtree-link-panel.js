@@ -1,20 +1,31 @@
 import {links,linkTrial,linkFor} from './worldtree-link-practice.js?v=links391';
+import {windOpening} from './worldtree-treasure-links.js?v=links391';
+import {canReel} from './worldtree-rope-combat.js?v=gather341';
 
 function connected(s,id){
- if(id!=='light')return s.events.some(e=>e.combo===id);
+ if(id!=='light')return s.events.find(e=>e.combo===id);
  // A flash or a reflection alone is not a landed reply.
- return s.events.some(e=>e.type==='lightStrike'&&s.events.some(hit=>hit.t===e.t&&hit.type==='urosHit'));
+ return s.events.find(e=>e.type==='lightStrike'&&s.events.some(hit=>hit.t===e.t&&hit.type==='urosHit'));
 }
 
-function stage(s,id){
+// Ground contact hands a launch from motion to dashTargets and finally
+// to the queued swing. Keep the same highlighted step through both handoffs.
+function tiedRow(s,lined){
+ if(s.motion?.tiedTargets)return !lined||!!s.motion.shade;
+ if(!s.dashTargets?.size)return false;
+ return s.foes.some(({hp,id,shove})=>hp&&shove?.tied&&shove===s.dashTargets.get(id)&&
+  (!lined||shove.tied.lined)&&s.clock<shove.tied.until);
+}
+export function linkStage(s,id){
  if(id==='light')return s.gleam||s.melee?.light||s.buffer?.light?2:s.focus?1:0;
- const rushing=s.motion?.dash||s.buffer?.dash||s.dashTargets?.size;
- if(id==='wind')return rushing?1:0;
- if(id==='silk')return s.hook?.shade||s.gathered?.shade||s.buffer?.lining||s.melee?.shade?3:s.lining?2:s.worn?1:0;
+ const rushing=s.motion?.dash||s.buffer?.dash;
+ const chase=!s.melee?.hit&&s.melee?.pursuit?.size;
+ if(id==='wind')return rushing||chase||s.foes.some(e=>windOpening(s,e,s.face))?1:0;
+ if(id==='silk')return s.hook?.shade||s.gathered?.shade||s.buffer?.lining||s.melee?.shade||tiedRow(s,true)?3:s.lining?2:s.worn?1:0;
  if(id==='shade')return s.veilRush||s.melee?.behind||s.buffer?.thenDash?2:s.worn?1:0;
- const pulled=s.hook||s.gathered;
- if(id==='reel')return pulled||s.buffer?.reel||s.melee?.reel?2:rushing?1:0;
- return s.motion?.tiedTargets||s.buffer?.dash||s.buffer?.thenDash||s.dashTargets?.size||s.melee?.hookStrike?2:pulled?1:0;
+ const pulled=s.hook??s.gathered;
+ if(id==='reel')return pulled?.reel?.size||s.buffer?.reel||s.melee?.reel?.size?2:rushing||s.foes.some(canReel)?1:0;
+ return s.buffer?.thenDash||s.buffer?.dash&&pulled||tiedRow(s,false)||chase&&s.melee.hookStrike?2:pulled?1:0;
 }
 
 const tools={rope:'밧줄',shroud:'수의',crown:'왕관'};
@@ -34,10 +45,10 @@ function steps(l,labels){
 // Starting from a backpack never mounts a second campaign or writes a save.
 export function linkPanel($,launch,labels,preview=false){
  const box=$('linkDrill'),page=$('linkLesson'),pips=$('linkSteps');
- let l=null,choices=[],waiting=false,success=false,stamp='',prompt='';
+ let l=null,choices=[],waiting=false,success=false,combined=false,stamp='',prompt='';
  const mastered=new Set();
  function select(chapter,campaign){
-  l=linkTrial(chapter);waiting=!!l;success=false;stamp=prompt='';
+  l=linkTrial(chapter);waiting=!!l;success=combined=false;stamp=prompt='';
   box.hidden=!l;
   if(!l){preview=false;mastered.clear();return;}
   choices=links.filter(a=>preview||campaign.owned.includes(a.tool)&&(!a.previous||campaign.owned.includes(a.previous)));
@@ -51,16 +62,27 @@ export function linkPanel($,launch,labels,preview=false){
  }
  function render(s){
   if(!l)return;
-  if(!success&&connected(s,l.id)){success=true;mastered.add(l.id);}
-  const line=labels(),key=line?.Z??'Z';
+  if(!success){
+   const hit=connected(s,l.id);
+   if(hit){
+    success=true;mastered.add(l.id);
+    combined=l.id==='silk'&&!!hit.linked;
+   }
+  }
+  const line=labels(),key=(line?.Z??'Z')+(combined?'+':'');
   if(prompt!==key){
    prompt=key;
-   pips.replaceChildren(...steps(l,line).map(label=>{
+   const inputs=steps(l,line);
+   // A confirmed combination can include an optional rush. Show it in
+   // the recap only, so no touch target shifts during the swipe.
+   if(combined)inputs.splice(3,0,line?.V??'V');
+   box.dataset.combined=String(combined);
+   pips.replaceChildren(...inputs.map(label=>{
     const el=document.createElement('kbd');el.textContent=label;return el;
    }));
   }
-  const n=success?pips.children.length:stage(s,l.id),away=s.scene!==l.scene;
-  const read=away?'연습장 밖':success?l.title+' 성공':l.title;
+  const n=success?pips.children.length:linkStage(s,l.id),away=s.scene!==l.scene;
+  const read=away?'연습장 밖':combined?'매듭 + 몰아베기':success?l.title+' 성공':l.title;
   const state=[read,n,waiting,key,success].join('/');
   if(stamp===state)return;
   stamp=state;
@@ -68,7 +90,8 @@ export function linkPanel($,launch,labels,preview=false){
   box.dataset.started=String(!waiting);
   $('linkName').textContent=read;
   $('linkCount').textContent=mastered.size+' / '+choices.length;
-  $('linkTip').textContent=success?l.result:hint(l,line);
+  $('linkTip').textContent=!success?hint(l,line):combined?'한 줄로 밀고 매듭이 달린 적에게 두 배 피해를 줬어요.':
+   l.id==='silk'?'매듭에 두 배 피해! 이번엔 밧줄과 공격 사이에 돌진을 넣어 보세요.':l.result;
   [...pips.children].forEach((p,i)=>p.dataset.step=i<n?'done':i===n?'now':'later');
  }
  function describe(id,enabled,owned){

@@ -12,6 +12,7 @@ import {cloakWake,veilUnder,flankMark,carriedWind} from '../worldtree-link-air.j
 import {carriedLight,strikeLight} from '../worldtree-crown-fx.js';
 import {bossPoint} from '../worldtree-boss-impact-art.js';
 import {linkCue,returnedHit} from '../worldtree-link-response.js';
+import {linkStage} from '../worldtree-link-panel.js';
 
 function ink(draw){
  const ops=[],stack=[];
@@ -167,4 +168,33 @@ test('one response per simultaneous sweep preserves the lining, even on the last
  assert.equal(linkCue([d,a],a),'drive');
  assert.equal(linkCue([{...b,linked:false},a],a),'silk');
  assert.equal(linkCue([d],{t:1,ambush:true}),'ambush');
+});
+
+test('practice keeps the primed attack through a push, airborne delay or buffered reel until damage',()=>{
+ for(const dt of [1/120,1/60,1/30]){
+  for(const [id,keys,stages] of [['wind','VZ',[1]],['silk','XQXVZ',[1,2,3]],['drive','XVZ',[1,2]],['reel','VXZ',[1,2]]]){
+   const s=room(id),seen=[];
+   let hit;
+   play(s,keys,()=>{
+    hit??=s.events.find(e=>e.combo===id);
+    if(hit)return;
+    const step=linkStage(s,id);
+    if(step!==seen.at(-1))seen.push(step);
+   },dt);
+   assert.ok(hit,id);
+   if(id==='silk')assert.ok(hit.linked&&hit.ambush);
+   assert.deepEqual(seen,stages,id+' at '+dt);
+  }
+ }
+});
+
+test('the next step clears on a missed window and a plain rope does not claim the dash',()=>{
+ for(const [id,keys,stage] of [['wind','V',1],['silk','XQXV',3],['drive','XV',2]]){
+  const s=room(id),seen=new Set();
+  play(s,keys,()=>seen.add(linkStage(s,id)));
+  for(let i=0;i<30;i++)tick(s,1/60);
+  assert.ok(seen.has(stage));assert.equal(linkStage(s,id),0);
+ }
+ const s=room('drive');
+ play(s,'XZ',()=>assert.notEqual(linkStage(s,'drive'),2));
 });

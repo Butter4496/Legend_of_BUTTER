@@ -201,6 +201,22 @@ async function play(browser,device){
      assert.equal(await page.locator('.thumb [data-held=true]').count(),0);
     }
     await capture(page,device+'-'+id+'-won');
+    if(id==='silk'){
+     assert.equal(await page.locator('#linkName').textContent(),'그늘 매듭 성공');
+     const count=await page.locator('#linkCount').textContent();
+     await choose('#linkRetry');await wait();
+     if(touch){await press('x');await sweep('cxvz');}
+     else for(const key of 'xcxvz')await press(key);
+     await step(1160);
+     assert.equal(await drill.getAttribute('data-won'),'true');
+     assert.equal(await page.locator('#linkName').textContent(),'매듭 + 몰아베기');
+     const recap=page.locator('#linkSteps kbd[data-step=done]');
+     assert.equal(await recap.count(),5);
+     assert.equal(await recap.nth(3).textContent(),touch?'돌진':pad?'LT':'V');
+     assert.equal(await page.locator('#linkCount').textContent(),count);
+     assert.deepEqual(await read(),record);
+     await capture(page,device+'-silk-drive');
+    }
     if(id!=='wind'){await choose('#linkNext');await wait();}
    }
    assert.equal(await page.locator('#linkCount').textContent(),'6 / 6');
