@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {game,tick,progress,pressAttack,pressDirection,quickBow,use,equip,blocked,veilLane,lightAim} from '../worldtree-journey.js';
+import {game,tick,progress,pressAttack,pressDirection,quickBow,use,equip,previousTreasure,blocked,veilLane,lightAim} from '../worldtree-journey.js';
 import {foePosition} from '../worldtree-journey-combat.js';
 import {links,linkRun,linkTrial} from '../worldtree-link-practice.js';
 import {DIRECTIONS,same,shift} from '../worldtree-world.js';
@@ -20,7 +20,7 @@ function fixture(id,dt=1/60){
   }
  }
  function tap(key,after=.11){
-  const action={X:use,V:quickBow,Z:pressAttack}[key];
+  const action={X:use,C:previousTreasure,V:quickBow,Z:pressAttack}[key];
   action(s);collect();pass(after);
  }
  const hits=()=>events.filter(e=>e.type==='foeDown'||e.type==='foeHit');
@@ -33,7 +33,7 @@ function play(id,dt,spread=.11){
 }
 const eventsOf=(f,type)=>f.events.filter(e=>e.type===type);
 
-test('all five practices load their authored areas with the proper equipment and no saved actions',()=>{
+test('all six practices load their authored areas with the proper equipment and no saved actions',()=>{
  for(const l of links){
   const s=linkRun(l),raw=progress(s),resumed=game(raw,{campaign:true});
   assert.equal(s.scene,l.scene);assert.deepEqual(s.p,{x:l.x,y:l.y});
@@ -222,9 +222,58 @@ test('saves during any link preserve earned inventory and the lawful position, n
    const raw=progress(s),copy=game(JSON.parse(JSON.stringify(raw)),{campaign:true});
    assert.deepEqual(progress(copy),raw,l.id);
    assert.ok(!blocked(copy,copy.p));assert.ok(!copy.foes.some(e=>same(e.p,copy.p)),l.id);
-   for(const key of ['hook','buffer','melee','gathered','veilRush','gleam','dashTargets'])assert.ok(!copy[key],key);
+   for(const key of ['hook','buffer','melee','gathered','lining','veilRush','gleam','dashTargets'])assert.ok(!copy[key],key);
    tick(copy,.12);assert.ok(!copy.events.some(e=>e.combo||e.type==='lightStrike'));
    pass(.035);
   }
+ }
+});
+
+test('the shroud lining follows the strongest catch once through either a stationary strike or a real drive',()=>{
+ for(const dt of speeds)for(const spread of [.025,.11,.21])for(const push of [false,true]){
+  const {s,tap,hits,pass}=fixture('silk',dt);
+  const biggest=s.foes.reduce((a,b)=>a.hp>b.hp?a:b);
+  tap('X',spread);assert.ok(s.worn);
+  tap('C',spread);assert.equal(s.equipped,'rope');assert.ok(s.lining);assert.equal(s.worn,false);
+  tap('X',spread);
+  if(push)tap('V',spread);
+  tap('Z',spread);pass(1.3);
+  const ambush=hits().filter(e=>e.ambush);
+  assert.equal(ambush.length,1,JSON.stringify([dt,spread,push,hits()]));
+  assert.equal(ambush[0].combo,'silk');
+  assert.equal(ambush[0].power,4);assert.equal(ambush[0].id,biggest.id);
+  assert.equal(hits().filter(e=>e.power===2).length,1);
+  assert.equal(hits().filter(e=>e.cause==='collision').length,push?2:0);
+  assert.equal(s.p.x,push?6:8);assert.ok(!s.lining);
+ }
+});
+
+test('only one actual frontal guard can be turned and unprotected by the lining',()=>{
+ for(const lined of [false,true]){
+  const {s,e,tap}=duel();
+  e.phase='wind';e.face='left';e.targets=[];e.until=20;
+  s.foes.push({...e,id:'second',p:{x:10,y:7}},{...e,id:'big',kind:'bear',p:{x:6,y:7},hp:8});
+  if(lined)tap('X',.32);
+  equip(s,'rope');tap('X',0);
+  assert.ok(s.hook);assert.equal(s.hook.shade,lined?e.id:undefined);
+  assert.deepEqual(s.hook.lines.map(l=>l.id).sort(),(lined?['big',e.id]:['big']).sort());
+  assert.equal(s.foes[1].face,'left');
+  assert.equal(e.face,lined?'right':'left');
+ }
+});
+
+test('the borrowed lining expires and cannot follow an interrupted attack or a second equipment change',()=>{
+ for(const how of ['wait','swap','attack','hit','cancel','door']){
+  const {s,pass,tap,hits}=fixture('silk');
+  tap('X',.07);tap('C',.02);
+  if(how==='wait')pass(1.7);
+  if(how==='swap'){equip(s,'staff');equip(s,'rope');}
+  if(how==='attack'){tap('Z',.68);}
+  if(how==='hit'){s.hp--;pass(.24);}
+  if(how==='cancel'){tap('X',.01);equip(s,'bow');equip(s,'rope');}
+  if(how==='door'){const room=s.scene;s.scene='southwall';pass(.02);s.scene=room;}
+  pass(.4);tap('X');tap('Z',1);
+  assert.ok(!hits().some(h=>h.ambush||h.combo==='silk'),how);
+  assert.ok(!s.lining);
  }
 });

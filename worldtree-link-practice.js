@@ -12,6 +12,8 @@ export const links=[
   hint:'먼저 날리고 줄을 걸어요. 떨어지기 전에 당기면 바닥에 부딪히지 않아요.',result:'날린 적을 끌어와 벴어요.'},
  {id:'shade',title:'그림자 기습',tool:'shroud',scene:'foot',x:10,y:6,face:'left',keys:'XVZ',
   hint:'적 뒤에 빈칸이 있을 때 숨어서 파고들면 등을 노릴 수 있어요.',result:'등 뒤에서 두 배로 쳤어요.'},
+ {id:'silk',title:'그늘 매듭',tool:'shroud',previous:'rope',scene:'reedgate',x:8,y:11,face:'left',keys:'XCXZ',
+  hint:'수의를 여미고 밧줄로 교체해 당겨요. 보랏빛 매듭 하나에 기습이 실려요.',result:'보랏빛 매듭을 단 적에게 두 배의 피해를 줬어요.'},
  {id:'light',title:'빛 반격',tool:'crown',scene:'heartwell',x:12,y:10,face:'up',keys:'XZ',
   hint:'금빛 탄을 돌려보내고 빛이 닿은 적을 향해 쳐요. 한 번만 멀리 닿아요.',result:'되비친 빛을 따라 지팡이가 닿았어요.'}
 ];
@@ -19,7 +21,7 @@ export const linkTrial=id=>links.find(l=>'link-'+l.id===id);
 export const linkFor=tool=>({rope:'drive',shroud:'shade',crown:'light'})[tool]??'wind';
 export function linkRun(l){
  const owned=TREASURES.slice(0,TREASURES.findIndex(t=>t.id===l.tool)+1).map(t=>t.id);
- const s=game({v:1,intro:3,scene:l.scene,p:{x:l.x,y:l.y},face:l.face,owned,equipped:l.tool,
+ const s=game({v:1,intro:3,scene:l.scene,p:{x:l.x,y:l.y},face:l.face,owned,equipped:l.tool,previous:l.previous,
   dungeons:{cleared:owned,earned:owned,master:owned},lanternOn:true,returned:true,
   water:{spring:true,hearth:1,lake:3,rubble:true,letter:true},
   witch:{shelf:'right',ties:['bell','reeds','rootspan'],ring:true},

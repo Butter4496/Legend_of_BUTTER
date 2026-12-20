@@ -305,3 +305,19 @@
  #linkDrill {top:auto;bottom:var(--bottom);left:50%}
  #linkTip {top:auto;bottom:calc(100% + 5px)}
 }
+
+#linkDrill[data-link=silk] #linkSteps kbd {min-width:22px;padding-inline:4px}
+#linkDrill[data-link=silk] #linkSteps kbd+kbd {margin-left:11px}
+#linkDrill[data-link=silk] #linkSteps kbd+kbd::before {right:calc(100% + 4px)}
+main .hud :is(#previousGear,#use)[data-lined=ready],main .touch #thumbUse[data-lined=ready] {
+ border-color:#764476;background:linear-gradient(#fff2ff,#eabce6);
+ box-shadow:inset 0 2px #fff9f4,0 0 0 2px #fff1bc,0 3px 4px #55294b55;
+}
+@media (max-width:560px) {
+ #linkDrill[data-link=silk] #linkSteps kbd {padding-inline:2px;font-size:11px}
+}
+
+.hud #previousGear[data-lined=ready] span {
+ width:auto;min-width:18px;padding:0 4px;border-radius:7px;
+ color:#fff3cc;background:#6e406b;font:11px/1 pop,sans-serif;
+}

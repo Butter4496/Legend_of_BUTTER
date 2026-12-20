@@ -6,9 +6,9 @@ const {check}=require('./playtest-worldtree-g385.cjs');
 const home=require('../test/fixtures/worldtree-home390.json');
 const shots=process.env.G391_SHOTS;
 const devices=(process.env.G391_DEVICES||'phone,short,keyboard,pad').split(',');
-const lessons={drive:'xvz',reel:'vxz',shade:'xvz',light:'xz',wind:'vz'};
-const ids={x:'#thumbUse',v:'#thumbDash',z:'#thumbAttack'};
-const padKeys={x:2,v:6,z:0};
+const lessons={drive:'xvz',reel:'vxz',shade:'xvz',silk:'xcxz',light:'xz',wind:'vz'};
+const ids={c:'#previousGear',x:'#thumbUse',v:'#thumbDash',z:'#thumbAttack'};
+const padKeys={c:5,x:2,v:6,z:0};
 async function capture(page,name){
  if(!shots)return;
  fs.mkdirSync(shots,{recursive:true});
@@ -62,7 +62,7 @@ async function play(browser,device){
   }
   try{
    await choose('#journal');await choose('[aria-controls="pack"]');await choose('[data-item="rope"]');
-   assert.equal(await page.locator('#linkLesson button').count(),2);
+   assert.equal(await page.locator('#linkLesson button').count(),3);
    await capture(page,device+'-bag');
    const record=await read(),url=page.url();
    await choose('[data-lesson="drive"]');await wait();
@@ -77,7 +77,7 @@ async function play(browser,device){
      assert.equal(await drill.getAttribute('data-won'),'false');
      await choose('#linkRetry');await wait();
     }
-    for(const slide of touch&&id!=='light'?[false,true]:[false]){
+    for(const slide of touch&&!['silk','light'].includes(id)?[false,true]:[false]){
      if(slide){
       await choose('#linkRetry');await wait();await sweep(keys);
      }else{
@@ -95,7 +95,7 @@ async function play(browser,device){
     await capture(page,device+'-'+id+'-won');
     if(id!=='wind'){await choose('#linkNext');await wait();}
    }
-   assert.equal(await page.locator('#linkCount').textContent(),'5 / 5');
+   assert.equal(await page.locator('#linkCount').textContent(),'6 / 6');
    if(await page.locator('#linkBack').isVisible())await choose('#linkBack');
    else{await choose('#journal');await choose('#rehearse');}
    await wait();

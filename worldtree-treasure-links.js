@@ -40,7 +40,7 @@ export function driveCatch(s,contact,solid,loc,surface){
   // because the other end of the same rope ran out of room.
   const next=shift(shove.end,dx,dy);
   if(distance<2&&solid(next)&&surface?.(s,next)==='wall')shove.wall=next;
-  shove.tied={home,until:e.until+.28};
+  shove.tied={home,until:e.until+.28,lined:m.shade===e.id};
   s.dashTargets.set(e.id,shove);
  }
  s.dashBendUsed=true;

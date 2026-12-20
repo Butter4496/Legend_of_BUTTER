@@ -1,6 +1,6 @@
 import {linkPanel} from './worldtree-link-panel.js?v=links391';
 import {linkRun,linkTrial} from './worldtree-link-practice.js?v=links391';
-import {canReel} from './worldtree-rope-combat.js?v=gather341';
+import {canReel,linedCord} from './worldtree-rope-combat.js?v=gather341';
 import {windOpening,shadowTarget,tiedReach} from './worldtree-treasure-links.js?v=links391';
 import {beginGauntlet,settleGauntlet} from './worldtree-gauntlet.js?v=duels390';
 import {gauntletPanel} from './worldtree-gauntlet-panel.js?v=duels390';
@@ -462,9 +462,14 @@ function refresh(){
  const sliding=s.buffer?.combat&&s.dodge&&s.clock<s.dodge.start+DODGE.landing;
  const bound=s.gathered?.until>s.clock&&s.gathered.home.x===s.p.x&&s.gathered.home.y===s.p.y&&s.gathered.face===s.face;
  const pulled=tool==='rope'&&(s.hook||bound);
+ const silk=!!(s.hook?.shade||bound&&s.gathered.shade);
+ const lined=tool==='rope'&&linedCord(s);
+ const passCord=s.worn&&s.previous==='rope'&&s.dungeons&&s.foes.some(e=>e.hp&&!e.guardian&&!e.warden&&!e.sentry);
+ reflect($('previousGear').dataset,'lined',passCord?'ready':'');
+ reflect($('previousGear').querySelector('span'),'textContent',passCord?(controlLabels()?.Z==='공격'?'교체':controlLabels()?.Z==='A'?'RB':'C'):'↶');
  const tied=s.dashTargets?.size&&s.foes.some(e=>e.hp&&e.shove&&s.dashTargets.get(e.id)===e.shove&&tiedReach(s,e.shove,s.face));
  const wind=!s.motion&&s.dashTargets?.size&&s.foes.some(e=>windOpening(s,e,s.face));
- const combo=s.gleam&&lightAim(s)?'빛반격':shadowTarget(s)?'기습 ×2':tied?'몰아베기':pulled?'모아치기':wind?'추격':'';
+ const combo=s.gleam&&lightAim(s)?'빛반격':shadowTarget(s)||silk?'기습 ×2':tied?'몰아베기':pulled?'모아치기':wind?'추격':'';
  const nextHit=combo||(s.worn&&s.dungeons&&!s.relicBoss&&!s.uros?'기습 ×2':
   answering?'반격':groundRush(s)?'연계':s.melee?.pursuit&&!s.melee.hit?'추격':'');
  const chase=queuedHit&&!sliding?'예약':nextHit;
@@ -599,11 +604,14 @@ function refresh(){
  }
  const touchTool=$('thumbUse'),canChoose=s.owned.length>1;
  const reeling=tool==='rope'&&s.dungeons&&!s.tether&&!s.hook&&s.clock>=(s.hookReady??0)&&s.foes.some(canReel);
- const caption=touchTool.querySelector('span'),touchCaption=reeling?'회수':toolNames[!dropYarn&&tool]??'도구';
- for(const id of ['use','thumbUse'])reflect($(id).dataset,'reel',reeling?'ready':'');
+ const caption=touchTool.querySelector('span'),touchCaption=lined?'그늘줄':reeling?'회수':toolNames[!dropYarn&&tool]??'도구';
+ for(const id of ['use','thumbUse']){
+  reflect($(id).dataset,'reel',reeling?'ready':'');
+  reflect($(id).dataset,'lined',lined?'ready':'');
+ }
  if(caption.textContent!==touchCaption)caption.textContent=touchCaption;
  const touchLabel=isLamp?toolDescription+' · 탭해서 '+(s.lanternOn?'끄기':'켜기'):dropYarn?toolDescription:toolDescription?toolDescription+' 사용':'보물 사용';
- describeControl(touchTool,touchLabel+(canChoose?' · 길게 누르거나 위로 밀어 보물 선택':''));
+ describeControl(touchTool,(lined?'수의 자락을 맨 밧줄 사용':touchLabel)+(canChoose?' · 길게 누르거나 위로 밀어 보물 선택':''));
  let text=s.clock<s.messageUntil?s.message:'';
  if(/^(돌진 준비 중|피격에서 회복 중|지팡이 내려찍기 준비|내려찍기 회수 중|돌진 중|돌판이 움직이는 중|다음 길로 이동 중)$/.test(text)){
   text=dash.kind==='waiting'||dash.kind==='active'?dash.label:dash.kind==='queued'?'돌진 예약':'';
@@ -650,6 +658,7 @@ function selectItem(id,focus=false){
   if(focus&&chosen)cell.focus({preventScroll:true});
  }
  $('itemPage').dataset.study=id;
+ set('wear',controlLabels()?.Z==='공격'?'장착하기':'X에 장착');
  practiceLinks.describe(id,!trial&&!s.watch&&!s.gauntlet&&!restartPractice,s.owned);
  set('itemPlace',origins[id]);set('itemName',item.name);set('itemUse',item.use+(s.upgrades.has(id)?'\n강화 · '+REFINEMENTS[id].effect:''));
  const lore=owned&&item.lore;set('itemLore',lore||'');$('itemLore').hidden=!lore;

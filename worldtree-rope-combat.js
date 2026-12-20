@@ -74,7 +74,14 @@ export function reelAt(s){
  }
  return at;
 }
-export function castHook(s,solid,loc){
+// The lining comes off when X is swapped. Only a single physical cord
+// carries its colour. There is no ongoing stealth or exemption from eyes.
+export function linedCord(s){
+ const c=s.lining;
+ return !!c&&s.equipped==='rope'&&c.scene===s.scene&&s.clock<c.until&&
+  s.shotAt<c.start&&!(s.dodge?.start>=c.start)&&c.hp===s.hp;
+}
+export function castHook(s,solid,loc,lined=false){
  if(s.hook||s.motion||s.finisher||s.lootRope||s.clock<s.attackReady||s.clock<s.hookReady)return false;
  const home={...s.p},[dx,dy]=DIRECTIONS[s.face],radius=gatherRadius(s),available=new Map();
  for(const e of s.foes){
@@ -82,8 +89,17 @@ export function castHook(s,solid,loc){
   if((e.shove||foeInvulnerable(e,s.clock))&&!(s.dungeons&&canReel(e)))continue;
   const from=loc(e,s.clock);
   if(gap(home,from)>radius||solid(cell(from))||firstCover(home,from,solid))continue;
-  if(shieldFaces(e,towards(from.x-home.x,from.y-home.y)))continue;
+  if(!lined&&shieldFaces(e,towards(from.x-home.x,from.y-home.y)))continue;
   available.set(e,{...from});
+ }
+ // Other frontal shields remain solid for landing and spacing.
+ let guard;
+ if(lined)for(const [e,p] of available){
+  if(!shieldFaces(e,towards(p.x-home.x,p.y-home.y)))continue;
+  if(!guard||gap(home,p)<gap(home,available.get(guard))){
+   if(guard)available.delete(guard);
+   guard=e;
+  }else available.delete(e);
  }
  const chosen=new Map();
  for(const pair of landings(home,dx,dy,radius)){
@@ -106,15 +122,24 @@ export function castHook(s,solid,loc){
  if(!lines.length)return false;
  const start=s.clock,travel=castTime+.09+Math.max(...lines.map(l=>gap(home,l.from)))*.044;
  let end=start+travel;
+ // Offer the single end of the lining to a raised shield first, then
+ // to the strongest catch. A matching ribbon stays on that exact body.
+ let shade;
+ if(lined){
+  let target=chosen.has(guard)?guard:null;
+  if(!target)for(const e of chosen.keys())if(!target||e.hp>target.hp)target=e;
+  shade=target.id;chosen.get(target).lined=true;
+ }
  const reel=new Set();
  for(const e of chosen.keys())if(e.shove){
   reel.add(e.id);end=Math.max(end,e.hurtUntil??0);e.shove=null;
  }
- s.hook={scene:s.scene,face:s.face,start,end,castTime,home,radius,lines,reel};
+ s.hook={scene:s.scene,face:s.face,start,end,castTime,home,radius,lines,reel,shade};
  s.hookReady=end+.55;s.gathered=null;
  for(const [e,line] of chosen){
   line.start=start;line.end=end;
   breakWeave(s,e);
+  if(e===guard)e.face=s.face;
   e.hook=line;e.p=cell(line.from);e.tip=null;e.targets=[];e.connected=true;
   e.phase='snared';e.since=start;e.until=end;
  }
@@ -161,7 +186,7 @@ export function advanceHook(s,solid,loc){
  for(const e of s.foes)if(e.hook){release(s,e,true);targets.set(e.id,e.p);}
  s.hook=null;
  if(s.buffer?.hook)s.buffer.readyAt=s.clock;
- s.gathered={targets,reel:h.reel,face:h.face,home:h.home,scene:h.scene,until:s.clock+stun};
+ s.gathered={targets,reel:h.reel,shade:h.shade,face:h.face,home:h.home,scene:h.scene,until:s.clock+stun};
  s.events.push({type:'hookLand',at:h.lines[0].to,face:h.face,count:targets.size,t:s.clock,life:.24});
 }
 

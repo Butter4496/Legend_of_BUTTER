@@ -339,7 +339,7 @@ export function hurtFoe(s,e,power,face=s.face,cause='sword',source=s.p){
  const wind=melee&&s.melee?.wind?.has(e.id);
  if(wind)power=1;
  const combo=!melee?null:s.melee?.lit===e.id?'light':wind?'wind':ambush&&s.melee.behind===e.id?'shade':
-  hooked&&s.melee.reel?.has(e.id)?'reel':hooked&&linked&&e.shove?.tied?'drive':null;
+  hooked&&ambush&&s.melee.shade===e.id?'silk':hooked&&s.melee.reel?.has(e.id)?'reel':hooked&&linked&&e.shove?.tied?'drive':null;
  if(ambush){power*=SHROUD_AMBUSH.power;delete s.melee.ambush;}
  const knot=charmStrike(s,e,cause);
  if(knot)power++;

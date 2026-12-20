@@ -514,8 +514,8 @@ export function gatherUnder(c,s,p,quiet,design){
  const r=radius*(quiet?1:1-(1-extend)**2)*(quiet?1:1-.84*pull*pull);
  c.save();c.globalAlpha=(quiet?.52:.78)*(1-pull);
  c.beginPath();c.arc(x,y,r,0,TAU);
- c.strokeStyle='#884831';c.lineWidth=2.25;c.stroke();
- c.strokeStyle='#ffdf8d';c.lineWidth=1.12;c.stroke();
+ c.strokeStyle=h?.shade?'#614364':'#884831';c.lineWidth=2.25;c.stroke();
+ c.strokeStyle=h?.shade?'#f2c7f6':'#ffdf8d';c.lineWidth=1.12;c.stroke();
  if(!quiet)for(let i=0;i<3;i++){
   const a=i*TAU/3+time*3;
   ringLight(c,x+r*Math.cos(a),y+r*Math.sin(a),3.3);
@@ -529,6 +529,10 @@ export function gatherUnder(c,s,p,quiet,design){
    const tx=sx+(tip.x-sx)*extend,ty=sy+(tip.y-sy)*extend;
    const sag=quiet?0:Math.min(10,Math.hypot(tx-sx,ty-sy)*.08);
    braid(c,sx,sy,tx,ty,sag);
+   if(line.lined){
+    c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo((sx+tx)/2,(sy+ty)/2+sag,tx,ty);
+    c.lineWidth=1.85;c.strokeStyle='#dda3e3';c.stroke();
+   }
   }
  }
  c.restore();
@@ -540,7 +544,7 @@ export function lineInHand(c,s,p,quiet=false,design,palm){
   c.save();
   for(const line of hook.lines){
    const {x,y}=binding(c,line,hookedPosition(line,s.clock),s.clock,quiet);
-   hitch(c,x,y,10.3,true);
+   hitch(c,x,y,10.3,true,line.lined);
   }
   c.restore();return;
  }

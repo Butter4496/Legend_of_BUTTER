@@ -10,6 +10,7 @@ function stage(s,id){
  if(id==='light')return s.gleam||s.melee?.light||s.buffer?.light?2:s.focus?1:0;
  const rushing=s.motion?.dash||s.buffer?.dash||s.dashTargets?.size;
  if(id==='wind')return rushing?1:0;
+ if(id==='silk')return s.hook?.shade||s.gathered?.shade||s.buffer?.lining||s.melee?.shade?3:s.lining?2:s.worn?1:0;
  if(id==='shade')return s.veilRush||s.melee?.behind||s.buffer?.thenDash?2:s.worn?1:0;
  const pulled=s.hook||s.gathered;
  if(id==='reel')return pulled||s.buffer?.reel||s.melee?.reel?2:rushing?1:0;
@@ -18,7 +19,9 @@ function stage(s,id){
 
 const tools={rope:'밧줄',shroud:'수의',crown:'왕관'};
 function steps(l,labels){
- const keys=[...l.keys].map(k=>k==='X'&&labels?.V==='돌진'?tools[l.tool]:labels?.[k]??k);
+ const touch=labels?.Z==='공격';
+ if(l.id==='silk'&&touch)return ['수의','교체','밧줄','공격'];
+ const keys=[...l.keys].map(k=>k==='X'&&touch?tools[l.tool]:k==='C'&&labels?.V==='LT'?'RB':labels?.[k]??k);
  if(l.id==='light')keys.splice(1,0,'금빛 반사');
  return keys;
 }
@@ -32,8 +35,8 @@ export function linkPanel($,launch,labels,preview=false){
  function select(chapter,campaign){
   l=linkTrial(chapter);waiting=!!l;success=false;stamp=prompt='';
   box.hidden=!l;
-  if(!l)return;
-  choices=links.filter(a=>preview||campaign.owned.includes(a.tool));
+  if(!l){preview=false;mastered.clear();return;}
+  choices=links.filter(a=>preview||campaign.owned.includes(a.tool)&&(!a.previous||campaign.owned.includes(a.previous)));
   $('linkNext').hidden=choices.length<2;
   $('linkBack').hidden=preview;
   box.dataset.link=l.id;
@@ -52,7 +55,7 @@ export function linkPanel($,launch,labels,preview=false){
     const el=document.createElement('kbd');el.textContent=label;return el;
    }));
   }
-  const n=success?3:stage(s,l.id),away=s.scene!==l.scene;
+  const n=success?pips.children.length:stage(s,l.id),away=s.scene!==l.scene;
   const read=away?'연습장 밖':success?l.title+' 성공':l.title;
   const state=[read,n,waiting,key,success].join('/');
   if(stamp===state)return;
@@ -68,7 +71,8 @@ export function linkPanel($,launch,labels,preview=false){
   const target=linkFor(id);
   page.hidden=!enabled||!owned.includes(id)||!owned.includes('bow');
   if(page.hidden)return;
-  const options=links.filter(a=>a.id===target||id==='rope'&&a.id==='reel');
+  const options=links.filter(a=>a.id===target||id==='rope'&&a.id==='reel'||
+   a.id==='silk'&&['rope','shroud'].includes(id)&&owned.includes('rope')&&owned.includes('shroud'));
   page.replaceChildren(...options.map(a=>{
    const b=document.createElement('button'),name=document.createElement('strong'),hint=document.createElement('span'),play=document.createElement('span');
    b.type='button';b.dataset.lesson=a.id;

@@ -591,7 +591,9 @@ export function renderer(canvas,art){
     const head=fieldFoe(c,s,art,e,quiet);
     if(e.hp&&e.shove?.tied&&s.clock<e.shove.tied.until&&
        (s.dashTargets?.get(e.id)===e.shove||s.melee?.pursuit?.get(e.id)===e.shove&&!s.melee.hit)){
-     const at=groundPixel(where);hitch(c,at.x,at.y-(e.kind==='drone'?22:11),9.5,true);
+     const at=groundPixel(where);hitch(c,at.x,at.y-(e.kind==='drone'?22:11),9.5,true,e.shove.tied.lined);
+    }else if(e.hp&&e.phase==='stun'&&(s.gathered?.shade===e.id||s.melee?.shade===e.id&&!s.melee.hit)){
+     const at=groundPixel(where);hitch(c,at.x,at.y-(e.kind==='drone'?22:11),10.3,true,true);
     }
     if(flying)c.restore();else top=head;
     if(e.hp&&Number.isFinite(top))foeMarks.push({e,where,top});

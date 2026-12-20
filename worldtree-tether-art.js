@@ -22,11 +22,19 @@ export function braid(c,x,y,tx,ty,sag=0,sway=0){
  }
  c.restore();
 }
-export function hitch(c,x,y,r=5,lit=false){
+export function hitch(c,x,y,r=5,lit=false,lined=false){
  c.save();c.beginPath();c.ellipse(x,y,r,r*.61,-.31,0,tau);
- wash(c,null,cord,3.34);wash(c,null,lit?mint[1]:hemp,1.76);
+ wash(c,null,lined?'#563656':cord,3.34);wash(c,null,lined?'#da9cdd':lit?mint[1]:hemp,1.76);
  c.beginPath();c.ellipse(x,y,r,r*.61,-.31,3.5,4.95);wash(c,null,silk,1.13);
- oval(c,x-r*.5,y+r*.65,1.88,1.42,lit?mint[2]:hemp,cord,.76,.48);
+ if(lined){
+  // A small scrap from the hem, on the loop rather than over the face.
+  c.translate(x-r*.53,y+r*.58);
+  c.beginPath();c.moveTo(-1,-2);c.quadraticCurveTo(-3,1,-7,1);c.lineTo(-5,5);
+  c.quadraticCurveTo(-2,5,0,2);c.quadraticCurveTo(2,5,5,5);
+  c.lineTo(6,1);c.quadraticCurveTo(3,2,1,-2);c.closePath();
+  wash(c,'#9e66ab','#583652',.94);
+  oval(c,0,0,2.14,2.1,'#ffdf99','#5d3651',.89);
+ }else oval(c,x-r*.5,y+r*.65,1.88,1.42,lit?mint[2]:hemp,cord,.76,.48);
  c.restore();
 }
 export function catchPull(c,x,y,age,quiet,latched=true){
