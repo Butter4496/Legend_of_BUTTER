@@ -240,10 +240,28 @@ async function styles(browser,device){
    const dodge=page.locator(device==='keyboard'?'#dodge':'#thumbDodge');
    assert.equal(await dodge.isEnabled(),pin==='feather');
    await snap(page,device+'-'+pin);
-   await until(2200);
+   if(pin==='bell'){
+    // The wallet must not be credited just because the enemy fell.
+    // At 2100 ms the coin is still pulling toward the bag. Let a late
+    // touch and two more simulation frames fit before checking arrival.
+    await until(2100);
+    const flying=await read();
+    assert.equal(flying.purse.gold,0);
+    assert.equal(flying.purse.drops[0][0],'orchard-lookout');
+    await snap(page,device+'-bell-flight');
+   }
+   await until(2275);
    const s=await read();
    assert.equal(s.purse.gold,pin==='bell'?1:0);
    assert.deepEqual(s.p,first.p);assert.equal(s.hp,4);
+   if(pin==='bell'){
+    assert.equal(s.purse.stones,8);assert.deepEqual(s.purse.drops,[]);
+    await page.reload();await page.locator('main[aria-busy=false]').waitFor({state:'attached'});
+    for(let i=0;i<12;i++)await page.clock.fastForward(50);
+    const after=await read();
+    assert.deepEqual(after.purse,s.purse);
+    assert.deepEqual(after.charms,s.charms);
+   }
    if(pin==='candy'){
     assert.deepEqual(s.purse.treats,['orchard-lookout']);
     await tap(2290,'down');await until(2640);
@@ -340,6 +358,7 @@ async function outing(browser,device){
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--mute-audio']});
  try{
   for(const device of devices){
+   if(process.env.G390_CHARMS_ONLY){await styles(browser,device);continue;}
    if(process.env.G390_ASSIST_ONLY){await closeRange(browser,device);continue;}
    if(!process.env.G390_OUTINGS_ONLY&&!process.env.G390_CART_ONLY)await precision(browser,device);
    if(process.env.G390_AIM_ONLY)continue;
