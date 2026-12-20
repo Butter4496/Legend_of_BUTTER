@@ -11,8 +11,12 @@ function createServer(folder,...older){
   const gzip=/^text|svg|json/.test(type)?zlib.gzipSync(data,{level:6}):null;
   files.set(key,{data,gzip,type});
  }
- const portable='Butter-G-390-Mobile.html';
+ const portable='Butter-G-391-Mobile.html';
  for(const name of ['worldtree.html','butter-worker.js','butter.webmanifest',portable])add(name);
+ // Open a new version's practice link even if a previous offline installation
+ // still controls /worldtree.html. Both URLs use the same local save origin.
+ const entry='/Butter-G-391.html';
+ files.set(entry,files.get('/worldtree.html'));
  // The V383 field illustrations are unchanged in the combat build.
  const gallery='Butter-G-383-cast.html';
  if(fs.existsSync(path.join(folder,gallery)))add(gallery);
@@ -35,7 +39,8 @@ function createServer(folder,...older){
   res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('X-Content-Type-Options','nosniff');
   if(!['GET','HEAD'].includes(req.method))return res.writeHead(405).end();
-  if(['/', '/index.html'].includes(key)||/^\/Butter-G-3(69|70|71|72|73|74|75|76|77|78|79|80|81|82|83|84|85|86|87|88|89|90)\.html$/.test(key)){
+  if(['/', '/index.html'].includes(key)||/^\/Butter-G-3(69|7\d|8\d|90)\.html$/.test(key)||
+     key===entry&&!new URLSearchParams(req.url.slice(key.length)).has('scene')){
    return res.writeHead(302,{Location:'/worldtree.html'+req.url.slice(key.length)}).end();
   }
   if(/^\/Butter-G-3(7[56789]|8[012])-cast\.html$/.test(key)&&files.has('/'+gallery)){
@@ -43,7 +48,7 @@ function createServer(folder,...older){
   }
   if(/^\/Butter-G-38[12]-faces\.html$/.test(key)&&files.has('/'+gallery))return res.writeHead(302,{Location:'/'+gallery}).end();
   // Earlier menus can request the download after the game has updated.
-  const downloading=key==='/'+portable||/^\/Butter-G-3(71|72|73|74|75|76|77|78|79|80|81|82|83|84|85|86|87|88|89)-Mobile\.html$/.test(key);
+  const downloading=key==='/'+portable||/^\/Butter-G-3(71|72|73|74|75|76|77|78|79|80|81|82|83|84|85|86|87|88|89|90)-Mobile\.html$/.test(key);
   const file=files.get(downloading?'/'+portable:key);
   if(!file)return res.writeHead(404).end('Not found');
   if(downloading)res.setHeader('Content-Disposition','attachment; filename="'+portable+'"');

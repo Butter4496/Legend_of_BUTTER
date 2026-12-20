@@ -39,7 +39,7 @@ async function run(browser,location,device,portable){
  };
  const field=()=>page.locator('main[aria-busy=false]').waitFor({state:'attached'});
  try{
-  if(portable)await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-390-Mobile.html'),contentType:'text/html; charset=utf-8'}));
+  if(portable)await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-391-Mobile.html'),contentType:'text/html; charset=utf-8'}));
   await page.goto(location);await title();
   await page.evaluate(([key,raw])=>{localStorage.setItem(key,raw);localStorage.setItem('other-game','opaque');},[base,old]);
   await page.reload();await title();
@@ -125,7 +125,7 @@ async function transfer(browser,url,fileProtocol){
   await web.goto(url);await web.evaluate(([k,v])=>localStorage.setItem(k,v),[base,old]);
   await web.reload();await tap(web,'#showRecords');
   const outbound=await backup(web,'#recordOut');
-  const portable=path.resolve(folder,'Butter-G-390-Mobile.html'),entry='http://portable.local/Butter.html';
+  const portable=path.resolve(folder,'Butter-G-391-Mobile.html'),entry='http://portable.local/Butter.html';
   if(fileProtocol)await pc.route(/^https?:/,r=>{errors.push(r.request().url());return r.abort();});
   else{
    await pc.context().setOffline(true);
@@ -135,6 +135,11 @@ async function transfer(browser,url,fileProtocol){
   await tap(pc,'#showRecords');await load(pc,outbound);
   assert.deepEqual(await state(pc),JSON.parse(old));
   await pc.evaluate(()=>{Storage.prototype.setItem=function(){throw new DOMException('test','QuotaExceededError');};});
+  // The in-memory recovery file must keep a new pair even when the
+  // browser refuses every write. Leave the original slot untouched.
+  await pc.keyboard.press('5');
+  await tap(pc,'#swap');await tap(pc,'#pairMode');await tap(pc,'[data-relic=rope]');
+  assert.deepEqual((await state(pc)).quickPair,['shroud','rope']);
   await pc.keyboard.press('ArrowDown');
   await pc.waitForFunction(y=>document.getElementById('saveStatus').textContent.includes('파일')&&
    JSON.parse(window.g369store.getItem('butter.elias-treasures.v1')).p.y>y,home.p.y);
@@ -145,6 +150,10 @@ async function transfer(browser,url,fileProtocol){
   assert.deepEqual(await pc.evaluate(k=>JSON.parse(localStorage.getItem(k)),base),JSON.parse(old));
   await tap(web,'[data-record="2"]');await load(web,inbound);
   assert.deepEqual(await state(web),result);
+  assert.deepEqual(result.quickPair,['shroud','rope']);
+  await tap(web,'#previousGear');
+  assert.equal((await state(web)).equipped,'rope');
+  assert.deepEqual((await state(web)).quickPair,['rope','shroud']);
   assert.equal(await web.evaluate(k=>localStorage.getItem(k),base),old);
   assert.deepEqual(errors,[]);
   console.log('Mobile web → offline',fileProtocol?'file':'HTML','→ new mobile slot, including storage quota recovery OK');

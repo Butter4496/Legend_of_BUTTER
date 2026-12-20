@@ -122,6 +122,9 @@ for(const button of menu.querySelectorAll('[data-start]'))button.onclick=async()
 const scene=new URLSearchParams(location.search).get('scene');
 const shortcut=[...menu.querySelectorAll('[data-start]')].find(b=>b.dataset.start===scene&&Object.hasOwn(scenes,scene));
 if(shortcut){
- try{history.replaceState(null,'',location.pathname);}catch{}
+ // After following an online, versioned practice link, returning to
+ // the menu or reloading should use the normal offline-capable entry.
+ const path=/^https?:$/.test(location.protocol)?location.pathname.replace(/\/Butter-G-\d+\.html$/,'/worldtree.html'):location.pathname;
+ try{history.replaceState(null,'',path);}catch{}
  shortcut.click();
 }

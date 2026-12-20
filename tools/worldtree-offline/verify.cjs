@@ -19,8 +19,8 @@ async function stop(server){
 }
 const ready=async page=>{
  await page.locator('#offlineState[data-ready=true]').waitFor();
- assert.match(await page.title(),/G V390$/);
- assert.match(await page.locator('#menuG .volume').textContent(),/V390$/);
+ assert.match(await page.title(),/G V391$/);
+ assert.match(await page.locator('#menuG .volume').textContent(),/V391$/);
 };
 const play=page=>page.locator('main[aria-busy=false]').waitFor({state:'attached'});
 const store=page=>page.evaluate(k=>JSON.parse(window.g369store.getItem(k)),save);
@@ -83,7 +83,7 @@ async function retryPractice(page,campaign){
 async function scenes(page,location,offline){
  const campaign=await stored(page);
  for(const [id,scene] of Object.entries({
-  watch:'hub',bag:'southwall',run:'witch',
+  combo:'reedgate',watch:'hub',bag:'southwall',run:'witch',
   lining:'secretShroud',bud:'witch',gold:'witch',ward2:'watchmere',neti:'relic-bow-boss',rope:'relic-rope-hall',ifrit:'relic-sword-boss',uros:'heartwell',
   erpin:'relic-crown-boss',belita:'relic-rope-boss',shady:'relic-shroud-boss',tailors:'loomhouse',cart:'ashmarket',
   first:'southwall',sentry:'serviceHall',pass:'highpass',codex:'firstLeaf',
@@ -93,6 +93,15 @@ async function scenes(page,location,offline){
   else await page.goto(location);
   await input(page,id);await play(page);
   const state=await store(page);assert.equal(state.scene,scene);
+  if(id==='combo'){
+   await page.locator('#linkDrill[data-link=silk]').waitFor();
+   for(const step of ['#thumbUse','#previousGear','#thumbUse','#thumbAttack'])await page.locator(step).tap();
+   await page.locator('#linkDrill[data-won=true]').waitFor({timeout:4500});
+   await page.locator('#linkNext').tap();await play(page);
+   await page.locator('#linkDrill[data-link=light][data-started=false]').waitFor();
+   await page.locator('#linkRetry').tap();await play(page);
+   assert.deepEqual(await store(page),state);
+  }
   if(id==='bag'){
    await page.locator('#charmBag[open]').waitFor();
    assert.equal(state.purse.gold,19);
@@ -156,6 +165,11 @@ async function restart(){
   await page.evaluate(k=>localStorage.setItem(k,'unrelated'),save);
   const campaign=await checkStory(page);
   assert.ok(campaign?.p.x<14);
+  const link=new URL('Butter-G-391.html?scene=combo',location);
+  await page.goto(link.href);await play(page);
+  await page.locator('#linkDrill[data-link=silk][data-started=false]').waitFor();
+  assert.equal(page.url(),location);
+  assert.deepEqual(await stored(page),campaign);
   await context.close();context=null;
   await stop(server);
   server=await start(http.createServer((req,res)=>{
@@ -179,7 +193,7 @@ async function restart(){
    await fromCache(page,location+'?scene='+id);await play(page);
    await page.locator(selector).waitFor();assert.deepEqual(await stored(page),campaign);
   }
-  for(const [id,expected] of [['first','southwall'],['ifrit','relic-sword-boss'],['neti','relic-bow-boss'],['rope','relic-rope-hall'],['uros','heartwell'],['erpin','relic-crown-boss'],['sentry','serviceHall'],['cart','ashmarket']]){
+  for(const [id,expected] of [['combo','reedgate'],['first','southwall'],['ifrit','relic-sword-boss'],['neti','relic-bow-boss'],['rope','relic-rope-hall'],['uros','heartwell'],['erpin','relic-crown-boss'],['sentry','serviceHall'],['cart','ashmarket']]){
    await fromCache(page,location+'?scene='+id);await play(page);
    assert.equal((await store(page)).scene,expected);
    if(id==='rope'){
@@ -193,7 +207,7 @@ async function restart(){
   await scenes(page,location,true);
   assert.deepEqual(await stored(page),campaign);
   assert.equal(await page.evaluate(k=>localStorage.getItem(k),save),'unrelated');
-  console.log('Fresh browser with server stopped, deep link and',20+visits.length,'scene starts OK');
+  console.log('Fresh browser with server stopped, deep link and',21+visits.length,'scene starts OK');
  }finally{
   await context?.close();await stop(server);
   fs.rmSync(profile,{recursive:true,force:true});
@@ -270,7 +284,7 @@ async function file(){
  const strip=online.match(/#menuG \.guest\s*\{[^}]*url\(\.\/(g\/[0-9a-f]{16}\.webp)\)/);
  assert.ok(strip,'Missing launcher portraits');
  const original=fs.readFileSync(path.join(folder,strip[1])).toString('base64');
- const offline=fs.readFileSync(path.join(folder,'Butter-G-390-Mobile.html'),'utf8');
+ const offline=fs.readFileSync(path.join(folder,'Butter-G-391-Mobile.html'),'utf8');
  assert.ok(offline.includes('url(data:image/webp;base64,'+original+')'),'Launcher faces were recompressed');
  const browser=await chromium.launch(launch);
  try{
@@ -279,7 +293,7 @@ async function file(){
   const page=watch(await context.newPage());
   const requests=new Set();
   page.on('request',r=>{if(r.url().startsWith('http'))requests.add(r.url());});
-  await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-390-Mobile.html'),contentType:'text/html; charset=utf-8'}));
+  await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-391-Mobile.html'),contentType:'text/html; charset=utf-8'}));
   await page.goto(location);await ready(page);
   const campaign=await checkStory(page);
   await page.goto(location);await reward(page);await retryPractice(page,campaign);
@@ -287,7 +301,7 @@ async function file(){
   await page.goto(location);await input(page,'story');await play(page);
   assert.deepEqual(await store(page),campaign);
   assert.deepEqual([...requests],[location]);
-  console.log('Self-contained HTML without network,',20+visits.length,'scenes, reward and campaign OK');
+  console.log('Self-contained HTML without network,',21+visits.length,'scenes, reward and campaign OK');
  }finally{await browser.close();}
 }
 (async()=>{
