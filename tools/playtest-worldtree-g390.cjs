@@ -126,12 +126,85 @@ async function padMenu(browser){
  });
  console.log('controller menu worked without a pointer');
 }
+async function outing(browser,device){
+ const gear=['staff','bow','sword','rope','shroud','crown'];
+ const places=['witch','hub','netiHut','gabiaHall','refuge','witchCourt','loomhouse','throneHall'];
+ const postgame={
+  v:1,scene:'witch',face:'up',p:{x:11,y:8},owned:gear,equipped:'crown',lanternOn:true,
+  seen:places,dungeons:{cleared:gear.slice(1)},
+  witch:{ties:['rootspan','reeds','bell'],ring:true},court:{inside:true,glass:true,procession:true},
+  root:{altar:true,shown:true,cooled:true,crossed:true,defeated:true,ending:true}
+ };
+ const seed=process.env.G390_ROUTE?structuredClone(new Map(require(process.env.G390_ROUTE)).get('home')):postgame;
+ seed.root.home=false;
+ await check(browser,device,seed,async({page,read,tap,until})=>{
+  const hit=id=>touch(page,device,id),ready=()=>page.locator('main[aria-busy=false]').waitFor({state:'attached'});
+  let clock=0;
+  const pass=async ms=>until(clock+=ms);
+  const inspect=async()=>{
+   if(device==='keyboard')await page.keyboard.press('e');else await hit('#inspect');
+   await pass(420);
+  };
+  const step=async(dir,n=1,room='')=>{
+   const held=(n-1)*150+65;
+   await tap(clock,dir,held);clock+=held;await pass(160);
+   if(room){
+    await ready();await pass(620);
+    const v=await read();
+    assert.equal(v.scene,room,room+' after '+dir+' '+n+' at '+JSON.stringify(v.p));
+   }
+  };
+  const aim=async dir=>{await step(dir);await inspect();};
+  const progress=async(label,expected)=>{
+   const v=await read();console.log(device,label,v.scene,v.p,v.secrets.found,v.secrets.lamps,v.upgrades);
+   await snap(page,device+'-'+label);
+   if(expected!=null)assert.equal(v.secrets.lamps,expected);
+  };
+  const open=async()=>{await hit('#journal');await hit('#readLetter');};
+  await inspect();await pass(4440);assert.ok((await read()).root.home);
+  assert.ok(await page.locator('#homeLetter').isVisible());
+  await snap(page,device+'-letter');await hit('#showOutings');
+  const before=await read();
+  for(const id of ['hub','gabiaHall','refuge','witchCourt','loomhouse','throneHall','witch','netiHut']){
+   await hit('[data-stop='+id+']');
+   if(id==='netiHut')await snap(page,device+'-stops');
+   await hit('#goOut');await ready();
+   const next=await read();
+   assert.equal(next.scene,id);assert.deepEqual(next.roads,before.roads);
+   assert.deepEqual(next.secrets,before.secrets);assert.equal(next.purse.gold,before.purse.gold);
+   if(id!=='netiHut'){await open();await hit('#showOutings');}
+  }
+  await pass(620);await step('down',1,'netiCave');
+  await step('right',6);await aim('up');await progress('cache');
+  assert.ok((await read()).purse.caches.includes('buried-side'));
+  await step('left',13);await step('up');await progress('approach');
+  assert.deepEqual((await read()).secrets.found,[]);
+  await inspect();await progress('crack');
+  assert.deepEqual((await read()).secrets.found,['staff']);
+  await step('up',1,'secretStaff');
+  await step('up',2);await step('left',5);await aim('up');await progress('lamp1',1);
+  await step('right');await step('up',2);await step('right',8);await step('up');await step('right');await aim('up');await progress('lamp2',3);
+  await page.reload();await ready();await pass(250);
+  assert.equal((await read()).secrets.lamps,3);
+  await step('left');await step('up',2);await step('left',8);await step('up',2);await aim('left');await progress('lamp3',7);
+  await step('right',3);await inspect();await progress('reward');
+  assert.deepEqual((await read()).upgrades,['staff']);
+  await step('down');await step('right');await step('down',9,'netiCave');
+  await step('down');await step('right',7);await step('up',1,'netiHut');
+  await open();await snap(page,device+'-souvenirs');
+  assert.equal(await page.locator('#won').textContent(),'1 / 6');
+  assert.equal(await page.locator('#opened').textContent(),'1 / 7');
+ });
+ console.log(device,'full epilogue, eight stops, chest, first secret, reload and return');
+}
+
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--mute-audio']});
  try{
   for(const device of devices){
    if(device==='pad'){await padMenu(browser);continue;}
-   await netiRhythm(browser,device);await buy(browser,device);await styles(browser,device);
+   if(!process.env.G390_OUTINGS_ONLY){await netiRhythm(browser,device);await buy(browser,device);await styles(browser,device);}
+   await outing(browser,device);
   }
   if(!process.env.G390_DEVICES)await padMenu(browser);
  }finally{await browser.close();}

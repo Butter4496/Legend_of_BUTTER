@@ -12,6 +12,7 @@ import {bendDash} from './worldtree-bow-steer.js?v=weave339';
 import {ropeLootPrompt,useRopeLoot,advanceRopeLoot,cancelRopeLoot} from './worldtree-rope-loot.js?v=gather341';
 import {wearing,restoreCharms,packCharms,rewardCounter} from './worldtree-charms.js?v=bag390';
 import {advanceBell} from './worldtree-bell.js?v=bag390';
+import {outingDoor} from './worldtree-outings.js?v=letter390';
 import {secretId,secretRoom,SECRET_CLUES} from './worldtree-secret-fields.js?v=secrets313';
 import {secretState,packSecrets,secretEntry,secretSolid,secretJump,secretSealUse,discoverSecret,lightSecretLamp,pushSecretBlock,pushSecretPrism,secretPrismSolid,secretPrompt,secretInspect,secretTime,secretLead,secretObservation} from './worldtree-secrets.js?v=weave339';
 import {netiLead,excavationMouth,compassDoor,compassOpening} from './worldtree-neti.js?v=home100';
@@ -349,12 +350,21 @@ function populateField(s){
   const prop=propAt(map,p);return blocked(s,p)||!!doorAt(map,p)||prop?.kind==='grass'&&activeProp(s,prop);
  });
 }
+export function takeOuting(s,to){
+ const door=outingDoor(s,to);
+ if(!door)return false;
+ enter(s,door);
+ // This caller is the paused book, outside the movement loop.
+ s.sceneChanged=false;
+ cue(s,SCENES[s.scene].name,1.75);
+ return true;
+}
 function enter(s,door){
  interruptFinisher(s);
  const first=!s.seen.has(door.to);
  const origin=SCENES[s.scene].region,destination=SCENES[door.to].region;
  const back=SCENES[door.to].exits.find(e=>e.to===s.scene&&same(alongPassage(e,-1),door.arrive));
- if(!travelTrail(s,s.scene,door.to)&&origin!==destination)s.roads.add(roadKey(origin,destination));
+ if(!door.outing&&!travelTrail(s,s.scene,door.to)&&origin!==destination)s.roads.add(roadKey(origin,destination));
  s.scene=door.to;regrowGrass(s,SCENES[s.scene]);s.p={...door.arrive};s.seen.add(s.scene);s.revision++;
  if(validFace(door.arriveFace))s.face=door.arriveFace;
  else if(back)s.face=({up:'down',right:'left',down:'up',left:'right'})[back.face];
@@ -367,6 +377,7 @@ function enter(s,door){
  }
  enterRelicRoom(s,SCENES[s.scene]);s.relicRun=null;
  s.checkpoint={...s.p};renewPatrol(s,s.scene);populateField(s);
+ if(door.outing)return;
  if(s.scene==='palaceGarden')s.court.inside=true;
  if(door.finish&&!s.returned){
   s.returned=true;event(s,'wheelWake',{life:2.5});cue(s,'돌진으로 시간문을 뚫자 멎었던 물레가 돌아간다. 폭포 소리가 들린다.',3.2);return;

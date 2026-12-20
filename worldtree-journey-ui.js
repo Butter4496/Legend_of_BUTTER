@@ -18,6 +18,7 @@ import {speechBubbles,speechLine} from './worldtree-speech.js?v=shed342';
 import {eyeReturnTiming} from './worldtree-eye-return.js?v=return371';
 import {fieldNotices} from './worldtree-field-notices.js?v=bag390';
 import {charmShop} from './worldtree-charm-shop.js?v=bag390';
+import {homeLetter} from './worldtree-letter.js?v=letter390';
 import {sumpActionLabel} from './worldtree-sump-view.js?v=cycles308';
 import {freightActionLabel} from './worldtree-freight-status.js?v=gather341';
 import {scoreFor} from './worldtree-score.js?v=audio232';
@@ -33,7 +34,7 @@ import {journalEntry} from './worldtree-itinerary.js?v=bounce356';
 import {practiceIndex,chapterIllustration} from './worldtree-notebook.js?v=vault360';
 import {mapBook} from './worldtree-map-book.js?v=vault360';
 import {supplyPlaces} from './worldtree-resupply.js?v=bounce356';
-import {SAVE,game,loadCampaign,progress,position,pressDirection,tick,use,groundRush,quickBowState,quickBow,interact,nearby,pressAttack,primaryWeapon,toggleLantern,pressSling,slingInput,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=vault360';
+import {SAVE,game,loadCampaign,progress,takeOuting,position,pressDirection,tick,use,groundRush,quickBowState,quickBow,interact,nearby,pressAttack,primaryWeapon,toggleLantern,pressSling,slingInput,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=vault360';
 import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-world.js?v=gather341';
 import {createArtLibrary,renderer,atlas,regionStamp,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=vault360';
 import {screenDensity} from './worldtree-render-density.js?v=quality314';
@@ -223,6 +224,18 @@ const motionSetting=matchMedia('(prefers-reduced-motion: reduce)');
 const shop=charmShop(()=>s,bought=>{
  save();supplies();refresh();
  if(sound)combatSound(bought?'coin':'foliage');
+});
+let lastHomecoming;
+const letter=homeLetter({
+ state:()=>s,art:()=>art,scenes:SCENES,
+ leave:(id,close)=>{
+  if(trial||!ready||travel.active)return;
+  const departure=travel.fallback(s.scene,{...s.p});
+  if(!takeOuting(s,id))return;
+  close();clear();save();
+  if(sound)combatSound('foliage');
+  prepareView({departure});
+ }
 });
 const travel=screenTravel(cv,()=>draw,{scene:id=>SCENES[id],point:position,quiet:()=>motionSetting.matches});
 let readingTime=0,paintedStory=-1,paintedArcher=null,fieldSize='';
@@ -580,6 +593,9 @@ $('supplyMap').onclick=()=>{selectTab(1,true);maps.supplies();};
 function journal(){
  if(intro.open||quick.isOpen()||pantry.isOpen()||!ready)return;
  if(book.open){book.close();return;}
+ // The arrival has already committed. Do not pause its final fade underneath
+ // an interactive book: the next outing could otherwise never depart.
+ if(travel.active){travel.cancel();draw(s,trial);}
  musicFrame(null);clear();save(bossTimersRunning());entry=journalEntry(s,trial);const heading=rehearsals.leaf(trial)??entry.leg;
  set('location',SCENES[s.scene].name);set('chapterPlace',heading.place);set('chapterTitle',heading.title);
  set('mission',trial?'구간 체험 중 · 원래 모험은 수첩에서 다시 이어갈 수 있다.':chapterMemory(s));
@@ -592,7 +608,8 @@ function journal(){
  $('hint').hidden=!has(s,'staff');$('answer').hidden=true;
  $('readOpening').hidden=s.intro<PROLOGUE.length;hintDepth=0;$('hint').disabled=false;set('hint','겨우살이에게 전음하기');
  set('equipped',s.owned.length+' / '+TREASURES.length+' 소지');
- inventory();supplies();shop.page();rehearsals.begin(SCENES[s.scene].region,trial,s.root.home);
+ inventory();supplies();shop.page();letter.page(trial);rehearsals.begin(SCENES[s.scene].region,trial,s.root.home);
+ lastHomecoming=s.events.findLast(e=>e.type==='homecoming');
  maps.begin(s,art);set('music',music?'음악 켜짐':'음악 꺼짐');$('music').setAttribute('aria-pressed',String(music));set('sound',sound?'효과음 켜짐':'효과음 꺼짐');$('sound').setAttribute('aria-pressed',String(sound));selectTab(0);book.showModal();book.focus();refresh();
 }
 function showIntro(){
@@ -782,7 +799,7 @@ addEventListener('keydown',e=>{
  inputDevice('keyboard');
  const code=e.code;if(quick.keyboard(e))return;
  if(intro.open){if(['KeyE','KeyZ','Space','Enter','NumpadEnter'].includes(code)){if(e.target===$('skip')&&code==='Enter')return;e.preventDefault();if(!e.repeat)advance();}return;}
- if(pantry.keyboard(e)||shop.keyboard(e))return;
+ if(pantry.keyboard(e)||shop.keyboard(e)||letter.keyboard(e))return;
  if(book.open){
   if(['Escape','KeyM'].includes(code)||['Enter','NumpadEnter'].includes(code)&&[book,$('localChart')].includes(document.activeElement)){e.preventDefault();if(!e.repeat)book.close();}
   else if((tabs.includes(document.activeElement)||document.activeElement===book)&&['ArrowLeft','ArrowRight'].includes(code)){e.preventDefault();selectTab(tabIndex+(code==='ArrowRight'?1:-1),true);}
@@ -867,6 +884,10 @@ function pollPad(time){
  else if(shop.isOpen()){
   if(pressed(1)||pressed(9))shop.close();
   else if(pressed(0))shop.confirm();else if(f&&f!==padFace)shop.move(f);
+ }
+ else if(letter.isOpen()){
+  if(pressed(1)||pressed(9))letter.cancel();
+  else if(pressed(0))letter.confirm();else if(f&&f!==padFace)letter.move(f);
  }
  else if(pressed(9))journal();
  else if(book.open){
@@ -1025,6 +1046,18 @@ function loop(now){
    }
   }
   refresh();
+  // Let the homecoming line land. Moving away or opening the book by hand
+  // waives the automatic reading. The letter stays in the notebook.
+  if(!trial&&s.root.home&&s.scene==='witch'){
+   const event=s.events.findLast(e=>e.type==='homecoming');
+   if(event&&event!==lastHomecoming&&s.clock-event.t>=4.2){
+    lastHomecoming=event;
+    if(event.notice===s.notice&&event.at.x===s.p.x&&event.at.y===s.p.y&&!s.motion&&!held.size&&!firing.size&&s.attackReady<=s.clock){
+     journal();letter.open(true);
+     if(sound)combatSound('chest');
+    }
+   }
+  }
  }
  const audible=music&&ready&&!document.hidden&&document.hasFocus()&&!intro.open&&!book.open&&!quick.isOpen()&&!pantry.isOpen();
  musicFrame(audible?scoreFor(s,SCENES[s.scene].region):null,s.clock-s.pickupAt<2);

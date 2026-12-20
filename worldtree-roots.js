@@ -167,6 +167,7 @@ export function rootsInteract(s,o,notify){
    notify(s,'새로 난 잎이 방금 돋은 것처럼 보드랍다. 북쪽 틈에서 광장의 종소리가 들린다.');return true;
   case 'mistletoe':
    if(!s.root.ending)return false;
+   if(!s.root.home)tag(s,'homecoming',s.p,{life:7,notice:s.notice+1});
    s.root.home=true;s.revision++;
    notify(s,'겨우살이　“아… 버터, 왔구나. 이번엔 지팡이 없이도 알아봤어. 그동안… 고마웠어.” 버터가 가만히 손을 흔들었다.',7);return true;
  }

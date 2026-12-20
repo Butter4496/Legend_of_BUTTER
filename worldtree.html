@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="worldtree-field.css?v=duel390">
 <link rel="stylesheet" href="worldtree-touch.css?v=touch388">
 <link rel="stylesheet" href="worldtree-charms.css?v=bag390">
+<link rel="stylesheet" href="worldtree-letter.css?v=letter390">
 <script type="importmap">
 {"imports":{
  "./worldtree-butter-combat-poses.js?v=bounce356":"./worldtree-butter-combat-poses.js?v=foot386",
@@ -84,7 +85,7 @@
  "./worldtree-shroud.js?v=hop244":"./worldtree-shroud.js?v=bolt367",
  "./worldtree-journey-combat.js?v=purpose316":"./worldtree-journey-combat.js?v=bag390",
  "./worldtree-journey-combat.js?v=gather341":"./worldtree-journey-combat.js?v=bag390",
- "./worldtree-roots.js?v=cycles308":"./worldtree-roots.js?v=ash367",
+ "./worldtree-roots.js?v=cycles308":"./worldtree-roots.js?v=letter390",
  "./worldtree-shroud-art.js?v=gather341":"./worldtree-shroud-art.js?v=cast382",
  "./worldtree-court-art.js?v=bow343":"./worldtree-court-art.js?v=cast381",
  "./worldtree-crown.js?v=dungeons293":"./worldtree-crown.js?v=court367",
@@ -106,8 +107,8 @@
  "./worldtree-itinerary.js?v=bounce356":"./worldtree-itinerary.js?v=journal367",
  "./worldtree-waymarks.js?v=bounce356":"./worldtree-waymarks.js?v=journal367",
  "./worldtree-map-book.js?v=vault360":"./worldtree-map-book.js?v=journal367",
- "./worldtree-journey.js?v=shed342":"./worldtree-journey.js?v=bag390",
- "./worldtree-journey.js?v=vault360":"./worldtree-journey.js?v=bag390",
+ "./worldtree-journey.js?v=shed342":"./worldtree-journey.js?v=letter390",
+ "./worldtree-journey.js?v=vault360":"./worldtree-journey.js?v=letter390",
  "./worldtree-signposts.js?v=sign288":"./worldtree-signposts.js?v=journal367",
  "./worldtree-map-layout.js?v=stairs361":"./worldtree-map-layout.js?v=journal367",
  "./worldtree-journey-trails.js?v=gather341":"./worldtree-journey-trails.js?v=silt367",
@@ -151,7 +152,7 @@
  "./worldtree-speech.js?v=shed342":"./worldtree-speech.js?v=field387"
 }}
 </script>
-<script type="module" src="worldtree-journey-ui.js?v=bag390"></script>
+<script type="module" src="worldtree-journey-ui.js?v=letter390"></script>
 </head>
 <body>
 <main aria-label="버터와 여섯 보물" aria-busy="true">
@@ -197,10 +198,30 @@
  </article>
  <footer><p>한 번 사면 계속 보유해요.<br>한 번에 하나만 달 수 있어요.</p><button id="unpin" hidden>장식 떼기</button><button id="pinAction"></button></footer>
 </dialog>
+<dialog id="homeLetter" aria-labelledby="letterTitle">
+ <header><h2 id="letterTitle">겨우살이의 편지</h2><button id="closeLetter">닫기 ×</button></header>
+ <div id="coverLeaf">
+  <canvas id="postcard" width="896" height="308" role="img" aria-label="꽃이 핀 들길에서 나란히 웃는 버터와 겨우살이"></canvas>
+  <div class="letterWords">
+   <h3>버터에게</h3><p id="letterWords"></p><p class="letterSigned">겨우살이가</p>
+  </div>
+  <div id="souvenirs" aria-label="함께한 모험의 기록">
+   <span>가 본 곳<b id="been"></b></span><span>비밀방<b id="found"></b></span><span>보물 강화<b id="won"></b></span><span>동전함<b id="opened"></b></span>
+  </div>
+  <button id="showOutings">쉼터로 나들이</button>
+ </div>
+ <div id="outingLeaf" hidden>
+  <div id="stopList" role="group" aria-label="들렀던 쉼터"></div>
+  <div class="outingWords" aria-live="polite"><h3 id="stopName"></h3><p id="stopNote"></p></div>
+  <div id="outingActions"><button id="showLetter">편지 보기</button><button id="goOut"></button></div>
+  <p id="outingRule"></p>
+ </div>
+</dialog>
 <dialog id="book" aria-labelledby="location" tabindex="-1">
  <div class="bookhead"><h1 id="location"></h1><button id="closeBook" aria-label="메뉴 닫기">닫기 ×</button></div>
  <nav role="tablist" aria-label="START 메뉴"><button role="tab" aria-controls="notes">모험수첩</button><button role="tab" aria-controls="atlas">지도</button><button role="tab" aria-controls="pack">보물</button><button role="tab" aria-controls="keys">조작</button></nav>
  <section id="notes" role="tabpanel">
+  <button id="readLetter" aria-haspopup="dialog" aria-controls="homeLetter" hidden><strong>겨우살이의 편지</strong><span>모험 기록 · 쉼터 나들이</span></button>
   <div class="chapterLeaf"><div class="chapterArt"><canvas id="chapterImage" width="64" height="64" aria-hidden="true"></canvas><canvas id="chapterSeal" width="32" height="27" role="img"></canvas></div>
    <div class="chapterWords"><p id="chapterPlace"></p><h2 id="chapterTitle"></h2><p id="mission"></p></div></div>
   <div class="notebookBag"><span id="total"></span>
