@@ -65,7 +65,7 @@ import {bossSound,deviceSound,linkSound,acornSound} from './worldtree-sound.js?v
 import {bowMovesSlab} from './worldtree-cave.js?v=dungeons293';
 const $=id=>document.getElementById(id),cv=$('field'),book=$('book'),intro=$('intro');
 const dashCaption=$('thumbDash').querySelector('span');
-const fingerSwap=matchMedia('(any-pointer:coarse)').matches;
+const coarseInput=matchMedia('(any-pointer:coarse)'),fingerSwap=coarseInput.matches;
 const exchange=$('previousGear'),swapCaption=exchange.querySelector('span');
 if(fingerSwap){
  // One physical target, wholly inside the right-hand pointer capture.
@@ -245,7 +245,7 @@ const art=createArtLibrary(new URLSearchParams(location.search).get('butter')??'
 const speech=speechBubbles($('speech'),cv,[...document.querySelectorAll('.hud,.start,.pad,.thumb,#previousGear,#inspect,#bossStatus')],art);
 const toolNames={staff:'등불',bow:'활',sword:'검',rope:'밧줄',shroud:'수의',crown:'왕관'};
 const hud=document.querySelector('.hud');
-const controlLabels=()=>document.body.dataset.inputDevice==='gamepad'?{Z:'A',X:'X',V:'LT',E:'B'}:document.body.dataset.inputDevice==='keyboard'?null:matchMedia('(any-pointer:coarse)').matches?{Z:'공격',X:toolNames[relicUseTool(s)]??'도구',V:bowMovesSlab(s)?'돌판 밀기':'돌진',E:'조사'}:null;
+const controlLabels=()=>document.body.dataset.inputDevice==='gamepad'?{Z:'A',X:'X',V:'LT',E:'B'}:document.body.dataset.inputDevice==='keyboard'?null:coarseInput.matches?{Z:'공격',X:toolNames[relicUseTool(s)]??'도구',V:bowMovesSlab(s)?'돌판 밀기':'돌진',E:'조사'}:null;
 const practiceLinks=linkPanel($,rehearse,controlLabels,!!linkTrial(requestedTrial),art);
 practiceLinks.select(trial,campaign);
 const notices=fieldNotices($('fieldNotice'),(canvas,id)=>icon(canvas,art,id),cv,[...document.querySelectorAll('.hud,.start,.pad,.thumb,#previousGear,#inspect,#bossStatus')],$('speechLayer'),()=>controlLabels()?.V??'V',controlLabels);

@@ -1,5 +1,7 @@
 // Small field drawings share Butter's warm shadow, upper-left light and fine
 // edge. Coordinates are world pixels relative to the foot, on a 2x backing.
+import {paintPath} from './worldtree-painted-path.js?v=cup394';
+
 const tau=Math.PI*2,ink='#654051',leafInk='#416657';
 export function brush(c){
  c.lineCap=c.lineJoin='round';
@@ -15,9 +17,7 @@ export function brush(c){
    c.beginPath();c.roundRect(x,y,w,h,r);finish(color,line,width);
   },
   path(d,color,line,width=.8){
-   const p=new Path2D(d);
-   if(color){c.fillStyle=color;c.fill(p);}
-   if(line){c.lineWidth=width;c.strokeStyle=line;c.stroke(p);}
+   paintPath(c,d,color,line,width);
   }
  };
 }

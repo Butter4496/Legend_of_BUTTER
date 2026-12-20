@@ -2,6 +2,7 @@
 // soles and the grip stay in the source sheet, at their original coordinates.
 import {hands,model01,strokeBody,overhand,walkingPosture,stepFrames} from './worldtree-butter-model.js?v=bounce356';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
+import {paintPath} from './worldtree-painted-path.js?v=cup394';
 import {STAFF} from './worldtree-strikes.js?v=gale327';
 
 const lined='#3e263b',cloth='#71416a',shade='#4d2c50',light='#8e577e',trim='#d295c8';
@@ -22,9 +23,7 @@ function garment(c,face,pose,fold=0,design,sample){
  const dy=gait?0:body?body.dip:impact?7:rest?2:lift?-4:(pose===3||pose===5)?-2:0;
  // Holes in the cloth leave the original ears, face and both hands visible.
  function shape(path,fill,edge=lined,width=3.5){
-  const p=new Path2D(path);
-  if(fill){c.fillStyle=fill;c.fill(p);}
-  if(edge){c.strokeStyle=edge;c.lineWidth=width;c.stroke(p);}
+  paintPath(c,path,fill,edge,width);
  }
  function leaveOpen(path){
   const p=new Path2D(path);

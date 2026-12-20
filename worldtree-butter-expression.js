@@ -1,5 +1,6 @@
 // Presentation only. Use simulation time so pause, travel and slow frames
 // never advance a reaction independently or consume a random number.
+import {paintPath} from './worldtree-painted-path.js?v=cup394';
 import {STAFF} from './worldtree-strikes.js?v=gale327';
 import {model01,frames,strokeBody,walkingPosture} from './worldtree-butter-model.js?v=bounce356';
 
@@ -79,10 +80,10 @@ function oval(c,x,y,rx,ry,color){
  c.fillStyle=color;c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fill();
 }
 function line(c,d,color,w){
- c.strokeStyle=color;c.lineWidth=w;c.stroke(new Path2D(d));
+ paintPath(c,d,null,color,w);
 }
 function fill(c,d,color){
- c.fillStyle=color;c.fill(new Path2D(d));
+ paintPath(c,d,color);
 }
 // G's determined look follows the round-eyed pose from Yellow Card.
 // The weight is in the brows and mouth. Only a brief effort closes the eyes.
