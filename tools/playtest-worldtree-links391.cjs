@@ -60,6 +60,25 @@ async function play(browser,device){
    }
    await step(40);await send('End',points[keys.at(-1)]);
   }
+  // Chromium can drop the compatibility click for the tap after a
+  // flick. Deliver the real touch pair and simulate that missing click,
+  // followed by a late compatibility click. It must be one action.
+  async function afterFlick(selector){
+   const skip=await page.evaluateHandle(()=>{
+    const skip=e=>{if(e.isTrusted)e.stopImmediatePropagation();};
+    window.addEventListener('click',skip,true);return skip;
+   });
+   try{await choose(selector);}
+   finally{
+    await page.evaluate(skip=>window.removeEventListener('click',skip,true),skip);
+    await skip.dispose();
+   }
+   const done=selector==='#journal'?'#book[open]':selector==='#pairMode'?'#pairMode[aria-pressed=true]':'#linkDrill[data-started=false]';
+   assert.ok(await page.locator(done).isVisible(),selector+' must activate even without a native click');
+   await page.locator(selector).evaluate(el=>el.dispatchEvent(new MouseEvent('click',{detail:1,bubbles:true,cancelable:true})));
+   await step(45);
+   assert.ok(await page.locator(done).isVisible(),selector+' must ignore the delayed click');
+  }
   async function pair(){
    const tray=page.locator('#quickGear');
    const open=async()=>{
@@ -80,7 +99,7 @@ async function play(browser,device){
     assert.ok(!await tray.isVisible(),'back in field');
    };
    await change('shroud','5','left');
-   await open();await mode();
+   await open();if(touch)await afterFlick('#pairMode');else await mode();
    await capture(page,device+'-pair-select');
    assert.equal(await page.locator('#pairMode').getAttribute('aria-pressed'),'true');
    await change('rope','4','left');
@@ -131,7 +150,9 @@ async function play(browser,device){
     if(id==='drive'){
      await press('z');await step(680);
      assert.equal(await drill.getAttribute('data-won'),'false');
-     await choose('#linkRetry');await wait();
+     if(touch)await afterFlick('#linkRetry');else await choose('#linkRetry');
+     await wait();
+     assert.equal(await drill.getAttribute('data-started'),'false','retry after a fast flick');
     }
     for(const slide of touch&&id!=='light'?[false,true]:[false]){
      if(slide){
@@ -184,7 +205,10 @@ async function play(browser,device){
    }
    assert.equal(await page.locator('#linkCount').textContent(),'6 / 6');
    if(await page.locator('#linkBack').isVisible())await choose('#linkBack');
-   else{await choose('#journal');await choose('#rehearse');}
+   else{
+    if(touch)await afterFlick('#journal');else await choose('#journal');
+    await choose('#rehearse');
+   }
    await wait();
    assert.equal(page.url(),url);assert.equal(await drill.isVisible(),false);
    assert.deepEqual(await read(),record,'campaign recovered in place');

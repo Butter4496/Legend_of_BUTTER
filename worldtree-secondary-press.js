@@ -1,14 +1,21 @@
-// Browsers need not synthesize a click for a second simultaneous touch.
-// Keep ordinary primary clicks/scrolling and keyboard activation native.
-export function secondaryButtons(root,heldButtons){
+// Browsers may suppress the click for a second finger or the first tap
+// after a fast flick. Only fixed controls that opt in also take a primary
+// touch on release. Ordinary scrolling, mouse and keyboard stay native.
+export function secondaryButtons(root,heldButtons,releaseZones=[]){
  const pending=new WeakMap(),contacts=new Map(),touches=new Set();
  const buttonAt=e=>e.target?.closest?.('button');
+ // These non-scrolling surfaces already activate on pointerup below.
+ // Stop a later touch click from reaching START if the tray disappears.
+ for(const zone of releaseZones)zone.addEventListener('touchstart',e=>{
+  if(e.cancelable&&buttonAt(e))e.preventDefault();
+ },{passive:false});
  root.addEventListener('pointerdown',e=>{
   // WebKit can report both contacts as primary when their events arrive
   // separately. Count the touch on the pad, even when it hit the knob.
   if(e.pointerType==='touch')touches.add(e.pointerId);
   const button=buttonAt(e);if(!button||!root.contains(button))return;
-  if(e.pointerType!=='touch'||(e.isPrimary&&touches.size===1)){pending.delete(button);return;}
+  const onRelease=releaseZones.some(zone=>zone.contains(button));
+  if(e.pointerType!=='touch'||e.isPrimary&&touches.size===1&&!onRelease){pending.delete(button);return;}
   // Listen on the way back up. Controls that already consumed the press
   // call preventDefault() before this point. Replaying their click on lift
   // would eat twice, fire twice or instantly undo a gear change.

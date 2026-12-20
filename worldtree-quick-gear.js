@@ -122,9 +122,18 @@ export function quickGear({dialog,trigger,choices,close,icon,state,canOpen,pause
   backdrop=false;if(e.target!==dialog||e.button!==0)return;
   const r=dialog.getBoundingClientRect();
   backdrop=e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;
-  if(backdrop&&!e.isPrimary)closeTray(); // secondary touches have no native click
+  if(backdrop&&e.pointerType==='touch')backdrop=e.pointerId;
+  else if(backdrop&&!e.isPrimary)closeTray();
  });
- dialog.addEventListener('click',e=>{if(backdrop&&e.target===dialog)closeTray();});
+ // A tap after a flick may have no compatibility click in WebKit. Consume
+ // that touch here so it cannot activate the button under the dismissed tray.
+ dialog.addEventListener('touchstart',e=>{
+  if(typeof backdrop==='number'&&e.target===dialog&&e.cancelable)e.preventDefault();
+ },{passive:false});
+ dialog.addEventListener('pointerup',e=>{
+  if(backdrop===e.pointerId){backdrop=false;closeTray();}
+ });
+ dialog.addEventListener('click',e=>{if(backdrop===true&&e.target===dialog)closeTray();});
  dialog.addEventListener('cancel',e=>{e.preventDefault();closeTray();});
  dialog.addEventListener('close',finish);
  close.onclick=()=>closeTray();

@@ -70,7 +70,7 @@ if(fingerSwap){
  document.querySelector('.thumb').prepend(exchange);
  $('swap').textContent='보물 선택';
 }
-secondaryButtons(document.body,'.touch button');
+secondaryButtons(document.body,'.touch button',[$('linkDrill'),$('quickGear'),$('journal')]);
 const maps=mapBook($('atlas'),atlas,regionStamp);
 const tabs=[...book.querySelectorAll('[role=tab]')],held=new Map(),firing=new Set(),captured=new Set();
 let touchControls=null;
