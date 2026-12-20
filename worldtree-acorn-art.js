@@ -214,39 +214,3 @@ export function homeRun(c,s,art,e,quiet){
  if(gleam)glint(c,cx,cy,7.5*Math.sin(gleam*Math.PI),honey,-.18);
  return true;
 }
-
-// Compose only the three rehearsal lanes. Keep a single scale through
-// each rally. Neither an impact nor a moving target can pull the camera.
-export function rallyView(view,trial,p,space){
- const {pad,thumb}=space.controls;
- if(!pad?.width||!thumb||!space.score)return view;
- const {width:w,height:h}=space.viewport,wide=w>h*1.25;
- let {tile,left,top}=view;
- const drone=trial.startsWith('link-parry');
- if(trial==='link-parry-cross'){
-  // Fit the two attackers and their wind-ups in the strip between
-  // the score and the thumb controls, even in a narrow split view.
-  const ceiling=space.score.bottom+4,floor=pad.top-4;
-  tile=Math.min(tile,(w-12)/8.8,Math.max(tile*.72,(floor-ceiling)/2.2));
-  const y=Math.max(ceiling+1.19*tile,Math.min(h*.5,floor-.93*tile));
-  left=p.x-w/(2*tile);top=p.y-y/tile;
- }else if(drone||trial.startsWith('link-rally3')){
-  // Allow for the raider's helmet on the pass or the drone's
-  // antenna in the yard. Keep Butter's feet clear of the stick.
-  const ceiling=space.score.bottom+8,bottom=wide||h<520?h-7:pad.top-5;
-  const high=drone?5.84:6.49;
-  const size=Math.min(tile,Math.max(tile*.75,(bottom-ceiling)/(drone?5.32:6.67)));
-  left=p.x+.5-(p.x+.5-left)*tile/size;
-  top=Math.max(p.y+1.16-bottom/size,Math.min(top,high-ceiling/size));
-  tile=size;
- }else{
-  // The eastbound rush starts to the left of centre so that the foe on
-  // the far side of the bridge isn't under the slingshot.
-  const centre=(p.x+.5-left)*tile,room=wide?thumb.left:w;
-  const margin=wide?pad.right+tile:tile*1.2;
-  const wanted=room-(trial.startsWith('link-rally2')?3.66:4.45)*tile;
-  const dx=Math.min(tile*.95,centre-margin,centre-wanted);
-  left+=Math.max(0,dx)/tile;
- }
- return {tile,left,top};
-}

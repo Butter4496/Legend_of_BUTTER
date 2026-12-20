@@ -80,8 +80,8 @@ async function notebook(browser,device){
   assert.equal(await board.locator('#linkName').textContent(),'양쪽 명중!');
   await tap('#linkNext');await wait();
   assert.equal(await board.getAttribute('data-link'),'parry');
-  if(await page.locator('#linkBack').isVisible())await tap('#linkBack');
-  else{await tap('#journal');await tap('#rehearse');}
+  assert.equal(await page.locator('#linkBack').innerText(),'복귀');
+  await tap('#linkBack');
   await wait();assert.ok(await board.isHidden());assert.deepEqual(await read(),snapshot);
   await page.reload();await wait();
   assert.ok(await board.isHidden());assert.deepEqual(await read(),snapshot);

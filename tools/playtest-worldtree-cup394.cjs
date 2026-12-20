@@ -9,8 +9,8 @@ async function cup(browser,device){
   const readCard=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('worldtree-rally.v1')));
   const count=()=>board.locator('#linkCount').innerText();
   const back=async()=>{
-   if(await page.locator('#linkBack').isVisible())await tap('#linkBack');
-   else{await tap('#journal');await tap('#rehearse');}
+   assert.equal(await page.locator('#linkBack').innerText(),'복귀');
+   await tap('#linkBack');
    await wait();assert.ok(await board.isHidden());
    assert.deepEqual(await read(),snapshot);assert.equal(page.url(),url);
   };

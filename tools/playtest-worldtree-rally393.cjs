@@ -138,8 +138,8 @@ async function play(browser,device){
    assert.equal(await board.getAttribute('data-started'),'false');
   }
   assert.equal(await board.getAttribute('data-link'),'rally');
-  if(await page.locator('#linkBack').isVisible())await tap('#linkBack');
-  else{await tap('#journal');await tap('#rehearse');}
+  assert.equal(await page.locator('#linkBack').innerText(),'복귀');
+  await tap('#linkBack');
   await wait();assert.ok(await board.isHidden());
   assert.deepEqual(await read(),snapshot);assert.equal(page.url(),url);
   await page.reload();await wait();assert.ok(await board.isHidden());

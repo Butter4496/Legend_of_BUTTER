@@ -186,6 +186,13 @@ async function scenes(page,location,offline){
    await page.locator('#thumbUse').tap();
    await waitSave(page,k=>JSON.parse(g369store.getItem(k)).worn);
   }
+  if(['parry','rally','cup','combo'].includes(id)){
+   const exit=page.locator('#linkBack');
+   assert.equal(await exit.innerText(),'나가기');
+   await exit.tap();
+   await ready(page);
+   assert.equal(await page.locator('#linkDrill').isVisible(),false);
+  }
   assert.deepEqual(await stored(page),campaign);
  }
 }
@@ -274,6 +281,13 @@ async function restart(){
     await page.locator('#thumbUse').tap();
     await page.waitForFunction(k=>JSON.parse(g369store.getItem(k)).dungeons.seals.includes('rope-passage'),save);
    }
+   assert.deepEqual(await stored(page),campaign);
+  }
+  for(const [id,stage] of [['link-parry-fast','parry-fast'],['link-parry-cross','parry-cross'],['link-light','parry']]){
+   await fromCache(page,location+'?scene=parry&trial='+id);await play(page);
+   assert.equal(await page.locator('#linkDrill').getAttribute('data-link'),stage);
+   assert.equal(new URL(page.url()).search,'');
+   await page.locator('#linkBack').tap();await ready(page);
    assert.deepEqual(await stored(page),campaign);
   }
   await fromCache(page,location+'?scene=story');await ready(page);

@@ -295,8 +295,15 @@
  main:has(#linkDrill:not([hidden])) #bossStatus {width:auto;max-width:calc(100% - 180px);white-space:nowrap}
 }
 @media (any-pointer:coarse) and (orientation:landscape) and (max-width:596px) {
- #linkBack {display:none}
- #linkDrill {gap:3px;padding-inline:6px 4px;left:calc(50% + 39px)}
+ /* Fit all three practice actions alongside START. Never force a
+    detour through a scrolling notebook to leave a short trial. */
+ main:has(#linkDrill:not([hidden])) .hud .condition {
+  width:clamp(102px,50vw - 149px,156px);gap:3px;padding-inline:5px;
+ }
+ main:has(#linkDrill:not([hidden])) .hud :is(#swap,#lanternToggle) {height:43px;margin-top:11px}
+ #linkDrill {gap:3px;padding-inline:6px 4px;left:calc(50% + clamp(13px,25vw - 115px,39px))}
+ #linkDrill #linkBack {padding-inline:3px;font-size:13px}
+ #linkDrill #linkTip {left:calc(50% + 39px - clamp(13px,25vw - 115px,39px))}
  #linkSteps {font-size:11px}
  .linkRead {min-width:124px}
  #linkSteps kbd {min-width:20px;padding-inline:4px}
@@ -330,7 +337,7 @@ main .hud :is(#previousGear,#use)[data-lined=ready],main .touch #thumbUse[data-l
    that strip and show the relevant half of the HUD on the row below. */
 @media (any-pointer:coarse) and (max-width:510px) and (max-height:480px) {
  #linkDrill {top:var(--top);left:var(--left);transform:none;gap:3px;padding:4px 4px 4px 6px}
- #linkBack {display:none}
+ #linkDrill #linkBack {position:fixed;top:calc(var(--top) + 57px);right:var(--right);width:76px}
  #linkDrill button {padding:0 5px;min-width:42px}
  #linkDrill .linkRead {min-width:110px;padding-right:0}
  #linkDrill #linkSteps {font-size:11px}
@@ -390,6 +397,11 @@ main :is(#attack,#thumbAttack)[data-volley="떼기"] {
  #linkDrill[data-link^=rally3] #linkSteps kbd+kbd {margin-left:4px}
  #linkDrill[data-link^=rally3] #linkSteps kbd+kbd::before {display:none}
  #linkDrill #linkSteps canvas {width:19px;height:19px;margin-left:2px}
+ main:has(#linkDrill:not([hidden])[data-link^=rally]) .touch .pad {grid-template:repeat(3,44px)/repeat(3,44px)}
+ /* The practice loadout is already set. Hold Use to open it as usual. */
+ main:has(#linkDrill:not([hidden])[data-link^=rally]) .hud :is(#swap,#lanternToggle) {display:none}
+}
+@media (max-width:510px) and (max-height:565px), (max-height:300px) {
  /* These short drills never need the slingshot. Its hit circle otherwise
     sits over the opening target in a narrow split window. */
  main:has(#linkDrill:not([hidden])[data-link^=rally]) #thumbRanged {display:none}
@@ -476,7 +488,11 @@ main:has(#linkDrill[data-settled=true]) :is(.pad,.thumb button:not(#thumbAttack)
  }
 }
 @media (any-pointer:coarse) and (max-width:510px) and (max-height:480px) {
- main #linkDrill[data-settled=true][data-cup] #linkTip {left:0;transform:none;max-width:calc(100vw - 40px)}
+ main #linkDrill[data-settled=true] #linkTip {left:0;transform:none;max-width:calc(100vw - 125px)}
+}
+@media (any-pointer:coarse) and (max-width:510px) and (max-height:318px) {
+ #linkDrill:not([data-link^=parry]) #linkBack {right:calc(var(--right) + 57px);width:56px}
+ main #linkDrill[data-settled=true][data-link^=rally] #linkTip {max-width:calc(100vw - 155px)}
 }
 
 /* A committed wind-up with a clear shot in the current lane. Keep the
@@ -527,4 +543,38 @@ main:has(#linkDrill:not([hidden])[data-evade=now]) :is(#thumbDodge,#dodge) {
  #linkDrill[data-link=parry-cross] #linkSteps kbd {min-width:22px;padding-inline:2px}
  #linkDrill[data-link=parry-cross] #linkSteps kbd+kbd {margin-left:3px}
  #linkDrill[data-link=parry-cross] #linkSteps kbd+kbd::before {display:none}
+}
+
+@media (any-pointer:coarse) and (max-width:510px) and (max-height:318px) {
+ #linkDrill[data-link^=parry] #linkBack {right:auto;left:var(--left);width:54px}
+ main #linkDrill[data-link^=parry][data-settled=true] #linkTip {left:58px}
+}
+@media (any-pointer:coarse) and (max-width:390px) and (max-height:480px) {
+ #linkTip .stamps canvas {width:15px;height:15px}
+ #linkTip .stamps canvas:nth-child(3n+1):not(:first-child) {margin-left:4px}
+}
+@media (any-pointer:coarse) and (min-width:511px) and (max-width:596px) and (orientation:landscape) {
+ #linkDrill[data-link^=parry] .linkRead {min-width:123px}
+ #linkDrill[data-link^=parry] .linkHead {font-size:12px}
+}
+@media (any-pointer:coarse) and (min-width:511px) and (max-height:340px) {
+ main:has(#linkDrill[data-rally=miss][data-settled=true]) :is(.pad,.thumb button:not(#thumbAttack),#previousGear,.hud) {visibility:hidden}
+ #linkDrill[data-rally=miss][data-settled=true] #linkTip {
+  top:auto;bottom:calc(100% + var(--top) + var(--bottom) - 100dvh);
+  max-width:min(345px,100vw - 258px);left:45%;
+ }
+}
+
+/* In a split window, give the return action its own space beside both
+   gauges. Preserve the centre of the room for the returning light. */
+@media (any-pointer:coarse) and (max-width:510px) and (max-height:480px) {
+ main:has(#linkDrill:not([hidden])[data-link=light]) .hud .condition {width:104px;padding-inline:4px;gap:3px}
+ main:has(#linkDrill:not([hidden])[data-link=light]) #bossStatus {
+  top:calc(var(--top) + 57px);left:calc(var(--left) + 110px);transform:none;
+  width:min(140px,100vw - 209px);padding:4px 6px;font-size:11px;
+ }
+ main:has(#linkDrill:not([hidden])[data-link=light]) #bossStatus .bossHealth {width:100%}
+ main #linkDrill[data-link=light] #linkBack {width:56px;right:var(--right)}
+ main:has(#linkDrill:not([hidden])[data-link=light]) .touch .pad {grid-template:repeat(3,44px)/repeat(3,44px)}
+ main:has(#linkDrill:not([hidden])[data-link=light]) .touch #thumbRanged {display:none}
 }

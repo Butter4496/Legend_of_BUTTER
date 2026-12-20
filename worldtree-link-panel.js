@@ -54,6 +54,7 @@ function steps(l,labels){
 // Starting from a backpack never mounts a second campaign or writes a save.
 export function linkPanel($,launch,labels,preview=false,art={}){
  const box=$('linkDrill'),page=$('linkLesson'),pips=$('linkSteps');
+ const back=$('linkBack'),title=preview&&$('restartPractice')&&$('toTitle');
  let l=null,parry=null,choices=[],waiting=false,success=false,combined=false,stamp='',prompt='';
  const mastered=new Set(),card=rallyCard(),course=rallyBoard($,card);
  art.rallyLook=card.look;
@@ -66,7 +67,11 @@ export function linkPanel($,launch,labels,preview=false,art={}){
   if(!l){preview=false;mastered.clear();return;}
   choices=(l.interrupt?parries:l.pitch?cup:l.move?rallies:links).filter(a=>preview||campaign.owned.includes(a.tool)&&(!a.previous||campaign.owned.includes(a.previous)));
   $('linkNext').hidden=choices.length<2;
-  $('linkBack').hidden=preview;
+  // Exercises entered from the pack resume the same campaign. A standalone
+  // demo returns to the launcher and never opens its seed as a real save.
+  back.hidden=preview&&!title;
+  back.textContent=title?'나가기':'복귀';
+  back.title=title?'연습을 끝내고 첫 화면으로':'연습을 끝내고 모험으로';
   box.dataset.link=l.id;
   box.dataset.won='false';
   $('linkName').textContent=l.title;
@@ -162,7 +167,7 @@ export function linkPanel($,launch,labels,preview=false,art={}){
   if(l.pitch&&course.followup!=='다음'){launch('link-'+rallies[0].id);return;}
   launch('link-'+choices[(choices.indexOf(l)+1)%choices.length].id);
  };
- $('linkBack').onclick=()=>launch(null);
+ back.onclick=()=>title?title.click():launch(null);
  return {
   select,render,describe,start(s,command){
    waiting=false;

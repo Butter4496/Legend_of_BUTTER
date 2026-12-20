@@ -231,7 +231,7 @@ function trialRun(chapter){
 }
 const demo=restartPractice?.dataset.launch;
 const comboDemo=demo==='combo'||demo==='rally'||demo==='cup'||demo==='parry';
-const trialQuery=new URLSearchParams(location.search).get('trial');
+const trialQuery=$('toTitle')?restartPractice?.dataset.trial??null:new URLSearchParams(location.search).get('trial');
 const chapter=comboDemo?({rally:'link-rally',cup:'link-rally-cup',
  parry:linkTrial(trialQuery)?.interrupt?trialQuery:'link-parry',combo:'link-silk'})[demo]:trialQuery;
 // A deep link or reload always enters the first lane of an unbroken run.

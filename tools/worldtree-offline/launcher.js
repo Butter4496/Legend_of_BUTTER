@@ -61,6 +61,7 @@ function installSessionControls(button){
   const retry=document.createElement('button');
   retry.type='button';retry.textContent='다시 시작';retry.id='restartPractice';
   retry.dataset.launch=button.dataset.start;
+  if(button.dataset.trial)retry.dataset.trial=button.dataset.trial;
   bar.append(label,retry,leave);notes.prepend(bar);
  }else{
   const backup=document.createElement('button');
@@ -136,9 +137,13 @@ for(const button of menu.querySelectorAll('[data-start]'))button.onclick=async()
  }
 };
 // Only offer the same in-memory rehearsals that appear in the menu.
-const scene=new URLSearchParams(location.search).get('scene');
+const args=new URLSearchParams(location.search),scene=args.get('scene');
 const shortcut=[...menu.querySelectorAll('[data-start]')].find(b=>b.dataset.start===scene&&Object.hasOwn(scenes,scene));
 if(shortcut){
+ // Carry only the two optional yard stages past the URL cleanup. A
+ // pasted trial must never override another demo or the story slot.
+ const trial=args.get('trial');
+ if(scene==='parry'&&['link-parry-fast','link-parry-cross'].includes(trial))shortcut.dataset.trial=trial;
  // After following an online, versioned practice link, returning to
  // the menu or reloading should use the normal offline-capable entry.
  const path=/^https?:$/.test(location.protocol)?location.pathname.replace(/\/Butter-G-\d+\.html$/,'/worldtree.html'):location.pathname;
