@@ -1,4 +1,5 @@
 import {dodgeContact} from './worldtree-dodge.js?v=tempo385';
+import {charmStrike,countSweet,rewardCounter} from './worldtree-charms.js?v=bag390';
 import {hookedPosition} from './worldtree-rope-combat.js?v=gather341';
 import {paired} from './worldtree-cargo.js?v=lane336';
 import {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
@@ -85,6 +86,7 @@ const sentries=new Set(Object.entries(relicPatrols)
  .filter(([scene])=>scene.endsWith('-entry')||scene.endsWith('-guard'))
  .flatMap(([,pack])=>pack.map(([id])=>id)));
 const fixedEncounters=new Set([SENTRY,SLUICE_STONE,MIST_WARDEN,INSPECTOR,...sentries]);
+export const loosePrize=(id,scene)=>prizeFor(id)?.scene===scene&&(sentries.has(id)||!fixedEncounters.has(id));
 export const repeatableFoe=id=>prizes.has(id)&&!fixedEncounters.has(id);
 export const patrolDefeats=(raw,cleared)=>new Set((Array.isArray(raw)?raw:[...cleared]).filter(repeatableFoe));
 const absent=(s,id)=>repeatableFoe(id)?(s.patrolDown??s.cleared).has(id):s.cleared.has(id);
@@ -334,17 +336,21 @@ export function hurtFoe(s,e,power,face=s.face,cause='sword',source=s.p){
  const ambush=melee&&s.melee?.ambush?.has(e.id);
  const hooked=melee&&s.melee?.hookStrike?.has(e.id);
  if(ambush){power*=SHROUD_AMBUSH.power;delete s.melee.ambush;}
+ const knot=charmStrike(s,e,cause);
+ if(knot)power++;
  e.hp=Math.max(0,e.hp-power);e.hitAt=s.clock;e.hitFace=face;markFoeHurt(e,s.clock);
+ if(melee)rewardCounter(s);
  recordMeleeContact(s,e,cause);
  if(linked)s.melee.linkTargets.delete(e.id);
  if((e.guardian||e.warden)&&e.hp>0)s.revision++;
  const bank=cause==='collision'&&e.shove?.bank;
- s.events.push({type:e.hp?'foeHit':'foeDown',id:e.id,cause,face,power,at,t:s.clock,...(linked?{linked:true}:{}),...(ambush?{ambush:true}:{}),...(hooked?{hooked:true}:{}),...(bank?{surface:'water',life:.74}:{})});
+ s.events.push({type:e.hp?'foeHit':'foeDown',id:e.id,cause,face,power,at,t:s.clock,...(knot?{knot:true}:{}),...(linked?{linked:true}:{}),...(ambush?{ambush:true}:{}),...(hooked?{hooked:true}:{}),...(bank?{surface:'water',life:.74}:{})});
  if(!e.hp){
   if(e.healing){s.events.push({type:'cutBead',at:{...at},t:s.clock});e.healing=null;}
   if(bank)e.sunk=true;
   s.cleared.add(e.id);if(repeatableFoe(e.id))s.patrolDown?.add(e.id);
   s.purse.drops.set(e.id,bank?{...bank}:{x:Math.round(at.x),y:Math.round(at.y)});
+  countSweet(s,e);
   if(sentries.has(e.id)&&s.foes.every(other=>other.hp===0)){
    s.message=s.scene.endsWith('-entry')?'열쇠 상자의 잠금이 풀렸다.':'북쪽 보물방의 빗장이 풀렸다.';
    s.messageUntil=s.clock+2;s.notice++;

@@ -1,11 +1,15 @@
 import {STAFF,guardContactTime} from './worldtree-strikes.js?v=gale327';
+import {wearing} from './worldtree-charms.js?v=bag390';
 
 // One evasive hop on the current footing. The move never owns a tile,
 // changes collision, or substitutes for a bow crossing or a puzzle tool.
 export const DODGE={window:.20,landing:.24,cooldown:.95,counter:.46};
 
 export function dodgeState(s){
- const remaining=Math.max(0,(s.dodge?.start??-Infinity)+DODGE.cooldown-s.clock);
+ // A feather can release a confirmed counter sooner, never chain two
+ // invulnerable windows or cut the landing short.
+ const cooldown=s.dodge?.returnedAt!=null ? .42 : DODGE.cooldown;
+ const remaining=Math.max(0,(s.dodge?.start??-Infinity)+cooldown-s.clock);
  const locked=!s.owned.includes('staff')||s.clock<s.recoveryUntil||s.clock<s.secretCaughtUntil||
   !!(s.finisher||s.hook||s.glide||s.leap||s.dashLeft||s.motion?.dash||s.motion?.exit||
      s.worn||s.thread||s.focus||s.tether||s.ferryTrip?.rider);
@@ -20,6 +24,7 @@ export function dodge(s,steering=false){
  // the retreat without retaining targets, active attacks or queued input.
  const m=s.melee;
  s.dodge={start:s.clock,face:s.face,hit:null};
+ if(wearing(s,'feather'))s.dodge.feather=true;
  if(steering||s.motion||s.turn)s.dodge.steered=true;
  if(m&&m.face===s.face&&s.clock-m.start<(m.weapon==='sword'?STAFF.duration:STAFF.recovery)){
   const guardAt=m.weapon==='staff'||m.sequence?.counter?guardContactTime(s.events,m):undefined;

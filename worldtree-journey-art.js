@@ -18,6 +18,8 @@ import {pebble,pebblePile} from './worldtree-pebble-art.js?v=petal334';
 import {secretFloor,secretDoor,secretProp,secretUnder,secretActors,secretOver} from './worldtree-secret-art.js?v=bow343';
 import {stallGoods,shelterWeather} from './worldtree-return-art.js?v=bloom337';
 import {ropeLootPosition} from './worldtree-rope-loot.js?v=gather341';
+import {bellPosition} from './worldtree-bell.js?v=bag390';
+import {knotSignal} from './worldtree-charm-art.js?v=bag390';
 import {archiveRooms} from './worldtree-archive.js?v=dungeons293';
 import {archiveFloor,archiveDoor,archiveProp,archiveUnder,archiveActor,archiveEffects} from './worldtree-archive-art.js?v=bounce356';
 import {expeditionFloor} from './worldtree-expedition-art.js?v=grove367';
@@ -546,11 +548,11 @@ export function renderer(canvas,art){
   }
   for(const [id,at] of s.purse.drops){
    const prize=prizeFor(id);if(prize.scene!==s.scene)continue;
-   const drawn=ropeLootPosition(s,id,at,p);
+   const drawn=bellPosition(s,id,ropeLootPosition(s,id,at,p),p,quiet);
    const fallen=s.events.findLast(event=>event.type==='foeDown'&&event.id===id),age=fallen?s.clock-fallen.t:1;
    const {hop,scale}=dropPose(age,quiet),x=(drawn.x+.5)*T,y=(drawn.y+.8)*T;
    if(scale>0)stack.push({y:drawn.y+.04,paint:()=>{
-    c.save();c.translate(x,y-hop);c.scale(scale,scale);
+    c.save();c.translate(x,y-hop-(drawn.lift??0));c.scale(scale,scale);
     if(id===INSPECTOR){
      yardPiece(c,art,'battery',3,0,.73);craft(c,art,'coinFace',-6,2,.6);
     }else{
@@ -603,6 +605,7 @@ export function renderer(canvas,art){
    if(e.hurtUntil>s.clock)hitRays(c,body,foeMarks,p,s.clock,quiet);
    stunMark(c,s,e,where,top,quiet,p);
    if(e.hp===1)finisherMark(c,s,e,where,top);
+   if(e.knotUntil)knotSignal(c,s,body,p,quiet);
   }
   shelterWeather(c,s,quiet);
   if(archiveRooms.has(s.scene)||s.scene==='refuge'&&s.events.some(e=>e.type==='shelfUnroll'))archiveEffects(c,s,quiet);

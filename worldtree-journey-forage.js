@@ -74,6 +74,11 @@ const caches=[
  {id:'dye-ledge',scene:'dyeYard',x:17,y:4,gold:4,name:'염색 마당의 동전함'}
 ];
 const cacheValues=new Map(caches.map(cache=>[cache.id,cache.gold]));
+export function recordedGold({huntGold,caches,gathered,paid,wrap},freightPay){
+ return huntGold+freightPay+[...caches].reduce((sum,id)=>sum+cacheValues.get(id),0)+
+  [...gathered].reduce((sum,id)=>sum+values.get(id),0)+[...paid].reduce((sum,id)=>sum+prizeFor(id).gold,0)-
+  (wrap?WRAP_COST:0);
+}
 export const supplyCaches=scene=>caches.filter(cache=>cache.scene===scene).map(cache=>({...cache,kind:'coinChest',label:cache.name+' 열기'}));
 const savedSet=(list,allow)=>new Set(Array.isArray(list)?list.filter(item=>allow.has(item)):[]);
 export function provisions(old,cleared=new Set(),onGround=()=>true,freightPay=0,extraPocket=false,ammo=false,capacity=STONE_CAPACITY){
@@ -94,7 +99,7 @@ export function provisions(old,cleared=new Set(),onGround=()=>true,freightPay=0,
  if(cleared.has(INSPECTOR)&&!paid.has(INSPECTOR)&&!drops.has(INSPECTOR))
   drops.set(INSPECTOR,{...prizeFor(INSPECTOR).home});
  const huntGold=Number.isSafeInteger(old?.huntGold)?Math.min(1000000000,Math.max(0,old.huntGold)):0;
- const earned=huntGold+freightPay+[...claimed].reduce((sum,id)=>sum+cacheValues.get(id),0)+[...gathered].reduce((sum,id)=>sum+values.get(id),0)+[...paid].reduce((sum,id)=>sum+prizeFor(id).gold,0);
+ const earned=recordedGold({huntGold,caches:claimed,gathered,paid},freightPay);
  const wrap=old?.wrap===true&&earned>=WRAP_COST,available=earned-(wrap?WRAP_COST:0);
  const gold=Number.isInteger(old?.gold)?Math.min(available,Math.max(0,old.gold)):available;
  return {...(ammo?{stones:Number.isInteger(old?.stones)?Math.max(0,Math.min(capacity,old.stones)):6}:{}),cut,emptyGrass,gathered,paid,drops,caches:claimed,treats:savedSet(old?.treats,drops),gold,huntGold,wrap,bun:old?.bun===true,spare:extraPocket&&old?.bun===true&&old?.spare===true};

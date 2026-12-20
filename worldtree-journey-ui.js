@@ -16,7 +16,8 @@ import {SLING_RECOVERY,STAFF} from './worldtree-strikes.js?v=gale327';
 import {oldHome} from './worldtree-neti.js?v=home100';
 import {speechBubbles,speechLine} from './worldtree-speech.js?v=shed342';
 import {eyeReturnTiming} from './worldtree-eye-return.js?v=return371';
-import {fieldNotices} from './worldtree-field-notices.js?v=touch388';
+import {fieldNotices} from './worldtree-field-notices.js?v=bag390';
+import {charmShop} from './worldtree-charm-shop.js?v=bag390';
 import {sumpActionLabel} from './worldtree-sump-view.js?v=cycles308';
 import {freightActionLabel} from './worldtree-freight-status.js?v=gather341';
 import {scoreFor} from './worldtree-score.js?v=audio232';
@@ -219,6 +220,10 @@ const notices=fieldNotices($('fieldNotice'),(canvas,id)=>icon(canvas,art,id),cv,
 let requestId=0,failed=false,arrivalTimer,restoreNotebook=false;
 let draw,last=0,saved=-1,savedClock=0,equipment,lastGear,tabIndex=0,ready=false,padIndex=null,padId='',nextPadProbe=0,buttons=[],padFace=null,neutral=true;
 const motionSetting=matchMedia('(prefers-reduced-motion: reduce)');
+const shop=charmShop(()=>s,bought=>{
+ save();supplies();refresh();
+ if(sound)combatSound(bought?'coin':'foliage');
+});
 const travel=screenTravel(cv,()=>draw,{scene:id=>SCENES[id],point:position,quiet:()=>motionSetting.matches});
 let readingTime=0,paintedStory=-1,paintedArcher=null,fieldSize='';
 const storyLink=new URLSearchParams(location.search).get('story')==='opening';
@@ -338,6 +343,7 @@ function refresh(){
  for(const id of ['dodge','thumbDodge']){
   const b=$(id);reflect(b,'hidden',noStaff);reflect(b,'disabled',!step.enabled);
   recoveryRim(b,step.remaining,DODGE.cooldown);
+  reflect(b.dataset,'feather',s.dodge?.returnedAt!=null&&s.clock-s.dodge.returnedAt<.5?'true':'');
   reflect(b.dataset,'state',slipped?'counter':step.remaining>DODGE.cooldown-DODGE.window?'active':'');
   describeControl(b,(slipped?'회피 성공':'회피')+' · Shift / R3'+(step.remaining?' · '+(Math.ceil(step.remaining*10)/10).toFixed(1)+'초':''));
  }
@@ -429,6 +435,7 @@ function refresh(){
   lastGear=s.previous;icon($('previousIcon'),art,lastGear);
   if(lastGear){const name=relic(lastGear).name;$('previousGear').title='직전 보물 · '+name+' (C)';$('previousGear').setAttribute('aria-label',name+' 다시 장착');}
  }
+ shop.field(s);
  const gold=String(s.purse.gold);
  if($('fieldGold').dataset.amount!==gold){
   $('fieldGold').dataset.amount=gold;$('fieldGold').setAttribute('aria-label','보유 골드 '+gold);
@@ -585,7 +592,7 @@ function journal(){
  $('hint').hidden=!has(s,'staff');$('answer').hidden=true;
  $('readOpening').hidden=s.intro<PROLOGUE.length;hintDepth=0;$('hint').disabled=false;set('hint','겨우살이에게 전음하기');
  set('equipped',s.owned.length+' / '+TREASURES.length+' 소지');
- inventory();supplies();rehearsals.begin(SCENES[s.scene].region,trial,s.root.home);
+ inventory();supplies();shop.page();rehearsals.begin(SCENES[s.scene].region,trial,s.root.home);
  maps.begin(s,art);set('music',music?'음악 켜짐':'음악 꺼짐');$('music').setAttribute('aria-pressed',String(music));set('sound',sound?'효과음 켜짐':'효과음 꺼짐');$('sound').setAttribute('aria-pressed',String(sound));selectTab(0);book.showModal();book.focus();refresh();
 }
 function showIntro(){
@@ -775,7 +782,7 @@ addEventListener('keydown',e=>{
  inputDevice('keyboard');
  const code=e.code;if(quick.keyboard(e))return;
  if(intro.open){if(['KeyE','KeyZ','Space','Enter','NumpadEnter'].includes(code)){if(e.target===$('skip')&&code==='Enter')return;e.preventDefault();if(!e.repeat)advance();}return;}
- if(pantry.keyboard(e))return;
+ if(pantry.keyboard(e)||shop.keyboard(e))return;
  if(book.open){
   if(['Escape','KeyM'].includes(code)||['Enter','NumpadEnter'].includes(code)&&[book,$('localChart')].includes(document.activeElement)){e.preventDefault();if(!e.repeat)book.close();}
   else if((tabs.includes(document.activeElement)||document.activeElement===book)&&['ArrowLeft','ArrowRight'].includes(code)){e.preventDefault();selectTab(tabIndex+(code==='ArrowRight'?1:-1),true);}
@@ -856,6 +863,10 @@ function pollPad(time){
  else if(pantry.isOpen()){
   if(pressed(1)||pressed(9))pantry.cancel();
   else if(pressed(0))pantry.confirm();else if(f&&f!==padFace)pantry.move(f);
+ }
+ else if(shop.isOpen()){
+  if(pressed(1)||pressed(9))shop.close();
+  else if(pressed(0))shop.confirm();else if(f&&f!==padFace)shop.move(f);
  }
  else if(pressed(9))journal();
  else if(book.open){
@@ -987,7 +998,7 @@ function loop(now){
     else if(e.type==='cargoReset')slingSound('wood');
     else if(e.type==='cargoShort')slingSound('metal');
     else if(e.type==='bodyImpact'&&e.wall)slingSound('stone');
-    else if((e.linked||e.ambush||e.hooked)&&(e.type==='foeDown'||e.type==='foeHit')){
+    else if((e.linked||e.ambush||e.hooked||e.knot)&&(e.type==='foeDown'||e.type==='foeHit')){
      if(e.t!==linkedAt)combatSound(e.ambush?'ambush':'link');
      linkedAt=e.t;
     }

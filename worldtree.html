@@ -13,11 +13,12 @@
 <link rel="stylesheet" href="worldtree-action.css?v=cue389">
 <link rel="stylesheet" href="worldtree-field.css?v=duel390">
 <link rel="stylesheet" href="worldtree-touch.css?v=touch388">
+<link rel="stylesheet" href="worldtree-charms.css?v=bag390">
 <script type="importmap">
 {"imports":{
  "./worldtree-butter-combat-poses.js?v=bounce356":"./worldtree-butter-combat-poses.js?v=foot386",
  "./worldtree-strikes.js?v=gale327":"./worldtree-strikes.js?v=foot386",
- "./worldtree-dodge.js?v=tempo385":"./worldtree-dodge.js?v=field387",
+ "./worldtree-dodge.js?v=tempo385":"./worldtree-dodge.js?v=bag390",
  "./worldtree-dodge-art.js?v=tempo385":"./worldtree-dodge-art.js?v=guide389",
  "./worldtree-control-guide.js?v=touch388":"./worldtree-control-guide.js?v=guide389",
  "./worldtree-swing-steps.js?v=swing369":"./worldtree-swing-steps.js?v=foot386",
@@ -73,7 +74,7 @@
  "./worldtree-foundry-art.js?v=gather341":"./worldtree-foundry-art.js?v=floor370",
  "./worldtree-relic-art.js?v=gather341":"./worldtree-relic-art.js?v=ink368",
  "./worldtree-neti-art.js?v=gather341":"./worldtree-neti-art.js?v=floor370",
- "./worldtree-journey-forage.js?v=gather341":"./worldtree-journey-forage.js?v=ink368",
+ "./worldtree-journey-forage.js?v=gather341":"./worldtree-journey-forage.js?v=bag390",
  "./worldtree-sling-art.js?v=grip352":"./worldtree-sling-art.js?v=cue389",
  "./worldtree-rebound-art.js?v=bloom337":"./worldtree-rebound-art.js?v=guide389",
  "./worldtree-combat-fx.js?v=secrets194b":"./worldtree-combat-fx.js?v=ink368",
@@ -81,8 +82,8 @@
  "./worldtree-carry.js?v=carry358":"./worldtree-carry.js?v=foot386",
  "./worldtree-secrets.js?v=weave339":"./worldtree-secrets.js?v=entry372",
  "./worldtree-shroud.js?v=hop244":"./worldtree-shroud.js?v=bolt367",
- "./worldtree-journey-combat.js?v=purpose316":"./worldtree-journey-combat.js?v=field387",
- "./worldtree-journey-combat.js?v=gather341":"./worldtree-journey-combat.js?v=field387",
+ "./worldtree-journey-combat.js?v=purpose316":"./worldtree-journey-combat.js?v=bag390",
+ "./worldtree-journey-combat.js?v=gather341":"./worldtree-journey-combat.js?v=bag390",
  "./worldtree-roots.js?v=cycles308":"./worldtree-roots.js?v=ash367",
  "./worldtree-shroud-art.js?v=gather341":"./worldtree-shroud-art.js?v=cast382",
  "./worldtree-court-art.js?v=bow343":"./worldtree-court-art.js?v=cast381",
@@ -105,14 +106,14 @@
  "./worldtree-itinerary.js?v=bounce356":"./worldtree-itinerary.js?v=journal367",
  "./worldtree-waymarks.js?v=bounce356":"./worldtree-waymarks.js?v=journal367",
  "./worldtree-map-book.js?v=vault360":"./worldtree-map-book.js?v=journal367",
- "./worldtree-journey.js?v=shed342":"./worldtree-journey.js?v=duel390",
- "./worldtree-journey.js?v=vault360":"./worldtree-journey.js?v=duel390",
+ "./worldtree-journey.js?v=shed342":"./worldtree-journey.js?v=bag390",
+ "./worldtree-journey.js?v=vault360":"./worldtree-journey.js?v=bag390",
  "./worldtree-signposts.js?v=sign288":"./worldtree-signposts.js?v=journal367",
  "./worldtree-map-layout.js?v=stairs361":"./worldtree-map-layout.js?v=journal367",
  "./worldtree-journey-trails.js?v=gather341":"./worldtree-journey-trails.js?v=silt367",
  "./worldtree-waymark-art.js?v=vault360":"./worldtree-waymark-art.js?v=journal367",
  "./worldtree-mine.js?v=gather341":"./worldtree-mine.js?v=ink368",
- "./worldtree-journey-art.js?v=vault360":"./worldtree-journey-art.js?v=cue389",
+ "./worldtree-journey-art.js?v=vault360":"./worldtree-journey-art.js?v=bag390",
  "./worldtree-foe-hurt.js?v=combat201":"./worldtree-foe-hurt.js?v=ink368",
  "./worldtree-impact-art.js?v=weave339":"./worldtree-impact-art.js?v=field387",
  "./worldtree-river-art.js?v=bounce356":"./worldtree-river-art.js?v=field387",
@@ -150,7 +151,7 @@
  "./worldtree-speech.js?v=shed342":"./worldtree-speech.js?v=field387"
 }}
 </script>
-<script type="module" src="worldtree-journey-ui.js?v=duel390"></script>
+<script type="module" src="worldtree-journey-ui.js?v=bag390"></script>
 </head>
 <body>
 <main aria-label="버터와 여섯 보물" aria-busy="true">
@@ -162,7 +163,7 @@
  <button id="dash" class="slot" aria-label="총 돌진 · V" title="낯선 자의 활 · 장착 없이 돌진 (V)" hidden><canvas id="dashIcon" width="40" height="40" aria-hidden="true"></canvas><kbd>V</kbd></button><button id="use" class="slot" aria-label="선택한 보물 사용" hidden><canvas id="toolIcon" width="40" height="40" aria-hidden="true"></canvas><kbd>X</kbd></button><button id="previousGear" type="button" aria-label="직전 보물로 바꾸기" title="직전 보물 (C)" hidden><canvas id="previousIcon" width="32" height="32" aria-hidden="true"></canvas><span aria-hidden="true">↶</span></button><button id="swap" type="button" aria-label="보물 바로 고르기" aria-haspopup="dialog" aria-controls="quickGear" aria-expanded="false" title="보물 고르기 (Tab)" hidden>보물</button></div>
 </div>
 <div id="bossStatus" role="status" aria-label="프론티어 우로스" hidden><span>프론티어 우로스</span><div class="bossHealth" role="meter" aria-label="보스 체력" aria-valuemin="0" hidden><i></i></div></div>
-<button id="journal" class="start" aria-label="START 메뉴 열기">START</button>
+<button id="journal" class="start" aria-label="START 메뉴 열기">START<canvas id="bagPin" width="80" height="80" aria-hidden="true" hidden></canvas></button>
 <div id="speechLayer"><div id="speech" role="status" aria-atomic="true" hidden><canvas data-portrait width="164" height="164" aria-hidden="true" hidden></canvas><div class="speechName"><span data-speaker></span><small data-voice hidden></small></div><span data-line></span></div></div>
 <div id="fieldNotice" role="status" aria-atomic="true" hidden><canvas width="36" height="36" aria-hidden="true" hidden></canvas><div><strong data-notice-title hidden></strong><p><kbd hidden></kbd><span data-notice-body></span></p><small data-notice-detail hidden></small></div></div><button id="inspect" class="interact" hidden><kbd>E</kbd> <span></span></button>
 <div class="touch"><div class="pad" aria-label="방향 조작 · 손가락을 밀어 방향 전환"><button data-face="up" aria-label="위">▲</button><button data-face="left" aria-label="왼쪽">◀</button><button data-face="right" aria-label="오른쪽">▶</button><button data-face="down" aria-label="아래">▼</button></div><div class="thumb" aria-label="공격, 회피와 돌진 · 버튼 사이를 밀어 전환"><button id="thumbDash" data-command="dash" aria-label="총 돌진 · V" title="장착 없이 총 돌진 · V" hidden><canvas id="thumbDashIcon" width="40" height="40" aria-hidden="true"></canvas><span>돌진</span><small id="thumbDashHint" aria-hidden="true"></small></button><button id="thumbUse" data-command="use" aria-label="보물 사용" hidden><canvas id="thumbToolIcon" width="32" height="32" aria-hidden="true"></canvas><span>도구</span></button><button id="thumbRanged" data-command="shoot" aria-label="새총 한 발"><canvas id="thumbSlingIcon" width="32" height="32" aria-hidden="true"></canvas><span>새총</span><small id="thumbStoneCount" aria-hidden="true"></small></button><button id="thumbDodge" data-command="dodge" aria-label="회피" hidden><canvas id="thumbDodgeIcon" width="40" height="40" aria-hidden="true"></canvas><span>회피</span></button><button id="thumbAttack" data-command="attack" aria-label="지팡이 휘두르기 · Z"><canvas id="thumbWeaponIcon" width="40" height="40" aria-hidden="true"></canvas><span>공격</span><small id="thumbAttackHint" aria-hidden="true"></small></button></div></div>
@@ -187,13 +188,24 @@
  <div class="openingStory"><header><h1 id="introTitle"></h1><p class="speaker">겨우살이</p></header>
  <p id="introLine"></p><div class="bookactions"><button id="skip">건너뛰기</button><span id="storyLeaves" role="img"></span><button id="advance">다음</button></div></div>
 </dialog>
+<dialog id="charmBag" aria-labelledby="bagTitle">
+ <header><h2 id="bagTitle">가방 장식</h2><span id="bagBalance"></span><button id="bagBack" aria-label="모험수첩으로 돌아가기">닫기 ×</button></header>
+ <div id="pinChoices" role="group" aria-label="가방에 달아 보기"></div>
+ <article aria-live="polite">
+  <canvas id="bagPreview" width="256" height="256" aria-hidden="true"></canvas>
+  <div><h3 id="pinName"></h3><p id="pinStory"></p><p id="pinStatus"></p></div>
+ </article>
+ <footer><p>한 번 사면 계속 보유해요.<br>한 번에 하나만 달 수 있어요.</p><button id="unpin" hidden>장식 떼기</button><button id="pinAction"></button></footer>
+</dialog>
 <dialog id="book" aria-labelledby="location" tabindex="-1">
  <div class="bookhead"><h1 id="location"></h1><button id="closeBook" aria-label="메뉴 닫기">닫기 ×</button></div>
  <nav role="tablist" aria-label="START 메뉴"><button role="tab" aria-controls="notes">모험수첩</button><button role="tab" aria-controls="atlas">지도</button><button role="tab" aria-controls="pack">보물</button><button role="tab" aria-controls="keys">조작</button></nav>
  <section id="notes" role="tabpanel">
   <div class="chapterLeaf"><div class="chapterArt"><canvas id="chapterImage" width="64" height="64" aria-hidden="true"></canvas><canvas id="chapterSeal" width="32" height="27" role="img"></canvas></div>
    <div class="chapterWords"><p id="chapterPlace"></p><h2 id="chapterTitle"></h2><p id="mission"></p></div></div>
-  <div class="notebookBag"><span id="total"></span><div id="supplies" hidden><span id="wallet"></span><button id="eatApple" hidden>사과 먹기 · 체력 +1</button><button id="eat" hidden>우유빵 먹기</button><button id="supplyMap" hidden>보충할 곳 보기</button></div><p id="flaskHelp" hidden></p></div>
+  <div class="notebookBag"><span id="total"></span>
+   <button id="bagButton" aria-haspopup="dialog" aria-controls="charmBag" hidden><canvas width="80" height="80" aria-hidden="true"></canvas>가방 장식<span></span></button>
+   <div id="supplies" hidden><span id="wallet"></span><button id="eatApple" hidden>사과 먹기 · 체력 +1</button><button id="eat" hidden>우유빵 먹기</button><button id="supplyMap" hidden>보충할 곳 보기</button></div><p id="flaskHelp" hidden></p></div>
   <div class="nextStep"><h3 id="noteHeading">다음 목적지</h3><p id="objective"></p></div>
   <div class="noteTools"><button id="taskMap">지도에서 보기</button><button id="hint">겨우살이에게 전음하기</button></div>
   <p id="answer" role="status" hidden></p>

@@ -150,6 +150,8 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
     body:short?relic(upgrade.id).short+' 강화 · '+item.brief:(item.feeling??item.effect),
     detail:short?'':SECRET_RETURNS[upgrade.id]?'귀환 계단 열림':'가운데 귀환 다리 열림'};activeGift=false;
   }
+  if(note?.kind==='result'&&/^골드 \+/.test(note.body)&&s.charms&&!s.charms.owned.size&&s.purse.gold===1)
+   note.detail='START에서 가방 장식을 살 수 있어요.';
   note=noticeControlLabels(note,controlLabels());
   const growth=s.events.findLast(e=>e.type==='vigor'&&s.clock-e.t<3);
   if(growth){

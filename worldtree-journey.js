@@ -10,6 +10,8 @@ import {beginMeleeSequence,requestMeleeFollow,takeMeleeFollow,cancelMeleeFollow,
 import {queueContext,contextMatches,forgetContext,deferContext} from './worldtree-context-action.js?v=context238';
 import {bendDash} from './worldtree-bow-steer.js?v=weave339';
 import {ropeLootPrompt,useRopeLoot,advanceRopeLoot,cancelRopeLoot} from './worldtree-rope-loot.js?v=gather341';
+import {wearing,restoreCharms,packCharms,rewardCounter} from './worldtree-charms.js?v=bag390';
+import {advanceBell} from './worldtree-bell.js?v=bag390';
 import {secretId,secretRoom,SECRET_CLUES} from './worldtree-secret-fields.js?v=secrets313';
 import {secretState,packSecrets,secretEntry,secretSolid,secretJump,secretSealUse,discoverSecret,lightSecretLamp,pushSecretBlock,pushSecretPrism,secretPrismSolid,secretPrompt,secretInspect,secretTime,secretLead,secretObservation} from './worldtree-secrets.js?v=weave339';
 import {netiLead,excavationMouth,compassDoor,compassOpening} from './worldtree-neti.js?v=home100';
@@ -47,7 +49,7 @@ import {bossBody,bossWalkBlocked,bossLandingBlocked,settleBossContact} from './w
 
 import {rigState,openWinchCover,updateMine,switchTrack,lowerBridge,mineBlocked,target,canLeap,dispatchFreight,excavationDrive,freightLift,returnLineTaut,FREIGHT_PAY} from './worldtree-mine.js?v=gather341';
 
-import {provisions,packProvisions,regrowGrass,cutGrass,brushGrass,sweepLoot,pickGold,eatBread,openCache,purchaseSupply,gatherStones,stoneCapacity,STONE_PACK} from './worldtree-journey-forage.js?v=gather341';
+import {provisions,recordedGold,packProvisions,regrowGrass,cutGrass,brushGrass,sweepLoot,pickGold,eatBread,openCache,purchaseSupply,gatherStones,stoneCapacity,STONE_PACK} from './worldtree-journey-forage.js?v=gather341';
 
 import {onReedBellCord,ringReedBell,rigging,packRigging,witchSolid,tipShelf,shelfBlockedText,settleShelf,ropeTarget,ropeUse,ropePrompt,checkTether,tiePrompt,witchInteract,witchLead} from './worldtree-witch.js?v=gather341';
 import {SEAMSTRESSES,seamstressHome,tailoring,finishedSeams,restoreThread,yarnPrompt,layYarn,warpSnag,trailYarn,prepareWatch,wardAt,flipShroud,breakShroud,observe,escapedGaze,shroudInteract,shroudLead} from './worldtree-shroud.js?v=hop244';
@@ -109,7 +111,7 @@ export function progress(s){
  const pinReleased=Number.isFinite(s.pinAt),revealed=[...s.revealed],urosState=packUros(s);
  if(pinReleased&&!s.revealed.has('entry'))revealed.push('entry');
  return {v:1,...(s.expedition?{expedition:{...s.expedition}}:{}),...packCargo(s.cargo),...(s.dungeons?{dungeons:packDungeons(s.dungeons),...(s.relicBoss?.hp?{relicBossHp:s.relicBoss.hp,relicBossState:packRelicBoss(s)}:{})}:{}),scene:s.scene,checkpoint:{...s.checkpoint},p:{...(s.leap||s.p)},face:s.face,owned:[...s.owned],equipped:s.equipped,previous:s.previous,intro:s.intro,lanternOn:s.lanternOn,litLamps:[...s.litLamps],
-  upgrades:[...s.upgrades],secrets:packSecrets(s.secrets),patrolDown:[...s.patrolDown],...(s.latches.has('main')&&!s.latches.has('practice')?{bridgeFolded:true}:{}),
+  upgrades:[...s.upgrades],...packCharms(s),secrets:packSecrets(s.secrets),patrolDown:[...s.patrolDown],...(s.latches.has('main')&&!s.latches.has('practice')?{bridgeFolded:true}:{}),
   ...(s.scene==='watchmere'&&s.foes.some(e=>e.warden&&e.hp>0)?{wardenHp:s.foes.find(e=>e.warden&&e.hp>0).hp}:{}),
   latches:[...s.latches],heard:[...s.heard],seen:[...s.seen],roads:[...s.roads],revealed,trails:packTrails(s.trails),returned:s.returned,archive:{...s.archive},rig:{...s.rig,open:s.rig.open||pinReleased},water:{...s.water},earth:packGeology(s.earth),drying:{...s.drying},witch:packRigging(s.witch),veil:{...s.veil},seams:s.seams.map(path=>path.map(p=>({...p}))),thread:s.thread?.map(p=>({...p}))??null,worn:s.worn,court:{...s.court},root:{...s.root},relief:{...s.relief},battleHp:s.uros?.hp||null,...(urosState?{urosState}:{}),guardianHp:s.scene==='lake'?s.foes.find(e=>e.id===SLUICE_STONE&&e.hp>0)?.hp??null:null,purse:packProvisions(s.purse),...packOrchard(s.orchard),hp:s.hp,cleared:[...s.cleared],...packSupport(s)};
 }
@@ -191,6 +193,7 @@ export function game(raw,{campaign=false}={}){
   archive,returned:latches.has('main')&&data.returned===true,clock:0,revision:0,notice:0,message:'',messageUntil:0,doorUntil:-1,
   motion:null,turn:null,strides:0,walkEnded:-1,dashLeft:0,dashFace:null,buffer:null,dashReady:0,shotReady:0,attackReady:0,melee:null,finisher:null,dodge:null,recoveryUntil:0,flashUntil:0,castAt:-5,shotAt:-5,pickupAt:-8,events:[],
   water,earth,relief:reliefState(data.relief,witch,owned.includes('sword')),drying:dryingLine(data.drying),railMove:null,glide:null,slabTurnUntil:0,witch,tether:null,veil,court,root,rig,trails,thread:null,worn:owned.includes('shroud')&&(data.equipped==='shroud'||!!(dungeons&&map.relicDungeon?.id==='shroud'&&map.relicDungeon.part==='boss'&&!dungeons.cleared.has('shroud')))&&data.worn===true,orchard:restoreOrchard(data.orchard,SCENES),purse:provisions(data.purse,cleared,validDrop,rig.freight?FREIGHT_PAY:0,archive.stair,!!dungeons,stoneCapacity({cargo})),hp:Number.isInteger(data.hp)&&data.hp>0?Math.min(data.hp,vitality):vitality,cleared,immuneUntil:0,checkpoint:{...spawn}};
+ if(dungeons)s.charms=restoreCharms(data.charms,recordedGold(s.purse,rig.freight?FREIGHT_PAY:0)-s.purse.gold);
  // Older saves retain their equipped tool. Put the last other acquired treasure in the return slot.
  secretEntry(s);
  s.previous=owned.includes(data.previous)&&data.previous!==s.equipped?data.previous:owned.findLast(id=>id!==s.equipped)??null;
@@ -880,6 +883,7 @@ export function shoot(s,face=s.turn?.face??s.face){
  }
  const flight=Math.max(.045,Math.hypot(to.x-from.x,to.y-from.y)*.038);
  const shot={type:'shot',t:s.clock,from,to,face,flight,surface};s.inFlight=shot;s.events.push(shot);
+ if(wearing(s,'knot'))shot.knot=true;
  if(hit==='shelfBell')shot.shelfBell=true;
  else if(hit)s.pending={at:s.clock+flight,key:hit,shot};
  if(s.foes.length)s.pellet=shot;if(s.uros?.hp)s.bossPellet=shot;return true;
@@ -1109,6 +1113,7 @@ function advanceClock(s,dt){
  interceptArchive(s,shot,before,archive);
  advanceHook(s,p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p),foePosition);
  advanceStaff(s);
+ if((s.relicBoss??s.uros)?.hitAt===s.clock)rewardCounter(s);
  advanceRelicRoom(s,SCENES[s.scene],position(s),cue,harm);
  settleBossContact(s,SCENES[s.scene],fromHero,beforeBoss,position(s),cue,harm,p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p));
  {
@@ -1134,6 +1139,10 @@ function advanceClock(s,dt){
  }
  const follow=takeMeleeFollow(s);if(follow)beginFollow(s,follow);
  advanceRopeLoot(s,SCENES[s.scene],p=>blocked(s,p),cue,position(s));
+ if(wearing(s,'bell')&&(s.purse.drops.size||s.bellPull)){
+  const map=SCENES[s.scene];
+  advanceBell(s,map,position(s),p=>blocked(s,p)||!!doorAt(map,p),s.messageUntil>s.clock?()=>{}:cue);
+ }
 }
 function combatReadyAt(s){
  // A successful sling interrupt can bring the melee follow forward.
