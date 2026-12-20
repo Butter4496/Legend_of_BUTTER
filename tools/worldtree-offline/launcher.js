@@ -1,5 +1,6 @@
 // The prior Cloud preview saved the campaign under this prefix. Scene
 // rehearsals stay in memory and never read or write that campaign.
+// The rally card is separate and shared by the three adventure slots.
 const save='butter.elias-treasures.v1',prefix='playtest.G.369.';
 const menu=document.getElementById('menuG'),main=document.querySelector('main');
 const start=menu.querySelector('[data-start=story] strong'),statusLine=document.getElementById('launchStatus');
@@ -13,6 +14,20 @@ async function inspect(record){
  return normalize(record);
 }
 const records=recordShelf({base:prefix+save,menu,locations,inspect,play:()=>start.parentElement.click()});
+function showRallyCard(){
+ try{
+  const {best,trail}=rallyInfo.readCard(localStorage.getItem(prefix+rallyInfo.RALLY_KEY));
+  if(best.some(n=>n>=0)){
+   const stars=best.reduce((a,b)=>a+Math.max(0,b),0);
+   menu.querySelector('[data-start=rally] small').textContent='정타 '+stars+' / 9';
+  }
+  if(trail){
+   const clean=rallyInfo.countClean(trail);
+   menu.querySelector('[data-start=cup] small').textContent=trail.length+'연타 · 정타 '+clean;
+  }
+ }catch{}
+}
+showRallyCard();
 // Practice runs are memory-only. Restart inside the same engine so a
 // second attempt never has to download or decode the whole game again.
 function installSessionControls(button){
@@ -65,10 +80,12 @@ function gameStore(id){
  }
  return {
   getItem(key){
+   if(key===rallyInfo.RALLY_KEY)return localStorage.getItem(storageKey(key));
    if(state.has(key))return state.get(key);
    try{return story?localStorage.getItem(storageKey(key)):null;}catch{return null;}
   },
   setItem(key,value){
+   if(key===rallyInfo.RALLY_KEY){localStorage.setItem(storageKey(key),value);return;}
    state.set(key,value);
    if(!story)return;
    // Keep the playable copy in memory, even on storage denial or when

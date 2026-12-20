@@ -19,8 +19,8 @@ async function stop(server){
 }
 const ready=async page=>{
  await page.locator('#offlineState[data-ready=true]').waitFor();
- assert.match(await page.title(),/G V393$/);
- assert.match(await page.locator('#menuG .volume').textContent(),/V393$/);
+ assert.match(await page.title(),/G V394$/);
+ assert.match(await page.locator('#menuG .volume').textContent(),/V394$/);
 };
 const play=page=>page.locator('main[aria-busy=false]').waitFor({state:'attached'});
 const store=page=>page.evaluate(k=>JSON.parse(window.g369store.getItem(k)),save);
@@ -83,7 +83,7 @@ async function retryPractice(page,campaign){
 async function scenes(page,location,offline){
  const campaign=await stored(page);
  for(const [id,scene] of Object.entries({
-  rally:'southwall',combo:'reedgate',watch:'hub',bag:'southwall',run:'witch',
+  rally:'southwall',cup:'southwall',combo:'reedgate',watch:'hub',bag:'southwall',run:'witch',
   lining:'secretShroud',bud:'witch',gold:'witch',ward2:'watchmere',neti:'relic-bow-boss',rope:'relic-rope-hall',ifrit:'relic-sword-boss',uros:'heartwell',
   erpin:'relic-crown-boss',belita:'relic-rope-boss',shady:'relic-shroud-boss',tailors:'loomhouse',cart:'ashmarket',
   first:'southwall',sentry:'serviceHall',pass:'highpass',codex:'firstLeaf',
@@ -93,6 +93,16 @@ async function scenes(page,location,offline){
   else await page.goto(location);
   await input(page,id);await play(page);
   const state=await store(page);assert.equal(state.scene,scene);
+  if(id==='cup'){
+   const board=page.locator('#linkDrill[data-link="rally-cup"]');
+   await board.waitFor();
+   assert.equal(await board.locator('#linkCount').textContent(),'0 / 9');
+   await page.locator('#thumbDash').tap();await page.locator('#thumbAttack').tap();
+   await board.locator('.stamps').waitFor({timeout:4500});
+   await page.locator('#thumbAttack[data-volley="다시"]').tap();await play(page);
+   await page.locator('#linkDrill[data-link="rally-cup"][data-started=false]').waitFor();
+   assert.deepEqual(await stored(page),campaign);
+  }
   if(id==='rally'){
    const board=page.locator('#linkDrill[data-link=rally]');
    await board.waitFor();
@@ -203,7 +213,7 @@ async function restart(){
   // A saved V391 practice link must still reach the active build, even
   // while the installed worker owns the canonical campaign URL.
   const legacy=new URL('Butter-G-391.html?scene=combo',location);
-  const link=new URL('Butter-G-393.html?scene=combo',location);
+  const link=new URL('Butter-G-394.html?scene=combo',location);
   const prior=new URL('Butter-G-392.html?scene=combo',location);
   // The simulated 503 server takes over this port below. Do not reuse
   // sockets belonging to the previous listener across that handoff.
@@ -244,7 +254,7 @@ async function restart(){
    await fromCache(page,location+'?scene='+id);await play(page);
    await page.locator(selector).waitFor();assert.deepEqual(await stored(page),campaign);
   }
-  for(const [id,expected] of [['rally','southwall'],['combo','reedgate'],['first','southwall'],['ifrit','relic-sword-boss'],['neti','relic-bow-boss'],['rope','relic-rope-hall'],['uros','heartwell'],['erpin','relic-crown-boss'],['sentry','serviceHall'],['cart','ashmarket']]){
+  for(const [id,expected] of [['cup','southwall'],['rally','southwall'],['combo','reedgate'],['first','southwall'],['ifrit','relic-sword-boss'],['neti','relic-bow-boss'],['rope','relic-rope-hall'],['uros','heartwell'],['erpin','relic-crown-boss'],['sentry','serviceHall'],['cart','ashmarket']]){
    await fromCache(page,location+'?scene='+id);await play(page);
    assert.equal((await store(page)).scene,expected);
    if(id==='rope'){
@@ -335,7 +345,7 @@ async function file(){
  const strip=online.match(/#menuG \.guest\s*\{[^}]*url\(\.\/(g\/[0-9a-f]{16}\.webp)\)/);
  assert.ok(strip,'Missing launcher portraits');
  const original=fs.readFileSync(path.join(folder,strip[1])).toString('base64');
- const offline=fs.readFileSync(path.join(folder,'Butter-G-393-Mobile.html'),'utf8');
+ const offline=fs.readFileSync(path.join(folder,'Butter-G-394-Mobile.html'),'utf8');
  assert.ok(offline.includes('url(data:image/webp;base64,'+original+')'),'Launcher faces were recompressed');
  const browser=await chromium.launch(launch);
  try{
@@ -344,7 +354,7 @@ async function file(){
   const page=watch(await context.newPage());
   const requests=new Set();
   page.on('request',r=>{if(r.url().startsWith('http'))requests.add(r.url());});
-  await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-393-Mobile.html'),contentType:'text/html; charset=utf-8'}));
+  await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-394-Mobile.html'),contentType:'text/html; charset=utf-8'}));
   await page.goto(location);await ready(page);
   const campaign=await checkStory(page);
   await page.goto(location);await reward(page);await retryPractice(page,campaign);

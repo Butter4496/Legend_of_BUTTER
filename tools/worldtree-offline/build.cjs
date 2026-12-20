@@ -11,7 +11,7 @@ const hash=data=>crypto.createHash('sha256').update(data).digest();
 const tag=data=>hash(data).toString('hex').slice(0,16);
 const inline=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const encoded=(type,data)=>'data:'+type+';base64,'+data.toString('base64');
-const release='393',mobileFile='Butter-G-'+release+'-Mobile.html';
+const release='394',mobileFile='Butter-G-'+release+'-Mobile.html';
 
 async function bundle(){
  const r=await esbuild.build({
@@ -90,6 +90,7 @@ async function build(){
  const {progress}=await import('../../worldtree-journey.js');
  const activities={
   rally:progress(linkRun(linkTrial('link-rally'))),
+  cup:progress(linkRun(linkTrial('link-rally-cup'))),
   combo:progress(linkRun(linkTrial('link-silk'))),
   watch:{...first,scene:'hub',p:{x:12,y:12}},
   bag:{...first,purse:{...first.purse,huntGold:19,gold:19}},
@@ -127,10 +128,14 @@ async function build(){
  const body=book.slice(book.indexOf('<body'),book.lastIndexOf('</dialog>')+9)
   .replace(/<p><a href="worldtree-six-roots\.html">.*?<\/a><\/p>/,'');
  const head=book.slice(0,book.indexOf('<link rel="icon"')).replace(/<title>.*?<\/title>/,'<title>버터와 여섯 보물 · G V'+release+'</title>');
+ // Reuse the card reader on the title screen without loading game art.
+ const card=await esbuild.build({stdin:{
+  contents:"export {RALLY_KEY,readCard,countClean} from './worldtree-rally-card.js';",resolveDir:root
+ },bundle:true,write:false,format:'iife',globalName:'rallyInfo',target:'es2022',minify:true});
  const header=(links,js,resolve)=>head+links+'<style>'+css+'</style></head>\n'+body+'\n'+menu+
   '<script>\n(()=>{\n'+js+'\nconst scenes='+inline({...rehearsals,bud,first,ifrit,...activities,...meetingsByName})+',locations='+inline(locations)+',images='+inline(urls)+';\n'+
   'function artURL(key){const url=images[key.split("?")[0].replace("./assets/","")];return asset(url);}\n'+
-  resolve+'\n'+template('records.js')+'\n'+template('launcher.js')+'\n})();\n</script></body></html>\n';
+  resolve+'\n'+card.outputFiles[0].text+'\n'+template('records.js')+'\n'+template('launcher.js')+'\n})();\n</script></body></html>\n';
  const icons=[];
  for(const size of [180,192,512]){
   const src=resource(await icon(size),'.png');

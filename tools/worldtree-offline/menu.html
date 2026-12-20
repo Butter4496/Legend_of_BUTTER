@@ -98,6 +98,11 @@
  box-shadow:inset 0 2px #fffee7,inset 0 -2px #759f803b,0 2px #281d3699;
 }
 #menuG #combatG :is([data-start=rally],[data-start=combo],[data-start=watch],[data-start=bag],[data-start=run]) small {color:#435f52}
+#menuG #combatG [data-start=cup] {
+ border-color:#ad6847;background:linear-gradient(130deg,#ffefba,#ffd69f);
+ box-shadow:inset 0 2px #fff9dd,inset 0 -3px #e49a594f,0 2px #281d3699;
+}
+#menuG #combatG [data-start=cup] .medal {background:linear-gradient(#924851,#652f46)}
 #menuG :is(.guest,.medal) {
  flex:none;width:clamp(30px,5.4vw,48px);aspect-ratio:1;border-radius:10px;
  background:#f8e5c6 center/cover no-repeat;box-shadow:inset 0 0 0 1px #6e473738;
@@ -251,7 +256,7 @@
 <div id="menuG" role="dialog" aria-modal="true" aria-labelledby="gameName">
  <div class="folio">
   <section class="cover">
-   <div class="volume">버터 G · V393</div>
+   <div class="volume">버터 G · V394</div>
    <h1 id="gameName">버터와 <b>여섯 보물</b></h1>
    <div class="butter" aria-hidden="true"></div>
    <div class="saveRow">
@@ -310,6 +315,19 @@
      </svg>
      <span><strong>도토리 랠리</strong><small>세 번 치면 홈런!</small></span>
     </button>
+    <button data-start="cup">
+     <svg class="medal" viewBox="0 0 48 48" aria-hidden="true">
+      <g stroke-linecap="round" stroke-linejoin="round" stroke="#793c3d" stroke-width="1.55">
+       <path fill="#fa8365" d="M19 22 8 42 16 40 19 46 24 33 30 46 33 40 41 42 29 22Z"/>
+       <circle cx="24" cy="21" r="16.5" fill="#ffbc55"/>
+       <circle cx="24" cy="21" r="13.7" fill="#fff1b2" stroke="#fffbd6"/>
+       <path fill="#ffc24d" d="M24 8Q25 7 29 16Q41 16 31 24Q35 36 24 29Q13 36 17 24Q6 16 19 16Q21 10 24 8Z"/>
+       <circle cx="24" cy="21" r="3.7" fill="#fffbd7" stroke="#d48837"/>
+       <path fill="#fffae0" stroke-width=".9" d="M10 4Q11 10 16 11Q11 12 10 18Q9 12 4 11Q9 10 10 4M39 20L41 24 44 25 41 26 39 30 38 26 35 25 38 24Z"/>
+      </g>
+     </svg>
+     <span><strong>황금 랠리</strong><small>9연타에 도전!</small></span>
+    </button>
     <button data-start="combo"><span class="medal" style="background-image:url(./g/rope.webp)"></span><span><strong>보물 연계</strong><small>여섯 가지 콤보</small></span></button>
     <button data-start="watch"><span class="medal" style="background-image:url(./g/watch.webp)"></span><span><strong>빵수레 지킴이</strong><small>새총과 반격</small></span></button>
     <button data-start="bag"><span class="medal" style="background-image:url(./g/bag.webp)"></span><span><strong>가방 장식</strong><small>19골드로 체험</small></span></button>
@@ -327,7 +345,7 @@
   <div class="device">
    <span id="offlineState" aria-live="polite">오프라인 준비 중</span>
    <button id="installGame" aria-controls="deviceHelp" aria-expanded="false" disabled>홈 화면에 추가</button>
-   <a id="gameFile" download href="./Butter-G-393-Mobile.html" hidden>실행 파일 받기</a>
+   <a id="gameFile" download href="./Butter-G-394-Mobile.html" hidden>실행 파일 받기</a>
   </div>
   <p id="deviceHelp" hidden></p>
   <div class="tips"><span><b>방향키</b> 이동</span><span><b>Z</b> 공격</span><span><b>Shift</b> 회피</span><span><b>E</b> 조사</span></div>
