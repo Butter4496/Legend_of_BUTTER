@@ -69,11 +69,40 @@ async function play(browser,device){
   const snapshot=await read(),url=page.url();
   await tap('[data-lesson="rally"]');await wait();
   assert.equal(await board.getAttribute('data-link'),'rally');
-  await pass(6200);
+  // Count actual field paint times, while leaving the simulation and
+  // requestAnimationFrame callbacks running at the same test cadence.
+  await pass(1200);
+  await page.evaluate(()=>{
+   const c=document.getElementById('field').getContext('2d'),drawImage=c.drawImage;
+   window.fieldPaints=new Set();
+   c.drawImage=function(...args){
+    fieldPaints.add(performance.now());
+    return drawImage.apply(this,args);
+   };
+  });
+  const paints=()=>page.evaluate(()=>{const n=fieldPaints.size;fieldPaints.clear();return n;});
+  await pass(5000);
+  assert.equal(await paints(),0,'idle pitch was repainted');
+  if(device==='phone'){
+   const before=page.viewportSize();
+   await page.setViewportSize({width:before.height,height:before.width});await pass(140);
+   assert.ok(await paints()>0,'rotate while reading the opener');
+   assert.ok(await page.locator('#field').evaluate(c=>c.width>c.height));
+   await page.setViewportSize(before);await pass(140);
+   assert.ok(await paints()>0);
+  }
+  if(device==='keyboard'){
+   await page.keyboard.down('f');await pass(100);
+   assert.ok(await paints()>0,'aim must unfreeze the view');
+   await page.keyboard.press('Escape');await page.keyboard.up('f');await pass(120);
+   assert.ok(await paints()>0,'remove the aim line');
+  }
   assert.equal(await board.getAttribute('data-started'),'false');
   await start('vz');await expectMark('튕겨');await pass(1670);
   assert.equal(await board.getAttribute('data-rally'),'miss');
-  await expectMark('다시');await move('z');await wait();
+  await expectMark('다시');assert.ok(await paints()>0);
+  await pass(650);assert.equal(await paints(),0,'redrawing a missed return');
+  await move('z');await wait();
   assert.equal(await board.getAttribute('data-started'),'false');
   for(const [index,keys] of ['vz','xvz','xcxz'].entries()){
    assert.equal(await board.getAttribute('data-link'),'rally'+(index?index+1:''));
@@ -88,6 +117,8 @@ async function play(browser,device){
     assert.equal(await board.locator('[data-grade=clean]').count(),n);
    }
    await expectMark(index===2?'처음':'다음');
+   assert.ok(await paints()>0,'contacts must be drawn');await pass(650);
+   assert.equal(await paints(),0,'redrawing the settled score');
    assert.equal(await board.getAttribute('data-won'),'true');
    assert.equal(await board.locator('#linkName').innerText(),'완벽한 홈런!');
    assert.deepEqual(await read(),snapshot);assert.equal(page.url(),url);

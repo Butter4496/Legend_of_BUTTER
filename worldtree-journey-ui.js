@@ -445,7 +445,14 @@ function lossTrail(bar){
 }
 const heroLoss=lossTrail($('hpFill').parentElement);
 const bossLoss=lossTrail($('bossStatus').querySelector('.bossHealth'));
+// The rally clock stops while reading the opener or waiting for a
+// retry. Keep listening for input without repainting a paused field.
+let rallyPainted=false;
+function invalidateRally(){rallyPainted=false;}
+motionSetting.addEventListener('change',invalidateRally);
+cv.addEventListener('contextrestored',invalidateRally);
 function refresh(){
+ invalidateRally();
  aim.update();if(s.watch||fieldStage.hasAttribute('data-watch'))watch.fieldNote();
  playCues(s,SCENES[s.scene].relicDungeon,sound);
  save();if(!ready)return;
@@ -1024,7 +1031,7 @@ function forgetSource(id){held.delete(id);firing.delete(id);if(s.turn?.source===
 addEventListener('pointerup',e=>{captured.delete(e.pointerId);held.delete(e.pointerId);firing.delete(e.pointerId);},true);
 addEventListener('pointercancel',e=>{captured.delete(e.pointerId);forgetSource(e.pointerId);},true);
 addEventListener('lostpointercapture',e=>{captured.delete(e.pointerId);if(held.has(e.pointerId)||firing.has(e.pointerId))forgetSource(e.pointerId);},true);
-function suspendInputs(){musicFrame(null);if(quick.isOpen())quick.cancel();clear();last=0;save(writeFailed||s.scene==='ashmarket'&&s.relief.u>0||bossTimersRunning());}
+function suspendInputs(){invalidateRally();musicFrame(null);if(quick.isOpen())quick.cancel();clear();last=0;save(writeFailed||s.scene==='ashmarket'&&s.relief.u>0||bossTimersRunning());}
 addEventListener('blur',suspendInputs);addEventListener('pagehide',suspendInputs);
 document.addEventListener('visibilitychange',suspendInputs);
 function bindPad(gp=null){
@@ -1274,7 +1281,14 @@ function loop(now){
  if(!document.hidden){
   if(intro.open&&document.hasFocus()){readingTime+=elapsed;paintStory();}
   const size=cv.clientWidth+'×'+cv.clientHeight+'@'+screenDensity(cv.clientWidth,cv.clientHeight,devicePixelRatio||1);
-  if(!travel.active&&(size!==fieldSize||document.hasFocus()&&!book.open&&!intro.open&&!quick.isOpen()&&!pantry.isOpen())){fieldSize=size;const view=draw(s,trial);notices.place(s,view,speech.place(s,view));}
+  const still=practiceLinks.waiting&&!!practiceLinks.lesson?.move&&!aim.active;
+  const paint=(!still||!rallyPainted)&&document.hasFocus()&&!book.open&&!intro.open&&!quick.isOpen()&&!pantry.isOpen();
+  if(!travel.active&&(size!==fieldSize||paint)){
+   fieldSize=size;
+   const view=draw(s,trial);
+   notices.place(s,view,speech.place(s,view));
+   rallyPainted=still;
+  }
  }
  requestAnimationFrame(loop);
 }
