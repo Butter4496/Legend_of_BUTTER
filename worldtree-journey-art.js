@@ -706,7 +706,7 @@ export function renderer(canvas,art){
   destinationMemory(c,s,p,quiet);
   if(s.aimFace)sightLine(c,slingSight(s,s.aimFace));
   lighting(c,s,m,p,quiet);
-  if(!options.hidePlayer)acornAir(c,s,p,quiet,foeMarks,art.rallyLook);
+  if(!options.hidePlayer)acornAir(c,s,p,quiet,foeMarks,art.rallyLook,trial==='link-parry-cross');
   if(avoided&&!options.hidePlayer)dodgeSlip(c,avoided,s.clock-avoided.t,p,quiet,{tile,offsetX,offsetY,frame:frameSpace});
   c.setTransform(1,0,0,1,0,0);
   if(s.clock<s.recoveryUntil){

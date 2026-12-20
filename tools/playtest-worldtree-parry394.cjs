@@ -7,14 +7,14 @@ const {fromBackpack}=require('./playtest-worldtree-rally393.cjs');
 const {check}=require('./playtest-worldtree-g385.cjs');
 
 async function notebook(browser,device){
- await fromBackpack(browser,device,async({page,read,mobile,action,board,pass,wait,move,tap,expectMark,snapshot,url})=>{
+ await fromBackpack(browser,device,async({page,read,mobile,action,board,pass,wait,move,tap,swipe,expectMark,snapshot,url})=>{
   const ranged=page.locator(mobile?'#thumbRanged':'#ranged');
   const guide=()=>board.getAttribute('data-guide');
   const count=()=>board.locator('#linkCount').innerText();
-  const clear=async()=>{
+  const clear=async(gold=2)=>{
    assert.equal(await board.getAttribute('data-won'),'true');
    assert.equal(await count(),'2 / 2');
-   assert.equal(await page.locator('#goldCount').textContent(),'2');
+   assert.equal(await page.locator('#goldCount').textContent(),String(gold));
    assert.deepEqual(await read(),snapshot);
    assert.equal(page.url(),url);
    assert.equal(await page.evaluate(()=>localStorage.getItem('worldtree-rally.v1')),null);
@@ -63,8 +63,23 @@ async function notebook(browser,device){
    assert.equal(await action.getAttribute('data-sweet'),'on');
    await pass(75);await move('z');
   }
-  await expectMark('다시');await clear();
+  await expectMark('협공');await clear();
   assert.match(await board.locator('#linkName').textContent(),/정타/);
+  await move('z');await wait();
+  assert.equal(await board.getAttribute('data-link'),'parry-cross');
+  for(let i=0;i<48&&await ranged.getAttribute('data-cut')!=='open';i++)await pass(40);
+  assert.equal(await ranged.getAttribute('data-cut'),'open');
+  await pass(125);await move('Space');
+  await expectMark('튕겨');await pass(200);await move('z');
+  for(let i=0;i<58&&await board.getAttribute('data-evade')!=='now';i++)await pass(20);
+  assert.equal(await board.getAttribute('data-evade'),'now',await board.innerText());
+  await pass(75);
+  if(mobile)await swipe(['Shift','z']);
+  else{await move('Shift');await move('z');}
+  await expectMark('다시');await clear(3);
+  assert.equal(await board.locator('#linkName').textContent(),'양쪽 명중!');
+  await tap('#linkNext');await wait();
+  assert.equal(await board.getAttribute('data-link'),'parry');
   if(await page.locator('#linkBack').isVisible())await tap('#linkBack');
   else{await tap('#journal');await tap('#rehearse');}
   await wait();assert.ok(await board.isHidden());assert.deepEqual(await read(),snapshot);
@@ -94,7 +109,7 @@ async function field(browser,device){
   for(const device of (process.env.G394_DEVICES||'keyboard,phone,short,pad').split(',')){
    await notebook(browser,device);
    await field(browser,device);
-   console.log(device,'guided and full-speed interrupts, two misses, rollback, opening patrol and reload');
+   console.log(device,'guided and full-speed interrupts, two misses, cross-counter, rollback, opening patrol and reload');
   }
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

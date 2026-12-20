@@ -231,7 +231,9 @@ function trialRun(chapter){
 }
 const demo=restartPractice?.dataset.launch;
 const comboDemo=demo==='combo'||demo==='rally'||demo==='cup'||demo==='parry';
-const chapter=comboDemo?({rally:'link-rally',cup:'link-rally-cup',parry:'link-parry',combo:'link-silk'})[demo]:new URLSearchParams(location.search).get('trial');
+const trialQuery=new URLSearchParams(location.search).get('trial');
+const chapter=comboDemo?({rally:'link-rally',cup:'link-rally-cup',
+ parry:linkTrial(trialQuery)?.interrupt?trialQuery:'link-parry',combo:'link-silk'})[demo]:trialQuery;
 // A deep link or reload always enters the first lane of an unbroken run.
 const trialParam=linkTrial(chapter)?.pitch?'link-rally-cup':chapter;
 const requestedTrial=trialParam==='neti'?'oldhome':trialParam;
@@ -508,8 +510,10 @@ function refresh(){
  const result=practiceLinks.followup;
  // A held button still auto-attacks. Keep the lift prompt stable while
  // that swing recovers, without advertising a second hit during a volley.
- const lift=firing.size&&s.acorn?.chimed&&s.acorn.press==null&&!s.acorn.flight;
- const volley=result||(!nextHit&&!queuedHit&&(lift||canBat(s))?
+ const lift=firing.size&&s.acorn?.chimed&&s.acorn.press==null&&!s.acorn.flight&&
+  (s.melee?.returnTap==null||s.melee.hit)&&s.buffer?.returnTap==null;
+ const evadeLesson=practiceLinks.lesson?.cross&&s.acorn?.beat===1;
+ const volley=result||(!nextHit&&!queuedHit&&(lift||!evadeLesson&&canBat(s))?
   lift?'떼기':!s.acorn.target?'줍기':s.acorn.beat===LAST_RETURN-1?'홈런':'튕겨':'');
  const chase=volley||(queuedHit&&!sliding?'예약':nextHit);
  const label=(volley||combo||(answering?'반격':weapon==='sword'?'이프리트의 검 내려찍기':'지팡이 휘두르기'))+' · Z';
@@ -1189,7 +1193,7 @@ function loop(now){
     else if(e.type==='catchReady')slingSound('ready');
     else if(e.type==='rebound'&&!e.tied)slingSound('rebound');
     else if(e.cause==='acorn')continue;
-    else if(e.type==='acornBank'||e.type==='acornBat'||e.type==='acornReady'||e.type==='acornHit')acornSound(e.type,e.beat,e.crisp);
+    else if(e.type==='acornBank'||e.type==='acornBat'||e.type==='acornReady'||e.type==='acornHit')acornSound(e.type,e.beat,e.crisp,e.cross);
     else if(e.type==='lightStrike'&&e.boss&&returnedHit(s.events,e))linkSound('prism');
     else if(e.type==='ropeDrive')ropeSound('knot');
     else if(e.type==='veilPass')clothSound('turnLine');

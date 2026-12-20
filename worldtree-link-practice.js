@@ -44,6 +44,10 @@ export const parries=[true,false].map(guided=>({
  tool:'staff',scene:'works',x:17,y:10,face:'up',interrupt:'yard-drone',guided,
  delay:.62,keys:'SZZ',hint:'드론이 조준할 때 새총으로 끊고, 돌아온 도토리를 두 번 받아쳐요.'
 }));
+// In the final yard drill the second patrol is free to rush in from
+// behind. It uses its ordinary route and can hurt Butter.
+parries.push({...parries[1],id:'parry-cross',title:'양쪽 반격',x:14,y:7,face:'right',
+ delay:.8,cross:'yard',hint:'드론의 공격을 끊고 한 번 튕겨요. 등 뒤에서 달려들면 피하고 반격해요.'});
 export const linkTrial=id=>parries.find(l=>'link-'+l.id===id)??links.find(l=>'link-'+l.id===id)??rallies.find(l=>'link-'+l.id===id)??cup.find(l=>'link-'+l.id===id);
 export const linkFor=tool=>({staff:'parry',rope:'drive',shroud:'shade',crown:'light'})[tool]??'wind';
 export function linkRun(l){
@@ -56,6 +60,6 @@ export function linkRun(l){
   root:{altar:true,shown:true,valve:'north',cooled:true,crossed:true},latches:['main','practice']
  },{campaign:true});
  if(l.pitch)s.cupPitches=l.pitch;
- for(const e of s.foes)e.until=s.clock+(l.interrupt&&e.id!==l.interrupt?6:l.delay??6);
+ for(const e of s.foes)e.until=s.clock+(l.interrupt&&e.id!==l.interrupt&&e.id!==l.cross?6:l.delay??6);
  return s;
 }

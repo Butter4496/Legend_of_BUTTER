@@ -1,4 +1,4 @@
-import {canInterrupt,canWindBat,prepareBat,batAcorn,advanceAcorn,acornBeat} from './worldtree-acorn.js?v=rally393';
+import {canInterrupt,canWindBat,markReturnTap,prepareBat,batAcorn,advanceAcorn,acornBeat} from './worldtree-acorn.js?v=rally393';
 import {foeInvulnerable} from './worldtree-foe-hurt.js?v=combat201';
 import {DODGE,dodgeContact,counterReady} from './worldtree-dodge.js?v=tempo385';
 import {fieldNote,clockNote} from './worldtree-field-notes.js?v=journal367';
@@ -1106,6 +1106,7 @@ export function pressAttack(s,assist=false){
     has(s,'staff')&&!s.motion?.dash&&!s.motion?.exit&&!s.dashLeft&&!s.glide&&!s.hook&&!s.finisher&&s.clock>=s.recoveryUntil){
   s.buffer={combat:weapon,face:s.turn?.face??s.face,readyAt:s.attackReady};
   if(returning){s.buffer.bat=true;s.acorn.press=s.clock;}
+  else markReturnTap(s,s.clock);
   return true;
  }
  if(assist&&!switching)faceThreat(s,weapon);
@@ -1113,6 +1114,7 @@ export function pressAttack(s,assist=false){
  if(ready)s.acorn.press=s.clock;
  const accepted=attack(s,weapon,true);
  if(!accepted&&ready)s.acorn.press=null;
+ if(accepted&&!ready)markReturnTap(s,s.clock);
  return accepted;
 }
 // Only on a fresh neutral press after letting go of movement. The swing
@@ -1329,7 +1331,7 @@ function advanceStaff(s){
 function advanceBat(s){
  const m=s.melee;
  advanceStaff(s);
- if(m?.hit&&m.bat&&s.acorn?.wind===m.start&&!s.acorn.flight){
+ if(m?.hit&&(m.caught||m.bat&&s.acorn?.wind===m.start&&!s.acorn.flight)){
   batAcorn(s,position(s),p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p),foePosition);
  }
 }
@@ -1425,13 +1427,14 @@ function nextCombatBeat(s,repeat){
 }
 function combatInput(s,repeat){
  if(s.buffer?.combat){
-  const {combat,face}=s.buffer,readyAt=combatReadyAt(s);
+  const {combat,face,returnTap}=s.buffer,readyAt=combatReadyAt(s);
   if(s.clock+1e-8<readyAt)return;
   s.buffer=null;
   if(s.clock>readyAt+.12||s.motion?.dash||s.motion?.exit||s.dashLeft||s.glide||s.hook||s.finisher||s.clock<s.recoveryUntil)return;
   if(combat==='sling')shoot(s,face);
   else if(combat==='sword'&&s.motion)s.buffer={attack:combat,face};
   else primarySwing(s,combat,counterFace(s,combat,face));
+  if(returnTap!=null)markReturnTap(s,returnTap);
   return;
  }
  // Repeat on the same simulation beat at 30 and 60 Hz. Never overwrite a
@@ -1507,7 +1510,8 @@ export function tick(s,elapsed,held=null,repeat=false){
       }
      }
     }else if(queued.attack){
-     s.face=queued.face;attack(s,queued.attack);
+     s.face=queued.face;
+     if(attack(s,queued.attack)&&queued.returnTap!=null)markReturnTap(s,queued.returnTap);
     }else if(queued.shot){
      if(same(s.p,queued.at)&&s.face===queued.face&&rangedPrompt(s))shoot(s);
     }else if(queued.item===relicUseTool(s)&&atTarget){

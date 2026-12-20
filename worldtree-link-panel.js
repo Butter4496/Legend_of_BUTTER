@@ -38,7 +38,12 @@ function hint(l,labels){
 }
 function steps(l,labels){
  const touch=labels?.Z==='공격';
- if(l.interrupt)return [touch?'새총':labels?.Z==='A'?'RT':'Space',labels?.Z??'Z',labels?.Z??'Z'];
+ if(l.interrupt){
+  const pad=labels?.Z==='A',attack=labels?.Z??'Z';
+  const inputs=[touch?'새총':pad?'RT':'Space',attack,attack];
+  if(l.cross)inputs.splice(2,0,touch?'회피':pad?'RS':'Shift');
+  return inputs;
+ }
  if((l.move??l.id)==='silk'&&touch)return ['수의','교체','밧줄','공격'];
  const keys=[...l.keys].map(k=>k==='X'&&touch?tools[l.tool]:k==='C'?(labels?.V==='LT'?'RB':'Q'):labels?.[k]??k);
  if(l.id==='light')keys.splice(1,0,'금빛 반사');
@@ -56,7 +61,7 @@ export function linkPanel($,launch,labels,preview=false,art={}){
   l=linkTrial(chapter);waiting=!!l;success=combined=false;stamp=prompt='';
   box.hidden=!l;
   if(!course.reset(l)){launch('link-'+cup[0].id);return;}
-  delete box.dataset.guide;delete box.dataset.combined;
+  delete box.dataset.guide;delete box.dataset.combined;delete box.dataset.evade;
   parry=null;
   if(!l){preview=false;mastered.clear();return;}
   choices=(l.interrupt?parries:l.pitch?cup:l.move?rallies:links).filter(a=>preview||campaign.owned.includes(a.tool)&&(!a.previous||campaign.owned.includes(a.previous)));
@@ -167,7 +172,7 @@ export function linkPanel($,launch,labels,preview=false,art={}){
   get waiting(){return waiting||!!parry?.waiting||!!(parry??course).followup;},get lesson(){return l;},
   get followup(){return (parry??course).followup;},
   replay(){
-   if(parry?.followup)$(parry.followup==='실전'?'linkNext':'linkRetry').click();
+   if(parry?.followup)$(parry.followup==='다시'?'linkRetry':'linkNext').click();
    else if(course.followup==='처음')launch('link-'+rallies[0].id);
    else if(course.followup)$(course.followup==='다시'?'linkRetry':'linkNext').click();
   },

@@ -48,6 +48,7 @@ export function battingRound(lesson){
    for(const e of s.events){
     if(e.type!=='acornHit'||e.t<=opening||e.beat!==hits.length+1)continue;
     if(lesson.interrupt&&!s.events.some(v=>v.t===e.t&&v.cause==='acorn'&&v.id===lesson.interrupt))continue;
+    if(lesson.cross&&e.beat===2&&!e.cross){reason='cross';end=s.clock;return;}
     hits.push(!!e.crisp);
     timing.push(e.timing??(e.crisp?'clean':'hit'));
    }
@@ -55,6 +56,7 @@ export function battingRound(lesson){
    const r=s.acorn;
    if(won||!r||r.beat===0&&r.start!==opening){
     end=s.clock;
+    if(!won&&lesson.cross&&hits.length===1&&!held){reason='cross';return;}
     if(!won)reason=s.events.some(e=>e.type==='hurt'&&e.t>=opening)?'hurt':
      current?.flight||current?.press!=null?'blocked':held?'hold':early?'early':'late';
     return;
@@ -67,6 +69,7 @@ export function battingRound(lesson){
 }
 
 export const faults={
+ cross:['회피하고 반격!','첫 도토리를 친 뒤 왼쪽을 봐요. 적이 달려들 때 회피 후 공격!'],
  missed:['발사 전에 톡!','드론 아래에 두 불이 켜져요. 주황색이 되면 바로 쏴요.'],
  shot:['조준을 기다려요','드론을 보고 새총이 금빛일 때 한 발만 쏴요.'],
  setup:['먼저 띄워요'],

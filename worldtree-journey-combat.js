@@ -411,6 +411,13 @@ function rushContact(e,before,now,fromHero,hero,immuneUntil){
  }
  return null;
 }
+// In the yard exercise use the same swept contact as the real charge.
+// This reads one possible dodge from the current footing. No AI is paused.
+export function rushWithin(s,id,hero,seconds){
+ const e=s.foes.find(e=>e.id===id);
+ return !!(e?.hp&&!e.connected&&e.phase==='strike'&&e.kind==='raccoon'&&
+  rushContact(e,s.clock,s.clock+seconds,hero,hero,s.immuneUntil));
+}
 export function pelletContact(s,a,b){
  let first,point,best=Infinity;
  for(const e of s.foes){

@@ -2,7 +2,7 @@ import {canBat,catchAt,sweetSpot,LAST_RETURN,SWEET} from './worldtree-acorn.js?v
 import {blossom,tints} from './worldtree-rally-flower.js?v=cup394';
 import {drawMonsterFrame} from './worldtree-monster-frame.js?v=bounce356';
 import {FIELD_SIZE,COMPANION_SIZE} from './worldtree-monster-style.js?v=actors183';
-import {PATROL_FOOT,PATROL_SIZE} from './worldtree-patrol-geometry.js?v=volley252';
+import {PATROL_FOOT,PATROL_SIZE,droneImpactPoint} from './worldtree-patrol-geometry.js?v=volley252';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {unit,out,oval,wash,honey,mint,ember,glint} from './worldtree-effect-ink.js?v=ink368';
@@ -41,6 +41,11 @@ export function nut(c,x,y,angle,size=1,beat=0,look=0){
  c.restore();
 }
 const point=p=>[(p.x+.5)*32,(p.y+.88)*32-16];
+function impactPoint(p,hull,t,quiet){
+ if(!hull)return point(p);
+ const q=droneImpactPoint(p,t,quiet);return [q.x,q.y];
+}
+const slip=['#445477','#94cde5','#f2ffff'];
 function stroke(c,x,y,a,b,r,pal){
  const d=Math.hypot(x-a,y-b);if(d<2)return;
  c.save();c.translate(a,b);c.rotate(Math.atan2(y-b,x-a));
@@ -51,17 +56,36 @@ function stroke(c,x,y,a,b,r,pal){
  c.restore();
 }
 function outbound(c,f,t,beat,quiet,crisp,look){
- const [ax,ay]=point(f.from),[bx,by]=point(f.to),u=unit((t-f.start)/(f.end-f.start));
- const h=quiet?0:Math.min(crisp?3:12,Math.hypot(ax-bx,ay-by)*.15);
+ const [ax,ay]=f.cross?shoulder(f.origin,f.cross):point(f.from);
+ const [bx,by]=impactPoint(f.to,f.hull,t,quiet),u=unit((t-f.start)/(f.end-f.start));
+ const [cx]=point(f.origin);
+ // A shot across the body clears the face. A straight reply goes low.
+ const across=(ax-cx)*(bx-cx)<-220&&Math.abs(ay-by)<65;
+ const h=across?quiet?28:39:quiet?0:Math.min(crisp?3:12,Math.hypot(ax-bx,ay-by)*.15);
  const path=v=>[mix(ax,bx,v),mix(ay,by,v)-h*4*v*(1-v)];
  const [x,y]=path(u),pal=colors[beat-1];
- if(!quiet)stroke(c,x,y,...path(unit(u-(crisp?.57:.32))),2.4+beat*.54,pal);
+ if(!quiet)stroke(c,x,y,...path(unit(u-(crisp?.57:.32))),2.4+beat*.54,f.cross?slip:pal);
  if(crisp)glint(c,x-6,y-5,5,honey,-.24);
  nut(c,x,y,quiet?0:Math.atan2(by-ay,bx-ax)+u*3.9,beat===LAST_RETURN?1.22:.95,beat-1,look);
 }
 function catchPoint(hero,face){
  const [x,y]=point(hero),[dx,dy]=DIRECTIONS[face];
  return [x+dx*22+(dy?(dy>0?-17:23):0),y+dy*17+(dy<0?-4:0)];
+}
+function shoulder(p,face){
+ const [x,y]=catchPoint(p,face);
+ return [x,y-7];
+}
+// One curl in the same ink as the dodge. It closes at the instant
+// the weapon lands and the opposite-side return is released.
+function coil(c,x,y,k,side){
+ c.save();c.translate(x,y);c.scale(side,1);c.rotate(.3-.92*k);
+ c.beginPath();c.moveTo(-3,11);
+ c.bezierCurveTo(9,14,19,1,8,-10);
+ c.bezierCurveTo(13,1,6,7,-3,11);
+ wash(c,slip[1],slip[0],.94);
+ c.beginPath();c.moveTo(9,-6);c.quadraticCurveTo(14,1,6,7);wash(c,null,slip[2],1.2);
+ c.restore();
 }
 // A fixed pocket by the weapon gives the descending seed a destination.
 // Two open crescents close as the glint starts, then drain away. Both the
@@ -81,10 +105,10 @@ function catchRing(c,x,y,wait,late,crisp,quiet,pal){
  wash(c,null,ink[0],2.55);wash(c,null,ink[2],1.28);
  c.restore();
 }
-function waiting(c,s,r,hero,quiet,look){
+function waiting(c,s,r,hero,quiet,look,evade){
  const age=s.clock-r.start,held=r.wind!=null,primed=r.press!=null;
  const take=held?unit((s.clock-r.wind)/.12):0;
- const [a,b]=point(r.from),face=held?s.melee?.face??s.face:s.face;
+ const [a,b]=impactPoint(r.from,r.hull,r.start,quiet),face=held?s.melee?.face??s.face:s.face;
  const [u,v]=catchPoint(hero,r.side),[dx,dy]=DIRECTIONS[face];
  const x0=(hero.x+.5)*32+dx*18.56,y0=(hero.y+.88)*32+dy*18.56-16;
  // First drop to the bat, then one small hop before it slips away.
@@ -96,8 +120,14 @@ function waiting(c,s,r,hero,quiet,look){
  const fall=primed?0:unit((s.clock-r.until+.15)/.15);
  // When thrown from below, a high lob curves around the face.
  const around=!quiet&&r.pitch>.65&&b>v+32?Math.sign(u-(hero.x+.5)*32)*17*Math.sin(Math.PI*t):0;
- const x=mix(mix(a,u,k)+around,x0,take),y=mix(mix(b,v,k)-hop,y0,take)+fall*fall*12;
- const pal=colors[r.beat],ready=canBat(s);
+ let x=mix(mix(a,u,k)+around,x0,take),y=mix(mix(b,v,k)-hop,y0,take)+fall*fall*12;
+ const turn=s.melee?.returnTap!=null&&s.melee.returnTap>=r.start&&!s.melee.hit;
+ if(turn){
+  const w=unit((s.clock-s.melee.start)/.12),[tx,ty]=shoulder(hero,r.side);
+  x=mix(x,tx,w);y=mix(y,ty,w);
+  coil(c,x,y,quiet?.7:w,x>(hero.x+.5)*32?1:-1);
+ }
+ const pal=colors[r.beat],ready=!evade&&canBat(s);
  c.save();c.globalAlpha*=out((age-.045)/.11)*(1-fall);
  const theta=-.18+(quiet?0:Math.sin(5*t)*.65-.1*Math.sin(j*6));
  const crisp=ready&&sweetSpot(r,s.clock);
@@ -120,12 +150,13 @@ function waiting(c,s,r,hero,quiet,look){
  if(crisp)glint(c,x-7.5,y-7,5.4,honey,-.14);
  c.restore();
 }
-export function acornAir(c,s,p,quiet,marks,look=0){
+export function acornAir(c,s,p,quiet,marks,look=0,drill=false){
  const r=s.acorn;
  if(r?.scene===s.scene){
   if(r.flight)outbound(c,r.flight,s.clock,r.beat,quiet,r.crisp,look);
   else{
-   if(r.target&&canBat(s)){
+   const evade=drill&&r.beat===1;
+   if(!evade&&r.target&&canBat(s)){
     const body=marks.find(m=>m.e.id===r.target);
     if(body){
      const [x,y]=point(body.where);
@@ -133,14 +164,14 @@ export function acornAir(c,s,p,quiet,marks,look=0){
      leaf(c,x+5,y+14,-1.82,.77,colors[r.beat]);
     }
    }
-   waiting(c,s,r,p,quiet,look);
+   waiting(c,s,r,p,quiet,look,evade);
   }
  }
  for(const ev of s.events){
   const hit=ev.type==='acornHit',bank=ev.type==='acornBank';
   if(!hit&&!bank&&ev.type!=='acornBat')continue;
   const t=(s.clock-ev.t)/Math.min(.32,ev.life);if(t<0||t>=1)continue;
-  const [x,y]=point(ev.at),pal=colors[ev.beat-1];
+  const [x,y]=impactPoint(ev.at,ev.hull,ev.t,quiet),pal=ev.cross&&!hit?slip:colors[ev.beat-1];
   const k=quiet?.62:out(t),w=bank?15:ev.beat===3?18:12;
   c.save();c.globalAlpha*=unit((1-t)*1.6);
   if(!hit)glint(c,x,y,bank?10:7,pal,-.24);
@@ -192,7 +223,14 @@ export function rallyView(view,trial,p,space){
  const {width:w,height:h}=space.viewport,wide=w>h*1.25;
  let {tile,left,top}=view;
  const drone=trial.startsWith('link-parry');
- if(drone||trial.startsWith('link-rally3')){
+ if(trial==='link-parry-cross'){
+  // Fit the two attackers and their wind-ups in the strip between
+  // the score and the thumb controls, even in a narrow split view.
+  const ceiling=space.score.bottom+4,floor=pad.top-4;
+  tile=Math.min(tile,(w-12)/8.8,Math.max(tile*.72,(floor-ceiling)/2.2));
+  const y=Math.max(ceiling+1.19*tile,Math.min(h*.5,floor-.93*tile));
+  left=p.x-w/(2*tile);top=p.y-y/tile;
+ }else if(drone||trial.startsWith('link-rally3')){
   // Allow for the raider's helmet on the pass or the drone's
   // antenna in the yard. Keep Butter's feet clear of the stick.
   const ceiling=space.score.bottom+8,bottom=wide||h<520?h-7:pad.top-5;

@@ -3,8 +3,8 @@ const assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {check}=require('./playtest-worldtree-g385.cjs');
 const home=require('../test/fixtures/worldtree-home390.json');
-const targets={Space:'#thumbRanged',z:'#thumbAttack',x:'#thumbUse',c:'#previousGear',v:'#thumbDash'};
-const padKeys={Space:7,z:0,x:2,c:5,v:6};
+const targets={Shift:'#thumbDodge',Space:'#thumbRanged',z:'#thumbAttack',x:'#thumbUse',c:'#previousGear',v:'#thumbDash'};
+const padKeys={Shift:11,Space:7,z:0,x:2,c:5,v:6};
 
 async function fromBackpack(browser,device,run,{save=home,tool='bow'}={}){
  await check(browser,device,save,async({page,read})=>{
@@ -20,7 +20,11 @@ async function fromBackpack(browser,device,run,{save=home,tool='bow'}={}){
   }
   async function centre(selector){
    const el=page.locator(selector);
-   await el.evaluate(b=>b.scrollIntoView({block:'nearest',behavior:'instant'}));
+   const book=await el.evaluate(b=>{
+    b.scrollIntoView({block:'nearest',behavior:'instant'});
+    return !!b.closest('#book');
+   });
+   if(book)await pass(40);
    const r=await el.boundingBox();
    assert.ok(r&&r.width>0&&r.height>=30,selector);
    return {x:r.x+r.width/2,y:r.y+r.height/2};
@@ -67,7 +71,7 @@ async function fromBackpack(browser,device,run,{save=home,tool='bow'}={}){
   }
   await tap('#journal');await tap('[aria-controls="pack"]');await tap('[data-item="'+tool+'"]');
   const snapshot=await read(),url=page.url();
-  await run({page,read,mobile,pad,action,board,pass,wait,move,tap,start,expectMark,snapshot,url});
+  await run({page,read,mobile,pad,action,board,pass,wait,move,tap,swipe,start,expectMark,snapshot,url});
  });
 }
 

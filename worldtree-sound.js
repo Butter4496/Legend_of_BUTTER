@@ -72,12 +72,19 @@ export function foeSound(kind){
   if(pitch)tone(pitch,pitch*.53,.067,.085,kind===7||kind===10?'triangle':'sine');
  }
 }
-export function acornSound(type,beat,crisp){
+export function acornSound(type,beat,crisp,cross=false){
  if(!canPlay())return;
  const pitch=[587,740,880][beat-1];
  if(type==='acornReady'){
   tone(pitch,pitch*1.002,.043,.121,'sine');
   tone(pitch*2,pitch*2,.014,.064,'sine');return;
+ }
+ // The counter already supplies the wooden impact. Let the airborne
+ // response carry only the lighter, rising half of the pair.
+ if(cross&&type==='acornBat'){
+  tone(pitch,pitch*1.5,.069,.104,'sine',.024);
+  if(crisp)tone(pitch*1.5,pitch*2,.032,.126,'sine',.043);
+  return;
  }
  if(type==='acornHit'){
   tone(beat===3?182:217,60,.13,.094,'triangle');
