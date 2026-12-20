@@ -72,11 +72,12 @@ async function run(browser){
    document.getElementById('journal').click();
    document.querySelector('[aria-controls=keys]').click();
    document.querySelector('#battleSignals summary').click();
+   document.querySelector('#acornSignals summary').click();
   });
   let time=1550;
   for(const [width,height] of [[390,844],[568,320],[320,568],[844,390]]){
    await page.setViewportSize({width,height});await until(time+=150);
-   const samples=await page.locator('#battleSignals').evaluate(panel=>{
+   const signals=id=>page.locator(id).evaluate(panel=>{
     const keys=panel.closest('#keys');
     const drawn=Array.from(panel.querySelectorAll('canvas'),c=>{
      const {data}=c.getContext('2d').getImageData(0,0,c.width,c.height);
@@ -86,7 +87,12 @@ async function run(browser){
      drawn,button:panel.querySelector('li span').textContent,
      fits:keys.scrollWidth<=keys.clientWidth+1&&panel.scrollWidth<=panel.clientWidth+1};
    });
-   assert.deepEqual(samples,{open:true,count:8,drawn:Array(7).fill(true),button:'반격',fits:true});
+   assert.deepEqual(await signals('#battleSignals'),{open:true,count:8,drawn:Array(7).fill(true),button:'반격',fits:true});
+   assert.deepEqual(await signals('#acornSignals'),{open:true,count:4,drawn:Array(3).fill(true),button:'끊기',fits:true});
+   for(const [name,button] of [['gamepad','RT'],['keyboard','Space'],['touch','새총 숫자']]){
+    await page.locator('#keys [data-device='+name+']').evaluate(b=>b.click());
+    assert.ok((await page.locator('#acornKeys').innerText()).includes(button));
+   }
   }
   // Looking up a signal mid-fight must leave time to act on it.
   await page.clock.fastForward(10000);

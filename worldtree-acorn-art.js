@@ -105,6 +105,20 @@ function catchRing(c,x,y,wait,late,crisp,quiet,pal){
  wash(c,null,ink[0],2.55);wash(c,null,ink[2],1.28);
  c.restore();
 }
+// The notebook shows three stills using the very same marks as a
+// live return. Opening it between two attacks cannot advance the pitch.
+export function returnSample(c,phase){
+ const ready=phase==='sweet';
+ const x=ready?0:-8;
+ if(phase==='turn'){
+  coil(c,0,0,.68,1);
+  nut(c,-5,1,-.36,1.04,1);
+  return;
+ }
+ catchRing(c,x,0,.78,0,ready,true,mint);
+ nut(c,ready?0:10,ready?0:-1,-.27,1.03);
+ if(ready)glint(c,-8,-8,5.4,honey,-.14);
+}
 function waiting(c,s,r,hero,quiet,look,evade){
  const age=s.clock-r.start,held=r.wind!=null,primed=r.press!=null;
  const take=held?unit((s.clock-r.wind)/.12):0;

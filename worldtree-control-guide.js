@@ -1,3 +1,4 @@
+import {returnSample} from './worldtree-acorn-art.js?v=rally393';
 import {signal} from './worldtree-foe-awareness-art.js?v=field206';
 import {rushMark} from './worldtree-rebound-art.js?v=bloom337';
 import {dodgeWake,slipMark} from './worldtree-dodge-art.js?v=tempo385';
@@ -35,6 +36,7 @@ const actions=[
 // Still samples use the field painters. They need no combat state, clock
 // or particles running behind the open notebook.
 const samples={
+ pitch:c=>returnSample(c,'pitch'),sweet:c=>returnSample(c,'sweet'),turn:c=>returnSample(c,'turn'),
  notice:c=>{c.scale(1.6,1.6);signal(c,0,-5.5,false);},
  rush:c=>{c.scale(1.55,1.55);rushMark(c,0,.7);},
  wake:c=>dodgeWake(c,3,6,{age:.08,side:1},true),
@@ -53,15 +55,21 @@ function paintSignals(panel){
 }
 
 export function controlGuide(root){
- const signals=root.querySelector('#battleSignals');
- signals.addEventListener('toggle',()=>{
-  if(signals.open)document.fonts.ready.then(()=>paintSignals(signals));
- });
+ for(const panel of root.querySelectorAll('#battleSignals,#acornSignals')){
+  panel.addEventListener('toggle',()=>{
+   if(panel.open)document.fonts.ready.then(()=>paintSignals(panel));
+  });
+ }
  const devices=[...root.querySelectorAll('[data-device]')],list=root.querySelector('dl');
  function show(name){
   const index=['touch','keyboard','gamepad'].indexOf(name);
   if(index<0)return;
   devices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.device===name)));
+  root.querySelector('#acornKeys').textContent=[
+   '새총 숫자를 누르고, 도토리가 돌아오면 공격을 톡! 반격할 땐 회피에서 공격으로 쓸어내려요.',
+   'Space로 끊고 Z로 받아쳐요. 뒤에서 달려들면 Shift로 피한 뒤 Z로 반격해요.',
+   'RT로 끊고 A로 받아쳐요. 뒤에서 달려들면 오른쪽 스틱을 눌러 피한 뒤 A로 반격해요.'
+  ][index];
   list.replaceChildren(...actions.map(row=>{
    const pair=document.createElement('div'),key=document.createElement('dt'),value=document.createElement('dd');
    key.textContent=row[0];value.textContent=row[index+1];pair.append(key,value);
