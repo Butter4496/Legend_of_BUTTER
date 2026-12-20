@@ -1,5 +1,7 @@
 // Run after npm start. Requires Playwright and Chromium, outside the unit suite.
 // Set G367_TOUCH=1 (portrait) or G367_TOUCH=landscape to use the on-screen controls.
+// G367_OFFLINE=1 targets the packaged launcher, installs its cache, then
+// disconnects before pressing New game. Supply its loopback server as argv[2].
 // Only browser inputs and the clock drive the game. The save is read-only here.
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -9,7 +11,8 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const route=fs.readFileSync(path.join(__dirname,'worldtree-g367.keys'),'utf8').trim().split(/\r?\n/);
 // Optional comparison artifacts come from this disposable browser only.
 const record=process.env.G367_PROGRESS,shots=process.env.G367_SHOTS;
-const url=new URL('worldtree.html?butter=G',process.argv[2]||'http://127.0.0.1:4173/');
+const offline=process.env.G367_OFFLINE==='1';
+const url=new URL(offline?'worldtree.html':'worldtree.html?butter=G',process.argv[2]||'http://127.0.0.1:4173/');
 const keymap={l:'ArrowLeft',d:'ArrowDown',r:'ArrowRight',u:'ArrowUp',sp:'Space',en:'Enter'};
 const gear=['staff','bow','sword','rope','shroud','crown'];
 const checks={
@@ -48,18 +51,37 @@ async function play(browser){
  const phone=process.env.G367_TOUCH==='landscape'?{width:844,height:390}:
   process.env.G367_TOUCH==='1'?{width:390,height:844}:null;
  const page=await browser.newPage(phone?{viewport:phone,isMobile:true,hasTouch:true}:{viewport:reference});
- const errors=[],sheets=new Set();
+ const errors=[],sheets=new Set(),packedSheets=new Set();
  page.on('pageerror',error=>errors.push(error.message));
  page.on('response',r=>{
   if(r.status()>=400)errors.push(r.status()+' '+r.url());
-  if(/(swish357|grip352).*\/G\.png/.test(r.url()))sheets.add(r.url());
+  if(offline?packedSheets.has(r.url())&&r.fromServiceWorker():/(swish357|grip352).*\/G\.png/.test(r.url()))sheets.add(r.url());
  });
  const epoch=Date.parse('2026-12-15T04:57:00Z');
  await page.clock.install({time:new Date(epoch)});
  await page.clock.pauseAt(new Date(epoch+1000));
  const ready=()=>page.locator('main[aria-busy=false]').waitFor({state:'attached'});
- const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('butter.elias-treasures.v1')));
- await page.goto(url.href);await ready();
+ const key=(offline?'playtest.G.369.':'')+'butter.elias-treasures.v1';
+ const save=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+ async function openField(){
+  if(offline){
+   const story=page.locator('[data-start=story]');
+   if(phone)await story.tap();else await story.click();
+  }
+  await ready();
+ }
+ const initial=await page.goto(url.href);
+ if(offline){
+  const html=await initial.text();
+  for(const [,file]of html.matchAll(/"worldtree-plush\/(?:swish357|grip352)[^"]*\/G\.png":"([^"]+)"/g))
+   packedSheets.add(new URL(file,url).href);
+  assert.ok(packedSheets.size>=3,'missing packaged G sheets');
+  await page.locator('#offlineState[data-ready=true]').waitFor({state:'attached'});
+  await page.context().setOffline(true);
+  assert.ok((await page.reload()).fromServiceWorker(),'launcher must be cached before starting');
+  assert.equal(await save(),null);
+ }
+ await openField();
  const touch=phone&&await require('./worldtree-touch-replay.cjs')(page,reference,gear,ready);
  const progress=[];
  if(shots){
@@ -81,7 +103,7 @@ async function play(browser){
   }
  }
  async function input(op){
-  if(op==='reload'){await page.reload();await ready();return;}
+  if(op==='reload'){await page.reload();await openField();return;}
   if(/^\d+$/.test(op))return advance(Number(op));
   const [ch,duration]=op.split(':'),keys=ch.split('+').map(k=>keymap[k]||k);
   presses++;
