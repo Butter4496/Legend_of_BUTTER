@@ -25,7 +25,8 @@ async function play(browser,base,scene,width,height,mobile){
   if(mobile)await finger('End');else await page.keyboard.up(key);
  }
  try{
-  await page.goto(base+'?scene='+scene);
+  const combined=scene==='silk-drive';
+  await page.goto(base+'?scene='+(combined?'combo':scene));
   await ready();
   await page.evaluate(()=>document.fonts.ready);
   if(scene==='run'||scene==='watch'){
@@ -35,25 +36,32 @@ async function play(browser,base,scene,width,height,mobile){
   }
   await page.evaluate(()=>new Promise(resolve=>{
    const button=document.querySelector('#attack');
+   const drill=document.querySelector('#linkDrill[data-link=silk]');
    const sample=window.playSample={frames:[],attacked:false};
    function step(t){
     if(!window.playSample)return;
     sample.frames.push(t);
+    if(drill){
+     if(drill.dataset.started==='true')sample.opened??=t;
+     if(drill.dataset.won==='true')sample.hit??=t;
+    }
     if(Number(button.style.getPropertyValue('--wait'))>0)sample.attacked=true;
     if(sample.frames.length===3)resolve();
     requestAnimationFrame(step);
    }
    requestAnimationFrame(step);
   }));
-  if(scene==='combo'){
+  if(scene==='combo'||combined){
    await page.waitForTimeout(250);
    await hold('#thumbUse','x',75);
    await page.waitForTimeout(130);
    if(mobile){
-    const at=await page.evaluate(()=>['previousGear','thumbUse','thumbAttack'].map(id=>{
+    const buttons=['previousGear','thumbUse','thumbAttack'];
+    if(combined)buttons.splice(2,0,'thumbDash');
+    const at=await page.evaluate(ids=>ids.map(id=>{
      const r=document.getElementById(id).getBoundingClientRect();
      return {x:r.left+r.width/2,y:r.top+r.height/2};
-    }));
+    }),buttons);
     await finger('Start',at[0].x,at[0].y);
     for(const [i,a] of at.slice(0,-1).entries()){
      const b=at[i+1];
@@ -65,9 +73,12 @@ async function play(browser,base,scene,width,height,mobile){
     await finger('End');
    }else{
     await page.keyboard.press('q');await hold(null,'x',65);
+    if(combined)await hold(null,'v',75);
     await page.waitForTimeout(70);await hold(null,'z',85);
    }
-   await page.locator('#linkDrill[data-link=silk][data-won=true]').waitFor({timeout:4000});
+   const result=page.locator('#linkDrill[data-link=silk][data-won=true]');
+   await result.waitFor({timeout:4000});
+   assert.equal(await result.getAttribute('data-combined'),String(combined));
    await page.waitForTimeout(1200);
   }else if(scene==='watch'){
    await page.waitForTimeout(420);
@@ -91,17 +102,26 @@ async function play(browser,base,scene,width,height,mobile){
    await hold('#thumbAttack','z',1340);
    await page.waitForTimeout(200);
   }
-  const {frames,attacked}=await page.evaluate(()=>{
+  const {frames,attacked,opened,hit}=await page.evaluate(()=>{
    const result=window.playSample;delete window.playSample;return result;
   });
   if(scene==='watch')assert.match(await page.locator('#watchTitle').textContent(),/^성공/);
   else assert.ok(attacked,'No melee attack recorded in '+scene);
   assert.deepEqual(errors,[]);
-  const intervals=frames.slice(1).map((t,i)=>t-frames[i]).sort((a,b)=>a-b);
-  const n=intervals.length,round=x=>Number(x.toFixed(1));
+  const gaps=frames.slice(1).map((t,i)=>t-frames[i]);
+  const n=gaps.length,round=x=>Number(x.toFixed(1)),link={};
+  if(scene==='combo'||combined){
+   assert.ok(opened<hit,'Missing practice start or confirmed contact');
+   // Include the callback straddling each change, even when a slow
+   // frame delayed the first visible update of the practice panel.
+   const worst=t=>round(Math.max(...gaps.filter((_,i)=>frames[i+1]>=t-50&&frames[i]<t+180)));
+   link.openMaxMs=worst(opened);
+   link.hitMaxMs=worst(hit);
+  }
+  const intervals=gaps.sort((a,b)=>a-b);
   const at=p=>round(intervals[Math.floor((n-1)*p)]);
   console.log(JSON.stringify({width,height,scene,n,fps:round(n*1000/(frames.at(-1)-frames[0])),
-   medianMs:at(.5),p95Ms:at(.95),maxMs:at(1),over50_5ms:intervals.filter(ms=>ms>50.5).length}));
+   medianMs:at(.5),p95Ms:at(.95),maxMs:at(1),over50_5ms:intervals.filter(ms=>ms>50.5).length,...link}));
  }finally{await page.close();}
 }
 
@@ -114,7 +134,7 @@ async function play(browser,base,scene,width,height,mobile){
   const base='http://127.0.0.1:'+server.address().port+'/worldtree.html';
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--mute-audio']});
   for(const screen of [[1120,720,false],[390,844,true],[844,390,true]]){
-   for(const scene of ['first','combo','neti','run','watch'])await play(browser,base,scene,...screen);
+   for(const scene of ['first','combo','silk-drive','neti','run','watch'])await play(browser,base,scene,...screen);
   }
  }finally{await browser?.close();server.close();server.closeAllConnections();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

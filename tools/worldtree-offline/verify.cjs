@@ -19,8 +19,8 @@ async function stop(server){
 }
 const ready=async page=>{
  await page.locator('#offlineState[data-ready=true]').waitFor();
- assert.match(await page.title(),/G V391$/);
- assert.match(await page.locator('#menuG .volume').textContent(),/V391$/);
+ assert.match(await page.title(),/G V392$/);
+ assert.match(await page.locator('#menuG .volume').textContent(),/V392$/);
 };
 const play=page=>page.locator('main[aria-busy=false]').waitFor({state:'attached'});
 const store=page=>page.evaluate(k=>JSON.parse(window.g369store.getItem(k)),save);
@@ -97,6 +97,13 @@ async function scenes(page,location,offline){
    await page.locator('#linkDrill[data-link=silk]').waitFor();
    for(const step of ['#thumbUse','#previousGear','#thumbUse','#thumbAttack'])await page.locator(step).tap();
    await page.locator('#linkDrill[data-won=true]').waitFor({timeout:4500});
+   assert.equal(await page.locator('#linkName').textContent(),'그늘 매듭 성공');
+   await page.locator('#linkRetry').tap();await play(page);
+   await page.locator('#linkDrill[data-link=silk][data-started=false]').waitFor();
+   for(const step of ['#thumbUse','#previousGear','#thumbUse','#thumbDash','#thumbAttack'])await page.locator(step).tap();
+   await page.locator('#linkDrill[data-combined=true][data-won=true]').waitFor({timeout:4500});
+   assert.deepEqual(await page.locator('#linkSteps kbd').allTextContents(),['수의','교체','밧줄','돌진','공격']);
+   assert.deepEqual(await stored(page),campaign);
    await page.locator('#linkNext').tap();await play(page);
    await page.locator('#linkDrill[data-link=light][data-started=false]').waitFor();
    await page.locator('#linkRetry').tap();await play(page);
@@ -165,7 +172,15 @@ async function restart(){
   await page.evaluate(k=>localStorage.setItem(k,'unrelated'),save);
   const campaign=await checkStory(page);
   assert.ok(campaign?.p.x<14);
-  const link=new URL('Butter-G-391.html?scene=combo',location);
+  // A saved V391 practice link must still reach the active build, even
+  // while the installed worker owns the canonical campaign URL.
+  const legacy=new URL('Butter-G-391.html?scene=combo',location);
+  const link=new URL('Butter-G-392.html?scene=combo',location);
+  const response=await fetch(legacy,{redirect:'manual'});
+  assert.equal(response.status,200);
+  assert.equal(await response.text(),await (await fetch(link)).text());
+  legacy.search='?butter=G';
+  assert.equal((await fetch(legacy,{redirect:'manual'})).headers.get('location'),'/worldtree.html?butter=G');
   await page.goto(link.href);await play(page);
   await page.locator('#linkDrill[data-link=silk][data-started=false]').waitFor();
   assert.equal(page.url(),location);
@@ -284,7 +299,7 @@ async function file(){
  const strip=online.match(/#menuG \.guest\s*\{[^}]*url\(\.\/(g\/[0-9a-f]{16}\.webp)\)/);
  assert.ok(strip,'Missing launcher portraits');
  const original=fs.readFileSync(path.join(folder,strip[1])).toString('base64');
- const offline=fs.readFileSync(path.join(folder,'Butter-G-391-Mobile.html'),'utf8');
+ const offline=fs.readFileSync(path.join(folder,'Butter-G-392-Mobile.html'),'utf8');
  assert.ok(offline.includes('url(data:image/webp;base64,'+original+')'),'Launcher faces were recompressed');
  const browser=await chromium.launch(launch);
  try{
@@ -293,7 +308,7 @@ async function file(){
   const page=watch(await context.newPage());
   const requests=new Set();
   page.on('request',r=>{if(r.url().startsWith('http'))requests.add(r.url());});
-  await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-391-Mobile.html'),contentType:'text/html; charset=utf-8'}));
+  await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-392-Mobile.html'),contentType:'text/html; charset=utf-8'}));
   await page.goto(location);await ready(page);
   const campaign=await checkStory(page);
   await page.goto(location);await reward(page);await retryPractice(page,campaign);
