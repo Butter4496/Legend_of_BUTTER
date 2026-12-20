@@ -1,8 +1,9 @@
 import {treasureActions} from './worldtree-control-guide.js?v=touch388';
 import {TREASURES,relic} from './worldtree-journey-world.js?v=gather341';
 
-export function quickGear({dialog,trigger,choices,close,icon,state,canOpen,pause,resume,wear}){
- let picked=null,gesture=null,origin=null,columns=3,backdrop=false;
+export function quickGear({dialog,trigger,choices,close,icon,state,canOpen,pause,resume,wear,pin}){
+ let picked=null,gesture=null,origin=null,columns=3,backdrop=false,pairing=false;
+ const pair=dialog.querySelector('#pairMode'),heading=dialog.querySelector('#quickHeading');
  const isOpen=()=>dialog.open;
  const surface=dialog.ownerDocument;
  const buttons=()=>[...choices.querySelectorAll('button')];
@@ -12,9 +13,36 @@ export function quickGear({dialog,trigger,choices,close,icon,state,canOpen,pause
   for(const b of buttons())b.dataset.marked=String(b===chosen);
   if(focus)chosen.focus({preventScroll:true});
  }
+ function describe(){
+  const s=state(),bound=s.quickPair;
+  pair.hidden=s.owned.length<3&&!bound;
+  pair.textContent=pairing?'취소':bound?'고정 해제':'짝 고정';
+  pair.setAttribute('aria-pressed',String(pairing));
+  pair.title=pairing?'교체 짝 선택 취소':bound?'직전 보물로 교체하기':'현재 보물과 번갈아 쓸 보물 선택 · Q / RB';
+  heading.textContent=pairing?relic(s.equipped).short+'의 짝 선택':
+   bound?bound.map(id=>relic(id).short).join(' ↔ '):'보물 고르기';
+  for(const b of buttons()){
+   const id=b.dataset.relic;
+   b.dataset.paired=String(!!bound?.includes(id));
+   const title=relic(id).name;
+   b.setAttribute('aria-label',title+' · '+(pairing?(id===s.equipped?'현재 보물':relic(s.equipped).short+'의 짝으로 고정'):
+    treasureActions[id].short+(id===s.equipped?' · 장착 중':' 장착')));
+  }
+ }
+ function togglePair(){
+  const s=state();if(!dialog.open||pair.hidden)return;
+  if(s.quickPair)pin(null);
+  else pairing=!pairing;
+  describe();place();select(picked);
+ }
+ pair.onclick=togglePair;
  function closeTray(id){
   if(!dialog.open)return;
-  releaseGesture();if(id&&state().owned.includes(id))wear(id);
+  releaseGesture();
+  if(id&&state().owned.includes(id)){
+   if(pairing&&id===state().equipped){togglePair();return;}
+   if(pairing)pin(id);else wear(id);
+  }
   dialog.close();finish();
  }
  function finish(){
@@ -48,7 +76,7 @@ export function quickGear({dialog,trigger,choices,close,icon,state,canOpen,pause
    const item=relic(id),b=document.createElement('button'),cv=document.createElement('canvas'),label=document.createElement('span'),key=document.createElement('kbd');
    cv.width=cv.height=40;cv.setAttribute('aria-hidden','true');icon(cv,id);
    const hint=document.createElement('small');hint.textContent=treasureActions[id].short;
-   b.type='button';b.dataset.relic=id;b.setAttribute('aria-pressed',String(id===s.equipped));b.setAttribute('aria-label',item.name+' · '+hint.textContent+(id===s.equipped?' · 장착 중':' 장착'));
+   b.type='button';b.dataset.relic=id;b.setAttribute('aria-pressed',String(id===s.equipped));
    label.textContent=item.short+(s.upgrades?.has(id)?' +':'');key.textContent=String(TREASURES.indexOf(item)+1);key.setAttribute('aria-hidden','true');
    b.append(cv,label,hint,key);
    // Keep the dialog under the finger until the click is consumed. Closing
@@ -56,6 +84,7 @@ export function quickGear({dialog,trigger,choices,close,icon,state,canOpen,pause
    b.onclick=()=>closeTray(id);b.onfocus=()=>select(id,false);return b;
   }));
   choices.style.setProperty('--columns',Math.min(3,s.owned.length));
+  pairing=false;describe();
   pause();backdrop=false;origin=anchor;dialog.showModal();place();select(s.equipped);trigger.setAttribute('aria-expanded','true');origin.setAttribute('aria-expanded','true');
   if(pointer){
    gesture={id:pointer.pointerId,x:pointer.clientX,y:pointer.clientY,dragged:false};
@@ -116,10 +145,11 @@ export function quickGear({dialog,trigger,choices,close,icon,state,canOpen,pause
   if(e.code==='Tab')return true; // Native dialog keeps normal keyboard focus inside.
   e.preventDefault();if(e.repeat)return true;
   if(f)move(f);
+  else if(e.code==='KeyQ'||['Enter','Space','NumpadEnter'].includes(e.code)&&document.activeElement===pair)togglePair();
   else if(index){const item=TREASURES[Number(index[1])-1];if(state().owned.includes(item.id))closeTray(item.id);}
   else if(['Escape','KeyC','KeyM'].includes(e.code)||['Enter','Space','NumpadEnter'].includes(e.code)&&document.activeElement===close)closeTray();
   else if(['Enter','Space','KeyX','NumpadEnter'].includes(e.code))closeTray(picked);
   return true;
  }
- return {open,isOpen,move,releaseGesture,confirm:()=>closeTray(picked),cancel:()=>closeTray(),keyboard};
+ return {open,isOpen,move,releaseGesture,togglePair,confirm:()=>closeTray(picked),cancel:()=>closeTray(),keyboard};
 }

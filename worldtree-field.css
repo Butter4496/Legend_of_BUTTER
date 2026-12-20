@@ -39,11 +39,6 @@
  .touch #thumbAttack:disabled {visibility:hidden;pointer-events:none}
  main .hud:has(#snack:not([hidden])) {width:210px;grid-template-columns:repeat(4,48px)}
  main .hud #swap,main[data-arena=true] .hud #swap {grid-column:1;grid-row:2}
- main .hud #previousGear {
-  grid-column:2;grid-row:2;display:grid;width:48px;height:48px;
-  background:linear-gradient(#fff7e4,#e3d3df);
- }
- .hud #previousIcon {width:32px;height:32px}
  main .hud #lanternToggle,main[data-arena=true] .hud #lanternToggle {
   grid-column:3;grid-row:2;font-size:13px;
  }
@@ -292,6 +287,11 @@
 @media (orientation:portrait) and (max-height:790px) {
  #linkDrill {top:calc(var(--top) + 98px)}
  #linkTip {top:auto;bottom:calc(267px + var(--top) - 100dvh + 100%)}
+ /* The quick swap rises above the other thumb buttons. The free space
+    here is also the only clear band below the enemy on narrow screens. */
+ main:has(#previousGear:not([hidden])) #linkTip {
+  left:calc(50% - 30px);max-width:calc(100vw - 94px);padding-inline:8px;font-size:13px;
+ }
  main:has(#linkDrill:not([hidden])) #bossStatus {width:auto;max-width:calc(100% - 180px);white-space:nowrap}
 }
 @media (any-pointer:coarse) and (orientation:landscape) and (max-width:596px) {
@@ -320,4 +320,20 @@ main .hud :is(#previousGear,#use)[data-lined=ready],main .touch #thumbUse[data-l
 .hud #previousGear[data-lined=ready] span {
  width:auto;min-width:18px;padding:0 4px;border-radius:7px;
  color:#fff3cc;background:#6e406b;font:11px/1 pop,sans-serif;
+}
+/* A short split window has just one strip next to START. Give practice
+   that strip and show the relevant half of the HUD on the row below. */
+@media (any-pointer:coarse) and (max-width:510px) and (max-height:480px) {
+ #linkDrill {top:var(--top);left:var(--left);transform:none;gap:3px;padding:4px 4px 4px 6px}
+ #linkBack {display:none}
+ #linkDrill button {padding:0 5px;min-width:42px}
+ #linkDrill .linkRead {min-width:110px;padding-right:0}
+ #linkDrill #linkSteps {font-size:11px}
+ #linkDrill #linkSteps kbd {min-width:20px;padding-inline:3px}
+ #linkDrill #linkSteps kbd+kbd {margin-left:10px}
+ #linkDrill #linkSteps kbd+kbd::before {right:calc(100% + 3px)}
+ main:has(#linkDrill:not([hidden])) .hud {top:calc(var(--top) + 58px)}
+ main:has(#linkDrill:not([hidden]):not([data-link=light])) .hud .condition,
+ main:has(#linkDrill:not([hidden])[data-link=light]) .hud :is(#swap,#lanternToggle) {display:none}
+ main:has(#linkDrill:not([hidden])) .hud :is(#swap,#lanternToggle) {grid-row:1}
 }

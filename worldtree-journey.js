@@ -2,6 +2,7 @@ import {foeInvulnerable} from './worldtree-foe-hurt.js?v=combat201';
 import {DODGE,dodgeContact,counterReady} from './worldtree-dodge.js?v=tempo385';
 import {fieldNote,clockNote} from './worldtree-field-notes.js?v=journal367';
 import {restoreExpedition,equipmentLock,wheelBarrier,briars,behindThicket,fireflower,bloom} from './worldtree-expedition.js?v=grove367';
+import {readPair,swapTarget,rememberMember} from './worldtree-quick-pair.js?v=swap391';
 import {windOpening,tiedReach,tiedSweep,landBehind,shadowTarget,canSlipPast,lightReturning,lightTarget} from './worldtree-treasure-links.js?v=links391';
 import {castHook,cancelHook,advanceHook,takeGathered,canReel,reelAt,linedCord} from './worldtree-rope-combat.js?v=gather341';
 import {resumeRelay} from './worldtree-relic-relay.js?v=var330';
@@ -121,7 +122,7 @@ export function progress(s){
  // are clear, a reload must return to the last unoccupied footprint.
  const crossing=s.veilRush?.home&&!s.veilRush.until;
  const savedFoot=s.leap||(crossing?s.veilRush.home:s.p);
- return {v:1,...(s.expedition?{expedition:{...s.expedition}}:{}),...packCargo(s.cargo),...(s.dungeons?{dungeons:packDungeons(s.dungeons),...(s.relicBoss?.hp?{relicBossHp:s.relicBoss.hp,relicBossState:packRelicBoss(s)}:{})}:{}),scene:s.scene,checkpoint:{...s.checkpoint},p:{...savedFoot},face:s.face,owned:[...s.owned],equipped:s.equipped,previous:s.previous,intro:s.intro,lanternOn:s.lanternOn,litLamps:[...s.litLamps],
+ return {v:1,...(s.expedition?{expedition:{...s.expedition}}:{}),...packCargo(s.cargo),...(s.dungeons?{dungeons:packDungeons(s.dungeons),...(s.relicBoss?.hp?{relicBossHp:s.relicBoss.hp,relicBossState:packRelicBoss(s)}:{})}:{}),scene:s.scene,checkpoint:{...s.checkpoint},p:{...savedFoot},face:s.face,owned:[...s.owned],equipped:s.equipped,previous:s.previous,...(s.quickPair?{quickPair:[...s.quickPair]}:{}),intro:s.intro,lanternOn:s.lanternOn,litLamps:[...s.litLamps],
   upgrades:[...s.upgrades],...packCharms(s),...packWatch(s),...packGauntlet(s),secrets:packSecrets(s.secrets),patrolDown:[...s.patrolDown],...(s.latches.has('main')&&!s.latches.has('practice')?{bridgeFolded:true}:{}),
   ...(s.scene==='watchmere'&&s.foes.some(e=>e.warden&&e.hp>0)?{wardenHp:s.foes.find(e=>e.warden&&e.hp>0).hp}:{}),
   latches:[...s.latches],heard:[...s.heard],seen:[...s.seen],roads:[...s.roads],revealed,trails:packTrails(s.trails),returned:s.returned,archive:{...s.archive},rig:{...s.rig,open:s.rig.open||pinReleased},water:{...s.water},earth:packGeology(s.earth),drying:{...s.drying},witch:packRigging(s.witch),veil:{...s.veil},seams:s.seams.map(path=>path.map(p=>({...p}))),thread:s.thread?.map(p=>({...p}))??null,worn:s.worn,court:{...s.court},root:{...s.root},relief:{...s.relief},battleHp:s.uros?.hp||null,...(urosState?{urosState}:{}),guardianHp:s.scene==='lake'?s.foes.find(e=>e.id===SLUICE_STONE&&e.hp>0)?.hp??null:null,purse:packProvisions(s.purse),...packOrchard(s.orchard),hp:s.hp,cleared:[...s.cleared],...packSupport(s)};
@@ -209,6 +210,8 @@ export function game(raw,{campaign=false}={}){
  if(dungeons)s.charms=restoreCharms(data.charms,recordedGold(s.purse,rig.freight?FREIGHT_PAY:0)-s.purse.gold);
  // Older saves retain their equipped tool. Put the last other acquired treasure in the return slot.
  secretEntry(s);
+ s.quickPair=readPair(data.quickPair,owned);
+ rememberMember(s,s.equipped);
  s.previous=owned.includes(data.previous)&&data.previous!==s.equipped?data.previous:owned.findLast(id=>id!==s.equipped)??null;
  s.pending=null;s.pinAt=null;s.bridgeAt=null;s.cart=null;s.cartRest=null;s.leap=null;s.inFlight=null;s.slingFace=s.face;
  s.guardianHp=scene==='lake'&&Number.isInteger(data.guardianHp)&&data.guardianHp>0&&data.guardianHp<=SLUICE_HP?data.guardianHp:null;
@@ -283,14 +286,23 @@ function releaseTool(s){
 export function equip(s,id){
  if(!has(s,id))return false;
  if(s.equipped===id)return true;
- const passing=s.dungeons&&s.equipped==='shroud'&&s.worn&&id==='rope'&&
-  s.foes.some(e=>e.hp&&!e.sentry&&!e.warden&&!e.guardian);
+ // A fast second thumb can change equipment before a walking foot
+ // lands. Only a deliberate X on the cloth may pass to a cord. Never
+ // execute a pending puzzle action or grant hidden movement on the way.
+ const folded=!s.motion?.exit&&!s.motion?.impact&&!s.motion?.dash&&
+  s.buffer?.item==='shroud'&&!s.buffer.at&&!s.buffer.thenDash&&!s.buffer.follow&&
+  s.buffer.pressedAt>=s.castAt+.3&&s.clock>=s.attackReady;
+ const passing=s.dungeons&&s.equipped==='shroud'&&id==='rope'&&(s.worn||folded)&&
+  !s.thread&&!s.uros?.hp&&!s.relicBoss?.hp&&s.foes.some(e=>e.hp&&!e.sentry&&!e.warden&&!e.guardian);
+ if(passing&&!s.worn)s.castAt=s.buffer.pressedAt;
  releaseTool(s);
  if(passing)s.lining={scene:s.scene,start:s.clock,until:s.clock+1.65,hp:s.hp};
  s.previous=s.equipped;
- s.equipped=id;s.revision++;return true;
+ s.equipped=id;rememberMember(s,id);s.revision++;return true;
 }
-export function previousTreasure(s){return s.previous?equip(s,s.previous):false;}
+export function previousTreasure(s){
+ const id=swapTarget(s);return id?equip(s,id):false;
+}
 export function cycle(s){if(s.owned.length)equip(s,s.owned[(s.owned.indexOf(s.equipped)+1)%s.owned.length]);}
 function receive(s,id){
  if(has(s,id))return;
@@ -755,10 +767,17 @@ export function veilLane(s){
  }
  return false;
 }
+// A tick can stop exactly on the landing. The walk is gone then, but
+// the tool still belongs to the next tick. Chain to the actual pending
+// press even in that gap. A queued puzzle interaction has its own target.
+function waitingForTool(s){
+ const b=s.buffer;
+ return b&&!b.at&&(b.item==='rope'||b.item==='shroud');
+}
 export function quickBow(s,{feedback=false}={}){
  forgetContext(s);
  const state=quickBowState(s),face=s.turn?.face??s.face;
- if(s.buffer?.lining||state.kind==='step'&&(s.buffer?.item==='rope'||s.buffer?.item==='shroud')){
+ if(waitingForTool(s)){
   s.buffer.thenDash=true;return false;
  }
  if(s.hook&&(state.kind==='ready'||state.kind==='waiting'&&state.readyAt<=s.hook.end)){
@@ -820,6 +839,7 @@ export function use(s){
   if(!s.motion.dash){
    // The turn before X aims this action. A later turn is still a walking input.
    s.buffer={item:tool,face:s.turn?.face??s.face};s.turn=null;
+   if(tool==='shroud')s.buffer.pressedAt=s.clock;
   }
   return false;
  }
@@ -1113,7 +1133,7 @@ function faceThreat(s,weapon){
 export function attack(s,weapon=primaryWeapon(s),answer=false){
  forgetContext(s);
  if(!has(s,'staff')||s.intro<PROLOGUE.length||s.clock<s.recoveryUntil||s.glide||s.finisher)return false;
- if(s.buffer?.lining||s.buffer?.reel||s.motion&&!s.motion.dash&&(s.buffer?.item==='rope'||s.buffer?.item==='shroud')){
+ if(s.buffer?.reel||waitingForTool(s)){
   s.buffer.follow=weapon;return true;
  }
  if(queueRushAttack(s,weapon))return true;
@@ -1403,6 +1423,9 @@ export function tick(s,elapsed,held=null,repeat=false){
    if(s.hook){
     const dt=Math.min(left,Math.max(1e-8,s.hook.end-s.clock));advanceClock(s,dt);left-=dt;continue;
    }
+   if(s.buffer?.lining&&s.buffer.readyAt>s.clock){
+    const wait=Math.min(left,s.buffer.readyAt-s.clock);advanceClock(s,wait);left-=wait;continue;
+   }
    if(s.buffer?.reel&&!s.dashLeft){
     const wait=reelAt(s)-s.clock;
     if(wait>1e-8){const dt=Math.min(left,wait);advanceClock(s,dt);left-=dt;continue;}
@@ -1453,8 +1476,9 @@ export function tick(s,elapsed,held=null,repeat=false){
     }else if(queued.item===relicUseTool(s)&&atTarget){
      if(s.face!==queued.face){s.face=queued.face;s.revision++;}
      use(s);
-     if(queued.thenDash&&(s.worn||s.hook))quickBow(s);
-     if(queued.follow&&(s.worn||s.hook||groundRush(s)))attack(s,queued.follow);
+     if(queued.thenDash&&(s.worn||s.hook||s.buffer?.lining))quickBow(s);
+     if(queued.follow&&(s.worn||s.hook||s.buffer?.lining||groundRush(s)))attack(s,queued.follow);
+     if(s.buffer?.lining)continue;
     }
    }
    if(!s.motion&&s.dashLeft){

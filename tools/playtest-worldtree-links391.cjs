@@ -8,7 +8,7 @@ const shots=process.env.G391_SHOTS;
 const devices=(process.env.G391_DEVICES||'phone,short,keyboard,pad').split(',');
 const lessons={drive:'xvz',reel:'vxz',shade:'xvz',silk:'xcxz',light:'xz',wind:'vz'};
 const ids={c:'#previousGear',x:'#thumbUse',v:'#thumbDash',z:'#thumbAttack'};
-const padKeys={c:5,x:2,v:6,z:0};
+const padKeys={c:5,x:2,v:6,z:0,tray:3,left:14,right:15,up:12};
 async function capture(page,name){
  if(!shots)return;
  fs.mkdirSync(shots,{recursive:true});
@@ -42,23 +42,79 @@ async function play(browser,device){
    }else if(touch)await choose(ids[key]);
    else{await page.keyboard.press(key);await step(80);}
   }
-  async function sweep(keys){
+  async function sweep(keys,samples=8,id=1){
    const points={};
    for(const key of keys){
     const rect=await page.locator(ids[key]).boundingBox();
     points[key]={x:rect.x+rect.width/2,y:rect.y+rect.height/2};
    }
-   const send=(type,at)=>cdp.send('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints:[{...at,id:1}]});
+   const send=(type,at)=>cdp.send('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints:[{...at,id}]});
    await send('Start',points[keys[0]]);
    // Sample the space between buttons. Teleporting a pointer straight to
    // a button centre would miss any unintended dodge in the middle.
    for(let n=1;n<keys.length;n++){
     const a=points[keys[n-1]],b=points[keys[n]];
-    for(let i=1;i<=8;i++){
-     await step(18);await send('Move',{x:a.x+(b.x-a.x)*i/8,y:a.y+(b.y-a.y)*i/8});
+    for(let i=1;i<=samples;i++){
+     await step(18);await send('Move',{x:a.x+(b.x-a.x)*i/samples,y:a.y+(b.y-a.y)*i/samples});
     }
    }
    await step(40);await send('End',points[keys.at(-1)]);
+  }
+  async function pair(){
+   const tray=page.locator('#quickGear');
+   const open=async()=>{
+    if(touch)await choose('#swap');else await press(pad?'tray':'Tab');
+    assert.ok(await tray.isVisible());
+    assert.ok(await tray.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'equipment tray fits');
+   };
+   const mode=()=>touch?choose('#pairMode'):press(pad?'c':'q');
+   const change=async(name,number,...arrows)=>{
+    if(touch){
+     if(!await tray.isVisible())await open();
+     await choose('[data-relic="'+name+'"]');
+    }else if(pad){
+     if(!await tray.isVisible())await open();
+     for(const turn of arrows)await press(turn);
+     await press('z');
+    }else await press(number);
+    assert.ok(!await tray.isVisible(),'back in field');
+   };
+   await change('shroud','5','left');
+   await open();await mode();
+   await capture(page,device+'-pair-select');
+   assert.equal(await page.locator('#pairMode').getAttribute('aria-pressed'),'true');
+   await change('rope','4','left');
+   const pinned=await read();
+   assert.deepEqual(pinned.quickPair,['shroud','rope']);
+   assert.equal(pinned.equipped,'shroud');
+   await open();
+   assert.equal(await page.locator('#quickChoices [data-paired=true]').count(),2);
+   await capture(page,device+'-pair-pinned');
+   if(!pad&&!touch)await press('Escape');
+   await change('staff','1','up','left');
+   await change('bow','2','right');
+   const third=await read();
+   assert.equal(third.previous,'staff');assert.equal(third.equipped,'bow');
+   await page.reload();await wait();
+   assert.deepEqual((await read()).quickPair,pinned.quickPair);
+   if(touch)assert.ok(await page.locator('#previousGear').evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   }),'conversation prompt must not cover swap');
+   await press('c');
+   assert.equal((await read()).equipped,'shroud','one swap returns from puzzle tools');
+   assert.ok(!(await read()).worn,'tap uses no treasure');
+   await press(pad||touch?'c':'q');
+   const swapped=await read();assert.equal(swapped.equipped,'rope');
+   assert.deepEqual(swapped.quickPair,['rope','shroud']);
+   await capture(page,device+'-pair-return');
+   await change('staff','1','up');
+   await change('bow','2','right');
+   await open();await mode();
+   assert.ok(!('quickPair' in await read()),'clear persists before closing');
+   await page.reload();await wait();await press('c');
+   assert.equal((await read()).equipped,'staff','normal history restored');
+   console.log(device,'pin, leave, reload, return, alternate and clear');
   }
   try{
    await choose('#journal');await choose('[aria-controls="pack"]');await choose('[data-item="rope"]');
@@ -77,9 +133,11 @@ async function play(browser,device){
      assert.equal(await drill.getAttribute('data-won'),'false');
      await choose('#linkRetry');await wait();
     }
-    for(const slide of touch&&!['silk','light'].includes(id)?[false,true]:[false]){
+    for(const slide of touch&&id!=='light'?[false,true]:[false]){
      if(slide){
-      await choose('#linkRetry');await wait();await sweep(keys);
+      await choose('#linkRetry');await wait();
+      if(id==='silk'){await press('x');await step(80);await sweep('cxz');}
+      else await sweep(keys);
      }else{
       for(const key of keys){
        await press(key);
@@ -91,6 +149,35 @@ async function play(browser,device){
      assert.equal(await drill.getAttribute('data-won'),'true',device+' '+id+' '+(slide?'slide':'tap'));
      assert.deepEqual(await read(),record,'no practice writes to campaign');
      console.log(device,id,slide?'slide':'tap',await page.locator('#linkCount').textContent());
+    }
+    if(touch&&id==='silk'){
+     // One move can span both the tool and the attack target on a busy phone.
+     await choose('#linkRetry');await wait();await press('x');await sweep('cz',1);await step(1200);
+     assert.equal(await drill.getAttribute('data-won'),'true','sparse swipe');
+    }
+    if(id==='silk'&&pad){
+     await choose('#linkRetry');await wait();
+     await press('x');
+     for(const pressed of [true,false]){
+      await page.evaluate(on=>{
+       for(const id of [2,5])navigator.getGamepads()[0].buttons[id].pressed=on;
+      },pressed);
+      await step(40);
+     }
+     await press('z');await step(1200);
+     assert.equal(await drill.getAttribute('data-won'),'true','RB and X on the same frame');
+    }
+    if(id==='silk'&&touch){
+     await choose('#linkRetry');await wait();
+     const r=await page.locator('[data-face=left]').boundingBox();
+     const walk=type=>cdp.send('Input.dispatchTouchEvent',{type:'touch'+type,
+      touchPoints:[{id:1,x:r.x+r.width/2,y:r.y+r.height/2}]});
+     await walk('Start');await step(20);
+     await sweep('x',1,2);await sweep('cxz',3,2);
+     assert.equal(await page.locator('.pad').getAttribute('data-direction'),'left');
+     await walk('End');await step(1200);
+     assert.equal(await drill.getAttribute('data-won'),'true','walking two-thumb swipe');
+     assert.equal(await page.locator('.thumb [data-held=true]').count(),0);
     }
     await capture(page,device+'-'+id+'-won');
     if(id!=='wind'){await choose('#linkNext');await wait();}
@@ -105,6 +192,7 @@ async function play(browser,device){
    await choose('[data-lesson="shade"]');await wait();
    await press('x');await press('v');await page.reload();await wait();
    assert.equal(await drill.isVisible(),false);assert.deepEqual(await read(),record,'reload resumes campaign');
+   await pair();
   }catch(err){
    await capture(page,device+'-error');throw err;
   }

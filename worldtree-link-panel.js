@@ -18,10 +18,14 @@ function stage(s,id){
 }
 
 const tools={rope:'밧줄',shroud:'수의',crown:'왕관'};
+function hint(l,labels){
+ if(l.id==='silk'&&labels?.Z==='공격')return '수의를 누른 뒤 교체에서 밧줄을 거쳐 공격까지 쓸어 보세요.';
+ return l.hint;
+}
 function steps(l,labels){
  const touch=labels?.Z==='공격';
  if(l.id==='silk'&&touch)return ['수의','교체','밧줄','공격'];
- const keys=[...l.keys].map(k=>k==='X'&&touch?tools[l.tool]:k==='C'&&labels?.V==='LT'?'RB':labels?.[k]??k);
+ const keys=[...l.keys].map(k=>k==='X'&&touch?tools[l.tool]:k==='C'?(labels?.V==='LT'?'RB':'Q'):labels?.[k]??k);
  if(l.id==='light')keys.splice(1,0,'금빛 반사');
  return keys;
 }
@@ -42,7 +46,7 @@ export function linkPanel($,launch,labels,preview=false){
   box.dataset.link=l.id;
   box.dataset.won='false';
   $('linkName').textContent=l.title;
-  $('linkTip').textContent=l.hint;
+  $('linkTip').textContent=hint(l,labels());
   $('linkNext').title=(choices[(choices.indexOf(l)+1)%choices.length]?.title??'다음')+' · N';
  }
  function render(s){
@@ -64,7 +68,7 @@ export function linkPanel($,launch,labels,preview=false){
   box.dataset.started=String(!waiting);
   $('linkName').textContent=read;
   $('linkCount').textContent=mastered.size+' / '+choices.length;
-  $('linkTip').textContent=success?l.result:l.hint;
+  $('linkTip').textContent=success?l.result:hint(l,line);
   [...pips.children].forEach((p,i)=>p.dataset.step=i<n?'done':i===n?'now':'later');
  }
  function describe(id,enabled,owned){

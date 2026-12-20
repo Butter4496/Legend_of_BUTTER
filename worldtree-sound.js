@@ -161,6 +161,15 @@ export function bossSound(kind){
  if(kind==='down'){tone(523,784,.045,.21,'sine',.12);tone(1046,1046,.035,.23,'sine',.19);}
 }
 
+// A quiet buckle click belongs to changing hands. It must neither take
+// the tool's audio cooldown nor mask a cast in the very same frame.
+export function swapSound(){
+ if(!canPlay())return;
+ brush(1650,490,.052,.063);
+ tone(440,275,.037,.037,'triangle',.012);
+ tone(790,570,.014,.035,'sine',.025);
+}
+
 let lastTool=-1;
 export function toolSound(kind,connected){
  if(!canPlay()||ctx.currentTime-lastTool<.12)return;

@@ -258,10 +258,13 @@ export const relicCrownPlates=[{x:11,y:11},{x:12,y:11},{x:13,y:11}];
 const bowRail=[{x:12,y:10},{x:12,y:9},{x:12,y:8}];
 export const relicReturnSeconds=.26;
 const useTools=new Set(['staff','sword','rope','shroud','crown']);
-export function relicUseTool(s){
+export function forcedRelicTool(s){
  if(s.uros?.hp)return bossTool(s.uros);
  const id=s.relicBoss?.id;
- return s.relicBoss?.hp&&useTools.has(id)&&s.owned.includes(id)?id:s.equipped;
+ return s.relicBoss?.hp&&useTools.has(id)&&s.owned.includes(id)?id:null;
+}
+export function relicUseTool(s){
+ return forcedRelicTool(s)??s.equipped;
 }
 export function enterRelicRoom(s,map,hp,raw) {
  const room=map.relicDungeon;

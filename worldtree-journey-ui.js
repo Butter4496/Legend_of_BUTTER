@@ -1,3 +1,4 @@
+import {pairWith,swapTarget} from './worldtree-quick-pair.js?v=swap391';
 import {linkPanel} from './worldtree-link-panel.js?v=links391';
 import {linkRun,linkTrial} from './worldtree-link-practice.js?v=links391';
 import {canReel,linedCord} from './worldtree-rope-combat.js?v=gather341';
@@ -12,7 +13,7 @@ import {attackIcon,dashIcon,dodgeIcon,toolIcon} from './worldtree-command-art.js
 import {puzzleId,nextPuzzle,puzzleNames} from './worldtree-relic-trials.js?v=vault360';
 import {APPLE_CAPACITY} from './worldtree-orchard.js?v=lane336';
 import {screenTravel} from './worldtree-screen-travel.js?v=passage359';
-import {relicBossView,relicTrialId,relicUseTool,campaignDungeons} from './worldtree-relic-dungeons.js?v=vault360';
+import {relicBossView,relicTrialId,relicUseTool,forcedRelicTool,campaignDungeons} from './worldtree-relic-dungeons.js?v=vault360';
 import {dashRecovery,REFINEMENTS} from './worldtree-treasure-growth.js?v=weave339';
 import {bossHitKind,bossContact,showSeals} from './worldtree-boss-feedback.js?v=weave339';
 import {meleeReady} from './worldtree-melee-links.js?v=duel390';
@@ -47,7 +48,7 @@ import {bindAim} from './worldtree-aim.js?v=aim390';
 import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-world.js?v=gather341';
 import {createArtLibrary,renderer,atlas,regionStamp,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=vault360';
 import {screenDensity} from './worldtree-render-density.js?v=quality314';
-import {musicFrame,binderySound,prepareSound,unlockSound,attuneSound,toolSound,slingSound,combatSound,foeSound,ropeSound,clothSound,glassSound,rootSound,mineSound,stoneSound,patrolSound,phialSound,passSound,thornSound} from './worldtree-sound.js?v=weave339';
+import {musicFrame,binderySound,prepareSound,unlockSound,attuneSound,swapSound,toolSound,slingSound,combatSound,foeSound,ropeSound,clothSound,glassSound,rootSound,mineSound,stoneSound,patrolSound,phialSound,passSound,thornSound} from './worldtree-sound.js?v=weave339';
 import {bindFieldPress,fieldHitTarget} from './worldtree-field-press.js?v=field387';
 import {secondaryButtons} from './worldtree-secondary-press.js?v=touch388';
 import {contactPause} from './worldtree-finisher.js?v=weave339';
@@ -61,6 +62,14 @@ import {bossSound,deviceSound} from './worldtree-sound.js?v=weave339';
 import {bowMovesSlab} from './worldtree-cave.js?v=dungeons293';
 const $=id=>document.getElementById(id),cv=$('field'),book=$('book'),intro=$('intro');
 const dashCaption=$('thumbDash').querySelector('span');
+const fingerSwap=matchMedia('(any-pointer:coarse)').matches;
+const exchange=$('previousGear'),swapCaption=exchange.querySelector('span');
+if(fingerSwap){
+ // One physical target, wholly inside the right-hand pointer capture.
+ exchange.dataset.command='previous';swapCaption.textContent='교체';
+ document.querySelector('.thumb').prepend(exchange);
+ $('swap').textContent='보물 선택';
+}
 secondaryButtons(document.body,'.touch button');
 const maps=mapBook($('atlas'),atlas,regionStamp);
 const tabs=[...book.querySelectorAll('[role=tab]')],held=new Map(),firing=new Set(),captured=new Set();
@@ -218,20 +227,20 @@ function trialRun(chapter){
  return run;
 }
 const comboDemo=restartPractice?.dataset.launch==='combo';
-const trialParam=comboDemo?'link-drive':new URLSearchParams(location.search).get('trial');
+const trialParam=comboDemo?'link-silk':new URLSearchParams(location.search).get('trial');
 const requestedTrial=trialParam==='neti'?'oldhome':trialParam;
 let trial=linkTrial(requestedTrial)||puzzleId(requestedTrial)||relicTrialId(requestedTrial)||['hook','ambush','sentry','oldhome','chute','library','folio','trailhead','mine','lake','field','witch','marsh','palace','roots','uros','roads','freight','cave','patrol','yard','relief','pass','crag','thorn','glass','orchard','staff','sluice'].includes(requestedTrial)?requestedTrial:null;
 let s=trial?trialRun(trial):campaign;
 let shownPrimary;
 let selectedItem,hintDepth=0,hpShown=-1,maxShown=-1,lastWound=null,flaskShown,chargeShown=-1,lastRecovery=null,lastCrownRest=null;
 const art=createArtLibrary(new URLSearchParams(location.search).get('butter')??'G'),fieldStage=cv.parentElement,arrival=$('arrival');
-const speech=speechBubbles($('speech'),cv,[...document.querySelectorAll('.hud,.start,.pad,.thumb,#inspect,#bossStatus')],art);
+const speech=speechBubbles($('speech'),cv,[...document.querySelectorAll('.hud,.start,.pad,.thumb,#previousGear,#inspect,#bossStatus')],art);
 const toolNames={staff:'등불',bow:'활',sword:'검',rope:'밧줄',shroud:'수의',crown:'왕관'};
 const hud=document.querySelector('.hud');
 const controlLabels=()=>document.body.dataset.inputDevice==='gamepad'?{Z:'A',X:'X',V:'LT',E:'B'}:document.body.dataset.inputDevice==='keyboard'?null:matchMedia('(any-pointer:coarse)').matches?{Z:'공격',X:toolNames[relicUseTool(s)]??'도구',V:bowMovesSlab(s)?'돌판 밀기':'돌진',E:'조사'}:null;
 const practiceLinks=linkPanel($,rehearse,controlLabels,!!linkTrial(requestedTrial));
 practiceLinks.select(trial,campaign);
-const notices=fieldNotices($('fieldNotice'),(canvas,id)=>icon(canvas,art,id),cv,[...document.querySelectorAll('.hud,.start,.pad,.thumb,#inspect,#bossStatus')],$('speechLayer'),()=>controlLabels()?.V??'V',controlLabels);
+const notices=fieldNotices($('fieldNotice'),(canvas,id)=>icon(canvas,art,id),cv,[...document.querySelectorAll('.hud,.start,.pad,.thumb,#previousGear,#inspect,#bossStatus')],$('speechLayer'),()=>controlLabels()?.V??'V',controlLabels);
 let requestId=0,failed=false,arrivalTimer,restoreNotebook=false;
 let draw,last=0,saved=-1,savedClock=0,equipment,lastGear,tabIndex=0,ready=false,padIndex=null,padId='',nextPadProbe=0,buttons=[],padFace=null,neutral=true;
 const motionSetting=matchMedia('(prefers-reduced-motion: reduce)');
@@ -375,6 +384,12 @@ function save(force=false){
  saved=owner.revision;savedClock=owner.clock;
 }
 
+function wearTreasure(id){
+ const before=s.equipped;
+ if(!equip(s,id))return false;
+ if(sound&&before!==id)swapSound();
+ return true;
+}
 const quick=quickGear({
  dialog:$('quickGear'),trigger:$('swap'),choices:$('quickChoices'),close:$('quickClose'),state:()=>s,icon:(canvas,id)=>icon(canvas,art,id),
  canOpen:()=>ready&&!s.watch&&!s.gauntlet?.done&&!book.open&&!intro.open&&!pantry.isOpen()&&!document.hidden,
@@ -386,7 +401,9 @@ const quick=quickGear({
   if(contact&&!held.size)held.set(contact.id,contact.face);
   resume();
  },
- wear:id=>{equip(s,id);refresh();}
+ // Unpinning leaves the tray open, so persist the change right away.
+ pin:id=>{if(pairWith(s,id))refresh();},
+ wear:id=>{wearTreasure(id);refresh();}
 });
 const pantry=pantryShop($('pantry'),{
  state:()=>s,buy:item=>buySupply(s,item),icon:(canvas,id)=>icon(canvas,art,id),
@@ -464,9 +481,11 @@ function refresh(){
  const pulled=tool==='rope'&&(s.hook||bound);
  const silk=!!(s.hook?.shade||bound&&s.gathered.shade);
  const lined=tool==='rope'&&linedCord(s);
- const passCord=s.worn&&s.previous==='rope'&&s.dungeons&&s.foes.some(e=>e.hp&&!e.guardian&&!e.warden&&!e.sentry);
- reflect($('previousGear').dataset,'lined',passCord?'ready':'');
- reflect($('previousGear').querySelector('span'),'textContent',passCord?(controlLabels()?.Z==='공격'?'교체':controlLabels()?.Z==='A'?'RB':'C'):'↶');
+ const partner=swapTarget(s);
+ const passCord=s.worn&&partner==='rope'&&s.dungeons&&s.foes.some(e=>e.hp&&!e.guardian&&!e.warden&&!e.sentry);
+ reflect(exchange.dataset,'lined',passCord?'ready':'');
+ reflect(exchange.dataset,'pinned',s.quickPair?'yes':'');
+ if(!fingerSwap)reflect(swapCaption,'textContent',controlLabels()?.Z==='A'?'RB':'Q');
  const tied=s.dashTargets?.size&&s.foes.some(e=>e.hp&&e.shove&&s.dashTargets.get(e.id)===e.shove&&tiedReach(s,e.shove,s.face));
  const wind=!s.motion&&s.dashTargets?.size&&s.foes.some(e=>windOpening(s,e,s.face));
  const combo=s.gleam&&lightAim(s)?'빛반격':shadowTarget(s)||silk?'기습 ×2':tied?'몰아베기':pulled?'모아치기':wind?'추격':'';
@@ -548,10 +567,18 @@ function refresh(){
   reflect(inspect.querySelector('kbd'),'textContent',controlLabels()?.E??'E');
  }
  for(const id of ['use','thumbUse'])reflect($(id),'hidden',!tool);
- reflect($('swap'),'hidden',s.owned.length<2);reflect($('previousGear'),'hidden',!s.previous);
- if(s.previous!==lastGear){
-  lastGear=s.previous;icon($('previousIcon'),art,lastGear);
-  if(lastGear){const name=relic(lastGear).name;$('previousGear').title='직전 보물 · '+name+' (C)';$('previousGear').setAttribute('aria-label',name+' 다시 장착');}
+ reflect($('swap'),'hidden',s.owned.length<2);
+ // Some guardians temporarily own the X slot. Do not promise a swap
+ // there or under a cutscene. The player's pinned pair stays intact.
+ reflect(exchange,'hidden',!partner||!!s.watch||!!forcedRelicTool(s)||!!s.thread||noStaff);
+ if(partner!==lastGear){
+  lastGear=partner;
+  if(partner){
+   icon($('previousIcon'),art,partner);
+   const name=relic(partner).name;
+   exchange.title=name+' 교체 · Q / C / RB';
+   exchange.setAttribute('aria-label',name+' 교체'+(fingerSwap?' · 아래 보물 버튼까지 밀면 즉시 사용':''));
+  }
  }
  shop.field(s);
  const gold=String(s.purse.gold);
@@ -777,7 +804,7 @@ function swordSound(time,immediate){
  else combatSound(impact?.type==='snip'?'grass':impact?'hit':'swing');
 }
 function act(command){
- if(s.gauntlet?.done)return;
+ if(s.gauntlet?.done||command==='previous'&&exchange.hidden)return;
  if(s.watch&&(s.watch.result||!['shoot','attack','dodge'].includes(command)||
     !s.watch.lesson&&command!=='shoot'||s.watch.lesson===1&&command==='shoot'))return;
  aim.reset();
@@ -830,7 +857,8 @@ function act(command){
   if(sound){const e=s.events.findLast(e=>e.t===s.clock&&['knot','chime'].includes(e.type));if(e)ropeSound(e.type);}
   if(sound){const a=s.events.slice(previous).findLast(e=>['threadTake','unbar'].includes(e.type));if(a)clothSound(a.type);}
   if(sound&&s.events.some(e=>e.t===s.clock&&e.type==='unroll'))toolSound(2,true);}
- if(command==='previous')previousTreasure(s);
+ const swapped=command==='previous'&&previousTreasure(s);
+ if(swapped&&sound)swapSound();
  if(command==='snack')snack(s);
  if(sound&&s.owned.length>oldOwned)attuneSound(s.owned.at(-1));
  if(sound&&s.events.slice(eventStart).some(e=>e.type==='sluiceSeal'))unlockSound();
@@ -839,6 +867,7 @@ function act(command){
   clear();prepareView({departure:departure??travel.fallback(oldScene,s.p)});save();return;
  }
  refresh();cv.focus({preventScroll:true});
+ return swapped;
 }
 function begin(id,face){
  if(s.gauntlet?.done)return;
@@ -886,7 +915,7 @@ $('music').onclick=()=>{music=!music;try{localStorage.setItem('worldtree-music',
  if(music)unlockSound();else musicFrame(null);set('music',music?'음악 켜짐':'음악 꺼짐');$('music').setAttribute('aria-pressed',String(music));};
 function wakeFieldAudio(){if(music||sound)unlockSound();}
 addEventListener('pointerdown',wakeFieldAudio,{once:true,capture:true});addEventListener('keydown',wakeFieldAudio,{once:true,capture:true});
-$('wear').onclick=()=>{equip(s,selectedItem);book.close();refresh();};
+$('wear').onclick=()=>{wearTreasure(selectedItem);book.close();refresh();};
 function rehearse(chapter,restart=false){
  travel.cancel();
  if(restart&&practiceSeed){
@@ -908,7 +937,9 @@ function rehearse(chapter,restart=false){
 if(restartPractice)restartPractice.onclick=()=>comboDemo?rehearse(trial):rehearse(null,true);
 tabs.forEach((t,i)=>t.onclick=()=>selectTab(i,true));
 for(const [id,cmd] of Object.entries({inspect:'inspect',previousGear:'previous',snack:'snack',ranged:'shoot',dodge:'dodge',lanternToggle:'lantern'})){
- const button=$(id);button.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();act(cmd);};
+ const button=$(id);
+ if(button===exchange&&fingerSwap)continue;
+ button.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();act(cmd);};
  button.onclick=e=>{if(e.detail===0)act(cmd);};
 }
 for(const id of ['use','dash']){
@@ -954,9 +985,9 @@ addEventListener('keydown',e=>{
  if(arrows[code]){e.preventDefault();if(!e.repeat)begin(code,arrows[code]);return;}
  if(['Enter','NumpadEnter','Escape','KeyM'].includes(code)){e.preventDefault();if(!e.repeat)journal();return;}
  if((code==='ShiftLeft'||code==='ShiftRight')&&e.target instanceof HTMLButtonElement)return;
- const cmd={KeyZ:'attack',ShiftLeft:'dodge',ShiftRight:'dodge',Space:'shoot',KeyE:'inspect',KeyX:'use',KeyV:'dash',KeyC:'previous',KeyH:'snack',KeyL:'lantern'}[code];
+ const cmd={KeyZ:'attack',ShiftLeft:'dodge',ShiftRight:'dodge',Space:'shoot',KeyE:'inspect',KeyX:'use',KeyV:'dash',KeyQ:'previous',KeyC:'previous',KeyH:'snack',KeyL:'lantern'}[code];
  if(cmd){e.preventDefault();if(!e.repeat){if(cmd==='attack')beginAttack(code);else act(cmd);}}
- const number=/^(?:Digit|Numpad)([1-6])$/.exec(code),shortcut=number?TREASURES[Number(number[1])-1].id:null;if(shortcut&&!s.watch&&!s.gauntlet?.done){e.preventDefault();aim.reset();if(!e.repeat&&equip(s,shortcut))refresh();}
+ const number=/^(?:Digit|Numpad)([1-6])$/.exec(code),shortcut=number?TREASURES[Number(number[1])-1].id:null;if(shortcut&&!s.watch&&!s.gauntlet?.done){e.preventDefault();aim.reset();if(!e.repeat&&wearTreasure(shortcut))refresh();}
 });
 addEventListener('keyup',e=>{held.delete(e.code);firing.delete(e.code);aim.keyup(e);});
 const pad=document.querySelector('.pad');
@@ -1024,6 +1055,7 @@ function pollPad(time){
  if(intro.open){if(pressed(0)||pressed(1))advance();if(pressed(9))advance(true);}
  else if(quick.isOpen()){
   if(pressed(1)||pressed(3)||pressed(9))quick.cancel();
+  else if(pressed(5))quick.togglePair();
   else if(pressed(0))quick.confirm();else if(f&&f!==padFace)quick.move(f);
  }
  else if(pantry.isOpen()){
@@ -1063,7 +1095,10 @@ function pollPad(time){
   if(pressed(6))act('dash');
   if(pressed(11))act('dodge');
   if(pressed(3))quick.open();
-  else if(pressed(5))act('previous');
+  else if(pressed(5)&&!exchange.hidden){
+   // A thumb and a shoulder often arrive in the same poll.
+   if(act('previous')&&pressed(2))act('use');
+  }
   else if(pressed(4))act('snack');
   else ['inspect','use'].forEach((cmd,i)=>{if(pressed(i+1))act(cmd);});
  }

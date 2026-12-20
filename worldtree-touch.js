@@ -96,7 +96,11 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
   contact.button=button;contact.x=point.clientX;contact.y=point.clientY;
   paint();
   const cmd=command(button);
-  if(cmd==='use'&&canChooseTools()){
+  if(cmd==='previous'){
+   if(contact.swapped===undefined)contact.swapped=!!action(cmd);
+  }else if(cmd==='use'&&contact.swapped!==undefined){
+   if(contact.swapped&&!contact.used){contact.used=true;action(cmd);}
+  }else if(cmd==='use'&&canChooseTools()){
    const pending={button,x:point.clientX,y:point.clientY,originY:point.clientY,timer:setTimeout(()=>showTools(id),240)};
    pendingTools.set(id,pending);button.dataset.toolHold='pending';
   }else if(cmd==='attack')attack(id);else if(cmd)action(cmd);
@@ -123,10 +127,28 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
   actions.set(e.pointerId,{layout,button:null});
   change(e.pointerId,b,e);
  });
+ // A low-rate screen may report just the start and end of a downward
+ // stroke. Only a finger that began on Swap can play the newly equipped
+ // treasure here. Ordinary upward swipes retain the equipment drawer.
+ function throughUse(e,contact){
+  if(!contact.swapped||contact.used||contact.button&&command(contact.button)!=='previous')return;
+  const tool=contact.layout.targets.find(t=>command(t.button)==='use');
+  if(!tool||tool.button.hidden||tool.button.disabled)return;
+  const dy=e.clientY-contact.y;
+  if(dy<28)return;
+  const k=Math.min(1,(tool.y-contact.y)/dy);
+  const clientX=contact.x+(e.clientX-contact.x)*k,clientY=contact.y+dy*k;
+  if(Math.hypot(tool.x-clientX,tool.y-clientY)<=tool.radius-3){
+   change(e.pointerId,tool.button,{clientX,clientY});
+  }
+ }
  thumbTrack.addEventListener('pointermove',e=>{
   const contact=actions.get(e.pointerId);if(!contact)return;
   e.preventDefault();
-  const b=slideTarget(contact,e.clientX,e.clientY),pending=pendingTools.get(e.pointerId);
+  throughUse(e,contact);
+  if(!actions.has(e.pointerId))return;
+  const next=slideTarget(contact,e.clientX,e.clientY),pending=pendingTools.get(e.pointerId);
+  const b=command(next)==='previous'?contact.button:next;
   if(pending){
    pending.x=e.clientX;pending.y=e.clientY;
    const lift=pending.originY-e.clientY;
@@ -136,10 +158,10 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
  });
  for(const el of new Set([padTrack,thumbTrack])){
   el.addEventListener('pointerup',e=>{
-   // Some touchscreens only deliver the end of a fast flick on release.
-   // Never launch a tool, a second dodge or a shot while lifting a finger.
+   // A lift must not repeat a dodge or tool on the way to Attack.
    const here=actions.get(e.pointerId);
-   if(['dodge','dash'].includes(command(here?.button))){
+   if(here?.swapped)throughUse(e,here);
+   if(here&&actions.has(e.pointerId)&&(here.used||['dodge','dash'].includes(command(here.button)))){
     const last=slideTarget(here,e.clientX,e.clientY);
     if(command(last)==='attack')change(e.pointerId,last,e);
    }

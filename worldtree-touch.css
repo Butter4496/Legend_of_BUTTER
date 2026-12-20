@@ -28,3 +28,46 @@
  .touch .thumb button[data-held=true] > * {transform:translateY(1px)}
  .touch .thumb button[data-held=false]::before {transition:opacity 85ms ease-out}
 }
+
+#quickGear .quickHead {gap:7px}
+#quickHeading {flex:1;white-space:nowrap}
+#pairMode {
+ min-height:32px;padding:4px 10px;font:14px/1.1 pop,sans-serif;white-space:nowrap;
+ background:#eadce6;border:1px solid #b28da1;border-radius:10px;color:#61405a;
+ box-shadow:inset 0 2px #fff6fa;
+}
+#pairMode[aria-pressed=true] {background:#79516d;color:#fff0d7;box-shadow:none}
+#quickChoices [data-paired=true] {border-color:#955480;box-shadow:inset 0 0 0 1px #ce93b9}
+#quickChoices [data-paired=true][aria-pressed=false] {background:#f2ddec}
+@media(any-pointer:coarse) {
+ #pairMode,#quickGear #quickClose {min-height:44px}
+ #quickGear #quickClose {min-width:44px}
+ main .hud #swap,main[data-arena=true] .hud #swap {grid-column:1/3;width:102px}
+ .touch .thumb #previousGear span {position:static;color:inherit;font:12px/1 pop,sans-serif}
+ .touch .thumb #previousGear {
+  position:absolute;top:-55px;right:2px;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;width:48px;height:48px;padding:0;
+  background:linear-gradient(#ffefe3,#e7d7ec);color:#63405d;border-color:#865b71;
+ }
+ .touch .thumb #previousIcon {width:24px;height:24px}
+ .touch #previousGear[data-pinned=yes] {background:linear-gradient(#fae4f8,#eac0e6);border-color:#855078}
+ .touch #previousGear[data-lined=ready] {
+  background:#efc4ea;color:#563453;
+  box-shadow:inset 0 2px #fff5fb,0 0 0 2px #ffecaa,0 3px 3px #4d294858;
+ }
+ .touch .thumb #previousGear::after {
+  position:absolute;content:"";left:19px;bottom:-5px;width:7px;height:7px;
+  border:solid #865b71;border-width:0 1px 1px 0;background:#f8e4ef;transform:rotate(45deg);
+ }
+}
+/* The talk / open action uses the same row as the swap target in
+   portrait. Allow long names to wrap to the left of the active thumb.
+   Wide landscape keeps its centred prompt between the two controls. */
+@media (any-pointer:coarse) and (min-height:481px),
+       (any-pointer:coarse) and (max-aspect-ratio:999/1000),
+       (any-pointer:coarse) and (max-width:489px) {
+ main:has(.thumb #previousGear:not([hidden])) #inspect {
+  inset:auto calc(var(--right) + 62px) calc(var(--bottom) + 146px) auto;
+  transform:none;max-width:calc(100% - var(--left) - var(--right) - 66px);
+ }
+}

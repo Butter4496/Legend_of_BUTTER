@@ -12,13 +12,14 @@
 <link rel="stylesheet" href="worldtree-speaker-portrait.css?v=cast381">
 <link rel="stylesheet" href="worldtree-action.css?v=aim390">
 <link rel="stylesheet" href="worldtree-field.css?v=links391">
-<link rel="stylesheet" href="worldtree-touch.css?v=touch388">
+<link rel="stylesheet" href="worldtree-touch.css?v=swap391">
 <link rel="stylesheet" href="worldtree-charms.css?v=bag390">
 <link rel="stylesheet" href="worldtree-letter.css?v=letter390">
 <link rel="stylesheet" href="worldtree-watch.css?v=watch390">
 <link rel="stylesheet" href="worldtree-gauntlet.css?v=duels390">
 <script type="importmap">
 {"imports":{
+ "./worldtree-quick-gear.js?v=touch388":"./worldtree-quick-gear.js?v=links391",
  "./worldtree-tether-art.js?v=ink368":"./worldtree-tether-art.js?v=links391",
  "./worldtree-boss-cycles.js?v=cycles308":"./worldtree-boss-cycles.js?v=links391",
  "./worldtree-boss-cycles.js?v=weave339":"./worldtree-boss-cycles.js?v=links391",
@@ -32,7 +33,7 @@
  "./worldtree-strikes.js?v=gale327":"./worldtree-strikes.js?v=foot386",
  "./worldtree-dodge.js?v=tempo385":"./worldtree-dodge.js?v=bag390",
  "./worldtree-dodge-art.js?v=tempo385":"./worldtree-dodge-art.js?v=guide389",
- "./worldtree-control-guide.js?v=touch388":"./worldtree-control-guide.js?v=aim390",
+ "./worldtree-control-guide.js?v=touch388":"./worldtree-control-guide.js?v=links391",
  "./worldtree-swing-steps.js?v=swing369":"./worldtree-swing-steps.js?v=foot386",
  "./worldtree-swing-motion.js?v=swing369":"./worldtree-swing-motion.js?v=foot386",
  "./worldtree-finisher.js?v=weave339":"./worldtree-finisher.js?v=links391",
@@ -59,7 +60,7 @@
  "./worldtree-butter-model.js?v=bounce356":"./worldtree-butter-model.js?v=swing369",
  "./worldtree-actor-ink.js?v=ground205":"./worldtree-actor-ink.js?v=cast382",
  "./worldtree-walk-motion.js?v=step349":"./worldtree-walk-motion.js?v=swing369",
- "./worldtree-sound.js?v=weave339":"./worldtree-sound.js?v=tempo385",
+ "./worldtree-sound.js?v=weave339":"./worldtree-sound.js?v=links391",
  "./worldtree-lantern-art.js?v=weave339":"./worldtree-lantern-art.js?v=polish373",
  "./worldtree-relic-trials.js?v=flow331":"./worldtree-relic-trials.js?v=ink368",
  "./worldtree-relic-trials.js?v=vault360":"./worldtree-relic-trials.js?v=ink368",
@@ -135,9 +136,9 @@
  "./worldtree-butter-blink.js?v=bounce356":"./worldtree-butter-blink.js?v=ink368",
  "./worldtree-butter-expression.js?v=smile364":"./worldtree-butter-expression.js?v=foot386",
  "./worldtree-relic-dungeon-art.js?v=vault360":"./worldtree-relic-dungeon-art.js?v=cast382",
- "./worldtree-relic-dungeons.js?v=weave339":"./worldtree-relic-dungeons.js?v=halls367",
- "./worldtree-relic-dungeons.js?v=stairs361":"./worldtree-relic-dungeons.js?v=halls367",
- "./worldtree-relic-dungeons.js?v=vault360":"./worldtree-relic-dungeons.js?v=halls367",
+ "./worldtree-relic-dungeons.js?v=weave339":"./worldtree-relic-dungeons.js?v=links391",
+ "./worldtree-relic-dungeons.js?v=stairs361":"./worldtree-relic-dungeons.js?v=links391",
+ "./worldtree-relic-dungeons.js?v=vault360":"./worldtree-relic-dungeons.js?v=links391",
  "./worldtree-landmark-art.js?v=gather341":"./worldtree-landmark-art.js?v=ink368",
  "./worldtree-art-library.js?v=carry358":"./worldtree-art-library.js?v=opening390",
  "./worldtree-journey-scenery.js?v=gather341":"./worldtree-journey-scenery.js?v=cast383",
@@ -153,7 +154,7 @@
  "./worldtree-sprites.js?v=mantle340":"./worldtree-sprites.js?v=temper379",
  "./worldtree-sprites.js?v=ways8":"./worldtree-sprites.js?v=temper379",
  "./worldtree-opening-art.js?v=bounce356":"./worldtree-opening-art.js?v=cast382",
- "./worldtree-sound.js?v=crag76":"./worldtree-sound.js?v=tempo385",
+ "./worldtree-sound.js?v=crag76":"./worldtree-sound.js?v=links391",
  "./worldtree-score.js?v=audio232":"./worldtree-score.js?v=polish373",
  "./worldtree-danger-art.js?v=ink368":"./worldtree-danger-art.js?v=cast374",
  "./worldtree-sanctuary-inlays.js?v=floor370":"./worldtree-sanctuary-inlays.js?v=polish373",
@@ -196,7 +197,7 @@
 <div id="arrival" aria-live="polite"><span id="arrivalText">버터와 여섯 보물 · 불러오는 중</span><div><button id="retryArt" hidden>다시 불러오기</button><button id="skipArt" hidden>회상 건너뛰기</button></div></div>
 </main>
 <dialog id="quickGear" aria-labelledby="quickHeading">
- <div class="quickHead"><h2 id="quickHeading">보물 고르기</h2><button id="quickClose" type="button" aria-label="보물 선택 닫기">×</button></div>
+ <div class="quickHead"><h2 id="quickHeading">보물 고르기</h2><button id="pairMode" type="button" aria-pressed="false">짝 고정</button><button id="quickClose" type="button" aria-label="보물 선택 닫기">×</button></div>
  <div id="quickChoices"></div>
 </dialog>
 <dialog id="pantry" aria-labelledby="pantryHeading" aria-describedby="pantryWallet">
