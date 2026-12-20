@@ -1,4 +1,25 @@
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
+import {bossFloor,bossOpen,remainingBossHealth} from './worldtree-boss-cycles.js?v=weave339';
+
+// The two joins in the health strip belong to the actual health stops.
+// A five-heart bar therefore divides at 1 and 3, an eight-heart bar at 2 and 5.
+export function sealState(b,clock){
+ if(!b?.hp||!b.duel)return '';
+ if(b.phase==='reform')return 'reform';
+ if(bossOpen(b,clock))return 'open';
+ return remainingBossHealth(b)-bossFloor(b)<=.25?'sealed':'guard';
+}
+const sealWords={guard:'방어 중',sealed:'봉인',open:'빈틈',reform:'방어를 회복하는 중'};
+export function showSeals(bar,b,clock,hp,total){
+ const state=sealState(b,clock);
+ if(bar.dataset.seal===state&&bar.getAttribute('aria-valuenow')===String(hp)&&bar.getAttribute('aria-valuemax')===String(total))return;
+ if(bar.getAttribute('aria-valuemax')!==String(total)){
+  bar.style.setProperty('--first-seal',Math.floor(total/3)*100/total+'%');
+  bar.style.setProperty('--second-seal',Math.floor(total*2/3)*100/total+'%');
+ }
+ bar.dataset.seal=state;
+ bar.setAttribute('aria-valuetext',total+'칸 중 '+hp+'칸'+(state?' · '+sealWords[state]:''));
+}
 
 // Whole original cells grow about their planted foot, in every pose. These
 // presentation values never change collision, reach, damage or encounter clocks.

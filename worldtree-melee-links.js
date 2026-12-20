@@ -9,10 +9,36 @@ const ordinary=e=>e.hp>0&&!e.sentry&&!e.guardian&&!e.warden&&!e.shove&&!e.finish
 export function beginMeleeSequence(s,weapon,linked=false){
  return s.lastMelee={scene:s.scene,weapon,start:s.clock,linked,contacts:new Set(),contactAt:null,follow:null,after:null};
 }
+// Only a real staff hit on an exposed boss sets this rhythm. A held button
+// keeps its original damage beats and drops the strokes that would bounce.
+// A second deliberate tap can start winding up just before protection ends.
+// Keep the sling, movement, dodge and the target's own timers independent.
+export function paceDuel(s,b){
+ const m=s.lastMelee;
+ if(!m||m.scene!==s.scene||m.weapon!=='staff'||b?.hitAt!==s.clock||s.melee?.sequence!==m)return;
+ if(!b.hp||b.phase==='reform'){
+  m.repeatAt=b.until;
+  return;
+ }
+ const next=b.hurtUntil-STAFF.wind;
+ if(!(next>s.attackReady+1e-8&&b.duel?.openUntil>b.hurtUntil))return;
+ m.tapAt=next;
+ const beat=m.start+STAFF.recovery*2;
+ m.repeatAt=beat+STAFF.wind<b.duel.openUntil?beat:next;
+}
+export function meleeReady(s,weapon,face){
+ const m=s.lastMelee;
+ return weapon==='staff'&&m?.tapAt&&m.scene===s.scene&&m.face===face?Math.max(s.attackReady,m.tapAt):s.attackReady;
+}
+export function repeatReady(s){
+ const m=s.lastMelee;
+ return m?.repeatAt&&m.scene===s.scene&&m.face===(s.turn?.face??s.face)?
+  Math.max(m.repeatAt,s.attackReady):s.attackReady;
+}
 function eligible(s,weapon){
  const m=s.lastMelee;
  if(!m)return null;
- const until=m.weapon==='bow'?m.until:Math.min(s.attackReady,m.start+STAFF.recovery);
+ const until=m.weapon==='bow'?m.until:m.tapAt??Math.min(s.attackReady,m.start+STAFF.recovery);
  return melee(weapon)&&m.scene===s.scene&&
   s.clock+1e-8<until&&s.clock>=s.recoveryUntil&&
   !s.finisher&&!s.glide&&!s.motion?.dash?m:null;
@@ -36,8 +62,8 @@ export function takeMeleeFollow(s){
  if(m.scene!==s.scene||s.clock<s.recoveryUntil||s.finisher||s.glide||s.motion?.dash||s.buffer?.dash||follow.weapon==='sword'&&s.equipped!=='sword'&&!(s.dungeons&&s.owned.includes('sword'))){
   cancelMeleeFollow(s);return null;
  }
- if(s.clock>=s.attackReady){
-  if(s.clock<=m.start+STAFF.recovery+.12)return consume(m);
+ if(s.clock+1e-8>=meleeReady(s,follow.weapon,follow.face)){
+  if(s.clock<=(m.tapAt??m.start+STAFF.recovery)+.12)return consume(m);
   cancelMeleeFollow(s);return null;
  }
  if(!eligible(s,follow.weapon)){cancelMeleeFollow(s);return null;}
@@ -54,7 +80,8 @@ export function meleeBeat(s){
  }
  const m=s.lastMelee,follow=m?.follow;
  if(follow){
-  if(s.attackReady>s.clock+1e-8)next=Math.min(next,s.attackReady);
+  const ready=meleeReady(s,follow.weapon,follow.face);
+  if(ready>s.clock+1e-8)next=Math.min(next,ready);
   if(accelerated(m,follow.weapon)&&targets(s,m).size){const at=linkAt(m);if(at>s.clock+1e-8)next=Math.min(next,at);}
  }
  return next-s.clock;

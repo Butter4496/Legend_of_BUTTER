@@ -6,7 +6,7 @@ import {resumeRelay} from './worldtree-relic-relay.js?v=var330';
 import {packCargo,shearBriar,restoreCargo,cargoAt,cargoSolid,cargoPrompt,cargoHint,resetBox,pushBox,pouch,paired,west,east,mill,millApple} from './worldtree-cargo.js?v=lane336';
 import {restoreOrchard,packOrchard,fruitTrees,shakeTree,eatApple} from './worldtree-orchard.js?v=lane336';
 import {refinements,refined,dashRecovery,staffScale,cloakPace,shroudAmbushTargets} from './worldtree-treasure-growth.js?v=weave339';
-import {beginMeleeSequence,requestMeleeFollow,takeMeleeFollow,cancelMeleeFollow,meleeBeat} from './worldtree-melee-links.js?v=rush338';
+import {beginMeleeSequence,requestMeleeFollow,takeMeleeFollow,cancelMeleeFollow,meleeBeat,paceDuel,meleeReady,repeatReady} from './worldtree-melee-links.js?v=duel390';
 import {queueContext,contextMatches,forgetContext,deferContext} from './worldtree-context-action.js?v=context238';
 import {bendDash} from './worldtree-bow-steer.js?v=weave339';
 import {ropeLootPrompt,useRopeLoot,advanceRopeLoot,cancelRopeLoot} from './worldtree-rope-loot.js?v=gather341';
@@ -936,7 +936,7 @@ export function attack(s,weapon=primaryWeapon(s),answer=false){
  }
  if(queueRushAttack(s,weapon))return true;
  if(s.motion?.dash||s.dashLeft)return false;
- if(s.clock+1e-8<s.attackReady){
+ if(s.clock+1e-8<meleeReady(s,weapon,s.turn?.face??s.face)){
   const follow=requestMeleeFollow(s,weapon,s.turn?.face??s.face);
   if(follow){s.buffer=null;if(follow.targets)beginFollow(s,follow);}
   return !!follow;
@@ -1063,6 +1063,7 @@ function advanceStaff(s){
   if(obstacleHit)swing.surfaceContact=true;
   if(!swing.surfaceContact&&!swing.archiveContact&&!swing.bossContact&&!swing.contacts.size&&staffSurface(s,surface,swing.face,object))swing.surfaceContact=true;
   const relicHit=!swing.hit&&(bloom(s,swing.face,cue)||relicAction(s,map,'staff',swing.face,cue,origin));
+  if(relicHit||bossHit)paceDuel(s,s.relicBoss??s.uros);
  if(!swing.hit){swing.hit=true;event(s,'staffSwing',{at:{...origin},face:swing.face,scale:staffScale(s),hit:hit||!!bossHit||archiveHit||obstacleHit||relicHit,life:.28});}
   else if(hit||bossHit||archiveHit||obstacleHit){const contact=s.events.findLast(e=>e.type==='staffSwing');if(contact)contact.hit=true;}
  }
@@ -1139,7 +1140,7 @@ function combatReadyAt(s){
  return s.buffer.combat==='sling'?s.buffer.readyAt:Math.min(s.buffer.readyAt,s.attackReady);
 }
 function nextCombatBeat(s,repeat){
- const input=s.buffer?.combat?combatReadyAt(s):repeat?s.attackReady:0;
+ const input=s.buffer?.combat?combatReadyAt(s):repeat?repeatReady(s):0;
  // Split a long display frame at the end of the dodge window, before
  // resolving the next swept body contact.
  const end=s.dodge?s.dodge.start+DODGE.window:0;
@@ -1159,7 +1160,7 @@ function combatInput(s,repeat){
  // Repeat on the same simulation beat at 30 and 60 Hz. Never overwrite a
  // deliberate turn, tool, dash, hook or landing follow with an extra swing.
  if(repeat&&s.clock>=s.recoveryUntil&&!s.buffer&&!s.finisher&&!s.hook&&!s.glide&&!s.motion?.dash&&!s.motion?.exit&&
-    !s.motion?.rushStop&&!s.dashLeft&&!s.leap&&s.clock+1e-8>=s.attackReady)attack(s,primaryWeapon(s),true);
+    !s.motion?.rushStop&&!s.dashLeft&&!s.leap&&s.clock+1e-8>=repeatReady(s))attack(s,primaryWeapon(s),true);
 }
 export function tick(s,elapsed,held=null,repeat=false){
  if(s.intro<PROLOGUE.length)return;

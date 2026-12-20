@@ -177,7 +177,28 @@
 }
 
 /* Let the actual fill land with the hit. Only the lost portion lingers. */
-#bossStatus .bossHealth {position:relative;height:7px}
+#bossStatus .bossHealth {
+ position:relative;width:124px;height:9px;border-radius:5px;
+ --join:#4b3040;--gleam:#fff8e477;
+}
+/* Two inset seams, including the quarter-heart next to a sealed threshold.
+   The strip changes material without adding a second gauge over the field. */
+#bossStatus .bossHealth::after {
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(to right,
+  transparent calc(var(--first-seal) - 1px),var(--join) calc(var(--first-seal) - 1px) calc(var(--first-seal) + 1px),
+  var(--gleam) calc(var(--first-seal) + 1px) calc(var(--first-seal) + 2px),transparent calc(var(--first-seal) + 2px) calc(var(--second-seal) - 1px),
+  var(--join) calc(var(--second-seal) - 1px) calc(var(--second-seal) + 1px),
+  var(--gleam) calc(var(--second-seal) + 1px) calc(var(--second-seal) + 2px),transparent calc(var(--second-seal) + 2px));
+}
+#bossStatus .bossHealth[data-seal=open] {border-color:#ffe696;box-shadow:0 0 0 2px #ffbd593d}
+#bossStatus .bossHealth[data-seal=open] i {background:linear-gradient(#fff8be,#ffcb4e)}
+#bossStatus .bossHealth:is([data-seal=sealed],[data-seal=reform]) i {
+ background:repeating-linear-gradient(-48deg,#fff3 0 3px,transparent 3px 7px),linear-gradient(#b3daef,#7794b5);
+}
+@media(any-pointer:coarse) and (max-width:600px) {
+ #bossStatus .bossHealth {width:clamp(68px,100vw - 261px,124px)}
+}
 [data-loss] > #hpFill,.bossHealth[data-loss] i {transition:none}
 .meter[data-loss]::before,.bossHealth[data-loss]::before {
  content:"";position:absolute;top:0;bottom:0;left:var(--loss-start);width:var(--loss-width);

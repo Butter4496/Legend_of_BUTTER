@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="worldtree-polish373.css?v=polish373">
 <link rel="stylesheet" href="worldtree-speaker-portrait.css?v=cast381">
 <link rel="stylesheet" href="worldtree-action.css?v=cue389">
-<link rel="stylesheet" href="worldtree-field.css?v=guide389">
+<link rel="stylesheet" href="worldtree-field.css?v=duel390">
 <link rel="stylesheet" href="worldtree-touch.css?v=touch388">
 <script type="importmap">
 {"imports":{
@@ -59,7 +59,8 @@
  "./worldtree-relic-telegraph-art.js?v=weave339":"./worldtree-relic-telegraph-art.js?v=cast383",
  "./worldtree-boss-impact-art.js?v=weave339":"./worldtree-boss-impact-art.js?v=guide389",
  "./worldtree-effect-ink.js?v=ink368":"./worldtree-effect-ink.js?v=cue389",
- "./worldtree-boss-feedback.js?v=weave339":"./worldtree-boss-feedback.js?v=cue389",
+ "./worldtree-boss-feedback.js?v=weave339":"./worldtree-boss-feedback.js?v=duel390",
+ "./worldtree-melee-links.js?v=rush338":"./worldtree-melee-links.js?v=duel390",
  "./worldtree-secret-art.js?v=bow343":"./worldtree-secret-art.js?v=return371",
  "./worldtree-secret-art.js?v=purpose316":"./worldtree-secret-art.js?v=return371",
  "./worldtree-room-backdrop.js?v=vault360":"./worldtree-room-backdrop.js?v=floor370",
@@ -104,8 +105,8 @@
  "./worldtree-itinerary.js?v=bounce356":"./worldtree-itinerary.js?v=journal367",
  "./worldtree-waymarks.js?v=bounce356":"./worldtree-waymarks.js?v=journal367",
  "./worldtree-map-book.js?v=vault360":"./worldtree-map-book.js?v=journal367",
- "./worldtree-journey.js?v=shed342":"./worldtree-journey.js?v=field387",
- "./worldtree-journey.js?v=vault360":"./worldtree-journey.js?v=field387",
+ "./worldtree-journey.js?v=shed342":"./worldtree-journey.js?v=duel390",
+ "./worldtree-journey.js?v=vault360":"./worldtree-journey.js?v=duel390",
  "./worldtree-signposts.js?v=sign288":"./worldtree-signposts.js?v=journal367",
  "./worldtree-map-layout.js?v=stairs361":"./worldtree-map-layout.js?v=journal367",
  "./worldtree-journey-trails.js?v=gather341":"./worldtree-journey-trails.js?v=silt367",
@@ -149,7 +150,7 @@
  "./worldtree-speech.js?v=shed342":"./worldtree-speech.js?v=field387"
 }}
 </script>
-<script type="module" src="worldtree-journey-ui.js?v=cue389"></script>
+<script type="module" src="worldtree-journey-ui.js?v=duel390"></script>
 </head>
 <body>
 <main aria-label="버터와 여섯 보물" aria-busy="true">
@@ -246,6 +247,7 @@
    <p>방향을 놓고 반격하면 가까이서 공격한 적을 돌아봐요. 방향을 누르면 그쪽으로 공격해요.</p>
    <p>돌진 직전에 적을 마주 보고 지팡이로 받아칠 수 있어요. 일반 적이 공격을 준비할 때 새총으로 맞히면 공격을 끊을 수 있어요.</p>
    <p>버터나 보스가 피해를 입으면 체력 막대에서 깎인 부분만 잠깐 밝아져요.</p>
+   <p>보스 체력의 두 칸막이는 봉인이에요. 금빛으로 빛날 때는 봉인까지 깰 수 있어요. 공격을 누르고 있으면 막힐 타격을 쉬고, 한 번씩 다시 누르면 조금 더 빠르게 이어요.</p>
   </details>
   <dl aria-label="기본 조작"></dl>
   <details><summary>터치로 이동하고 보물 바꾸기</summary>

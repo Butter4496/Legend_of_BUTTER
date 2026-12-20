@@ -6,7 +6,8 @@ import {APPLE_CAPACITY} from './worldtree-orchard.js?v=lane336';
 import {screenTravel} from './worldtree-screen-travel.js?v=passage359';
 import {relicBossView,relicTrialId,relicUseTool,campaignDungeons} from './worldtree-relic-dungeons.js?v=vault360';
 import {dashRecovery,REFINEMENTS} from './worldtree-treasure-growth.js?v=weave339';
-import {bossHitKind,bossContact} from './worldtree-boss-feedback.js?v=weave339';
+import {bossHitKind,bossContact,showSeals} from './worldtree-boss-feedback.js?v=weave339';
+import {meleeReady} from './worldtree-melee-links.js?v=duel390';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {sentryOf} from './worldtree-sentry.js?v=foundry68';
 import {sluiceStone} from './worldtree-sluice.js?v=sluice82';
@@ -359,7 +360,7 @@ function refresh(){
   reflect(b.dataset,'chain',chase?'rush':'');
   reflect(b.dataset,'counter',answering?'ready':'');
   if(answering)recoveryRim(b,s.dodge.hit+DODGE.counter-s.clock,DODGE.counter);
-  else recoveryRim(b,s.attackReady-s.clock,STAFF.recovery);
+  else recoveryRim(b,meleeReady(s,weapon,s.turn?.face??s.face)-s.clock,STAFF.recovery);
  }
  const slab=bowMovesSlab(s),bowCaption=slab?'돌판':'돌진';
  if(dashCaption.textContent!==bowCaption)dashCaption.textContent=bowCaption;
@@ -393,6 +394,7 @@ function refresh(){
  reflect(bossHealth,'hidden',!relicBoss);
  bossLoss(s.relicBoss??s.uros,relicBoss?.hp,relicBoss?.maxHp,s.clock,relicBoss&&s.events.findLast(bossContact));
  if(relicBoss){
+  showSeals(bossHealth,s.relicBoss??s.uros,s.clock,relicBoss.hp,relicBoss.maxHp);
   const total=String(relicBoss.maxHp),hp=String(relicBoss.hp);
   if(bossHealth.getAttribute('aria-valuemax')!==total)bossHealth.setAttribute('aria-valuemax',total);
   if(bossHealth.getAttribute('aria-valuenow')!==hp){
