@@ -1,3 +1,5 @@
+import {linkPanel} from './worldtree-link-panel.js?v=links391';
+import {linkRun,linkTrial} from './worldtree-link-practice.js?v=links391';
 import {canReel} from './worldtree-rope-combat.js?v=gather341';
 import {windOpening,shadowTarget,tiedReach} from './worldtree-treasure-links.js?v=links391';
 import {beginGauntlet,settleGauntlet} from './worldtree-gauntlet.js?v=duels390';
@@ -71,6 +73,7 @@ try{raw=JSON.parse(localStorage.getItem(SAVE));sound=localStorage.getItem('world
 const restartPractice=$('restartPractice'),practiceSeed=restartPractice&&JSON.stringify(raw);
 let campaign=loadCampaign(raw);
 function trialRun(chapter){
+ const link=linkTrial(chapter);if(link)return linkRun(link);
  if(chapter==='hook'||chapter==='ambush'){
   const rope=chapter==='hook',owned=TREASURES.slice(0,5).map(t=>t.id);
   const run=game({v:1,intro:3,scene:rope?'works':'southwall',p:rope?{x:13,y:7}:{x:18,y:8},
@@ -214,9 +217,10 @@ function trialRun(chapter){
  run.message='지하 유적 · 기계 소리가 난다.';run.messageUntil=4;
  return run;
 }
-const trialParam=new URLSearchParams(location.search).get('trial');
+const comboDemo=restartPractice?.dataset.launch==='combo';
+const trialParam=comboDemo?'link-drive':new URLSearchParams(location.search).get('trial');
 const requestedTrial=trialParam==='neti'?'oldhome':trialParam;
-let trial=puzzleId(requestedTrial)||relicTrialId(requestedTrial)||['hook','ambush','sentry','oldhome','chute','library','folio','trailhead','mine','lake','field','witch','marsh','palace','roots','uros','roads','freight','cave','patrol','yard','relief','pass','crag','thorn','glass','orchard','staff','sluice'].includes(requestedTrial)?requestedTrial:null;
+let trial=linkTrial(requestedTrial)||puzzleId(requestedTrial)||relicTrialId(requestedTrial)||['hook','ambush','sentry','oldhome','chute','library','folio','trailhead','mine','lake','field','witch','marsh','palace','roots','uros','roads','freight','cave','patrol','yard','relief','pass','crag','thorn','glass','orchard','staff','sluice'].includes(requestedTrial)?requestedTrial:null;
 let s=trial?trialRun(trial):campaign;
 let shownPrimary;
 let selectedItem,hintDepth=0,hpShown=-1,maxShown=-1,lastWound=null,flaskShown,chargeShown=-1,lastRecovery=null,lastCrownRest=null;
@@ -225,6 +229,8 @@ const speech=speechBubbles($('speech'),cv,[...document.querySelectorAll('.hud,.s
 const toolNames={staff:'등불',bow:'활',sword:'검',rope:'밧줄',shroud:'수의',crown:'왕관'};
 const hud=document.querySelector('.hud');
 const controlLabels=()=>document.body.dataset.inputDevice==='gamepad'?{Z:'A',X:'X',V:'LT',E:'B'}:document.body.dataset.inputDevice==='keyboard'?null:matchMedia('(any-pointer:coarse)').matches?{Z:'공격',X:toolNames[relicUseTool(s)]??'도구',V:bowMovesSlab(s)?'돌판 밀기':'돌진',E:'조사'}:null;
+const practiceLinks=linkPanel($,rehearse,controlLabels,!!linkTrial(requestedTrial));
+practiceLinks.select(trial,campaign);
 const notices=fieldNotices($('fieldNotice'),(canvas,id)=>icon(canvas,art,id),cv,[...document.querySelectorAll('.hud,.start,.pad,.thumb,#inspect,#bossStatus')],$('speechLayer'),()=>controlLabels()?.V??'V',controlLabels);
 let requestId=0,failed=false,arrivalTimer,restoreNotebook=false;
 let draw,last=0,saved=-1,savedClock=0,equipment,lastGear,tabIndex=0,ready=false,padIndex=null,padId='',nextPadProbe=0,buttons=[],padFace=null,neutral=true;
@@ -324,6 +330,7 @@ const aim=bindAim(cv,{
  enabled:()=>ready&&!travel.active&&!book.open&&!intro.open&&!pantry.isOpen()&&!quick.isOpen()&&!document.hidden&&
   !held.size&&!firing.size&&!s.watch?.result&&!s.gauntlet?.done&&canAim(s),
  fire:face=>{
+  practiceLinks.start();
   if(aimedShot(s,face)&&sound)slingSound('release');
   refresh();cv.focus({preventScroll:true});
  }
@@ -421,6 +428,7 @@ function refresh(){
  aim.update();if(s.watch||fieldStage.hasAttribute('data-watch'))watch.fieldNote();
  playCues(s,SCENES[s.scene].relicDungeon,sound);
  save();if(!ready)return;
+ practiceLinks.render(s);
  // Mistletoe has the staff in hand before the player receives it.
  if((s.scene==='witch'||has(s,'staff'))&&!art.studies&&!weaponStudyRequested){
   weaponStudyRequested=true;
@@ -601,7 +609,7 @@ function refresh(){
   text=dash.kind==='waiting'||dash.kind==='active'?dash.label:dash.kind==='queued'?'돌진 예약':'';
  }
  const paused=book.open||intro.open||quick.isOpen()||pantry.isOpen()||!ready;
- const fighting=bossWhisperId(s),voice=whispers(s,paused),spoken=speechLine(text);
+ const fighting=bossWhisperId(s),voice=practiceLinks.lesson?null:whispers(s,paused),spoken=speechLine(text);
  const dialogue=spoken?text:voice?.text??'';
  // The saved tile is already the refuge while the sprite is in the air.
  const returning=eyeReturnTiming(s);
@@ -642,6 +650,7 @@ function selectItem(id,focus=false){
   if(focus&&chosen)cell.focus({preventScroll:true});
  }
  $('itemPage').dataset.study=id;
+ practiceLinks.describe(id,!trial&&!s.watch&&!s.gauntlet&&!restartPractice,s.owned);
  set('itemPlace',origins[id]);set('itemName',item.name);set('itemUse',item.use+(s.upgrades.has(id)?'\n강화 · '+REFINEMENTS[id].effect:''));
  const lore=owned&&item.lore;set('itemLore',lore||'');$('itemLore').hidden=!lore;
  set('itemState',carried?'장착 중':owned?'가방에 소지 중':'아직 찾지 못했다');
@@ -693,9 +702,11 @@ function journal(){
  // The arrival has already committed. Do not pause its final fade underneath
  // an interactive book: the next outing could otherwise never depart.
  if(travel.active){travel.cancel();draw(s,trial);}
- musicFrame(null);clear();save(bossTimersRunning());entry=journalEntry(s,trial);const heading=rehearsals.leaf(trial)??entry.leg;
+ musicFrame(null);clear();save(bossTimersRunning());entry=journalEntry(s,trial);
+ const l=practiceLinks.lesson;
+ const heading=l?{title:l.title,place:'보물 연계 연습',image:l.tool}:rehearsals.leaf(trial)??entry.leg;
  set('location',SCENES[s.scene].name);set('chapterPlace',heading.place);set('chapterTitle',heading.title);
- set('mission',trial?'구간 체험 중 · 원래 모험은 수첩에서 다시 이어갈 수 있다.':chapterMemory(s));
+ set('mission',l?l.hint:trial?'구간 체험 중 · 원래 모험은 수첩에서 다시 이어갈 수 있다.':chapterMemory(s));
  chapterIllustration($('chapterImage'),art,heading.image);
  $('chapterSeal').hidden=!!entry.field||!!trial&&trial!=='trailhead';if(!$('chapterSeal').hidden)notebookSeal($('chapterSeal'),s);
  set('noteHeading',entry.field?'버터의 관찰':'다음 목적지');set('objective',entry.task.title);set('total','소지한 보물　'+s.owned.length+' / 6');
@@ -706,6 +717,7 @@ function journal(){
  $('readOpening').hidden=s.intro<PROLOGUE.length;hintDepth=0;$('hint').disabled=false;set('hint','겨우살이에게 전음하기');
  set('equipped',s.owned.length+' / '+TREASURES.length+' 소지');
  inventory();supplies();shop.page();letter.page(trial);watch.notebook(!trial&&has(s,'staff'));league.notebook(!trial);rehearsals.begin(SCENES[s.scene].region,trial,s.root.home);
+ if(comboDemo)$('practicePages').hidden=true;
  lastHomecoming=s.events.findLast(e=>e.type==='homecoming');
  maps.begin(s,art);set('music',music?'음악 켜짐':'음악 꺼짐');$('music').setAttribute('aria-pressed',String(music));set('sound',sound?'효과음 켜짐':'효과음 꺼짐');$('sound').setAttribute('aria-pressed',String(sound));selectTab(0);book.showModal();book.focus();refresh();
 }
@@ -761,6 +773,7 @@ function act(command){
     !s.watch.lesson&&command!=='shoot'||s.watch.lesson===1&&command==='shoot'))return;
  aim.reset();
  if(!ready||travel.active||book.open||intro.open||quick.isOpen()||pantry.isOpen()||command!=='dash'&&s.clock<s.recoveryUntil)return;
+ practiceLinks.start();
  if(sound||music)unlockSound();
  if(command==='inspect'&&['bakeryTill','breadWrap','breadCart','breadDisplay'].includes(nearby(s)?.kind)){pantry.open();refresh();return;}
  const departure=['inspect','use'].includes(command)?travel.capture(s,0,true):null;
@@ -821,7 +834,7 @@ function act(command){
 function begin(id,face){
  if(s.gauntlet?.done)return;
  if((!ready&&!crossing())||document.hidden||book.open||intro.open||quick.isOpen()||pantry.isOpen()||held.get(id)===face)return;
- aim.reset();
+ aim.reset();practiceLinks.start();
  const previous=[...held.values()].at(-1);
  held.delete(id);held.set(id,face);
  if(!ready)return;
@@ -872,13 +885,18 @@ function rehearse(chapter,restart=false){
   linkedActivity=activityPage();
   saved=-1;savedClock=0;impactPause=0;
  }else if(!trial)save();
+ // Backpack exercises are temporary. Reloading resumes the real save.
+ const temporary=(linkTrial(chapter)||practiceLinks.lesson)&&!linkTrial(requestedTrial);
  trial=chapter;s=trial?trialRun(trial):campaign;
- const url=new URL(location.href);
- if(trial)url.searchParams.set('trial',trial);else url.searchParams.delete('trial');
- if(url.href!==location.href)history.replaceState(null,'',url);
+ practiceLinks.select(trial,campaign);impactPause=0;last=0;
+ if(!temporary&&!comboDemo){
+  const url=new URL(location.href);
+  if(trial)url.searchParams.set('trial',trial);else url.searchParams.delete('trial');
+  if(url.href!==location.href)history.replaceState(null,'',url);
+ }
  equipment=undefined;clear();draw?.resetCamera();book.close();prepareView();
 }
-if(restartPractice)restartPractice.onclick=()=>rehearse(null,true);
+if(restartPractice)restartPractice.onclick=()=>comboDemo?rehearse(trial):rehearse(null,true);
 tabs.forEach((t,i)=>t.onclick=()=>selectTab(i,true));
 for(const [id,cmd] of Object.entries({inspect:'inspect',previousGear:'previous',snack:'snack',ranged:'shoot',dodge:'dodge',lanternToggle:'lantern'})){
  const button=$(id);button.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();act(cmd);};
@@ -922,7 +940,7 @@ addEventListener('keydown',e=>{
   return;
  }
  if(e.target instanceof HTMLButtonElement&&e.target.closest('main')&&['Enter','Space','NumpadEnter'].includes(code))return;
- if(aim.keyboard(e,arrows))return;
+ if(practiceLinks.keyboard(e)||aim.keyboard(e,arrows))return;
  if(code==='Tab'&&!e.shiftKey&&s.owned.length>1&&(e.target===cv||e.target===document.body)){e.preventDefault();if(!e.repeat)quick.open();return;}
  if(arrows[code]){e.preventDefault();if(!e.repeat)begin(code,arrows[code]);return;}
  if(['Enter','NumpadEnter','Escape','KeyM'].includes(code)){e.preventDefault();if(!e.repeat)journal();return;}
@@ -1050,7 +1068,7 @@ function loop(now){
  const travelWasActive=travel.active;
  const fieldActive=!document.hidden&&document.hasFocus()&&!intro.open&&!book.open&&!quick.isOpen()&&!pantry.isOpen();
  if(travelWasActive)travel.frame(fieldActive?elapsed:0,trial);
- if(!travelWasActive&&fieldActive){
+ if(!travelWasActive&&fieldActive&&!practiceLinks.waiting){
   const scene=s.scene,from=s.p,latches=s.latches.size,clock=s.clock,cart=s.cart,priorEvent=s.events.at(-1);
   const heldTime=Math.min(impactPause,elapsed);impactPause-=heldTime;
   const departure=travel.capture(s,elapsed-heldTime);

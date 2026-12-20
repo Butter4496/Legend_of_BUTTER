@@ -175,6 +175,16 @@
 </div>
 <div id="bossStatus" role="status" aria-label="프론티어 우로스" hidden><span>프론티어 우로스</span><div class="bossHealth" role="meter" aria-label="보스 체력" aria-valuemin="0" hidden><i></i></div></div>
 <button id="journal" class="start" aria-label="START 메뉴 열기">START<canvas id="bagPin" width="80" height="80" aria-hidden="true" hidden></canvas></button>
+<div id="linkDrill" role="region" aria-label="보물 연계 연습" hidden>
+ <div class="linkRead">
+  <div class="linkHead"><strong id="linkName" role="status"></strong><small id="linkCount" aria-label="성공한 연계 수"></small></div>
+  <div id="linkSteps" aria-label="조작 순서"></div>
+ </div>
+ <button type="button" id="linkRetry" title="같은 연계 다시 하기 · R">다시</button>
+ <button type="button" id="linkNext" title="다음 연계 · N">다음</button>
+ <button type="button" id="linkBack">복귀</button>
+ <span id="linkTip"></span>
+</div>
 <div id="watchHUD" hidden>
  <div id="watchMeter"><span id="watchProgress"></span><span id="watchBuns" hidden><canvas width="96" height="96" aria-hidden="true"></canvas><canvas width="96" height="96" aria-hidden="true"></canvas><canvas width="96" height="96" aria-hidden="true"></canvas></span></div>
  <div id="watchPrompt" role="status" aria-live="polite"></div>
@@ -289,6 +299,7 @@
    <div class="relicLeaf"><div class="relicBed"><canvas id="study" width="144" height="144" aria-hidden="true"></canvas></div>
     <div class="relicText"><p id="itemPlace"></p><h3 id="itemName"></h3><p id="itemUse"></p><p id="itemLore" hidden></p><p id="itemState"></p><button id="wear">X에 장착</button></div>
    </div>
+   <div id="linkLesson" role="group" aria-label="보물 연계 연습" hidden></div>
    <div class="relicBinding"><canvas id="remedyIcon" width="44" height="44" aria-hidden="true"></canvas>
     <div><p id="balances"></p><button id="remedy"></button></div></div>
   </article>

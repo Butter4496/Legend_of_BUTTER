@@ -223,3 +223,85 @@
 #use[data-reel=ready],#thumbUse[data-reel=ready] {
  border-color:#b76934;box-shadow:inset 0 0 0 2px #fff2b1,0 0 0 2px #e89a40;
 }
+
+/* The field has no combo list. The strip lives only in a chosen exercise. */
+#linkDrill {
+ position:absolute;top:var(--top);left:50%;transform:translateX(-50%);
+ display:flex;align-items:center;justify-content:center;gap:6px;z-index:3;
+ padding:6px 7px 6px 12px;border:1px solid #d1a17d;border-radius:16px;
+ background:#39293ff5;color:#fff0cf;box-shadow:0 3px 0 #35223940;
+ font:14px/1.2 pop,sans-serif;white-space:nowrap;
+}
+.linkRead {min-width:150px;display:grid;gap:4px;padding-right:3px}
+.linkHead {display:flex;justify-content:space-between;gap:7px;align-items:center}
+#linkName {font-weight:400}
+#linkCount {color:#efca97;font-size:11px}
+#linkSteps {display:flex;align-items:center;height:20px;font-size:12px}
+#linkSteps kbd {
+ position:relative;min-width:24px;padding:3px 5px;border-radius:6px;
+ text-align:center;font:inherit;color:#f6dece;background:#625064;
+}
+#linkSteps kbd+kbd {margin-left:15px}
+#linkSteps kbd+kbd::before {
+ content:"";position:absolute;right:calc(100% + 6px);top:calc(50% - 3px);
+ width:5px;height:5px;transform:rotate(45deg);border:solid #e2b787;border-width:1.5px 1.5px 0 0;
+}
+#linkSteps [data-step=now] {color:#563327;background:#ffda81}
+#linkSteps [data-step=done] {color:#293f3c;background:#ace5cc}
+#linkDrill[data-won=true] {border-color:#a9e5c3}
+#linkDrill[data-won=true] #linkName {color:#b0f4d4}
+#linkDrill button {
+ font:14px/1 pop,sans-serif;height:44px;min-width:44px;padding:0 9px;
+ color:#553c39;background:#ffecc0;border:1px solid #af8264;
+ box-shadow:inset 0 2px 0 #fffbdd,0 2px 0 #251b30;border-radius:12px;
+}
+#linkDrill #linkNext {background:#ffcea0}
+#linkDrill #linkBack {color:#ffe2be;background:#624659;box-shadow:inset 0 1px #996c77}
+#linkTip {
+ position:absolute;top:calc(100% + 5px);left:50%;transform:translateX(-50%);
+ background:#39293fee;border-radius:10px;color:#ffedc9;white-space:normal;word-break:keep-all;
+ text-align:center;line-height:1.35;width:max-content;max-width:min(390px,100vw - 32px);padding:5px 12px;
+}
+#linkDrill[data-started=true][data-won=false] #linkTip {display:none}
+#linkLesson {display:grid;gap:6px;margin-top:10px}
+#book #linkLesson button {
+ display:grid;text-align:left;align-items:center;gap:3px 10px;
+ grid-template-columns:minmax(0,1fr) auto;width:100%;padding:9px 12px;
+ background:#fff2cc;color:#654138;border:1px solid #d4a675;border-radius:12px;
+ box-shadow:inset 0 2px 0 #fffbed;line-height:1.4;word-break:keep-all;
+}
+#linkLesson strong {font-size:14px;font-weight:400;color:#664052}
+#linkLesson span:first-of-type {font-size:13px}
+#linkLesson span:last-child {grid-area:1/2/3;padding:7px 10px;background:#775062;color:white;border-radius:9px;font-size:13px}
+@media (orientation:landscape) {
+ main:has(#linkDrill:not([hidden])) #bossStatus {top:calc(var(--top) + 55px);left:auto;right:var(--right);transform:none}
+}
+@media (orientation:portrait), (max-width:510px) {
+ #linkDrill {top:calc(var(--top) + 110px);padding:5px 6px 5px 9px;gap:4px}
+ #linkDrill button {padding:0 6px;min-width:42px}
+}
+@media (orientation:landscape) and (min-width:511px) and (max-width:850px) {
+ #linkDrill {left:calc(50% + 36px);gap:4px;padding:4px 5px 4px 9px}
+ .linkRead {min-width:142px}
+ #linkDrill button {height:42px;min-width:42px;padding:0 5px}
+}
+@media (max-height:565px), (orientation:landscape) and (max-width:795px) {
+ #linkTip {display:none}
+}
+/* Leave the middle of short phones free for the whole four-tile volley. */
+@media (orientation:portrait) and (max-height:790px) {
+ #linkDrill {top:calc(var(--top) + 98px)}
+ #linkTip {top:auto;bottom:calc(267px + var(--top) - 100dvh + 100%)}
+ main:has(#linkDrill:not([hidden])) #bossStatus {width:auto;max-width:calc(100% - 180px);white-space:nowrap}
+}
+@media (any-pointer:coarse) and (orientation:landscape) and (max-width:596px) {
+ #linkBack {display:none}
+ #linkDrill {gap:3px;padding-inline:6px 4px;left:calc(50% + 39px)}
+ #linkSteps {font-size:11px}
+ .linkRead {min-width:124px}
+ #linkSteps kbd {min-width:20px;padding-inline:4px}
+}
+@media (any-pointer:fine) and (max-width:915px) {
+ #linkDrill {top:auto;bottom:var(--bottom);left:50%}
+ #linkTip {top:auto;bottom:calc(100% + 5px)}
+}
