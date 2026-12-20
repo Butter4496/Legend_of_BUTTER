@@ -106,8 +106,17 @@ function pullPrizes(s,r,hero,solid){
   pulls.set(id,{at,scene:s.scene,start:s.clock,duration:.32});
  }
 }
-function burst(s,r,at,kind,face){
- s.events.push({type:kind,at:{...at},face,beat:r.beat,crisp:r.crisp,t:s.clock,life:.32});
+function burst(s,r,at,kind,face,launch){
+ s.events.push({type:kind,at:{...at},face,beat:r.beat,crisp:r.crisp,t:s.clock,life:launch?.46:.32,
+  ...(launch?{launch}:{})});
+}
+// Only a lethal last contact sends a sprite flying. Close to a wall it
+// pops straight up. The body, loot and collision grid stay at impact.
+function exitArc(f,to,face,solid){
+ const d=dist(f.origin,to);
+ const [dx,dy]=d>.01?[(to.x-f.origin.x)/d,(to.y-f.origin.y)/d]:DIRECTIONS[face];
+ const room=clear(to,{x:to.x+dx,y:to.y+dy},solid)?1:.18;
+ return {id:f.id,dx:dx*room,dy:dy*room};
 }
 
 export function batAcorn(s,hero,solid,loc){
@@ -182,7 +191,7 @@ export function advanceAcorn(s,hero,solid,loc,hurt,collect){
  const before=target.hp,face=towards(to.x-f.origin.x,to.y-f.origin.y);
  hurt(s,target,r.beat===LAST_RETURN?2:1,face,'acorn',f.origin);
  if(target.hp>=before)return;
- burst(s,r,to,'acornHit',face);
+ burst(s,r,to,'acornHit',face,r.beat===LAST_RETURN&&!target.hp?exitArc(f,to,face,solid):null);
  r.receipts.add(target.id);
  pullPrizes(s,r,hero,solid);
  if(r.beat<LAST_RETURN&&dist(hero,to)<=reach+.5&&clear(hero,to,solid)&&
@@ -193,6 +202,8 @@ export function prizeArc(s,id,at,hero,quiet){
  const p=s.acornPull?.get(id);
  if(!p||p.at!==at||p.scene!==s.scene)return at;
  const u=Math.min(1,Math.max(0,(s.clock-p.start)/p.duration)),k=u*u*(3-2*u);
+ // Curve into the pouch below Butter's cheek, then tuck away. The
+ // spawning hop is already part of this flight.
  return {x:at.x+(hero.x-at.x)*k,y:at.y+(hero.y-at.y)*k,
-  lift:quiet?0:Math.sin(Math.PI*u)*14+u*12};
+  lift:quiet?0:Math.sin(Math.PI*u)*11+u*4,tuck:Math.max(0,(u-.66)/.34)};
 }

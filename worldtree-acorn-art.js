@@ -1,4 +1,8 @@
 import {canBat,catchAt,sweetSpot,LAST_RETURN} from './worldtree-acorn.js?v=rally393';
+import {drawMonsterFrame} from './worldtree-monster-frame.js?v=bounce356';
+import {FIELD_SIZE,COMPANION_SIZE} from './worldtree-monster-style.js?v=actors183';
+import {PATROL_FOOT,PATROL_SIZE} from './worldtree-patrol-geometry.js?v=volley252';
+import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {unit,out,oval,wash,honey,mint,ember,glint} from './worldtree-effect-ink.js?v=ink368';
 
@@ -104,7 +108,7 @@ export function acornAir(c,s,p,quiet,marks){
  for(const ev of s.events){
   const hit=ev.type==='acornHit',bank=ev.type==='acornBank';
   if(!hit&&!bank&&ev.type!=='acornBat')continue;
-  const t=(s.clock-ev.t)/ev.life;if(t<0||t>=1)continue;
+  const t=(s.clock-ev.t)/Math.min(.32,ev.life);if(t<0||t>=1)continue;
   const [x,y]=point(ev.at),pal=colors[ev.beat-1];
   const k=quiet?.62:out(t),w=bank?15:ev.beat===3?18:12;
   c.save();c.globalAlpha*=unit((1-t)*1.6);
@@ -116,6 +120,37 @@ export function acornAir(c,s,p,quiet,marks){
   }
   c.restore();
  }
+}
+
+// Keep the contact drawing, then let the defeated actor recede to a
+// single glint. The shadow and the pick-up stay on the original tile.
+export function homeRun(c,s,art,e,quiet){
+ const age=s.clock-e.hitAt;
+ if(quiet||e.hp||age<0||age>=.46)return false;
+ const ev=s.events.find(a=>a.t===e.hitAt&&a.launch?.id===e.id);
+ if(!ev)return false;
+ const {dx,dy}=ev.launch,kind=e.kind,face=e.face,sheet=e.spec.sheet??'small';
+ const w=FIELD_SIZE[kind]??COMPANION_SIZE[kind]??PATROL_SIZE[kind];
+ if(!w||!art[sheet])return false;
+ const u=unit((age-.025)/.365),travel=u*(1.54-.54*u);
+ const [x,y]=point(ev.at),cx=x+dx*32*travel;
+ const lift=kind==='drone'?7:kind==='drop'?2:0;
+ const cy=y-lift+dy*21*travel-27*(2-u)*u-8*u*(1-u);
+ const foot=sheet==='patrols'?PATROL_FOOT:67/80;
+ const scale=1-u**1.3*.93,turn=Math.sign(dx||dy);
+ c.save();
+ c.globalAlpha*=unit(1-u*2.7);
+ oval(c,x,y+14,9,2.6,'#52384955');c.restore();
+ if(u<1){
+  c.save();c.translate(cx,cy);c.rotate(turn*1.45*u);
+  c.scale(scale,scale);c.globalAlpha*=unit((1-u)*5);
+  drawMonsterFrame(c,art[sheet],12,10,e.spec.row*4+facingColumn[face],-w/2,16-w*foot,w,w,
+   {clock:s.clock,quiet,phase:'tumble',u,face,kind,foot});
+  c.restore();
+ }
+ const gleam=unit((age-.286)/.174);
+ if(gleam)glint(c,cx,cy,7.5*Math.sin(gleam*Math.PI),honey,-.18);
+ return true;
 }
 
 // Compose only the three rehearsal lanes. Keep a single scale through

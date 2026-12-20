@@ -188,3 +188,33 @@ test('a missed return, wrong opener or room exit ends only the current attempt',
   assert.ok(round.ended&&!round.won);
  }
 });
+
+test('only a lethal third impact tosses a body and a nearby wall shortens the exit arc',()=>{
+ for(const mode of ['open','wall','alive']){
+  const f=play('rally'),{s,tap,pass,events}=f;
+  f.open();f.bat(1);f.bat(2);
+  assert.ok(events('acornHit').every(e=>!e.launch));
+  f.until(()=>canBat(s));pass(catchAt(s.acorn)-s.clock);
+  tap('Z');f.until(()=>s.acorn?.flight);
+  const flight=s.acorn.flight,target=s.foes.find(e=>e.id===flight.id);
+  if(mode==='alive')target.hp=3;
+  s.clock=flight.end;
+  const end=foePosition(target,s.clock),wall=p=>mode==='wall'&&p.x>Math.round(end.x);
+  advanceAcorn(s,s.p,wall,foePosition,hurtFoe,()=>{});
+  const hit=s.events.find(e=>e.type==='acornHit'&&e.beat===3);
+  assert.ok(hit);assert.deepEqual(hit.at,end);
+  if(mode==='alive'){
+   assert.ok(!hit.launch);assert.equal(target.hp,1);assert.equal(target.phase,'stun');
+  }else{
+   assert.equal(hit.launch.id,target.id);
+   const {dx,dy}=hit.launch;
+   assert.ok(dx>0&&Math.abs(Math.hypot(dx,dy)-(mode==='wall'?.18:1))<1e-6);
+   assert.deepEqual(target.p,end);
+   const arc=prizeArc(s,target.id,s.purse.drops.get(target.id),s.p,false);
+   assert.equal(arc.tuck,0);
+   s.clock+=.3;
+   const near=prizeArc(s,target.id,s.purse.drops.get(target.id),s.p,false);
+   assert.ok(near.tuck>.75&&near.lift<7);
+  }
+ }
+});
