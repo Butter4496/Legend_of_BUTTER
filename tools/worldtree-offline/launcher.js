@@ -4,15 +4,15 @@ const save='butter.elias-treasures.v1',prefix='playtest.G.369.';
 const menu=document.getElementById('menuG'),main=document.querySelector('main');
 const start=menu.querySelector('[data-start=story] strong'),statusLine=document.getElementById('launchStatus');
 main.inert=true;
-try{
- const raw=localStorage.getItem(prefix+save);
- if(raw){
-  start.textContent='모험 이어하기';
-  const current=JSON.parse(raw);
-  if(current&&Object.hasOwn(locations,current.scene)&&Array.isArray(current.owned))
-   start.nextElementSibling.textContent=locations[current.scene]+'　·　보물 '+current.owned.length+' / 6';
+let normalize;
+async function inspect(record){
+ if(!normalize){
+  if(!window.startButter)await loadEngine();
+  window.startButter(null,artURL,prepare=>{normalize=prepare;});
  }
-}catch{start.nextElementSibling.textContent='이번 실행에서만 저장';}
+ return normalize(record);
+}
+const records=recordShelf({base:prefix+save,menu,locations,inspect,play:()=>start.parentElement.click()});
 // Practice runs are memory-only. Restart inside the same engine so a
 // second attempt never has to download or decode the whole game again.
 function installSessionControls(button){
@@ -27,10 +27,11 @@ function installSessionControls(button){
    let safe=false;
    try{
     const current=window.g369store.getItem(save);
-    safe=!!current&&current===localStorage.getItem(prefix+save);
+    safe=!!current&&current===localStorage.getItem(records.key());
    }catch{}
    if(!safe){
     document.getElementById('saveStatus').textContent='저장되지 않아 모험을 열어 두었어요.';
+    document.getElementById('exportPlaying').focus();
     return;
    }
   }
@@ -46,19 +47,38 @@ function installSessionControls(button){
   retry.type='button';retry.textContent='다시 시작';retry.id='restartPractice';
   retry.dataset.launch=button.dataset.start;
   bar.append(label,retry,leave);notes.prepend(bar);
- }else notes.querySelector('.bookTail').append(leave);
+ }else{
+  const backup=document.createElement('button');
+  backup.type='button';backup.id='exportPlaying';backup.textContent='기록을 파일로 저장';
+  backup.onclick=()=>exportRecord(backup.parentElement,window.g369store.getItem(save),'adventure');
+  notes.querySelector('.bookTail').append(backup,leave);
+ }
 }
 function gameStore(id){
  const state=new Map(),story=id==='story';
+ const slot=records.key(),storageKey=key=>key===save?slot:prefix+key;
+ let prior=null;
  if(!story)state.set(save,JSON.stringify(scenes[id]));
+ else{
+  try{prior=localStorage.getItem(slot);}catch{}
+  state.set(save,prior);
+ }
  return {
   getItem(key){
    if(state.has(key))return state.get(key);
-   try{return story?localStorage.getItem(prefix+key):null;}catch{return null;}
+   try{return story?localStorage.getItem(storageKey(key)):null;}catch{return null;}
   },
   setItem(key,value){
    state.set(key,value);
-   if(story)localStorage.setItem(prefix+key,value);
+   if(!story)return;
+   // Keep the playable copy in memory, even on storage denial or when
+   // another tab has since replaced this slot. Never overwrite that tab.
+   if(key===save){
+    const stored=localStorage.getItem(slot);
+    if(stored!==prior&&stored!==value)throw new DOMException('Record changed','InvalidStateError');
+   }
+   localStorage.setItem(storageKey(key),value);
+   if(key===save)prior=value;
   }
  };
 }
@@ -81,19 +101,20 @@ menu.addEventListener('keydown',e=>{
 });
 for(const button of menu.querySelectorAll('[data-start]'))button.onclick=async()=>{
  const id=button.dataset.start;
+ if(id==='story'&&!records.usable())return;
  for(const b of menu.querySelectorAll('button'))b.disabled=true;
  statusLine.textContent='모험을 준비하고 있어요…';
  try{
-  await loadEngine();
+  if(!window.startButter)await loadEngine();
   window.g369store=gameStore(id);
   installSessionControls(button);
   window.startButter(window.g369store,artURL);
   main.inert=false;
   menu.remove();
  }catch(err){
-  document.getElementById('sessionControls')?.remove();document.getElementById('toTitle')?.remove();
+  for(const id of ['sessionControls','toTitle','exportPlaying'])document.getElementById(id)?.remove();
   statusLine.textContent='게임을 열 수 없어요. 연결을 확인한 뒤 다시 눌러 주세요.';
-  for(const b of menu.querySelectorAll('[data-start],[data-group],#backTitle'))b.disabled=false;
+  for(const b of menu.querySelectorAll('[data-start],[data-group],#backTitle,#showRecords,#recordsG button'))b.disabled=false;
   console.error(err);
  }
 };

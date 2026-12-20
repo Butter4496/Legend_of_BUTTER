@@ -17,7 +17,7 @@ async function bundle(){
  const r=await esbuild.build({
   absWorkingDir:root,entryPoints:['worldtree-journey-ui.js'],write:false,bundle:true,format:'iife',minify:true,
   target:'es2022',charset:'utf8',define:{localStorage:'sessionStore'},
-  banner:{js:'window.startButter=(sessionStore,urlFor)=>{'},footer:{js:'};'},
+  banner:{js:'window.startButter=(sessionStore,urlFor,inspectSave)=>{'},footer:{js:'};'},
   plugins:[{name:'static-game-paths',setup(build){
    // In the game a sheet is relative to the module. For this build it can
    // be a hashed image or an object URL in a fully disconnected document.
@@ -26,6 +26,13 @@ async function bundle(){
     let contents=fs.readFileSync(args.path,'utf8')
      .replaceAll('new URL(path,import.meta.url)','new URL(urlFor(path))')
      .replace("new URLSearchParams(location.search).get('butter')??'G'","'G'");
+    if(path.basename(args.path)==='worldtree-journey-ui.js'){
+     // Reuse the exact campaign loader on the title screen without
+     // mounting a renderer, attaching controls or writing the active save.
+     const entry=contents.indexOf('const $=id=>document.getElementById(id),cv=');
+     if(entry<0)throw Error('Missing worldtree UI entry point');
+     contents=contents.slice(0,entry)+'if(inspectSave)inspectSave(raw=>progress(loadCampaign(raw)));else{\n'+contents.slice(entry)+'\n}';
+    }
     return {contents};
    });
   }}]
@@ -119,7 +126,7 @@ async function build(){
  const header=(links,js,resolve)=>head+links+'<style>'+css+'</style></head>\n'+body+'\n'+menu+
   '<script>\n(()=>{\n'+js+'\nconst scenes='+inline({...rehearsals,bud,first,ifrit,...activities,...meetingsByName})+',locations='+inline(locations)+',images='+inline(urls)+';\n'+
   'function artURL(key){const url=images[key.split("?")[0].replace("./assets/","")];return asset(url);}\n'+
-  resolve+'\n'+template('launcher.js')+'\n})();\n</script></body></html>\n';
+  resolve+'\n'+template('records.js')+'\n'+template('launcher.js')+'\n})();\n</script></body></html>\n';
  const icons=[];
  for(const size of [180,192,512]){
   const src=resource(await icon(size),'.png');

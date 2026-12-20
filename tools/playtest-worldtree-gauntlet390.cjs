@@ -51,6 +51,14 @@ async function run(browser,d){
   }
   await begin();
   const old=await read();
+  // Observe the first match without changing what reaches the browser.
+  await page.evaluate(()=>{
+   const set=Storage.prototype.setItem;window.campaignWrites=0;
+   Storage.prototype.setItem=function(key,value){
+    if(key==='butter.elias-treasures.v1')window.campaignWrites++;
+    return set.call(this,key,value);
+   };
+  });
   for(let i=0;i<matchups.length;i++){
    const [start,end,lead]=matchups[i];
    await tap('#nextFight');await wait(lead);await pic(start+'-start');
@@ -62,6 +70,7 @@ async function run(browser,d){
    }
    await wait(1580);await pic(start+'-done');
    const st=await read();
+   if(i===0)assert.equal(await page.evaluate(()=>window.campaignWrites),1);
    assert.equal(st.gauntlet.camp?.next??6,i+1);
    assert.equal(await page.locator('#book').getAttribute('data-gauntlet'),i<5?'next':'finish',start);
    assert.equal(st.gauntlet.won,i+1);

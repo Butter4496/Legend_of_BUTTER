@@ -339,17 +339,29 @@ function clear({keepHeld=false,keepPad=false}={}){
  for(const id of pointers)if(!kept.has(id))for(const target of [pad,$('attack'),$('thumbAttack')])if(target.hasPointerCapture(id))target.releasePointerCapture(id);
 }
 function bossTimersRunning(){
+ // Sparring owns its clock. Only the campaign guardian can have an
+ // open window that needs to be persisted between ordinary autosaves.
+ if(s.gauntlet||s.watch)return false;
  const b=s.relicBoss??s.uros;
  return b?.hp>0&&b.duel?.saved&&Math.max(b.duel.openUntil,b.duel.reformUntil,b.hurtUntil??0)>s.clock;
 }
+let writeFailed=false;
 function save(force=false){
  const timerDue=bossTimersRunning()&&(s.clock<savedClock||s.clock-savedClock>=.5);
  // Sparring never overwrites the campaign with a training field, even
  // through a visibility change, autosave, mid-retry reload or manual pause.
  const owner=s.watch||s.gauntlet?campaign:s;
  if(trial||!force&&saved===owner.revision&&!timerDue)return;
- try{localStorage.setItem(SAVE,JSON.stringify(progress(owner)));saved=owner.revision;savedClock=owner.clock;set('saveStatus','');}
- catch{set('saveStatus','이 브라우저에서는 저장할 수 없어요.');}
+ try{localStorage.setItem(SAVE,JSON.stringify(progress(owner)));writeFailed=false;set('saveStatus','');}
+ catch(error){
+  writeFailed=true;
+  const backup=$('exportPlaying');
+  const reason=error?.name==='InvalidStateError'?'다른 창에서 기록이 바뀌었어요.':'이 브라우저에서는 저장할 수 없어요.';
+  set('saveStatus',reason+(backup?' 모험수첩에서 파일로 저장해 주세요.':''));
+ }
+ // A blocked write must not serialize the same field on every frame.
+ // The next change, or an explicit save on suspend, retries it.
+ saved=owner.revision;savedClock=owner.clock;
 }
 
 const quick=quickGear({
@@ -926,7 +938,7 @@ function forgetSource(id){held.delete(id);firing.delete(id);if(s.turn?.source===
 addEventListener('pointerup',e=>{captured.delete(e.pointerId);held.delete(e.pointerId);firing.delete(e.pointerId);},true);
 addEventListener('pointercancel',e=>{captured.delete(e.pointerId);forgetSource(e.pointerId);},true);
 addEventListener('lostpointercapture',e=>{captured.delete(e.pointerId);if(held.has(e.pointerId)||firing.has(e.pointerId))forgetSource(e.pointerId);},true);
-function suspendInputs(){musicFrame(null);if(quick.isOpen())quick.cancel();clear();last=0;save(s.scene==='ashmarket'&&s.relief.u>0||bossTimersRunning());}
+function suspendInputs(){musicFrame(null);if(quick.isOpen())quick.cancel();clear();last=0;save(writeFailed||s.scene==='ashmarket'&&s.relief.u>0||bossTimersRunning());}
 addEventListener('blur',suspendInputs);addEventListener('pagehide',suspendInputs);
 document.addEventListener('visibilitychange',suspendInputs);
 function bindPad(gp=null){

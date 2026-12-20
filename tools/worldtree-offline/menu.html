@@ -167,9 +167,86 @@
 }
 #sessionControls {display:flex;align-items:center;gap:6px;margin:3px 0 12px}
 #sessionControls span {margin-right:auto;color:#654353;word-break:keep-all}
-#sessionControls button,#book #toTitle {flex:none;min-height:44px;margin:0;padding-inline:10px}
+#sessionControls button,#book :is(#toTitle,#exportPlaying) {flex:none;min-height:44px;margin:0;padding-inline:10px}
+#book #saveStatus:not(:empty) {padding:4px 2px;color:#783a40;font-size:13px;line-height:1.4;word-break:keep-all}
 #book #restartPractice {background:#3a675a;color:#fff5d4}
 @media(max-width:360px) {#sessionControls span{font-size:13px}}
+#menuG .saveRow {
+ display:flex;width:min(396px,100%);gap:8px;justify-content:center;align-items:stretch;margin:10px auto 0;
+}
+#menuG .saveRow [data-start=story] {width:auto;min-width:0;margin:0;flex:1;grid-template-columns:minmax(0,1fr)}
+#menuG:not([data-records-ready]) .saveRow {visibility:hidden}
+#menuG #showRecords {
+ display:grid;place-content:center;gap:2px;padding:3px 12px 6px;min-width:72px;
+ font-size:14px;color:#f9edd2;background:linear-gradient(#69506a,#47344e);border:2px solid #5b3744;
+ border-radius:18px;box-shadow:inset 0 2px #bea1a3,inset 0 -3px #392736,0 3px #392736;
+}
+#menuG #showRecords b {color:#ffe28e;font-size:17px}
+#menuG #showRecords span::after {content:"";display:inline-block;width:5px;height:5px;transform:rotate(45deg);margin:0 0 3px 6px;border:solid #f2c383;border-width:0 2px 2px 0}
+#menuG #recordsG {
+ width:min(456px,calc(100vw - 22px));max-height:calc(100dvh - 22px);padding:16px 18px 18px;
+ margin:auto;border:2px solid #624044;border-radius:22px;color:var(--ink);text-align:left;overflow:auto;
+ background:linear-gradient(#fff6d7,#feefd1);box-shadow:inset 0 2px white,inset 0 0 0 5px #f3d4a2,0 5px #624044;
+}
+#recordsG::backdrop {background:#22192dc2}
+#recordsG header,#recordsG footer,#recordConfirm {display:flex;gap:8px;align-items:center}
+#recordsG header {justify-content:space-between}
+#menuG #recordsG h2 {color:#584154;font-size:22px;margin:0}
+#menuG #recordsG button {
+ min-height:45px;background:#f9e6c4;border-radius:12px;border:1px solid #bb915f;
+ box-shadow:0 2px #bf9160;padding:5px 10px;font-size:15px;
+}
+#menuG #recordsG button:disabled {opacity:.48}
+#menuG #recordsG button:focus-visible {outline:2px solid #98441c;outline-offset:-5px}
+#recordList {display:grid;gap:8px;margin:12px 0}
+#menuG #recordsG [data-record] {
+ display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;min-width:0;
+ text-align:left;min-height:68px;padding:8px 12px;box-shadow:0 2px #d8b47b;background:#fffae9;
+}
+#menuG #recordsG [data-record][aria-pressed=true] {background:#e4f0d4;border-color:#467464;box-shadow:inset 0 0 0 1px #508172,0 2px #577165}
+#recordsG [data-record] b {
+ display:grid;place-content:center;color:#734b43;font-size:19px;width:38px;height:40px;
+ border:1px solid #a86d51;border-radius:6px 10px 10px 6px;box-shadow:inset 4px 0 #f6bb6b,inset 6px 0 #d79e51;
+ background:linear-gradient(#fff1bc,#ffda88);
+}
+#recordsG [data-record] strong {font-size:16px;display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#recordsG small {font-size:13px;color:#765748}
+#recordsG em {font-style:normal;color:#376653;font-size:13px}
+#recordNote {margin:10px 0 13px;min-height:2.9em;line-height:1.45;font-size:14px;color:#6d4940;word-break:keep-all}
+#recordActions {display:grid;gap:9px}
+#recordActions>div {display:flex;align-items:center;gap:6px}
+#menuG #recordsG :is(#recordIn,#recordOut,#recordNo,#recordYes) {flex:1}
+#menuG #recordsG :is(#recordPlay,#recordYes) {flex:1.3;color:#fff8dd;background:#3e6c59;box-shadow:0 2px #304e43;border-color:#304e43}
+#menuG #recordsG :is(#recordArchive,#recordUndo) {font-size:14px;min-width:54px;color:#805142;background:transparent;border:none;text-decoration:underline;text-underline-offset:3px;box-shadow:none}
+#menuG #recordsG [hidden] {display:none}
+@media(max-width:360px){
+ #menuG #showRecords {min-width:62px;padding-inline:6px}
+ #menuG .saveRow [data-start=story] {padding-inline:24px}
+ #menuG #recordsG {padding:10px 13px 14px}
+ #menuG #recordsG button {font-size:14px;padding:5px}
+ #menuG #recordsG [data-record] {gap:7px;padding:6px 9px}
+ #menuG #recordsG [data-record] strong {font-size:15px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #menuG .saveRow {width:min(348px,100%);margin-top:3px}
+ #menuG #showRecords {min-width:67px;padding:1px 6px 5px;font-size:13px;border-radius:14px}
+ #menuG #showRecords b {font-size:15px}
+ #menuG #recordsG {width:min(648px,calc(100vw - 26px));padding:9px 15px 12px}
+ #recordList {grid-template-columns:repeat(3,minmax(0,1fr));margin:6px 0;gap:6px}
+ #menuG #recordsG [data-record] {position:relative;grid-template-columns:24px minmax(0,1fr);gap:5px;padding:14px 6px 6px;min-height:74px}
+ #menuG #recordsG [data-record] b {width:24px;height:32px;font-size:16px;padding-left:3px}
+ #menuG #recordsG [data-record] strong {font-size:14px}
+ #recordsG [data-record] em {position:absolute;right:9px;top:4px;font-size:11px}
+ #recordsG [data-record] small {font-size:12px}
+ #recordNote {margin:8px 0;font-size:13px;min-height:1.5em}
+ #recordActions {grid-template-columns:1.1fr 1fr;gap:5px}
+ #menuG #recordsG button {font-size:14px;padding-inline:6px}
+ #menuG #recordsG :is(#recordArchive,#recordUndo) {font-size:13px;padding-inline:2px;min-width:41px}
+}
+@media(max-height:310px) and (orientation:landscape) {
+ #menuG .practiceLabel {margin:6px auto 3px}
+ #menuG .chapters {margin-top:5px;gap:4px}
+}
 </style>
 <div id="menuG" role="dialog" aria-modal="true" aria-labelledby="gameName">
  <div class="folio">
@@ -177,7 +254,25 @@
    <div class="volume">버터 G · V390</div>
    <h1 id="gameName">버터와 <b>여섯 보물</b></h1>
    <div class="butter" aria-hidden="true"></div>
-   <button data-start="story"><strong>새 모험 시작</strong><small>이 기기에 자동 저장</small></button>
+   <div class="saveRow">
+    <button data-start="story"><strong>새 모험 시작</strong><small>이 기기에 자동 저장</small></button>
+    <button id="showRecords" aria-haspopup="dialog" aria-controls="recordsG"><b>1번</b><span>기록</span></button>
+   </div>
+   <dialog id="recordsG" aria-labelledby="recordsHeading">
+    <header><h2 id="recordsHeading">모험 기록</h2><button id="recordClose">닫기 ×</button></header>
+    <div id="recordList" role="group" aria-label="모험 기록 선택">
+     <button data-record="1"><b>1</b><span><strong></strong><small></small></span><em></em></button>
+     <button data-record="2"><b>2</b><span><strong></strong><small></small></span><em></em></button>
+     <button data-record="3"><b>3</b><span><strong></strong><small></small></span><em></em></button>
+    </div>
+    <p id="recordNote" role="status"></p>
+    <input type="file" id="recordFile" accept="application/json,.json" hidden>
+    <div id="recordActions">
+     <div><button id="recordOut">파일로 저장</button><button id="recordIn">파일 불러오기</button></div>
+     <footer><button id="recordArchive">비우기</button><button id="recordUndo">복구</button><button id="recordPlay">이어하기</button></footer>
+    </div>
+    <footer id="recordConfirm" hidden><button id="recordNo">취소</button><button id="recordYes">확인</button></footer>
+   </dialog>
   </section>
   <div class="heading">
    <div><h2 id="practiceTitle">장면 연습</h2><small>본편 저장에는 영향을 주지 않아요</small></div>
