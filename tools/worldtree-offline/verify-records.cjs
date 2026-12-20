@@ -2,6 +2,7 @@
 // Both the local origin and the tested saves are disposable.
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),{once}=require('node:events');
+const {pathToFileURL}=require('node:url');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {createServer}=require('./serve.cjs');
 const folder=process.argv[2],shots=process.env.G390_SHOTS;
@@ -98,14 +99,67 @@ async function run(browser,location,device,portable){
  }catch(e){await snap('failed');console.error(device,errors.slice(0,5));throw e;}
  finally{await page.close();}
 }
+// Independent profiles. Only the self-contained HTML is available to the
+// offline PC. Use transfer-file for browsers that permit file navigation.
+async function transfer(browser,url,fileProtocol){
+ const web=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,acceptDownloads:true});
+ const pc=await browser.newPage({viewport:{width:1024,height:672},acceptDownloads:true});
+ const errors=[];
+ for(const page of [web,pc]){
+  page.setDefaultTimeout(15000);
+  page.on('pageerror',e=>errors.push(e.message));
+ }
+ const tap=async(page,id)=>page===web?page.locator(id).tap():page.locator(id).click();
+ const backup=async(page,selector)=>{
+  const download=page.waitForEvent('download');await tap(page,selector);
+  const file=await download;
+  return {name:file.suggestedFilename(),mimeType:'application/json',buffer:fs.readFileSync(await file.path())};
+ };
+ const load=async(page,file)=>{
+  const chooser=page.waitForEvent('filechooser');await tap(page,'#recordIn');await (await chooser).setFiles(file);
+  await tap(page,'#recordYes');await tap(page,'#recordPlay');
+  await page.locator('main[aria-busy=false]').waitFor({state:'attached'});
+ };
+ const state=page=>page.evaluate(()=>JSON.parse(window.g369store.getItem('butter.elias-treasures.v1')));
+ try{
+  await web.goto(url);await web.evaluate(([k,v])=>localStorage.setItem(k,v),[base,old]);
+  await web.reload();await tap(web,'#showRecords');
+  const outbound=await backup(web,'#recordOut');
+  const portable=path.resolve(folder,'Butter-G-390-Mobile.html'),entry='http://portable.local/Butter.html';
+  if(fileProtocol)await pc.route(/^https?:/,r=>{errors.push(r.request().url());return r.abort();});
+  else{
+   await pc.context().setOffline(true);
+   await pc.route(entry,r=>r.fulfill({path:portable,contentType:'text/html; charset=utf-8'}));
+  }
+  await pc.goto(fileProtocol?pathToFileURL(portable).href:entry);
+  await tap(pc,'#showRecords');await load(pc,outbound);
+  assert.deepEqual(await state(pc),JSON.parse(old));
+  await pc.evaluate(()=>{Storage.prototype.setItem=function(){throw new DOMException('test','QuotaExceededError');};});
+  await pc.keyboard.press('ArrowDown');
+  await pc.waitForFunction(y=>document.getElementById('saveStatus').textContent.includes('파일')&&
+   JSON.parse(window.g369store.getItem('butter.elias-treasures.v1')).p.y>y,home.p.y);
+  await tap(pc,'#journal');await tap(pc,'#toTitle');
+  assert.ok(await pc.locator('#book').isVisible());
+  const inbound=await backup(pc,'#exportPlaying'),result=JSON.parse(inbound.buffer);
+  assert.equal(result.p.y,home.p.y+1);
+  assert.deepEqual(await pc.evaluate(k=>JSON.parse(localStorage.getItem(k)),base),JSON.parse(old));
+  await tap(web,'[data-record="2"]');await load(web,inbound);
+  assert.deepEqual(await state(web),result);
+  assert.equal(await web.evaluate(k=>localStorage.getItem(k),base),old);
+  assert.deepEqual(errors,[]);
+  console.log('Mobile web → offline',fileProtocol?'file':'HTML','→ new mobile slot, including storage quota recovery OK');
+ }finally{await web.close();await pc.close();}
+}
 (async()=>{
  const server=createServer(folder);
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--mute-audio']});
  try{
   server.listen(0,'127.0.0.1');await once(server,'listening');
-  for(const device of (process.env.G390_DEVICES||'phone,short,narrow,pc').split(',')){
+  const url='http://127.0.0.1:'+server.address().port+'/worldtree.html';
+  for(const device of (process.env.G390_DEVICES||'phone,short,narrow,pc,transfer').split(',')){
+   if(device==='transfer'||device==='transfer-file'){await transfer(b,url,device==='transfer-file');continue;}
    const portable=['phone','pc'].includes(device);
-   await run(b,portable?'http://portable.local/Butter.html':'http://127.0.0.1:'+server.address().port+'/worldtree.html',device,portable);
+   await run(b,portable?'http://portable.local/Butter.html':url,device,portable);
   }
  }finally{await b.close();server.close();server.closeAllConnections();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
