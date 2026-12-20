@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {game,progress,tick,pressAttack,quickBow,use,previousTreasure} from '../worldtree-journey.js';
 import {cup,rallies,linkRun,linkTrial} from '../worldtree-link-practice.js';
-import {rallyCard,readCard,RALLY_KEY,streak} from '../worldtree-rally-card.js';
+import {rallyCard,readCard,portableCard,RALLY_KEY,streak} from '../worldtree-rally-card.js';
 import {battingRound} from '../worldtree-rally.js';
 import {canBat,catchAt} from '../worldtree-acorn.js';
 
@@ -101,4 +101,21 @@ test('the nine real contacts use distinct lob and drive timings at short and lon
   assert.equal(linkRun(l).cupPitches,undefined);
   assert.equal(game(progress(linkRun(cup[0])),{campaign:true}).cupPitches,undefined);
  }
+});
+
+test('a portable card retains one whole run, normalized bests and the receiving player’s choice',()=>{
+ const poor=JSON.stringify({trail:'11111111',best:[2,1,3],selected:0});
+ const record={trail:'101101111',best:[3,2,1],selected:2};
+ const perfect=JSON.stringify({trail:'111111111',best:[3,3,3],selected:3});
+ const data=JSON.stringify({...record,level:3,stage:3,power:99});
+ assert.equal(portableCard('no'),null);
+ assert.equal(portableCard('{"trail":"0000000001","level":3,"selected":3}'),null);
+ assert.deepEqual(portableCard(data),record);
+ assert.deepEqual(portableCard(data,poor),{best:[3,2,3],trail:record.trail,selected:0});
+ assert.deepEqual(portableCard(poor,data),{best:[3,2,3],trail:record.trail,selected:2});
+ assert.deepEqual(portableCard(data,perfect),JSON.parse(perfect));
+ assert.deepEqual(portableCard(perfect,poor),{...JSON.parse(perfect),selected:0});
+ assert.deepEqual(portableCard('{"best":[0,"3",4],"selected":3}'),{best:[0,-1,-1],trail:'',selected:null});
+ const tied=portableCard('{"best":[0],"trail":"101001"}','{"trail":"001110"}');
+ assert.equal(tied.trail,'001110','never splice a better score out of tied attempts');
 });

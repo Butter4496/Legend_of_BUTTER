@@ -115,16 +115,26 @@ async function transfer(browser,url,fileProtocol){
   const file=await download;
   return {name:file.suggestedFilename(),mimeType:'application/json',buffer:fs.readFileSync(await file.path())};
  };
- const load=async(page,file)=>{
+ const load=async(page,file,review)=>{
   const chooser=page.waitForEvent('filechooser');await tap(page,'#recordIn');await (await chooser).setFiles(file);
+  await page.locator('#recordYes').waitFor();
+  assert.match(await page.locator('#recordNote').innerText(),/랠리/);
+  if(review)await review();
   await tap(page,'#recordYes');await tap(page,'#recordPlay');
   await page.locator('main[aria-busy=false]').waitFor({state:'attached'});
  };
  const state=page=>page.evaluate(()=>JSON.parse(window.g369store.getItem('butter.elias-treasures.v1')));
  try{
+  const cardKey='playtest.G.369.worldtree-rally.v1';
+  const score={best:[3,1,-1],trail:'111101111',selected:1};
+  const put=(p,c)=>p.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[cardKey,c]);
+  const card=p=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),cardKey);
   await web.goto(url);await web.evaluate(([k,v])=>localStorage.setItem(k,v),[base,old]);
+  await put(web,score);
   await web.reload();await tap(web,'#showRecords');
   const outbound=await backup(web,'#recordOut');
+  assert.deepEqual(JSON.parse(outbound.buffer),{...JSON.parse(old),rally:score});
+  assert.equal(await web.evaluate(k=>localStorage.getItem(k),base),old);
   const portable=path.resolve(folder,'Butter-G-394-Mobile.html'),entry='http://portable.local/Butter.html';
   if(fileProtocol)await pc.route(/^https?:/,r=>{errors.push(r.request().url());return r.abort();});
   else{
@@ -134,6 +144,10 @@ async function transfer(browser,url,fileProtocol){
   await pc.goto(fileProtocol?pathToFileURL(portable).href:entry);
   await tap(pc,'#showRecords');await load(pc,outbound);
   assert.deepEqual(await state(pc),JSON.parse(old));
+  assert.deepEqual(await card(pc),score);
+  // A later run is shared by all three records on the same device.
+  const later={best:[3,3,-1],trail:'111111111',selected:2};
+  await put(pc,later);
   await pc.evaluate(()=>{Storage.prototype.setItem=function(){throw new DOMException('test','QuotaExceededError');};});
   // The in-memory recovery file must keep a new pair even when the
   // browser refuses every write. Leave the original slot untouched.
@@ -145,10 +159,17 @@ async function transfer(browser,url,fileProtocol){
    JSON.parse(window.g369store.getItem('butter.elias-treasures.v1')).p.y>y,home.p.y);
   await tap(pc,'#journal');await tap(pc,'#toTitle');
   assert.ok(await pc.locator('#book').isVisible());
-  const inbound=await backup(pc,'#exportPlaying'),result=JSON.parse(inbound.buffer);
+  const inbound=await backup(pc,'#exportPlaying'),{rally,...result}=JSON.parse(inbound.buffer);
+  assert.deepEqual(rally,later);
   assert.equal(result.p.y,home.p.y+1);
   assert.deepEqual(await pc.evaluate(k=>JSON.parse(localStorage.getItem(k)),base),JSON.parse(old));
-  await tap(web,'[data-record="2"]');await load(web,inbound);
+  await tap(web,'[data-record="2"]');
+  await load(web,inbound,async()=>{
+   assert.deepEqual(await card(web),score,'a preview cannot award a score');
+   // Another tab finishes a lane and chooses the original art.
+   await put(web,{...score,best:[3,1,3],selected:0});
+  });
+  assert.deepEqual(await card(web),{best:[3,3,3],trail:'111111111',selected:0});
   assert.deepEqual(await state(web),result);
   assert.deepEqual(result.quickPair,['shroud','rope']);
   await tap(web,'#previousGear');
@@ -156,7 +177,7 @@ async function transfer(browser,url,fileProtocol){
   assert.deepEqual((await state(web)).quickPair,['rope','shroud']);
   assert.equal(await web.evaluate(k=>localStorage.getItem(k),base),old);
   assert.deepEqual(errors,[]);
-  console.log('Mobile web → offline',fileProtocol?'file':'HTML','→ new mobile slot, including storage quota recovery OK');
+  console.log('Mobile web → offline',fileProtocol?'file':'HTML','→ new mobile slot, including rally transfer, preference and storage quota recovery OK');
  }finally{await web.close();await pc.close();}
 }
 (async()=>{

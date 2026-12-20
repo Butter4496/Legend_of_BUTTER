@@ -131,7 +131,7 @@ async function build(){
  const head=book.slice(0,book.indexOf('<link rel="icon"')).replace(/<title>.*?<\/title>/,'<title>버터와 여섯 보물 · G V'+release+'</title>');
  // Reuse the card reader on the title screen without loading game art.
  const card=await esbuild.build({stdin:{
-  contents:"export {RALLY_KEY,readCard,countClean} from './worldtree-rally-card.js';",resolveDir:root
+  contents:"export {RALLY_KEY,readCard,portableCard,countClean} from './worldtree-rally-card.js';",resolveDir:root
  },bundle:true,write:false,format:'iife',globalName:'rallyInfo',target:'es2022',minify:true});
  const header=(links,js,resolve)=>head+links+'<style>'+css+'</style></head>\n'+body+'\n'+menu+
   '<script>\n(()=>{\n'+js+'\nconst scenes='+inline({...rehearsals,bud,first,ifrit,...activities,...meetingsByName})+',locations='+inline(locations)+',images='+inline(urls)+';\n'+

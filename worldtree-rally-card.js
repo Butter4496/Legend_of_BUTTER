@@ -24,6 +24,16 @@ function merge(a,b){
   trail:betterRun(a.trail,b.trail)?a.trail:b.trail,selected:b.selected
  }));
 }
+// A backup contains only earned results, never the current round, a
+// claimed rank or a second adventure. Keep the receiving player's choice.
+export function portableCard(raw,existing=null){
+ const has=card=>card.trail.length>0||card.best.some(n=>n>=0);
+ const from=readCard(raw);
+ if(!has(from))return null;
+ const current=readCard(existing);
+ const {best,trail,selected}=has(current)?merge(from,current):from;
+ return {best,trail,selected};
+}
 const webStore={
  getItem:key=>localStorage.getItem(key),
  setItem:(key,val)=>localStorage.setItem(key,val)
