@@ -178,6 +178,9 @@ export function createArtLibrary(look){
   // A cold resume in a cave or a duel can receive a transmission before
   // visiting town. Never fetch the full resident sheet for that alone.
   const voice=art.npcs||required.includes('npcs')?extras:[...extras,'winterVoice'];
+  // Give the large G pose sheets a head start while the prologue loads.
+  // Both batches start this turn and the same readiness barrier covers them.
+  if(design==='G'&&opening)return together(environment(voice),batch(required));
   return together(batch(required),environment(voice));
  }
  function prepareAll(){return together(batch(Object.keys(paths).filter(key=>!optional.has(key))),environment(extras));}

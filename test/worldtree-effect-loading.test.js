@@ -40,10 +40,12 @@ test('a browser denying construction outside gestures gets a second chance on in
  gesture=true;unlockSound();assert.equal(resumed,true);
 });
 
-function assets(t,make){
+function assets(t,make,extra){
  class Img{
   async decode(){
    const path=new URL(this.src).pathname;
+   const size=extra&&await extra(path);
+   if(size){[this.naturalWidth,this.naturalHeight]=size;return;}
    const n=path.includes('/steps/')?stepFrames.length:path.includes('/swing/')?extraCount:model01.columns;
    [this.naturalWidth,this.naturalHeight]=path.endsWith('/npcs.webp')?[512,3840]:
     path.endsWith('/elias333.png')?[1024,1512]:
@@ -54,6 +56,29 @@ function assets(t,make){
  use(t,{Image:Img,document:{createElement:()=>({getContext:()=>({drawImage(){}})})},createImageBitmap:make});
  return createArtLibrary('G');
 }
+test('the G prologue starts motion sheets first and waits for the room and every pose before play',async t=>{
+ const started=[];
+ let release;
+ const lastPose=new Promise(resolve=>{release=resolve;});
+ const art=assets(t,async img=>({width:img.naturalWidth,height:img.naturalHeight}),async path=>{
+  started.push(path);
+  if(path.endsWith('/journey-uros.webp'))return [1152,480];
+  if(path.endsWith('/action386/G.webp'))return [2520,2048];
+  if(path.endsWith('/action386/G-steps.webp')){await lastPose;return [2460,1696];}
+ });
+ const s=game();
+ let ready=false;
+ const opening=art.prepare(s,true).then(()=>{ready=true;});
+ const index=file=>started.findIndex(p=>p.endsWith(file));
+ assert.ok(index('/action386/G-steps.webp')>=0);
+ assert.ok(index('/action386/G-steps.webp')<index('/journey-story-plates.webp'));
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.ok(art.opening&&art.npcs&&art.steps&&art.action);
+ assert.equal(ready,false);
+ release();await opening;
+ assert.equal(art.actionSteps.width,2460);
+ assert.equal(art.prepare(s,true),null);
+});
 test('only the four G action atlases are retained, at native dimensions, including concurrent loads',async t=>{
  const calls=[];
  const art=assets(t,async img=>{
