@@ -45,7 +45,31 @@ async function play(browser,base,scene,width,height,mobile){
    }
    requestAnimationFrame(step);
   }));
-  if(scene==='watch'){
+  if(scene==='combo'){
+   await page.waitForTimeout(250);
+   await hold('#thumbUse','x',75);
+   await page.waitForTimeout(130);
+   if(mobile){
+    const at=await page.evaluate(()=>['previousGear','thumbUse','thumbAttack'].map(id=>{
+     const r=document.getElementById(id).getBoundingClientRect();
+     return {x:r.left+r.width/2,y:r.top+r.height/2};
+    }));
+    await finger('Start',at[0].x,at[0].y);
+    for(const [i,a] of at.slice(0,-1).entries()){
+     const b=at[i+1];
+     for(let j=1;j<=5;j++){
+      await page.waitForTimeout(18);
+      await finger('Move',a.x+(b.x-a.x)*j/5,a.y+(b.y-a.y)*j/5);
+     }
+    }
+    await finger('End');
+   }else{
+    await page.keyboard.press('q');await hold(null,'x',65);
+    await page.waitForTimeout(70);await hold(null,'z',85);
+   }
+   await page.locator('#linkDrill[data-link=silk][data-won=true]').waitFor({timeout:4000});
+   await page.waitForTimeout(1200);
+  }else if(scene==='watch'){
    await page.waitForTimeout(420);
    if(mobile){
     await finger('Start',width/2,height*.44);
@@ -90,7 +114,7 @@ async function play(browser,base,scene,width,height,mobile){
   const base='http://127.0.0.1:'+server.address().port+'/worldtree.html';
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--mute-audio']});
   for(const screen of [[1120,720,false],[390,844,true],[844,390,true]]){
-   for(const scene of ['first','neti','run','watch'])await play(browser,base,scene,...screen);
+   for(const scene of ['first','combo','neti','run','watch'])await play(browser,base,scene,...screen);
   }
  }finally{await browser?.close();server.close();server.closeAllConnections();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
