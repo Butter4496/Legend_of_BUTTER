@@ -5,7 +5,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {fromBackpack}=require('./playtest-worldtree-rally393.cjs');
 
 async function cup(browser,device){
- await fromBackpack(browser,device,async({page,read,action,board,pass,wait,move,tap,start,expectMark,snapshot,url})=>{
+ await fromBackpack(browser,device,async({page,read,action,board,pass,reaction,wait,move,tap,start,expectMark,snapshot,url})=>{
   const readCard=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('worldtree-rally.v1')));
   const count=()=>board.locator('#linkCount').innerText();
   const back=async()=>{
@@ -30,7 +30,8 @@ async function cup(browser,device){
     if(glint){
      for(let i=0;i<20&&await action.getAttribute('data-sweet')!=='on';i++)await pass(20);
      assert.equal(await action.getAttribute('data-sweet'),'on');
-     await pass(50);
+     await reaction(50);
+     assert.equal(await action.getAttribute('data-sweet'),'on');
     }
     await move('z');await pass(280);
     const goal=index*3+hit+' / 9';

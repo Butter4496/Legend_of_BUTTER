@@ -7,7 +7,7 @@ const {fromBackpack}=require('./playtest-worldtree-rally393.cjs');
 const {check}=require('./playtest-worldtree-g385.cjs');
 
 async function notebook(browser,device){
- await fromBackpack(browser,device,async({page,read,mobile,action,board,pass,wait,move,tap,swipe,expectMark,snapshot,url})=>{
+ await fromBackpack(browser,device,async({page,read,mobile,action,board,pass,reaction,wait,move,tap,swipe,expectMark,snapshot,url})=>{
   const ranged=page.locator(mobile?'#thumbRanged':'#ranged');
   const guide=()=>board.getAttribute('data-guide');
   const count=()=>board.locator('#linkCount').innerText();
@@ -61,7 +61,9 @@ async function notebook(browser,device){
    await expectMark('튕겨');
    for(let n=0;n<25&&await action.getAttribute('data-sweet')!=='on';n++)await pass(20);
    assert.equal(await action.getAttribute('data-sweet'),'on');
-   await pass(75);await move('z');
+   await reaction(75);
+   assert.equal(await action.getAttribute('data-sweet'),'on');
+   await move('z');
   }
   await expectMark('협공');await clear();
   assert.match(await board.locator('#linkName').textContent(),/정타/);
@@ -73,7 +75,8 @@ async function notebook(browser,device){
   await expectMark('튕겨');await pass(200);await move('z');
   for(let i=0;i<58&&await board.getAttribute('data-evade')!=='now';i++)await pass(20);
   assert.equal(await board.getAttribute('data-evade'),'now',await board.innerText());
-  await pass(75);
+  await reaction(75);
+  assert.equal(await board.getAttribute('data-evade'),'now');
   if(mobile)await swipe(['Shift','z']);
   else{await move('Shift');await move('z');}
   await expectMark('다시');await clear(3);

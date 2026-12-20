@@ -14,6 +14,19 @@ async function fromBackpack(browser,device,run,{save=home,tool='bow'}={}){
   async function pass(ms){
    while(ms>0){const n=Math.min(40,ms);await page.clock.fastForward(n);ms-=n;}
   }
+  // Replay the longest observed desktop frame gap as one delayed paint,
+  // not as ~25 ordinary game steps. The next input still uses the live UI.
+  async function reaction(ms){
+   if(process.env.G394_STALL!=='1')return pass(ms);
+   await page.evaluate(()=>{
+    const at=performance.now();
+    window.reactionGap=null;
+    requestAnimationFrame(t=>{window.reactionGap=t-at;});
+   });
+   await page.clock.fastForward(417);
+   const elapsed=await page.evaluate(()=>window.reactionGap);
+   assert.ok(elapsed>=400&&elapsed<=418,'Expected one delayed animation frame, got '+elapsed);
+  }
   async function wait(){
    await page.locator('main[aria-busy=false]').waitFor({state:'attached',timeout:10000});
    await pass(120);
@@ -71,7 +84,7 @@ async function fromBackpack(browser,device,run,{save=home,tool='bow'}={}){
   }
   await tap('#journal');await tap('[aria-controls="pack"]');await tap('[data-item="'+tool+'"]');
   const snapshot=await read(),url=page.url();
-  await run({page,read,mobile,pad,action,board,pass,wait,move,tap,swipe,start,expectMark,snapshot,url});
+  await run({page,read,mobile,pad,action,board,pass,reaction,wait,move,tap,swipe,start,expectMark,snapshot,url});
  });
 }
 
