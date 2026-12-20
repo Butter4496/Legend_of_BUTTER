@@ -1,3 +1,4 @@
+import {offerAcorn,LAST_RETURN} from './worldtree-acorn.js?v=rally393';
 import {dodgeContact} from './worldtree-dodge.js?v=tempo385';
 import {charmStrike,countSweet,rewardCounter} from './worldtree-charms.js?v=bag390';
 import {driveCatch,passBehind,lightReturn,windDistance} from './worldtree-treasure-links.js?v=links391';
@@ -121,6 +122,8 @@ function freeArrival(candidates,reserved,solid){
 }
 export function enterField(s,solid=()=>false){
  s.pellet=null;s.pulses=[];s.beads=[];
+ if(s.acorn)s.acorn=null;
+ if(s.acornPull)s.acornPull=null;
  const weight=WEIGHT_RAILS[s.scene]?.groove[s.water[s.scene]],reserved=new Set([s.p,s.motion?.from,s.motion?.to,weight].filter(Boolean).map(p=>p.x+','+p.y));
  s.foes=(s.scene==='gallery'&&!s.latches.has('practice')||s.scene.startsWith('relic-')&&!s.dungeons?[]:patrols[s.scene]||[]).filter(([id])=>!absent(s,id)&&(id!==MIST_WARDEN||wardenPending(s))).map(([id,kind,route])=>{
   const ends=route.map(([x,y])=>({x,y}));
@@ -351,6 +354,7 @@ export function hurtFoe(s,e,power,face=s.face,cause='sword',source=s.p){
  const bank=cause==='collision'&&e.shove?.bank;
  if(combo==='light')s.events.push({type:'lightStrike',from:{...source},at:{...at},face,t:s.clock,life:.29});
  s.events.push({type:e.hp?'foeHit':'foeDown',id:e.id,cause,face,power,at,t:s.clock,...(combo?{combo}:{}),...(knot?{knot:true}:{}),...(linked?{linked:true}:{}),...(ambush?{ambush:true}:{}),...(hooked?{hooked:true}:{}),...(wind?{wind:true,from:{...source}}:{}),...(bank?{surface:'water',life:.74}:{})});
+ if(melee)offerAcorn(s,e,at,{combo,knot});
  if(!e.hp){
   if(e.healing){s.events.push({type:'cutBead',at:{...at},t:s.clock});e.healing=null;}
   if(bank)e.sunk=true;
@@ -379,6 +383,14 @@ export function hurtFoe(s,e,power,face=s.face,cause='sword',source=s.p){
   s.revision++;e.p=at;e.tip=null;e.shove=null;e.phase='gone';delete e.finishReturn;delete e.finishHome;
  }
  else if(breakWeave(s,e))return true;
+ // The last bat can catch a foe at the player's feet and send the
+ // acorn further. Give both actual hits a stagger. A shield, a missed
+ // swing or a charge that's already in motion still has its usual rules.
+ else if((melee&&s.melee?.bat===LAST_RETURN||cause==='acorn'&&power===2)&&
+         !e.sentry&&!e.guardian&&!e.warden&&!e.shove&&!e.hook&&!e.finishAt&&e.phase!=='strike'){
+  if(e.phase==='step')e.brake={from:at,start:s.clock};
+  e.tip=null;e.targets=[];phase(e,'stun',s.clock,1.05);
+ }
  else if(ambush&&s.dungeons&&refined(s,'shroud')){
   e.p={...at};e.tip=null;e.targets=[];phase(e,'stun',s.clock,.7);
  }

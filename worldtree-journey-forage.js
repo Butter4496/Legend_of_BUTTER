@@ -137,7 +137,10 @@ export function brushGrass(s,map,origin,face,solid,contacts,scale=1){
 // gather nearby drops, while the rope still reaches distant monster loot.
 export function sweepLoot(s,map,notify,origin,face,solid,scale){
  if(!s.dungeons)return;
- pickGold(s,map,notify,null,p=>!solid(p)&&staffReach(origin,p,face,solid,scale));
+ // A batted acorn carries its own drops visibly back to the bag. An
+ // unrelated sweep or a step onto a coin still collects it immediately.
+ const carried=s.melee?.bat&&s.acorn?.receipts;
+ pickGold(s,map,notify,null,(p,id)=>!(carried&&carried.has(id))&&!solid(p)&&staffReach(origin,p,face,solid,scale));
 }
 export function pickGold(s,map,notify,remoteId=null,reach=p=>same(p,s.p)){
  let n=0,battery=false,treats=0,hearts=0,stones=0;
@@ -153,7 +156,8 @@ export function pickGold(s,map,notify,remoteId=null,reach=p=>same(p,s.p)){
   }
  }
  for(const [id,at] of s.purse.drops){
-  const prize=prizeFor(id);if(!prize||prize.scene!==map.id||(remoteId?id!==remoteId:!reach(at)))continue;
+  const prize=prizeFor(id);if(!prize||prize.scene!==map.id)continue;
+  if(remoteId instanceof Set?!remoteId.has(id):remoteId?id!==remoteId:!reach(at,id))continue;
   if(s.purse.treats.delete(id))treats++;
   s.purse.drops.delete(id);s.purse.paid.add(id);n+=prize.gold;if(s.dungeons)stones+=id===INSPECTOR?0:2;if(id===INSPECTOR)battery=true;
  }

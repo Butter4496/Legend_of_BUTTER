@@ -19,6 +19,8 @@ import {pebble,pebblePile} from './worldtree-pebble-art.js?v=petal334';
 import {secretFloor,secretDoor,secretProp,secretUnder,secretActors,secretOver} from './worldtree-secret-art.js?v=bow343';
 import {stallGoods,shelterWeather} from './worldtree-return-art.js?v=bloom337';
 import {ropeLootPosition} from './worldtree-rope-loot.js?v=gather341';
+import {acornAir} from './worldtree-acorn-art.js?v=rally393';
+import {prizeArc} from './worldtree-acorn.js?v=rally393';
 import {bellPosition} from './worldtree-bell.js?v=bag390';
 import {knotSignal} from './worldtree-charm-art.js?v=bag390';
 import {archiveRooms} from './worldtree-archive.js?v=dungeons293';
@@ -568,7 +570,7 @@ export function renderer(canvas,art){
   }
   for(const [id,at] of s.purse.drops){
    const prize=prizeFor(id);if(prize.scene!==s.scene)continue;
-   const drawn=bellPosition(s,id,ropeLootPosition(s,id,at,p),p,quiet);
+   const drawn=prizeArc(s,id,bellPosition(s,id,ropeLootPosition(s,id,at,p),p,quiet),p,quiet);
    const fallen=s.events.findLast(event=>event.type==='foeDown'&&event.id===id),age=fallen?s.clock-fallen.t:1;
    const {hop,scale}=dropPose(age,quiet),x=(drawn.x+.5)*T,y=(drawn.y+.8)*T;
    if(scale>0)stack.push({y:drawn.y+.04,paint:()=>{
@@ -692,6 +694,7 @@ export function renderer(canvas,art){
   destinationMemory(c,s,p,quiet);
   if(s.aimFace)sightLine(c,slingSight(s,s.aimFace));
   lighting(c,s,m,p,quiet);
+  if(!options.hidePlayer)acornAir(c,s,p,quiet,foeMarks);
   if(avoided&&!options.hidePlayer)dodgeSlip(c,avoided,s.clock-avoided.t,p,quiet,{tile,offsetX,offsetY,frame:frameSpace});
   c.setTransform(1,0,0,1,0,0);
   if(s.clock<s.recoveryUntil){

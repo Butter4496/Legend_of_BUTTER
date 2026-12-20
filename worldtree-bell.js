@@ -28,7 +28,7 @@ export function advanceBell(s,map,hero,solid,notify){
  }
  let best=radius;
  for(const [id,at] of drops){
-  if(!loosePrize(id,s.scene))continue;
+  if(s.acornPull?.has(id)||!loosePrize(id,s.scene))continue;
   const d=distance(at,hero);
   if(d>best||!clear(at))continue;
   // Keep the initial toss, especially when it includes a piece of candy.

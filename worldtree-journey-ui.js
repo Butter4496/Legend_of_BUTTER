@@ -1,4 +1,5 @@
 import {pairWith,swapTarget} from './worldtree-quick-pair.js?v=swap391';
+import {canBat,sweetSpot,LAST_RETURN} from './worldtree-acorn.js?v=rally393';
 import {linkCue,returnedHit} from './worldtree-link-response.js?v=synergy392';
 import {linkPanel} from './worldtree-link-panel.js?v=links391';
 import {linkRun,linkTrial} from './worldtree-link-practice.js?v=links391';
@@ -60,7 +61,7 @@ import {bossContactPosture} from './worldtree-contact-feedback.js?v=weave339';
 import {urosBossView} from './worldtree-uros.js?v=gather341';
 import {bossWhisperId,bossWhispers} from './worldtree-boss-whispers.js?v=weave339';
 import {fieldCues} from './worldtree-field-cues.js?v=polish373';
-import {bossSound,deviceSound,linkSound} from './worldtree-sound.js?v=weave339';
+import {bossSound,deviceSound,linkSound,acornSound} from './worldtree-sound.js?v=weave339';
 import {bowMovesSlab} from './worldtree-cave.js?v=dungeons293';
 const $=id=>document.getElementById(id),cv=$('field'),book=$('book'),intro=$('intro');
 const dashCaption=$('thumbDash').querySelector('span');
@@ -493,8 +494,10 @@ function refresh(){
  const combo=s.gleam&&lightAim(s)?'빛반격':shadowTarget(s)||silk?'기습 ×2':tied?'몰아베기':pulled?'모아치기':wind?'추격':'';
  const nextHit=combo||(s.worn&&s.dungeons&&!s.relicBoss&&!s.uros?'기습 ×2':
   answering?'반격':groundRush(s)?'연계':s.melee?.pursuit&&!s.melee.hit?'추격':'');
- const chase=queuedHit&&!sliding?'예약':nextHit;
- const label=(combo||(answering?'반격':weapon==='sword'?'이프리트의 검 내려찍기':'지팡이 휘두르기'))+' · Z';
+ const volley=!nextHit&&!queuedHit&&canBat(s)?
+  !s.acorn.target?'줍기':s.acorn.beat===LAST_RETURN-1?'홈런':'튕겨':'';
+ const chase=queuedHit&&!sliding?'예약':volley||nextHit;
+ const label=(volley||combo||(answering?'반격':weapon==='sword'?'이프리트의 검 내려찍기':'지팡이 휘두르기'))+' · Z';
  set('thumbAttackHint',chase);
  for(const id of ['attack','thumbAttack']){
   const b=$(id);
@@ -502,7 +505,10 @@ function refresh(){
   describeControl(b,label);
   reflect(b.dataset,'chain',chase?'rush':'');
   reflect(b.dataset,'counter',answering?'ready':'');
-  if(answering)recoveryRim(b,s.dodge.hit+DODGE.counter-s.clock,DODGE.counter);
+  reflect(b.dataset,'volley',volley);
+  reflect(b.dataset,'sweet',volley&&sweetSpot(s.acorn,s.clock)?'on':'');
+  if(volley)recoveryRim(b,s.acorn.until-s.clock,s.acorn.until-s.acorn.opens);
+  else if(answering)recoveryRim(b,s.dodge.hit+DODGE.counter-s.clock,DODGE.counter);
   else recoveryRim(b,meleeReady(s,weapon,s.turn?.face??s.face)-s.clock,STAFF.recovery);
  }
  const slab=bowMovesSlab(s),bowCaption=slab?'돌판':'돌진';
@@ -1159,6 +1165,8 @@ function loop(now){
     else if(e.type==='chime')ropeSound('chime');
     else if(e.type==='catchReady')slingSound('ready');
     else if(e.type==='rebound'&&!e.tied)slingSound('rebound');
+    else if(e.cause==='acorn')continue;
+    else if(e.type==='acornBank'||e.type==='acornBat'||e.type==='acornReady'||e.type==='acornHit')acornSound(e.type,e.beat,e.crisp);
     else if(e.type==='lightStrike'&&e.boss&&returnedHit(s.events,e))linkSound('prism');
     else if(e.type==='ropeDrive')ropeSound('knot');
     else if(e.type==='veilPass')clothSound('turnLine');

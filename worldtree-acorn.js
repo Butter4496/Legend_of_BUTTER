@@ -1,0 +1,198 @@
+// A clean link tosses ONE acorn, even if the cut caught a whole row.
+// The player can volley it on a fresh strike. It never owns a movement
+// command, overrides an ordinary attack, or creates a second loot ledger.
+import {DIRECTIONS} from './worldtree-world.js?v=relic23';
+import {staffScale} from './worldtree-treasure-growth.js?v=weave339';
+import {STAFF,staffReach} from './worldtree-strikes.js?v=gale327';
+import {DODGE,counterReady} from './worldtree-dodge.js?v=tempo385';
+import {towards} from './worldtree-facing.js?v=turn11';
+import {firstCover,shieldFaces} from './worldtree-patrol.js?v=volley252';
+
+const reach=4.7,dist=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
+const atCell=p=>({x:Math.round(p.x),y:Math.round(p.y)});
+const ordinary=e=>!e.guardian&&!e.sentry&&!e.warden;
+const active=s=>s.dungeons&&!s.watch&&!s.gauntlet&&!s.relicBoss?.hp&&!s.uros?.hp&&s.hp>0&&
+ !s.motion?.exit&&s.clock>=s.recoveryUntil&&!(s.clock<s.secretCaughtUntil);
+const clear=(a,b,solid)=>!solid(atCell(b))&&!firstCover(a,b,solid);
+export const LAST_RETURN=3;
+const windows=[1.18,1.01,.91];
+export const catchAt=r=>r.start+(r.beat?.49:.56);
+export const sweetSpot=(r,t)=>Math.abs(t-catchAt(r))<=.135+1e-8;
+const travel=(d,crisp)=>(.115+d*.041)*(crisp?.71:1);
+function toss(s,at,id,receipts,beat=0){
+ const start=s.clock,opens=start+(beat===0?.23:.16);
+ s.acorn={scene:s.scene,from:{...at},side:s.face,last:id,receipts,beat,start,opens,until:start+windows[beat]};
+}
+
+export function offerAcorn(s,e,at,hit){
+ if(!active(s)||!ordinary(e))return;
+ const r=s.acorn;
+ if(r&&r.start===s.clock){
+  if(!e.hp)r.receipts.add(e.id);
+  return;
+ }
+ if(!hit.combo&&!hit.knot&&!s.melee?.sequence?.counter)return;
+ // Resolve a new volley only from its own blow. A returning acorn
+ // cannot multiply itself, even with a bag charm or two targets.
+ if(s.melee?.bat||r?.flight)return;
+ const receipts=new Set([e.id]);
+ for(const other of s.events)if(other.t===s.clock&&other.type==='foeDown')receipts.add(other.id);
+ toss(s,at,e.id,receipts);
+}
+
+function targetable(e,time){
+ return ordinary(e)&&e.hp>0&&!e.hook&&!e.finishAt&&!e.finishReturn&&
+  (!e.shove||e.phase==='stun')&&!(time<e.hurtUntil);
+}
+function choose(s,r,hero,solid,loc){
+ const [dx,dy]=DIRECTIONS[s.face];
+ let best,low=Infinity;
+ for(const e of s.foes){
+  if(!e.hp)continue;
+  const q=loc(e,s.clock),d=dist(q,hero);
+  // While the nut is returning, count the wind-up still to come. A
+  // just-struck foe will be vulnerable again by the next actual arrival.
+  const impact=s.clock+travel(d,r.crisp)+(r.wind==null?STAFF.wind:0);
+  if(d>reach||!targetable(e,impact)||!clear(hero,q,solid)||shieldFaces(e,towards(q.x-hero.x,q.y-hero.y)))continue;
+  // A wind-up in reach takes priority. Favour the player's lane and
+  // a fresh body over batting the same creature three times.
+  const along=((q.x-hero.x)*dx+(q.y-hero.y)*dy)/Math.max(d,.1);
+  const locked=r.target===e.id&&(r.face===s.face||r.press!=null);
+  // A walking foe can still step into the live staff after its first
+  // frame. Send the acorn past that near contact when another lane is open.
+  const swing=s.melee;
+  const close=swing?.bat&&swing.weapon==='staff'&&e.phase==='step'&&
+   staffReach(hero,loc(e,swing.start+STAFF.active),swing.face,solid,staffScale(s));
+  const score=(close?12:0)+d-along*1.32+(r.last===e.id?1.7:0)-(e.phase==='wind'?1.65:0)-(locked?.86:0);
+  if(score<low){low=score;best=e;}
+ }
+ return best;
+}
+
+export function canBat(s){
+ const r=s.acorn;
+ return !!(r&&r.scene===s.scene&&!r.flight&&r.wind==null&&r.press==null&&
+  s.clock+1e-8>=r.opens&&s.clock<=r.until&&active(s)&&
+  !counterReady(s)&&!(s.dodge&&s.clock-s.dodge.start<DODGE.landing)&&
+  !s.hook&&!s.worn&&!s.focus&&!s.finisher&&!s.glide&&!s.leap&&!s.tether&&
+  !s.motion?.dash&&!s.dashLeft&&!s.buffer&&!s.lastMelee?.follow&&
+  !s.veilRush&&!s.gleam&&!s.thread&&!(s.gathered?.until>s.clock)&&
+  (!s.melee||s.melee.hit)&&s.attackReady<=s.clock+.20);
+}
+
+// Called only for a fresh attack press, never the auto-repeat beat. A
+// buffered moving sword must still arrive at its normal contact frame.
+export function prepareBat(s){
+ const r=s.acorn;
+ if(!r||r.press==null||r.wind!=null||r.flight)return;
+ if(s.clock-r.press>.28||s.melee.sequence.counter||s.melee.linkTargets){
+  r.press=null;return;
+ }
+ s.melee.bat=r.beat+1;r.wind=s.melee.start;
+ // Grade the tap itself, not the beginning of a buffered swing.
+ r.crisp=sweetSpot(r,r.press);
+}
+function availableDrop(s,id,hero,solid){
+ const at=s.purse.drops.get(id);
+ return at&&!s.acornPull?.has(id)&&s.bellPull?.id!==id&&s.lootRope?.id!==id&&
+  dist(hero,at)<=reach+.6&&clear(hero,at,solid);
+}
+function pullPrizes(s,r,hero,solid){
+ for(const id of r.receipts){
+  if(!availableDrop(s,id,hero,solid))continue;
+  const at=s.purse.drops.get(id);
+  const pulls=s.acornPull??=new Map();
+  // Drops caught on one swing reach the bag together, in one payment.
+  pulls.set(id,{at,scene:s.scene,start:s.clock,duration:.32});
+ }
+}
+function burst(s,r,at,kind,face){
+ s.events.push({type:kind,at:{...at},face,beat:r.beat,crisp:r.crisp,t:s.clock,life:.32});
+}
+
+export function batAcorn(s,hero,solid,loc){
+ const r=s.acorn,m=s.melee;
+ if(!m?.bat||!r||r.wind!==m.start||r.flight||!active(s))return;
+ // The underlying swing lands first. A defeated target is removed before
+ // aiming, so a close cut and a ranged volley can be played in one beat.
+ for(const e of s.events)if(e.t===s.clock&&e.type==='foeDown')r.receipts.add(e.id);
+ const target=choose(s,r,hero,solid,loc);
+ const [dx,dy]=DIRECTIONS[m.face];
+ const edge={x:hero.x+dx*.58,y:hero.y+dy*.58};
+ const from=clear(hero,edge,solid)?edge:hero;
+ r.beat++;
+ pullPrizes(s,r,hero,solid);
+ if(!target){burst(s,r,from,'acornBank',m.face);s.acorn=null;return;}
+ const to=loc(target,s.clock),duration=travel(dist(to,hero),r.crisp);
+ r.flight={from:{...from},to:{...to},id:target.id,start:s.clock,end:s.clock+duration,origin:{...hero}};
+ burst(s,r,from,'acornBat',m.face);
+}
+
+export function acornBeat(s){
+ const f=s.acorn?.flight;
+ return f&&f.end>s.clock+1e-8?f.end-s.clock:Infinity;
+}
+
+export function advanceAcorn(s,hero,solid,loc,hurt,collect){
+ const pulls=s.acornPull;
+ if(pulls){
+  let due;
+  for(const [id,p]of pulls){
+   if(p.scene!==s.scene||s.purse.drops.get(id)!==p.at||!active(s)||s.lootRope?.id===id||
+     dist(hero,p.at)>reach+1.6||!clear(hero,p.at,solid))pulls.delete(id);
+   else if(s.clock+1e-8>=p.start+p.duration){pulls.delete(id);(due??=new Set()).add(id);}
+  }
+  if(due)collect(due);
+  if(!pulls.size)s.acornPull=null;
+ }
+ const r=s.acorn;if(!r)return;
+ if(!active(s)||r.scene!==s.scene||s.events.some(e=>e.type==='hurt'&&e.t>=r.start)){
+  s.acorn=null;return;
+ }
+ const f=r.flight;
+ if(!f){
+  if(r.wind!=null&&(!s.melee?.bat||r.wind!==s.melee.start)){s.acorn=null;return;}
+  if(r.press!=null&&r.wind==null&&s.clock-r.press>.28)r.press=null;
+  if(r.press==null&&s.clock>r.until){s.acorn=null;return;}
+  if(r.wind==null&&(dist(hero,r.from)>reach+1||!clear(hero,r.from,solid))){s.acorn=null;return;}
+  if(r.press==null){
+   r.target=choose(s,r,hero,solid,loc)?.id;r.face=s.face;
+   // A bell, a preceding sweep or the player can reach the last coin
+   // first. Don't call for an empty swing if nothing remains.
+   if(!r.target&&s.clock>=r.opens&&![...r.receipts].some(id=>availableDrop(s,id,hero,solid))){
+    s.acorn=null;return;
+   }
+  }
+  if(!r.chimed&&canBat(s)){
+   r.chimed=true;
+   s.events.push({type:'acornReady',beat:r.beat+1,at:{...hero},t:s.clock,life:.18});
+  }
+  return;
+ }
+ const target=s.foes.find(e=>e.id===f.id);
+ if(!target?.hp){s.acorn=null;return;}
+ const to=loc(target,s.clock);
+ if(dist(f.origin,to)>reach+.64||!clear(f.origin,to,solid)||!clear(f.from,to,solid)){
+  s.acorn=null;return;
+ }
+ f.to={...to};
+ if(s.clock+1e-8<f.end)return;
+ s.acorn=null;
+ if(!targetable(target,s.clock))return;
+ const before=target.hp,face=towards(to.x-f.origin.x,to.y-f.origin.y);
+ hurt(s,target,r.beat===LAST_RETURN?2:1,face,'acorn',f.origin);
+ if(target.hp>=before)return;
+ burst(s,r,to,'acornHit',face);
+ r.receipts.add(target.id);
+ pullPrizes(s,r,hero,solid);
+ if(r.beat<LAST_RETURN&&dist(hero,to)<=reach+.5&&clear(hero,to,solid)&&
+    (target.hp||choose(s,r,hero,solid,loc)))toss(s,to,target.id,r.receipts,r.beat);
+}
+
+export function prizeArc(s,id,at,hero,quiet){
+ const p=s.acornPull?.get(id);
+ if(!p||p.at!==at||p.scene!==s.scene)return at;
+ const u=Math.min(1,Math.max(0,(s.clock-p.start)/p.duration)),k=u*u*(3-2*u);
+ return {x:at.x+(hero.x-at.x)*k,y:at.y+(hero.y-at.y)*k,
+  lift:quiet?0:Math.sin(Math.PI*u)*14+u*12};
+}

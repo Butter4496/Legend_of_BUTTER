@@ -1,0 +1,154 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {game,loadCampaign,progress,tick,pressAttack,quickBow,use,previousTreasure} from '../worldtree-journey.js';
+import {enterField,foePosition,hurtFoe} from '../worldtree-journey-combat.js';
+import {linkRun,linkTrial} from '../worldtree-link-practice.js';
+import {advanceAcorn,canBat,catchAt,offerAcorn,sweetSpot,prizeArc} from '../worldtree-acorn.js';
+import {dodge} from '../worldtree-dodge.js';
+import {pickGold} from '../worldtree-journey-forage.js';
+import {SCENES} from '../worldtree-journey-world.js';
+
+const frames=[1/120,1/60,1/30,.07,.12];
+function play(id='wind',dt=1/60){
+ const l=linkTrial('link-'+id),s=linkRun(l),all=new Set();
+ function pass(seconds,hold=false){
+  while(seconds>1e-8){
+   const step=Math.min(dt,seconds);seconds-=step;
+   tick(s,step,null,hold);
+   for(const e of s.events)all.add(e);
+  }
+ }
+ function tap(k){return ({X:use,C:previousTreasure,Z:s=>pressAttack(s,true),V:quickBow})[k](s);}
+ function open(keys=l.keys){
+  pass(.15);
+  for(const key of keys){tap(key);pass(.15);}
+ }
+ const events=type=>[...all].filter(e=>e.type===type);
+ function until(check){
+  const end=s.clock+2;
+  while(s.clock<end&&!check())pass(dt);
+  assert.ok(check(),id+' stalled at '+s.clock);
+ }
+ function bat(beat,offset=0){
+  until(()=>canBat(s)&&s.acorn.beat===beat-1);
+  pass(catchAt(s.acorn)+offset-s.clock);
+  assert.ok(canBat(s));assert.ok(tap('Z'));
+  until(()=>events('acornHit').some(e=>e.beat===beat));
+ }
+ return {s,pass,tap,events,open,bat,until,all};
+}
+
+test('fresh attacks volley on three real contacts, with a finite home run and no free damage',()=>{
+ for(const dt of frames)for(const offset of [0,-.145,.22]){
+  const f=play('wind',dt),{s,open,bat,events,pass}=f;
+  open();
+  for(let n=1;n<=3;n++)bat(n,offset);
+  assert.equal(s.acorn,null);
+  assert.deepEqual(events('acornReady').map(e=>e.beat),[1,2,3]);
+  const hits=events('acornHit'),swings=events('acornBat');
+  assert.deepEqual(hits.map(e=>e.crisp),Array(3).fill(offset===0));
+  const spent=[...f.all].filter(e=>e.cause==='acorn');
+  assert.deepEqual(spent.map(e=>e.power),[1,1,2]);
+  assert.equal(swings.length,3);
+  for(const [i,hit]of hits.entries()){
+   assert.equal(swings[i].t,events('staffSwing')[i+1].t);
+   assert.ok(hit.t>swings[i].t);assert.equal(spent[i].t,hit.t);
+   assert.deepEqual(hit.at,spent[i].at);
+  }
+  pass(.5);assert.equal(events('acornHit').length,3);
+ }
+});
+
+test('sweet spot rewards the input frame with a faster, flatter return and respects the same damage',()=>{
+ function send(offset){
+  const f=play();f.open();f.bat(1,offset);
+  return f.events('acornHit')[0].t-f.events('acornBat')[0].t;
+ }
+ assert.ok(send(0)<send(.2)*.8);
+ for(const beat of [0,1,2]){
+  const r={beat,start:7},c=catchAt(r);
+  assert.ok(sweetSpot(r,c-.135)&&sweetSpot(r,c+.135));
+  assert.ok(!sweetSpot(r,c-.136)&&!sweetSpot(r,c+.136));
+ }
+});
+
+test('holding attack, whiffing, a late tap and a cancelled wind-up do not launch a volley',()=>{
+ for(const hold of [false,true]){
+  const f=play();f.open();f.pass(1.8,hold);
+  assert.ok(!f.s.acorn);f.tap('Z');f.pass(.45);
+  assert.equal(f.events('acornBat').length,0);assert.equal(f.events('acornHit').length,0);
+  assert.equal(f.events('acornReady').length,1);
+ }
+ const f=play();f.tap('Z');f.pass(.7);assert.ok(!f.s.acorn);
+ const a=play();a.open();a.until(()=>canBat(a.s));a.pass(.22);
+ assert.ok(a.tap('Z'));a.pass(.045);assert.ok(dodge(a.s));a.pass(.22);
+ assert.ok(!a.s.acorn);assert.equal(a.events('acornBat').length,0);
+});
+
+test('a banked row pays a single existing loot bundle and reloads safely on either side of payment',()=>{
+ const f=play('silk'),{s,pass,tap,events}=f;
+ f.open('XCXVZ');f.until(()=>canBat(s));
+ assert.equal(s.purse.drops.size,2);assert.equal(events('acornReady').length,1);
+ pass(.35);tap('Z');pass(.25);
+ assert.equal(events('acornBank').length,1);assert.equal(s.acornPull.size,2);
+ const [id,at]=s.purse.drops.entries().next().value;
+ assert.notDeepEqual(prizeArc(s,id,at,s.p,false),at);
+ assert.equal(prizeArc(s,id,at,s.p,true).lift,0);assert.equal(s.purse.gold,0);
+ const saved=progress(s),load=loadCampaign(saved);
+ assert.ok(!load.acorn&&!load.acornPull);
+ assert.deepEqual(saved,progress(load));assert.equal(load.purse.drops.size,2);
+ pass(.65);assert.equal(s.purse.gold,3);assert.equal(s.purse.drops.size,0);
+ assert.deepEqual(events('coin').map(e=>e.gold),[3]);
+ assert.deepEqual(progress(loadCampaign(progress(s))),progress(s));
+});
+
+test('rope, a prior pickup and a new room may cancel an in-flight payout without losing or duplicating it',()=>{
+ const f=play('silk'),{s,pass,tap}=f;
+ f.open('XCXVZ');f.until(()=>canBat(s));pass(.28);tap('Z');pass(.18);
+ const [one,two]=[...s.acornPull.keys()];
+ pickGold(s,SCENES[s.scene],()=>{},one);
+ s.lootRope={id:two};
+ advanceAcorn(s,s.p,()=>false,foePosition,hurtFoe,()=>assert.fail('double collection'));
+ assert.ok(!s.acornPull);assert.ok(s.purse.drops.has(two));assert.ok(s.purse.paid.has(one));
+ delete s.lootRope;pickGold(s,SCENES[s.scene],()=>{},two);pass(.5);assert.equal(s.purse.gold,3);
+ const a=play();a.open();a.until(()=>canBat(a.s));a.tap('Z');a.pass(.20);
+ assert.ok(a.s.acorn.flight);enterField(a.s);
+ assert.ok(!a.s.acorn&&!a.s.acornPull);
+});
+
+test('armour, corners, new cover and an interrupted return cannot be bypassed by homing',()=>{
+ for(const reason of ['wall','corner','guard','immune','hurt','out','guardian','sentry','warden']){
+  const f=play(),{s,pass,tap}=f;f.open();f.until(()=>canBat(s));pass(.24);tap('Z');pass(.14);
+  const flight=s.acorn.flight,target=s.foes.find(e=>e.id===flight.id),before=target.hp;
+  const a=flight.origin;
+  let solid=()=>false;
+  if(reason==='wall')solid=p=>p.y===a.y+1;
+  else if(reason==='corner'){
+   target.p={x:a.x+2,y:a.y+2};
+   solid=p=>p.x===a.x+1&&p.y===a.y;
+  }else if(reason==='guard'){target.kind='guard';target.phase='wind';target.face='up';}
+  else if(reason==='immune')target.hurtUntil=flight.end+.1;
+  else if(reason==='hurt')s.events.push({type:'hurt',t:s.clock});
+  else if(reason==='out')target.p={x:18,y:9};
+  else target[reason]=true;
+  s.clock=flight.end;
+  advanceAcorn(s,s.p,solid,foePosition,hurtFoe,()=>{});
+  assert.ok(!s.acorn,reason);assert.equal(target.hp,before,reason);
+  assert.ok(!s.events.some(e=>e.type==='acornHit'),reason);
+ }
+});
+
+test('ordinary melee, protected actors, challenge runs, bosses and legacy games do not give out acorns',()=>{
+ const s=linkRun(linkTrial('link-wind')),e=s.foes[0];
+ offerAcorn(s,e,e.p,{});assert.ok(!s.acorn);
+ for(const flag of ['sentry','guardian','warden']){
+  offerAcorn(s,{...e,[flag]:true},e.p,{combo:'wind'});assert.ok(!s.acorn);
+ }
+ for(const fake of [{watch:{}},{gauntlet:{}},{relicBoss:{hp:3}},{uros:{hp:2}},{hp:0},{motion:{exit:true}},{dungeons:null}]){
+  const other={...s,...fake};offerAcorn(other,e,e.p,{combo:'wind'});assert.ok(!other.acorn);
+ }
+ for(const source of [{knot:true},{combo:'silk'},{combo:'reel'},{combo:'drive'},{combo:'light'},{combo:'shade'}]){
+  const copy={...s};offerAcorn(copy,e,e.p,source);assert.ok(copy.acorn);
+ }
+ const legacy=game();assert.ok(!canBat(legacy));
+});

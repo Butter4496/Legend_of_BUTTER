@@ -72,6 +72,26 @@ export function foeSound(kind){
   if(pitch)tone(pitch,pitch*.53,.067,.085,kind===7||kind===10?'triangle':'sine');
  }
 }
+export function acornSound(type,beat,crisp){
+ if(!canPlay())return;
+ const pitch=[587,740,880][beat-1];
+ if(type==='acornReady'){
+  tone(pitch,pitch*1.002,.043,.121,'sine');
+  tone(pitch*2,pitch*2,.014,.064,'sine');return;
+ }
+ if(type==='acornHit'){
+  tone(beat===3?182:217,60,.13,.094,'triangle');
+  tone(pitch*1.5,pitch*1.38,.058,.108,'sine');
+  if(beat===3)tone(1760,1760,.048,.25,'sine',.045);
+  return;
+ }
+ // A hollow wooden pop at the bat. A shorter upward turn for the catch.
+ brush(2500,640,.123,.054);
+ tone(455,182,.135,.087,'triangle');
+ tone(pitch,pitch*1.02,.086,.132,'sine',.008);
+ if(crisp)tone(pitch*2,pitch*2.02,.056,.159,'sine',.012);
+ if(type==='acornBank')tone(pitch*1.5,pitch*1.5,.056,.156,'sine',.058);
+}
 // One dry attack and one tail. The catch and the cut share the same
 // material; the folded rush opens from the low cord into the two notes
 // of the wind. A boss supplies its own impact underneath the lens.

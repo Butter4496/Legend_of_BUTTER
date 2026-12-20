@@ -348,3 +348,23 @@ main .hud :is(#previousGear,#use)[data-lined=ready],main .touch #thumbUse[data-l
  #linkDrill[data-combined=true] #linkSteps kbd+kbd {margin-left:3px}
  #linkDrill[data-combined=true] #linkSteps kbd+kbd::before {display:none}
 }
+
+/* The return lives on the existing attack target, under the same thumb. */
+.hud #attack[data-volley="튕겨"],.touch .thumb #thumbAttack[data-volley="튕겨"] {
+ --ink:#558873;background:linear-gradient(#efffac,#82e0b8);
+}
+.hud #attack[data-volley="홈런"],.touch .thumb #thumbAttack[data-volley="홈런"] {
+ --ink:#9e4c2d;background:linear-gradient(#ffda81,#ff9660);
+}
+.hud #attack[data-volley="줍기"],.touch .thumb #thumbAttack[data-volley="줍기"],
+.hud #attack[data-sweet=on],.touch .thumb #thumbAttack[data-sweet=on] {
+ background:linear-gradient(#fffdd2,#ffca53);--ink:#ae6430;
+}
+.touch .thumb #thumbAttack[data-volley]:not([data-volley=""]) #thumbAttackHint {
+ color:#58302a;font-size:19px;
+}
+.hud #attack[data-volley]:not([data-volley=""]) canvas {visibility:hidden}
+.hud #attack[data-volley]:not([data-volley=""])::before {
+ content:attr(data-volley);position:absolute;inset:0 0 6px;display:grid;place-items:center;
+ color:#5a3624;font:15px/1 pop,sans-serif;
+}

@@ -1,3 +1,4 @@
+import {canBat,prepareBat,batAcorn,advanceAcorn,acornBeat} from './worldtree-acorn.js?v=rally393';
 import {foeInvulnerable} from './worldtree-foe-hurt.js?v=combat201';
 import {DODGE,dodgeContact,counterReady} from './worldtree-dodge.js?v=tempo385';
 import {fieldNote,clockNote} from './worldtree-field-notes.js?v=journal367';
@@ -1096,7 +1097,11 @@ export function pressAttack(s,assist=false){
   return true;
  }
  if(assist&&!switching)faceThreat(s,weapon);
- return attack(s,weapon,true);
+ const ready=!switching&&canBat(s);
+ if(ready)s.acorn.press=s.clock;
+ const accepted=attack(s,weapon,true);
+ if(!accepted&&ready)s.acorn.press=null;
+ return accepted;
 }
 // Only on a fresh neutral press after letting go of movement. The swing
 // still starts here and must connect at the normal, later contact time.
@@ -1128,7 +1133,17 @@ function faceThreat(s,weapon){
   if(found&&found!==face)return;
   found=face;
  }
- if(found){s.face=found;s.revision++;}
+ // With a free swing, turn towards the sprout. A reachable melee
+ // contact, a deliberate direction and any nearby device still win.
+ if(!found&&canBat(s)&&s.acorn.target){
+  const e=s.foes.find(e=>e.id===s.acorn.target&&e.hp);
+  if(e){
+   const q=foePosition(e,s.clock),f=towards(q.x-s.p.x,q.y-s.p.y,s.face);
+   const next=shift(s.p,...DIRECTIONS[f]);
+   if(!propAt(map,next)&&!solid(next))found=f;
+  }
+ }
+ if(found&&found!==s.face){s.face=found;s.revision++;}
 }
 export function attack(s,weapon=primaryWeapon(s),answer=false){
  forgetContext(s);
@@ -1219,6 +1234,7 @@ function startMelee(s,weapon,face,linkTargets=null){
   s.clock-previous.start<=STAFF.recovery+.14&&s.clock>=previous.start+STAFF.recovery-1e-8;
  sequence.beat=repeated?(previous.beat+1)%3:0;
  s.attackReady=s.clock+STAFF.recovery;s.melee={weapon,face,start:s.clock,hit:false,contacts:new Set(),bossContact:false,sequence,...(linkTargets?{linkTargets}:{})};
+ if(s.acorn)prepareBat(s);
  if(s.gleam){s.melee.light=s.gleam;s.gleam=null;}
  event(s,weapon==='sword'?'swordWind':'staffWind',{at:{...position(s)},face,life:STAFF.duration});
 }
@@ -1298,6 +1314,13 @@ function advanceStaff(s){
  }
  if(s.clock+1e-8>=swing.start+STAFF.recovery)s.melee=null;
 }
+function advanceBat(s){
+ const m=s.melee;
+ advanceStaff(s);
+ if(m?.hit&&m.bat&&s.acorn?.wind===m.start&&!s.acorn.flight){
+  batAcorn(s,position(s),p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p),foePosition);
+ }
+}
 function recover(s){
  interruptFinisher(s);
  const from={...position(s)};
@@ -1341,7 +1364,7 @@ function advanceClock(s,dt){
  if(archiveRooms.has(s.scene))archiveTime(s,SCENES[s.scene],position(s),cue,harm);
  interceptArchive(s,shot,before,archive);
  advanceHook(s,p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p),foePosition);
- advanceStaff(s);
+ advanceBat(s);
  if((s.relicBoss??s.uros)?.hitAt===s.clock)rewardCounter(s);
  advanceRelicRoom(s,SCENES[s.scene],position(s),cue,harm);
  settleBossContact(s,SCENES[s.scene],fromHero,beforeBoss,position(s),cue,harm,p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p));
@@ -1349,6 +1372,8 @@ function advanceClock(s,dt){
  {
   const cursor=s.events.length,projectile=p=>projectileBlocked(s,p);
   advanceField(s,before,position(s),p=>blocked(s,p),()=>resolveLethal(s),fromHero,p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p),{projectile,surface:dashSurface,droneSight:p=>projectile(p)||!!doorAt(SCENES[s.scene],p)});
+  if(s.acorn||s.acornPull)advanceAcorn(s,position(s),p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p),foePosition,hurtFoe,
+   ids=>pickGold(s,SCENES[s.scene],s.messageUntil>s.clock?()=>{}:cue,ids));
   if(!s.motion&&s.purse.drops.size)pickGold(s,SCENES[s.scene],cue);
   for(let i=cursor;i<s.events.length;i++){
    const e=s.events[i];
@@ -1384,7 +1409,7 @@ function nextCombatBeat(s,repeat){
  // Split a long display frame at the end of the dodge window, before
  // resolving the next swept body contact.
  const end=s.dodge?s.dodge.start+DODGE.window:0;
- return Math.min(meleeBeat(s),input>s.clock+1e-8?input-s.clock:Infinity,end>s.clock+1e-8?end-s.clock:Infinity);
+ return Math.min(meleeBeat(s),acornBeat(s),input>s.clock+1e-8?input-s.clock:Infinity,end>s.clock+1e-8?end-s.clock:Infinity);
 }
 function combatInput(s,repeat){
  if(s.buffer?.combat){

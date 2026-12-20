@@ -1,0 +1,119 @@
+import {canBat,catchAt,sweetSpot,LAST_RETURN} from './worldtree-acorn.js?v=rally393';
+import {DIRECTIONS} from './worldtree-world.js?v=relic23';
+import {unit,out,oval,wash,honey,mint,ember,glint} from './worldtree-effect-ink.js?v=ink368';
+
+// World pixels. The seed, its two leaves and the little target sprout
+// use the same ink on a dark floor and in the orchard.
+const edge='#713d40',cream='#fff2bd',colors=[mint,honey,ember];
+const mix=(a,b,u)=>a+(b-a)*u;
+function leaf(c,x,y,angle,k=1,pal=mint){
+ c.save();c.translate(x,y);c.rotate(angle);c.scale(k,k);
+ c.beginPath();c.moveTo(0,0);
+ c.bezierCurveTo(.8,-4.4,3.9,-4.1,8,-3.7);
+ c.quadraticCurveTo(6.5,2.2,0,0);wash(c,pal[1],pal[0],.86);
+ c.beginPath();c.moveTo(1,-.5);c.lineTo(5,-2.4);wash(c,null,pal[2],.86);c.restore();
+}
+export function nut(c,x,y,angle,size=1,beat=0){
+ const gold=beat<2;
+ c.save();c.translate(x,y);c.rotate(angle);c.scale(size,size);
+ c.beginPath();c.moveTo(-5.9,-2.1);
+ c.bezierCurveTo(-6.3,3.1,-3.7,5,0,6.7);
+ c.bezierCurveTo(4.3,4.6,6.4,2.5,5.9,-2.1);
+ c.closePath();wash(c,gold?'#e78440':'#e65c48',edge,1.08);
+ oval(c,-.9,.1,4.2,4.4,gold?'#ffca64':'#ff9264');
+ oval(c,-2.65,.9,1.14,1.52,cream,null,0,.46);
+ c.beginPath();c.moveTo(-.45,-6);c.quadraticCurveTo(-.4,-8.3,2.2,-9.2);
+ wash(c,null,edge,1.7);leaf(c,0,-6.45,-.35,.91);
+ c.beginPath();c.moveTo(-6.8,-1.3);
+ c.bezierCurveTo(-7,-8.6,6.7,-8.9,6.8,-1.3);
+ c.quadraticCurveTo(6.6,.26,5.6,-.08);c.quadraticCurveTo(0,-2.5,-5.7,.08);
+ c.quadraticCurveTo(-6.9,.44,-6.8,-1.3);
+ wash(c,gold?'#ac6543':'#a54340',edge,1);
+ c.beginPath();c.moveTo(-5,-3.35);c.quadraticCurveTo(-2,-6.1,2.15,-4.85);
+ wash(c,null,'#ffcc82',1.12);
+ oval(c,4.07,-3.43,.73,.68,'#ffe4a4');c.restore();
+}
+const point=p=>[(p.x+.5)*32,(p.y+.88)*32-16];
+function stroke(c,x,y,a,b,r,pal){
+ const d=Math.hypot(x-a,y-b);if(d<2)return;
+ c.save();c.translate(a,b);c.rotate(Math.atan2(y-b,x-a));
+ c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(d*.47,-.6*r,d,-r);
+ c.lineTo(d,r);c.quadraticCurveTo(d*.48,.13*r,0,0);
+ wash(c,pal[1],pal[0],.72);
+ c.beginPath();c.moveTo(d*.35,0);c.lineTo(d,-r*.24);wash(c,pal[2],pal[2],1.32);
+ c.restore();
+}
+function outbound(c,f,t,beat,quiet,crisp){
+ const [ax,ay]=point(f.from),[bx,by]=point(f.to),u=unit((t-f.start)/(f.end-f.start));
+ const h=quiet?0:Math.min(crisp?3:12,Math.hypot(ax-bx,ay-by)*.15);
+ const path=v=>[mix(ax,bx,v),mix(ay,by,v)-h*4*v*(1-v)];
+ const [x,y]=path(u),pal=colors[beat-1];
+ if(!quiet)stroke(c,x,y,...path(unit(u-(crisp?.57:.32))),2.4+beat*.54,pal);
+ if(crisp)glint(c,x-6,y-5,5,honey,-.24);
+ nut(c,x,y,quiet?0:Math.atan2(by-ay,bx-ax)+u*3.9,beat===LAST_RETURN?1.22:.95,beat-1);
+}
+function catchPoint(hero,face){
+ const [x,y]=point(hero),[dx,dy]=DIRECTIONS[face];
+ return [x+dx*22+(dy?(dy>0?-17:23):0),y+dy*17+(dy<0?-4:0)];
+}
+function waiting(c,s,r,hero,quiet){
+ const age=s.clock-r.start,held=r.wind!=null,primed=r.press!=null;
+ const take=held?unit((s.clock-r.wind)/.12):0;
+ const [a,b]=point(r.from),face=held?s.melee?.face??s.face:s.face;
+ const [u,v]=catchPoint(hero,r.side),[dx,dy]=DIRECTIONS[face];
+ const x0=(hero.x+.5)*32+dx*18.56,y0=(hero.y+.88)*32+dy*18.56-16;
+ // First drop to the bat, then one small hop before it slips away.
+ const center=catchAt(r),t=unit((age-.06)/(center-r.start-.06)),j=unit((s.clock-center)/(r.until-center));
+ const k=t*(2-t);
+ const hop=quiet?0:Math.sin(Math.PI*t)*(r.beat?19:24)+j*(1-j)*22;
+ const fall=primed?0:unit((s.clock-r.until+.15)/.15);
+ const x=mix(mix(a,u,k),x0,take),y=mix(mix(b,v,k)-hop,y0,take)+fall*fall*12;
+ const pal=colors[r.beat],ready=canBat(s);
+ c.save();c.globalAlpha*=out((age-.045)/.11)*(1-fall);
+ const theta=-.18+(quiet?0:Math.sin(5*t)*.65-.1*Math.sin(j*6));
+ const crisp=ready&&sweetSpot(r,s.clock);
+ if(ready){
+  const left=unit((r.until-s.clock)/(r.until-r.opens)),rim=10+(quiet?0:1.5*left);
+  c.beginPath();c.arc(x,y,rim,-Math.PI*.5,Math.PI*(2*left-.5));
+  wash(c,null,pal[0],2.7);wash(c,null,pal[2],1.34);
+  if(crisp)oval(c,x,y,9.4,9.4,'#ffec99','#fff9de',1.25);
+  if(r.beat===2){
+   leaf(c,x+8,y,-.58,1,ember);leaf(c,x-8,y,-1.77,1,ember);
+  }
+ }
+ nut(c,x,y,theta,1+(.06*r.beat),r.beat);
+ if(crisp)glint(c,x-7.5,y-7,5.4,honey,-.14);
+ c.restore();
+}
+export function acornAir(c,s,p,quiet,marks){
+ const r=s.acorn;
+ if(r?.scene===s.scene){
+  if(r.flight)outbound(c,r.flight,s.clock,r.beat,quiet,r.crisp);
+  else{
+   if(r.target&&canBat(s)){
+    const body=marks.find(m=>m.e.id===r.target);
+    if(body){
+     const [x,y]=point(body.where);
+     leaf(c,x+5,y+14,.04,.87,colors[r.beat]);
+     leaf(c,x+5,y+14,-1.82,.77,colors[r.beat]);
+    }
+   }
+   waiting(c,s,r,p,quiet);
+  }
+ }
+ for(const ev of s.events){
+  const hit=ev.type==='acornHit',bank=ev.type==='acornBank';
+  if(!hit&&!bank&&ev.type!=='acornBat')continue;
+  const t=(s.clock-ev.t)/ev.life;if(t<0||t>=1)continue;
+  const [x,y]=point(ev.at),pal=colors[ev.beat-1];
+  const k=quiet?.62:out(t),w=bank?15:ev.beat===3?18:12;
+  c.save();c.globalAlpha*=unit((1-t)*1.6);
+  if(!hit)glint(c,x,y,bank?10:7,pal,-.24);
+  for(const sign of [-1,1]){
+   const r=6+k*w;
+   leaf(c,x+sign*r*.74,y-r*.7+(quiet?0:t*t*8),sign>0?-.62:-1.7,hit?.97:.84,pal);
+   if((bank||ev.crisp||ev.beat===3)&&!quiet)glint(c,x-sign*r,y+r*.39,3.4,pal,.16);
+  }
+  c.restore();
+ }
+}
