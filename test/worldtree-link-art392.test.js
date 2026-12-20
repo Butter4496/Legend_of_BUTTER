@@ -8,6 +8,10 @@ import {gatherUnder,lineInHand} from '../worldtree-witch-art.js';
 import {foeImpact} from '../worldtree-impact-art.js';
 import {actionStroke} from '../worldtree-action-motion.js';
 import {STAFF} from '../worldtree-strikes.js';
+import {cloakWake,veilUnder,flankMark,carriedWind} from '../worldtree-link-air.js';
+import {carriedLight,strikeLight} from '../worldtree-crown-fx.js';
+import {bossPoint} from '../worldtree-boss-impact-art.js';
+import {linkCue,returnedHit} from '../worldtree-link-response.js';
 
 function ink(draw){
  const ops=[],stack=[];
@@ -96,4 +100,71 @@ test('the rising return and braced cut plant the weapon on contact in all direct
    }
   }
  }
+});
+
+test('each confirmed technique has its own silhouette even with motion reduced',()=>{
+ const at={x:3,y:4},from={x:3,y:7};
+ for(const quiet of [true,false])for(const face of ['left','right','down','up']){
+  const ordinary={type:'foeHit',face,t:1,at,from,power:1,cause:'sword'};
+  const results=new Set();
+  for(const combo of [null,'wind','drive','silk','windKnot','shade','reel']){
+   const e={...ordinary,combo:combo==='windKnot'?'silk':combo,wind:combo==='wind',linked:combo==='windKnot'};
+   const render=age=>ink(c=>foeImpact(c,e,age,quiet,[]));
+   const frame=render(0);
+   assert.ok(frame.length);assert.deepEqual(render(-.002),[]);assert.deepEqual(render(.24),[]);
+   results.add(JSON.stringify(frame));
+   assert.deepEqual(render(0),frame,'hit stop is stable');
+  }
+  assert.equal(results.size,7);
+ }
+});
+test('crossing the guard and launching a foe leave different short wakes tied to their actual bodies',()=>{
+ const s=room('shade'),wind=room('wind'),effects=new Set();
+ play(s,'XVZ',()=>{
+  const pass=s.events.find(e=>e.type==='veilPass');
+  if(!pass)return;
+  for(const quiet of [false,true]){
+   const a=ink(c=>veilUnder(c,pass,position(s),s.clock-pass.t,quiet));
+   if(a.length)effects.add('slip');
+   assert.equal(ink(c=>veilUnder(c,pass,position(s),pass.life,quiet)).length,0);
+   assert.ok(ink(c=>cloakWake(c,16,22,s.face,.42,quiet)).length);
+   assert.ok(ink(c=>flankMark(c,32,40,s.face,.14,quiet)).length);
+  }
+ });
+ play(wind,'VZ',()=>{
+  for(const e of wind.foes){
+   const at=foePosition(e,wind.clock),ops=ink(c=>carriedWind(c,e,at,wind.clock,false));
+   if(!ops.length)continue;
+   assert.equal(e.phase,'tumble');
+   const center=ops.find(op=>op[0]==='translate');
+   assert.equal(center[1],(at.x+.5)*32);
+   assert.deepEqual(ink(c=>carriedWind(c,{...e,shove:{...e.shove,tied:{}}},at,wind.clock,false)),[]);
+   effects.add('launch');
+  }
+ });
+ assert.deepEqual([...effects],['slip','launch']);
+});
+test('the gold lens spends on the matching damage tick, never a shield, previous return or unrelated hit',()=>{
+ const from={x:3,y:7},at={x:3,y:3},ray={type:'lightStrike',face:'up',t:2,life:.29,boss:true,at,from};
+ const hit={type:'urosHit',id:'uros',t:2,at,face:'up'};
+ const none=[ray,{...hit,type:'urosShield'},{...hit,t:1.97},{...hit,type:'foeHit',combo:'light'}];
+ assert.equal(returnedHit(none,ray),undefined);
+ assert.equal(returnedHit([...none,hit],ray),hit);
+ assert.equal(returnedHit(none,{...ray,boss:false}),none.at(-1));
+ for(const quiet of [false,true])for(const size of [18,32,56]){
+  const point=bossPoint(hit);
+  const paint=age=>ink(c=>strikeLight(c,ray,age,quiet,size,point));
+  assert.ok(ink(c=>carriedLight(c,from,'up',.045,.84,quiet,size)).length);
+  assert.deepEqual(ink(c=>carriedLight(c,from,'up',1.65,0,quiet,size)),[]);
+  assert.deepEqual(paint(-.001),[]);assert.deepEqual(paint(.29),[]);
+  assert.ok(paint(0).some(([op,x,y])=>op==='translate'&&x===point.x&&y===point.y));
+ }
+});
+test('one response per simultaneous sweep preserves the lining, even on the last foe',()=>{
+ const a={type:'foeHit',t:1,combo:'drive'},b={type:'foeDown',combo:'silk',linked:true,t:1},d={t:.98,combo:'shade'};
+ assert.equal(linkCue([d,a,b],a),'windKnot');
+ assert.equal(linkCue([b,a,d],a),'windKnot');
+ assert.equal(linkCue([d,a],a),'drive');
+ assert.equal(linkCue([{...b,linked:false},a],a),'silk');
+ assert.equal(linkCue([d],{t:1,ambush:true}),'ambush');
 });

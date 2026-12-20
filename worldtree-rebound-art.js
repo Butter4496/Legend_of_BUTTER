@@ -93,7 +93,8 @@ export function splinters(c,e,age,quiet){
  if(!wood){
   // The launch and a subsequent wall collision have separate contacts.
   if(e.tied)return; // The bound row moves with Butter. Its bridle carries the contact.
-  if(age<.23)strike(c,x,y-8,dx,dy,age/.23,quiet,e.gust?mint:honey,!!e.gust);
+  const span=e.type==='rebound'&&e.cause==='bow'?.056:.23;
+  if(age<span)strike(c,x,y-8,dx,dy,age/span,quiet,e.gust?mint:honey,!!e.gust);
   return;
  }
  c.save();c.globalAlpha*=unit((1-u)*2);

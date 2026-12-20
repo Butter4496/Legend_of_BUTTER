@@ -1,4 +1,5 @@
-import {cutKnot,silk} from './worldtree-link-cord.js?v=synergy392';
+import {backCut,windCut} from './worldtree-link-air.js?v=synergy392';
+import {cutKnot,silk,windKnot} from './worldtree-link-cord.js?v=synergy392';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {droneImpactPoint} from './worldtree-patrol-geometry.js?v=volley252';
 import {strike,settle,unit,honey,ember,mint,plum,wash} from './worldtree-effect-ink.js?v=ink368';
@@ -144,23 +145,24 @@ export function foeImpact(c,event,age,quiet=false,foes=null){
  if(event.cause==='sling'||event.cause==='collision'||age>=.24)return;
  const hull=finish?null:hullPoint(event,quiet,foes);
  const [dx,dy]=finish?[0,1]:DIRECTIONS[event.face??'down'];
+ if(event.combo==='silk'&&event.linked){
+  windKnot(c,hull?.x??x,hull?.y??feet-10,event.face,age/.24,quiet);
+  return;
+ }
  if(event.combo==='silk'||event.combo==='drive'||event.combo==='reel'){
   cutKnot(c,hull?.x??x,hull?.y??feet-10,event.combo,event.face,age/.24,quiet);
   strike(c,hull?.x??x-dx*5,hull?.y??feet-13-dy*4,dx,dy,age/.24,quiet,
     event.combo==='silk'?silk:event.combo==='drive'?honey:mint);
   return;
  }
- if(event.wind&&age<.20){
-  // The bow wake narrows to the landing. Leave the weapon and centre of
-  // the body clear instead of painting another impact over the same hit.
-  const span=T*Math.hypot(event.at.x-event.from.x,event.at.y-event.from.y)-27;
-  const d=quiet?span:span*(1-(age/.20)**2);
-  c.save();c.translate(x-dx*9,feet-15-dy*9);c.rotate(Math.atan2(dy,dx));
-  c.globalAlpha*=unit(1.4-age*7);
-  c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(-d*.45,-9,-d,0);
-  c.quadraticCurveTo(-d*.4,1,0,0);wash(c,mint[1],mint[0],.73);
-  c.beginPath();c.moveTo(-4,-1);c.quadraticCurveTo(-d*.45,-5,-d*.9,0);wash(c,null,mint[2],1.17);
-  c.restore();
+ if(event.combo==='shade'){
+  backCut(c,hull?.x??x,hull?.y??feet-15,event.face,age/.24,quiet);
+  return;
+ }
+ if(event.wind){
+  windCut(c,event,hull?.x??x,hull?.y??feet-15,age/.24,quiet);
+  strike(c,hull?.x??x-dx*5,hull?.y??feet-15-dy*5,dx,dy,age/.24,quiet,mint);
+  return;
  }
  strike(c,hull?.x??x-dx*7,hull?.y??feet-16-dy*5,dx,dy,age/.24,quiet,colors,heavy);
 }

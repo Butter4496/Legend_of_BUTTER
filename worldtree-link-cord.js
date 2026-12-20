@@ -190,9 +190,26 @@ export function drawBridle(c,s,p,e,at,kind,quiet,cel){
 // side. Both ends relinquish the target on the exact frame it takes HP.
 export function cutKnot(c,x,y,kind,face,u,quiet){
  const lined=kind==='silk',reel=kind==='reel';
- const [dx,dy]=DIRECTIONS[face],colors=lined?[edge,petal,trim]:reel?mint:gold;
+ const [dx,dy]=DIRECTIONS[face],colors=lined?[edge,petal,trim]:gold;
  const k=quiet?.39:out(u),fade=unit((1-u)*2.6);
  c.save();c.translate(x,y);c.globalAlpha*=fade;c.rotate(Math.atan2(dy,dx));
+ if(reel){
+  // A rising cut winds the Bow air back into the fist in one curl.
+  // Reverse the transverse axis on the left to keep both cuts rising.
+  if(dx<0)c.scale(1,-1);
+  c.rotate(-k*.94);c.translate(-k*4,0);
+  const r=10+6*k;
+  c.beginPath();c.moveTo(-r*1.38,7);
+  c.bezierCurveTo(1,r*1.75,r*1.52,3,r*.59,-r);
+  c.bezierCurveTo(3,-r*1.68,-10,-r,-4,-4);
+  c.bezierCurveTo(-7,-r,4,-r*1.18,5,-r*.59);
+  c.quadraticCurveTo(12,7,-r*1.38,7);
+  wash(c,mint[1],mint[0],.88);
+  c.beginPath();c.moveTo(-r*.78,8.5);
+  c.bezierCurveTo(r*.79,r*.94,r*1.17,-r*.83,1,-r*1.08);wash(c,null,mint[2],1.36);
+  clasp(c,-4,-4,1.85);
+  c.restore();return;
+ }
  for(const side of [-1,1]){
   c.save();c.scale(1,side);
   c.translate(3+k*8,3+k*7);
@@ -203,6 +220,48 @@ export function cutKnot(c,x,y,kind,face,u,quiet){
    streamer(c,10*(1-.46*k),-2-k*4,2.32,[edge,velvet,trim]);
   }
   c.restore();
+ }
+ c.restore();
+}
+
+// In a lined rush the two halves of the bow are blown apart. The outer
+// edge is the mint Bow wake, the inner edge is the shroud's gold seam.
+// The linkage flag on the damage event survives a switch or a new swing.
+export function windKnot(c,x,y,face,u,quiet){
+ const [dx,dy]=DIRECTIONS[face],open=quiet?.55:out(u*1.2);
+ const t=quiet?0:unit((u-.16)/.84);
+ c.save();c.globalAlpha*=unit(2.8*(.88-u));
+ c.translate(x+dx*open*7,y+dy*open*5);
+ c.rotate((dx||dy)*(.08+.14*open));
+ const scale=.88-.13*t;c.scale(scale,scale);
+ for(const side of [-1,1]){
+  c.save();c.scale(side,1);c.translate(9*t,1-7*t);
+  const span=10+open*10,h=7+7*open;
+  c.rotate(-.15*open+.45*t);
+  // The open centre keeps the enemy visible inside the growing loop.
+  c.beginPath();c.moveTo(.2,1);
+  c.bezierCurveTo(span*.53,-h*1.14,span,-h*1.32,span,-h*.88);
+  c.bezierCurveTo(span,-h*.27,span*.85,h*.26,0,2);
+  c.lineTo(4,.5);
+  c.bezierCurveTo(span*.69,0,span*.74,-h*.34,span*.81,-h*.75);
+  c.quadraticCurveTo(span*.57,-h*.83,.2,1);
+  c.closePath();wash(c,petal,edge,.97);
+  c.beginPath();c.moveTo(2,1);c.quadraticCurveTo(span*.85,1,span*.91,-h*.79);
+  wash(c,null,trim,1.08);
+  c.beginPath();c.moveTo(3,-4);
+  c.quadraticCurveTo(span+5,-h*1.96,span+4,-h*.52);
+  c.quadraticCurveTo(span+2,-h*1.33,3,-4);
+  wash(c,mint[2],mint[0],.81);
+  c.rotate(.91-.35*t);
+  streamer(c,12+open*6,1-t*9,2.44,[edge,velvet,trim]);
+  c.restore();
+ }
+ if(u<.47){
+  c.beginPath();c.moveTo(0,-9);c.lineTo(4,-2);c.lineTo(9,0);c.lineTo(4,1.7);
+  c.lineTo(0,8);c.lineTo(-3,2);c.lineTo(-9,0);c.lineTo(-3,-2);c.closePath();
+  wash(c,'#fff7cd',edge,.93);
+  c.beginPath();c.moveTo(0,-4);c.lineTo(2.6,0);c.lineTo(0,4);c.lineTo(-2.6,0);c.closePath();
+  wash(c,'#ffad64');
  }
  c.restore();
 }

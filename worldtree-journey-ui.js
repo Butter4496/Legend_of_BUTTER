@@ -1,4 +1,5 @@
 import {pairWith,swapTarget} from './worldtree-quick-pair.js?v=swap391';
+import {linkCue,returnedHit} from './worldtree-link-response.js?v=synergy392';
 import {linkPanel} from './worldtree-link-panel.js?v=links391';
 import {linkRun,linkTrial} from './worldtree-link-practice.js?v=links391';
 import {canReel,linedCord} from './worldtree-rope-combat.js?v=gather341';
@@ -58,7 +59,7 @@ import {bossContactPosture} from './worldtree-contact-feedback.js?v=weave339';
 import {urosBossView} from './worldtree-uros.js?v=gather341';
 import {bossWhisperId,bossWhispers} from './worldtree-boss-whispers.js?v=weave339';
 import {fieldCues} from './worldtree-field-cues.js?v=polish373';
-import {bossSound,deviceSound} from './worldtree-sound.js?v=weave339';
+import {bossSound,deviceSound,linkSound} from './worldtree-sound.js?v=weave339';
 import {bowMovesSlab} from './worldtree-cave.js?v=dungeons293';
 const $=id=>document.getElementById(id),cv=$('field'),book=$('book'),intro=$('intro');
 const dashCaption=$('thumbDash').querySelector('span');
@@ -1157,7 +1158,7 @@ function loop(now){
     else if(e.type==='chime')ropeSound('chime');
     else if(e.type==='catchReady')slingSound('ready');
     else if(e.type==='rebound'&&!e.tied)slingSound('rebound');
-    else if(e.type==='lightStrike')glassSound('splitGlass');
+    else if(e.type==='lightStrike'&&e.boss&&returnedHit(s.events,e))linkSound('prism');
     else if(e.type==='ropeDrive')ropeSound('knot');
     else if(e.type==='veilPass')clothSound('turnLine');
     else if(e.type==='dodgeSlip')combatSound('dodgeSlip');
@@ -1214,7 +1215,7 @@ function loop(now){
     else if(e.type==='cargoShort')slingSound('metal');
     else if(e.type==='bodyImpact'&&e.wall)slingSound('stone');
     else if((e.linked||e.ambush||e.hooked||e.knot)&&(e.type==='foeDown'||e.type==='foeHit')){
-     if(e.t!==linkedAt)combatSound(e.ambush?'ambush':'link');
+     if(e.t!==linkedAt)linkSound(linkCue(s.events,e));
      linkedAt=e.t;
     }
     else if(e.type==='foeDown'&&e.surface==='water')slingSound('water');

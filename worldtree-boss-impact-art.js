@@ -44,15 +44,19 @@ function splitGuard(c,x,y,dx,dy,u,quiet){
  c.restore();
 }
 
+export function bossPoint(e,close=false){
+ const scale=bossScale(e.id??(e.type==='urosHit'||e.type==='urosShield'?'uros':'staff'));
+ const [dx,dy]=DIRECTIONS[e.face??'down'],cx=(e.at.x+.5)*32,feet=(e.at.y+.88)*32;
+ return {x:cx-dx*(close?4:12),y:feet-(close?12:14)*scale-dy*7,cx,feet,dx,dy};
+}
+
 export function bossImpact(c,e,age,quiet=false,answered=false,tile=32){
  const kind=bossHitKind(e),blocked=e.type==='relicDeflect'||e.type==='urosShield';
  if(!kind&&!blocked||age<0||age>=(blocked?.25:kind==='chip'?.21:.32))return;
- const scale=bossScale(e.id??(e.type==='urosHit'||e.type==='urosShield'?'uros':'staff'));
- const [dx,dy]=DIRECTIONS[e.face??'down'],cx=(e.at.x+.5)*32,feet=(e.at.y+.88)*32;
  // A counter aims at the centre of the guard with the head of the
  // weapon. Keep the rim on the defender, off the lunging hero's eyes.
  const close=answered&&(blocked||kind==='chip');
- const x=cx-dx*(close?4:12),y=feet-(close?12:14)*scale-dy*7;
+ const {x,y,cx,feet,dx,dy}=bossPoint(e,close);
  if(blocked){
   guardShield(c,x,y,dx,dy,age/.25,quiet,tile);return;
  }

@@ -72,6 +72,40 @@ export function foeSound(kind){
   if(pitch)tone(pitch,pitch*.53,.067,.085,kind===7||kind===10?'triangle':'sine');
  }
 }
+// One dry attack and one tail. The catch and the cut share the same
+// material; the folded rush opens from the low cord into the two notes
+// of the wind. A boss supplies its own impact underneath the lens.
+export function linkSound(kind){
+ if(!canPlay())return;
+ if(kind==='link'||kind==='ambush')return combatSound(kind);
+ if(kind==='prism'||kind==='light'){
+  if(kind==='light')tone(183,64,.16,.092,'triangle');
+  tone(1046,1039,.063,.16,'sine');tone(1568,1574,.043,.23,'sine',.029);
+  tone(2093,2082,.023,.20,'sine',.061);return;
+ }
+ if(kind==='shade'){
+  brush(2900,460,.18,.080);brush(1500,230,.135,.113,.033);
+  tone(163,52,.176,.14,'triangle');tone(987,338,.041,.124,'sine',.017);return;
+ }
+ if(kind==='wind'||kind==='reel'){
+  const back=kind==='reel';
+  brush(back?1280:3020,back?3250:905,.18,.132);
+  tone(204,60,.17,.108,'triangle');
+  tone(back?440:932,back?1050:480,.065,.126,'sine',.009);
+  if(back)tone(720,548,.038,.09,'triangle',.046);
+  return;
+ }
+ const silk=kind==='silk'||kind==='windKnot';
+ brush(silk?2120:2950,320,.216,.088);
+ tone(kind==='silk'?155:133,50,.19,.146,'triangle');
+ tone(493,246,.063,.081,'triangle',.009);
+ if(silk)tone(1046,987,.056,.181,'sine',.024);
+ if(kind==='windKnot'){
+  brush(825,2530,.1,.149,.011);
+  tone(1568,1570,.039,.177,'sine',.068);
+ }
+}
+
 export function combatSound(kind){
  if(!canPlay())return;
  if(kind==='dodge'){brush(2150,530,.095,.115);tone(260,440,.025,.068,'sine');return;}

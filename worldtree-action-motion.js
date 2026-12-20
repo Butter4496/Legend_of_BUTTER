@@ -181,11 +181,14 @@ function riposte(swing,age,blade,dodge,armourAt,close){
  return m;
 }
 
-export function actionStroke(swing,clock,tool,dodge,armourAt,close=0){
+export function actionStroke(swing,clock,tool,dodge,armourAt,close=0,focused=false){
  const {weapon,face,start}=swing,age=clock-start;
  const {beat,counter}=swing.sequence??{};
  const blade=(tool==='sword'||tool==='staff'?tool:weapon)==='sword';
  if(counter)return riposte(swing,age,blade,dodge,armourAt,close);
+ // A reflected ray goes straight through the lens. Plant both hands at
+ // shoulder height rather than swinging back down across the crown.
+ if(focused)return riposte(swing,age,blade,null,armourAt,close);
  const reverse=beat===1&&!swing.linkTargets;
  const end=weapon==='sword'?duration:recovery;
  // Proximity alone must never announce a block. Only react to the shield

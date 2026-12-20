@@ -31,7 +31,8 @@ import {lanternLighting,lanternFixtures} from './worldtree-lantern-art.js?v=weav
 import {staffCounterCue,SLING_POSE_DURATION} from './worldtree-strikes.js?v=gale327';
 import {foeInvulnerable} from './worldtree-foe-hurt.js?v=combat201';
 import {foeImpact,rushWake,hitRays} from './worldtree-impact-art.js?v=weave339';
-import {bossImpact} from './worldtree-boss-impact-art.js?v=weave339';
+import {returnedHit} from './worldtree-link-response.js?v=synergy392';
+import {bossImpact,bossPoint} from './worldtree-boss-impact-art.js?v=weave339';
 import {bossCameraKick,bossContact} from './worldtree-boss-feedback.js?v=weave339';
 import {isArena,createRoomCamera,unobstructedFrame,reflectedLight} from './worldtree-camera.js?v=lane336';
 import {warmWrap} from './worldtree-pantry-art.js?v=crag76';
@@ -80,6 +81,7 @@ import {SCENES,ATLAS,CONNECTIONS,TREASURES,SLUICES,roadKey} from './worldtree-jo
 import {riverScene,riverFloor,lakeBeyond,riverDoor,riverUnder,groove,riverProp,stonePosition,stoneArt,fieldFoe,warnTiles} from './worldtree-river-art.js?v=bounce356';
 import {restMarker,restEffect} from './worldtree-rest-art.js?v=gather341';
 import {carriedLight,strikeLight} from './worldtree-crown-fx.js?v=ink368';
+import {cloakWake,veilUnder,flankMark,carriedWind} from './worldtree-link-air.js?v=synergy392';
 import {shadowTarget} from './worldtree-treasure-links.js?v=links391';
 import {bindingFor,bindWaist,waist,drawBridle,braceCel} from './worldtree-link-cord.js?v=synergy392';
 import {foePosition,prizeFor,slingOpening} from './worldtree-journey-combat.js?v=gather341';
@@ -271,7 +273,8 @@ function butter(c,s,art,p,quiet,offered,flight,props,cart,foreground){
  const veiled=!!s.veilRush&&(dh&&!s.motion.impact&&!s.motion.exit||!!shadowTarget(s));
  if(dh&&!s.motion.recoil){
   const phase=(DASH_TILES-1-s.dashLeft+(s.clock-s.motion.start)/s.motion.duration)/DASH_TILES;
-  rushWake(c,x,y,s.motion.face,phase,quiet,veiled);
+  if(veiled)cloakWake(c,x,y,s.motion.face,phase,quiet);
+  else rushWake(c,x,y,s.motion.face,phase,quiet);
  }
  heroGroundShadow(c,ground.x,ground.y,s.finisher?finisherPose(s.finisher,s.clock).lift+air:air+(planted?0:slip?.lift??0));
  if(slip)dodgeWake(c,ground.x,ground.y,slip,quiet);
@@ -343,7 +346,8 @@ function butter(c,s,art,p,quiet,offered,flight,props,cart,foreground){
   const boss=s.relicBoss??s.uros;
   const near=boss?.hp>0&&Math.hypot(boss.p.x-p.x,boss.p.y-p.y)<1.25;
   const close=near?(aimX?22:face==='up'?16:3):0;
-  const stroke=!full?null:keyed&&!hood?actionStroke(swing,s.clock,tool,s.dodge,special?.contactAt,close):swingMotion(swing,s.clock,tool);
+  const focused=!!(swing.lit||swing.light&&!swing.hit&&lightAim(s,swing.light,face));
+  const stroke=!full?null:keyed&&!hood?actionStroke(swing,s.clock,tool,s.dodge,special?.contactAt,close,focused):swingMotion(swing,s.clock,tool);
   const pose=stroke?.pose??strokePose(swing,s.clock,!!dressed.stroke);
   const forward=keyed&&face==='down'&&stroke;
   const thread=swing.shade||swing.behind?'silk':swing.reel?.size||swing.pursuit?.size?'wind':null;
@@ -529,6 +533,9 @@ export function renderer(canvas,art){
   if(memory&&s.clock>=memory.t+memory.delay)lampFootsteps(c,memory.steps,s.clock-memory.t-memory.delay,quiet);
   expeditionFloor(c,s,quiet);
   gatherUnder(c,s,p,quiet,art.butterLayout.design);
+  const slip=s.events.findLast(e=>e.type==='veilPass');
+  if(slip)veilUnder(c,slip,p,s.clock-slip.t,quiet);
+  const behind=s.veilRush?shadowTarget(s)?.id:!s.melee?.hit&&s.melee?.behind;
   const props=m.props.filter(o=>activeProp(s,o)&&!(s.watch&&o.kind==='coinChest'));
   const stack=props.map(o=>({y:o.y,paint:()=>{object(c,s,art,o,quiet,s.expedition?null:lead,p);restMarker(c,s,o);}}));
   if(s.watch){
@@ -582,6 +589,7 @@ export function renderer(canvas,art){
   for(const e of s.foes){
    const where=foePosition(e,s.clock),bound=bindingFor(s,e);
    if(bound)drawBridle(c,s,p,e,where,bound,quiet,brace);
+   else if(e.shove)carriedWind(c,e,where,s.clock,quiet);
    warnTiles(c,s,e,quiet);
    stack.push({y:where.y,paint:()=>{
     let top;
@@ -597,6 +605,10 @@ export function renderer(canvas,art){
     if(bound){
      const at=waist(where,e.kind==='drone',s.clock,quiet);
      bindWaist(c,at.x,at.y,bound,1,quiet);
+    }
+    if(e.hp&&e.id===behind){
+     const at=waist(where,e.kind==='drone',s.clock,quiet);
+     flankMark(c,at.x,at.y,s.melee?.face??s.face,s.clock-e.since,quiet);
     }
     if(flying)c.restore();else top=head;
     if(e.hp&&Number.isFinite(top))foeMarks.push({e,where,top});
@@ -634,13 +646,16 @@ export function renderer(canvas,art){
   overhangingLeaves(c,art,ground,p);
   packEffects(c,s,quiet);patrolEffects(c,s,quiet);lineInHand(c,s,p,quiet,art.butterLayout.design,ropePalm);shroudOver(c,s,p,quiet);facetLight(c,s,p,quiet);if(rootScene(s.scene))rootOver(c,s,quiet,p,ropePalm);
   const gleam=s.gleam??(!s.melee?.hit&&s.melee?.light),aim=s.melee?.face??s.face;
-  if(gleam&&!s.motion?.dash&&lightAim(s,gleam,aim))carriedLight(c,p,aim,s.clock-gleam.start,gleam.until-s.clock,quiet);
+  if(gleam&&!s.motion?.dash&&lightAim(s,gleam,aim))carriedLight(c,p,aim,s.clock-gleam.start,gleam.until-s.clock,quiet,tile);
   const picked=s.events.findLast(e=>e.type==='coin'||e.type==='supplyPickup'||e.type==='weigh');
   const response=s.events.findLast(bossContact);
   let avoided;
   for(const e of s.events){
    const age=s.clock-e.t;
-   if(e.type==='lightStrike')strikeLight(c,e,age,quiet);
+   if(e.type==='lightStrike'){
+    const hit=returnedHit(s.events,e);
+    if(hit)strikeLight(c,e,age,quiet,tile,e.boss?bossPoint(hit):waist(hit.at,s.foes.some(f=>f.id===hit.id&&f.kind==='drone'),hit.t,quiet));
+   }
    if(e.type==='dodgeSlip'&&e.t===s.dodge?.hit)avoided=e;
    if(e.type==='restHeal')restEffect(c,s,e,quiet);
    if(e.type==='foeDown'&&e.surface==='water'){splash(c,e,age,quiet);continue;}

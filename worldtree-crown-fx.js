@@ -170,20 +170,61 @@ export function mirrorBeam(c,ray,time,quiet){
 
 // The same cut gem that caught the shot sits just outside Butter's
 // silhouette. Draw its path only on the actual weapon contact.
-export function carriedLight(c,p,face,age,left,quiet){
- if(left<=0)return;
- const [x,y]=facetPoint(p,face),k=quiet?1:out(age/.1),r=3.8+k*1.35;
+const lensScale=tile=>Math.min(1.46,Math.max(1,26/tile));
+function lens(c,x,y,angle,size,opening){
+ c.save();c.translate(x,y);c.rotate(angle);c.scale(size,size);
+ for(const side of [-1,1]){
+  c.save();c.scale(1,side);
+  c.beginPath();c.moveTo(-1,2);
+  c.quadraticCurveTo(2,6,1+4*opening,10+2*opening);
+  c.quadraticCurveTo(-6,9,-4,3);c.closePath();wash(c,honey[1],honey[0],.94);
+  c.beginPath();c.moveTo(-3,3);c.quadraticCurveTo(-3,7,2,9);wash(c,null,honey[2],1.18);
+  glass(c,1+4*opening,10+2*opening,honey,2.45);
+  c.restore();
+ }
+ glass(c,2,0,honey,5.35);c.restore();
+}
+
+export function carriedLight(c,p,face,age,left,quiet,tile=32){
+ if(left<=0||age<0)return;
+ const [x,y]=facetPoint(p,face),[dx,dy]=DIRECTIONS[face],k=quiet?1:out(age/.13);
  c.save();c.globalAlpha*=unit(left/.17);
- glass(c,x,y,honey,r);
+ lens(c,x,y,Math.atan2(dy,dx),lensScale(tile)*(.7+k*.3),k);
  if(!quiet)glint(c,x+4,y-4,2.4+.45*Math.sin(age*12),honey);
  c.restore();
 }
-export function strikeLight(c,e,age,quiet){
+
+export function strikeLight(c,e,age,quiet,tile=32,contact=null){
  if(age<0||age>=e.life)return;
- const [x,y]=center(e.from),[u,v]=center(e.at),a=y-8,b=v-(e.boss?13:9);
- const dx=u-x,dy=b-a,d=Math.hypot(dx,dy),t=age/e.life;
- c.save();c.globalAlpha*=unit(1.6-1.8*t);
- if(d>25)ribbon(c,u,b,dx,dy,(d-22)*(quiet?1:1-t*t),honey,quiet);
- glint(c,u,b,quiet?6:9-4*t,honey,.16);
- c.restore();
+ const [x,y]=facetPoint(e.from,e.face),[u0,v0]=center(e.at);
+ const tx=contact?.x??u0,ty=contact?.y??v0-9;
+ const dx=tx-x,dy=ty-y,d=Math.hypot(dx,dy),u=age/e.life,k=quiet?.35:out(u),r=lensScale(tile);
+ const a=Math.atan2(dy,dx),length=d*(quiet?1:1-u*u);
+ c.save();c.globalAlpha*=unit(2.25*(1-u));
+ if(d>18){
+  if(u<.57){
+   c.save();c.globalAlpha*=unit(1.5-u*2.65);
+   lens(c,x,y,a,r*(1-.34*k),1-k);c.restore();
+  }
+  c.save();c.translate(tx,ty);c.rotate(a);
+  // A refracted edge along either side of the beam. Both converge on
+  // the reported hit immediately, then peel apart on the same line.
+  const w=Math.min(length*.13,9*r)*(1-.54*k);
+  c.beginPath();c.moveTo(-length,0);
+  c.lineTo(-length*.57,-w);c.lineTo(0,0);c.lineTo(-length*.57,w);c.closePath();
+  wash(c,'#ffcc6561',honey[0],1.12);
+  c.beginPath();c.moveTo(-length,0);c.lineTo(-length*.57,-w*.86);
+  c.lineTo(0,0);c.lineTo(-length*.57,w*.86);c.closePath();wash(c,null,honey[1],1.22);
+  c.beginPath();c.moveTo(-length,0);c.lineTo(0,0);wash(c,null,honey[2],2.73*r);
+  if(!quiet)glass(c,-length*(.61-.43*k),0,honey,(6-k*3.4)*r);
+  c.restore();
+ }
+ c.save();c.translate(tx,ty);c.rotate(a);c.scale(r,r);
+ for(const sign of [-1,1]){
+  c.save();c.scale(1,sign);
+  glass(c,2+5*k,9+9*k,honey,4.97-2.1*k);
+  c.restore();
+ }
+ if(!contact)glint(c,0,0,quiet?7:10-5*k,honey,.12);
+ c.restore();c.restore();
 }
