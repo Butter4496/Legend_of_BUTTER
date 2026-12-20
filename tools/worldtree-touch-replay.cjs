@@ -37,7 +37,10 @@ module.exports=async function touchReplay(page,reference,gear,ready){
   const held=[];
   for(const key of keys){
    if(gear[key-1]){
-    await tap('#swap');await tap('#quickChoices [data-relic='+gear[key-1]+']');
+    await tap('#swap');
+    // Gear tiles commit on click. A low-level pointer pair alone does
+    // not generate the tap's click in all WebKit configurations.
+    await page.locator('#quickChoices [data-relic='+gear[key-1]+']').tap();
     // Closing the picker resets the animation clock. Allow the zero-time
     // resume frame before counting the duration of the desktop shortcut.
     await frame(50);

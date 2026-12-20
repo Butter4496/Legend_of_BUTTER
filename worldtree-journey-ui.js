@@ -1,5 +1,7 @@
+import {beginGauntlet,settleGauntlet} from './worldtree-gauntlet.js?v=duels390';
+import {gauntletPanel} from './worldtree-gauntlet-panel.js?v=duels390';
 import {startWatch,turnWatch,watchTempo,advanceWatch,finishWatch} from './worldtree-bread-watch.js?v=watch390';
-import {watchPanel} from './worldtree-watch-panel.js?v=watch390';
+import {watchPanel} from './worldtree-watch-panel.js?v=duels390';
 import {isArena} from './worldtree-camera.js?v=lane336';
 import {DODGE,dodge,dodgeState,dodgeSuccess,counterReady} from './worldtree-dodge.js?v=tempo385';
 import {attackIcon,dashIcon,dodgeIcon,toolIcon} from './worldtree-command-art.js?v=polish373';
@@ -231,7 +233,7 @@ const shop=charmShop(()=>s,bought=>{
 function changeField(next){
  clear();s=next;equipment=undefined;impactPause=0;last=0;
  draw?.resetCamera();
- delete fieldStage.dataset.coach;
+ delete fieldStage.dataset.coach;delete fieldStage.dataset.duelEnd;
  prepareView();
 }
 const watch=watchPanel({
@@ -239,6 +241,20 @@ const watch=watchPanel({
  launch:step=>changeField(startWatch(game,step)),
  leave:()=>changeField(campaign)
 });
+const league=gauntletPanel({
+ state:()=>s,story:()=>campaign,art:()=>art,
+ launch:()=>changeField(beginGauntlet(campaign,progress,game)??campaign),
+ leave:()=>changeField(campaign)
+});
+const activity=()=>watch.open?watch:league.open?league:null;
+function checkGauntlet(){
+ const run=s.gauntlet;
+ if(settleGauntlet(campaign,s)){
+  clear();fieldStage.dataset.duelEnd=run.done;
+  save();
+ }
+ if(run.done&&(run.done==='loss'||s.clock-run.end>=1.32))journal();
+}
 function checkWatch(){
  const w=s.watch;
  if(!w.result&&advanceWatch(s)){
@@ -293,7 +309,7 @@ const resetFieldPress=bindFieldPress(cv,$('inspect'),(x,y)=>{
 const aim=bindAim(cv,{
  state:()=>s,view:()=>draw?.view,
  enabled:()=>ready&&!travel.active&&!book.open&&!intro.open&&!pantry.isOpen()&&!quick.isOpen()&&!document.hidden&&
-  !held.size&&!firing.size&&!s.watch?.result&&canAim(s),
+  !held.size&&!firing.size&&!s.watch?.result&&!s.gauntlet?.done&&canAim(s),
  fire:face=>{
   if(aimedShot(s,face)&&sound)slingSound('release');
   refresh();cv.focus({preventScroll:true});
@@ -319,7 +335,7 @@ function save(force=false){
  const timerDue=bossTimersRunning()&&(s.clock<savedClock||s.clock-savedClock>=.5);
  // Sparring never overwrites the campaign with a training field, even
  // through a visibility change, autosave, mid-retry reload or manual pause.
- const owner=s.watch?campaign:s;
+ const owner=s.watch||s.gauntlet?campaign:s;
  if(trial||!force&&saved===owner.revision&&!timerDue)return;
  try{localStorage.setItem(SAVE,JSON.stringify(progress(owner)));saved=owner.revision;savedClock=owner.clock;set('saveStatus','');}
  catch{set('saveStatus','이 브라우저에서는 저장할 수 없어요.');}
@@ -327,7 +343,7 @@ function save(force=false){
 
 const quick=quickGear({
  dialog:$('quickGear'),trigger:$('swap'),choices:$('quickChoices'),close:$('quickClose'),state:()=>s,icon:(canvas,id)=>icon(canvas,art,id),
- canOpen:()=>ready&&!s.watch&&!book.open&&!intro.open&&!pantry.isOpen()&&!document.hidden,
+ canOpen:()=>ready&&!s.watch&&!s.gauntlet?.done&&!book.open&&!intro.open&&!pantry.isOpen()&&!document.hidden,
  pause:()=>{clear({keepPad:true});last=0;save(bossTimersRunning());},
  resume:()=>{
   // Honour the thumb's current position, including a turn or release made
@@ -634,7 +650,9 @@ $('supplyMap').onclick=()=>{selectTab(1,true);maps.supplies();};
 function journal(){
  if(intro.open||quick.isOpen()||pantry.isOpen()||!ready)return;
  if(book.open){book.close();return;}
- if(s.watch){musicFrame(null);clear();save();watch.pause();return;}
+ if(s.watch||s.gauntlet){
+  musicFrame(null);clear();save();if(s.watch)watch.pause();else league.board();return;
+ }
  // The arrival has already committed. Do not pause its final fade underneath
  // an interactive book: the next outing could otherwise never depart.
  if(travel.active){travel.cancel();draw(s,trial);}
@@ -650,7 +668,7 @@ function journal(){
  $('hint').hidden=!has(s,'staff');$('answer').hidden=true;
  $('readOpening').hidden=s.intro<PROLOGUE.length;hintDepth=0;$('hint').disabled=false;set('hint','겨우살이에게 전음하기');
  set('equipped',s.owned.length+' / '+TREASURES.length+' 소지');
- inventory();supplies();shop.page();letter.page(trial);watch.notebook(!trial&&has(s,'staff'));rehearsals.begin(SCENES[s.scene].region,trial,s.root.home);
+ inventory();supplies();shop.page();letter.page(trial);watch.notebook(!trial&&has(s,'staff'));league.notebook(!trial);rehearsals.begin(SCENES[s.scene].region,trial,s.root.home);
  lastHomecoming=s.events.findLast(e=>e.type==='homecoming');
  maps.begin(s,art);set('music',music?'음악 켜짐':'음악 꺼짐');$('music').setAttribute('aria-pressed',String(music));set('sound',sound?'효과음 켜짐':'효과음 꺼짐');$('sound').setAttribute('aria-pressed',String(sound));selectTab(0);book.showModal();book.focus();refresh();
 }
@@ -701,6 +719,7 @@ function swordSound(time,immediate){
  else combatSound(impact?.type==='snip'?'grass':impact?'hit':'swing');
 }
 function act(command){
+ if(s.gauntlet?.done)return;
  if(s.watch&&(s.watch.result||!['shoot','attack','dodge'].includes(command)||
     !s.watch.lesson&&command!=='shoot'||s.watch.lesson===1&&command==='shoot'))return;
  aim.reset();
@@ -763,6 +782,7 @@ function act(command){
  refresh();cv.focus({preventScroll:true});
 }
 function begin(id,face){
+ if(s.gauntlet?.done)return;
  if((!ready&&!acrossRoom)||document.hidden||book.open||intro.open||quick.isOpen()||pantry.isOpen()||held.get(id)===face)return;
  aim.reset();
  const previous=[...held.values()].at(-1);
@@ -773,7 +793,7 @@ function begin(id,face){
  refresh();
 }
 function beginAttack(id){
- if(s.watch&&(!s.watch.lesson||s.watch.result))return;
+ if(s.gauntlet?.done||s.watch&&(!s.watch.lesson||s.watch.result))return;
  // A new hold can begin during recovery or the arrival animation. act()
  // still rejects taps until playable, and lifting the finger stops the hold.
  if((!ready&&!acrossRoom)||document.hidden||book.open||intro.open||quick.isOpen()||pantry.isOpen()||firing.has(id))return;
@@ -785,7 +805,7 @@ function resume(){
  last=0;forgetSource('pad');padFace=null;buttons=[];neutral=true;
  if(!ready)return;if(!intro.open&&!book.open&&!pantry.isOpen())cv.focus({preventScroll:true});refresh();
 }
-book.onclose=()=>{if(watch.open&&!book.open)watch.hide();resume();};
+book.onclose=()=>{if(!book.open)activity()?.hide();resume();};
 intro.onclose=()=>{resume();if(returnToBook){returnToBook=false;journal();$('readOpening').focus();}openLinkedBook();};
 intro.oncancel=e=>{e.preventDefault();advance(true);};
 $('advance').onclick=()=>advance();$('skip').onclick=()=>advance(true);
@@ -848,7 +868,7 @@ addEventListener('keydown',e=>{
  inputDevice('keyboard');
  const code=e.code;if(quick.keyboard(e))return;
  if(intro.open){if(['KeyE','KeyZ','Space','Enter','NumpadEnter'].includes(code)){if(e.target===$('skip')&&code==='Enter')return;e.preventDefault();if(!e.repeat)advance();}return;}
- if(pantry.keyboard(e)||shop.keyboard(e)||letter.keyboard(e)||watch.keyboard(e))return;
+ if(pantry.keyboard(e)||shop.keyboard(e)||letter.keyboard(e)||activity()?.keyboard(e))return;
  if(book.open){
   if(['Escape','KeyM'].includes(code)||['Enter','NumpadEnter'].includes(code)&&[book,$('localChart')].includes(document.activeElement)){e.preventDefault();if(!e.repeat)book.close();}
   else if((tabs.includes(document.activeElement)||document.activeElement===book)&&['ArrowLeft','ArrowRight'].includes(code)){e.preventDefault();selectTab(tabIndex+(code==='ArrowRight'?1:-1),true);}
@@ -862,7 +882,7 @@ addEventListener('keydown',e=>{
  if((code==='ShiftLeft'||code==='ShiftRight')&&e.target instanceof HTMLButtonElement)return;
  const cmd={KeyZ:'attack',ShiftLeft:'dodge',ShiftRight:'dodge',Space:'shoot',KeyE:'inspect',KeyX:'use',KeyV:'dash',KeyC:'previous',KeyH:'snack',KeyL:'lantern'}[code];
  if(cmd){e.preventDefault();if(!e.repeat){if(cmd==='attack')beginAttack(code);else act(cmd);}}
- const number=/^(?:Digit|Numpad)([1-6])$/.exec(code),shortcut=number?TREASURES[Number(number[1])-1].id:null;if(shortcut&&!s.watch){e.preventDefault();aim.reset();if(!e.repeat&&equip(s,shortcut))refresh();}
+ const number=/^(?:Digit|Numpad)([1-6])$/.exec(code),shortcut=number?TREASURES[Number(number[1])-1].id:null;if(shortcut&&!s.watch&&!s.gauntlet?.done){e.preventDefault();aim.reset();if(!e.repeat&&equip(s,shortcut))refresh();}
 });
 addEventListener('keyup',e=>{held.delete(e.code);firing.delete(e.code);aim.keyup(e);});
 const pad=document.querySelector('.pad');
@@ -943,9 +963,10 @@ function pollPad(time){
   if(pressed(1)||pressed(9))letter.cancel();
   else if(pressed(0))letter.confirm();else if(f&&f!==padFace)letter.move(f);
  }
- else if(watch.open){
-  if(pressed(1)||pressed(9))watch.back();
-  else if(pressed(0))watch.confirm();else if(f&&f!==padFace)watch.move(f==='right'||f==='down'?1:-1);
+ else if(activity()){
+  const menu=activity();
+  if(pressed(1)||pressed(9))menu.back();
+  else if(pressed(0))menu.confirm();else if(f&&f!==padFace)menu.move(f==='right'||f==='down'?1:-1);
  }
  else if(pressed(9))journal();
  else if(book.open){
@@ -1105,7 +1126,7 @@ function loop(now){
     }
    }
   }
-  if(s.watch)checkWatch();
+  if(s.watch)checkWatch();else if(s.gauntlet)checkGauntlet();
   refresh();
   // Let the homecoming line land. Moving away or opening the book by hand
   // waives the automatic reading. The letter stays in the notebook.

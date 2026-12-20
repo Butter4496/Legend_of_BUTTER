@@ -250,15 +250,7 @@ async function padMenu(browser){
  console.log('controller menu worked without a pointer');
 }
 async function outing(browser,device){
- const gear=['staff','bow','sword','rope','shroud','crown'];
- const places=['witch','hub','netiHut','gabiaHall','refuge','witchCourt','loomhouse','throneHall'];
- const postgame={
-  v:1,scene:'witch',face:'up',p:{x:11,y:8},owned:gear,equipped:'crown',lanternOn:true,
-  seen:places,dungeons:{cleared:gear.slice(1)},
-  witch:{ties:['rootspan','reeds','bell'],ring:true},court:{inside:true,glass:true,procession:true},
-  root:{altar:true,shown:true,cooled:true,crossed:true,defeated:true,ending:true}
- };
- const seed=process.env.G390_ROUTE?structuredClone(new Map(require(process.env.G390_ROUTE)).get('home')):postgame;
+ const seed=structuredClone(process.env.G390_ROUTE?new Map(require(process.env.G390_ROUTE)).get('home'):require('../test/fixtures/worldtree-home390.json'));
  seed.root.home=false;
  await check(browser,device,seed,async({page,read,tap,until})=>{
   const hit=id=>touch(page,device,id),ready=()=>page.locator('main[aria-busy=false]').waitFor({state:'attached'});

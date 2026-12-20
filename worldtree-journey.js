@@ -12,6 +12,7 @@ import {bendDash} from './worldtree-bow-steer.js?v=weave339';
 import {ropeLootPrompt,useRopeLoot,advanceRopeLoot,cancelRopeLoot} from './worldtree-rope-loot.js?v=gather341';
 import {wearing,restoreCharms,packCharms,rewardCounter} from './worldtree-charms.js?v=bag390';
 import {watchRecord,packWatch} from './worldtree-bread-watch.js?v=watch390';
+import {gauntletRecord,gauntletReady,packGauntlet} from './worldtree-gauntlet.js?v=duels390';
 import {advanceBell} from './worldtree-bell.js?v=bag390';
 import {outingDoor} from './worldtree-outings.js?v=letter390';
 import {secretId,secretRoom,SECRET_CLUES} from './worldtree-secret-fields.js?v=secrets313';
@@ -115,7 +116,7 @@ export function progress(s){
  const pinReleased=Number.isFinite(s.pinAt),revealed=[...s.revealed],urosState=packUros(s);
  if(pinReleased&&!s.revealed.has('entry'))revealed.push('entry');
  return {v:1,...(s.expedition?{expedition:{...s.expedition}}:{}),...packCargo(s.cargo),...(s.dungeons?{dungeons:packDungeons(s.dungeons),...(s.relicBoss?.hp?{relicBossHp:s.relicBoss.hp,relicBossState:packRelicBoss(s)}:{})}:{}),scene:s.scene,checkpoint:{...s.checkpoint},p:{...(s.leap||s.p)},face:s.face,owned:[...s.owned],equipped:s.equipped,previous:s.previous,intro:s.intro,lanternOn:s.lanternOn,litLamps:[...s.litLamps],
-  upgrades:[...s.upgrades],...packCharms(s),...packWatch(s),secrets:packSecrets(s.secrets),patrolDown:[...s.patrolDown],...(s.latches.has('main')&&!s.latches.has('practice')?{bridgeFolded:true}:{}),
+  upgrades:[...s.upgrades],...packCharms(s),...packWatch(s),...packGauntlet(s),secrets:packSecrets(s.secrets),patrolDown:[...s.patrolDown],...(s.latches.has('main')&&!s.latches.has('practice')?{bridgeFolded:true}:{}),
   ...(s.scene==='watchmere'&&s.foes.some(e=>e.warden&&e.hp>0)?{wardenHp:s.foes.find(e=>e.warden&&e.hp>0).hp}:{}),
   latches:[...s.latches],heard:[...s.heard],seen:[...s.seen],roads:[...s.roads],revealed,trails:packTrails(s.trails),returned:s.returned,archive:{...s.archive},rig:{...s.rig,open:s.rig.open||pinReleased},water:{...s.water},earth:packGeology(s.earth),drying:{...s.drying},witch:packRigging(s.witch),veil:{...s.veil},seams:s.seams.map(path=>path.map(p=>({...p}))),thread:s.thread?.map(p=>({...p}))??null,worn:s.worn,court:{...s.court},root:{...s.root},relief:{...s.relief},battleHp:s.uros?.hp||null,...(urosState?{urosState}:{}),guardianHp:s.scene==='lake'?s.foes.find(e=>e.id===SLUICE_STONE&&e.hp>0)?.hp??null:null,purse:packProvisions(s.purse),...packOrchard(s.orchard),hp:s.hp,cleared:[...s.cleared],...packSupport(s)};
 }
@@ -198,6 +199,7 @@ export function game(raw,{campaign=false}={}){
   motion:null,turn:null,strides:0,walkEnded:-1,dashLeft:0,dashFace:null,buffer:null,dashReady:0,shotReady:0,attackReady:0,melee:null,finisher:null,dodge:null,recoveryUntil:0,flashUntil:0,castAt:-5,shotAt:-5,pickupAt:-8,events:[],
   water,earth,relief:reliefState(data.relief,witch,owned.includes('sword')),drying:dryingLine(data.drying),railMove:null,glide:null,slabTurnUntil:0,witch,tether:null,veil,court,root,rig,trails,thread:null,worn:owned.includes('shroud')&&(data.equipped==='shroud'||!!(dungeons&&map.relicDungeon?.id==='shroud'&&map.relicDungeon.part==='boss'&&!dungeons.cleared.has('shroud')))&&data.worn===true,orchard:restoreOrchard(data.orchard,SCENES),purse:provisions(data.purse,cleared,validDrop,rig.freight?FREIGHT_PAY:0,archive.stair,!!dungeons,stoneCapacity({cargo})),hp:Number.isInteger(data.hp)&&data.hp>0?Math.min(data.hp,vitality):vitality,cleared,immuneUntil:0,checkpoint:{...spawn}};
  s.watchRecord=watchRecord(owned.includes('staff')?data.breadWatch:null);
+ s.gauntletRecord=gauntletRecord(gauntletReady(s)?data.gauntlet:null);
  if(dungeons)s.charms=restoreCharms(data.charms,recordedGold(s.purse,rig.freight?FREIGHT_PAY:0)-s.purse.gold);
  // Older saves retain their equipped tool. Put the last other acquired treasure in the return slot.
  secretEntry(s);
@@ -302,6 +304,7 @@ export function gateOpen(s,at=s.clock){
  return (!s.motion&&same(s.p,gate.plate))||at<=s.doorUntil;
 }
 export function exitLocked(s,door){
+ if(s.gauntlet)return true;
  if(equipmentLock(s,door))return true;
  if(s.expedition&&s.scene==='lake'&&door.to==='hearth'&&!freeWater(s,'hearth'))return true;
  const room=SCENES[s.scene].relicDungeon;

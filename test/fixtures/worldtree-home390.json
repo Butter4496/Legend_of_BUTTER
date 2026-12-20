@@ -1,0 +1,9 @@
+{
+ "v":1,"scene":"witch","p":{"x":11,"y":8},"face":"up","lanternOn":true,
+ "owned":["staff","bow","sword","rope","shroud","crown"],"equipped":"crown",
+ "seen":["witch","hub","netiHut","gabiaHall","refuge","witchCourt","loomhouse","throneHall"],
+ "cleared":["mist-warden"],"dungeons":{"cleared":["bow","sword","rope","shroud","crown"]},
+ "witch":{"ties":["rootspan","reeds","bell"],"ring":true},
+ "court":{"inside":true,"glass":true,"procession":true},
+ "root":{"altar":true,"shown":true,"cooled":true,"crossed":true,"defeated":true,"ending":true,"home":true}
+}

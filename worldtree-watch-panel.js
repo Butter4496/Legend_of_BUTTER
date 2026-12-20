@@ -1,3 +1,4 @@
+import {activityInput} from './worldtree-activity-input.js?v=duels390';
 import {lessons,watchCue} from './worldtree-bread-watch.js?v=watch390';
 import {breadStamp} from './worldtree-watch-art.js?v=watch390';
 
@@ -92,26 +93,7 @@ export function watchPanel({state,story,art,launch,leave}){
  exit.onclick=end;
  trigger.onclick=()=>show('choose',story().watchRecord.completed);
  tabs.forEach((b,i)=>b.onclick=()=>show('choose',i));
- book.addEventListener('cancel',e=>{if(mode){e.preventDefault();back();}});
- function move(delta){
-  const all=[...tabs,main,again,exit].filter(b=>!b.disabled&&b.offsetWidth);
-  all[(all.indexOf(document.activeElement)+delta+all.length)%all.length]?.focus();
- }
- function keyboard(e){
-  if(!mode)return false;
-  const key=e.code;
-  if(key==='Tab'||e.altKey||e.ctrlKey||e.metaKey)return true;
-  e.preventDefault();
-  if(e.repeat)return true;
-  if(['Escape','KeyM'].includes(key))back();
-  else if(['Enter','NumpadEnter','Space','KeyZ'].includes(key))confirm();
-  else if(key.startsWith('Arrow'))move(key==='ArrowLeft'||key==='ArrowUp'?-1:1);
-  return true;
- }
- function confirm(){
-  if(page.contains(document.activeElement)&&document.activeElement instanceof HTMLButtonElement)document.activeElement.click();
-  else main.click();
- }
+ const input=activityInput({page,active:()=>!!mode,back,primary:main});
  function fieldNote(){
   const s=state(),w=s.watch;
   if(!w){field.hidden=true;delete $('field').parentElement.dataset.watch;return;}
@@ -139,6 +121,6 @@ export function watchPanel({state,story,art,launch,leave}){
   if($('watchPrompt').hidden!==quiet)$('watchPrompt').hidden=quiet;
   if(stage.dataset.coach!==cue)stage.dataset.coach=cue;
  }
- return {notebook,fieldNote,keyboard,move,back,confirm,get open(){return !!mode;},
+ return {notebook,fieldNote,...input,get open(){return !!mode;},
   hide:close,pause:()=>show(['win','lost'].includes(state().watch.result)?'result':'pause',state().watch.lesson)};
 }

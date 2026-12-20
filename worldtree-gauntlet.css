@@ -1,0 +1,62 @@
+#notes #openGauntlet {
+ width:100%;min-height:46px;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;
+ gap:4px 8px;flex-wrap:wrap;border:1px solid #52384b;border-radius:11px;
+ color:#fff0bb;background:linear-gradient(120deg,#614158,#57354f 58%,#384057);
+ box-shadow:inset 0 2px #876076,0 2px #9f7a66;outline-offset:-5px;
+}
+#notes #openGauntlet[hidden] {display:none}
+#openGauntlet strong {font-weight:400;font-size:15px}
+#openGauntlet span {font-size:12px;color:#fff0ce}
+#book[data-gauntlet] {
+ width:min(510px,calc(100vw - 24px));max-height:calc(100dvh - 20px);
+ padding:0;background:radial-gradient(at 40% -10%,#64415d,#382a42 76%);
+ color:#fff3d5;box-shadow:inset 0 0 0 3px #714b5a,0 3px #402d40;
+ border:2px solid #e3b578;border-radius:20px;
+}
+#book[data-gauntlet]>:not(#gauntletPage) {display:none}
+#gauntletPage {padding:17px 18px 19px;overflow:auto;overscroll-behavior:contain}
+.fightHead,.fightActions {display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fightHead {text-align:left;border-bottom:1px solid #a77a75;padding:0 0 10px}
+#fightLabel {color:#ffc497;font-size:13px}
+#book #gauntletTitle {font-size:20px;color:#fff1cc;margin:3px 0 0;text-wrap:balance}
+#fightTime {color:#ffdd84;font-size:19px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#fightMedals {display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:14px 0}
+#fightMedals>div {
+ display:flex;justify-content:center;align-items:center;gap:3px;flex-direction:column;
+ font-size:13px;position:relative;background:#281d32a6;border:1px solid #835d72;
+ border-radius:22px 22px 8px 8px;padding:6px 0;white-space:nowrap;
+}
+#fightMedals canvas {height:41px;width:41px}
+#fightMedals [data-state=later] canvas {opacity:.66}
+#fightMedals [data-state=next] {background:#764555;box-shadow:inset 0 0 0 2px #fff3bb;border-color:#edc391;color:#fff8d3}
+#fightMedals [data-state=won] {background:#526561;border-color:#decb92}
+#fightMedals [data-state=lost] {background:#8e464c;border-color:#ff9b83}
+#fightMedals [data-star=true]::after {
+ content:"";position:absolute;width:16px;height:16px;right:-3px;top:-5px;
+ background:linear-gradient(145deg,#fffcdf 15%,#ffdb76 50%,#e8813f);
+ clip-path:polygon(50% 0,65% 32%,100% 38%,75% 62%,80% 98%,50% 82%,20% 98%,25% 62%,0 38%,35% 32%);
+}
+#book #fightStats {font-size:16px;margin:6px 0 0;color:#ffdf93}
+#book #fightNote {font-size:15px;margin:7px 0;color:#fff6df;line-height:1.43;word-break:keep-all}
+#book #fightRecord {font-size:14px;color:#d7cbdd;margin:9px 0 13px}
+#book .fightActions button {flex:1;min-height:45px;font-size:15px;border-radius:11px;outline-offset:-4px}
+#book #nextFight {background:linear-gradient(#ffebae,#ffcb72);color:#613637;box-shadow:inset 0 2px #fff5ce,0 2px #b3724f}
+#book #restFight {background:#543b54;color:#fff3dc;border-color:#d49c80;box-shadow:0 2px #281e31}
+main[data-duel-end] :is(#fieldNotice,#speechLayer,#inspect){visibility:hidden;pointer-events:none}
+@media(max-width:445px) {
+ #fightMedals {grid-template-columns:repeat(3,1fr);gap:7px}
+ #fightMedals>div {flex-direction:row;padding:8px 0;font-size:12px;border-radius:10px;gap:1px}
+ #fightMedals canvas {height:31px;width:31px}
+ #gauntletPage {padding:14px 12px 15px}
+ #book #gauntletTitle {font-size:18px}
+}
+@media(max-height:440px) {
+ #gauntletPage {padding:9px 14px 12px}
+ .fightHead {padding:2px 0 5px}
+ #fightLabel {display:none}
+ #fightMedals {margin:8px 0 6px}
+ #fightMedals>div {padding:3px 0;border-radius:12px;font-size:12px}
+ #fightMedals canvas {width:31px;height:31px}
+ #book #fightNote,#book #fightRecord {font-size:13px;line-height:1.22;margin:4px 0}
+ #book #fightRecord {margin-bottom:9px}
+}
