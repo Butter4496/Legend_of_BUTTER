@@ -44,6 +44,7 @@ function installSessionControls(button){
   label.textContent=button.querySelector('strong').textContent+' 연습';
   const retry=document.createElement('button');
   retry.type='button';retry.textContent='다시 시작';retry.id='restartPractice';
+  retry.dataset.launch=button.dataset.start;
   bar.append(label,retry,leave);notes.prepend(bar);
  }else notes.querySelector('.bookTail').append(leave);
 }

@@ -93,6 +93,11 @@
  box-shadow:inset 0 2px #fff9e4,inset 0 -2px #b57b465c,0 2px #281d3699;
 }
 #menuG .chapters small {display:block;color:#77533e;font-size:13px;margin-top:3px}
+#menuG #combatG :is([data-start=watch],[data-start=bag],[data-start=run]) {
+ background:linear-gradient(125deg,#f3ffdc,#d5eed6);border-color:#5c7264;
+ box-shadow:inset 0 2px #fffee7,inset 0 -2px #759f803b,0 2px #281d3699;
+}
+#menuG #combatG :is([data-start=watch],[data-start=bag],[data-start=run]) small {color:#435f52}
 #menuG :is(.guest,.medal) {
  flex:none;width:clamp(30px,5.4vw,48px);aspect-ratio:1;border-radius:10px;
  background:#f8e5c6 center/cover no-repeat;box-shadow:inset 0 0 0 1px #6e473738;
@@ -147,7 +152,7 @@
  #menuG .heading small {font-size:13px}
  #menuG .chapters {gap:6px;margin-top:9px}
  #menuG .chapters,#menuG #meetG {grid-template-columns:repeat(4,minmax(0,1fr))}
- #menuG #combatG {grid-template-columns:repeat(3,minmax(0,1fr))}
+ #menuG #combatG {grid-template-columns:repeat(4,minmax(0,1fr));width:min(780px,100%)}
  #menuG .chapters button {min-height:46px;padding:4px 6px;gap:5px;font-size:14px}
  #menuG .chapters small {margin-top:2px;font-size:11px}
  #menuG :is(.guest,.medal) {width:34px;border-radius:7px}
@@ -169,7 +174,7 @@
 <div id="menuG" role="dialog" aria-modal="true" aria-labelledby="gameName">
  <div class="folio">
   <section class="cover">
-   <div class="volume">버터 G · V389</div>
+   <div class="volume">버터 G · V390</div>
    <h1 id="gameName">버터와 <b>여섯 보물</b></h1>
    <div class="butter" aria-hidden="true"></div>
    <button data-start="story"><strong>새 모험 시작</strong><small>이 기기에 자동 저장</small></button>
@@ -196,6 +201,9 @@
    </div>
    <div class="chapters" id="meetG" hidden>MEETING_BUTTONS</div>
    <div class="chapters" id="combatG" hidden>
+    <button data-start="watch"><span class="medal" style="background-image:url(./g/watch.webp)"></span><span><strong>빵수레 지킴이</strong><small>새총과 반격</small></span></button>
+    <button data-start="bag"><span class="medal" style="background-image:url(./g/bag.webp)"></span><span><strong>가방 장식</strong><small>19골드로 체험</small></span></button>
+    <button data-start="run"><span class="medal" style="background-image:url(./g/uros.webp)"></span><span><strong>여섯 보물 연전</strong><small>보스 여섯 명</small></span></button>
     <button data-start="first"><span class="medal" style="background-image:url(./g/first.webp)"></span><span><strong>첫 전투</strong><small>회피 후 반격</small></span></button>
     <button data-start="sentry"><span class="medal" style="background-image:url(./g/sentry.webp)"></span><span><strong>경비 드론</strong><small>지하 정비실</small></span></button>
     <button data-start="pass"><span class="medal" style="background-image:url(./g/pass.webp)"></span><span><strong>산길 습격</strong><small>무너진 돌길</small></span></button>
@@ -209,7 +217,7 @@
   <div class="device">
    <span id="offlineState" aria-live="polite">오프라인 준비 중</span>
    <button id="installGame" aria-controls="deviceHelp" aria-expanded="false" disabled>홈 화면에 추가</button>
-   <a id="gameFile" download href="./Butter-G-389-Mobile.html" hidden>실행 파일 받기</a>
+   <a id="gameFile" download href="./Butter-G-390-Mobile.html" hidden>실행 파일 받기</a>
   </div>
   <p id="deviceHelp" hidden></p>
   <div class="tips"><span><b>방향키</b> 이동</span><span><b>Z</b> 공격</span><span><b>Shift</b> 회피</span><span><b>E</b> 조사</span></div>

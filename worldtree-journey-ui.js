@@ -288,7 +288,17 @@ const storyLink=new URLSearchParams(location.search).get('story')==='opening';
 let memoryPage=storyLink&&s.intro>=PROLOGUE.length?0:null,returnToBook=false;
 const storyPage=()=>memoryPage??s.intro;
 let linkedLeaf=({pack:2,map:1,notes:0})[new URLSearchParams(location.search).get('book')];
+// These launch directly into a practice page only when its disposable
+// store is already mounted. A query string cannot unlock a real campaign.
+const activityPage=()=>({watch:'startWatch',run:'openGauntlet',bag:'bagButton'})[restartPractice?.dataset.launch];
+let linkedActivity=activityPage();
 function openLinkedBook(){
+ if(linkedActivity&&ready&&!intro.open&&!book.open){
+  const trigger=$(linkedActivity);linkedActivity=null;
+  journal();
+  if(book.open&&!trigger.hidden)trigger.click();
+  return;
+ }
  if(!Number.isInteger(linkedLeaf)||intro.open||pantry.isOpen()||!ready)return;
  const tab=linkedLeaf;linkedLeaf=null;
  const url=new URL(location.href);url.searchParams.delete('book');history.replaceState(null,'',url);
@@ -833,6 +843,7 @@ function rehearse(chapter,restart=false){
  travel.cancel();
  if(restart&&practiceSeed){
   campaign=loadCampaign(JSON.parse(practiceSeed));
+  linkedActivity=activityPage();
   saved=-1;savedClock=0;impactPause=0;
  }else if(!trial)save();
  trial=chapter;s=trial?trialRun(trial):campaign;

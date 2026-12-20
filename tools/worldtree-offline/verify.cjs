@@ -19,8 +19,8 @@ async function stop(server){
 }
 const ready=async page=>{
  await page.locator('#offlineState[data-ready=true]').waitFor();
- assert.match(await page.title(),/G V389$/);
- assert.match(await page.locator('#menuG .volume').textContent(),/V389$/);
+ assert.match(await page.title(),/G V390$/);
+ assert.match(await page.locator('#menuG .volume').textContent(),/V390$/);
 };
 const play=page=>page.locator('main[aria-busy=false]').waitFor({state:'attached'});
 const store=page=>page.evaluate(k=>JSON.parse(window.g369store.getItem(k)),save);
@@ -83,6 +83,7 @@ async function retryPractice(page,campaign){
 async function scenes(page,location,offline){
  const campaign=await stored(page);
  for(const [id,scene] of Object.entries({
+  watch:'hub',bag:'southwall',run:'witch',
   lining:'secretShroud',bud:'witch',gold:'witch',ward2:'watchmere',neti:'relic-bow-boss',rope:'relic-rope-hall',ifrit:'relic-sword-boss',uros:'heartwell',
   erpin:'relic-crown-boss',belita:'relic-rope-boss',shady:'relic-shroud-boss',tailors:'loomhouse',cart:'ashmarket',
   first:'southwall',sentry:'serviceHall',pass:'highpass',codex:'firstLeaf',
@@ -92,6 +93,26 @@ async function scenes(page,location,offline){
   else await page.goto(location);
   await input(page,id);await play(page);
   const state=await store(page);assert.equal(state.scene,scene);
+  if(id==='bag'){
+   await page.locator('#charmBag[open]').waitFor();
+   assert.equal(state.purse.gold,19);
+   for(const charm of ['bell','knot','feather','candy']){
+    await page.locator('[data-charm='+charm+']').tap();
+    await page.locator('#pinAction').tap();
+    assert.equal((await store(page)).charms.worn,charm);
+   }
+   assert.equal((await store(page)).purse.gold,0);
+   await page.locator('#bagBack').tap();await page.locator('#restartPractice').tap();
+   await page.locator('#charmBag[open]').waitFor();
+   assert.equal((await store(page)).purse.gold,19);
+  }
+  if(id==='watch'||id==='run'){
+   const selector=id==='watch'?'#watchGo':'#nextFight';
+   await page.locator(selector).tap();await play(page);
+   await page.locator('#journal').tap();
+   await page.locator(id==='watch'?'#watchBack':'#restFight').tap();await play(page);
+   assert.deepEqual(await store(page),state);
+  }
   if(id.startsWith('talk-')){
    const [,name]=visits.find(([key])=>'talk-'+key===id);
    const speaker=id==='talk-garden'?'메죵':name;
@@ -154,6 +175,10 @@ async function restart(){
   page=watch(context.pages()[0]);
   await fromCache(page,location+'?scene=lining');await play(page);
   assert.equal((await store(page)).scene,'secretShroud');
+  for(const [id,selector] of [['watch','#watchGo'],['bag','#bagBalance'],['run','#nextFight']]){
+   await fromCache(page,location+'?scene='+id);await play(page);
+   await page.locator(selector).waitFor();assert.deepEqual(await stored(page),campaign);
+  }
   for(const [id,expected] of [['first','southwall'],['ifrit','relic-sword-boss'],['neti','relic-bow-boss'],['rope','relic-rope-hall'],['uros','heartwell'],['erpin','relic-crown-boss'],['sentry','serviceHall'],['cart','ashmarket']]){
    await fromCache(page,location+'?scene='+id);await play(page);
    assert.equal((await store(page)).scene,expected);
@@ -168,7 +193,7 @@ async function restart(){
   await scenes(page,location,true);
   assert.deepEqual(await stored(page),campaign);
   assert.equal(await page.evaluate(k=>localStorage.getItem(k),save),'unrelated');
-  console.log('Fresh browser with server stopped, deep link and',17+visits.length,'scene starts OK');
+  console.log('Fresh browser with server stopped, deep link and',20+visits.length,'scene starts OK');
  }finally{
   await context?.close();await stop(server);
   fs.rmSync(profile,{recursive:true,force:true});
@@ -245,7 +270,7 @@ async function file(){
  const strip=online.match(/#menuG \.guest\s*\{[^}]*url\(\.\/(g\/[0-9a-f]{16}\.webp)\)/);
  assert.ok(strip,'Missing launcher portraits');
  const original=fs.readFileSync(path.join(folder,strip[1])).toString('base64');
- const offline=fs.readFileSync(path.join(folder,'Butter-G-389-Mobile.html'),'utf8');
+ const offline=fs.readFileSync(path.join(folder,'Butter-G-390-Mobile.html'),'utf8');
  assert.ok(offline.includes('url(data:image/webp;base64,'+original+')'),'Launcher faces were recompressed');
  const browser=await chromium.launch(launch);
  try{
@@ -254,7 +279,7 @@ async function file(){
   const page=watch(await context.newPage());
   const requests=new Set();
   page.on('request',r=>{if(r.url().startsWith('http'))requests.add(r.url());});
-  await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-389-Mobile.html'),contentType:'text/html; charset=utf-8'}));
+  await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-390-Mobile.html'),contentType:'text/html; charset=utf-8'}));
   await page.goto(location);await ready(page);
   const campaign=await checkStory(page);
   await page.goto(location);await reward(page);await retryPractice(page,campaign);
@@ -262,7 +287,7 @@ async function file(){
   await page.goto(location);await input(page,'story');await play(page);
   assert.deepEqual(await store(page),campaign);
   assert.deepEqual([...requests],[location]);
-  console.log('Self-contained HTML without network,',17+visits.length,'scenes, reward and campaign OK');
+  console.log('Self-contained HTML without network,',20+visits.length,'scenes, reward and campaign OK');
  }finally{await browser.close();}
 }
 (async()=>{

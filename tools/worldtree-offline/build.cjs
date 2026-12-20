@@ -11,7 +11,7 @@ const hash=data=>crypto.createHash('sha256').update(data).digest();
 const tag=data=>hash(data).toString('hex').slice(0,16);
 const inline=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const encoded=(type,data)=>'data:'+type+';base64,'+data.toString('base64');
-const release='389',mobileFile='Butter-G-'+release+'-Mobile.html';
+const release='390',mobileFile='Butter-G-'+release+'-Mobile.html';
 
 async function bundle(){
  const r=await esbuild.build({
@@ -79,6 +79,11 @@ async function build(){
  const {meetings,faces,controls,visits}=require('./meetings.cjs');
  const meetingsByName=await meetings();
  const {first,ifrit}=require('../../test/fixtures/worldtree-g367-effects.json');
+ const activities={
+  watch:{...first,scene:'hub',p:{x:12,y:12}},
+  bag:{...first,purse:{...first.purse,huntGold:19,gold:19}},
+  run:require('../../test/fixtures/worldtree-home390.json')
+ };
  const {staff:bud}=require('../../test/fixtures/worldtree-g369-swing.json');
  const {gArtPaths}=await import('../../worldtree-art-library.js');
  const {SCENES}=await import('../../worldtree-journey-world.js');
@@ -112,7 +117,7 @@ async function build(){
   .replace(/<p><a href="worldtree-six-roots\.html">.*?<\/a><\/p>/,'');
  const head=book.slice(0,book.indexOf('<link rel="icon"')).replace(/<title>.*?<\/title>/,'<title>버터와 여섯 보물 · G V'+release+'</title>');
  const header=(links,js,resolve)=>head+links+'<style>'+css+'</style></head>\n'+body+'\n'+menu+
-  '<script>\n(()=>{\n'+js+'\nconst scenes='+inline({...rehearsals,bud,first,ifrit,...meetingsByName})+',locations='+inline(locations)+',images='+inline(urls)+';\n'+
+  '<script>\n(()=>{\n'+js+'\nconst scenes='+inline({...rehearsals,bud,first,ifrit,...activities,...meetingsByName})+',locations='+inline(locations)+',images='+inline(urls)+';\n'+
   'function artURL(key){const url=images[key.split("?")[0].replace("./assets/","")];return asset(url);}\n'+
   resolve+'\n'+template('launcher.js')+'\n})();\n</script></body></html>\n';
  const icons=[];
