@@ -51,7 +51,7 @@ import {cavernFloor,cavernDoor,cavernUnder,cavernProp} from './worldtree-cave-ar
 import {knownRegion} from './worldtree-atlas.js?v=vault360';
 import {foundryDoor,pressureGate} from './worldtree-foundry-art.js?v=gather341';
 import {acquiredTreasure} from './worldtree-relic-art.js?v=gather341';
-import {slingRecoil,firingSling,slingFlight,slingImpact,openingGlint,incomingHit} from './worldtree-sling-art.js?v=grip352';
+import {slingRecoil,firingSling,slingFlight,slingImpact,sightLine,openingGlint,incomingHit} from './worldtree-sling-art.js?v=grip352';
 import {trailFloor,trailBeyond,trailDoor,trailProp,trailUnder} from './worldtree-trail-art.js?v=gather341';
 import {TRAILS} from './worldtree-journey-trails.js?v=gather341';
 import {bakeryFloor,villageDoor,bakeryProp,streetFront} from './worldtree-village-art.js?v=bloom337';
@@ -74,7 +74,7 @@ import {swingMotion} from './worldtree-swing-motion.js?v=swing369';
 import {frames,hands} from './worldtree-butter-model.js?v=bounce356';
 import {bladeTrail,staffExtension} from './worldtree-combat-fx.js?v=secrets194b';
 import {towards} from './worldtree-facing.js?v=turn11';
-import {position,gait,gateOpen,exitLocked,has,activeProp,DOOR_SECONDS,DASH_TILES} from './worldtree-journey.js?v=vault360';
+import {position,gait,gateOpen,exitLocked,has,activeProp,DOOR_SECONDS,DASH_TILES,slingSight} from './worldtree-journey.js?v=vault360';
 import {SCENES,ATLAS,CONNECTIONS,TREASURES,SLUICES,roadKey} from './worldtree-journey-world.js?v=gather341';
 import {riverScene,riverFloor,lakeBeyond,riverDoor,riverUnder,groove,riverProp,stonePosition,stoneArt,fieldFoe,warnTiles} from './worldtree-river-art.js?v=bounce356';
 import {restMarker,restEffect} from './worldtree-rest-art.js?v=gather341';
@@ -255,12 +255,12 @@ function object(c,s,art,o,quiet,lead,p){
 function butter(c,s,art,p,quiet,offered,flight,props,cart,foreground){
  const airborne=flight?.active&&flight.after<0;
  const slip=!offered&&!flight?.active&&dodgePose(s,quiet);
- const age=s.clock-s.shotAt,shooting=age<SLING_POSE_DURATION&&(!slip||s.shotAt>s.dodge.start),casting=s.clock-s.castAt<.23,tool=relicUseTool(s);
+ const age=s.aimFace?0:s.clock-s.shotAt,shooting=!!s.aimFace||age<SLING_POSE_DURATION&&(!slip||s.shotAt>s.dodge.start),casting=s.clock-s.castAt<.23,tool=relicUseTool(s);
  const swing=visibleMelee(s);
  const keyed=art.butterLayout.design==='G'&&art.action&&(!s.motion||art.actionSteps);
  const footwork=keyed&&!s.hook&&!s.tether;
  const planted=footwork&&slip;
- const face=s.finisher?.face??swing?.face??(shooting?s.slingFace:s.face);
+ const face=s.aimFace??s.finisher?.face??swing?.face??(shooting?s.slingFace:s.face);
  const [aimX,aimY]=DIRECTIONS[face],kick=shooting?slingRecoil(age)*(quiet?.25:1):0;
  const ground=groundPixel(p),air=leapHeight(s,p)+(flight?.lift??0),x=ground.x-aimX*kick,y=ground.y+HERO_PLANT-aimY*kick-air;
  const dh=s.motion?.dash;
@@ -633,7 +633,7 @@ export function renderer(canvas,art){
     if(u>=0&&u<1)grassLeaves(c,(e.at.x+.5)*T,(e.at.y+.5)*T,dx,dy,u,quiet,cut);
    }
    if(e.type==='shot')slingFlight(c,e,age,quiet);
-   if(e.type==='slingImpact')slingImpact(c,e,age,quiet);
+   if(e.type==='slingImpact'&&!(e.boss&&e.surface==='shield'&&s.relicBoss))slingImpact(c,e,age,quiet);
    if(e.type==='staffSurface')slingImpact(c,e,age,quiet);
    if(e.type==='hurt')incomingHit(c,e,age,quiet);
    groundResponse(c,e,age,quiet);
@@ -650,7 +650,9 @@ export function renderer(canvas,art){
    if(e===offered)acquiredTreasure(c,art,e,p,s.face,age,quiet,treasureAt);
   }
   if(!s.expedition&&!s.motion&&!s.events.some(e=>e.type==='acquire'))toolRubbing(c,art,nearbyToolMark(s),treasureAt,slingshot);
-  destinationMemory(c,s,p,quiet);lighting(c,s,m,p,quiet);
+  destinationMemory(c,s,p,quiet);
+  if(s.aimFace)sightLine(c,slingSight(s,s.aimFace));
+  lighting(c,s,m,p,quiet);
   if(avoided&&!options.hidePlayer)dodgeSlip(c,avoided,s.clock-avoided.t,p,quiet,{tile,offsetX,offsetY,frame:frameSpace});
   c.setTransform(1,0,0,1,0,0);
   if(s.clock<s.recoveryUntil){

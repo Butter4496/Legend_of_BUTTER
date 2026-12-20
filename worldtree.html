@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="worldtree-camera317.css?v=camera317">
 <link rel="stylesheet" href="worldtree-polish373.css?v=polish373">
 <link rel="stylesheet" href="worldtree-speaker-portrait.css?v=cast381">
-<link rel="stylesheet" href="worldtree-action.css?v=cue389">
+<link rel="stylesheet" href="worldtree-action.css?v=aim390">
 <link rel="stylesheet" href="worldtree-field.css?v=duel390">
 <link rel="stylesheet" href="worldtree-touch.css?v=touch388">
 <link rel="stylesheet" href="worldtree-charms.css?v=bag390">
@@ -21,7 +21,7 @@
  "./worldtree-strikes.js?v=gale327":"./worldtree-strikes.js?v=foot386",
  "./worldtree-dodge.js?v=tempo385":"./worldtree-dodge.js?v=bag390",
  "./worldtree-dodge-art.js?v=tempo385":"./worldtree-dodge-art.js?v=guide389",
- "./worldtree-control-guide.js?v=touch388":"./worldtree-control-guide.js?v=guide389",
+ "./worldtree-control-guide.js?v=touch388":"./worldtree-control-guide.js?v=aim390",
  "./worldtree-swing-steps.js?v=swing369":"./worldtree-swing-steps.js?v=foot386",
  "./worldtree-swing-motion.js?v=swing369":"./worldtree-swing-motion.js?v=foot386",
  "./worldtree-finisher.js?v=weave339":"./worldtree-finisher.js?v=tempo385",
@@ -76,15 +76,15 @@
  "./worldtree-relic-art.js?v=gather341":"./worldtree-relic-art.js?v=ink368",
  "./worldtree-neti-art.js?v=gather341":"./worldtree-neti-art.js?v=floor370",
  "./worldtree-journey-forage.js?v=gather341":"./worldtree-journey-forage.js?v=bag390",
- "./worldtree-sling-art.js?v=grip352":"./worldtree-sling-art.js?v=cue389",
+ "./worldtree-sling-art.js?v=grip352":"./worldtree-sling-art.js?v=aim390",
  "./worldtree-rebound-art.js?v=bloom337":"./worldtree-rebound-art.js?v=guide389",
  "./worldtree-combat-fx.js?v=secrets194b":"./worldtree-combat-fx.js?v=ink368",
  "./worldtree-butter-equipment.js?v=bounce356":"./worldtree-butter-equipment.js?v=foot386",
  "./worldtree-carry.js?v=carry358":"./worldtree-carry.js?v=foot386",
  "./worldtree-secrets.js?v=weave339":"./worldtree-secrets.js?v=entry372",
  "./worldtree-shroud.js?v=hop244":"./worldtree-shroud.js?v=bolt367",
- "./worldtree-journey-combat.js?v=purpose316":"./worldtree-journey-combat.js?v=bag390",
- "./worldtree-journey-combat.js?v=gather341":"./worldtree-journey-combat.js?v=bag390",
+ "./worldtree-journey-combat.js?v=purpose316":"./worldtree-journey-combat.js?v=aim390",
+ "./worldtree-journey-combat.js?v=gather341":"./worldtree-journey-combat.js?v=aim390",
  "./worldtree-roots.js?v=cycles308":"./worldtree-roots.js?v=letter390",
  "./worldtree-shroud-art.js?v=gather341":"./worldtree-shroud-art.js?v=cast382",
  "./worldtree-court-art.js?v=bow343":"./worldtree-court-art.js?v=cast381",
@@ -107,14 +107,14 @@
  "./worldtree-itinerary.js?v=bounce356":"./worldtree-itinerary.js?v=journal367",
  "./worldtree-waymarks.js?v=bounce356":"./worldtree-waymarks.js?v=journal367",
  "./worldtree-map-book.js?v=vault360":"./worldtree-map-book.js?v=journal367",
- "./worldtree-journey.js?v=shed342":"./worldtree-journey.js?v=letter390",
- "./worldtree-journey.js?v=vault360":"./worldtree-journey.js?v=letter390",
+ "./worldtree-journey.js?v=shed342":"./worldtree-journey.js?v=aim390",
+ "./worldtree-journey.js?v=vault360":"./worldtree-journey.js?v=aim390",
  "./worldtree-signposts.js?v=sign288":"./worldtree-signposts.js?v=journal367",
  "./worldtree-map-layout.js?v=stairs361":"./worldtree-map-layout.js?v=journal367",
  "./worldtree-journey-trails.js?v=gather341":"./worldtree-journey-trails.js?v=silt367",
  "./worldtree-waymark-art.js?v=vault360":"./worldtree-waymark-art.js?v=journal367",
  "./worldtree-mine.js?v=gather341":"./worldtree-mine.js?v=ink368",
- "./worldtree-journey-art.js?v=vault360":"./worldtree-journey-art.js?v=bag390",
+ "./worldtree-journey-art.js?v=vault360":"./worldtree-journey-art.js?v=aim390",
  "./worldtree-foe-hurt.js?v=combat201":"./worldtree-foe-hurt.js?v=ink368",
  "./worldtree-impact-art.js?v=weave339":"./worldtree-impact-art.js?v=field387",
  "./worldtree-river-art.js?v=bounce356":"./worldtree-river-art.js?v=field387",
@@ -152,11 +152,11 @@
  "./worldtree-speech.js?v=shed342":"./worldtree-speech.js?v=field387"
 }}
 </script>
-<script type="module" src="worldtree-journey-ui.js?v=letter390"></script>
+<script type="module" src="worldtree-journey-ui.js?v=aim390"></script>
 </head>
 <body>
 <main aria-label="버터와 여섯 보물" aria-busy="true">
-<canvas id="field" width="800" height="544" tabindex="0" aria-label="방향키로 이동, Z 기본 무기 공격, Shift 회피, L 등불, Space 새총 한 발, E 조사, X 보물 사용, V 장착 없이 총 돌진, 숫자 1부터 6 보물 장착, C 직전 보물, H 간식, Enter 모험수첩"></canvas>
+<canvas id="field" width="800" height="544" tabindex="0" aria-label="방향키로 이동, Z 기본 무기 공격, Shift 회피, L 등불, Space 새총 한 발, F를 누른 채 방향을 고르고 떼면 제자리 사격, E 조사, X 보물 사용, V 장착 없이 총 돌진, 숫자 1부터 6 보물 장착, C 직전 보물, H 간식, Enter 모험수첩"></canvas>
 <div class="hud">
  <div class="vitals"><div class="condition"><div id="hp" role="meter" aria-label="버터 체력" aria-valuemin="0" aria-valuemax="5" aria-valuenow="5"><span aria-hidden="true"><canvas id="heartIcon" width="18" height="18" style="display:block;width:18px;height:18px;image-rendering:auto"></canvas></span><canvas id="flaskStatus" width="24" height="28" role="img" hidden></canvas><div class="meter"><i id="hpFill"></i></div></div><span id="fieldGold" role="img" aria-label="보유 골드"><canvas id="coinIcon" width="20" height="20" aria-hidden="true"></canvas><span id="goldCount">0</span></span></div><button id="snack" class="slot" aria-label="우유빵 먹기" hidden><canvas id="snackIcon" width="32" height="32" aria-hidden="true"></canvas><span id="snackCount" aria-hidden="true"></span><kbd>H</kbd></button><button id="ranged" class="slot" aria-label="새총 한 발 · Space" title="새총 · Space / 마우스 오른쪽"><canvas id="slingIcon" width="32" height="32" aria-hidden="true"></canvas><small id="stoneCount" aria-hidden="true"></small></button><button id="lanternToggle" class="slot" aria-label="등불 · L" title="등불 켜거나 끄기 (L)" hidden>등불</button></div>
  <div class="slots"><button id="attack" class="slot" aria-label="지팡이 휘두르기 · Z" title="지팡이 공격 (Z)"><canvas id="staffIcon" width="40" height="40" aria-hidden="true"></canvas><kbd>Z</kbd></button>
@@ -287,7 +287,8 @@
    <p>왼쪽 패드를 밀어 걸어요. 손을 떼지 않고 가려는 쪽으로 살짝 꺾어 보세요. 가운데로 돌아오면 멈춰요. 조사 버튼이 뜨면 인물이나 물건을 직접 눌러도 돼요.</p>
    <p>오른쪽 보물 그림을 짧게 누르면 바로 써요. 길게 누르거나 위로 밀면 보물 목록이 열려요. 원하는 보물 위에서 손을 떼세요. 왼손으로 패드를 누르고 있으면 바꾼 뒤에도 계속 걸어요. 왼쪽 위의 ↶ 버튼으로 직전 보물을 다시 들어요.</p>
   </details>
-  <details><summary>연속 공격과 돌진</summary>
+  <details><summary>새총 조준과 연속 공격, 돌진</summary>
+   <p>멈춰 선 버터를 누르고 쏠 쪽으로 밀어요. 손을 떼면 그쪽으로 쏘고, 버터까지 되돌리면 취소돼요. 키보드로는 F를 누른 채 방향을 고르고 F를 떼요. Esc로 취소할 수 있어요.</p>
    <p>공격을 누르고 있으면 계속 휘둘러요. 새총을 쏜 직후 공격하면 재장전 중에도 근접 공격을 이을 수 있어요.</p>
    <p>활을 얻으면 다른 보물을 든 채로도 돌진할 수 있어요. 땅에서 돌진 중 공격을 예약하면 멈춘 자리에서 한 번 내려쳐요. 가벼운 적은 밀어내고 무거운 적 앞에서는 멈춰요.</p>
    <p>마무리 표시가 뜬 적에게 돌진하면 내려찍어요. 피격 보호가 남은 동안에는 힘을 모았다가 공격해요.</p>

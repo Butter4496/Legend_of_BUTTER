@@ -30,6 +30,27 @@ export function firingSling(c,x,feet,face,age,handScale=1,palm){
 }
 
 const endHeight=surface=>surface==='earth'||surface==='water'?.70:surface==='foe'||surface==='shield'?.48:.57;
+// A sparse string of beads follows the actual launch, with a cut-away
+// circle so the face, warning sign or switch at its end stays readable.
+export function sightLine(c,ray){
+ const height=endHeight(ray.surface),from=slingOrigin(ray,height);
+ const ex=(ray.to.x+.5)*T,ey=(ray.to.y+height)*T;
+ const dx=(ray.to.x-from.x)*T,dy=(ray.to.y-from.y)*T,span=Math.hypot(dx,dy);
+ const dark='#37545c',light='#fff7d2';
+ c.save();c.translate(ex,ey);c.lineCap='round';
+ const n=Math.floor((span-12)/10);
+ for(let i=1;i<=n;i++){
+  const u=i/(n+1);
+  oval(c,-dx*u,-dy*u-Math.sin(Math.PI*u)*2,1.52,1.52,light,dark,.95);
+ }
+ c.globalAlpha*=.94;
+ for(let i=0;i<4;i++){
+  c.beginPath();c.arc(0,0,8.8,.23,Math.PI/2-.23);
+  wash(c,null,dark,3.2);wash(c,null,'#cbfff0',1.65);
+  c.rotate(Math.PI/2);
+ }
+ c.restore();
+}
 export function slingFlight(c,shot,age,quiet=false){
  if(age<0||age>=shot.flight)return;
  const height=endHeight(shot.surface),from=slingOrigin(shot,height),u=unit(age/shot.flight);

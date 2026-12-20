@@ -34,7 +34,8 @@ import {journalEntry} from './worldtree-itinerary.js?v=bounce356';
 import {practiceIndex,chapterIllustration} from './worldtree-notebook.js?v=vault360';
 import {mapBook} from './worldtree-map-book.js?v=vault360';
 import {supplyPlaces} from './worldtree-resupply.js?v=bounce356';
-import {SAVE,game,loadCampaign,progress,takeOuting,position,pressDirection,tick,use,groundRush,quickBowState,quickBow,interact,nearby,pressAttack,primaryWeapon,toggleLantern,pressSling,slingInput,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=vault360';
+import {SAVE,game,loadCampaign,progress,takeOuting,position,pressDirection,tick,use,groundRush,quickBowState,quickBow,interact,nearby,pressAttack,primaryWeapon,toggleLantern,pressSling,slingInput,canAim,aimedShot,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=vault360';
+import {bindAim} from './worldtree-aim.js?v=aim390';
 import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-world.js?v=gather341';
 import {createArtLibrary,renderer,atlas,regionStamp,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=vault360';
 import {screenDensity} from './worldtree-render-density.js?v=quality314';
@@ -262,9 +263,18 @@ const resetFieldPress=bindFieldPress(cv,$('inspect'),(x,y)=>{
  if(!ready||travel.active||book.open||intro.open||quick.isOpen()||pantry.isOpen())return null;
  return fieldHitTarget(s,nearby(s),draw.view,x,y);
 },()=>act('inspect'));
+const aim=bindAim(cv,{
+ state:()=>s,view:()=>draw?.view,
+ enabled:()=>ready&&!travel.active&&!book.open&&!intro.open&&!pantry.isOpen()&&!quick.isOpen()&&!document.hidden&&
+  !held.size&&!firing.size&&canAim(s),
+ fire:face=>{
+  if(aimedShot(s,face)&&sound)slingSound('release');
+  refresh();cv.focus({preventScroll:true});
+ }
+});
 let acrossRoom=false;
 function clear({keepHeld=false,keepPad=false}={}){
- resetFieldPress();
+ resetFieldPress();aim.reset();
  const pointers=new Set([...captured,...held.keys(),...firing].filter(id=>typeof id==='number'));
  const kept=touchControls?.reset({keepHeld,keepPad})??new Set();
  acrossRoom=keepHeld;
@@ -335,6 +345,7 @@ function lossTrail(bar){
 const heroLoss=lossTrail($('hpFill').parentElement);
 const bossLoss=lossTrail($('bossStatus').querySelector('.bossHealth'));
 function refresh(){
+ aim.update();
  playCues(s,SCENES[s.scene].relicDungeon,sound);
  save();if(!ready)return;
  // Mistletoe has the staff in hand before the player receives it.
@@ -399,13 +410,13 @@ function refresh(){
  for(const id of ['ranged','thumbRanged']){
   reflect($(id),'disabled',!sling.enabled);
   recoveryRim($(id),reload,SLING_RECOVERY);
-  reflect($(id).dataset,'state',sling.queued?'queued':sling.enabled&&reloading?'buffer':'');
+  reflect($(id).dataset,'state',s.aimFace?'aim':sling.queued?'queued':sling.enabled&&reloading?'buffer':'');
  }
  set('stoneCount',limited?String(stones):'');
  set('thumbStoneCount',limited?String(stones):'');
  const touchSling=(limited?'새총 · 짱돌 '+stones+'개':'새총 한 발')+(sling.queued?' · 예약':reloading&&sling.enabled?' · 연계 가능':'');
  if($('thumbRanged').getAttribute('aria-label')!==touchSling)$('thumbRanged').setAttribute('aria-label',touchSling);
- const slingLabel=touchSling+' · Space / 마우스 오른쪽';
+ const slingLabel=touchSling+' · Space / 마우스 오른쪽 · 제자리 조준 F + 방향';
  if($('ranged').getAttribute('aria-label')!==slingLabel)$('ranged').setAttribute('aria-label',slingLabel);
  const o=nearby(s),sentry=sentryOf(s),guardian=sluiceStone(s),warden=wardenOf(s),elite=sentry||guardian||warden,boss=$('bossStatus'),relicBoss=relicBossView(s)??urosBossView(s),visible=!!(s.uros||s.compositor?.book||elite||relicBoss)&&!book.open&&!intro.open&&!pantry.isOpen();
  if(boss.hidden===visible)boss.hidden=!visible;
@@ -659,6 +670,7 @@ function swordSound(time,immediate){
  else combatSound(impact?.type==='snip'?'grass':impact?'hit':'swing');
 }
 function act(command){
+ aim.reset();
  if(!ready||travel.active||book.open||intro.open||quick.isOpen()||pantry.isOpen()||command!=='dash'&&s.clock<s.recoveryUntil)return;
  if(sound||music)unlockSound();
  if(command==='inspect'&&['bakeryTill','breadWrap','breadCart','breadDisplay'].includes(nearby(s)?.kind)){pantry.open();refresh();return;}
@@ -719,6 +731,7 @@ function act(command){
 }
 function begin(id,face){
  if((!ready&&!acrossRoom)||document.hidden||book.open||intro.open||quick.isOpen()||pantry.isOpen()||held.get(id)===face)return;
+ aim.reset();
  const previous=[...held.values()].at(-1);
  held.delete(id);held.set(id,face);
  if(!ready)return;
@@ -775,7 +788,7 @@ for(const id of ['use','dash']){
  button.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();act(command);};
  button.onclick=e=>{if(e.detail===0)act(command);};
 }
-cv.oncontextmenu=e=>{e.preventDefault();act('shoot');};
+cv.oncontextmenu=e=>{e.preventDefault();if(e.button===2&&e.pointerType!=='touch'&&!aim.active)act('shoot');};
 for(const id of ['attack']){
  const button=$(id);
  button.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();button.setPointerCapture(e.pointerId);captured.add(e.pointerId);beginAttack(e.pointerId);};
@@ -806,15 +819,16 @@ addEventListener('keydown',e=>{
   return;
  }
  if(e.target instanceof HTMLButtonElement&&e.target.closest('main')&&['Enter','Space','NumpadEnter'].includes(code))return;
+ if(aim.keyboard(e,arrows))return;
  if(code==='Tab'&&!e.shiftKey&&s.owned.length>1&&(e.target===cv||e.target===document.body)){e.preventDefault();if(!e.repeat)quick.open();return;}
  if(arrows[code]){e.preventDefault();if(!e.repeat)begin(code,arrows[code]);return;}
  if(['Enter','NumpadEnter','Escape','KeyM'].includes(code)){e.preventDefault();if(!e.repeat)journal();return;}
  if((code==='ShiftLeft'||code==='ShiftRight')&&e.target instanceof HTMLButtonElement)return;
  const cmd={KeyZ:'attack',ShiftLeft:'dodge',ShiftRight:'dodge',Space:'shoot',KeyE:'inspect',KeyX:'use',KeyV:'dash',KeyC:'previous',KeyH:'snack',KeyL:'lantern'}[code];
  if(cmd){e.preventDefault();if(!e.repeat){if(cmd==='attack')beginAttack(code);else act(cmd);}}
- const number=/^(?:Digit|Numpad)([1-6])$/.exec(code),shortcut=number?TREASURES[Number(number[1])-1].id:null;if(shortcut){e.preventDefault();if(!e.repeat&&equip(s,shortcut))refresh();}
+ const number=/^(?:Digit|Numpad)([1-6])$/.exec(code),shortcut=number?TREASURES[Number(number[1])-1].id:null;if(shortcut){e.preventDefault();aim.reset();if(!e.repeat&&equip(s,shortcut))refresh();}
 });
-addEventListener('keyup',e=>{held.delete(e.code);firing.delete(e.code);});
+addEventListener('keyup',e=>{held.delete(e.code);firing.delete(e.code);aim.keyup(e);});
 const pad=document.querySelector('.pad');
 touchControls=bindTouchControls(pad,document.querySelector('.thumb'),{
  direction:begin,attack:beginAttack,action:act,capture:id=>captured.add(id),
@@ -829,7 +843,7 @@ touchControls=bindTouchControls(pad,document.querySelector('.thumb'),{
 // Old contact coordinates no longer describe either thumb after rotation.
 // Leave keys, gamepads and normal browser toolbar resizes alone.
 matchMedia('(orientation: landscape)').addEventListener('change',()=>{
- resetFieldPress();touchControls.reset();quick.releaseGesture();
+ resetFieldPress();aim.reset();touchControls.reset();quick.releaseGesture();
 });
 function forgetSource(id){held.delete(id);firing.delete(id);if(s.turn?.source===id)s.turn=null;}
 addEventListener('pointerup',e=>{captured.delete(e.pointerId);held.delete(e.pointerId);firing.delete(e.pointerId);},true);
@@ -839,6 +853,7 @@ function suspendInputs(){musicFrame(null);if(quick.isOpen())quick.cancel();clear
 addEventListener('blur',suspendInputs);addEventListener('pagehide',suspendInputs);
 document.addEventListener('visibilitychange',suspendInputs);
 function bindPad(gp=null){
+ aim.disconnect();
  forgetSource('pad');padIndex=gp?.index??null;padId=gp?.id??'';buttons=[];padFace=null;neutral=true;
 }
 addEventListener('gamepadconnected',e=>{if(e.gamepad.mapping==='standard'&&padIndex===null)bindPad(e.gamepad);});
@@ -862,7 +877,10 @@ function pollPad(time){
  }
  const now=gp.buttons.map(b=>b.pressed),pressed=i=>now[i]&&!buttons[i],x=gp.axes[0]||0,y=gp.axes[1]||0;
  const f=now[12]?'up':now[13]?'down':now[14]?'left':now[15]?'right':stickFace(x,y,padFace);
- if(neutral){if(!now.some(Boolean)&&!f)neutral=false;buttons=now;return;}
+ if(neutral){
+  if(!now.some(Boolean)&&!f){neutral=false;aim.stick(gp.axes[2]||0,gp.axes[3]||0,Math.hypot(gp.axes[2]||0,gp.axes[3]||0)>.23);}
+  buttons=now;return;
+ }
  if(now.some((down,i)=>down&&!buttons[i])||f&&f!==padFace)inputDevice('gamepad');
  if(!ready){
   if(acrossRoom){
@@ -902,6 +920,7 @@ function pollPad(time){
   }
   else if(pressed(0)&&book.contains(document.activeElement)&&!maps.confirmSupply())document.activeElement.click();
  }else{
+  if(aim.stick(gp.axes[2]||0,gp.axes[3]||0,f||now.some(Boolean)))inputDevice('gamepad');
   if(f!==padFace){held.delete('pad');if(f)begin('pad',f);}
   if(now[0])beginAttack('pad');else firing.delete('pad');
   if(pressed(7))act('shoot');

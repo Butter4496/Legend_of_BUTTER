@@ -393,15 +393,19 @@ function rushContact(e,before,now,fromHero,hero,immuneUntil){
  }
  return null;
 }
-function advancePellet(s,t0,obstacle){
- const shot=s.pellet;if(!shot)return;
- const a=mix(shot.from,shot.to,unit((t0-shot.t)/shot.flight));
- const b=mix(shot.from,shot.to,unit((s.clock-shot.t)/shot.flight));
+export function pelletContact(s,a,b){
  let first,point,best=Infinity;
  for(const e of s.foes){
   if(!e.hp)continue;const p=foePosition(e,s.clock),at=nearestPoint(a,b,p),d=Math.hypot(at.x-a.x,at.y-a.y);
   if(Math.hypot(at.x-p.x,at.y-p.y)<=.48&&d<best){best=d;first=e;point=at;}
  }
+ return {first,point};
+}
+function advancePellet(s,t0,obstacle){
+ const shot=s.pellet;if(!shot)return;
+ const a=mix(shot.from,shot.to,unit((t0-shot.t)/shot.flight));
+ const b=mix(shot.from,shot.to,unit((s.clock-shot.t)/shot.flight));
+ const {first,point}=pelletContact(s,a,b);
  if(first){
   const guarded=shieldFaces(first,shot.face);
   shot.counter=false;

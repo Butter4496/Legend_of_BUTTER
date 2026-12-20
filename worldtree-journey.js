@@ -20,6 +20,8 @@ import {signText} from './worldtree-signposts.js?v=sign288';
 import {towards} from './worldtree-facing.js?v=turn11';
 import {winterReply} from './worldtree-return.js?v=voices189';
 import {archiveRooms,archiveState,archiveOpen,archiveSolid,archiveTime,archiveLead,archiveInspect,resetArchive,cutArchive,archiveStairRing,lowerArchiveStair,FERRY,ferryRow,ridingShelf,shelfShot} from './worldtree-archive.js?v=dungeons293';
+import {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
+import {slingOrigin} from './worldtree-sling-origin.js?v=bindery105';
 import {archiveBody} from './worldtree-archive-body.js?v=dungeons293';
 import {strikeArchive,interceptArchive} from './worldtree-archive-contact.js?v=gale327';
 import {isDark,lanternPrompt,setLantern,restoreLamps,lightNearbyLamps} from './worldtree-lantern.js?v=weave339';
@@ -29,9 +31,9 @@ import {prismPrompt,prismSolid,pushPrism} from './worldtree-glass.js?v=reflect24
 import {forkSolid,forkPrompt,forkUse,forkGuide,hookable} from './worldtree-thorn.js?v=weave339';
 import {SCREE,openScree,passLead,packSupport,restoreSupport} from './worldtree-highpass.js?v=dungeons293';
 import {cragPrompt,rollCrag,cragSolid} from './worldtree-crag.js?v=crag76';
-import {intercept} from './worldtree-occlusion.js?v=amberglass44';
+import {boxEntry,intercept} from './worldtree-occlusion.js?v=amberglass44';
 import {AID_ROUTE,reliefState,aidPosition,delivered,clinicStairOpen,aidSolid,aidPrompt,advanceRelief,aidInteract,aidLead,saveWithFlask,posherPresent} from './worldtree-relief.js?v=dungeons293';
-import {dryingLine,rollLine,screenSolid,screenAlong,catchPellet} from './worldtree-drying.js?v=amberglass44';
+import {CLOTH_LINE,dryingLine,rollLine,screenSolid,screenAlong,catchPellet} from './worldtree-drying.js?v=amberglass44';
 import {yardSolid,yardPrompt,conductPulses,inspectYard,yardLead,batteryInReach} from './worldtree-yard.js?v=circuit142';
 import {CAVES,geology,packGeology,inScree,looseGround,onSlab,glideStone,slabPosition,settleStone,rockConversation,caveLead} from './worldtree-cave.js?v=dungeons293';
 import {trailState,packTrails,travelTrail,trailSolid,trailJump,trailInteract,trailLead,freightGap,lostWalk,streamWidth,streamDistance} from './worldtree-journey-trails.js?v=gather341';
@@ -39,7 +41,7 @@ import {WALK_SECONDS,DIRECTIONS,dist,same,shift} from './worldtree-world.js?v=re
 import {alongPassage,roadVergeAt} from './worldtree-passages.js?v=lane336';
 import {SCENES,START,PROLOGUE,TREASURES,TRANSMISSIONS,SLUICES,lakeFloodCell,FORD,WINCH,YARD,CONNECTIONS,SPAN,gapAt,roadKey} from './worldtree-journey-world.js?v=gather341';
 import {waterworks,freeWater,drained,rubbleNote,sluiceLift,fordGap,fordJump,waterSolid,pushStone,weightPrompt,weightHint,weightLead,visitSpirit,mistPrompt,inspectMist} from './worldtree-river.js?v=gather341';
-import {hurtFoe,clearedFoes,patrolDefeats,renewPatrol,foePosition,walkBodyInWay,enterField,advanceField,settleDashLanding,swordStrike,swordCleave,staffStrike} from './worldtree-journey-combat.js?v=gather341';
+import {hurtFoe,pelletContact,clearedFoes,patrolDefeats,renewPatrol,foePosition,walkBodyInWay,enterField,advanceField,settleDashLanding,swordStrike,swordCleave,staffStrike} from './worldtree-journey-combat.js?v=gather341';
 import {returnLanding,finishLanding} from './worldtree-touchdown.js?v=return262';
 import {WARDEN_HP,wardenPending,retainOldPassage} from './worldtree-mist-warden.js?v=hop244';
 import {STAFF,SLING_RECOVERY,SLING_POSE_DURATION,staffReach,staffObstacle} from './worldtree-strikes.js?v=gale327';
@@ -863,20 +865,7 @@ export function pressSling(s){
  s.buffer={combat:'sling',face,readyAt};
  return false;
 }
-export function shoot(s,face=s.turn?.face??s.face){
- if(s.hook)return false;
- forgetContext(s);
- if(s.intro<PROLOGUE.length||s.clock<s.recoveryUntil||s.clock+1e-8<s.shotReady||s.clock+1e-8<s.attackReady)return false;
- if(s.dungeons){
-  if(!s.purse.stones){cue(s,'짱돌이 없다. 풀숲이나 쓰러뜨린 적을 살펴보자.',1.65);return false;}
-  if(s.purse.stones){s.purse.stones--;s.revision++;}
- }
- cancelRopeLoot(s);
- finishHandoff(s);
- if(s.buffer?.rush||s.buffer?.combat)s.buffer=null;
- s.lastMelee=null;
- s.shotReady=s.clock+SLING_RECOVERY;s.attackReady=s.clock+STAFF.recovery;s.melee=null;s.shotAt=s.clock;s.focus=false;breakShroud(s);layYarn(s,cue);
- s.slingFace=face;
+function slingPath(s,face){
  const from={...position(s)},map=SCENES[s.scene],[dx,dy]=DIRECTIONS[face];
  const cell={x:Math.round(from.x),y:Math.round(from.y)};let to=shift(from,dx,dy,5),hit=null;
  let surface=strikeSurface(s,shift(cell,dx,dy,5),null,false);
@@ -892,6 +881,75 @@ export function shoot(s,face=s.turn?.face??s.face){
   }
   hit=target(s,p);if(hit){to=p;surface='metal';break;}
  }
+ return {from,to,hit,surface,face};
+}
+// The separate aiming gesture never holds a buffered shot or an extra tile.
+// Release checks the live state again, including anything that happened
+// while the player was deciding which direction to face.
+export function canAim(s){
+ return s.intro>=PROLOGUE.length&&!s.motion&&!s.glide&&!s.leap&&!s.dashLeft&&!s.hook&&!s.tether&&!s.finisher&&
+  !s.focus&&!s.worn&&!s.thread&&!s.turn&&!s.buffer&&!s.melee&&!s.inFlight&&!s.ferryTrip?.rider&&
+  !(s.dungeons&&!s.purse.stones)&&s.clock>=Math.max(s.shotReady,s.attackReady,s.recoveryUntil,s.castAt+.23)&&
+  !(s.dodge&&s.clock-s.dodge.start<DODGE.landing)&&!(s.clock<s.secretCaughtUntil);
+}
+export function aimedShot(s,face){
+ if(!validFace(face)||!canAim(s)||!shoot(s,face))return false;
+ if(s.face!==face){s.face=face;s.revision++;}
+ return true;
+}
+const guardRadius=.46;
+// Preview the lane as it is now. Nothing is locked on, including a moving
+// enemy or shelf. The launched pellet still sweeps each simulation step.
+export function slingSight(s,face){
+ const ray=slingPath(s,face);
+ const trim=(center,rx,ry,surface,from=ray.from)=>{
+  const relative=p=>({x:p.x-center.x,y:p.y-center.y});
+  const t=boxEntry(relative(from),relative(ray.to),rx,ry);
+  if(!Number.isFinite(t))return;
+  ray.to={x:from.x+(ray.to.x-from.x)*t,y:from.y+(ray.to.y-from.y)*t};
+  ray.surface=surface;ray.hit=null;
+ };
+ const aid=aidPosition(s),body=archiveBody(s,.57),boss=bossBody(s);
+ if(aid)trim(aid,.46,.39,'wood');
+ if(s.scene==='dyeYard')trim({x:screenAlong(s),y:CLOTH_LINE.y},.47,.30,'cloth');
+ if(body)trim(body.center,body.rx,body.ry,body.book?'wood':'metal',slingOrigin(ray));
+ if(boss&&!boss.airborne){
+  if(boss.id==='uros'){
+   const to=nearestPoint(ray.from,ray.to,boss.at);
+   if(Math.hypot(to.x-boss.at.x,to.y-boss.at.y)<.59)return {...ray,to,surface:'foe'};
+  }else if(boss.phase!=='leap')trim(boss.at,guardRadius,guardRadius,'shield');
+ }
+ const hit=pelletContact(s,ray.from,ray.to);
+ return hit.first?{...ray,to:hit.point,surface:'foe',hit:null}:ray;
+}
+function blockRelicShot(s,shot,before,from){
+ if(!shot||!from||from.airborne||from.phase==='leap'||from.actor!==s.relicBoss)return;
+ const body=bossBody(s);
+ if(!body||body.airborne||body.phase==='leap')return;
+ const end=shot.to;
+ intercept(s,shot,before,from.at,body.at,guardRadius,guardRadius,'shield');
+ if(shot.to===end)return;
+ if(s.pending?.shot===shot)s.pending=null;
+ // These guardians can only be wounded with the staff. Put a shield at the
+ // real impact instead of making the stone disappear into distant earth.
+ shot.boss=true;
+ event(s,'relicDeflect',{id:body.id,at:body.at,face:shot.face,life:.25,cause:'sling'});
+}
+export function shoot(s,face=s.turn?.face??s.face){
+ if(s.hook)return false;
+ forgetContext(s);
+ if(s.intro<PROLOGUE.length||s.clock<s.recoveryUntil||s.clock+1e-8<s.shotReady||s.clock+1e-8<s.attackReady)return false;
+ if(s.dungeons){
+  if(!s.purse.stones){cue(s,'짱돌이 없다. 풀숲이나 쓰러뜨린 적을 살펴보자.',1.65);return false;}
+  if(s.purse.stones){s.purse.stones--;s.revision++;}
+ }
+ cancelRopeLoot(s);
+ finishHandoff(s);
+ if(s.buffer?.rush||s.buffer?.combat)s.buffer=null;
+ s.lastMelee=null;
+ s.shotReady=s.clock+SLING_RECOVERY;s.attackReady=s.clock+STAFF.recovery;s.melee=null;s.shotAt=s.clock;s.focus=false;breakShroud(s);layYarn(s,cue);
+ s.slingFace=face;
+ const {from,to,hit,surface}=slingPath(s,face);
  const flight=Math.max(.045,Math.hypot(to.x-from.x,to.y-from.y)*.038);
  const shot={type:'shot',t:s.clock,from,to,face,flight,surface};s.inFlight=shot;s.events.push(shot);
  if(wearing(s,'knot'))shot.knot=true;
@@ -1127,6 +1185,7 @@ function advanceClock(s,dt){
  if((s.relicBoss??s.uros)?.hitAt===s.clock)rewardCounter(s);
  advanceRelicRoom(s,SCENES[s.scene],position(s),cue,harm);
  settleBossContact(s,SCENES[s.scene],fromHero,beforeBoss,position(s),cue,harm,p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p));
+ if(shot&&s.relicBoss?.hp)blockRelicShot(s,shot,before,beforeBoss);
  {
   const cursor=s.events.length,projectile=p=>projectileBlocked(s,p);
   advanceField(s,before,position(s),p=>blocked(s,p),()=>resolveLethal(s),fromHero,p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p),{projectile,surface:dashSurface,droneSight:p=>projectile(p)||!!doorAt(SCENES[s.scene],p)});

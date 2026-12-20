@@ -31,6 +31,50 @@ async function touch(page,device,id){
  }
  await page.clock.fastForward(40);
 }
+async function precision(browser,device){
+ const seed={...first,p:{x:12,y:2},face:'right'};
+ await check(browser,device,seed,async({page,until,read})=>{
+  const mobile=device==='short'||device==='phone',ctrl=page.locator(mobile?'#thumbRanged':'#ranged');
+  const primed=async value=>assert.equal((await ctrl.getAttribute('data-state'))==='aim',value);
+  if(mobile){
+   // Body, turn one way, return to Butter, release. No ammunition or step.
+   const cdp=await page.context().newCDPSession(page);
+   const [x,y]=device==='short'?[278,108]:[196,186];
+   const send=async(ms,event,dx=0,dy=0)=>{
+    await until(ms);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touch'+event,touchPoints:[{x:x+dx,y:y+dy,id:22}]});
+   };
+   await send(0,'Start');await send(50,'Move',57);await until(100);await primed(true);
+   await send(125,'Move');await send(150,'End');await until(200);await primed(false);
+   await send(225,'Start');await send(300,'Move',0,72);await until(350);await primed(true);
+   await snap(page,device+'-aim');
+   await send(390,'End',0,72);
+  }else if(device==='pad'){
+   await page.evaluate(()=>{const pad=navigator.getGamepads()[0];navigator.getGamepads=()=>[pad];});
+   const stick=(x,y)=>page.evaluate(([x,y])=>{navigator.getGamepads()[0].axes=[0,0,x,y];},[x,y]);
+   await stick(.9,0);await until(100);await primed(true);
+   await stick(0,1);await until(350);await stick(0,0);
+  }else{
+   await page.mouse.move(476,250);await page.mouse.down();await page.mouse.move(533,250);
+   await until(75);await primed(true);
+   await page.mouse.move(476,250);await page.mouse.up();await until(100);await primed(false);
+   await page.keyboard.down('f');await page.keyboard.press('ArrowLeft');await until(150);await primed(true);
+   await page.keyboard.press('Escape');await page.keyboard.up('f');await until(200);await primed(false);
+   assert.ok(!await page.locator('#book').isVisible());
+   await page.keyboard.down('f');
+   for(const [i,f] of ['Left','Up','Right','Down'].entries()){
+    await page.keyboard.press('Arrow'+f);await until(235+i*40);await primed(true);
+    await snap(page,device+'-aim-'+f);
+   }
+   await page.keyboard.up('f');
+  }
+  await until(525);await primed(false);await snap(page,device+'-hit');
+  const save=await read();
+  assert.deepEqual(save.p,seed.p);assert.equal(save.face,'down');
+  assert.equal(save.purse.stones,seed.purse.stones-1);assert.ok(!('aimFace' in save));
+ });
+ console.log(device,'stationary sling, cancel and release');
+}
 async function netiRhythm(browser,device){
  for(const hold of [true,false])await check(browser,device,neti,async({page,press,tap,until,read})=>{
   const meter=page.locator('#bossStatus [role=meter]');
@@ -202,10 +246,12 @@ async function outing(browser,device){
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--mute-audio']});
  try{
   for(const device of devices){
+   if(!process.env.G390_OUTINGS_ONLY)await precision(browser,device);
+   if(process.env.G390_AIM_ONLY)continue;
    if(device==='pad'){await padMenu(browser);continue;}
    if(!process.env.G390_OUTINGS_ONLY){await netiRhythm(browser,device);await buy(browser,device);await styles(browser,device);}
    await outing(browser,device);
   }
-  if(!process.env.G390_DEVICES)await padMenu(browser);
+  if(!process.env.G390_DEVICES){await precision(browser,'pad');await padMenu(browser);}
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
