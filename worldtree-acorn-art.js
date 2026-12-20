@@ -1,4 +1,5 @@
 import {canBat,catchAt,sweetSpot,LAST_RETURN,SWEET} from './worldtree-acorn.js?v=rally393';
+import {blossom,tints} from './worldtree-rally-flower.js?v=cup394';
 import {drawMonsterFrame} from './worldtree-monster-frame.js?v=bounce356';
 import {FIELD_SIZE,COMPANION_SIZE} from './worldtree-monster-style.js?v=actors183';
 import {PATROL_FOOT,PATROL_SIZE} from './worldtree-patrol-geometry.js?v=volley252';
@@ -17,25 +18,27 @@ function leaf(c,x,y,angle,k=1,pal=mint){
  c.quadraticCurveTo(6.5,2.2,0,0);wash(c,pal[1],pal[0],.86);
  c.beginPath();c.moveTo(1,-.5);c.lineTo(5,-2.4);wash(c,null,pal[2],.86);c.restore();
 }
-export function nut(c,x,y,angle,size=1,beat=0){
- const gold=beat<2;
+export function nut(c,x,y,angle,size=1,beat=0,look=0){
+ const gold=beat<2,tint=tints[look];
  c.save();c.translate(x,y);c.rotate(angle);c.scale(size,size);
  c.beginPath();c.moveTo(-5.9,-2.1);
  c.bezierCurveTo(-6.3,3.1,-3.7,5,0,6.7);
  c.bezierCurveTo(4.3,4.6,6.4,2.5,5.9,-2.1);
- c.closePath();wash(c,gold?'#e78440':'#e65c48',edge,1.08);
- oval(c,-.9,.1,4.2,4.4,gold?'#ffca64':'#ff9264');
+ c.closePath();wash(c,gold?(look===2?'#e9896f':'#e78440'):'#e65c48',edge,1.08);
+ oval(c,-.9,.1,4.2,4.4,gold?(look===2?'#ffce91':look===3?'#ffdf74':'#ffca64'):'#ff9264');
  oval(c,-2.65,.9,1.14,1.52,cream,null,0,.46);
  c.beginPath();c.moveTo(-.45,-6);c.quadraticCurveTo(-.4,-8.3,2.2,-9.2);
- wash(c,null,edge,1.7);leaf(c,0,-6.45,-.35,.91);
+ wash(c,null,edge,1.7);if(!look)leaf(c,0,-6.45,-.35,.91);
  c.beginPath();c.moveTo(-6.8,-1.3);
  c.bezierCurveTo(-7,-8.6,6.7,-8.9,6.8,-1.3);
  c.quadraticCurveTo(6.6,.26,5.6,-.08);c.quadraticCurveTo(0,-2.5,-5.7,.08);
  c.quadraticCurveTo(-6.9,.44,-6.8,-1.3);
- wash(c,gold?'#ac6543':'#a54340',edge,1);
+ wash(c,tint?.[1]??(gold?'#ac6543':'#a54340'),tint?.[0]??edge,1);
  c.beginPath();c.moveTo(-5,-3.35);c.quadraticCurveTo(-2,-6.1,2.15,-4.85);
- wash(c,null,'#ffcc82',1.12);
- oval(c,4.07,-3.43,.73,.68,'#ffe4a4');c.restore();
+ wash(c,null,tint?.[2]??'#ffcc82',1.12);
+ oval(c,4.07,-3.43,.73,.68,'#ffe4a4');
+ if(look)blossom(c,look,2.85,-6,look===1?4.6:5,.22);
+ c.restore();
 }
 const point=p=>[(p.x+.5)*32,(p.y+.88)*32-16];
 function stroke(c,x,y,a,b,r,pal){
@@ -47,14 +50,14 @@ function stroke(c,x,y,a,b,r,pal){
  c.beginPath();c.moveTo(d*.35,0);c.lineTo(d,-r*.24);wash(c,pal[2],pal[2],1.32);
  c.restore();
 }
-function outbound(c,f,t,beat,quiet,crisp){
+function outbound(c,f,t,beat,quiet,crisp,look){
  const [ax,ay]=point(f.from),[bx,by]=point(f.to),u=unit((t-f.start)/(f.end-f.start));
  const h=quiet?0:Math.min(crisp?3:12,Math.hypot(ax-bx,ay-by)*.15);
  const path=v=>[mix(ax,bx,v),mix(ay,by,v)-h*4*v*(1-v)];
  const [x,y]=path(u),pal=colors[beat-1];
  if(!quiet)stroke(c,x,y,...path(unit(u-(crisp?.57:.32))),2.4+beat*.54,pal);
  if(crisp)glint(c,x-6,y-5,5,honey,-.24);
- nut(c,x,y,quiet?0:Math.atan2(by-ay,bx-ax)+u*3.9,beat===LAST_RETURN?1.22:.95,beat-1);
+ nut(c,x,y,quiet?0:Math.atan2(by-ay,bx-ax)+u*3.9,beat===LAST_RETURN?1.22:.95,beat-1,look);
 }
 function catchPoint(hero,face){
  const [x,y]=point(hero),[dx,dy]=DIRECTIONS[face];
@@ -78,7 +81,7 @@ function catchRing(c,x,y,wait,late,crisp,quiet,pal){
  wash(c,null,ink[0],2.55);wash(c,null,ink[2],1.28);
  c.restore();
 }
-function waiting(c,s,r,hero,quiet){
+function waiting(c,s,r,hero,quiet,look){
  const age=s.clock-r.start,held=r.wind!=null,primed=r.press!=null;
  const take=held?unit((s.clock-r.wind)/.12):0;
  const [a,b]=point(r.from),face=held?s.melee?.face??s.face:s.face;
@@ -88,13 +91,24 @@ function waiting(c,s,r,hero,quiet){
  const span=r.sweet??SWEET,center=catchAt(r),arrival=center-span;
  const t=unit((age-.06)/(arrival-r.start-.06)),j=unit((s.clock-center-span)/(r.until-center-span));
  const k=t*(2-t);
- const hop=quiet?0:Math.sin(Math.PI*t)*(r.beat?17:20)+j*(1-j)*18;
+ const height=r.pitch?r.pitch>.65?32:r.pitch<.51?9:20:r.beat?17:20;
+ const hop=quiet?0:Math.sin(Math.PI*t)*height+j*(1-j)*18;
  const fall=primed?0:unit((s.clock-r.until+.15)/.15);
- const x=mix(mix(a,u,k),x0,take),y=mix(mix(b,v,k)-hop,y0,take)+fall*fall*12;
+ // When thrown from below, a high lob curves around the face.
+ const around=!quiet&&r.pitch>.65&&b>v+32?Math.sign(u-(hero.x+.5)*32)*17*Math.sin(Math.PI*t):0;
+ const x=mix(mix(a,u,k)+around,x0,take),y=mix(mix(b,v,k)-hop,y0,take)+fall*fall*12;
  const pal=colors[r.beat],ready=canBat(s);
  c.save();c.globalAlpha*=out((age-.045)/.11)*(1-fall);
  const theta=-.18+(quiet?0:Math.sin(5*t)*.65-.1*Math.sin(j*6));
  const crisp=ready&&sweetSpot(r,s.clock);
+ // Long pitches arc over the open pocket before another tap is legal.
+ // A pair of raised leaves also distinguishes them in reduced motion.
+ if(r.pitch>.65&&!primed){
+  leaf(c,x+2,y-5,-1.42,.84);leaf(c,x-1,y-5,-1.04,.8);
+ }
+ if(r.pitch&&!primed&&s.clock<r.opens){
+  c.save();c.globalAlpha*=.57;catchRing(c,u,v,1,0,false,quiet,pal);c.restore();
+ }
  if(ready){
   const wait=unit((arrival-s.clock)/(arrival-r.opens));
   catchRing(c,u,v,wait,j,crisp,quiet,pal);
@@ -102,14 +116,14 @@ function waiting(c,s,r,hero,quiet){
    leaf(c,x+8,y,-.58,1,ember);leaf(c,x-8,y,-1.77,1,ember);
   }
  }
- nut(c,x,y,theta,1+(.06*r.beat),r.beat);
+ nut(c,x,y,theta,1+(.06*r.beat),r.beat,look);
  if(crisp)glint(c,x-7.5,y-7,5.4,honey,-.14);
  c.restore();
 }
-export function acornAir(c,s,p,quiet,marks){
+export function acornAir(c,s,p,quiet,marks,look=0){
  const r=s.acorn;
  if(r?.scene===s.scene){
-  if(r.flight)outbound(c,r.flight,s.clock,r.beat,quiet,r.crisp);
+  if(r.flight)outbound(c,r.flight,s.clock,r.beat,quiet,r.crisp,look);
   else{
    if(r.target&&canBat(s)){
     const body=marks.find(m=>m.e.id===r.target);
@@ -119,7 +133,7 @@ export function acornAir(c,s,p,quiet,marks){
      leaf(c,x+5,y+14,-1.82,.77,colors[r.beat]);
     }
    }
-   waiting(c,s,r,p,quiet);
+   waiting(c,s,r,p,quiet,look);
   }
  }
  for(const ev of s.events){
@@ -177,7 +191,7 @@ export function rallyView(view,trial,p,space){
  if(!pad?.width||!thumb||!space.score)return view;
  const {width:w,height:h}=space.viewport,wide=w>h*1.25;
  let {tile,left,top}=view;
- if(trial==='link-rally3'){
+ if(trial.startsWith('link-rally3')){
   // The mountain throw runs four cells north. Reserve the raider's
   // helmet and wind-up above his feet and both of Butter's feet below.
   const ceiling=space.score.bottom+8,bottom=wide||h<520?h-7:pad.top-5;
@@ -190,7 +204,7 @@ export function rallyView(view,trial,p,space){
   // the far side of the bridge isn't under the slingshot.
   const centre=(p.x+.5-left)*tile,room=wide?thumb.left:w;
   const margin=wide?pad.right+tile:tile*1.2;
-  const wanted=room-(trial==='link-rally'?4.45:3.66)*tile;
+  const wanted=room-(trial.startsWith('link-rally2')?3.66:4.45)*tile;
   const dx=Math.min(tile*.95,centre-margin,centre-wanted);
   left+=Math.max(0,dx)/tile;
  }

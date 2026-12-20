@@ -27,7 +27,17 @@ export const rallies=[
  {id:'rally3',move:'silk',title:'돌길의 매듭',scene:'highpass',x:9,y:12,face:'up',delay:1.3,
   hint:'수의를 여민 채 밧줄로 바꿔 당겨요. 광전사가 달려들기 전에 홈런!'}
 ].map(round=>({...links.find(l=>l.id===round.move),...round}));
-export const linkTrial=id=>links.find(l=>'link-'+l.id===id)??rallies.find(l=>'link-'+l.id===id);
+// In the optional cup the same three openings lead to different pitches.
+// Times are measured from enemy contact, independent of flight distance,
+// frame rate or menu pauses. No change to campaign health or hit windows.
+const pitches=[
+ [.56,.79,.49], // let the second one float
+ [.46,.46,.81], // a pair of low returns, then a high lob
+ [.78,.48,.43]  // wait for the first one, then two quick finishes
+];
+export const cup=rallies.map((l,i)=>({...l,id:l.id+'-cup',pitch:pitches[i],
+ title:['황금 랠리','정비교 속구','돌길 결승'][i],lane:i}));
+export const linkTrial=id=>links.find(l=>'link-'+l.id===id)??rallies.find(l=>'link-'+l.id===id)??cup.find(l=>'link-'+l.id===id);
 export const linkFor=tool=>({rope:'drive',shroud:'shade',crown:'light'})[tool]??'wind';
 export function linkRun(l){
  const owned=TREASURES.slice(0,TREASURES.findIndex(t=>t.id===l.tool)+1).map(t=>t.id);
@@ -38,6 +48,7 @@ export function linkRun(l){
   veil:{stitches:3,hemmed:true,reached:true,latch:true},court:{met:true,inside:true,glass:true,procession:true},
   root:{altar:true,shown:true,valve:'north',cooled:true,crossed:true},latches:['main','practice']
  },{campaign:true});
+ if(l.pitch)s.cupPitches=l.pitch;
  for(const e of s.foes)e.until=s.clock+(l.delay??6);
  return s;
 }

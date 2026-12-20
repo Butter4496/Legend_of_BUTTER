@@ -1,6 +1,7 @@
 import {canBat,canWindBat,LAST_RETURN} from './worldtree-acorn.js?v=rally393';
+import {streak,countClean,looks} from './worldtree-rally-card.js?v=cup394';
 import {nut} from './worldtree-acorn-art.js?v=rally393';
-import {glint} from './worldtree-effect-ink.js?v=ink368';
+import {glint,oval,wash} from './worldtree-effect-ink.js?v=ink368';
 
 // A course observes the same combat as the field. It never advances time,
 // moves targets, writes a campaign record or grades a button press as a hit.
@@ -71,6 +72,25 @@ function openingHint(move,keys,attack){
  return keys.join(' → ')+'로 띄우고, 금빛이 돌 때마다 '+attack+' 한 번!';
 }
 
+// A little enamel brooch, drawn from the same acorn as the actual item.
+export function acornPin(look){
+ const icon=document.createElement('canvas');icon.className='acornPin';
+ icon.width=icon.height=144;icon.setAttribute('aria-hidden','true');
+ const c=icon.getContext('2d');c.scale(3,3);
+ for(const side of [-1,1]){
+  c.save();c.translate(24,25);c.scale(side,1);
+  c.beginPath();c.moveTo(1,6);c.lineTo(9,20);c.lineTo(12,14.5);
+  c.lineTo(18,15);c.lineTo(13,2);c.closePath();wash(c,'#db6e68','#864353',1.2);
+  c.restore();
+ }
+ oval(c,24,20,19,19,'#ffbd5b','#824953',1.45);
+ oval(c,24,19.4,16.5,16.5,'#fff3c7','#fffbd9',1.55);
+ oval(c,24,20,14.35,14.35,'#ffd88a','#b07044',1.06);
+ nut(c,24,22,.17,1.52,0,look);
+ glint(c,10,12,5.5);glint(c,38,28,3.6);
+ return icon;
+}
+
 // Three pockets fill only on contact. A gold glint marks the faster return.
 function pip(grade){
  const icon=document.createElement('canvas');
@@ -86,55 +106,111 @@ function pip(grade){
  }
  return icon;
 }
-export function rallyBoard($){
- const box=$('linkDrill'),pips=$('linkSteps'),best=new Map();
- let round,last='',followup='';
+
+function ticket(tip,trace,caption){
+ const row=document.createElement('span');row.className='stamps';
+ row.setAttribute('role','img');
+ row.setAttribute('aria-label',trace.length+'연타 중 정타 '+countClean(trace)+'개');
+ for(let i=0;i<9;i++){
+  const stamp=pip(trace[i]==='1'?'clean':trace[i]==='0'?'hit':'empty');
+  stamp.setAttribute('aria-hidden','true');row.append(stamp);
+ }
+ tip.replaceChildren(row,caption);
+}
+const challengeHint=[
+ '한 번에 9연타! 높이 뜨면 기다렸다가 금빛에 톡!',
+ '낮고 빠른 두 번, 마지막은 높이 떠요.',
+ '높게 뜬 뒤엔 빠른 공 두 번. 마지막까지 톡!'
+];
+export function rallyBoard($,card){
+ const box=$('linkDrill'),pips=$('linkSteps'),tip=$('linkTip');
+ let round,last='',followup='',run,award;
  function reset(l){
-  round=l?.move?battingRound(l):null;last=followup='';
-  if(!l)best.clear();
+  round=l?.move?battingRound(l):null;last=followup='';award=null;
+  if(!l?.pitch)run=null;
+  else{
+   if(!l.lane)run=streak();
+   if(!run?.enter(l.lane))return false;
+  }
   box.dataset.rally=round?'pitch':'';delete box.dataset.settled;
-  box.setAttribute('aria-label',round?'도토리 랠리':'보물 연계 연습');
-  $('linkCount').setAttribute('aria-label',round?'현재 판':'성공한 연계 수');
-  $('linkNext').textContent='다음';
+  box.dataset.cup=String(!!run);
+  box.setAttribute('aria-label',run?'황금 랠리':round?'도토리 랠리':'보물 연계 연습');
+  $('linkCount').setAttribute('aria-label',run?'이번 연속 명중':round?'현재 판':'성공한 연계 수');
+  $('linkRetry').textContent=l?.lane?'처음':'다시';
+  $('linkRetry').title=(run?'첫 판부터 다시 하기':'같은 연계 다시 하기')+' · R';
+  $('linkNext').textContent=run?'연습':'다음';
+  $('linkNext').disabled=false;
+  tip.replaceChildren();
+  return true;
  }
  function show(s,l,choices,waiting,keys,stage,attack,down){
   round.update(s,down);
   const {started,ended,won,hits,clean}=round,index=choices.indexOf(l);
   const settled=round.settled(s),lastCourse=index===choices.length-1;
-  if(settled)followup=!won||choices.length===1?'다시':lastCourse?'처음':'다음';
+  if(settled)followup=!won||choices.length===1?'다시':lastCourse?run?'다시':'처음':'다음';
   const hot=started&&!ended&&canBat(s);
   const release=started&&!ended&&down&&s.acorn?.press==null&&!s.acorn?.flight;
   const stamp=[waiting,started,ended,hits.length,stage,attack,hot,release,followup].join('/');
   if(stamp===last)return;
   last=stamp;
-  if(won)best.set(l.id,Math.max(clean,best.get(l.id)??0));
-  const total=choices.reduce((n,a)=>n+(best.get(a.id)??0),0),max=LAST_RETURN*choices.length;
+  if(ended&&!award){
+   if(run){
+    run.settle(hits);
+    award=card.score(run.trace);
+   }else if(won)award=card.home(index,clean);
+  }
+  const n=run?run.trace.length+(ended?0:hits.length):index+1;
+  const champion=run&&n===9;
   box.dataset.rally=ended?won?'won':'miss':started?'live':'pitch';
   box.dataset.started=String(!waiting);box.dataset.won=String(won);box.dataset.settled=String(settled);
   box.dataset.combined='false';
-  $('linkName').textContent=won?clean===LAST_RETURN?'완벽한 홈런!':'홈런!':
+  $('linkName').textContent=champion?countClean(run.trace)===9?'황금 9정타!':'9연타 완주!':
+   won?clean===LAST_RETURN?'완벽한 홈런!':'홈런!':
    ended?faults[round.reason][0]:release?'손을 떼요!':started?hits.length===2?'홈런 찬스!':'받아쳐!':l.title;
-  $('linkCount').textContent=(index+1)+' / '+choices.length;
-  $('linkNext').textContent=lastCourse?'처음':'다음';
-  const tip=$('linkTip');
+  $('linkCount').textContent=n+' / '+(run?9:choices.length);
+  const next=$('linkNext');
+  if(run){
+   next.textContent=followup==='다음'?'다음':'연습';
+   next.title=(followup==='다음'?'다음 판':'일반 랠리로')+' · N';
+   next.disabled=!waiting&&!settled;
+  }else{
+   const invite=won&&settled&&index===2;
+   next.textContent=invite?'황금':lastCourse?'처음':'다음';
+   if(invite)next.title='황금 랠리 도전 · N';
+  }
   if(!started){
    if(ended)stage=0;
-   tip.textContent=openingHint(l.move,keys,attack);
+   tip.textContent=run&&!ended?challengeHint[index]:openingHint(l.move,keys,attack);
    pips.replaceChildren(...keys.map((k,i)=>{
     const b=document.createElement('kbd');b.textContent=k;
     b.dataset.step=i<stage?'done':i===stage?'now':'later';return b;
    }));
-   return;
+  }else{
+   const label=document.createElement('kbd');
+   const lastHit=({early:'빨라요',clean:'정타!',late:'늦어요'})[round.timing.at(-1)];
+   label.textContent=ended?won?'정타 '+clean:hits.length+' / 3':release?'떼기':lastHit??attack;
+   label.dataset.step=won?'done':hot?'now':'later';
+   pips.replaceChildren(label,...Array.from({length:LAST_RETURN},(_,i)=>
+    pip(i>=hits.length?'empty':hits[i]?'clean':'hit')));
+   if(ended&&!won)tip.textContent=faults[round.reason][1];
   }
-  const label=document.createElement('kbd');
-  const lastHit=({early:'빨라요',clean:'정타!',late:'늦어요'})[round.timing.at(-1)];
-  label.textContent=ended?won?'정타 '+clean:hits.length+' / 3':release?'떼기':lastHit??attack;
-  label.dataset.step=won?'done':hot?'now':'later';
-  pips.replaceChildren(label,...Array.from({length:LAST_RETURN},(_,i)=>
-   pip(i>=hits.length?'empty':hits[i]?'clean':'hit')));
-  tip.textContent=won?total===max?'모든 판 정타! 도토리 '+max+'개를 다 모았어요.':
-   '정타 합계　'+total+' / '+max+'　·　각 판 최고 기록':
-   ended?faults[round.reason][1]:'금빛이 돌 때마다 '+attack+' 한 번!';
+  if(!ended)return;
+  const memory=card.local?'':' · 이번 접속만';
+  const prize=award?.prize?looks[award.prize]+' 돌진 획득!':'';
+  if(run){
+   const clean=countClean(run.trace);
+   const best='최고 '+card.trail.length+'연타 · 정타 '+countClean(card.trail);
+   const score=prize||(!won?tip.textContent:champion?
+    (award.improved?'신기록! ':'')+'정타 '+clean+'개 · '+best:
+    '정타 '+clean+'개 · '+(index?'다음은 결승!':'다음은 정비교!'));
+   if(settled)ticket(tip,run.trace,score+memory);
+   else tip.textContent='';
+  }else if(won){
+   const total=choices.reduce((n,_,i)=>n+Math.max(0,card.best(i)),0),max=LAST_RETURN*choices.length;
+   const summary=total===max?'모든 판 정타 '+max+'개!':'정타 최고 합계 '+total+' / '+max;
+   tip.textContent=summary+(prize?' · '+prize:'')+memory;
+  }
+  if(settled&&award?.prize)tip.prepend(acornPin(award.prize));
  }
  return {reset,show,input(s,command,stage){round?.input(s,command,stage);},get followup(){return followup;}};
 }

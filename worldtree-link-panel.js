@@ -1,5 +1,6 @@
-import {rallyBoard} from './worldtree-rally.js?v=rally393';
-import {links,rallies,linkTrial,linkFor} from './worldtree-link-practice.js?v=links391';
+import {rallyBoard,acornPin} from './worldtree-rally.js?v=rally393';
+import {rallyCard,countClean,looks} from './worldtree-rally-card.js?v=cup394';
+import {links,rallies,cup,linkTrial,linkFor} from './worldtree-link-practice.js?v=links391';
 import {windOpening} from './worldtree-treasure-links.js?v=links391';
 import {canReel} from './worldtree-rope-combat.js?v=gather341';
 
@@ -44,28 +45,31 @@ function steps(l,labels){
 
 // Only a deliberate preview can cycle through undiscovered equipment.
 // Starting from a backpack never mounts a second campaign or writes a save.
-export function linkPanel($,launch,labels,preview=false){
+export function linkPanel($,launch,labels,preview=false,art={}){
  const box=$('linkDrill'),page=$('linkLesson'),pips=$('linkSteps');
  let l=null,choices=[],waiting=false,success=false,combined=false,stamp='',prompt='';
- const mastered=new Set(),course=rallyBoard($);
+ const mastered=new Set(),card=rallyCard(),course=rallyBoard($,card);
+ art.rallyLook=card.look;
  function select(chapter,campaign){
   l=linkTrial(chapter);waiting=!!l;success=combined=false;stamp=prompt='';
-  box.hidden=!l;course.reset(l);
+  box.hidden=!l;
+  if(!course.reset(l)){launch('link-'+cup[0].id);return;}
   if(!l){preview=false;mastered.clear();return;}
-  choices=(l.move?rallies:links).filter(a=>preview||campaign.owned.includes(a.tool)&&(!a.previous||campaign.owned.includes(a.previous)));
+  choices=(l.pitch?cup:l.move?rallies:links).filter(a=>preview||campaign.owned.includes(a.tool)&&(!a.previous||campaign.owned.includes(a.previous)));
   $('linkNext').hidden=choices.length<2;
   $('linkBack').hidden=preview;
   box.dataset.link=l.id;
   box.dataset.won='false';
   $('linkName').textContent=l.title;
   $('linkTip').textContent=hint(l,labels());
-  $('linkNext').title=(choices[(choices.indexOf(l)+1)%choices.length]?.title??'다음')+' · N';
+  $('linkNext').title=l.pitch?'일반 랠리로 · N':(choices[(choices.indexOf(l)+1)%choices.length]?.title??'다음')+' · N';
  }
  function render(s,down=false){
   if(!l)return;
   if(l.move){
    const line=labels();
    course.show(s,l,choices,waiting,steps(l,line),linkStage(s,l.move),line?.Z??'Z',down);
+   art.rallyLook=card.look;
    return;
   }
   if(!success){
@@ -106,18 +110,47 @@ export function linkPanel($,launch,labels,preview=false){
   if(page.hidden)return;
   const options=links.filter(a=>a.id===target||id==='rope'&&a.id==='reel'||
    a.id==='silk'&&['rope','shroud'].includes(id)&&owned.includes('rope')&&owned.includes('shroud'));
-  if(id==='bow')options.push(rallies[0]);
+  if(id==='bow'){
+   options.push(rallies[0]);
+   if(owned.includes('shroud')&&owned.includes('rope'))options.push(cup[0]);
+  }
   page.replaceChildren(...options.map(a=>{
    const b=document.createElement('button'),name=document.createElement('strong'),hint=document.createElement('span'),play=document.createElement('span');
    b.type='button';b.dataset.lesson=a.id;
    name.textContent=a.title+'　'+steps(a,labels()).join(' → ');
    hint.textContent=a.hint;play.textContent=a.move?'도전':'연습';
+   if(a.pitch){
+    name.textContent='황금 랠리';
+    hint.textContent=(card.trail?'최고 '+card.trail.length+'연타 · 정타 '+countClean(card.trail)+'개. ':'')+
+     '세 판 연속 홈런으로 꽃잎 돌진, 9정타로 별꽃 돌진!';
+   }else if(a.move){
+    const scores=rallies.map((l,i)=>owned.includes(l.tool)?card.best(i):null).filter(n=>n!==null);
+    const best=scores.reduce((n,i)=>n+Math.max(0,i),0);
+    name.textContent=a.title+'　정타 '+best+' / '+scores.length*3;
+    hint.textContent='도토리를 세 번 받아쳐요. 한 판 모두 정타면 새잎 돌진!';
+   }
    b.append(name,hint,play);b.onclick=()=>launch('link-'+a.id);
    return b;
   }));
+  if(id==='bow'&&card.level){
+   const b=document.createElement('button'),name=document.createElement('strong'),caption=document.createElement('span'),switcher=document.createElement('span');
+   const paint=()=>{
+    name.replaceChildren(acornPin(card.look),'돌진과 도토리　'+looks[card.look]);
+    caption.textContent='모양만 바뀌어요. '+(card.local?'이 기기의 모든 모험에 적용돼요.':'이번 접속에만 적용돼요.');
+    switcher.textContent=looks[(card.look+1)%(card.level+1)]+'으로';
+   };
+   b.type='button';b.id='rallyLook';b.append(name,caption,switcher);paint();
+   b.onclick=()=>{card.wear((card.look+1)%(card.level+1));art.rallyLook=card.look;paint();};
+   page.prepend(b);
+  }
  }
- $('linkRetry').onclick=()=>{if(l)launch('link-'+l.id);};
- $('linkNext').onclick=()=>{if(l&&choices.length>1)launch('link-'+choices[(choices.indexOf(l)+1)%choices.length].id);};
+ $('linkRetry').onclick=()=>{if(l)launch('link-'+(l.pitch?cup[0].id:l.id));};
+ $('linkNext').onclick=()=>{
+  if(!l||choices.length<2)return;
+  if(l===rallies[2]&&course.followup==='처음'){launch('link-'+cup[0].id);return;}
+  if(l.pitch&&course.followup!=='다음'){launch('link-'+rallies[0].id);return;}
+  launch('link-'+choices[(choices.indexOf(l)+1)%choices.length].id);
+ };
  $('linkBack').onclick=()=>launch(null);
  return {
   select,render,describe,start(s,command){
@@ -126,7 +159,10 @@ export function linkPanel($,launch,labels,preview=false){
   },
   get waiting(){return waiting||!!course.followup;},get lesson(){return l;},
   get followup(){return course.followup;},
-  replay(){if(course.followup)$(course.followup==='다시'?'linkRetry':'linkNext').click();},
+  replay(){
+   if(course.followup==='처음')launch('link-'+rallies[0].id);
+   else if(course.followup)$(course.followup==='다시'?'linkRetry':'linkNext').click();
+  },
   keyboard(e){
    if(!l||!['KeyR','KeyN'].includes(e.code))return false;
    e.preventDefault();if(!e.repeat)$(e.code==='KeyR'?'linkRetry':'linkNext').click();return true;

@@ -230,8 +230,10 @@ function trialRun(chapter){
  return run;
 }
 const demo=restartPractice?.dataset.launch;
-const comboDemo=demo==='combo'||demo==='rally';
-const trialParam=comboDemo?demo==='rally'?'link-rally':'link-silk':new URLSearchParams(location.search).get('trial');
+const comboDemo=demo==='combo'||demo==='rally'||demo==='cup';
+const chapter=comboDemo?({rally:'link-rally',cup:'link-rally-cup',combo:'link-silk'})[demo]:new URLSearchParams(location.search).get('trial');
+// A deep link or reload always enters the first lane of an unbroken run.
+const trialParam=linkTrial(chapter)?.pitch?'link-rally-cup':chapter;
 const requestedTrial=trialParam==='neti'?'oldhome':trialParam;
 let trial=linkTrial(requestedTrial)||puzzleId(requestedTrial)||relicTrialId(requestedTrial)||['hook','ambush','sentry','oldhome','chute','library','folio','trailhead','mine','lake','field','witch','marsh','palace','roots','uros','roads','freight','cave','patrol','yard','relief','pass','crag','thorn','glass','orchard','staff','sluice'].includes(requestedTrial)?requestedTrial:null;
 let s=trial?trialRun(trial):campaign;
@@ -242,7 +244,7 @@ const speech=speechBubbles($('speech'),cv,[...document.querySelectorAll('.hud,.s
 const toolNames={staff:'등불',bow:'활',sword:'검',rope:'밧줄',shroud:'수의',crown:'왕관'};
 const hud=document.querySelector('.hud');
 const controlLabels=()=>document.body.dataset.inputDevice==='gamepad'?{Z:'A',X:'X',V:'LT',E:'B'}:document.body.dataset.inputDevice==='keyboard'?null:matchMedia('(any-pointer:coarse)').matches?{Z:'공격',X:toolNames[relicUseTool(s)]??'도구',V:bowMovesSlab(s)?'돌판 밀기':'돌진',E:'조사'}:null;
-const practiceLinks=linkPanel($,rehearse,controlLabels,!!linkTrial(requestedTrial));
+const practiceLinks=linkPanel($,rehearse,controlLabels,!!linkTrial(requestedTrial),art);
 practiceLinks.select(trial,campaign);
 const notices=fieldNotices($('fieldNotice'),(canvas,id)=>icon(canvas,art,id),cv,[...document.querySelectorAll('.hud,.start,.pad,.thumb,#previousGear,#inspect,#bossStatus')],$('speechLayer'),()=>controlLabels()?.V??'V',controlLabels);
 let requestId=0,failed=false,arrivalTimer,restoreNotebook=false;
@@ -952,12 +954,12 @@ function rehearse(chapter,restart=false){
  practiceLinks.select(trial,campaign);impactPause=0;last=0;
  if(!temporary&&!comboDemo){
   const url=new URL(location.href);
-  if(trial)url.searchParams.set('trial',trial);else url.searchParams.delete('trial');
+  if(trial)url.searchParams.set('trial',linkTrial(trial)?.pitch?'link-rally-cup':trial);else url.searchParams.delete('trial');
   if(url.href!==location.href)history.replaceState(null,'',url);
  }
  equipment=undefined;clear();draw?.resetCamera();book.close();prepareView();
 }
-if(restartPractice)restartPractice.onclick=()=>comboDemo?rehearse(trial):rehearse(null,true);
+if(restartPractice)restartPractice.onclick=()=>comboDemo?rehearse(linkTrial(trial)?.pitch?'link-rally-cup':trial):rehearse(null,true);
 tabs.forEach((t,i)=>t.onclick=()=>selectTab(i,true));
 for(const [id,cmd] of Object.entries({inspect:'inspect',previousGear:'previous',snack:'snack',ranged:'shoot',dodge:'dodge',lanternToggle:'lantern'})){
  const button=$(id);

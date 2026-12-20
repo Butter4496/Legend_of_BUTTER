@@ -6,7 +6,7 @@ const home=require('../test/fixtures/worldtree-home390.json');
 const targets={z:'#thumbAttack',x:'#thumbUse',c:'#previousGear',v:'#thumbDash'};
 const padKeys={z:0,x:2,c:5,v:6};
 
-async function play(browser,device){
+async function fromBackpack(browser,device,run){
  await check(browser,device,home,async({page,read})=>{
   const mobile=['phone','short'].includes(device),pad=device==='pad';
   const cdp=mobile&&await page.context().newCDPSession(page);
@@ -67,6 +67,12 @@ async function play(browser,device){
   }
   await tap('#journal');await tap('[aria-controls="pack"]');await tap('[data-item="bow"]');
   const snapshot=await read(),url=page.url();
+  await run({page,read,mobile,pad,action,board,pass,wait,move,tap,start,expectMark,snapshot,url});
+ });
+}
+
+async function play(browser,device){
+ await fromBackpack(browser,device,async({page,read,action,board,pass,wait,move,tap,start,expectMark,snapshot,url})=>{
   await tap('[data-lesson="rally"]');await wait();
   assert.equal(await board.getAttribute('data-link'),'rally');
   // Count actual field paint times, while leaving the simulation and
@@ -137,7 +143,8 @@ async function play(browser,device){
   console.log(device,'miss + retry, three home runs, nine clean contacts, repeat, return and reload');
  });
 }
-(async()=>{
+module.exports={fromBackpack};
+if(require.main===module)(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});
  try{for(const device of (process.env.G393_DEVICES||'keyboard,phone,short,pad').split(','))await play(browser,device);}
  finally{await browser.close();}

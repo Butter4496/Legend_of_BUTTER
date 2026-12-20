@@ -382,20 +382,20 @@ main :is(#attack,#thumbAttack)[data-volley="떼기"] {
 }
 #linkDrill[data-rally=miss] #linkName {color:#ffb5a1}
 #linkDrill #linkSteps canvas {width:21px;height:21px;margin-left:3px}
-#linkDrill[data-link=rally3] #linkSteps kbd {min-width:21px;font-size:11px;padding-inline:3px}
-#linkDrill[data-link=rally3] #linkSteps kbd+kbd {margin-left:10px}
-#linkDrill[data-link=rally3] #linkSteps kbd+kbd::before {right:calc(100% + 3px)}
+#linkDrill[data-link^=rally3] #linkSteps kbd {min-width:21px;font-size:11px;padding-inline:3px}
+#linkDrill[data-link^=rally3] #linkSteps kbd+kbd {margin-left:10px}
+#linkDrill[data-link^=rally3] #linkSteps kbd+kbd::before {right:calc(100% + 3px)}
 @media (max-width:510px) and (max-height:480px) {
- #linkDrill[data-link=rally3] #linkSteps kbd {padding-inline:1px}
- #linkDrill[data-link=rally3] #linkSteps kbd+kbd {margin-left:4px}
- #linkDrill[data-link=rally3] #linkSteps kbd+kbd::before {display:none}
+ #linkDrill[data-link^=rally3] #linkSteps kbd {padding-inline:1px}
+ #linkDrill[data-link^=rally3] #linkSteps kbd+kbd {margin-left:4px}
+ #linkDrill[data-link^=rally3] #linkSteps kbd+kbd::before {display:none}
  #linkDrill #linkSteps canvas {width:19px;height:19px;margin-left:2px}
  /* These short drills never need the slingshot. Its hit circle otherwise
     sits over the opening target in a narrow split window. */
  main:has(#linkDrill:not([hidden])[data-link^=rally]) #thumbRanged {display:none}
 }
 @media (max-width:360px) and (max-height:480px) {
- main:has(#linkDrill:not([hidden])[data-link=rally3]) #thumbDash {display:none}
+ main:has(#linkDrill:not([hidden])[data-link^=rally3]) #thumbDash {display:none}
 }
 
 /* Keep the training score and the action in view on small displays. */
@@ -424,4 +424,57 @@ main:has(#linkDrill[data-settled=true]) :is(.pad,.thumb button:not(#thumbAttack)
  #linkDrill[data-link^=rally] #linkTip {
   max-width:calc(100vw - 284px);padding:4px 6px;
  }
+}
+
+/* The nine contacts belong to this run. Never cover live play with the recap. */
+#linkDrill[data-cup=true] {
+ border-color:#efba6b;background:linear-gradient(165deg,#563044fa,#372441fa);
+ box-shadow:inset 0 1px #f5bc674d,0 3px #35223940;
+}
+#linkDrill[data-cup=true] #linkCount {color:#ffe294}
+#linkDrill[data-cup=true] #linkNext:disabled {opacity:.55}
+#linkDrill[data-cup=true][data-rally=won] #linkName {color:#ffdf91}
+#linkDrill[data-cup=true][data-rally=won] {border-color:#ffce63}
+#linkDrill[data-cup=true][data-settled=false][data-started=true] #linkTip {display:none}
+#linkDrill[data-cup=true] #linkTip:has(.stamps) {
+ padding-block:5px 7px;border:1px solid #81544c;box-shadow:0 2px 3px #30213545;
+}
+#linkTip .stamps {display:flex;justify-content:center;align-items:center;margin-bottom:3px}
+#linkTip .stamps canvas {width:21px;height:21px}
+#linkTip .stamps canvas:nth-child(3n+1):not(:first-child) {margin-left:9px}
+#book #linkLesson [data-lesson="rally-cup"] {border-color:#df9a51;background:linear-gradient(125deg,#fff0c4,#ffdfad)}
+#book #linkLesson [data-lesson="rally-cup"] span:last-child {background:#934e44}
+#book #linkLesson #rallyLook {background:#fff4e5}
+#book #linkLesson #rallyLook span:last-child {background:#506e5e}
+
+.acornPin {width:38px;height:38px;display:inline-block;vertical-align:middle;margin-right:7px}
+#linkTip .acornPin {position:absolute;left:-18px;top:50%;margin-top:-19px}
+#linkDrill #linkTip:has(.acornPin) {padding-left:24px}
+#linkDrill[data-cup=true] #linkTip .acornPin {width:52px;height:52px;left:-27px;margin-top:-26px}
+#linkDrill[data-cup=true] #linkTip:has(.acornPin) {padding-left:30px}
+@media (max-width:580px) {
+ #linkDrill[data-rally] #linkTip:has(.acornPin) {padding-left:7px}
+ #linkDrill #linkTip .acornPin {display:none}
+}
+@media (prefers-reduced-motion:no-preference) {
+ #linkTip .acornPin {animation:pinCatch .32s ease-out both}
+ @keyframes pinCatch {
+  0% {transform:translateY(-7px) scale(.6) rotate(-16deg);opacity:0}
+  60% {transform:translateY(1px) scale(1.08) rotate(4deg)}
+  100% {transform:translateY(0) scale(1) rotate(0)}
+ }
+}
+
+@media (any-pointer:coarse) and (max-width:510px) and (max-height:565px) {
+ /* On the smallest screens the recap occupies the idle controls' row. */
+ main:has(#linkDrill[data-settled=true]) :is(.pad,.thumb button:not(#thumbAttack),#previousGear,.hud) {
+  visibility:hidden;
+ }
+ #linkDrill[data-settled=true] #linkTip {
+  display:block;top:calc(100% + 5px);bottom:auto;left:50%;
+  max-width:calc(100vw - 30px);padding:5px 7px;font-size:12px;
+ }
+}
+@media (any-pointer:coarse) and (max-width:510px) and (max-height:480px) {
+ main #linkDrill[data-settled=true][data-cup] #linkTip {left:0;transform:none;max-width:calc(100vw - 40px)}
 }

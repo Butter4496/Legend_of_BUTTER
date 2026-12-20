@@ -19,6 +19,7 @@ import {pebble,pebblePile} from './worldtree-pebble-art.js?v=petal334';
 import {secretFloor,secretDoor,secretProp,secretUnder,secretActors,secretOver} from './worldtree-secret-art.js?v=bow343';
 import {stallGoods,shelterWeather} from './worldtree-return-art.js?v=bloom337';
 import {ropeLootPosition} from './worldtree-rope-loot.js?v=gather341';
+import {petalRush} from './worldtree-rally-flower.js?v=cup394';
 import {acornAir,homeRun,rallyView} from './worldtree-acorn-art.js?v=rally393';
 import {prizeArc} from './worldtree-acorn.js?v=rally393';
 import {bellPosition} from './worldtree-bell.js?v=bag390';
@@ -276,6 +277,7 @@ function butter(c,s,art,p,quiet,offered,flight,props,cart,foreground){
  if(dh&&!s.motion.recoil){
   const phase=(DASH_TILES-1-s.dashLeft+(s.clock-s.motion.start)/s.motion.duration)/DASH_TILES;
   if(veiled)cloakWake(c,x,y,s.motion.face,phase,quiet);
+  else if(art.rallyLook)petalRush(c,x,y,s.motion.face,phase,quiet,art.rallyLook);
   else rushWake(c,x,y,s.motion.face,phase,quiet);
  }
  heroGroundShadow(c,ground.x,ground.y,s.finisher?finisherPose(s.finisher,s.clock).lift+air:air+(planted?0:slip?.lift??0));
@@ -701,7 +703,7 @@ export function renderer(canvas,art){
   destinationMemory(c,s,p,quiet);
   if(s.aimFace)sightLine(c,slingSight(s,s.aimFace));
   lighting(c,s,m,p,quiet);
-  if(!options.hidePlayer)acornAir(c,s,p,quiet,foeMarks);
+  if(!options.hidePlayer)acornAir(c,s,p,quiet,foeMarks,art.rallyLook);
   if(avoided&&!options.hidePlayer)dodgeSlip(c,avoided,s.clock-avoided.t,p,quiet,{tile,offsetX,offsetY,frame:frameSpace});
   c.setTransform(1,0,0,1,0,0);
   if(s.clock<s.recoveryUntil){

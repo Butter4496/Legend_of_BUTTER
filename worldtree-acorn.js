@@ -16,13 +16,16 @@ const active=s=>s.dungeons&&!s.watch&&!s.gauntlet&&!s.relicBoss?.hp&&!s.uros?.hp
 const clear=(a,b,solid)=>!solid(atCell(b))&&!firstCover(a,b,solid);
 export const LAST_RETURN=3;
 const windows=[1.18,1.01,.91];
-export const catchAt=r=>r.start+(r.beat?.49:.56);
+export const catchAt=r=>r.start+(r.pitch??(r.beat?.49:.56));
 export const SWEET=.135;
 export const sweetSpot=(r,t)=>Math.abs(t-catchAt(r))<=(r.sweet??SWEET)+1e-8;
 const travel=(d,crisp)=>(.115+d*.041)*(crisp?.71:1);
 function toss(s,at,id,receipts,beat=0){
- const start=s.clock,opens=start+(beat===0?.23:.16);
- s.acorn={scene:s.scene,from:{...at},side:s.face,last:id,receipts,beat,start,opens,until:start+windows[beat]};
+ const start=s.clock,pitch=s.cupPitches?.[beat];
+ const opens=start+(pitch?pitch-.205:beat===0?.23:.16);
+ const until=start+(pitch?pitch+.25:windows[beat]);
+ s.acorn={scene:s.scene,from:{...at},side:s.face,last:id,receipts,beat,start,opens,until};
+ if(pitch)Object.assign(s.acorn,{pitch,sweet:.105});
 }
 
 export function offerAcorn(s,e,at,hit){
