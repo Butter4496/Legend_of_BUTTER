@@ -229,8 +229,9 @@ function trialRun(chapter){
  run.message='지하 유적 · 기계 소리가 난다.';run.messageUntil=4;
  return run;
 }
-const comboDemo=restartPractice?.dataset.launch==='combo';
-const trialParam=comboDemo?'link-silk':new URLSearchParams(location.search).get('trial');
+const demo=restartPractice?.dataset.launch;
+const comboDemo=demo==='combo'||demo==='rally';
+const trialParam=comboDemo?demo==='rally'?'link-rally':'link-silk':new URLSearchParams(location.search).get('trial');
 const requestedTrial=trialParam==='neti'?'oldhome':trialParam;
 let trial=linkTrial(requestedTrial)||puzzleId(requestedTrial)||relicTrialId(requestedTrial)||['hook','ambush','sentry','oldhome','chute','library','folio','trailhead','mine','lake','field','witch','marsh','palace','roots','uros','roads','freight','cave','patrol','yard','relief','pass','crag','thorn','glass','orchard','staff','sluice'].includes(requestedTrial)?requestedTrial:null;
 let s=trial?trialRun(trial):campaign;
@@ -339,7 +340,7 @@ const resetFieldPress=bindFieldPress(cv,$('inspect'),(x,y)=>{
 },()=>act('inspect'));
 const aim=bindAim(cv,{
  state:()=>s,view:()=>draw?.view,
- enabled:()=>ready&&!travel.active&&!book.open&&!intro.open&&!pantry.isOpen()&&!quick.isOpen()&&!document.hidden&&
+ enabled:()=>!practiceLinks.followup&&ready&&!travel.active&&!book.open&&!intro.open&&!pantry.isOpen()&&!quick.isOpen()&&!document.hidden&&
   !held.size&&!firing.size&&!s.watch?.result&&!s.gauntlet?.done&&canAim(s),
  fire:face=>{
   practiceLinks.start();
@@ -494,9 +495,10 @@ function refresh(){
  const combo=s.gleam&&lightAim(s)?'빛반격':shadowTarget(s)||silk?'기습 ×2':tied?'몰아베기':pulled?'모아치기':wind?'추격':'';
  const nextHit=combo||(s.worn&&s.dungeons&&!s.relicBoss&&!s.uros?'기습 ×2':
   answering?'반격':groundRush(s)?'연계':s.melee?.pursuit&&!s.melee.hit?'추격':'');
- const volley=!nextHit&&!queuedHit&&canBat(s)?
-  !s.acorn.target?'줍기':s.acorn.beat===LAST_RETURN-1?'홈런':'튕겨':'';
- const chase=queuedHit&&!sliding?'예약':volley||nextHit;
+ const result=practiceLinks.followup;
+ const volley=result||(!nextHit&&!queuedHit&&canBat(s)?
+  !s.acorn.target?'줍기':s.acorn.beat===LAST_RETURN-1?'홈런':'튕겨':'');
+ const chase=volley||(queuedHit&&!sliding?'예약':nextHit);
  const label=(volley||combo||(answering?'반격':weapon==='sword'?'이프리트의 검 내려찍기':'지팡이 휘두르기'))+' · Z';
  set('thumbAttackHint',chase);
  for(const id of ['attack','thumbAttack']){
@@ -506,8 +508,9 @@ function refresh(){
   reflect(b.dataset,'chain',chase?'rush':'');
   reflect(b.dataset,'counter',answering?'ready':'');
   reflect(b.dataset,'volley',volley);
-  reflect(b.dataset,'sweet',volley&&sweetSpot(s.acorn,s.clock)?'on':'');
-  if(volley)recoveryRim(b,s.acorn.until-s.clock,s.acorn.until-s.acorn.opens);
+  reflect(b.dataset,'sweet',volley&&!result&&sweetSpot(s.acorn,s.clock)?'on':'');
+  if(result)recoveryRim(b,0,1);
+  else if(volley)recoveryRim(b,s.acorn.until-s.clock,s.acorn.until-s.acorn.opens);
   else if(answering)recoveryRim(b,s.dodge.hit+DODGE.counter-s.clock,DODGE.counter);
   else recoveryRim(b,meleeReady(s,weapon,s.turn?.face??s.face)-s.clock,STAFF.recovery);
  }
@@ -816,7 +819,9 @@ function act(command){
  if(s.watch&&(s.watch.result||!['shoot','attack','dodge'].includes(command)||
     !s.watch.lesson&&command!=='shoot'||s.watch.lesson===1&&command==='shoot'))return;
  aim.reset();
- if(!ready||travel.active||book.open||intro.open||quick.isOpen()||pantry.isOpen()||command!=='dash'&&s.clock<s.recoveryUntil)return;
+ if(!ready||travel.active||book.open||intro.open||quick.isOpen()||pantry.isOpen())return;
+ if(practiceLinks.followup){if(command==='attack')practiceLinks.replay();return;}
+ if(command!=='dash'&&s.clock<s.recoveryUntil)return;
  practiceLinks.start();
  if(sound||music)unlockSound();
  if(command==='inspect'&&['bakeryTill','breadWrap','breadCart','breadDisplay'].includes(nearby(s)?.kind)){pantry.open();refresh();return;}
@@ -878,7 +883,7 @@ function act(command){
  return swapped;
 }
 function begin(id,face){
- if(s.gauntlet?.done)return;
+ if(s.gauntlet?.done||practiceLinks.followup)return;
  if((!ready&&!crossing())||document.hidden||book.open||intro.open||quick.isOpen()||pantry.isOpen()||held.get(id)===face)return;
  aim.reset();practiceLinks.start();
  const previous=[...held.values()].at(-1);

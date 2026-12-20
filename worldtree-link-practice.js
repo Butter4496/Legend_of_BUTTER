@@ -17,7 +17,17 @@ export const links=[
  {id:'light',title:'빛 반격',tool:'crown',scene:'heartwell',x:12,y:10,face:'up',keys:'XZ',
   hint:'금빛 탄을 돌려보내고 빛이 닿은 적을 향해 쳐요. 한 번만 멀리 닿아요.',result:'되비친 빛을 따라 지팡이가 닿았어요.'}
 ];
-export const linkTrial=id=>links.find(l=>'link-'+l.id===id);
+// An optional batting course uses the same three openers in approach
+// lanes where enough unshielded enemies remain for all three contacts.
+export const rallies=[
+ {id:'rally',move:'wind',title:'도토리 랠리',delay:1.8,
+  hint:'돌진으로 띄우고 도토리가 반짝일 때마다 공격! 세 번 받아치면 홈런이에요.'},
+ {id:'rally2',move:'drive',title:'정비교 강타',scene:'gallery',x:15,y:8,face:'right',delay:5,
+  hint:'밧줄로 끌고 돌진해 보세요. 뒤에 남은 동석을 도토리로 맞혀요.'},
+ {id:'rally3',move:'silk',title:'돌길의 매듭',scene:'highpass',x:9,y:12,face:'up',delay:1.3,
+  hint:'수의를 여민 채 밧줄로 바꿔 당겨요. 광전사가 달려들기 전에 홈런!'}
+].map(round=>({...links.find(l=>l.id===round.move),...round}));
+export const linkTrial=id=>links.find(l=>'link-'+l.id===id)??rallies.find(l=>'link-'+l.id===id);
 export const linkFor=tool=>({rope:'drive',shroud:'shade',crown:'light'})[tool]??'wind';
 export function linkRun(l){
  const owned=TREASURES.slice(0,TREASURES.findIndex(t=>t.id===l.tool)+1).map(t=>t.id);
@@ -28,6 +38,6 @@ export function linkRun(l){
   veil:{stitches:3,hemmed:true,reached:true,latch:true},court:{met:true,inside:true,glass:true,procession:true},
   root:{altar:true,shown:true,valve:'north',cooled:true,crossed:true},latches:['main','practice']
  },{campaign:true});
- for(const e of s.foes)e.until=s.clock+6;
+ for(const e of s.foes)e.until=s.clock+(l.delay??6);
  return s;
 }

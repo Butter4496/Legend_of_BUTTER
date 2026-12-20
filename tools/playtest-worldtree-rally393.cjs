@@ -1,0 +1,113 @@
+// Play from the actual backpack. Local storage belongs only to this page.
+const assert=require('node:assert/strict');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {check}=require('./playtest-worldtree-g385.cjs');
+const home=require('../test/fixtures/worldtree-home390.json');
+const targets={z:'#thumbAttack',x:'#thumbUse',c:'#previousGear',v:'#thumbDash'};
+const padKeys={z:0,x:2,c:5,v:6};
+
+async function play(browser,device){
+ await check(browser,device,home,async({page,read})=>{
+  const mobile=['phone','short'].includes(device),pad=device==='pad';
+  const cdp=mobile&&await page.context().newCDPSession(page);
+  const action=page.locator(mobile?'#thumbAttack':'#attack'),board=page.locator('#linkDrill');
+  async function pass(ms){
+   while(ms>0){const n=Math.min(40,ms);await page.clock.fastForward(n);ms-=n;}
+  }
+  async function wait(){
+   await page.locator('main[aria-busy=false]').waitFor({state:'attached',timeout:10000});
+   await pass(120);
+  }
+  async function centre(selector){
+   const el=page.locator(selector);
+   await el.evaluate(b=>b.scrollIntoView({block:'nearest',behavior:'instant'}));
+   const r=await el.boundingBox();
+   assert.ok(r&&r.width>0&&r.height>=30,selector);
+   return {x:r.x+r.width/2,y:r.y+r.height/2};
+  }
+  async function tap(selector){
+   const {x,y}=await centre(selector);
+   if(mobile)await page.touchscreen.tap(x,y);else await page.mouse.click(x,y);
+   await pass(80);
+  }
+  async function move(k){
+   if(mobile)await tap(targets[k]);
+   else if(pad){
+    for(const down of [true,false]){
+     await page.evaluate(([button,value])=>{navigator.getGamepads()[0].buttons[button].pressed=value;},[padKeys[k],down]);
+     await pass(40);
+    }
+   }else{await page.keyboard.press(k);await pass(80);}
+  }
+  async function swipe(keys){
+   let at=await centre(targets[keys[0]]);
+   const send=(type,p)=>cdp.send('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints:[{...p,id:1}]});
+   await send('Start',at);
+   for(const k of keys.slice(1)){
+    const to=await centre(targets[k]);
+    for(let i=1;i<=7;i++){
+     await pass(20);
+     await send('Move',{x:at.x+(to.x-at.x)*i/7,y:at.y+(to.y-at.y)*i/7});
+    }
+    at=to;
+   }
+   await pass(40);await send('End',at);await pass(40);
+  }
+  async function start(keys){
+   if(!mobile){for(const k of keys){await move(k);await pass(80);}return;}
+   if(keys==='xcxz'){await move('x');await pass(100);await swipe('cxz');}
+   else await swipe(keys);
+  }
+  async function expectMark(mark,timeout=1650){
+   for(let t=0;t<timeout;t+=40){
+    if(await action.getAttribute('data-volley')===mark)return;
+    await pass(40);
+   }
+   assert.fail(device+' missing '+mark+' '+await board.innerText());
+  }
+  await tap('#journal');await tap('[aria-controls="pack"]');await tap('[data-item="bow"]');
+  const snapshot=await read(),url=page.url();
+  await tap('[data-lesson="rally"]');await wait();
+  assert.equal(await board.getAttribute('data-link'),'rally');
+  await pass(6200);
+  assert.equal(await board.getAttribute('data-started'),'false');
+  await start('vz');await expectMark('튕겨');await pass(1670);
+  assert.equal(await board.getAttribute('data-rally'),'miss');
+  await expectMark('다시');await move('z');await wait();
+  assert.equal(await board.getAttribute('data-started'),'false');
+  for(const [index,keys] of ['vz','xvz','xcxz'].entries()){
+   assert.equal(await board.getAttribute('data-link'),'rally'+(index?index+1:''));
+   assert.equal(await board.getAttribute('data-started'),'false');
+   await start(keys);
+   for(let n=1;n<=3;n++){
+    const mark=n===3?'홈런':'튕겨';
+    await expectMark(mark);
+    for(let i=0;i<18&&await action.getAttribute('data-sweet')!=='on';i++)await pass(25);
+    assert.equal(await action.getAttribute('data-sweet'),'on');
+    await pass(60);await move('z');await pass(325);
+    assert.equal(await board.locator('[data-grade=clean]').count(),n);
+   }
+   await expectMark(index===2?'처음':'다음');
+   assert.equal(await board.getAttribute('data-won'),'true');
+   assert.equal(await board.locator('#linkName').innerText(),'완벽한 홈런!');
+   assert.deepEqual(await read(),snapshot);assert.equal(page.url(),url);
+   if(index===2)assert.match(await board.locator('#linkTip').innerText(),/9개/);
+   // A single fresh strike serves as next/restart once the field settles.
+   await move('z');await wait();
+   assert.equal(await board.getAttribute('data-started'),'false');
+  }
+  assert.equal(await board.getAttribute('data-link'),'rally');
+  if(await page.locator('#linkBack').isVisible())await tap('#linkBack');
+  else{await tap('#journal');await tap('#rehearse');}
+  await wait();assert.ok(await board.isHidden());
+  assert.deepEqual(await read(),snapshot);assert.equal(page.url(),url);
+  await page.reload();await wait();assert.ok(await board.isHidden());
+  assert.deepEqual(await read(),snapshot);
+  console.log(device,'miss + retry, three home runs, nine clean contacts, repeat, return and reload');
+ });
+}
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});
+ try{for(const device of (process.env.G393_DEVICES||'keyboard,phone,short,pad').split(','))await play(browser,device);}
+ finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

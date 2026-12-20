@@ -19,7 +19,7 @@ import {pebble,pebblePile} from './worldtree-pebble-art.js?v=petal334';
 import {secretFloor,secretDoor,secretProp,secretUnder,secretActors,secretOver} from './worldtree-secret-art.js?v=bow343';
 import {stallGoods,shelterWeather} from './worldtree-return-art.js?v=bloom337';
 import {ropeLootPosition} from './worldtree-rope-loot.js?v=gather341';
-import {acornAir} from './worldtree-acorn-art.js?v=rally393';
+import {acornAir,rallyView} from './worldtree-acorn-art.js?v=rally393';
 import {prizeArc} from './worldtree-acorn.js?v=rally393';
 import {bellPosition} from './worldtree-bell.js?v=bag390';
 import {knotSignal} from './worldtree-charm-art.js?v=bag390';
@@ -470,17 +470,22 @@ export function renderer(canvas,art){
   const quiet=!!motionPreference?.matches,live=position(s),touch=!!coarse?.matches;
   const flight=eyeReturn(s,live,quiet),p=flight?.point??live;
   art.actorClock=s.clock;art.actorQuiet=quiet;
-  const size=w+','+h+','+touch+','+isArena(m);
+  const course=touch&&typeof trial==='string'&&trial.startsWith('link-rally');
+  const size=w+','+h+','+touch+','+isArena(m)+','+(course?trial:'');
   if(size!==frameSize){
    const origin=canvas.getBoundingClientRect(),rect=selector=>{
     const r=document.querySelector(selector)?.getBoundingClientRect();
     return r&&r.width&&r.height?{left:r.left-origin.left,right:r.right-origin.left,top:r.top-origin.top,bottom:r.bottom-origin.top,width:r.width}:null;
    };
-   frameSpace=unobstructedFrame(w,h,{hud:rect('.hud'),start:rect('.start'),pad:rect('.pad'),thumb:rect('.thumb')});frameSize=size;
+   frameSpace=unobstructedFrame(w,h,{hud:rect('.hud'),start:rect('.start'),pad:rect('.pad'),thumb:rect('.thumb')});
+   if(course)frameSpace.score=rect('#linkDrill');
+   frameSize=size;
   }
   const frameDt=clamp(s.clock-viewClock,0,.1);viewClock=s.clock;
   const light=options.view?null:reflectedLight(s);
-  const {tile,left,top}=options.view??camera.read(m,p,w,h,frameSpace,frameDt,light),viewW=w/tile,viewH=h/tile,window=WINDOWS[s.scene];
+  const view=options.view??camera.read(m,p,w,h,frameSpace,frameDt,light);
+  const {tile,left,top}=course&&!options.view?rallyView(view,trial,p,frameSpace):view;
+  const viewW=w/tile,viewH=h/tile,window=WINDOWS[s.scene];
   // A contextual view may extend beyond the 25×17 room on a tall screen.
   // Clear every pixel first; the marsh wash and the mill's wall continue there.
   const kick=bossCameraKick(s,quiet),offsetX=-Math.round(left*tile*dpr)/dpr+kick.x,offsetY=-Math.round(top*tile*dpr)/dpr+kick.y;

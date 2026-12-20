@@ -1,4 +1,5 @@
-import {links,linkTrial,linkFor} from './worldtree-link-practice.js?v=links391';
+import {rallyBoard} from './worldtree-rally.js?v=rally393';
+import {links,rallies,linkTrial,linkFor} from './worldtree-link-practice.js?v=links391';
 import {windOpening} from './worldtree-treasure-links.js?v=links391';
 import {canReel} from './worldtree-rope-combat.js?v=gather341';
 
@@ -35,7 +36,7 @@ function hint(l,labels){
 }
 function steps(l,labels){
  const touch=labels?.Z==='공격';
- if(l.id==='silk'&&touch)return ['수의','교체','밧줄','공격'];
+ if((l.move??l.id)==='silk'&&touch)return ['수의','교체','밧줄','공격'];
  const keys=[...l.keys].map(k=>k==='X'&&touch?tools[l.tool]:k==='C'?(labels?.V==='LT'?'RB':'Q'):labels?.[k]??k);
  if(l.id==='light')keys.splice(1,0,'금빛 반사');
  return keys;
@@ -46,12 +47,12 @@ function steps(l,labels){
 export function linkPanel($,launch,labels,preview=false){
  const box=$('linkDrill'),page=$('linkLesson'),pips=$('linkSteps');
  let l=null,choices=[],waiting=false,success=false,combined=false,stamp='',prompt='';
- const mastered=new Set();
+ const mastered=new Set(),course=rallyBoard($);
  function select(chapter,campaign){
   l=linkTrial(chapter);waiting=!!l;success=combined=false;stamp=prompt='';
-  box.hidden=!l;
+  box.hidden=!l;course.reset(l);
   if(!l){preview=false;mastered.clear();return;}
-  choices=links.filter(a=>preview||campaign.owned.includes(a.tool)&&(!a.previous||campaign.owned.includes(a.previous)));
+  choices=(l.move?rallies:links).filter(a=>preview||campaign.owned.includes(a.tool)&&(!a.previous||campaign.owned.includes(a.previous)));
   $('linkNext').hidden=choices.length<2;
   $('linkBack').hidden=preview;
   box.dataset.link=l.id;
@@ -62,6 +63,11 @@ export function linkPanel($,launch,labels,preview=false){
  }
  function render(s){
   if(!l)return;
+  if(l.move){
+   const line=labels();
+   course.show(s,l,choices,waiting,steps(l,line),linkStage(s,l.move),line?.Z??'Z');
+   return;
+  }
   if(!success){
    const hit=connected(s,l.id);
    if(hit){
@@ -100,11 +106,12 @@ export function linkPanel($,launch,labels,preview=false){
   if(page.hidden)return;
   const options=links.filter(a=>a.id===target||id==='rope'&&a.id==='reel'||
    a.id==='silk'&&['rope','shroud'].includes(id)&&owned.includes('rope')&&owned.includes('shroud'));
+  if(id==='bow')options.push(rallies[0]);
   page.replaceChildren(...options.map(a=>{
    const b=document.createElement('button'),name=document.createElement('strong'),hint=document.createElement('span'),play=document.createElement('span');
    b.type='button';b.dataset.lesson=a.id;
    name.textContent=a.title+'　'+steps(a,labels()).join(' → ');
-   hint.textContent=a.hint;play.textContent='연습';
+   hint.textContent=a.hint;play.textContent=a.move?'도전':'연습';
    b.append(name,hint,play);b.onclick=()=>launch('link-'+a.id);
    return b;
   }));
@@ -114,7 +121,9 @@ export function linkPanel($,launch,labels,preview=false){
  $('linkBack').onclick=()=>launch(null);
  return {
   select,render,describe,start(){waiting=false;},
-  get waiting(){return waiting;},get lesson(){return l;},
+  get waiting(){return waiting||!!course.followup;},get lesson(){return l;},
+  get followup(){return course.followup;},
+  replay(){if(course.followup)$(course.followup==='다시'?'linkRetry':'linkNext').click();},
   keyboard(e){
    if(!l||!['KeyR','KeyN'].includes(e.code))return false;
    e.preventDefault();if(!e.repeat)$(e.code==='KeyR'?'linkRetry':'linkNext').click();return true;

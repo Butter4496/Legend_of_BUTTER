@@ -2,7 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {game,loadCampaign,progress,tick,pressAttack,quickBow,use,previousTreasure} from '../worldtree-journey.js';
 import {enterField,foePosition,hurtFoe} from '../worldtree-journey-combat.js';
-import {linkRun,linkTrial} from '../worldtree-link-practice.js';
+import {battingRound} from '../worldtree-rally.js';
+import {rallies,linkRun,linkTrial} from '../worldtree-link-practice.js';
 import {advanceAcorn,canBat,catchAt,offerAcorn,sweetSpot,prizeArc} from '../worldtree-acorn.js';
 import {dodge} from '../worldtree-dodge.js';
 import {pickGold} from '../worldtree-journey-forage.js';
@@ -10,11 +11,11 @@ import {SCENES} from '../worldtree-journey-world.js';
 
 const frames=[1/120,1/60,1/30,.07,.12];
 function play(id='wind',dt=1/60){
- const l=linkTrial('link-'+id),s=linkRun(l),all=new Set();
+ const l=linkTrial('link-'+id),s=linkRun(l),all=new Set(),round=l.move?battingRound(l):null;
  function pass(seconds,hold=false){
   while(seconds>1e-8){
    const step=Math.min(dt,seconds);seconds-=step;
-   tick(s,step,null,hold);
+   tick(s,step,null,hold);round?.update(s);
    for(const e of s.events)all.add(e);
   }
  }
@@ -35,7 +36,7 @@ function play(id='wind',dt=1/60){
   assert.ok(canBat(s));assert.ok(tap('Z'));
   until(()=>events('acornHit').some(e=>e.beat===beat));
  }
- return {s,pass,tap,events,open,bat,until,all};
+ return {s,pass,tap,events,open,bat,until,all,round};
 }
 
 test('fresh attacks volley on three real contacts, with a finite home run and no free damage',()=>{
@@ -151,4 +152,39 @@ test('ordinary melee, protected actors, challenge runs, bosses and legacy games 
   const copy={...s};offerAcorn(copy,e,e.p,source);assert.ok(copy.acorn);
  }
  const legacy=game();assert.ok(!canBat(legacy));
+});
+
+test('every rally scores only confirmed hits, then leaves room for the last impact',()=>{
+ for(const {id} of rallies)for(const dt of frames)for(const offset of [0,.19]){
+  const {s,round,open,bat,pass}=play(id,dt);
+  assert.ok(!round.started&&!round.ended);
+  open();
+  for(let i=1;i<=3;i++){
+   bat(i,offset);
+   assert.equal(round.hits.length,i);
+   assert.equal(round.won,i===3);
+   assert.equal(round.clean,offset===0?i:0);
+   const snap=progress(s);
+   round.update(s);round.update(s);
+   assert.equal(round.hits.length,i);
+   assert.deepEqual(progress(s),snap);
+  }
+  assert.ok(round.ended&&!round.settled(s));
+  pass(.65);assert.ok(round.settled(s));
+ }
+});
+
+test('a missed return, wrong opener or room exit ends only the current attempt',()=>{
+ const f=play('rally');f.open();f.bat(1);f.pass(2,true);
+ assert.ok(f.round.ended&&!f.round.won&&f.round.settled(f.s));
+ assert.deepEqual(f.round.hits,[true]);
+ const retry=play('rally');retry.open('Z');retry.pass(4.5);
+ assert.ok(!retry.round.started&&retry.round.ended&&!retry.round.won);
+ for(const l of rallies){
+  const round=battingRound(l);
+  const s={scene:l.scene,clock:1,events:[{type:'acornReady',combo:'other',t:1}],acorn:{beat:0,start:1}};
+  round.update(s);assert.ok(!round.started);
+  s.scene='witch';round.update(s);
+  assert.ok(round.ended&&!round.won);
+ }
 });
