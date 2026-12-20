@@ -4,7 +4,7 @@ import {game,loadCampaign,progress,tick,pressAttack,quickBow,use,previousTreasur
 import {enterField,foePosition,hurtFoe} from '../worldtree-journey-combat.js';
 import {battingRound} from '../worldtree-rally.js';
 import {rallies,linkRun,linkTrial} from '../worldtree-link-practice.js';
-import {advanceAcorn,canBat,catchAt,offerAcorn,sweetSpot,prizeArc} from '../worldtree-acorn.js';
+import {advanceAcorn,canBat,canWindBat,catchAt,offerAcorn,sweetSpot,prizeArc} from '../worldtree-acorn.js';
 import {dodge} from '../worldtree-dodge.js';
 import {pickGold} from '../worldtree-journey-forage.js';
 import {SCENES} from '../worldtree-journey-world.js';
@@ -84,6 +84,37 @@ test('holding attack, whiffing, a late tap and a cancelled wind-up do not launch
  const a=play();a.open();a.until(()=>canBat(a.s));a.pass(.22);
  assert.ok(a.tap('Z'));a.pass(.045);assert.ok(dodge(a.s));a.pass(.22);
  assert.ok(!a.s.acorn);assert.equal(a.events('acornBat').length,0);
+});
+
+test('a tap on the approach may wind up, but only the normal contact can send the acorn',()=>{
+ for(const dt of frames)for(const {id} of rallies){
+  const f=play(id,dt),{s,open,until,pass,tap,events}=f;
+  open();until(()=>s.acorn);
+  const {opens}=s.acorn;
+  pass(opens-.09-s.clock);
+  assert.ok(!canBat(s)&&canWindBat(s),id+' / '+dt);
+  const pressed=s.clock;
+  assert.ok(tap('Z'));assert.equal(s.acorn.press,pressed);
+  assert.ok(!canWindBat(s),'one tap per return');
+  until(()=>events('acornHit').length===1);
+  assert.ok(events('acornBat')[0].t>=opens);
+  assert.ok([...events('staffSwing'),...events('swing')].some(e=>e.t===events('acornBat')[0].t));
+  assert.equal(events('acornHit')[0].crisp,false,'a buffered swing cannot earn a late glint');
+  assert.deepEqual(progress(loadCampaign(progress(s))),progress(s));
+ }
+});
+
+test('no preloading before the approach or carrying a cancelled follow into a hold',()=>{
+ const a=play();a.open();a.until(()=>a.s.acorn);a.pass(.055);
+ assert.ok(!canWindBat(a.s));a.tap('Z');a.pass(.62,true);
+ assert.equal(a.events('acornBat').length,0);
+ const b=play();b.open();b.until(()=>b.s.acorn);
+ b.pass(b.s.acorn.opens-.095-b.s.clock);
+ assert.ok(canWindBat(b.s));b.tap('Z');
+ assert.ok(b.s.lastMelee.follow&&b.s.acorn.press!=null);
+ assert.ok(dodge(b.s));b.pass(.03);
+ assert.ok(b.s.acorn&&b.s.acorn.press==null);
+ b.pass(1.5,true);assert.equal(b.events('acornBat').length,0);
 });
 
 test('a banked row pays a single existing loot bundle and reloads safely on either side of payment',()=>{

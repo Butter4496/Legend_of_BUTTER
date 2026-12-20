@@ -1,4 +1,4 @@
-import {canBat,prepareBat,batAcorn,advanceAcorn,acornBeat} from './worldtree-acorn.js?v=rally393';
+import {canWindBat,prepareBat,batAcorn,advanceAcorn,acornBeat} from './worldtree-acorn.js?v=rally393';
 import {foeInvulnerable} from './worldtree-foe-hurt.js?v=combat201';
 import {DODGE,dodgeContact,counterReady} from './worldtree-dodge.js?v=tempo385';
 import {fieldNote,clockNote} from './worldtree-field-notes.js?v=journal367';
@@ -1097,7 +1097,7 @@ export function pressAttack(s,assist=false){
   return true;
  }
  if(assist&&!switching)faceThreat(s,weapon);
- const ready=!switching&&canBat(s);
+ const ready=!switching&&canWindBat(s);
  if(ready)s.acorn.press=s.clock;
  const accepted=attack(s,weapon,true);
  if(!accepted&&ready)s.acorn.press=null;
@@ -1135,7 +1135,7 @@ function faceThreat(s,weapon){
  }
  // With a free swing, turn towards the sprout. A reachable melee
  // contact, a deliberate direction and any nearby device still win.
- if(!found&&canBat(s)&&s.acorn.target){
+ if(!found&&canWindBat(s)&&s.acorn.target){
   const e=s.foes.find(e=>e.id===s.acorn.target&&e.hp);
   if(e){
    const q=foePosition(e,s.clock),f=towards(q.x-s.p.x,q.y-s.p.y,s.face);

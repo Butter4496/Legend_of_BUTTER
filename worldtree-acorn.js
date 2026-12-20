@@ -69,10 +69,13 @@ function choose(s,r,hero,solid,loc){
  return best;
 }
 
-export function canBat(s){
+// A fresh press can start the swing on the approach. Its earliest
+// possible contact (after the wind-up) must be inside the normal window.
+// Visual cues still describe the full catch, never this grace period.
+function batWindow(s,lead){
  const r=s.acorn;
  return !!(r&&r.scene===s.scene&&!r.flight&&r.wind==null&&r.press==null&&
-  s.clock+1e-8>=r.opens&&s.clock<=r.until&&active(s)&&
+  s.clock+lead+1e-8>=r.opens&&s.clock<=r.until&&active(s)&&
   !counterReady(s)&&!(s.dodge&&s.clock-s.dodge.start<DODGE.landing)&&
   !s.hook&&!s.worn&&!s.focus&&!s.finisher&&!s.glide&&!s.leap&&!s.tether&&
   !s.motion?.dash&&!s.dashLeft&&!s.buffer&&!s.lastMelee?.follow&&
@@ -80,12 +83,16 @@ export function canBat(s){
   (!s.melee||s.melee.hit)&&s.attackReady<=s.clock+.20);
 }
 
+export const canBat=s=>batWindow(s,0);
+export const canWindBat=s=>batWindow(s,STAFF.wind);
+
 // Called only for a fresh attack press, never the auto-repeat beat. A
 // buffered moving sword must still arrive at its normal contact frame.
 export function prepareBat(s){
  const r=s.acorn;
  if(!r||r.press==null||r.wind!=null||r.flight)return;
- if(s.clock-r.press>.28||s.melee.sequence.counter||s.melee.linkTargets){
+ if(s.clock-r.press>.28||s.melee.start+STAFF.wind+1e-8<r.opens||s.dodge?.start>=r.press||
+    s.melee.sequence.counter||s.melee.linkTargets){
   r.press=null;return;
  }
  s.melee.bat=r.beat+1;r.wind=s.melee.start;
@@ -161,7 +168,10 @@ export function advanceAcorn(s,hero,solid,loc,hurt,collect){
  const f=r.flight;
  if(!f){
   if(r.wind!=null&&(!s.melee?.bat||r.wind!==s.melee.start)){s.acorn=null;return;}
-  if(r.press!=null&&r.wind==null&&s.clock-r.press>.28)r.press=null;
+  // Cancelling the queued follow (e.g. dodge) also cancels its bat.
+  // A later ordinary swing must never inherit a different physical tap.
+  if(r.press!=null&&r.wind==null&&(s.clock-r.press>.28||
+     !s.lastMelee?.follow&&!s.buffer?.attack))r.press=null;
   if(r.press==null&&s.clock>r.until){s.acorn=null;return;}
   if(r.wind==null&&(dist(hero,r.from)>reach+1||!clear(hero,r.from,solid))){s.acorn=null;return;}
   if(r.press==null){
