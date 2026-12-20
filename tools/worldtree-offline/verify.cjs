@@ -205,12 +205,18 @@ async function restart(){
   const legacy=new URL('Butter-G-391.html?scene=combo',location);
   const link=new URL('Butter-G-393.html?scene=combo',location);
   const prior=new URL('Butter-G-392.html?scene=combo',location);
-  assert.equal(await (await fetch(prior,{redirect:'manual'})).text(),await (await fetch(link)).text());
-  const response=await fetch(legacy,{redirect:'manual'});
-  assert.equal(response.status,200);
-  assert.equal(await response.text(),await (await fetch(link)).text());
+  // The simulated 503 server takes over this port below. Do not reuse
+  // sockets belonging to the previous listener across that handoff.
+  const request=url=>fetch(url,{redirect:'manual',headers:{connection:'close'}});
+  const html=async url=>{
+   const response=await request(url);assert.equal(response.status,200);
+   return response.text();
+  };
+  const active=await html(link);
+  assert.equal(await html(prior),active);
+  assert.equal(await html(legacy),active);
   legacy.search='?butter=G';
-  assert.equal((await fetch(legacy,{redirect:'manual'})).headers.get('location'),'/worldtree.html?butter=G');
+  assert.equal((await request(legacy)).headers.get('location'),'/worldtree.html?butter=G');
   await page.goto(link.href);await play(page);
   await page.locator('#linkDrill[data-link=silk][data-started=false]').waitFor();
   assert.equal(page.url(),location);
@@ -220,7 +226,7 @@ async function restart(){
   server=await start(http.createServer((req,res)=>{
    res.writeHead(503,{'Content-Type':'text/html'});res.end('<h1>Unavailable</h1>');
   }),port);
-  assert.equal((await fetch(location)).status,503);
+  assert.equal((await request(location)).status,503);
   context=await persistent(profile);page=watch(context.pages()[0]);
   await fromCache(page,location);await ready(page);
   assert.equal(await page.locator('[data-start=story] strong').textContent(),'모험 이어하기');
@@ -352,4 +358,4 @@ async function file(){
 (async()=>{
  if(!folder)throw Error('Supply the packaged game directory');
  await interrupted();await restart();await file();assert.deepEqual(errors,[]);
-})().catch(e=>{console.error(e.stack.slice(0,1200),errors.slice(0,3));process.exitCode=1;});
+})().catch(e=>{console.error(e.stack.slice(0,1200),e.cause??'',errors.slice(0,3));process.exitCode=1;});

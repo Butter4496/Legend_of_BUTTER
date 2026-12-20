@@ -36,14 +36,16 @@ async function play(browser,base,scene,width,height,mobile){
   }
   await page.evaluate(()=>new Promise(resolve=>{
    const button=document.querySelector('#attack');
-   const drill=document.querySelector('#linkDrill[data-link=silk]');
-   const sample=window.playSample={frames:[],attacked:false};
+   const drill=document.querySelector('#linkDrill:is([data-link=silk],[data-link=rally])');
+   const rally=drill?.dataset.link==='rally';
+   const sample=window.playSample={frames:[],attacked:false,contacts:[]};
    function step(t){
     if(!window.playSample)return;
     sample.frames.push(t);
     if(drill){
      if(drill.dataset.started==='true')sample.opened??=t;
      if(drill.dataset.won==='true')sample.hit??=t;
+     if(rally&&drill.querySelectorAll('[data-grade=clean]').length>sample.contacts.length)sample.contacts.push(t);
     }
     if(Number(button.style.getPropertyValue('--wait'))>0)sample.attacked=true;
     if(sample.frames.length===3)resolve();
@@ -51,7 +53,20 @@ async function play(browser,base,scene,width,height,mobile){
    }
    requestAnimationFrame(step);
   }));
-  if(scene==='combo'||combined){
+  if(scene==='rally'){
+   await page.waitForTimeout(250);
+   await hold('#thumbDash','v',90);await hold('#thumbAttack','z',70);
+   for(const mark of ['튕겨','튕겨','홈런']){
+    await page.waitForFunction(mark=>{
+     const a=document.getElementById('attack');
+     return a.dataset.volley===mark&&a.dataset.sweet==='on';
+    },mark,{timeout:3500});
+    await hold('#thumbAttack','z',70);
+   }
+   const board=page.locator('#linkDrill[data-link=rally][data-settled=true]');
+   await board.waitFor({timeout:3000});
+   assert.equal(await board.locator('[data-grade=clean]').count(),3);
+  }else if(scene==='combo'||combined){
    await page.waitForTimeout(250);
    await hold('#thumbUse','x',75);
    await page.waitForTimeout(130);
@@ -102,7 +117,7 @@ async function play(browser,base,scene,width,height,mobile){
    await hold('#thumbAttack','z',1340);
    await page.waitForTimeout(200);
   }
-  const {frames,attacked,opened,hit}=await page.evaluate(()=>{
+  const {frames,attacked,opened,hit,contacts}=await page.evaluate(()=>{
    const result=window.playSample;delete window.playSample;return result;
   });
   if(scene==='watch')assert.match(await page.locator('#watchTitle').textContent(),/^성공/);
@@ -110,13 +125,18 @@ async function play(browser,base,scene,width,height,mobile){
   assert.deepEqual(errors,[]);
   const gaps=frames.slice(1).map((t,i)=>t-frames[i]);
   const n=gaps.length,round=x=>Number(x.toFixed(1)),link={};
-  if(scene==='combo'||combined){
+  if(scene==='rally'||scene==='combo'||combined){
    assert.ok(opened<hit,'Missing practice start or confirmed contact');
    // Include the callback straddling each change, even when a slow
    // frame delayed the first visible update of the practice panel.
    const worst=t=>round(Math.max(...gaps.filter((_,i)=>frames[i+1]>=t-50&&frames[i]<t+180)));
    link.openMaxMs=worst(opened);
    link.hitMaxMs=worst(hit);
+   if(scene==='rally'){
+    assert.equal(contacts.length,3);
+    assert.equal(contacts[2],hit);
+    link.contactMaxMs=contacts.map(worst);
+   }
   }
   const intervals=gaps.sort((a,b)=>a-b);
   const at=p=>round(intervals[Math.floor((n-1)*p)]);
@@ -134,7 +154,7 @@ async function play(browser,base,scene,width,height,mobile){
   const base='http://127.0.0.1:'+server.address().port+'/worldtree.html';
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--mute-audio']});
   for(const screen of [[1120,720,false],[390,844,true],[844,390,true]]){
-   for(const scene of ['first','combo','silk-drive','neti','run','watch'])await play(browser,base,scene,...screen);
+   for(const scene of ['first','rally','combo','silk-drive','neti','run','watch'])await play(browser,base,scene,...screen);
   }
  }finally{await browser?.close();server.close();server.closeAllConnections();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
