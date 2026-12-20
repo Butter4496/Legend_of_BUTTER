@@ -1,3 +1,4 @@
+import {cutKnot,silk} from './worldtree-link-cord.js?v=synergy392';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {droneImpactPoint} from './worldtree-patrol-geometry.js?v=volley252';
 import {strike,settle,unit,honey,ember,mint,plum,wash} from './worldtree-effect-ink.js?v=ink368';
@@ -143,6 +144,12 @@ export function foeImpact(c,event,age,quiet=false,foes=null){
  if(event.cause==='sling'||event.cause==='collision'||age>=.24)return;
  const hull=finish?null:hullPoint(event,quiet,foes);
  const [dx,dy]=finish?[0,1]:DIRECTIONS[event.face??'down'];
+ if(event.combo==='silk'||event.combo==='drive'||event.combo==='reel'){
+  cutKnot(c,hull?.x??x,hull?.y??feet-10,event.combo,event.face,age/.24,quiet);
+  strike(c,hull?.x??x-dx*5,hull?.y??feet-13-dy*4,dx,dy,age/.24,quiet,
+    event.combo==='silk'?silk:event.combo==='drive'?honey:mint);
+  return;
+ }
  if(event.wind&&age<.20){
   // The bow wake narrows to the landing. Leave the weapon and centre of
   // the body clear instead of painting another impact over the same hit.

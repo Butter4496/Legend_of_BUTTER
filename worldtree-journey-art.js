@@ -81,7 +81,7 @@ import {riverScene,riverFloor,lakeBeyond,riverDoor,riverUnder,groove,riverProp,s
 import {restMarker,restEffect} from './worldtree-rest-art.js?v=gather341';
 import {carriedLight,strikeLight} from './worldtree-crown-fx.js?v=ink368';
 import {shadowTarget} from './worldtree-treasure-links.js?v=links391';
-import {hitch} from './worldtree-tether-art.js?v=ink368';
+import {bindingFor,bindWaist,waist,drawBridle,braceCel} from './worldtree-link-cord.js?v=synergy392';
 import {foePosition,prizeFor,slingOpening} from './worldtree-journey-combat.js?v=gather341';
 import {screenDensity,worldSurface,uiSurface,WORLD_CACHE_BUDGET} from './worldtree-render-density.js?v=quality314';
 import {CROWN_TRIAL} from './worldtree-secret-fields.js?v=secrets313';
@@ -346,7 +346,8 @@ function butter(c,s,art,p,quiet,offered,flight,props,cart,foreground){
   const stroke=!full?null:keyed&&!hood?actionStroke(swing,s.clock,tool,s.dodge,special?.contactAt,close):swingMotion(swing,s.clock,tool);
   const pose=stroke?.pose??strokePose(swing,s.clock,!!dressed.stroke);
   const forward=keyed&&face==='down'&&stroke;
-  drawEquipped(c,dressed,x,y,face,s.clock,{...options,stroke,strokeAge:s.clock-swing.start,
+  const thread=swing.shade||swing.behind?'silk':swing.reel?.size||swing.pursuit?.size?'wind':null;
+  drawEquipped(c,dressed,x,y,face,s.clock,{...options,stroke,thread,strokeAge:s.clock-swing.start,
    foreground:forward?foreground:null,
    swingStep:step&&!step.settling?step.phase:null},swing.weapon,pose);
   if(release&&swing.fromShroud)rollHood(c,art,x,y,options,swing,release.fold,pose);
@@ -374,6 +375,8 @@ function butter(c,s,art,p,quiet,offered,flight,props,cart,foreground){
    (DASH_TILES-1-s.dashLeft+(s.clock-s.motion.start)/s.motion.duration)/DASH_TILES;
   const beat=Math.min(2,Math.max(0,Math.floor(progress*3)));
   if(dh&&!shooting){
+   const brace=keyed?braceCel(s):null;
+   if(brace!=null)return drawCarry(c,art,x,y,face,s.clock,{...options,slipCel:brace,moving:true},'rope');
    drawCarry(c,art,x,y,face,s.clock,options,'bow',frames.dash+beat);
    return;
   }
@@ -575,9 +578,11 @@ export function renderer(canvas,art){
    }});
   }
   const stone=stonePosition(s);if(stone)stack.push({y:stone.y,paint:()=>stoneArt(c,s,art,stone,quiet)});
-  const foeMarks=[];
+  const foeMarks=[],brace=art.butterLayout.design==='G'&&art.action?braceCel(s):null;
   for(const e of s.foes){
-   const where=foePosition(e,s.clock);warnTiles(c,s,e,quiet);
+   const where=foePosition(e,s.clock),bound=bindingFor(s,e);
+   if(bound)drawBridle(c,s,p,e,where,bound,quiet,brace);
+   warnTiles(c,s,e,quiet);
    stack.push({y:where.y,paint:()=>{
     let top;
     if(e.sunk){
@@ -589,11 +594,9 @@ export function renderer(canvas,art){
     const flying=e.phase==='tumble';
     if(flying){c.save();tumblePose(c,e,where,s.clock,quiet);}
     const head=fieldFoe(c,s,art,e,quiet);
-    if(e.hp&&e.shove?.tied&&s.clock<e.shove.tied.until&&
-       (s.dashTargets?.get(e.id)===e.shove||s.melee?.pursuit?.get(e.id)===e.shove&&!s.melee.hit)){
-     const at=groundPixel(where);hitch(c,at.x,at.y-(e.kind==='drone'?22:11),9.5,true,e.shove.tied.lined);
-    }else if(e.hp&&e.phase==='stun'&&(s.gathered?.shade===e.id||s.melee?.shade===e.id&&!s.melee.hit)){
-     const at=groundPixel(where);hitch(c,at.x,at.y-(e.kind==='drone'?22:11),10.3,true,true);
+    if(bound){
+     const at=waist(where,e.kind==='drone',s.clock,quiet);
+     bindWaist(c,at.x,at.y,bound,1,quiet);
     }
     if(flying)c.restore();else top=head;
     if(e.hp&&Number.isFinite(top))foeMarks.push({e,where,top});

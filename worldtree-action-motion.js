@@ -21,6 +21,11 @@ function keys(move,sword,blade,end){
    [.148,5],[.171,6],[.192,6],[.216,7],[.245,8],[.279,9],[sword?.313:.332,10],[end,10]]
    .map(([time,i])=>[time,counterStart+i]);
  }
+ // Keep the forward shoulder from the braced rush. Reset low, cut
+ // through the line, and follow the leading boot into the recovery.
+ if(move==='haul')return [[0,counterStart+7],[.021,7],[.045,8],
+  [.068,9],[.092,10],[wind,11],[.147,11],[.178,12],[.215,13],[.245,14],
+  [.265,15],[.284,16],[sword?.302:.34,17],...sword?[[.319,7]]:[],[end,blade?7:18]];
  const relax=blade?7:18;
  return [[0,7],[.021,7],[.045,8],[.068,9],[.092,10],[wind,11],[.134,11],[.155,12],
   [.179,13],[.203,14],[.218,14],[.244,15],[.269,16],[.296,17],[sword?.32:.331,relax],[end,relax]];
@@ -48,7 +53,7 @@ function poseTrack(face,sword,blade,move){
    if(slip)a=blend(carry,a,.46*Math.min(1,at/.06,(end-at)/.065));
    else if(i===7&&face==='up')a=at<wind?.97:1.38;
    else if(i===7||i===counterStart||i===counterStart+10)a=blend(carry,a,.22);
-   else if(i===17&&face!=='up')a=blend(a,carry,.50);
+   else if(i===17&&(face!=='up'||move==='haul'))a=blend(a,carry,.50);
   }
   if(sword&&counter&&i>=counterStart+4&&i<=counterStart+7){
    // The diagonal treasure drawing has a slightly offset cutting edge.
@@ -109,8 +114,8 @@ export function sidestep(face,weapon,age,dodge){
  return bridge(face,sword,cel,prev,m,t);
 }
 
-function rising(swing,age,blade){
- const sample=keyed(swing.face,swing.weapon==='sword',blade,'rise');
+function rising(swing,age,blade,track='rise'){
+ const sample=keyed(swing.face,swing.weapon==='sword',blade,track);
  const m=sample(age);
  if(age>=.083&&age<.218){
   const from=Math.max(.068,age-.073);
@@ -197,7 +202,8 @@ export function actionStroke(swing,clock,tool,dodge,armourAt,close=0){
   m.blocked=true;
   return m;
  }
- if(reverse)return rising(swing,age,blade);
+ if(swing.hookStrike&&swing.pursuit)return rising(swing,age,blade,'haul');
+ if(reverse||swing.reel?.size)return rising(swing,age,blade);
  let t=age;
  if(beat===2&&age>wind&&age<end){
   const hold=wind+contactHold;

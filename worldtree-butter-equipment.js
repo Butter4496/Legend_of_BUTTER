@@ -113,10 +113,14 @@ function drawCut(c,face,design,age,quiet){
 }
 const bladeColors=[[.35,'#a5525380'],[.27,'#f6895bd9'],[.16,'#ffcd76'],[.058,'#fff5d1']];
 const staffColors=[[.22,'#b26e4c9c'],[.155,'#ffd891'],[.07,'#fff4d8']];
-function ribbon(c,outer,fade,quiet,staff){
+// The edge of a linked swing carries the same thread as the catch.
+// Leave the unpowered cuts and the tip path untouched.
+const clothEdge=[[.35,'#68335cb5'],[.29,'#ae649b'],[.18,'#ffaed5'],[.059,'#fff2bf']];
+const windEdge=[[.33,'#366267b5'],[.27,'#65b2ab'],[.145,'#b5f8d7'],[.062,'#fffdda']];
+function ribbon(c,outer,fade,quiet,staff,edge){
  c.save();
  c.globalAlpha*=fade*(quiet?.48:1)*(staff?.78:1);
- for(const [depth,color] of staff?staffColors:bladeColors){
+ for(const [depth,color] of edge??(staff?staffColors:bladeColors)){
   const inner=outer.map(({x,y,dx,dy},i)=>{
    const w=depth*Math.sin(i/(outer.length-1)*1.95);
    return {x:x-dx*w,y:y-dy*w};
@@ -169,7 +173,8 @@ export function drawEquipped(c,art,x,y,face,clock,options,weapon,pose){
  if(stroke?.trail){
   // Keep arcs behind the face even when the tool reaches into the next row.
   c.save();c.translate(left,top);c.scale(width/layout.cell,height/layout.height);
-  ribbon(c,stroke.trail,stroke.opacity,options.quiet,weapon==='staff');
+  const edge=options.thread==='silk'?clothEdge:options.thread==='wind'?windEdge:null;
+  ribbon(c,stroke.trail,stroke.opacity,options.quiet,weapon==='staff',edge);
   c.restore();
  }
  if(!behind&&options.foreground){

@@ -6,7 +6,7 @@ import {combatCell} from './worldtree-butter-combat-poses.js?v=bounce356';
 import {BUTTER_WORLD_SIZE} from './worldtree-actor-density.js?v=focus187';
 import {HERO_PLANT} from './worldtree-hero-ground.js?v=ground205';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
-import {droneImpactPoint} from './worldtree-patrol-geometry.js?v=volley252';
+import {linedPalm,chaseCord,bindWaist,waist} from './worldtree-link-cord.js?v=synergy392';
 import {gatherRadius,hookedPosition} from './worldtree-rope-combat.js?v=gather341';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {fragments} from './worldtree-interior-details.js?v=bloom337';
@@ -488,11 +488,6 @@ export function witchPerson(c,s,art,o,x,y,face,treasure,quiet=false){
 }
 // The loop sweeps the ground behind the actors. Only the small knots pass
 // over their bodies, so a pull from behind never draws across Butter's face.
-function binding(c,line,at,clock,quiet){
- if(line.drone)return droneImpactPoint(at,clock,quiet);
- const [x,y]=pos(at);
- return {x,y:y-6};
-}
 function ropeGrip(s,p,design){
  const pose=combatCell(s),face=s.hook?.face??s.face;
  const point=groundPixel(p);
@@ -509,30 +504,27 @@ export function gatherUnder(c,s,p,quiet,design){
  const [x,y]=pos(h?.home??miss.at),time=s.clock-(h?.start??miss.t);
  const extend=Math.min(1,time/(h?.castTime??.11));
  const pull=clipUnit((time-.11)/((h?h.end-h.start:.28)-.11));
- const radius=(h?.radius??gatherRadius(s))*T;
  c.save();
- const r=radius*(quiet?1:1-(1-extend)**2)*(quiet?1:1-.84*pull*pull);
- c.save();c.globalAlpha=(quiet?.52:.78)*(1-pull);
- c.beginPath();c.arc(x,y,r,0,TAU);
- c.strokeStyle=h?.shade?'#614364':'#884831';c.lineWidth=2.25;c.stroke();
- c.strokeStyle=h?.shade?'#f2c7f6':'#ffdf8d';c.lineWidth=1.12;c.stroke();
- if(!quiet)for(let i=0;i<3;i++){
-  const a=i*TAU/3+time*3;
-  ringLight(c,x+r*Math.cos(a),y+r*Math.sin(a),3.3);
- }
- c.restore();
- if(h){
+ if(!h){
+  // Only a missed sweep needs to show the reach of the cast.
+  const r=gatherRadius(s)*T*(quiet?1:1-(1-extend)**2)*(quiet?1:1-.84*pull*pull);
+  c.globalAlpha*=(quiet?.52:.78)*(1-pull);
+  c.beginPath();c.arc(x,y,r,0,TAU);
+  c.strokeStyle='#884831';c.lineWidth=2.25;c.stroke();
+  c.strokeStyle='#ffdf8d';c.lineWidth=1.12;c.stroke();
+  if(!quiet)for(let i=0;i<3;i++){
+   const a=i*TAU/3+time*3;
+   ringLight(c,x+r*Math.cos(a),y+r*Math.sin(a),3.3);
+  }
+ }else{
   const [sx,sy]=ropeGrip(s,h.home,design);
   c.globalAlpha=.96;
   for(const line of h.lines){
-   const at=hookedPosition(line,s.clock),tip=binding(c,line,at,s.clock,quiet);
+   const at=hookedPosition(line,s.clock),tip=waist(at,line.drone,s.clock,quiet);
    const tx=sx+(tip.x-sx)*extend,ty=sy+(tip.y-sy)*extend;
    const sag=quiet?0:Math.min(10,Math.hypot(tx-sx,ty-sy)*.08);
-   braid(c,sx,sy,tx,ty,sag);
-   if(line.lined){
-    c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo((sx+tx)/2,(sy+ty)/2+sag,tx,ty);
-    c.lineWidth=1.85;c.strokeStyle='#dda3e3';c.stroke();
-   }
+   if(line.lined||h.reel?.has(line.id))chaseCord(c,sx,sy,tx,ty,time,pull,line.lined,quiet);
+   else braid(c,sx,sy,tx,ty,sag);
   }
  }
  c.restore();
@@ -543,11 +535,12 @@ export function lineInHand(c,s,p,quiet=false,design,palm){
   if(s.clock<hook.start+hook.castTime)return;
   c.save();
   for(const line of hook.lines){
-   const {x,y}=binding(c,line,hookedPosition(line,s.clock),s.clock,quiet);
-   hitch(c,x,y,10.3,true,line.lined);
+   const {x,y}=waist(hookedPosition(line,s.clock),line.drone,s.clock,quiet);
+   bindWaist(c,x,y,line.lined?'silk':hook.reel?.has(line.id)?'reel':'cord',s.clock-hook.start-hook.castTime,quiet);
   }
   c.restore();return;
  }
+ if(s.lining)linedPalm(c,palm,s.face,s.clock-s.lining.start,s.lining.until-s.clock,quiet);
  const tied=s.events.findLast(e=>e.type==='relicRay'||e.type==='relicTied');
  if(tied&&s.clock-tied.t<tied.life){
   const age=s.clock-tied.t,[tx,y]=pos(tied.at),ty=y-10;
