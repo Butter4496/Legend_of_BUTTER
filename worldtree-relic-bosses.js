@@ -7,7 +7,7 @@ import {foeInvulnerable,markFoeHurt} from './worldtree-foe-hurt.js?v=combat201';
 import {finishReflection} from './worldtree-glass.js?v=reflect247';
 import {bodyPathsBlocked,bodyMix,heroBodyAt} from './worldtree-boss-path.js?v=body307';
 import {bossLevel,bossFloor,chipBoss,bossOpen,restoreBossDuel,packBossDuel,openBossDuel,reformBossDuel,
- opalNodes,netiNodes,ropeNodes,devicesBroken,nextOpalNode} from './worldtree-boss-cycles.js?v=weave339';
+ opalNodes,netiNodes,ropeNodes,supportTied,devicesBroken,nextOpalNode} from './worldtree-boss-cycles.js?v=weave339';
 import {RELIC_BOSS_HP,RELIC_BOSS_HOME,OPAL_GEMS,NETI_COILS,BELITA_HOOKS,RELIC_ARENA as arena,
  relicLow as low,relicArenaObstacle as obstacle,relicAttackPlan,relicShot,relicHazardRadius,SHOT_STEP,RUSH_DURATION,RUSH_RADIUS,GROUND_PAD,SHOT_RADIUS} from './worldtree-relic-attack-plan.js?v=weave339';
 export {RELIC_BOSS_HP,RELIC_BOSS_HOME,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-attack-plan.js?v=weave339';
@@ -45,13 +45,21 @@ export function restoreRelicBoss(s,id,legacyHp,raw){
   phase:'hunt',since:s.clock,until:s.clock+1.2,nextCast:s.clock+1.2,walkAt:s.clock+.65,
   round:0,marks:[],move:null,shots:[],hazards:[],updatedAt:s.clock,hitAt:-5,hurtUntil:-5,attack:null,plan:null,guardReady:false};
  restoreBossDuel(b,valid?raw.duel:null,s.clock);
+ if(id==='rope'&&b.duel.saved&&!bossOpen(b,s.clock)){
+  // Only knots on intact fixtures of this seal survive a reload. A knot
+  // never counts as a broken support, and old saves have no knots.
+  const tied=raw.tied;
+  if(tied==='both'&&ropeNodes(b).length===2&&!b.broken||
+     Number.isInteger(tied)&&tied>=0&&tied<ropeNodes(b).length&&!(b.broken&(1<<tied)))b.tied=tied;
+ }
  b.legacyReady=valid&&!raw.duel&&(raw.broken===3&&['staff','bow','rope'].includes(id)||id==='shroud'&&raw.baited);
  return b;
 }
 export function packRelicBoss(s){
  const b=s.relicBoss;if(!b?.hp)return null;
  const duel=packBossDuel(b,s.clock);
- return {v:1,id:b.id,hp:b.hp,p:tile(relicBossPosition(s)),face:b.face,broken:b.broken,baited:b.baited,...(duel?{duel}:{})};
+ return {v:1,id:b.id,hp:b.hp,p:tile(relicBossPosition(s)),face:b.face,broken:b.broken,baited:b.baited,
+  ...(b.id==='rope'&&b.tied!=null?{tied:b.tied}:{}),...(duel?{duel}:{})};
 }
 export function relicBossSolid(s,p,dashing){
  const b=s.relicBoss;if(!b?.hp)return false;
@@ -164,20 +172,23 @@ export function relicBossAction(s,map,action,face,notify,origin=s.p){
   if(action==='staff')return hit(s,b,1,at,notify,face);
   deflect(s,b,at);return true;
  }
- if(b.phase==='reform'){
-  if(melee&&staffReach(origin,at,face,p=>!floor(map,p))){deflect(s,b,at);return true;}
-  return false;
- }
+ // The rings are already back on the rail while Belita raises her
+ // shield. They can take a line, but the shield still protects her.
  if(b.id==='rope'&&action==='rope'){
   const peg=ropeNodes(b).findIndex((p,i)=>!(b.broken&(1<<i))&&faces(origin,p,face,2.4));
   if(peg>=0){
-   if(b.tied===peg)return true;
-   b.tied=peg;b.duel.saved=true;event(s,'relicTied',BELITA_HOOKS[peg],{from:{...origin},life:.4});return true;
+   if(supportTied(b,peg))return true;
+   b.tied=b.tied==null?peg:'both';b.duel.saved=true;s.revision++;
+   event(s,'relicTied',BELITA_HOOKS[peg],{from:{...origin},life:.4});return true;
   }
-  if(devicesBroken(b)&&faces(origin,at,face,3.2)){
+  if(b.phase!=='reform'&&devicesBroken(b)&&faces(origin,at,face,3.2)){
    expose(s,b);
    event(s,'relicTied',at,{from:{...origin},life:.4});return true;
   }
+ }
+ if(b.phase==='reform'){
+  if(melee&&staffReach(origin,at,face,p=>!floor(map,p))){deflect(s,b,at);return true;}
+  return false;
  }
  if(b.id==='bow'&&(action==='dashStep'||action==='dashContact')){
   const coil=action==='dashStep'?netiNodes(b).findIndex((p,i)=>!(b.broken&(1<<i))&&hyp(origin,p)<.9):-1;
@@ -207,9 +218,9 @@ export function relicBossAction(s,map,action,face,notify,origin=s.p){
 }
 export function relicBossRopeTarget(s){
  const b=s.relicBoss;if(!b?.hp||b.id!=='rope')return null;
- if(bossOpen(b,s.clock)||b.phase==='reform')return null;
- const hook=ropeNodes(b).find((at,i)=>!(b.broken&(1<<i))&&b.tied!==i&&faces(s.p,at,s.face,2.4));
- if(hook)return hook;
+ if(bossOpen(b,s.clock))return null;
+ const hook=ropeNodes(b).find((at,i)=>!(b.broken&(1<<i))&&!supportTied(b,i)&&faces(s.p,at,s.face,2.4));
+ if(hook||b.phase==='reform')return hook??null;
  const at=relicBossPosition(s);
  return devicesBroken(b)&&faces(s.p,at,s.face,3.2)?at:null;
 }
@@ -349,8 +360,12 @@ function resolveHazards(s,b,hero,notify,harm){
   if(!h.flashed){
    h.flashed=true;event(s,'relicImpact',h.at,{id:b.id,attack:h.kind??b.attack,life:.3,radius:h.radius});
   }
-  if(b.id==='rope'&&b.tied!==null&&h.at.y===9&&Math.abs(h.at.x-BELITA_HOOKS[b.tied].x)<.2){
-   const index=b.tied;b.tied=null;breakDevice(s,b,index,BELITA_HOOKS[index]);
+  if(b.id==='rope'&&b.tied!=null&&h.at.y===9){
+   const index=BELITA_HOOKS.findIndex((p,i)=>supportTied(b,i)&&Math.abs(h.at.x-p.x)<.2);
+   if(index!==-1){
+    b.tied=b.tied==='both'?1-index:null;s.revision++;
+    breakDevice(s,b,index,BELITA_HOOKS[index]);
+   }
   }
   const repeat=h.kind==='scorch'&&s.clock>=(h.nextHit??0);
   if((!h.hit||repeat)&&hyp(h.at,hero)<relicHazardRadius(h,s.clock)+GROUND_PAD&&!s.motion?.dash){

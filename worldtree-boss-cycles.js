@@ -74,6 +74,8 @@ export const BELITA_HOOKS=[{x:9,y:10},{x:15,y:10}];
 export const opalNodes=b=>OPAL_GEMS.slice(0,bossLevel(b)===1?2:3);
 export const netiNodes=b=>NETI_COILS.slice(0,bossLevel(b)===3?3:2);
 export const ropeNodes=b=>BELITA_HOOKS.slice(0,bossLevel(b)===1?1:2);
+// A completed knot stays on its own hook until struck by the pendulum.
+export const supportTied=(b,i)=>b.tied===i||b.tied==='both';
 export const deviceMask=b=>(1<<(id(b)==='staff'?opalNodes(b):id(b)==='bow'?netiNodes(b):ropeNodes(b)).length)-1;
 export const devicesBroken=b=>(b.broken&deviceMask(b))===deviceMask(b);
 export const nextOpalNode=b=>bossLevel(b)<3?null:[0,2,1].find(i=>!(b.broken&(1<<i)));

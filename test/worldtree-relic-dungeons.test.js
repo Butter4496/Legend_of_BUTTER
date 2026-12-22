@@ -334,6 +334,44 @@ test('Belita’s pendulum breaks the tied support without killing her, and rope 
  b.p={x:12,y:7};b.move=null;s.p={x:12,y:9};turn(s,'up');wait(s,.31);
  assert.ok(use(s));assert.equal(b.phase,'stun');assert.equal(s.equipped,'staff');
 });
+test('a second line stays fast and both directions of the pendulum really have to reach each knot',()=>{
+ for(const hp of [3,1])for(const round of [1,3]){
+  const s=local('relic-rope-boss',ids,{p:{x:9,y:11},face:'up',equipped:'rope',
+   relicBossState:{v:1,id:'rope',hp,duel:{v:1,level:hp===3?2:3,reformLeft:.26}}});
+  const b=s.relicBoss;
+  assert.equal(b.phase,'reform');
+  assert.equal(nearby(s)?.kind,'relicRope');
+  interact(s);assert.equal(b.tied,0);assert.equal(b.broken,0);
+  assert.equal(b.phase,'reform');assert.equal(b.hp,hp);
+  // A cold reload between hooks keeps a physical knot, never an automatic break.
+  const cold=game(JSON.parse(JSON.stringify(progress(s))),{campaign:true});
+  assert.equal(cold.relicBoss.tied,0);assert.equal(cold.relicBoss.broken,0);
+  wait(s,.35);s.p={x:15,y:11};assert.ok(use(s));assert.equal(b.tied,'both');
+  assert.equal(nearby(s)?.kind==='relicRope',false);
+  const saved=progress(s),load=game(saved,{campaign:true});
+  assert.equal(load.relicBoss.tied,'both');assert.equal(load.relicBoss.broken,0);
+  wait(s,.31);assert.ok(use(s));assert.equal(b.tied,'both');
+  b.phase='wind';b.attack='pendulum';b.round=round;b.until=s.clock;b.attackAt={...s.p};b.plan=null;
+  wait(s,.12);assert.equal(b.broken,0);
+  wait(s,.2);assert.equal(b.broken,round===1?1:2);
+  assert.equal(b.tied,round===1?1:0);
+  const half=game(progress(s),{campaign:true}).relicBoss;
+  assert.equal(half.tied,b.tied);assert.equal(half.broken,b.broken);
+  wait(s,.5);assert.equal(b.tied,null);assert.equal(b.broken,3);
+  // The player still has to catch Belita herself and attack.
+  assert.equal(b.hp,hp);assert.ok(!bossOpen(b,s.clock));
+  assert.ok(!s.dungeons.cleared.has('rope'));
+  b.p={x:12,y:7};b.move=null;s.p={x:12,y:9};
+  assert.ok(use(s));assert.ok(bossOpen(b,s.clock));assert.equal(b.hp,hp);
+ }
+});
+test('restoring a duel ignores old, broken, inactive and malformed knots',()=>{
+ for(const [hp,tied,broken] of [[5,'both',0],[5,1,0],[3,undefined,0],[3,'both',2],[3,0,1],[1,4,0],[1,-1,0],[3,'0',0]]){
+  const s=local('relic-rope-boss',ids,{relicBossState:{v:1,id:'rope',hp,broken,tied,duel:{v:1,level:hp===5?1:hp===3?2:3}}});
+  assert.equal(s.relicBoss.tied,null);assert.equal(s.relicBoss.broken,broken);
+  assert.ok(!bossOpen(s.relicBoss,s.clock));
+ }
+});
 test('Shady pursues the last visible footprint, stays at the lunge landing and loses the ward to a concealed escape',()=>{
  const s=local('relic-shroud-boss',ids,{p:{x:12,y:11},face:'right',equipped:'sword'});
  const b=s.relicBoss;

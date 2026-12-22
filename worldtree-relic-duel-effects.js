@@ -12,7 +12,7 @@ import {relicAttackWarning,relicHazardGround,relicChargeAir,relicProjectile,reli
 import {relicBossPosition,BELITA_HOOKS} from './worldtree-relic-dungeons.js?v=weave339';
 import {opalLit} from './worldtree-relic-bosses.js?v=weave339';
 import {relicCrownPulse} from './worldtree-relic-layout.js?v=flow331';
-import {opalNodes,netiNodes,ropeNodes,devicesBroken,nextOpalNode} from './worldtree-boss-cycles.js?v=weave339';
+import {opalNodes,netiNodes,ropeNodes,supportTied,devicesBroken,nextOpalNode} from './worldtree-boss-cycles.js?v=weave339';
 
 const T=32,ink='#3c303c';
 
@@ -128,8 +128,9 @@ function ropeTrack(c,b){
  for(const [i,at] of BELITA_HOOKS.entries()){
   const [x,y]=center(at),broken=!!(b.broken&(1<<i));
   c.save();if(broken||i>=ropeNodes(b).length)c.globalAlpha*=.43;
-  anchorRing(c,x,y-4,b.tied===i);c.restore();
-  if(b.tied===i)cord(c,[x,y-11],[x,y-32],'#ffdd9b',1);
+  const tied=supportTied(b,i);
+  anchorRing(c,x,y-4,tied);c.restore();
+  if(tied)cord(c,[x,y-11],[x,y-32],'#ffdd9b',1);
   if(broken)line(c,[x-7,y-19],[x+7,y-7],2,'#ab8c7c');
  }
  if(devicesBroken(b))return;
