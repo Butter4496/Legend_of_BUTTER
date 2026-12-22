@@ -379,7 +379,11 @@ const aim=bindAim(cv,{
   !held.size&&!firing.size&&!s.watch?.result&&!s.gauntlet?.done&&!returningToBank()&&canAim(s),
  fire:face=>{
   practiceLinks.start(s,'shoot');
-  if(aimedShot(s,face)&&sound)slingSound('release');
+  // Releasing an aimed shot shares the gold window but ends the gesture.
+  if(aimedShot(s,face,newSlingGrip())){
+   slingGrip=null;
+   if(sound)slingSound('release');
+  }
   refresh();cv.focus({preventScroll:true});
  }
 });
@@ -503,7 +507,9 @@ function refresh(frame=1/60){
  const canHold=holdHere()&&(!held.size||!!s.acorn||!!practiceLinks.lesson?.interrupt),sustained=canHold&&shownAttackHold;
  const step=dodgeState(s),arrival=art.dodgeTell=dodgeTell(s,step,frame);
  anticipate(s,arrival,sound&&!document.hidden&&!travel.active&&!book.open&&!intro.open&&!quick.isOpen()&&!pantry.isOpen());
- const receiving=slingReturn(s,slingGrip);
+ // Keep the cue steady for the few frames the stone is travelling.
+ // Only a confirmed interruption can trigger an actual swing in tick().
+ const receiving=slingReturn(s,slingGrip)||!!(slingGrip?.opening&&s.pellet?.grip===slingGrip);
  practiceLinks.render(s,shownAttackHold,canHold,arrival,receiving);
  // Mistletoe has the staff in hand before the player receives it.
  if((s.scene==='witch'||has(s,'staff'))&&!art.studies&&!weaponStudyRequested){
@@ -947,7 +953,7 @@ function act(command,press){
  if(command==='shoot'){
   // Each physical press may follow only its own interrupted shot. A
   // pointer-less click or a queued landing cannot hold the next return.
-  const grip=slingAssist()?{id:press,single:!!practiceLinks.lesson?.cross}:null;
+  const grip=newSlingGrip(press);
   const fired=pressSling(s,grip);
   if(fired||grip&&s.buffer?.grip===grip)slingGrip=press!=null?grip:null;
   if(fired&&sound)slingSound('release');
@@ -1048,7 +1054,11 @@ $('journal').onclick=journal;$('closeBook').onclick=()=>book.close();
 function assistHere(){return !held.size&&(meleeAssist||!!practiceLinks.lesson?.chain);}
 function slingAssist(){
  const l=practiceLinks.lesson;
- return holdLinks&&meleeAssist&&(!l||!!l.interrupt)&&!s.aimFace&&canInterrupt(s);
+ return holdLinks&&meleeAssist&&(!l||!!l.interrupt)&&canInterrupt(s);
+}
+function newSlingGrip(id){
+ if(!slingAssist())return null;
+ return {id,single:!!practiceLinks.lesson?.cross,opening:id!=null&&slingOpeningNow(s,true)};
 }
 function holdHere(){
  const lesson=practiceLinks.lesson;
@@ -1123,7 +1133,13 @@ for(const id of ['use','dash']){
  button.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();act(command);};
  button.onclick=e=>{if(e.detail===0)act(command);};
 }
-cv.oncontextmenu=e=>{e.preventDefault();if(e.button===2&&e.pointerType!=='touch'&&!aim.active)act('shoot');};
+// Browsers can fire contextmenu on either press or release. Read the
+// physical right button just once, on the same edge as Space and touch.
+cv.oncontextmenu=e=>e.preventDefault();
+cv.addEventListener('pointerdown',e=>{
+ if(e.button!==2||e.pointerType==='touch'||aim.active)return;
+ e.preventDefault();cv.setPointerCapture(e.pointerId);act('shoot',e.pointerId);
+});
 for(const id of ['attack']){
  const button=$(id);
  button.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();button.setPointerCapture(e.pointerId);captured.add(e.pointerId);beginAttack(e.pointerId);};

@@ -1077,8 +1077,8 @@ export function canAim(s){
   !(s.dungeons&&!s.purse.stones)&&s.clock>=Math.max(s.shotReady,s.attackReady,s.recoveryUntil,s.castAt+.23)&&
   !(s.dodge&&s.clock-s.dodge.start<DODGE.landing)&&!(s.clock<s.secretCaughtUntil);
 }
-export function aimedShot(s,face){
- if(!validFace(face)||!canAim(s)||!shoot(s,face))return false;
+export function aimedShot(s,face,grip){
+ if(!validFace(face)||!canAim(s)||!shoot(s,face,grip))return false;
  if(s.face!==face){s.face=face;s.revision++;}
  return true;
 }

@@ -32,11 +32,24 @@ async function notebook(browser,device){
   assert.match(await page.locator('[data-lesson=parry] strong').innerText(),/꾹/);
   await tap('[data-lesson=parry]');await wait();await pass(2000);
   assert.equal(await guide(),'shoot');
+  if(device==='keyboard'){
+   // On the early, frozen gold cue F is a release, not a continued hold.
+   await page.keyboard.down('f');await pass(125);await page.keyboard.up('f');await pass(1400);
+   assert.equal(await guide(),'attack');assert.equal(await count(),'0 / 2');
+   await tap('#linkRetry');await wait();await pass(1600);
+   const r=await page.locator('#field').boundingBox();
+   await page.mouse.move(r.x+r.width/2,r.y+r.height/2);
+   await page.mouse.down({button:'right'});await pass(2700);await page.mouse.up({button:'right'});
+   await expectMark('실전');await clear(2);
+   await tap('#linkRetry');await wait();await pass(1600);
+  }
   // Release before the first swing. A tap keeps both manual opportunities.
   await hold(true);await pass(130);await hold(false);await pass(1400);
   assert.equal(await guide(),'attack');assert.equal(await count(),'0 / 2');
   await tap('#linkRetry');await wait();await pass(1900);
-  await hold(true);await pass(300);
+  await hold(true);
+  assert.equal(await ranged.getAttribute('data-cut'),'hold');
+  await pass(300);
   assert.equal(await ranged.getAttribute('data-cut'),'hold');
   await pass(2400);await hold(false);await expectMark('실전');await clear(2);
   assert.equal(await board.locator('#linkSteps kbd').count(),1);
