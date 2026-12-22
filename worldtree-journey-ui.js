@@ -997,10 +997,13 @@ function begin(id,face){
 }
 function beginAttack(id){
  if(s.gauntlet?.done||s.watch&&(!s.watch.lesson||s.watch.result))return;
- // A new hold can begin during recovery or the arrival animation. act()
- // still rejects taps until playable, and lifting the finger stops the hold.
+ // Holding through a load still works. Only a fresh attack at the
+ // visible end of travel can outlive a release.
  if((!ready&&!crossing())||document.hidden||book.open||intro.open||quick.isOpen()||pantry.isOpen()||firing.has(id))return;
- const first=firing.size===0;firing.add(id);if(ready&&first)act('attack');
+ const first=firing.size===0;firing.add(id);
+ if(!ready||!first)return;
+ if(travel.arriving)landingInput={...landingInput,action:{command:'attack',id,tool:s.equipped}};
+ else act('attack');
 }
 function resume(){
  // Opening a modal already clears its old inputs. Its queued close event can
@@ -1145,6 +1148,7 @@ matchMedia('(orientation: landscape)').addEventListener('change',()=>{
 function forgetSource(id){
  held.delete(id);firing.delete(id);if(s.turn?.source===id)s.turn=null;
  if(landingInput?.step?.id===id)delete landingInput.step;
+ if(landingInput?.action?.id===id)delete landingInput.action;
 }
 addEventListener('pointerup',e=>{captured.delete(e.pointerId);held.delete(e.pointerId);firing.delete(e.pointerId);},true);
 addEventListener('pointercancel',e=>{captured.delete(e.pointerId);forgetSource(e.pointerId);},true);
