@@ -145,6 +145,7 @@ if(shortcut){
  // pasted trial must never override another demo or the story slot.
  const trial=args.get('trial');
  if(args.get('book')==='cast')shortcut.dataset.book='cast';
+ if(scene==='spirit'&&['link-chain-help-ifrit','link-chain-help-naia','link-chain-help-gabia'].includes(trial))shortcut.dataset.trial=trial;
  if(scene==='chain'&&['link-chain-fast','link-chain-bat'].includes(trial))shortcut.dataset.trial=trial;
  if(scene==='parry'&&['link-parry-fast','link-parry-cross'].includes(trial))shortcut.dataset.trial=trial;
  // After following an online, versioned practice link, returning to

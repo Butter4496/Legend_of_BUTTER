@@ -11,7 +11,7 @@ const hash=data=>crypto.createHash('sha256').update(data).digest();
 const tag=data=>hash(data).toString('hex').slice(0,16);
 const inline=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const encoded=(type,data)=>'data:'+type+';base64,'+data.toString('base64');
-const release='396',mobileFile='Butter-G-'+release+'-Mobile.html';
+const release='397',mobileFile='Butter-G-'+release+'-Mobile.html';
 
 async function bundle(){
  const r=await esbuild.build({
@@ -90,6 +90,7 @@ async function build(){
  const {linkRun,linkTrial}=await import('../../worldtree-link-practice.js');
  const {progress}=await import('../../worldtree-journey.js');
  const activities={
+  spirit:progress(linkRun(linkTrial('link-chain-help-ifrit'))),
   chain:progress(linkRun(linkTrial('link-chain'))),
   parry:progress(linkRun(linkTrial('link-parry'))),
   rally:progress(linkRun(linkTrial('link-rally'))),
@@ -127,7 +128,11 @@ async function build(){
  const menu=template('menu.html').replace(/\.\/g\/([a-z0-9]+\.webp)/g,(_,name)=>{
   const data=medals[name]??fs.readFileSync(path.join(__dirname,'icons',name)),url=resource(data,'.webp');
   images[url]={name,data};return url;
- }).replace('MEETING_BUTTONS',controls(disposition)).replace('MEETING_FACES',strip).replace('MEETING_SIZE',visits.length*100+'%');
+ }).replace('SPIRIT_FACES',['naia','gabia','ifrit'].map(id=>{
+  const i=visits.findIndex(v=>v[0]===id);
+  if(i<0)throw Error('Missing portrait '+id);
+  return '<i class="guest" style="background-position:'+(i*100/(visits.length-1)).toFixed(4)+'% center"></i>';
+ }).join('')).replace('MEETING_BUTTONS',controls(disposition)).replace('MEETING_FACES',strip).replace('MEETING_SIZE',visits.length*100+'%');
  const body=book.slice(book.indexOf('<body'),book.lastIndexOf('</dialog>')+9)
   .replace(/<p><a href="worldtree-six-roots\.html">.*?<\/a><\/p>/,'');
  const head=book.slice(0,book.indexOf('<link rel="icon"')).replace(/<title>.*?<\/title>/,'<title>버터와 여섯 보물 · G V'+release+'</title>');

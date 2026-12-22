@@ -19,8 +19,8 @@ async function stop(server){
 }
 const ready=async page=>{
  await page.locator('#offlineState[data-ready=true]').waitFor();
- assert.match(await page.title(),/G V396$/);
- assert.match(await page.locator('#menuG .volume').textContent(),/V396$/);
+ assert.match(await page.title(),/G V397$/);
+ assert.match(await page.locator('#menuG .volume').textContent(),/V397$/);
 };
 const play=page=>page.locator('main[aria-busy=false]').waitFor({state:'attached'});
 const store=page=>page.evaluate(k=>JSON.parse(window.g369store.getItem(k)),save);
@@ -55,20 +55,22 @@ async function checkStory(page){
  await waitSave(page,k=>JSON.parse(g369store.getItem(k)).p.x<14);
  return stored(page);
 }
-async function reward(page){
- await input(page,'first');await play(page);
- // The lookout walks away. Wait for the actual defeat on one physical
- // hold, not two fixed wall-clock sleeps around independent tap gestures.
+async function holdUntil(page,condition){
  const r=await page.locator('#thumbAttack').boundingBox();
  assert.ok(r&&r.width>=44&&r.height>=44);
  const touch=await page.context().newCDPSession(page);
  try{
   await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2,id:1}]});
-  await waitSave(page,k=>JSON.parse(g369store.getItem(k)).cleared.includes('orchard-lookout'));
+  await condition();
  }finally{
   await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await touch.detach();
  }
+}
+async function reward(page){
+ await input(page,'first');await play(page);
+ // The lookout walks away. Wait for the real defeat on one physical hold.
+ await holdUntil(page,()=>waitSave(page,k=>JSON.parse(g369store.getItem(k)).cleared.includes('orchard-lookout')));
  const after=await store(page);
  assert.deepEqual(after.cleared,['orchard-lookout']);
  if(!after.purse.gold){
@@ -118,7 +120,7 @@ async function scenes(page,location,offline){
  const campaign=await stored(page);
  const {disposition,formation}=await import('../../worldtree-apostles.js');
  for(const [id,scene] of Object.entries({
-  chain:'southwall',parry:'works',rally:'southwall',cup:'southwall',combo:'reedgate',watch:'hub',bag:'southwall',run:'witch',
+  spirit:'reedgate',chain:'southwall',parry:'works',rally:'southwall',cup:'southwall',combo:'reedgate',watch:'hub',bag:'southwall',run:'witch',
   lining:'secretShroud',bud:'witch',gold:'witch',ward2:'watchmere',neti:'relic-bow-boss',rope:'relic-rope-hall',ifrit:'relic-sword-boss',uros:'heartwell',
   erpin:'relic-crown-boss',belita:'relic-rope-boss',shady:'relic-shroud-boss',tailors:'loomhouse',cart:'ashmarket',
   first:'southwall',sentry:'serviceHall',pass:'highpass',codex:'firstLeaf',
@@ -128,6 +130,22 @@ async function scenes(page,location,offline){
   else await page.goto(location);
   await input(page,id);await play(page);
   const state=await store(page);assert.equal(state.scene,scene);
+  if(id==='spirit'){
+   const board=page.locator('#linkDrill');
+   await chainControls(page);
+   for(const [id,word,hp] of [['ifrit','피해 +1',6],['naia','체력 +1',7],['gabia','막았다!',6]]){
+    await page.locator('#linkDrill[data-link=chain-help-'+id+'][data-started=false]').waitFor();
+    const won=()=>page.locator('#linkDrill[data-settled=true][data-won=true]').waitFor();
+    if(id==='gabia'){
+     await holdUntil(page,()=>page.locator('#linkName',{hasText:'이제 손 떼기'}).waitFor());
+     await won();
+    }else await holdUntil(page,won);
+    assert.equal(await page.locator('#hp').getAttribute('aria-valuenow'),String(hp));
+    assert.equal(await page.locator('#spiritResult').textContent(),word);
+    assert.deepEqual(await stored(page),campaign);
+    if(id!=='gabia'){await board.locator('#linkNext').tap();await play(page);}
+   }
+  }
   if(id==='chain'){
    const drill=page.locator('#linkDrill[data-link=chain]');
    await drill.waitFor();
@@ -253,7 +271,7 @@ async function scenes(page,location,offline){
    await page.locator('#thumbUse').tap();
    await waitSave(page,k=>JSON.parse(g369store.getItem(k)).worn);
   }
-  if(['chain','parry','rally','cup','combo'].includes(id)){
+  if(['spirit','chain','parry','rally','cup','combo'].includes(id)){
    const exit=page.locator('#linkBack');
    assert.equal(await exit.innerText(),'나가기');
    await exit.tap();
@@ -300,7 +318,7 @@ async function restart(){
   // A saved V391 practice link must still reach the active build, even
   // while the installed worker owns the canonical campaign URL.
   const legacy=new URL('Butter-G-391.html?scene=combo',location);
-  const link=new URL('Butter-G-396.html?scene=combo',location);
+  const link=new URL('Butter-G-397.html?scene=combo',location);
   const prior=new URL('Butter-G-392.html?scene=combo',location);
   // The simulated 503 server takes over this port below. Do not reuse
   // sockets belonging to the previous listener across that handoff.
@@ -310,6 +328,7 @@ async function restart(){
    return response.text();
   };
   const active=await html(link);
+  assert.equal(await html(new URL('Butter-G-396.html?scene=chain',location)),active);
   assert.equal(await html(new URL('Butter-G-395.html?scene=chain',location)),active);
   assert.equal(await html(new URL('Butter-G-394.html?scene=chain',location)),active);
   assert.equal(await html(prior),active);
@@ -320,7 +339,10 @@ async function restart(){
   await page.locator('#linkDrill[data-link=silk][data-started=false]').waitFor();
   assert.equal(page.url(),location);
   assert.deepEqual(await stored(page),campaign);
-  await page.goto(new URL('Butter-G-396.html?scene=talk-veroo&book=cast',location).href);await play(page);
+  await page.goto(new URL('Butter-G-397.html?scene=spirit&trial=link-chain-help-gabia',location).href);await play(page);
+  await page.locator('#linkDrill[data-link=chain-help-gabia][data-started=false]').waitFor();
+  assert.equal(page.url(),location);
+  await page.goto(new URL('Butter-G-397.html?scene=talk-veroo&book=cast',location).href);await play(page);
   await page.locator('#castPortrait canvas').waitFor();
   assert.equal(await page.locator('#castName').textContent(),'베루');
   assert.equal(await page.locator('#castNames button').count(),4);
@@ -371,7 +393,7 @@ async function restart(){
   await scenes(page,location,true);
   assert.deepEqual(await stored(page),campaign);
   assert.equal(await page.evaluate(k=>localStorage.getItem(k),save),'unrelated');
-  console.log('Fresh browser with server stopped, deep link and',24+visits.length,'scene starts OK');
+  console.log('Fresh browser with server stopped, deep link and',25+visits.length,'scene starts OK');
  }finally{
   await context?.close();await stop(server);
   fs.rmSync(profile,{recursive:true,force:true});
@@ -448,7 +470,7 @@ async function file(){
  const strip=online.match(/#menuG \.guest\s*\{[^}]*url\(\.\/(g\/[0-9a-f]{16}\.webp)\)/);
  assert.ok(strip,'Missing launcher portraits');
  const original=fs.readFileSync(path.join(folder,strip[1])).toString('base64');
- const offline=fs.readFileSync(path.join(folder,'Butter-G-396-Mobile.html'),'utf8');
+ const offline=fs.readFileSync(path.join(folder,'Butter-G-397-Mobile.html'),'utf8');
  assert.ok(offline.includes('url(data:image/webp;base64,'+original+')'),'Launcher faces were recompressed');
  const browser=await chromium.launch(launch);
  try{
@@ -457,7 +479,7 @@ async function file(){
   const page=watch(await context.newPage());
   const requests=new Set();
   page.on('request',r=>{if(r.url().startsWith('http'))requests.add(r.url());});
-  await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-396-Mobile.html'),contentType:'text/html; charset=utf-8'}));
+  await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-397-Mobile.html'),contentType:'text/html; charset=utf-8'}));
   await page.goto(location);await ready(page);
   const campaign=await checkStory(page);
   await page.goto(location);await reward(page);await retryPractice(page,campaign);
@@ -465,7 +487,7 @@ async function file(){
   await page.goto(location);await input(page,'story');await play(page);
   assert.deepEqual(await store(page),campaign);
   assert.deepEqual([...requests],[location]);
-  console.log('Self-contained HTML without network,',24+visits.length,'scenes, reward and campaign OK');
+  console.log('Self-contained HTML without network,',25+visits.length,'scenes, reward and campaign OK');
  }finally{await browser.close();}
 }
 (async()=>{
