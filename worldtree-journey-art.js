@@ -425,7 +425,51 @@ function butter(c,s,art,p,quiet,offered,flight,props,cart,foreground){
  }
  }finally{c.restore();}
 }
+// A single step behind a charging boss can conceal even the top of Butter's
+// head. Keep the original depth and fade only the foreground over her pose.
+// The floor, the lifted weapon, and warnings above the actors never enter it.
+export function bossPainter(){
+ let layer;
+ return (c,front,hero,paint)=>{
+  const dx=hero?Math.abs(front.x-hero.x):Infinity,dy=hero?front.y-hero.y:0;
+  if(dy<=0||dx>=1.62||dy>=2.95||!c.getTransform)return paint(c);
+  const {a:scale,e:tx,f:ty}=c.getTransform();
+  // Keep the camera's native sampling grid, including fractional hit kicks.
+  // Leave room for the entire raised fork, walking poses and their shadows.
+  const size=Math.ceil(156*scale);
+  if(!(size>0&&size<=1024))return paint(c);
+  try{
+   if(!layer||layer.isContextLost?.())layer=document.createElement('canvas').getContext('2d');
+   if(layer){
+    if(layer.canvas.width!==size||layer.canvas.height!==size)layer.canvas.width=layer.canvas.height=size;
+    else layer.clearRect(0,0,size,size);
+   }
+  }catch{layer=null;}
+  if(!layer||layer.isContextLost?.())return paint(c);
+  const foot=groundPixel(front),at=groundPixel(hero);
+  const left=Math.floor((foot.x-78)*scale+tx),top=Math.floor((foot.y-126)*scale+ty);
+  const edge=Math.min(1,(1.62-dx)*2.3)*Math.min(1,(2.95-dy)*1.6);
+  layer.save();
+  layer.setTransform(scale,0,0,scale,tx-left,ty-top);layer.imageSmoothingEnabled=false;
+  paint(layer);
+  // A little of the existing plum ink separates the two light hair colors.
+  layer.translate(at.x,at.y-24);
+  layer.globalCompositeOperation='source-atop';layer.globalAlpha=.26*edge;
+  const shade=layer.createRadialGradient(0,3,12,0,3,34);
+  shade.addColorStop(0,'#57384a');shade.addColorStop(1,'#57384a00');layer.fillStyle=shade;
+  layer.fillRect(-34,-31,68,68);
+  layer.scale(.88,.93);
+  layer.globalCompositeOperation='destination-out';layer.globalAlpha=.90*edge;
+  const fade=layer.createRadialGradient(0,0,13,0,0,29);
+  fade.addColorStop(0,'#000');fade.addColorStop(.4,'#000a');fade.addColorStop(1,'#0000');
+  layer.fillStyle=fade;layer.fillRect(-29,-29,58,58);
+  layer.restore();
+  if(layer.isContextLost?.())return paint(c);
+  c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(layer.canvas,left,top);c.restore();
+ };
+}
 export function renderer(canvas,art){
+ const paintBoss=bossPainter();
  const roomBackground=roomBackdrop();
  const c=canvas.getContext('2d',{alpha:false}),cache=new Map(),motionPreference=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'),lighting=lanternLighting();
  let cacheBytes=0,currentMap,ground,viewClock=0,routeState,routeRevision=-1,phase,lead,frameSize='',frameSpace;
@@ -656,10 +700,14 @@ export function renderer(canvas,art){
    }});
   }
   if(s.uros){
-   stack.push({y:urosPosition(s).y,paint:()=>drawUros(c,s,art,quiet)});
+   const front=urosPosition(s);
+   stack.push({y:front.y,paint:()=>paintBoss(c,front,options.hidePlayer?null:p,layer=>drawUros(layer,s,art,quiet))});
    const thrown=forkActor(c,s,art,p,quiet);if(thrown)stack.push(thrown);
   }
-  if(m.relicDungeon&&s.relicBoss)stack.push({y:relicBossPosition(s).y,paint:()=>relicBossArt(c,s,m,art,treasureAt,quiet)});
+  if(m.relicDungeon&&s.relicBoss){
+   const front=relicBossPosition(s);
+   stack.push({y:front.y,paint:()=>paintBoss(c,front,options.hidePlayer?null:p,layer=>relicBossArt(layer,s,m,art,treasureAt,quiet))});
+  }
   const offered=s.clock-s.pickupAt<2&&s.events.findLast(e=>e.type==='acquire'&&!e.stowed&&e.id===s.equipped);
   let ropePalm,toolLayer;
   if(!options.hidePlayer){
