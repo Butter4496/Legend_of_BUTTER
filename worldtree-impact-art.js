@@ -94,7 +94,10 @@ export function hitRays(c,{e,where,top},bodies,hero,time,quiet){
 }
 // Always read the point at impact. The victim may have recoiled since then.
 function hullPoint(event,quiet,foes){
- if(!event.id||foes?.find(e=>e.id===event.id)?.kind!=='drone')return null;
+ if(!event.id)return null;
+ const body=foes?.find(e=>e.id===event.id);
+ if(body?.hitLift&&body.hurtAt===event.t)return {x:(event.at.x+.5)*T,y:(event.at.y+.88)*T-16-body.hitLift};
+ if(body?.kind!=='drone')return null;
  return droneImpactPoint(event.at,event.t,quiet,event.type==='foeDown');
 }
 // Two feather edges converge at the heel and trail the real dash direction.

@@ -1639,7 +1639,9 @@ function advanceClock(s,dt){
  }
  if(shot&&s.clock+1e-8>=shot.t+shot.flight){
   if(shot.shelfBell)shelfShot(s,cue);
-  event(s,'slingImpact',{at:{...shot.to},face:shot.face,surface:shot.surface,boss:!!shot.boss,counter:!!shot.counter,...(shot.hull?{hull:shot.hull}:{})});s.inFlight=null;
+  event(s,'slingImpact',{at:{...shot.to},face:shot.face,surface:shot.surface,boss:!!shot.boss,counter:!!shot.counter,
+   ...(shot.hull?{hull:shot.hull}:{}),...(shot.air?{air:shot.air}:{})});
+  s.inFlight=null;
  }
  const follow=takeMeleeFollow(s);if(follow)beginFollow(s,follow);
  // Pin the first available target while it remains in reach. Comparing

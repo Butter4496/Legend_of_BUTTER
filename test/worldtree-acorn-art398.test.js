@@ -7,6 +7,9 @@ import {DIRECTIONS} from '../worldtree-world.js';
 import {STAFF} from '../worldtree-strikes.js';
 import {BUTTER_WORLD_SIZE,NATIVE_BUTTER} from '../worldtree-actor-density.js';
 import {HERO_PLANT} from '../worldtree-hero-ground.js';
+import {jumpHeight,jumpContact,contactLift,markFoeHurt} from '../worldtree-foe-hurt.js';
+import {foeImpact} from '../worldtree-impact-art.js';
+import {slingImpact} from '../worldtree-sling-art.js';
 
 function points(s,p,quiet=false,keyed=true){
  const xy=[];
@@ -40,4 +43,48 @@ test('G volley and final bank leave at the registered weapon tip without moving 
    }
   }
  }
+});
+
+test('a downhill sling follow-up stays below the chin even when crossing the body',()=>{
+ const p={x:7,y:8},to={x:8,y:9.3},start=1,end=1.19;
+ const flight={sling:'down',from:p,origin:p,start,end,to,id:'pit'};
+ const s={scene:'orchard',acorn:{scene:'orchard',flight,beat:2},events:[]};
+ for(let i=0;i<30;i++){
+  s.clock=start+(end-start)*i/30;
+  const [,y]=points(s,p,true)[0];
+  // The band pulls 12 px back from the mouth, 2 px above the feet.
+  assert.ok(y>=(p.y+.88)*32-14);
+ }
+});
+
+test('a jump, its last airborne frame and both impacts share the same height above the floor',()=>{
+ const hero={x:6,y:10},at={x:6,y:9.75};
+ for(const [kind,t,peak] of [['fork',.365,20],['pumpkin',.25,14],['pumpkin',.75,14]]){
+  const foe={id:'fruit',kind,phase:'strike',since:0,until:1};
+  assert.equal(jumpHeight(foe,t),peak);
+  assert.equal(jumpContact(foe,t,at,{x:5,y:10}),peak);
+  const height=jumpContact(foe,t,at,hero);
+  assert.ok(height>=peak&&height<=peak+17);
+  const flight={sling:'up',from:hero,origin:hero,start:t-.18,end:t,to:at,id:foe.id};
+  const s={scene:'orchard',acorn:{scene:'orchard',flight,beat:1},events:[],clock:t,foes:[foe]};
+  const [x,y]=points(s,hero,true)[0];
+  assert.ok(Math.abs(y-((at.y+.88)*32-16-height))<1e-6);
+  assert.equal(x,(at.x+.5)*32);
+  markFoeHurt(foe,t,at,hero);foe.phase='gone';
+  assert.equal(jumpHeight(foe,t),height);
+  assert.equal(jumpHeight(foe,t+.2),0);
+  assert.equal(contactLift([foe],foe.id,t),height);
+  assert.equal(contactLift([foe],foe.id,t-.001),0);
+  const tips=[];
+  const c=new Proxy({globalAlpha:1,moveTo(x,y){tips.push([x,y]);}},
+   {get:(o,k)=>o[k]??(()=>{})});
+  const hit={id:foe.id,type:'foeHit',at,t,face:'up',cause:'acorn',power:1};
+  foeImpact(c,hit,0,true,[foe]);
+  assert.ok(Math.abs(tips[0][1]-(y-6))<1e-6);
+  tips.length=0;
+  slingImpact(c,{...hit,air:{at,lift:height},surface:'foe'},0,true);
+  assert.ok(Math.abs(tips[0][1]-(y+3-6))<1e-6);
+ }
+ assert.equal(jumpHeight({kind:'fork',phase:'gone'},1),0);
+ assert.equal(jumpContact({kind:'fork',phase:'strike',since:0,until:1},.73,at,hero),0);
 });

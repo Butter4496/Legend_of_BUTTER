@@ -108,8 +108,9 @@ export function slingImpact(c,e,age,quiet=false){
  // A flying target's collision tile is on the floor. Centre the spark
  // on the near edge of its housing, even for an upward shot.
  const hull=e.hull&&droneImpactPoint(e.hull,e.t,quiet);
- const x=hull?hull.x-dx*9:(e.at.x+.5)*T;
- const y=hull?hull.y-dy*7:(e.at.y+(e.height??endHeight(e.surface)))*T;
+ const {air}=e;
+ const x=hull?hull.x-dx*9:air?(air.at.x+.5)*T-dx*6:(e.at.x+.5)*T;
+ const y=hull?hull.y-dy*7:air?(air.at.y+.88)*T-16-air.lift-dy*3:(e.at.y+(e.height??endHeight(e.surface)))*T;
  c.save();
  // A counter already has a heavier mint burst. Only the later opening
  // may put a gold glint by the shoulder once hurt protection has ended.

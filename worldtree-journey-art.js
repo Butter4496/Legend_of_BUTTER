@@ -37,7 +37,7 @@ import {drawSignpost,destinationMemory} from './worldtree-waymark-art.js?v=vault
 import {localBearings,nearbyToolMark,toolRubbing,lampFootsteps} from './worldtree-landmark-art.js?v=gather341';
 import {lanternLighting,lanternFixtures} from './worldtree-lantern-art.js?v=weave339';
 import {staffCounterCue,SLING_POSE_DURATION} from './worldtree-strikes.js?v=gale327';
-import {foeInvulnerable} from './worldtree-foe-hurt.js?v=combat201';
+import {foeInvulnerable,contactLift} from './worldtree-foe-hurt.js?v=combat201';
 import {foeImpact,rushWake,hitRays} from './worldtree-impact-art.js?v=weave339';
 import {returnedHit} from './worldtree-link-response.js?v=synergy392';
 import {bossImpact,bossPoint} from './worldtree-boss-impact-art.js?v=weave339';
@@ -805,7 +805,7 @@ export function renderer(canvas,art){
     swordContact(c,s.events,e,age,quiet);
    }
    if(e.type==='staffSwing')staffExtension(c,e,age,quiet);
-   if(e.type==='chainHit')chainFlick(c,e,age,quiet);
+   if(e.type==='chainHit')chainFlick(c,e,age,quiet,contactLift(s.foes,e.id,e.t));
    foeImpact(c,e,age,quiet,s.foes);
    if(e===response){
     const answered=art.action&&s.melee?.sequence?.counter&&e.t>=s.melee.start;

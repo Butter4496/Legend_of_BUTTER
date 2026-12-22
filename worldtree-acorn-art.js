@@ -1,3 +1,4 @@
+import {jumpContact,contactLift} from './worldtree-foe-hurt.js?v=combat201';
 import {actionStroke} from './worldtree-action-motion.js?v=foot386';
 import {BUTTER_WORLD_SIZE,NATIVE_BUTTER} from './worldtree-actor-density.js?v=focus187';
 import {HERO_PLANT} from './worldtree-hero-ground.js?v=ground205';
@@ -46,8 +47,10 @@ export function nut(c,x,y,angle,size=1,beat=0,look=0){
  c.restore();
 }
 const point=p=>[(p.x+.5)*32,(p.y+.88)*32-16];
-function impactPoint(p,hull,t,quiet){
- if(!hull)return point(p);
+function impactPoint(p,hull,t,quiet,lift=0){
+ if(!hull){
+  const [x,y]=point(p);return [x,y-lift];
+ }
  const q=droneImpactPoint(p,t,quiet);return [q.x,q.y];
 }
 const slip=['#445477','#94cde5','#f2ffff'];
@@ -69,10 +72,11 @@ function batPoint(at,face,weapon,sequence,tool){
 }
 const launched=r=>batPoint(r.at,r.face,r.weapon,r,r.tool);
 const clearFace=(p,x,y)=>Math.hypot(x-(p.x+.5)*32,y-(p.y+.88)*32+29)>20;
-function outbound(c,r,t,quiet,look,keyed){
+function outbound(c,r,t,quiet,look,keyed,foes){
  const {flight:f,beat,crisp}=r;
  let [ax,ay]=f.cross?shoulder(f.origin,f.cross):keyed&&r.release?launched(r.release):point(f.from);
- const [bx,by]=impactPoint(f.to,f.hull,t,quiet);
+ const body=foes?.find(e=>e.id===f.id);
+ const [bx,by]=impactPoint(f.to,f.hull,t,quiet,jumpContact(body,t,f.to,f.origin));
  // Follow the pocket until the band is taut. Keep collision timing and
  // the travelling nut on the same clock even on a very short shot.
  const release=f.sling?.055:0;
@@ -82,9 +86,9 @@ function outbound(c,r,t,quiet,look,keyed){
   ax=(f.origin.x+.5)*32+mx-dx*pull;ay=(f.origin.y+.88)*32+my-dy*pull;
  }
  const u=unit((t-f.start-release)/(f.end-f.start-release));
- const [cx]=point(f.origin);
- // A shot across the body clears the face. A straight reply goes low.
- const across=(ax-cx)*(bx-cx)<-220&&Math.abs(ay-by)<65;
+ const [cx,cy]=point(f.origin);
+ // A shot that stays below the chin should never arc up over the face.
+ const across=(ax-cx)*(bx-cx)<-220&&Math.abs(ay-by)<65&&Math.min(ay,by)<cy;
  const h=across?quiet?28:39:quiet?0:Math.min(crisp?3:12,Math.hypot(ax-bx,ay-by)*.15);
  const path=v=>[mix(ax,bx,v),mix(ay,by,v)-h*4*v*(1-v)];
  const [x,y]=path(u),pal=colors[beat-1];
@@ -146,7 +150,8 @@ export function returnSample(c,phase){
 function waiting(c,s,r,hero,quiet,look,evade,keyed){
  const age=s.clock-r.start,held=r.wind!=null,primed=r.press!=null;
  const take=held?unit((s.clock-r.wind)/STAFF.wind):0;
- const [a,b]=impactPoint(r.from,r.hull,r.start,quiet),face=held?s.melee?.face??s.face:s.face;
+ const heightAtHit=contactLift(s.foes,r.last,r.start);
+ const [a,b]=impactPoint(r.from,r.hull,r.start,quiet,heightAtHit),face=held?s.melee?.face??s.face:s.face;
  const [u,v]=catchPoint(hero,r.side),[dx,dy]=DIRECTIONS[face];
  const [x0,y0]=keyed&&held&&s.melee?batPoint(hero,face,s.melee.weapon,s.melee.sequence,s.equipped):
   [(hero.x+.5)*32+dx*18.56,(hero.y+.88)*32+dy*18.56-16];
@@ -192,7 +197,7 @@ function waiting(c,s,r,hero,quiet,look,evade,keyed){
 export function acornAir(c,s,p,quiet,marks,look=0,holdOff=false,keyed=false){
  const r=s.acorn;
  if(r?.scene===s.scene){
-  if(r.flight)outbound(c,r,s.clock,quiet,look,keyed);
+  if(r.flight)outbound(c,r,s.clock,quiet,look,keyed,s.foes);
   else{
    if(!holdOff&&r.target&&canBat(s)){
     const body=marks.find(m=>m.e.id===r.target);
@@ -211,7 +216,8 @@ export function acornAir(c,s,p,quiet,marks,look=0,holdOff=false,keyed=false){
   const hit=ev.type==='acornHit',bank=ev.type==='acornBank';
   if(!hit&&!bank&&ev.type!=='acornBat')continue;
   const t=(s.clock-ev.t)/Math.min(.32,ev.life);if(t<0||t>=1)continue;
-  const [x,y]=keyed&&ev.release?launched(ev.release):impactPoint(ev.at,ev.hull,ev.t,quiet);
+  const lift=hit?contactLift(s.foes,ev.target,ev.t):0;
+  const [x,y]=keyed&&ev.release?launched(ev.release):impactPoint(ev.at,ev.hull,ev.t,quiet,lift);
   const pal=ev.cross&&!hit?slip:colors[ev.beat-1];
   const k=quiet?.62:out(t),w=bank?15:ev.beat===3?18:12;
   c.save();c.globalAlpha*=unit((1-t)*1.6);
@@ -239,7 +245,7 @@ export function homeRun(c,s,art,e,quiet){
  if(!w||!art[sheet])return false;
  const u=unit((age-.025)/.365),travel=u*(1.54-.54*u);
  const [x,y]=point(ev.at),cx=x+dx*32*travel;
- const lift=kind==='drone'?7:kind==='drop'?2:0;
+ const lift=kind==='drone'?7:kind==='drop'?2:e.hitLift??0;
  const cy=y-lift+dy*21*travel-27*(2-u)*u-8*u*(1-u);
  const foot=sheet==='patrols'?PATROL_FOOT:67/80;
  const scale=1-u**1.3*.93,turn=Math.sign(dx||dy);

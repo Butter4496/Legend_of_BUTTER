@@ -61,7 +61,7 @@ export function chainWake(c,e,age,quiet){
 
 // Bend a short accent out of the real hit point. Keep the regular impact
 // sprite in the centre, including when the target moves during the stroke.
-export function chainFlick(c,e,age,quiet){
+export function chainFlick(c,e,age,quiet,lift=0){
  const u=unit(age/.27);
  if(u>=1||quiet)return;
  const at=groundPixel(e.at),from=groundPixel(e.from),[dx,dy]=DIRECTIONS[e.face],colors=palette(e.beat);
@@ -69,7 +69,7 @@ export function chainFlick(c,e,age,quiet){
  // On the edge of the swing, bridge the last part of the arc between
  // Butter's weapon and the actual side of the moving target.
  const ax=from.x+dx*29,ay=from.y-16+dy*24;
- const bx=at.x-dx*6,by=at.y-(e.hull?25:15)-dy*5;
+ const bx=at.x-dx*6,by=at.y-(e.hull?25:15)-lift-dy*5;
  const length=Math.hypot(ax-bx,ay-by);
  if(!e.ranged&&length>11&&u<.65){
   c.save();c.translate(ax,ay);c.rotate(Math.atan2(by-ay,bx-ax));
@@ -83,7 +83,7 @@ export function chainFlick(c,e,age,quiet){
   c.beginPath();c.moveTo(a,0);c.quadraticCurveTo(length*.48,5,length,0);
   wash(c,null,colors[2],1.5);c.restore();
  }
- c.save();c.translate(at.x,at.y-(e.hull?25:15));
+ c.save();c.translate(at.x,at.y-(e.hull?25:15)-lift);
  c.rotate(Math.atan2(dy,dx));c.scale(1,finish?1:-1);
  c.globalAlpha*=1-u*u;
  const k=out(u),r=5+k*(finish?17:13);

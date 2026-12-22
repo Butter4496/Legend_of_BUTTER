@@ -26,7 +26,7 @@ import {mobileFoe,noticeFoe,observeFoe,pursuitStep,separateFoeStep} from './worl
 import {advanceCrag} from './worldtree-crag.js?v=crag76';
 import {advanceWeights,WEIGHT_RAILS} from './worldtree-weight-motion.js?v=sluice82';
 import {SLUICE_STONE,SLUICE_HP,sluicePack,outsideSluice,stoneArmoured} from './worldtree-sluice.js?v=sluice82';
-import {foeInvulnerable,markFoeHurt} from './worldtree-foe-hurt.js?v=combat201';
+import {foeInvulnerable,markFoeHurt,jumpContact} from './worldtree-foe-hurt.js?v=combat201';
 import {recoveringContact} from './worldtree-contact-feedback.js?v=weave339';
 import {MIST_WARDEN,WARDEN_HP,wardenPending,wardenOpen,wardenArmoured,advanceWarden} from './worldtree-mist-warden.js?v=hop244';
 import {firstDashContact,finishDashContact,advanceFinisher,interruptFinisher} from './worldtree-finisher.js?v=weave339';
@@ -352,7 +352,7 @@ export function hurtFoe(s,e,power,face=s.face,cause='sword',source=s.p){
  const heavySeed=cause==='acorn'&&power===2;
  if(s.spirit&&(cause==='acorn'||melee&&(combo||knot||s.melee?.chain||s.melee?.sequence?.counter)))
   power+=aidLink(s,e,at,power);
- e.hp=Math.max(0,e.hp-power);e.hitAt=s.clock;e.hitFace=face;markFoeHurt(e,s.clock);
+ e.hp=Math.max(0,e.hp-power);e.hitAt=s.clock;e.hitFace=face;markFoeHurt(e,s.clock,at,source);
  if(melee){rewardCounter(s);confirmCounter(s,at);}
  recordMeleeContact(s,e,cause);
  if(linked)s.melee.linkTargets.delete(e.id);
@@ -517,8 +517,10 @@ function advancePellet(s,t0,obstacle){
  if(first){
   const guarded=shieldFaces(first,shot.face);
   shot.counter=false;
-  if(first.kind==='drone')shot.hull=foePosition(first,s.clock);
-  const group=impactGroup(s,first,foePosition(first,s.clock),foePosition,s.clock,obstacle,{grounded:false});
+  const where=foePosition(first,s.clock),lift=jumpContact(first,s.clock,where,shot.from);
+  if(first.kind==='drone')shot.hull=where;
+  if(lift>.01)shot.air={at:{...where},lift};
+  const group=impactGroup(s,first,where,foePosition,s.clock,obstacle,{grounded:false});
   for(const {target} of group){
    const hp=target.hp;
    hurtFoe(s,target,1,shot.face,'sling',shot.from);

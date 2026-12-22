@@ -23,7 +23,7 @@ import {drawMonsterFrame} from './worldtree-monster-frame.js?v=bounce356';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {stonePlates,mistRibbon} from './worldtree-guardian-art.js?v=cast374';
 import {stoneArmoured} from './worldtree-sluice.js?v=sluice82';
-import {fieldHitAlpha,foeHitRecoil} from './worldtree-foe-hurt.js?v=combat201';
+import {fieldHitAlpha,foeHitRecoil,jumpHeight} from './worldtree-foe-hurt.js?v=combat201';
 import {wardenArmoured,wardenOpen} from './worldtree-mist-warden.js?v=hop244';
 import {worldSize} from './worldtree-render-density.js?v=quality314';
 
@@ -409,9 +409,8 @@ export function fieldFoe(c,s,art,e,quiet=false){
  const phases={wind:u<.33?5:6,strike:u<.27?7:8,resting:u<.4?9:5,stun:10,tumble:10,righting:3,gone:11};
  const frame=age<.14?10:e.warden&&e.phase==='resting'?wardenOpen(e)?quiet?9:9+Math.floor(s.clock*4)%2:5:e.phase==='step'?2+Math.min(2,Math.floor(u*3)):phases[e.phase]??(s.clock%2.6>.8?1:0);
  let lift=e.kind==='drop'?2+Math.sin(s.clock*4):e.phase==='step'?Math.sin(u*Math.PI)*2:0;
- if(e.kind==='pumpkin'&&e.phase==='strike')lift=Math.abs(Math.sin(u*2*Math.PI))*14;
+ if(e.phase==='strike'||e.phase==='gone')lift+=jumpHeight(e,s.clock);
  if(e.kind==='pumpkin'&&e.phase==='resting'&&!e.warden)lift=Math.sin(unit((u-.35)/.6)*Math.PI)*5;
- if(e.kind==='fork'&&e.phase==='strike')lift=Math.sin(unit(u/.73)*Math.PI)*20;
  if(e.kind==='fork'&&e.phase==='resting')lift=Math.sin(unit((u-.34)/.53)*Math.PI)*6;
  const recoil=foeHitRecoil(e,s.clock,quiet);
  const xx=(x+.5)*T+recoil.x,feet=(y+.85)*T+recoil.y,side=fieldSize[e.kind];

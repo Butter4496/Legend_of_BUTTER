@@ -165,6 +165,7 @@ export function pullPrizes(s,r,hero,solid){
 function burst(s,r,at,kind,face,launch){
  s.events.push({type:kind,at:{...at},face,beat:r.beat,crisp:r.crisp,timing:r.timing,t:s.clock,life:launch?.46:.32,
   ...(kind!=='acornHit'&&r.release?{release:r.release}:{}),
+  ...(kind==='acornHit'?{target:r.flight.id}:{}),
   ...(r.flight?.hull&&kind==='acornHit'?{hull:true}:{}),...(r.cross?{cross:true}:{}),...(launch?{launch}:{})});
 }
 // Only a lethal last contact sends a sprite flying. Close to a wall it
