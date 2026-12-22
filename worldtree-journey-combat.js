@@ -635,9 +635,19 @@ export function advanceField(s,t0,hero,solid,fall,fromHero=hero,obstacle=solid,{
   }
   if(fieldHit(s,at,fall,e.kind,contact?.foe??e.p,e))return;
  }
- advancePulses(s,t0,fromHero,hero,projectile,(at,shot)=>
-  !dodgeContact(s,at,'drone',shot.from)&&fieldHit(s,at,fall,'drone',shot.from,
-   s.stoneWard&&s.foes.find(e=>e.id===shot.owner),shot.volley),fieldPulseActions);
+ advancePulses(s,t0,fromHero,hero,projectile,(at,shot)=>{
+  // Both barrels aim at the same spot. Resolve that discharge once,
+  // including the delayed pellet after the dodge itself has expired.
+  // A sentry's other lanes and even the same drone's next pair stay live.
+  const volley=shot.volley;
+  if(volley?.evaded&&same(volley.evaded,shot.to))return false;
+  if(dodgeContact(s,at,'drone',shot.from)){
+   if(volley)volley.evaded=shot.to;
+   return false;
+  }
+  return fieldHit(s,at,fall,'drone',shot.from,
+   s.stoneWard&&s.foes.find(e=>e.id===shot.owner),volley);
+ },fieldPulseActions);
  flyBeads(s,t0,fromHero,hero,solid,foePosition);
 }
 function returnedPulseHit(s,at,shot,time,solid){

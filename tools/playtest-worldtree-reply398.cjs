@@ -38,6 +38,25 @@ async function orchard(browser,device){
   console.log(device,'southwall',paid.purse.gold,paid.purse.stones);
  });
 }
+async function twinBarrels(browser,device){
+ const save={...first,p:{x:6,y:10},face:'right',scene:'relic-bow-east',hp:2,
+  equipped:'bow',owned:['staff','bow'],dungeons:{keys:['bow'],earned:['bow'],
+   seals:['bow-west','bow-practice','bow-passage']}};
+ await check(browser,device,save,async({page,counter,until,read})=>{
+  const words=await labels(page);
+  await counter(2000);
+  assert.equal((await read()).hp,2);
+  // The second barrel lands while the successful slip is still visible.
+  await until(2375);
+  const after=await read();
+  assert.equal(after.scene,save.scene);assert.deepEqual(after.p,save.p);
+  assert.deepEqual(await words(),['회피']);
+  assert.equal(after.hp,prior?1:2);
+  await until(2950);
+  assert.equal((await read()).hp,after.hp);
+  console.log(device,'twin barrels',after.hp);
+ });
+}
 async function approach(tap){
  await tap(0,'up',500);await tap(600,'left',200);await tap(900,'up',200);
  await tap(1200,'down');await tap(1350,'right');
@@ -80,7 +99,11 @@ async function stroke(browser,device,back){
   await until(2510);
   const state=await read(),b=state.relicBossState;
   assert.equal(state.hp,ifrit.hp-(prior?1:0));
-  assert.equal(b.hp-(b.duel.quarters||0)/4,back&&!prior?6.75:7.75);
+  // The old stroke remains on Attack. The 2510 ms sample can fall on
+  // either side of its second ordinary quarter hit, as in forge().
+  const left=b.hp-(b.duel.quarters||0)/4;
+  if(prior&&back)assert.ok(left===7.5||left===7.75);
+  else assert.equal(left,back?6.75:7.75);
   assert.deepEqual(await words(),prior?[]:back?['회피','반격']:['회피']);
   if(back){
    const dodge=page.locator('#thumbDodge');
@@ -102,6 +125,7 @@ async function stroke(browser,device,back){
   for(const device of ['phone','short','keyboard','pad']){
    if(device==='phone'||device==='short')for(const back of [true,false])await stroke(browser,device,back);
    await orchard(browser,device);
+   await twinBarrels(browser,device);
    for(const at of [1840,1925])await forge(browser,device,at);
   }
  }finally{await browser.close();}
