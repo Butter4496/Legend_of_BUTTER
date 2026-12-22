@@ -1412,12 +1412,15 @@ function counterFace(s,weapon,face){
  s.face=next;s.revision++;
  return next;
 }
-// A slipped slam still has closed plates until the original strike ends.
+// A slipped slam or hop keeps its armour until the full strike ends.
 // Let a planted answer take that opening without pausing either actor.
 function plateEnd(s,face){
  if(!s.dungeons||s.motion||s.turn||!counterReady(s))return;
- const guard=s.foes.find(e=>e.id===s.dodge.attacker&&e.hp&&e.guardian&&e.phase==='strike');
- if(guard&&same(guard.p,shift(s.p,...DIRECTIONS[face])))return guard.until;
+ const guard=s.foes.find(e=>e.id===s.dodge.attacker&&e.hp&&e.phase==='strike');
+ if(guard?.guardian&&same(guard.p,shift(s.p,...DIRECTIONS[face])))return guard.until;
+ // A short pounce lands twice on the same tile. Plant the downswing
+ // just after the second landing. Moving or turning can still opt out.
+ if(guard?.warden&&!s.dodge.steered&&guard.tip&&same(guard.tip,s.p))return guard.until;
 }
 function primarySwing(s,weapon,face,pursuit=pursuitTargets(s,face,true)){
  const plates=plateEnd(s,face);

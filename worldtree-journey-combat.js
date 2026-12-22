@@ -1,6 +1,6 @@
 import {aidLink,wardContact} from './worldtree-spirits.js?v=spirits397';
 import {offerAcorn,offerInterrupt,reboundPrize,LAST_RETURN} from './worldtree-acorn.js?v=rally393';
-import {dodgeContact,confirmCounter} from './worldtree-dodge.js?v=tempo385';
+import {dodgeContact,confirmCounter,pendingCounter} from './worldtree-dodge.js?v=tempo385';
 import {charmStrike,countSweet,rewardCounter} from './worldtree-charms.js?v=bag390';
 import {driveCatch,passBehind,lightReturn,windDistance} from './worldtree-treasure-links.js?v=links391';
 import {hookedPosition} from './worldtree-rope-combat.js?v=gather341';
@@ -739,9 +739,15 @@ function linkedContact(s,e,origin,at,solid){
  return spot&&e.phase==='stun'&&same(spot,at)&&!firstCover(origin,at,solid);
 }
 export function swordStrike(s,front,face=s.face,solid=()=>false){
+ // The last hop can finish directly on a planted dodge. The tip test
+ // alone misses all four facings there. Only the actual slipped landing
+ // is in reach at the hilt, never another body or the next held swing.
+ const reply=s.dungeons&&pendingCounter(s)&&!s.dodge.steered&&!s.motion&&!s.turn;
  const targets=meleeOrder(s,s.p).filter(e=>{
   const at=foePosition(e,s.clock);
-  return e.hp&&(dist(at,front)<.8||linkedContact(s,e,s.p,at,solid));
+  return e.hp&&(dist(at,front)<.8||
+   reply&&e.id===s.dodge.attacker&&wardenOpen(e)&&same(s.p,at)||
+   linkedContact(s,e,s.p,at,solid));
  });
  for(const e of targets)hurtFoe(s,e,2,face,'sword',s.p);
  return targets.length>0;
