@@ -17,9 +17,16 @@ export function blowCue(s,e){
     mark.from.x===e.at.x&&mark.from.y===e.at.y)return down?'replyDown':'replyHit';
  return down?e.cause==='finisher'?'finish':'defeat':'hit';
 }
-export function fieldCues({combat,boss,device}){
+export function fieldCues({combat,boss,device,rope}){
  const heard=new WeakSet();
  return (s,room,enabled)=>{
+  // A pull may be released or interrupted before the line reaches
+  // its target. Wait for the first frame of tension, even on a retry.
+  const pull=s.hook??s.lootRope;
+  if(pull&&!pull.cancelled&&s.clock+1e-8>=pull.start+pull.castTime&&!heard.has(pull)){
+   heard.add(pull);
+   if(enabled)rope?.('tension');
+  }
   const b=s.relicBoss;
   if(b?.hp>0&&b.phase==='wind'&&b.plan&&!heard.has(b.plan)){
    heard.add(b.plan);

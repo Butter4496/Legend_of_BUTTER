@@ -449,7 +449,7 @@ const pantry=pantryShop($('pantry'),{
  changed:(item,bought)=>{if(bought&&sound)combatSound(item==='wrap'?'chest':'coin');refresh();}
 });
 const anticipate=dodgeBreath(combatSound);
-const playCues=fieldCues({combat:combatSound,boss:bossSound,device:deviceSound});
+const playCues=fieldCues({combat:combatSound,boss:bossSound,device:deviceSound,rope:ropeSound});
 const whispers=bossWhispers((id,run)=>{
  const page=RELIC_DUNGEONS[id];
  // Only the actual combatant speaks. The bound archer still needs
@@ -898,6 +898,11 @@ function advance(skip=false){
 $('readOpening').onclick=()=>{
  returnToBook=true;memoryPage=0;book.close();prepareView();
 };
+// Enemy and loot pulls have a live tether. Only a rigid mechanism
+// schedules its catch note with the cast.
+function castSound(e){
+ ropeSound(e.hook||e.loot?'cast':e.hit?'catch':'miss',e.contact);
+}
 function swordSound(time,immediate){
  const impact=s.events.findLast(e=>e.t===time&&['breakBarrier','splitScree','snip','push','clear','tip','foeHit','foeDown','guardBlock','guardBreak','runoff','cutBinding','bookShut','archiveHit'].includes(e.type));
  if(impact?.type==='breakBarrier'){if(immediate)mineSound('boards');return;}
@@ -939,7 +944,10 @@ function act(command,press){
   else if(carriedThread)clothSound('threadDrop');
   else if(tool==='rope'){
    const e=s.events.slice(eventStart).findLast(e=>['throwRope','forkCatch','forkKnot','forkMiss','shelfUnroll','rootRetreat','relicTied'].includes(e.type));
-   if(e?.type==='rootRetreat')mineSound('bridgeJoin');else if(e?.type==='shelfUnroll')binderySound(e.type);else if(e)ropeSound(['forkKnot','relicTied'].includes(e.type)?'knot':e.hit||e.type==='forkCatch'?'catch':'miss',e.contact);
+   if(e?.type==='rootRetreat')mineSound('bridgeJoin');
+   else if(e?.type==='shelfUnroll')binderySound(e.type);
+   else if(e?.type==='throwRope')castSound(e);
+   else if(e)ropeSound(['forkKnot','relicTied'].includes(e.type)?'knot':e.hit||e.type==='forkCatch'?'catch':'miss',e.contact);
   }else if(tool==='shroud')clothSound('veil');
   else if(tool==='crown')glassSound('facet');
   else if(tool!=='sword')toolSound(tool==='bow'?5:6,true);
@@ -958,7 +966,7 @@ function act(command,press){
    else if(e.type==='turnLine')clothSound(e.type);
    else if(['takeMedicine','loadPhials','flaskGift','flaskRefill'].includes(e.type))phialSound();
    else if(e.type==='forkCatch')ropeSound('catch');
-   else if(e.type==='throwRope')ropeSound(e.hit?'catch':'miss',e.contact);
+   else if(e.type==='throwRope')castSound(e);
    else if(e.type==='forkKnot')ropeSound('knot');
    else if(e.type==='relicTied')ropeSound('knot');
    else if(e.type==='rootRetreat'||e.type==='clinicUnbar')mineSound('bridgeJoin');
@@ -1314,7 +1322,7 @@ function loop(now){
     else if(e.type==='grassBrush'&&e.sound)combatSound('foliage');
     else if(e.type==='dash')toolSound(5,true);
     else if(e.type==='shot'||e.type==='seedShot')slingSound('release');
-    else if(e.type==='hookLand')ropeSound('catch');
+    else if(e.type==='hookLand')ropeSound('land');
     else if(e.type==='shakeTree')slingSound('wood');
     else if(e.type==='chime')ropeSound('chime');
     else if(e.type==='catchReady')slingSound('ready');
@@ -1364,7 +1372,7 @@ function loop(now){
     else if(e.type==='urosDown'||e.type==='coolArch')rootSound(e.type);
     else if(['stitch','hem','snag','spotted','watchWarn','veil'].includes(e.type))clothSound(e.type,e.index);
     else if(['sunReady','returnLight','crownGuard','litWindow','quietCrown','leafGlow','splitGlass','glassSeat'].includes(e.type))glassSound(e.type);
-    else if(e.type==='throwRope')ropeSound(e.hit?'catch':'miss',e.contact);
+    else if(e.type==='throwRope')castSound(e);
     else if(e.type==='forkCatch')ropeSound('catch');
     else if(e.type==='forkKnot')ropeSound('knot');
     else if(e.type==='knot')ropeSound('knot');

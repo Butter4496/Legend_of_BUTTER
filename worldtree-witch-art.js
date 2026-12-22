@@ -563,7 +563,7 @@ export function lineInHand(c,s,p,quiet=false,design,palm){
  const [sx,sy]=palm??ropeGrip(s,p,design);
  let to,extension=1,slack=4;
  if(pull){
-  to=ropeLootPosition(s,pull.id,pull.at,p);extension=Math.min(1,(s.clock-pull.start)/.1);slack=3;
+  to=ropeLootPosition(s,pull.id,pull.at,p);extension=Math.min(1,(s.clock-pull.start)/pull.castTime);slack=3;
  }else if(s.tether){
   const {id,end}=s.tether;to=ringPoint(s,DECKS[id],end);extension=Math.min(1,(s.clock-s.tether.t)/RING_TRAVEL);
  }else{
@@ -576,5 +576,5 @@ export function lineInHand(c,s,p,quiet=false,design,palm){
  if(s.tether)slack=quiet?1:1+5*(1-easePull((s.clock-s.tether.t)/.24));
  throwLine(c,p,sx,sy,tx,ty,extension,slack,hit);
  if(!held&&cast&&!cast.hit)catchPull(c,tx,ty,age-.13,quiet,false);
- if(pull)catchPull(c,tx,ty,s.clock-pull.start-.1,quiet);
+ if(pull)catchPull(c,tx,ty,s.clock-pull.start-pull.castTime,quiet);
 }

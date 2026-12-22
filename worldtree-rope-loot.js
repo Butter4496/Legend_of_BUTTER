@@ -27,12 +27,12 @@ export function useRopeLoot(s,solid,notify){
  if(s.tether||ropeTarget(s)){cancelRopeLoot(s);return false;}
  if(s.lootRope){cancelRopeLoot(s);notify(s,'전리품에 건 올가미를 거뒀다.',1.4);return true;}
  const target=ropeLootTarget(s,solid);if(!target)return false;
- s.lootRope={id:target.id,scene:s.scene,from:{...s.p},at:target.at,start:s.clock,duration:.22+target.distance*.055};
+ s.lootRope={id:target.id,scene:s.scene,from:{...s.p},at:target.at,start:s.clock,castTime:.1,duration:.22+target.distance*.055};
  s.events.push({type:'throwRope',at:{...s.p},to:target.at,t:s.clock,hit:true,loot:target.id});return true;
 }
 export function ropeLootPosition(s,id,at,hero=s.p){
  const pull=s.lootRope;if(!pull||pull.id!==id||pull.scene!==s.scene)return at;
- const u=Math.max(0,Math.min(1,(s.clock-pull.start-.1)/(pull.duration-.1)));
+ const u=Math.max(0,Math.min(1,(s.clock-pull.start-pull.castTime)/(pull.duration-pull.castTime)));
  return {x:at.x+(hero.x-at.x)*u,y:at.y+(hero.y-at.y)*u};
 }
 export function advanceRopeLoot(s,map,solid,notify,hero=s.p){

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {fieldCues,dodgeBreath,blowCue} from '../worldtree-field-cues.js';
 import {scoreFor} from '../worldtree-score.js';
 import {SCENES} from '../worldtree-journey-world.js';
+import {loadCampaign,tick,use,equip} from '../worldtree-journey.js';
+import {cancelHook} from '../worldtree-rope-combat.js';
 
 test('the resolving note follows only the contact under the gold mark',()=>{
  const e={type:'foeHit',cause:'sword',at:{x:11,y:6},t:1.65};
@@ -15,6 +17,34 @@ test('the resolving note follows only the contact under the gold mark',()=>{
  assert.equal(blowCue(s,{...e,t:1.68,type:'foeDown'}),'defeat');
  assert.equal(blowCue(s,{...e,cause:'collision'}),'hit');
  assert.equal(blowCue(s,{...e,cause:'finisher',type:'foeDown'}),'finish');
+});
+
+test('rope tension follows the visible cast, including a dropped frame, a mute or an early release',()=>{
+ const owned=['staff','bow','sword','rope'];
+ for(const loot of [true,false])for(const mode of ['smooth','slow','silent','stop']){
+  const start=loot?{scene:'works',p:{x:10,y:3},face:'right',upgrades:['rope']}:
+   {scene:'reedgate',p:{x:8,y:11},face:'left'};
+  const s=loadCampaign({v:1,owned,intro:3,equipped:'rope',...start});
+  if(loot){
+   s.foes=[];s.cleared.add('yard');s.purse.drops.set('yard',{x:13,y:3});
+  }
+  for(let i=0;i<13;i++)tick(s,.025);
+  const cues=[],play=fieldCues({combat:()=>{},boss:()=>{},rope:k=>cues.push(k)});
+  assert.ok(use(s));
+  const pull=loot?s.lootRope:s.hook;
+  assert.ok(pull);
+  play(s,null,true);
+  tick(s,pull.castTime-.005);play(s,null,true);
+  assert.deepEqual(cues,[]);
+  if(mode==='stop'){
+   if(loot)assert.ok(equip(s,'sword'));
+   else cancelHook(s);
+   assert.ok(loot?pull.cancelled:!s.hook);
+  }
+  tick(s,mode==='slow'?.075:.005);play(s,null,mode!=='silent');
+  play(s,null,true);tick(s,.025);play(s,null,true);
+  assert.deepEqual(cues,mode==='smooth'||mode==='slow'?['tension']:[]);
+ }
 });
 
 test('only one soft lead per volley, no late alert after a mute, a pause or a missed wind-up',()=>{
