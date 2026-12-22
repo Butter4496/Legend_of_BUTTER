@@ -246,13 +246,13 @@ let s=trial?trialRun(trial):campaign;
 let shownPrimary;
 let selectedItem,hintDepth=0,hpShown=-1,maxShown=-1,lastWound=null,flaskShown,chargeShown=-1,lastRecovery=null,lastCrownRest=null;
 const art=createArtLibrary(new URLSearchParams(location.search).get('butter')??'G'),fieldStage=cv.parentElement,arrival=$('arrival');
-const speech=speechBubbles($('speech'),cv,[...document.querySelectorAll('.hud,.start,.pad,.thumb,#previousGear,#inspect,#bossStatus')],art);
+const speech=speechBubbles($('speech'),cv,[...document.querySelectorAll('.hud,.start,.pad,.thumb,#previousGear,#inspect,#bossStatus,#cheerInvite')],art);
 const toolNames={staff:'등불',bow:'활',sword:'검',rope:'밧줄',shroud:'수의',crown:'왕관'};
 const hud=document.querySelector('.hud');
 const controlLabels=()=>document.body.dataset.inputDevice==='gamepad'?{Z:'A',X:'X',V:'LT',E:'B'}:document.body.dataset.inputDevice==='keyboard'?null:coarseInput.matches?{Z:'공격',X:toolNames[relicUseTool(s)]??'도구',V:bowMovesSlab(s)?'돌판 밀기':'돌진',E:'조사'}:null;
 const practiceLinks=linkPanel($,rehearse,controlLabels,!!linkTrial(requestedTrial),art);
 practiceLinks.select(trial,campaign);
-const notices=fieldNotices($('fieldNotice'),(canvas,id)=>icon(canvas,art,id),cv,[...document.querySelectorAll('.hud,.start,.pad,.thumb,#previousGear,#inspect,#bossStatus')],$('speechLayer'),()=>controlLabels()?.V??'V',controlLabels);
+const notices=fieldNotices($('fieldNotice'),(canvas,id)=>icon(canvas,art,id),cv,[...document.querySelectorAll('.hud,.start,.pad,.thumb,#previousGear,#inspect,#bossStatus,#cheerInvite')],$('speechLayer'),()=>controlLabels()?.V??'V',controlLabels);
 let requestId=0,failed=false,arrivalTimer,restoreNotebook=false;
 let draw,last=0,saved=-1,savedClock=0,equipment,lastGear,tabIndex=0,ready=false,padIndex=null,padId='',nextPadProbe=0,buttons=[],padFace=null,neutral=true;
 const motionSetting=matchMedia('(prefers-reduced-motion: reduce)');
@@ -613,7 +613,9 @@ function refresh(){
   const dungeon=campaignDungeons.find(([id,d])=>d.source[0]===s.scene&&d.source[1]===o.kind&&!has(s,id));
   if(s.dungeons&&dungeon&&(['bowShelf','ifrit','belita'].includes(o.kind)||o.kind==='veroo'&&s.veil.hemmed||o.kind==='royalErpin'&&s.calm>=1))label=dungeon[1].title+' 들어가기';
   reflect(inspect.querySelector('span'),'textContent',label);
-  reflect(inspect.querySelector('kbd'),'textContent',controlLabels()?.E??'E');
+  const key=controlLabels()?.E??'E';
+  reflect(inspect.querySelector('kbd'),'textContent',key);
+  if(inspect.getAttribute('aria-label')!==key+' '+label)inspect.setAttribute('aria-label',key+' '+label);
  }
  for(const id of ['use','thumbUse'])reflect($(id),'hidden',!tool);
  reflect($('swap'),'hidden',s.owned.length<2);
@@ -695,6 +697,7 @@ function refresh(){
  const paused=book.open||intro.open||quick.isOpen()||pantry.isOpen()||!ready;
  const fighting=bossWhisperId(s),voice=practiceLinks.lesson?null:whispers(s,paused),spoken=speechLine(text);
  const dialogue=spoken?text:voice?.text??'';
+ cast.greeting(s,spoken,!!trial||!!restartPractice);
  // The saved tile is already the refuge while the sprite is in the air.
  const returning=eyeReturnTiming(s);
  // Timed drills own the feedback line. Skip measuring and placing a second
@@ -722,6 +725,14 @@ function selectTab(i,focus=false){
  }
  if(focus)tabs[tabIndex].focus();
 }
+function visitHelper(){
+ if($('cheerInvite').hidden||!ready||book.open||intro.open||pantry.isOpen()||quick.isOpen()||travel.active)return;
+ journal();
+ if(!book.open)return;
+ selectTab(tabs.findIndex(b=>b.getAttribute('aria-controls')==='cast'),true);
+ cast.acceptInvite();
+}
+$('cheerInvite').onclick=visitHelper;
 function moveBookFocus(direction){
  const active=document.activeElement,items=[...book.querySelectorAll('button:not(:disabled),select:not(:disabled),summary,a')].filter(el=>el.offsetWidth);
  const index=items.indexOf(active);
@@ -1064,6 +1075,7 @@ addEventListener('keydown',e=>{
  }
  if(e.target instanceof HTMLButtonElement&&e.target.closest('main')&&['Enter','Space','NumpadEnter'].includes(code))return;
  if(aim.keyboard(e,arrows)||practiceLinks.keyboard(e))return;
+ if(code==='KeyG'&&!e.repeat&&!$('cheerInvite').hidden){e.preventDefault();visitHelper();return;}
  if(code==='Tab'&&!e.shiftKey&&s.owned.length>1&&(e.target===cv||e.target===document.body)){e.preventDefault();if(!e.repeat)quick.open();return;}
  if(arrows[code]){e.preventDefault();if(!e.repeat)begin(code,arrows[code]);return;}
  if(['Enter','NumpadEnter','Escape','KeyM'].includes(code)){e.preventDefault();if(!e.repeat)journal();return;}
@@ -1172,6 +1184,8 @@ function pollPad(time){
    }
   }
   else if(pressed(0)&&book.contains(document.activeElement)&&!maps.confirmSupply())document.activeElement.click();
+ }else if(pressed(8)&&!$('cheerInvite').hidden){
+  visitHelper();
  }else if(pressed(1)&&practiceLinks.canLeave){
   // Cancelling an aimed shot must never fire on release or exit the drill.
   if(aim.active)aim.reset();else $('linkBack').click();

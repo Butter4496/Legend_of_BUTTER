@@ -152,6 +152,27 @@ async function navigate(browser,device,save,early){
   assert.deepEqual(await read(),before);
  });
 }
+async function padVisit(browser,lake){
+ await check(browser,'pad',{...lake,p:{x:19,y:10}},async({page,read})=>{
+  const key=async i=>{
+   for(const down of [true,false]){
+    await page.evaluate(([i,d])=>{navigator.getGamepads()[0].buttons[i].pressed=d;},[i,down]);
+    await page.clock.fastForward(50);
+   }
+  };
+  const invite=page.locator('#cheerInvite');
+  assert.ok(await invite.isHidden());
+  await key(1);await page.clock.fastForward(80);
+  assert.ok(await invite.isVisible());
+  const before=await read();assert.equal(before.spirit,undefined);
+  await key(8);
+  assert.equal(await page.locator('#cheerList :focus').getAttribute('data-spirit'),'naia');
+  assert.deepEqual(await read(),before);
+  await key(0);await key(1);await key(1);
+  assert.deepEqual(await read(),{...before,spirit:'naia'});
+  assert.ok(await invite.isHidden());assert.ok(await page.locator('#book').isHidden());
+ });
+}
 async function orchard(browser,device,save){
  await check(browser,device,save,async({page,read,press,until})=>{
   const snapshot=await read(),url=page.url(),board=page.locator('#linkDrill');
@@ -212,6 +233,7 @@ async function real(browser,device,id,checkpoint){
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});
  try{
   for(const device of (process.env.G397_DEVICES||'short,keyboard,phone,pad').split(',')){
+   if(device==='pad'&&checkpoints?.lake)await padVisit(browser,checkpoints.lake);
    if(device==='keyboard'||device==='pad'){
     await navigate(browser,device,checkpoints?Object.values(checkpoints).at(-1):{...home,earth:{met:true}},false);
     if(checkpoints?.naia)await navigate(browser,device,checkpoints.naia,true);

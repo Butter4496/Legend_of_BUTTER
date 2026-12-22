@@ -11,13 +11,13 @@
 <link rel="stylesheet" href="worldtree-polish373.css?v=polish373">
 <link rel="stylesheet" href="worldtree-speaker-portrait.css?v=talk397">
 <link rel="stylesheet" href="worldtree-action.css?v=aim390">
-<link rel="stylesheet" href="worldtree-field.css?v=gift397">
+<link rel="stylesheet" href="worldtree-field.css?v=read397">
 <link rel="stylesheet" href="worldtree-touch.css?v=swipe397">
 <link rel="stylesheet" href="worldtree-charms.css?v=bag390">
 <link rel="stylesheet" href="worldtree-letter.css?v=letter390">
 <link rel="stylesheet" href="worldtree-watch.css?v=watch390">
 <link rel="stylesheet" href="worldtree-gauntlet.css?v=duels390">
-<link rel="stylesheet" href="worldtree-cast-book.css?v=try397">
+<link rel="stylesheet" href="worldtree-cast-book.css?v=visit397">
 <script type="importmap">
 {"imports":{
  "./worldtree-acorn.js?v=rally393":"./worldtree-acorn.js?v=cast396",
@@ -142,7 +142,7 @@
  "./worldtree-journey-trails.js?v=gather341":"./worldtree-journey-trails.js?v=silt367",
  "./worldtree-waymark-art.js?v=vault360":"./worldtree-waymark-art.js?v=journal367",
  "./worldtree-mine.js?v=gather341":"./worldtree-mine.js?v=ink368",
- "./worldtree-journey-art.js?v=vault360":"./worldtree-journey-art.js?v=orchard397",
+ "./worldtree-journey-art.js?v=vault360":"./worldtree-journey-art.js?v=read397",
  "./worldtree-foe-hurt.js?v=combat201":"./worldtree-foe-hurt.js?v=ink368",
  "./worldtree-impact-art.js?v=weave339":"./worldtree-impact-art.js?v=synergy392",
  "./worldtree-river-art.js?v=bounce356":"./worldtree-river-art.js?v=field387",
@@ -157,7 +157,7 @@
  "./worldtree-relic-dungeons.js?v=vault360":"./worldtree-relic-dungeons.js?v=cast396",
  "./worldtree-landmark-art.js?v=gather341":"./worldtree-landmark-art.js?v=ink368",
  "./worldtree-art-library.js?v=carry358":"./worldtree-art-library.js?v=faces396",
- "./worldtree-cast-book.js?v=cast396":"./worldtree-cast-book.js?v=pad397",
+ "./worldtree-cast-book.js?v=cast396":"./worldtree-cast-book.js?v=visit397",
  "./worldtree-journey-scenery.js?v=gather341":"./worldtree-journey-scenery.js?v=cast383",
  "./worldtree-roots-art.js?v=bounce356":"./worldtree-roots-art.js?v=cast396",
  "./worldtree-trail-art.js?v=gather341":"./worldtree-trail-art.js?v=polish373",
@@ -178,13 +178,13 @@
  "./worldtree-screen-travel.js?v=passage359":"./worldtree-screen-travel.js?v=crossing390",
  "./worldtree-tree-layout.js?v=lane336":"./worldtree-tree-layout.js?v=polish373",
  "./worldtree-strata.js?v=petal334":"./worldtree-strata.js?v=polish373",
- "./worldtree-field-notices.js?v=bag390":"./worldtree-field-notices.js?v=gift397",
+ "./worldtree-field-notices.js?v=bag390":"./worldtree-field-notices.js?v=read397",
  "./worldtree-speech.js?v=shed342":"./worldtree-speech.js?v=paint397",
  "./worldtree-boss-whispers.js?v=weave339":"./worldtree-boss-whispers.js?v=cast396",
  "./worldtree-cave.js?v=dungeons293":"./worldtree-cave.js?v=spirits397"
 }}
 </script>
-<script type="module" src="worldtree-journey-ui.js?v=pad397"></script>
+<script type="module" src="worldtree-journey-ui.js?v=visit397"></script>
 </head>
 <body>
 <main aria-label="버터와 여섯 보물" aria-busy="true">
@@ -197,6 +197,7 @@
 </div>
 <div id="bossStatus" role="status" aria-label="프론티어 우로스" hidden><span>프론티어 우로스</span><div class="bossHealth" role="meter" aria-label="보스 체력" aria-valuemin="0" hidden><i></i></div></div>
 <button id="journal" class="start" aria-label="START 메뉴 열기">START<canvas id="bagPin" width="80" height="80" aria-hidden="true" hidden></canvas></button>
+<button type="button" id="cheerInvite" hidden aria-controls="cheers" aria-keyshortcuts="G"><span aria-hidden="true"></span>응원</button>
 <div id="spiritNote" role="status" hidden><canvas id="spiritFace" width="80" height="80" aria-hidden="true"></canvas><span id="spiritResult"></span></div>
 <div id="linkDrill" role="region" aria-label="보물 연계 연습" hidden>
  <div class="linkRead">

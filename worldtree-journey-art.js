@@ -489,7 +489,14 @@ export function renderer(canvas,art){
     const r=document.querySelector(selector)?.getBoundingClientRect();
     return r&&r.width&&r.height?{left:r.left-origin.left,right:r.right-origin.left,top:r.top-origin.top,bottom:r.bottom-origin.top,width:r.width}:null;
    };
-   frameSpace=unobstructedFrame(w,h,{hud:rect('.hud'),start:rect('.start'),pad:rect('.pad'),thumb:rect('.thumb')});
+   const hud=rect('.hud'),start=rect('.start');
+   // A transient reading layout can move the controls to the left thumb.
+   // Rotating while reading must still frame the room from the resting HUD.
+   if(touch&&hud&&start&&!course&&!isArena(m)){
+    const height=parseFloat(getComputedStyle(document.querySelector('.hud')).getPropertyValue('--field-header-height'));
+    if(height>0){hud.top=start.top;hud.bottom=start.top+height;}
+   }
+   frameSpace=unobstructedFrame(w,h,{hud,start,pad:rect('.pad'),thumb:rect('.thumb')});
    if(course){
     frameSpace.score=rect('#linkDrill');
     frameSpace.swap=rect('#previousGear');

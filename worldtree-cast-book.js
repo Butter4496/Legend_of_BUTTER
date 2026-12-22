@@ -119,14 +119,14 @@ function drawFace(canvas,id,s,art){
 export function castBook($,art,onChange,beginLesson){
  const row=$('castNames'),page=$('cast');
  const open=$('cheerOpen'),sheet=$('cheers'),cards=$('cheerList'),practiceButton=$('cheerTry');
- const spiritIds=Object.keys(spirits);
- let active,ids,run,hold;
- const face=(el,id)=>{
-  const canvas=document.createElement('canvas');canvas.width=canvas.height=144;
+ const spiritIds=spiritTrials.map(l=>l.spirit);
+ let active,ids,run,hold,offered;
+ const face=(el,id,scene=run,size=144)=>{
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=size;
   canvas.setAttribute('aria-hidden','true');
   function paint(){
    if(!el.isConnected||el.dataset.actor!==id)return;
-   if(drawFace(canvas,id,run,art))el.replaceChildren(canvas);
+   if(drawFace(canvas,id,scene,art))el.replaceChildren(canvas);
   }
   el.dataset.actor=id;el.textContent=name(id)[0];
   const key=sheetFor(id);
@@ -138,7 +138,8 @@ export function castBook($,art,onChange,beginLesson){
  function lesson(){
   if(open.hidden||run.watch||run.gauntlet)return;
   const group=run.owned.includes('sword')?spiritTrials:orchardTrials;
-  return group.find(l=>(!run.spirit||run.spirit===l.spirit)&&run.owned.includes(l.tool)&&metSpirit(run,l.spirit));
+  const id=offered??run.spirit;
+  return group.find(l=>(!id||id===l.spirit)&&run.owned.includes(l.tool)&&metSpirit(run,l.spirit));
  }
  practiceButton.onclick=()=>{
   if(page.hidden||sheet.hidden||practiceButton.hidden)return;
@@ -152,13 +153,16 @@ export function castBook($,art,onChange,beginLesson){
   open.dataset.spirit=id??'';
   open.setAttribute('aria-label',id?spirits[id].name+' 응원 중 · 정령 바꾸기':'정령에게 응원 부탁하기');
   const status=$('cheerStatus'),trial=lesson();
-  status.textContent=id?spirits[id].name+' 응원 중':'한 명에게 응원을 부탁해요';
-  if(id){
+  status.textContent=id?name(id)+' 응원 중':offered?name(offered)+'의 응원':'한 명에게 응원을 부탁해요';
+  if(id||offered){
    const hint=document.createElement('span');
-   hint.textContent='다시 누르면 해제';status.append(hint);
+   hint.textContent=id?'다시 누르면 해제':'카드를 눌러 부탁해요';status.append(hint);
   }
   practiceButton.hidden=!trial;
-  if(trial)practiceButton.setAttribute('aria-label',spirits[trial.spirit].name+' 응원 연습');
+  if(trial){
+   practiceButton.textContent=offered?name(trial.spirit)+' 연습 ›':'연습 ›';
+   practiceButton.setAttribute('aria-label',name(trial.spirit)+' 응원 연습');
+  }
   for(const b of cards.children)b.setAttribute('aria-pressed',String(id===b.dataset.spirit));
  }
  function flip(show){
@@ -166,12 +170,16 @@ export function castBook($,art,onChange,beginLesson){
   sheet.hidden=!show;
   page.scrollTop=0;
  }
- open.onclick=()=>{
+ function showHelpers(id){
   if(open.hidden||page.hidden)return;
+  offered=id;
+  markCompanion();
   flip(true);
-  const target=cards.querySelector('[aria-pressed=true]')??cards.querySelector('[data-spirit="'+active+'"]');
+  const target=cards.querySelector('[data-spirit="'+(id??run.spirit??lesson()?.spirit??active)+'"]');
+  for(const b of cards.children)b.toggleAttribute('data-guest',b.dataset.spirit===id);
   (target??cards.firstElementChild)?.focus({preventScroll:true});
- };
+ }
+ open.onclick=()=>showHelpers();
  function back(){
   if(page.hidden||sheet.hidden)return false;
   flip(false);select(run.spirit??active);open.focus({preventScroll:true});
@@ -179,6 +187,7 @@ export function castBook($,art,onChange,beginLesson){
  }
  $('cheerBack').onclick=back;
  function helpers(practice){
+  offered=null;
   const ids=practice||run.watch||run.gauntlet?[]:spiritIds.filter(id=>metSpirit(run,id));
   open.hidden=!ids.length;
   cards.replaceChildren(...ids.map(id=>{
@@ -189,6 +198,8 @@ export function castBook($,art,onChange,beginLesson){
    label.append(skill);b.append(icon,label,effect);
    b.onclick=()=>{
     if(sheet.hidden||page.hidden||!b.isConnected||!chooseSpirit(run,run.spirit===id?null:id))return;
+    offered=null;invitation=null;
+    for(const other of cards.children)other.removeAttribute('data-guest');
     markCompanion();onChange(run.spirit);
    };
    return b;
@@ -259,6 +270,44 @@ export function castBook($,art,onChange,beginLesson){
   e.stopPropagation();e.preventDefault();
   if(n)turn(n);else select(e.key==='Home'?ids[0]:ids.at(-1),true);
  };
+ // A visit offers a shortcut, never an automatic choice. Keep the invitation
+ // off the stick, dismiss it on departure, and never replay it from a save.
+ const invite=$('cheerInvite');
+ let invitation=null,lastState,lastNotice;
+ function greeting(s,spoken,practice){
+  if(practice){
+   invitation=null;
+   if(!invite.hidden)invite.hidden=true;
+   return;
+  }
+  if(lastState!==s||lastNotice!==s.notice){
+   lastState=s;lastNotice=s.notice;invitation=null;
+   if(!s.watch&&!s.gauntlet&&!s.uros?.hp&&!s.relicBoss?.hp){
+    const sword=s.events.findLast(e=>e.type==='acquire'&&e.id==='sword'&&!e.stowed);
+    const id=sword?'ifrit':spoken&&spiritIds.find(key=>name(key)===spoken.name);
+    if(id&&id!==s.spirit&&metSpirit(s,id)){
+     const start=s.clock+(sword ? .85 : 0);
+     invitation={id,scene:s.scene,x:s.p.x,y:s.p.y,start};
+    }
+   }
+  }
+  if(invitation&&(s.scene!==invitation.scene||s.p.x!==invitation.x||s.p.y!==invitation.y||
+     s.clock-invitation.start>6||s.spirit===invitation.id||s.hp<=0))invitation=null;
+  const id=invitation&&s.clock>=invitation.start&&note.hidden?invitation.id:null;
+  if(!id){if(!invite.hidden)invite.hidden=true;return;}
+  if(invite.dataset.spirit!==id){
+   invite.dataset.spirit=id;
+   invite.setAttribute('aria-label',name(id)+' 응원 살펴보기');
+   face(invite.firstElementChild,id,s,60);
+  }
+  if(invite.hidden)invite.hidden=false;
+ }
+ function acceptInvite(){
+  if(!invitation||invite.hidden)return;
+  const id=invitation.id;
+  invitation=null;invite.hidden=true;
+  showHelpers(id);
+ }
  const note=$('spiritNote'),portrait=$('spiritFace');
  const result={burn:'피해 +1',heal:'체력 +1',guard:'방패',block:'막았다!'};
  let shown='';
@@ -280,7 +329,7 @@ export function castBook($,art,onChange,beginLesson){
   paint();
   if(portrait.hidden)art.ensurePortrait('npcs').then(ok=>{if(ok)paint();});
  }
- return {turn,vertical,back,field,bookmark(s,practice){
+ return {turn,vertical,back,field,greeting,acceptInvite,bookmark(s,practice){
   const tab=document.querySelector('[aria-controls=cast]');
   const available=!practice&&!s.watch&&!s.gauntlet&&spiritIds.some(id=>metSpirit(s,id));
   tab.toggleAttribute('data-help',available);

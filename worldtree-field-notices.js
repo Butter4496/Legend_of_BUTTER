@@ -94,6 +94,8 @@ export function noticeControlLabels(note,labels){
 export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,quickBowHint=()=>null,controlLabels=()=>null){
  const title=element.querySelector('[data-notice-title]'),body=element.querySelector('[data-notice-body]'),key=element.querySelector('kbd'),detail=element.querySelector('[data-notice-detail]'),picture=element.querySelector('canvas');
  const compactFeedback=typeof matchMedia==='function'?matchMedia('(any-pointer:coarse) and (max-height:480px) and (min-aspect-ratio:3/2), (any-pointer:coarse) and (max-height:400px) and (orientation:landscape)'):null;
+ // A very short touch window only has a two-line strip above the handoff.
+ const smallHandoff=typeof matchMedia==='function'?matchMedia('(any-pointer:coarse) and (max-width:469px) and (max-height:400px)'):null;
  let controlsKey;
  let state,record,gift,seenGift,last='',pictureId,dirty=true,resetWidth=true,layout,previous=null,retry=0,activeGift=false,rebound=null,lastReturn=-Infinity;
  if(field){
@@ -139,8 +141,9 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
    const item=relic(gift.id),hint=treasureActions[gift.id];
    const primary=gift.id==='staff'||gift.id==='sword'&&s.dungeons;
    const key=primary?'Z':(gift.id==='bow'&&quickBowHint())||'X';
-   note={kind:'treasure',icon:gift.id,title:(compactFeedback?.matches?item.short:item.name)+' 획득',
-    key,body:hint.action,detail:hint.detail};
+   const handoff=gift.id==='staff'&&smallHandoff?.matches;
+   note={kind:'treasure',icon:gift.id,title:(handoff||compactFeedback?.matches?item.short:item.name)+' 획득',
+    key,body:handoff?'휘두르기':hint.action,detail:hint.detail};
    activeGift=true;
   }
   const upgrade=s.events.findLast(e=>e.type==='treasureUpgrade'&&s.clock-e.t<5);

@@ -15,7 +15,9 @@ function beforeGift(id){
  return {...after,owned:before.owned,equipped:before.equipped,previous:before.previous,
   lanternOn:before.lanternOn,dungeons:{...after.dungeons,earned:before.dungeons.earned}};
 }
-const screens={small:[320,568],phone:[390,844],short:[568,320],keyboard:[952,652]};
+const screens={small:[320,568],phone:[390,844],short:[568,320],keyboard:[952,652],
+ compact:[644,297],narrow:[511,360],wide:[844,390],
+ square:[320,320],slice:[420,370],window:[320,480]};
 const campaign=new URL('worldtree.html?butter=G',process.argv[2]);
 async function run(browser,device){
  const [width,height]=screens[device],mobile=device!=='keyboard';
@@ -60,30 +62,71 @@ async function run(browser,device){
   };
   const separate=(a,b)=>assert.ok(a.x+a.width<=b.x+1||b.x+b.width<=a.x+1||
    a.y+a.height<=b.y+1||b.y+b.height<=a.y+1,device+' '+JSON.stringify([a,b]));
+  async function invitation(id,box){
+   const before=await read(),button=await area('#cheerInvite');
+   assert.ok(button.width>=44&&button.height>=44);
+   separate(button,box);
+   for(const el of await page.locator('#journal,#previousGear,.thumb button,#inspect').all()){
+    if(await el.isVisible())separate(button,await el.boundingBox());
+   }
+   assert.equal(await page.locator('#cheerInvite').getAttribute('data-spirit'),id);
+   if(mobile)await tap('#cheerInvite');else await page.keyboard.press('g');
+   await step(120);
+   assert.equal(await page.locator('#cheerList :focus').getAttribute('data-spirit'),id);
+   assert.deepEqual(await read(),before,'seeing a helper is not a choice');
+   await tap('#cheerTry');await loaded();
+   assert.equal(await page.locator('#linkDrill').getAttribute('data-link'),
+    id==='ifrit'?'chain-help-ifrit':'chain-orchard-'+id);
+   assert.deepEqual(await read(),before);
+   await tap('#linkBack');await loaded();
+   assert.ok(await page.locator('#cheerInvite').isHidden(),'do not reopen an accepted invitation');
+   assert.deepEqual(await read(),before,'a guest must not displace the chosen spirit');
+  }
   for(const id of tools){
-   await meet(beforeGift(id));await step(2240);
+   // In split screen, the staff handoff has the only unoccupied strip
+   // until the speaker starts. Check each of the two beats in order.
+   const staged=id==='staff'&&width<470&&height<=540;
+   await meet(beforeGift(id));await step(staged?1120:2240);
    const save=await read(),card=page.locator('#fieldNotice');
    assert.equal(save.owned.at(-1),id);
    assert.equal(await card.getAttribute('data-icon'),id);
    assert.equal(await card.getAttribute('data-fit'),'true',device+' '+id);
    const rect=await area('#fieldNotice'),text=await card.innerText();
    assert.match(text,/획득/);assert.doesNotMatch(text,/공격로/);
+   if(id==='sword')await invitation('ifrit',rect);
+   else assert.ok(await page.locator('#cheerInvite').isHidden());
    if(id==='staff'){
+    if(staged){
+     assert.ok(await page.locator('#speech').isHidden());
+     assert.match(text,/등불/);
+     await step(1120);
+    }
     const speech=await area('#speech');
-    separate(speech,rect);
+    if(await card.isVisible())separate(speech,await area('#fieldNotice'));
+    for(const el of await page.locator('.hud,#journal,#inspect,.pad,.thumb').all()){
+     if(await el.isVisible())separate(speech,await el.boundingBox());
+    }
     if(device==='small'){
      assert.ok(speech.y+speech.height<=169,'leave the speaker visible');
      assert.ok(rect.y>=280,'do not cover Butter');
     }
    }
   }
+  for(const id of ['naia','gabia']){
+   await meet(id==='naia'?{...saves.lake,p:{x:19,y:10}}:{...saves.gabia,p:{x:5,y:11},spirit:'naia'});
+   await step(400);
+   const speech=await area('#speech');
+   if(device==='small')assert.ok(speech.y+speech.height<=188,'leave the speaker and Butter visible');
+   if(id==='gabia')assert.equal((await read()).spirit,'naia');
+   await invitation(id,speech);
+  }
   assert.deepEqual(errors,[]);
-  console.log(device,'six real pickups, readable cards, first conversation');
+  console.log(device,'six real pickups, readable cards, first conversations and three guest trials');
  }finally{await page.close();}
 }
 (async()=>{
  const browser=await (process.env.WK?webkit:chromium).launch({executablePath:process.env.WK?webkit.executablePath():process.env.CHROMIUM_EXECUTABLE});
  try{
-  for(const device of (process.env.G397_DEVICES||'small,short,phone,keyboard').split(','))await run(browser,device);
+  for(const device of (process.env.G397_DEVICES||'small,short,phone,keyboard,square,compact').split(','))await run(browser,device);
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
