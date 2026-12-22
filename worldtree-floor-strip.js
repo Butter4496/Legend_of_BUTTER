@@ -1,5 +1,11 @@
 import {frameLight} from './worldtree-camera.js?v=lane336';
 
+// Spend the bytes left by the current room, not a fixed fraction of the
+// total. An oversized display can reuse part of a native-size view too.
+export function floorWidth(width,height,bytes){
+ return height>0?Math.max(0,Math.min(width,Math.floor(bytes/(4*height)))):0;
+}
+
 // Prepare only the stationary floor when standing at a mirror. Cover the
 // possible camera travel to each pane, without drawing or aiming a ray.
 // Coordinates and crop offsets are in integer backing pixels.
@@ -25,7 +31,7 @@ export function lightStrip(previous,view,space,panes,budget,active){
  if(width===full&&height===h)return null;
  // A wide pair of opposed sockets at high DPR can exceed the room budget.
  // Keep the common middle. Repaint only the thin edge that scrolls past it.
- const w=Math.min(full,Math.floor(budget/(4*h)));
+ const w=floorWidth(full,h,budget);
  if(w<width||w<full&&w-width<tile)return null;
  const leftGap=w===full?0:Math.round((full-w)*west/(west+east));
  return {...view,w,h,tx:tx+west-leftGap,ty:ty+north,leftGap,rightGap:full-w-leftGap};

@@ -5,8 +5,23 @@ import {SCENES} from '../worldtree-journey-world.js';
 import {butterBounds} from '../worldtree-actor-density.js';
 import {WINDOWS} from '../worldtree-crown.js';
 import {CROWN_TRIAL} from '../worldtree-secret-fields.js';
-import {lightStrip} from '../worldtree-floor-strip.js';
+import {floorWidth,lightStrip} from '../worldtree-floor-strip.js';
 import {WORLD_CACHE_BUDGET} from '../worldtree-render-density.js';
+
+test('stationary camera retains every whole native column that fits beside the room',()=>{
+ for(const size of [1600*1088*4,800*544*4]){
+  const free=WORLD_CACHE_BUDGET-size;
+  for(const [w,h] of [[2280,1456],[1290,2796],[2796,1290],[2560,1600],[3024,1964],[3344,1881]]){
+   const kept=floorWidth(w,h,free);
+   assert.ok(kept>0&&kept<=w);
+   assert.ok(kept*h*4+size<=WORLD_CACHE_BUDGET);
+   assert.ok(kept===w||(kept+1)*h*4>free);
+   if(w*h<=4096000)assert.equal(kept,w);
+  }
+ }
+ assert.equal(floorWidth(2000,0,4096),0);
+ assert.equal(floorWidth(2000,1500,5999),0);
+});
 
 test('only a real outgoing ray or a just-lit pane can influence the view',()=>{
  const s={scene:'palaceGarden',events:[],focus:true,clock:3,ray:{x:17,y:9,turned:false}};

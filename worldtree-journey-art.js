@@ -96,7 +96,7 @@ import {foePosition,prizeFor,slingOpening} from './worldtree-journey-combat.js?v
 import {screenDensity,worldSurface,uiSurface,WORLD_CACHE_BUDGET} from './worldtree-render-density.js?v=quality314';
 import {CROWN_TRIAL} from './worldtree-secret-fields.js?v=secrets313';
 import {GLASS_RAIL} from './worldtree-glass.js?v=reflect247';
-import {lightStrip} from './worldtree-floor-strip.js?v=ink368';
+import {floorWidth,lightStrip} from './worldtree-floor-strip.js?v=ink368';
 
 import {netiFloor,netiDoor,netiProp} from './worldtree-neti-art.js?v=gather341';
 import {mineFloor,mineUnderlay,machineProp} from './worldtree-mine-art.js?v=gather341';
@@ -487,13 +487,14 @@ export function renderer(canvas,art){
  }
  function steadyView(key,width,height){
   if(lastView!==key){lastView=key;if(!strip)return null;}
-  if(!width||!height||!strip&&width*height*4>WORLD_CACHE_BUDGET/2)return null;
+  if(!width||!height)return null;
   if(!still){
    still=document.createElement('canvas');
    still.addEventListener('contextrestored',()=>{paintedView=null;});
   }
   if(still.width!==width||still.height!==height){
-   still.width=width;still.height=height;paintedView=null;trimRooms();
+   // Avoid a full square allocation while rotating a tall phone.
+   still.height=0;still.width=width;still.height=height;paintedView=null;trimRooms();
   }
   const context=still.getContext('2d',{alpha:false});
   return context?.isContextLost?.()?null:context;
@@ -559,16 +560,17 @@ export function renderer(canvas,art){
   const kick=bossCameraKick(s,quiet),offsetX=-Math.round(left*tile*dpr)/dpr+kick.x,offsetY=-Math.round(top*tile*dpr)/dpr+kick.y;
   const scale=tile*dpr/T,tx=offsetX*dpr,ty=offsetY*dpr;
   const mirror=window??(s.scene==='secretCrown'?CROWN_TRIAL:null);
+  const available=WORLD_CACHE_BUDGET-ground.width*ground.height*4;
   if(light&&mirror&&same(p,mirror.inlay)){
    const panes=mirror.sockets??(mirror===WINDOWS.palaceGarden?[mirror.socket,GLASS_RAIL.leaf]:[mirror.socket]);
    // Rotation can reset the lens in mid-pan. Let it come to rest before
    // reserving a new strip, including the ease back after the last light.
    const settled=draw.view?.tile===tile&&draw.view.offsetX===offsetX&&draw.view.offsetY===offsetY;
    strip=lightStrip(strip,{width:canvas.width,height:canvas.height,scale,tx,ty,dpr},frameSpace,panes,
-    WORLD_CACHE_BUDGET-ground.width*ground.height*4,!settled||light.length>0);
+    available,!settled||light.length>0);
   }else strip=null;
   const key=strip??[canvas.width,canvas.height,scale,tx,ty,left,top,viewW,viewH].join(',');
-  const buffer=steadyView(key,strip?.w??canvas.width,strip?.h??canvas.height);
+  const buffer=steadyView(key,strip?.w??floorWidth(canvas.width,canvas.height,available),strip?.h??canvas.height);
   if(!buffer)paintFloor(c,m,scale,tx,ty,left,top,viewW,viewH);
   else{
    if(key!==paintedView){
