@@ -629,6 +629,12 @@ export function pressDirection(s,face,source){
   if(s.buffer?.dash)return false;
   s.turn={face,source,hook:true};return true;
  }
+ if(ridingShelf(s)){
+  // At the end of the eased lift the deck already looks level. Keep just
+  // the last tap for one normal, collision-checked step after it moors.
+  if(s.ferryTrip.since+FERRY.time-s.clock>WALK_SECONDS+1e-8)return false;
+  s.turn={face,source};return true;
+ }
  if(s.melee?.weapon==='sword'&&!s.melee.hit){s.turn={face,source};return true;}
  if(onSlab(s)&&!s.glide&&s.face===face)s.slabTurnUntil=0;
  if(!s.motion&&!s.finisher&&!s.dashLeft)return walk(s,face);
@@ -1853,7 +1859,7 @@ export function tick(s,elapsed,held=null,repeat=false,sustain=false){
     if(!startStep(s,s.dashFace,true)&&(s.buffer?.rush||s.buffer?.reel)){s.dashLeft=0;continue;}
    }
    const planting=s.melee&&!s.melee.hit&&(s.melee.weapon==='sword'||s.turn?.hook&&s.melee.hookStrike);
-   if(!s.motion&&!planting){
+   if(!s.motion&&!planting&&!ridingShelf(s)){
     const step=s.turn,direction=step?.face??held;s.turn=null;
     if(direction)startStep(s,direction);
     if(step?.hook&&sustain&&!held&&

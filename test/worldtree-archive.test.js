@@ -2,7 +2,7 @@ import test from 'node:test';
 import {contactSword} from './helpers/worldtree-contact.js';
 import assert from 'node:assert/strict';
 import {SENTRY} from '../worldtree-sentry.js';
-import {game,progress,walk,tick,use,interact,shoot,nearby,blocked,exitLocked} from '../worldtree-journey.js';
+import {game,progress,walk,pressDirection,tick,use,interact,shoot,nearby,blocked,exitLocked} from '../worldtree-journey.js';
 import {SCENES} from '../worldtree-journey-world.js';
 import {CLASPS,PRESS_DIE,FERRY,fanX,archiveLead} from '../worldtree-archive.js';
 import {nearbyToolMark} from '../worldtree-landmark-art.js';
@@ -47,6 +47,24 @@ test('a missed shot leaves the shelf still; a bank can recall it without a stran
  wait(s,1.3);assert.equal(s.archive.high,true);assert.deepEqual(s.p,{x:12,y:6});
  s=run('rainStacks',{x:8,y:12},{archive:progress(s).archive});interact(s);wait(s,1.4);
  assert.equal(s.archive.high,false);assert.deepEqual(s.p,{x:8,y:12});assert.equal(FERRY.bell.x,12);
+});
+test('the last tap on a settling shelf becomes one ordinary step at the new dock',()=>{
+ for(const high of [false,true])for(const face of ['left','right',high?'up':'down']){
+  const from={x:12,y:high?FERRY.high:FERRY.low},s=run('rainStacks',from,{archive:{high}});
+  assert.ok(shoot(s));wait(s,.6);
+  const {since,to}=s.ferryTrip;
+  wait(s,since+FERRY.time-s.clock-.155);
+  assert.equal(pressDirection(s,'left',0),false);
+  wait(s,.035);assert.ok(pressDirection(s,'right',0));assert.ok(pressDirection(s,face,0));
+  wait(s,.09);assert.equal(s.turn.source,0);
+  assert.equal(s.motion,null);assert.deepEqual(s.p,from);
+  const loaded=game(progress(s));wait(loaded,.6);
+  assert.deepEqual(loaded.p,from);assert.ok(!loaded.ferryTrip&&!loaded.turn);
+  wait(s,.5);
+  // Water in either direction and a wall east of the lower bank still win.
+  assert.deepEqual(s.p,{x:face==='left'?11:face==='right'&&!high?13:12,y:to});
+  assert.equal(s.face,face);assert.ok(!s.motion&&!s.turn);
+ }
 });
 test('the hanging plate tracks until the brackets lock; stepping away prints the cloth without a hit or dialogue',()=>{
  const s=run('letterpress',{x:14,y:7},{face:'right'});
