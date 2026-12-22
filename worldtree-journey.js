@@ -622,7 +622,7 @@ export function pressDirection(s,face,source){
  if(s.turn?.hook)s.turn=null;
  if(s.dodge&&!s.dodge.spent)s.dodge.steered=true;
  if(s.buffer?.inspect&&face!==s.buffer.face)forgetContext(s);
- if(s.buffer?.light||s.buffer?.lining&&s.buffer.face!==face)s.buffer=null;
+ if(s.buffer?.light||(s.buffer?.plates||s.buffer?.lining)&&s.buffer.face!==face)s.buffer=null;
  // The pull holds the feet for a third of a second. A brief steering
  // tap still owns the next step, after the sweep if one was requested.
  if(s.hook||s.buffer?.hook){
@@ -1406,12 +1406,26 @@ function counterFace(s,weapon,face){
  s.face=next;s.revision++;
  return next;
 }
+// A slipped slam still has closed plates until the original strike ends.
+// Let a planted answer take that opening without pausing either actor.
+function plateEnd(s,face){
+ if(!s.dungeons||s.motion||s.turn||!counterReady(s))return;
+ const guard=s.foes.find(e=>e.id===s.dodge.attacker&&e.hp&&e.guardian&&e.phase==='strike');
+ if(guard&&same(guard.p,shift(s.p,...DIRECTIONS[face])))return guard.until;
+}
 function primarySwing(s,weapon,face,pursuit=pursuitTargets(s,face,true)){
+ const plates=plateEnd(s,face);
+ // Keep movement free until wind-up. Turning away cancels the queued
+ // tap. Split long frames at the real opening before resolving contact.
+ if(plates&&plates+.035>s.clock+STAFF.wind+1e-8){
+  s.buffer={combat:weapon,face,plates,readyAt:plates+.035-STAFF.wind};return true;
+ }
  const behind=shadowTarget(s,face);
  const fromShroud=s.worn||!!behind,ambush=behind?new Set([behind.id]):shroudAmbushTargets(s);
  s.veilRush=null;
  finishHandoff(s);s.buffer=null;s.focus=false;breakShroud(s);layYarn(s,cue);
  startMelee(s,weapon,face,pursuit?.size?new Set(pursuit.keys()):null);
+ if(plates)s.melee.landing=plates;
  if(pursuit?.size){
   // Hold the raised pose only as long as necessary. Do not move the target,
   // skip its floor collision or allow a mid-air hit through its protection.
@@ -1664,6 +1678,7 @@ function advanceClock(s,dt){
  }
 }
 function combatReadyAt(s){
+ if(s.buffer.plates)return s.buffer.readyAt;
  if(s.buffer.light)return lightReturning(s)?s.buffer.readyAt:s.clock;
  // A successful sling interrupt can bring the melee follow forward.
  return s.buffer.combat==='sling'?s.buffer.readyAt:Math.min(s.buffer.readyAt,s.attackReady);

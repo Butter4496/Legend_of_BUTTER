@@ -1,7 +1,8 @@
 import test from 'node:test';
 import {contactSword} from './helpers/worldtree-contact.js';
 import assert from 'node:assert/strict';
-import {game,progress,use,interact,attack,shoot,tick,walk,blocked} from '../worldtree-journey.js';
+import {game,progress,use,interact,attack,shoot,tick,walk,blocked,pressAttack,pressDirection,equip} from '../worldtree-journey.js';
+import {dodge} from '../worldtree-dodge.js';
 import {hurtFoe,foePosition} from '../worldtree-journey-combat.js';
 import {SLUICE_STONE,SLUICE_HP,stoneArmoured,outsideSluice} from '../worldtree-sluice.js';
 import {weightAt} from '../worldtree-weight-motion.js';
@@ -14,6 +15,44 @@ const make=(p={x:12,y:11},extra={})=>game({v:1,scene:'lake',p,face:'left',owned:
 const guardian=s=>s.foes.find(e=>e.guardian);
 function wait(s,time,dt=1/60){while(time>1e-8){const n=Math.min(time,dt);tick(s,n);time-=n;}}
 function step(s,face){assert.ok(walk(s,face));wait(s,.17);}
+
+function slam(){
+ const s=make({x:10,y:12},{intro:3,face:'up',dungeons:{cleared:['bow','sword']}}),e=guardian(s);
+ s.foes=[e];Object.assign(e,{phase:'wind',since:-.94,until:.08,face:'down',tip:s.p,targets:[s.p],connected:false});
+ return {s,e};
+}
+test('a planted reply to the sluice slam waits for the real gap in its plates',()=>{
+ for(const dt of [1/120,1/60,1/30,.1,.12])for(const late of [false,true]){
+  const {s,e}=slam(),hp=e.hp,home={...s.p};
+  assert.ok(dodge(s));if(!late)assert.ok(pressAttack(s));
+  wait(s,.13,dt);assert.ok(s.dodge.hit!=null);
+  if(late)assert.ok(pressAttack(s));
+  const open=e.until;assert.equal(e.phase,'strike');
+  wait(s,open-s.clock-.001,dt);
+  assert.equal(e.hp,hp);assert.ok(stoneArmoured(e));assert.equal(s.dodge.answer,undefined);
+  wait(s,.1,dt);
+  assert.equal(e.phase,'resting');assert.equal(e.hp,hp-2);assert.deepEqual(s.p,home);
+  assert.equal(s.events.filter(v=>v.type==='swordWind').length,1);
+  assert.equal(s.events.some(v=>v.type==='guardBlock'),false);
+  assert.ok(s.dodge.answer.t>open&&s.dodge.answer.t-open<.05);
+ }
+});
+test('a dodge alone, turn, swap or reload cannot spend a pending strike on the guardian',()=>{
+ for(const mode of ['no attack','step','swap','save']){
+  const {s,e}=slam(),hp=e.hp;
+  dodge(s);if(mode!=='no attack')pressAttack(s);
+  wait(s,.15);
+  if(mode!=='no attack')assert.equal(s.buffer.plates,e.until);
+  if(mode==='step'){
+   pressDirection(s,'right','key');assert.ok(s.motion);
+  }
+  if(mode==='swap')equip(s,'bow');
+  const end=mode==='save'?game(progress(s)):s;
+  wait(end,.55);
+  assert.equal(guardian(end).hp,hp);assert.equal(end.buffer,null);
+  assert.ok(!end.dodge?.answer);assert.ok(!end.events.some(v=>v.type==='swordWind'));
+ }
+});
 
 test('the stone shell blocks ordinary hits, then real recovery admits the wider staff counterattack',()=>{
  const s=make({x:11,y:12}),e=guardian(s);s.foes=[e];e.p={x:10,y:12};e.phase='wind';e.since=0;e.until=1.2;e.targets=[s.p];e.face='right';
