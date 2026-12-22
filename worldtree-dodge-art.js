@@ -91,25 +91,24 @@ export function slipMark(c,size,counter=false){
 }
 
 export function dodgeFooting(c,p,arrival,quiet,tile=36){
- const u=arrival.phase,ready=arrival.now;
- c.save();c.translate((p.x+.5)*32,(p.y+.88)*32);
+ // The narrow arc is an early warning. Only the live dodge window
+ // opens the second curl and lights both tips beside the feet.
+ const ready=arrival.now,u=arrival.phase;
  const size=Math.max(1,Math.min(1.32,35/tile));
  const spread=(quiet?16:20-4*ease(u))+2*(size-1);
- c.globalAlpha*=ready?1:.72+.22*ease(u);
+ c.save();c.translate((p.x+.5)*32,(p.y+.88)*32);
+ c.globalAlpha*=ready?1:.8+.18*ease(u);
  for(const sign of [-1,1]){
-  c.save();c.scale(sign,1);
-  c.translate(spread,-2);c.scale(size,size);
+  c.save();c.scale(sign,1);c.translate(spread,-2);c.scale(size,size);
   if(!quiet)c.rotate(-.36*(1-u));
-  c.beginPath();c.moveTo(-6,2);
-  c.bezierCurveTo(-1,1,2,-5,8,-8);
-  c.quadraticCurveTo(5,-5,5,-2);
-  c.quadraticCurveTo(1,2,-6,2);
-  c.closePath();wash(c,ready?'#a7ebff':cool[1],cool[0],1.05);
-  c.beginPath();c.moveTo(-3,4);c.quadraticCurveTo(5,3,8,0);
-  c.quadraticCurveTo(6,5,-3,4);
-  c.closePath();wash(c,ready?honey[2]:cool[2],cool[0],.88);
-  if(ready&&sign===1){
-   c.translate(6,-6);
+  c.beginPath();c.moveTo(-5,3);
+  c.quadraticCurveTo(2,2,8,-2);c.quadraticCurveTo(6,6,-5,3);
+  c.closePath();wash(c,ready?honey[2]:cool[2],cool[0],.9);
+  if(ready){
+   c.beginPath();c.moveTo(-6,2);c.bezierCurveTo(-1,1,2,-5,8,-8);
+   c.quadraticCurveTo(5,-5,5,-2);c.quadraticCurveTo(1,2,-6,2);
+   c.closePath();wash(c,'#a7ebff',cool[0],1.05);
+   c.translate(6,-5);
    c.beginPath();c.moveTo(0,-4);c.lineTo(1.2,-1);c.lineTo(4,0);c.lineTo(1.2,1);
    c.lineTo(0,4);c.lineTo(-1.2,1);c.lineTo(-4,0);c.lineTo(-1.2,-1);
    c.closePath();wash(c,honey[2],honey[0],.94);
