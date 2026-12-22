@@ -1,34 +1,55 @@
-import {bossLevel,bossFloor,bossOpen,OPEN_SECONDS,REFORM_SECONDS} from './worldtree-boss-cycles.js?v=cycles308';
-import {bossScale} from './worldtree-boss-feedback.js?v=impact309';
+import {bossOpen,OPEN_SECONDS} from './worldtree-boss-cycles.js?v=weave339';
+import {foeInvulnerable,FOE_HURT_SECONDS} from './worldtree-foe-hurt.js?v=combat201';
+import {groundPixel} from './worldtree-patrol.js?v=volley252';
+import {unit,wash,glint} from './worldtree-effect-ink.js?v=ink368';
 
-const clamp=n=>Math.max(0,Math.min(1,n));
-function shard(c,x,y,size,fill){
- c.beginPath();c.moveTo(x,y-size);c.lineTo(x+size*.65,y);c.lineTo(x,y+size);c.lineTo(x-size*.65,y);c.closePath();
- c.fillStyle=fill;c.fill();c.strokeStyle='#51404e';c.lineWidth=1;c.stroke();
-}
-// Three small physical seals and a fallen guard tell the same state as the HUD.
-// The window timer is essential feedback; reduced motion only removes bobbing.
-export function bossCycleTell(c,s,b,x,feet,quiet=false){
- if(!b?.hp)return;
- const open=bossOpen(b,s.clock),level=bossLevel(b),reform=b.phase==='reform';
- c.save();
- for(let i=0;i<3;i++)shard(c,x+(i-1)*8,feet+8,2.7,i<level-1?'#6f6563':i===level-1?(open?'#fff0aa':'#d4aca5'):'#8a7d8d');
- if(open){
-  const life=clamp((b.duel.openUntil-s.clock)/OPEN_SECONDS),bob=quiet?0:Math.sin((s.clock-b.since)*9)*1.2;
+// Feet to crown in world units, including each fighter's horns or headdress.
+const crest={bow:76,sword:81,rope:90,shroud:76,crown:86,uros:105};
+const ink='#713845',bud='#ffc052',light='#fff9d5',glow=[light,bud,light];
+
+// The two petals fold as the opening closes. The centre dims on contact
+// and only fills again when a new strike can wound the exposed body.
+export function bossOpening(c,b,time,hero,quiet=false,tile=32){
+ if(!bossOpen(b,time))return;
+ const foot=groundPixel(b.p),left=b.duel.openUntil-time,age=OPEN_SECONDS-left;
+ const size=Math.max(1,Math.min(1.45,23/tile));
+ const x=foot.x,y=foot.y-(crest[b.id]??90)-(size-1)*10;
+ const lift=quiet?0:Math.sin(Math.PI*unit(age/.26))*3;
+ const closed=foeInvulnerable(b,time),colour=closed?'#af765f':bud;
+ const ready=closed ? .64*unit(1-(b.hurtUntil-time)/FOE_HURT_SECONDS) : 1,remaining=unit(left/OPEN_SECONDS);
+ // Butter can pass behind the boss. Fade into two small edge glints
+ // on the horns instead of moving the signal across her face.
+ const clear=(xx,yy,w,h)=>hero?unit(Math.max(Math.abs(hero.x-xx)-18-w*size,
+  hero.y-47-yy-h*size,yy-hero.y-2-h*size)/8):1;
+ const main=clear(x,y-lift,16,9);
+ if(main<1){
   for(const side of [-1,1]){
-   const xx=x+side*14*bossScale(b.id),yy=feet-(b.id==='uros'?65:40)*bossScale(b.id)+bob;
-   c.strokeStyle='#fff0bd';c.lineWidth=1.8;c.beginPath();c.moveTo(xx-4,yy);c.lineTo(xx+4,yy);c.moveTo(xx,yy-4);c.lineTo(xx,yy+4);c.stroke();
-  }
-  c.fillStyle='#4b3d49';c.fillRect(x-13,feet+14,26,3);
-  c.fillStyle='#f3da92';c.fillRect(x-12,feet+15,24*life,1);
- }else{
-  const sealed=b.hp===bossFloor(b)+1&&b.duel.quarters===3;
-  const u=reform?clamp((s.clock-b.since)/REFORM_SECONDS):1;
-  for(const side of [-1,1]){
-   const xx=x+side*(18+(1-u)*10),yy=feet-17+(1-u)*7;
-   c.strokeStyle=sealed?'#ffe492':reform?'#fff0bf':'#aa98ab';c.lineWidth=2;
-   c.beginPath();c.moveTo(xx+side*3,yy-6);c.lineTo(xx,yy);c.lineTo(xx+side*3,yy+6);c.stroke();
+   const xx=x+side*(27+6*size),yy=y+10-lift;
+   const strength=(1-main)*clear(xx,yy,5,7);
+   if(!strength)continue;
+   c.save();c.globalAlpha*=strength*(.65+.35*unit(left/.26));
+   glint(c,xx,yy,size*(4.2+ready*3),[ink,bud,colour],side*.15);
+   if(!closed)glint(c,xx,yy,size*3.2,glow,side*.15);
+   c.restore();
   }
  }
+ if(!main)return;
+ c.save();c.globalAlpha*=main*(.65+.35*unit(left/.26));
+ c.translate(x,y-lift);c.scale(size,size);
+ for(const side of [-1,1]){
+  c.save();c.scale(side,1);c.translate(4,2);
+  c.rotate(.4-.56*remaining+(quiet?0:Math.sin(age*5)*.072));
+  c.scale(.35+.65*remaining,.95);
+  c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(2,-4,13,-6);
+  c.quadraticCurveTo(10,4,0,2);c.closePath();wash(c,bud,ink,1.14);
+  c.beginPath();c.moveTo(2,0);c.quadraticCurveTo(6,-2,9,-3);wash(c,null,light,1.13);c.restore();
+ }
+ const k=.74+ready*.26;c.scale(k,k);
+ c.beginPath();c.moveTo(0,-9);
+ for(let i=0;i<4;i++){
+  c.quadraticCurveTo(1.8,-2.1,9,0);c.rotate(Math.PI/2);
+ }
+ wash(c,colour,ink,1.2);
+ if(!closed)glint(c,0,0,5.6,glow);
  c.restore();
 }

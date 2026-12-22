@@ -40,6 +40,7 @@ import {staffCounterCue,SLING_POSE_DURATION} from './worldtree-strikes.js?v=gale
 import {foeInvulnerable,contactLift} from './worldtree-foe-hurt.js?v=combat201';
 import {foeImpact,rushWake,hitRays} from './worldtree-impact-art.js?v=weave339';
 import {returnedHit} from './worldtree-link-response.js?v=synergy392';
+import {bossOpening} from './worldtree-boss-cycle-art.js?v=break398';
 import {bossImpact,bossPoint} from './worldtree-boss-impact-art.js?v=weave339';
 import {bossCameraKick,bossContact} from './worldtree-boss-feedback.js?v=weave339';
 import {isArena,createRoomCamera,unobstructedFrame,reflectedLight} from './worldtree-camera.js?v=lane336';
@@ -826,6 +827,7 @@ export function renderer(canvas,art){
    const holdOff=trial==='link-parry-cross'&&s.acorn?.beat===1||s.stoneWard&&linkTrial(trial)?.spirit==='gabia';
    acornAir(c,s,p,quiet,foeMarks,art.rallyLook,holdOff,art.action&&art.butterLayout.design==='G');
   }
+  if(!options.hidePlayer&&(s.relicBoss||s.uros))bossOpening(c,s.relicBoss??s.uros,s.clock,groundPixel(p),quiet,tile);
   if(!options.hidePlayer&&s.spirit)spiritEffects(c,s,p,quiet);
   const reply=s.dodge?.answer??avoided;
   if(art.dodgeTell&&!options.hidePlayer)dodgeFooting(c,p,art.dodgeTell,quiet,tile);

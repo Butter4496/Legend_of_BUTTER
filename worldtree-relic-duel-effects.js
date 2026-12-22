@@ -229,6 +229,9 @@ export function relicDuelAir(c,s,room,quiet,art){
   const age=s.clock-e.t;
   if(e.type==='relicRelease')relicReleaseAir(c,s,e,quiet);
   if(e.type==='relicImpact')relicImpactAir(c,s,e,quiet);
+  // A final opening has a continuous cue of its own. Keep the short
+  // glint for the intermediate device response.
+  if(e.type==='relicExpose'&&s.events.some(v=>v.type==='bossOpen'&&v.t===e.t))continue;
   if(['relicBreak','relicExpose','relicCounter','relicReflect'].includes(e.type))burst(c,e,age,quiet);
 
  }
