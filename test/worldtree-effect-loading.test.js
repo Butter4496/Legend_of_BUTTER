@@ -56,6 +56,23 @@ function assets(t,make,extra,paint=()=>{}){
  use(t,{Image:Img,document:{createElement:()=>({getContext:()=>({drawImage:paint})})},createImageBitmap:make});
  return createArtLibrary('G');
 }
+test('the book shares the large front-facing Uros with the field without fetching the small sheet',async t=>{
+ const paths=[];
+ const art=assets(t,null,path=>{paths.push(path);return [640,640];});
+ assert.equal(await art.ensurePortrait('unrelated'),false);
+ const results=await Promise.all([art.ensurePortrait('walkUros'),art.ensurePortrait('walkUros')]);
+ assert.deepEqual(results,[true,true]);
+ assert.equal(paths.length,1);
+ assert.ok(paths[0].endsWith('/boss-walk306/uros.webp'));
+ assert.equal(art.walkUros.naturalWidth,640);
+ assert.equal(art.uros,null);
+});
+test('a damaged walking portrait falls back to the validated Uros face',async t=>{
+ const art=assets(t,null,path=>path.endsWith('/journey-uros.webp')?[1152,480]:[1,1]);
+ assert.equal(await art.ensurePortrait('walkUros'),true);
+ assert.ok(!art.walkUros);
+ assert.equal(art.uros.naturalWidth,1152);
+});
 test('the G prologue starts motion sheets first and waits for the room and every pose before play',async t=>{
  const started=[];
  let release;

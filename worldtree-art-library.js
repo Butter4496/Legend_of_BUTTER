@@ -147,7 +147,11 @@ export function createArtLibrary(look){
   return sheet;
  }
  const pending=new Map(),attempts=new Map(),warmFailures=new Set(),environmentFailures=new Set();
- const art={uros:null,studies:null,butterLayout:design?{...model01,design}:model01,npcLayout:NATIVE_NPC,staffGripX:20,prepare,prepareAll,warm,ensurePortrait:key=>Object.hasOwn(nativeCast,key)?optionalImage(key):Promise.resolve(false),ensureStudies:()=>optionalImage('studies'),ensureUros:()=>optionalImage('uros')};
+ const art={uros:null,studies:null,butterLayout:design?{...model01,design}:model01,npcLayout:NATIVE_NPC,staffGripX:20,prepare,prepareAll,warm,ensurePortrait,ensureStudies:()=>optionalImage('studies'),ensureUros:()=>optionalImage('uros')};
+ async function ensurePortrait(key){
+  if(key===BOSS_WALK_SHEETS.uros)return await optionalImage(key)||optionalImage('uros');
+  return Object.hasOwn(nativeCast,key)&&optionalImage(key);
+ }
  async function fetchSheet(key,priority){
   for(let repeat=0;;repeat++){
    const attempt=attempts.get(key)??0;attempts.set(key,attempt+1);

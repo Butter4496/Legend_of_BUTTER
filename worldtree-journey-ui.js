@@ -790,7 +790,9 @@ function journal(){
  musicFrame(null);clear();save(bossTimersRunning());entry=journalEntry(s,trial);
  const l=practiceLinks.lesson;
  const heading=l?{title:l.title,place:'보물 연계 연습',image:l.tool}:rehearsals.leaf(trial)??entry.leg;
- set('location',SCENES[s.scene].name);set('chapterPlace',heading.place);set('chapterTitle',heading.title);
+ // Keep a separator with the preceding word when a long room name wraps.
+ set('location',SCENES[s.scene].name.replaceAll(' · ','\u00a0· '));
+ set('chapterPlace',heading.place);set('chapterTitle',heading.title);
  set('mission',l?l.hint:trial?'구간 체험 중 · 원래 모험은 수첩에서 다시 이어갈 수 있다.':chapterMemory(s));
  chapterIllustration($('chapterImage'),art,heading.image);
  $('chapterSeal').hidden=!!entry.field||!!trial&&trial!=='trailhead';if(!$('chapterSeal').hidden)notebookSeal($('chapterSeal'),s);

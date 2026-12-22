@@ -1,4 +1,5 @@
 /* A page of Butter's notebook. Keep the tabs and the save line fixed. */
+#book #location{word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
 #book nav [aria-controls=notes]{flex-grow:1.28}
 #book nav button[role=tab]{white-space:nowrap;padding-inline:4px}
 #cast{
@@ -48,7 +49,7 @@
 #castRole{background:var(--wash);color:var(--page-ink);padding:3px 10px;border-radius:8px;font-size:14px}
 #cast .castStory{grid-column:1/-1;border-top:1px dashed #cfac78;padding-top:10px;word-break:keep-all;overflow-wrap:anywhere}
 #book #castTopic{color:var(--ink);margin:0 0 3px;font-size:17px}
-#book #castMemory{font-size:16px;line-height:1.58;color:#5c4245;margin:0}
+#book #castMemory{font-size:16px;line-height:1.58;color:#5c4245;margin:0;text-wrap:balance}
 @container (max-width:365px){
  #castPaper{padding:12px 10px;gap:10px}
  #castPortrait{width:clamp(70px,26cqw,94px)}

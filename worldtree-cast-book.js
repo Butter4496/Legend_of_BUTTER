@@ -15,7 +15,7 @@ const title={
 };
 const name=id=>id==='mistletoe'?'겨우살이':apostles[id].name;
 const sheetFor=id=>id==='erpin'?'queenHome':id==='shady'||id==='neti'?'relicCast':
- id==='uros'?'uros':id==='butter'?'butter':'npcs';
+ id==='uros'?'walkUros':id==='butter'?'butter':'npcs';
 const tailors=['maison','sari','veroo'];
 export function castEntry(s,id,hold=true){
  const own=item=>s.owned.includes(item);
@@ -96,12 +96,16 @@ export function castRoster(s,practice=false){
  if(live)seen.add(live);
  return {ids:Object.keys(title).filter(id=>seen.has(id)),focus:live??(nearest<2?focus:'butter')};
 }
+// The larger book can use the front pose of the 160 px walking Uros.
+// Use the usual 96 px speaker cell below when that sheet is unavailable.
+const frontCrops={butter:[36,70,96],uros:[49,30,62]};
 function drawFace(canvas,id,s,art){
- if(id==='butter'){
-  if(!art.butter)return false;
+ const crop=frontCrops[id],sheet=art[sheetFor(id)];
+ if(crop&&sheet){
+  const [x,y,size]=crop;
   const c=canvas.getContext('2d');
   c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
-  c.drawImage(art.butter,36,70,96,96,0,0,canvas.width,canvas.height);
+  c.drawImage(sheet,x,y,size,size,0,0,canvas.width,canvas.height);
   return true;
  }
  // Pose the local crop without changing the active speaker or the scene.
