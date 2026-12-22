@@ -55,8 +55,9 @@
  "./worldtree-butter-combat-poses.js?v=bounce356":"./worldtree-butter-combat-poses.js?v=foot386",
  "./worldtree-strikes.js?v=gale327":"./worldtree-strikes.js?v=edge398",
  "./worldtree-dodge.js?v=tempo385":"./worldtree-dodge.js?v=pink398",
- "./worldtree-dodge-art.js?v=tempo385":"./worldtree-dodge-art.js?v=wing398",
- "./worldtree-control-guide.js?v=touch388":"./worldtree-control-guide.js?v=gift397",
+ "./worldtree-dodge-art.js?v=tempo385":"./worldtree-dodge-art.js?v=signals398",
+ "./worldtree-control-guide.js?v=touch388":"./worldtree-control-guide.js?v=signals398",
+ "./worldtree-boss-cycle-art.js?v=break398":"./worldtree-boss-cycle-art.js?v=signals398",
  "./worldtree-swing-steps.js?v=swing369":"./worldtree-swing-steps.js?v=foot386",
  "./worldtree-swing-motion.js?v=swing369":"./worldtree-swing-motion.js?v=foot386",
  "./worldtree-finisher.js?v=weave339":"./worldtree-finisher.js?v=bank398",
@@ -384,25 +385,25 @@
   </div>
   <details id="battleSignals"><summary>전투 신호 · 회피와 반격</summary>
    <ul>
+    <li><canvas data-signal="warm" role="img" aria-label="발밑에 모이는 파란 날개"></canvas>파란 날개가 모이면 준비해요.</li>
+    <li><canvas data-signal="evade" role="img" aria-label="날개 끝에 켜진 금빛 별"></canvas><div id="evadeKeys"></div></li>
+    <li><canvas data-signal="wake" role="img" aria-label="발밑의 파란 초승달"></canvas>버터가 몸을 피하는 중이에요.</li>
+    <li><canvas data-signal="slip" role="img" aria-label="파란 회피 글씨"></canvas>파란 글씨가 뜨면 회피 성공!</li>
+    <li><span>반격</span><div id="replyKeys"></div></li>
+    <li><canvas data-signal="answer" role="img" aria-label="금빛 반격 글씨"></canvas>금빛 글씨가 뜨면 반격 명중!</li>
     <li><canvas data-signal="notice" role="img" aria-label="노란 느낌표 하나"></canvas>적이 버터를 발견했어요.</li>
     <li><canvas data-signal="rush" role="img" aria-label="빨간 느낌표 두 개"></canvas>적이 곧 달려들어요.</li>
-    <li><canvas data-signal="wake" role="img" aria-label="발밑의 파란 선"></canvas>버터가 피하는 중이에요.</li>
-    <li><canvas data-signal="slip" role="img" aria-label="파란 회피 글씨"></canvas>공격을 피했어요.</li>
-    <li><span>반격</span>피한 직후 공격하면 반격해요.</li>
-    <li><canvas data-signal="paw" role="img" aria-label="노란 발바닥"></canvas>방향을 놓고 공격을 다시 누르면 두 칸까지 파고들어요.</li>
-    <li><canvas data-signal="last" role="img" aria-label="붉은 발바닥"></canvas>다시 잡았다면 한 번 더 눌러 세게 내려찍어요.</li>
-    <li><canvas data-signal="opening" role="img" aria-label="적 옆의 금빛 별"></canvas>적에게 빈틈이 생겼어요.</li>
+    <li><canvas data-signal="paw" role="img" aria-label="노란 발바닥"></canvas>방향을 놓고 다시 눌러 파고들어요.</li>
+    <li><canvas data-signal="last" role="img" aria-label="붉은 발바닥"></canvas>한 번 더 누르면 세게 내려찍어요.</li>
+    <li><canvas data-signal="opening" role="img" aria-label="적 옆의 금빛 별"></canvas>적이 빈틈을 보였어요.</li>
+    <li><canvas data-signal="crest" role="img" aria-label="보스 머리 위에 활짝 핀 별"></canvas>머리 위 별이 밝을 때 보스를 쳐요.</li>
     <li><canvas data-signal="hit" role="img" aria-label="타격 불꽃"></canvas>공격이 맞은 자리예요.</li>
     <li><canvas data-signal="block" role="img" aria-label="푸른 방패"></canvas>보스가 완전히 막았어요.</li>
    </ul>
-   <p>공격이 닿기 직전에 회피를 눌러요. 공격을 누르고 있다면 회피 쪽으로 짧게 밀어도 돼요. 다시 공격 쪽으로 쓸어내리면 반격해요.</p>
-   <p>금빛 ‘반격’이 뜨면 명중! 쓰러뜨린 적의 전리품이 날아와요. 보스는 봉인 직전까지 한 칸을 깎을 수 있어요.</p>
-   <p>방향을 놓고 반격하면 가까이서 공격한 적을 돌아봐요. 방향을 누르면 그쪽으로 공격해요.</p>
-   <p>방향 보조와 꾹 연사를 켜 두면 적을 잡은 뒤 제자리에서 두 발까지 쏴요. 짱돌은 줄지 않아요. 직접 파고들려면 손을 뗐다가 다시 누르세요.</p>
-   <p>돌진 직전에 마주 보고 지팡이로 튕기세요. 부딪혀 쓰러진 적의 전리품이 돌아와요. 꾹 누르고 있으면 도토리로 이어져요.</p>
-   <p>일반 적이 공격을 준비할 때 새총으로 맞히면 공격을 끊을 수 있어요.</p>
-   <p>버터나 보스가 피해를 입으면 체력 막대에서 깎인 부분만 잠깐 밝아져요.</p>
-   <p>보스 체력의 두 칸막이는 봉인이에요. 금빛으로 빛날 때는 봉인까지 깰 수 있어요. 공격을 누르고 있으면 막힐 타격을 쉬고, 한 번씩 다시 누르면 조금 더 빠르게 이어요.</p>
+   <p>방향을 놓고 반격하면 가까이서 공격한 적을 돌아봐요. 방향을 누르면 그쪽으로 공격해요. 반격으로 쓰러뜨린 적의 전리품은 버터에게 날아와요.</p>
+   <p>방향 보조와 꾹 연사를 켜면 적을 잡은 뒤 제자리에서 도토리를 두 발까지 쏴요. 직접 파고들려면 손을 뗐다가 다시 눌러요.</p>
+   <p>돌진해 오는 적을 마주 보고 닿기 직전에 지팡이로 튕겨요. 공격을 꾹 누르고 있으면 도토리로 이어져요.</p>
+   <p>보스 체력의 두 칸막이는 봉인이에요. 반격은 봉인 직전까지 한 칸을 깎아요. 머리 위 별이 밝아지면 봉인도 깰 수 있어요. 공격을 꾹 누르면 막힐 때는 잠깐 쉬어요.</p>
   </details>
   <details id="acornSignals"><summary>도토리 받아치기 · 새총과 협공</summary>
    <ul>
@@ -412,17 +413,18 @@
     <li><canvas data-signal="turn" role="img" aria-label="도토리를 감싸는 파란 반격 궤적"></canvas>피하고 반격하면 뒤로도 튕겨요.</li>
    </ul>
    <p id="acornKeys"></p>
+   <p>적이 공격을 준비할 때 새총으로 맞혀 끊어 보세요. 재장전 중에도 근접 공격을 이을 수 있어요.</p>
    <p>보물 연계로 띄운 도토리를 세 번 받아치면 홈런! ‘줍기’가 뜨면 한 번 더 쳐서 동전을 당겨요.</p>
    <p>보물에서 지팡이를 고르면 새총 반격을, 활을 고르면 도토리 랠리를 연습할 수 있어요.</p>
   </details>
   <dl aria-label="기본 조작"></dl>
   <details><summary>터치로 이동하고 보물 바꾸기</summary>
    <p>왼쪽 패드를 밀어 걸어요. 손을 떼지 않고 가려는 쪽으로 살짝 꺾어 보세요. 가운데로 돌아오면 멈춰요. 조사 버튼이 뜨면 인물이나 물건을 직접 눌러도 돼요.</p>
-   <p>오른쪽 보물 그림을 짧게 누르면 바로 써요. 길게 누르거나 위로 밀면 보물 목록이 열려요. 원하는 보물 위에서 손을 떼세요. 왼손으로 패드를 누르고 있으면 바꾼 뒤에도 계속 걸어요. 왼쪽 위의 ↶ 버튼으로 직전 보물을 다시 들어요.</p>
+   <p>오른쪽 보물 그림을 짧게 누르면 바로 써요. 길게 누르거나 위로 밀면 보물 목록이 열려요. 원하는 보물 위에서 손을 떼세요. 왼손으로 패드를 누르고 있으면 바꾼 뒤에도 계속 걸어요. 교체를 누르면 직전 보물을 들어요. 교체에서 아래 보물까지 쓸어내리면 바꾼 보물을 바로 써요.</p>
   </details>
   <details><summary>새총 조준과 연속 공격, 돌진</summary>
    <p>멈춰 선 버터를 누르고 쏠 쪽으로 밀어요. 손을 떼면 그쪽으로 쏘고, 버터까지 되돌리면 취소돼요. 키보드로는 F를 누른 채 방향을 고르고 F를 떼요. Esc로 취소할 수 있어요.</p>
-   <p>공격을 누르고 있으면 계속 휘둘러요. 새총을 쏜 직후 공격하면 재장전 중에도 근접 공격을 이을 수 있어요.</p>
+   <p>공격을 꾹 누르면 계속 휘둘러요. 손을 떼지 않고 회피나 돌진으로 밀었다가 공격으로 돌아오면 바로 이어져요. 보물 그림이나 새총 숫자까지 밀어서 쓸 수도 있어요.</p>
    <p>활을 얻으면 다른 보물을 든 채로도 돌진할 수 있어요. 땅에서 돌진 중 공격을 예약하면 멈춘 자리에서 한 번 내려쳐요. 가벼운 적은 밀어내고 무거운 적 앞에서는 멈춰요.</p>
    <p>마무리 표시가 뜬 적에게 돌진하면 내려찍어요. 피격 보호가 남은 동안에는 힘을 모았다가 공격해요.</p>
   </details>

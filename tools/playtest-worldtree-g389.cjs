@@ -89,15 +89,22 @@ async function run(browser){
      drawn,button:panel.querySelector('li span').textContent,
      fits:keys.scrollWidth<=keys.clientWidth+1&&panel.scrollWidth<=panel.clientWidth+1};
    });
-   // G395 added two paw markers. Verify both still render at phone size.
-   const count=original?8:10;
+   // V398 separates the warning, live step, confirmed counter and boss opening.
+   const count=original?8:beforeReply?10:14;
    assert.deepEqual(await signals('#battleSignals'),{open:true,count,drawn:Array(count-1).fill(true),button:'반격',fits:true});
    if(!original)assert.deepEqual(await page.locator('#battleSignals [data-signal]').evaluateAll(list=>
-    list.map(c=>c.dataset.signal)),['notice','rush','wake','slip','paw','last','opening','hit','block']);
+    list.map(c=>c.dataset.signal)),beforeReply?
+     ['notice','rush','wake','slip','paw','last','opening','hit','block']:
+     ['warm','evade','wake','slip','answer','notice','rush','paw','last','opening','crest','hit','block']);
    assert.deepEqual(await signals('#acornSignals'),{open:true,count:4,drawn:Array(3).fill(true),button:'끊기',fits:true});
    for(const [name,button] of [['gamepad','RT'],['keyboard','Space'],['touch','새총 숫자']]){
     await page.locator('#keys [data-device='+name+']').evaluate(b=>b.click());
     assert.ok((await page.locator('#acornKeys').innerText()).includes(button));
+    if(!beforeReply){
+     const [dodge,reply]={gamepad:['오른쪽 스틱','A'],keyboard:['Shift','Z'],touch:['회피','쓸어내려요']}[name];
+     assert.ok((await page.locator('#evadeKeys').innerText()).includes(dodge));
+     assert.ok((await page.locator('#replyKeys').innerText()).includes(reply));
+    }
    }
   }
   // Looking up a signal mid-fight must leave time to act on it.

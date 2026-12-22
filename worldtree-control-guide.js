@@ -2,7 +2,8 @@ import {returnSample} from './worldtree-acorn-art.js?v=rally393';
 import {pawBadge} from './worldtree-chain-art.js?v=chain395';
 import {signal} from './worldtree-foe-awareness-art.js?v=field206';
 import {rushMark} from './worldtree-rebound-art.js?v=bloom337';
-import {dodgeWake,slipMark} from './worldtree-dodge-art.js?v=tempo385';
+import {dodgeWings,dodgeWake,slipMark} from './worldtree-dodge-art.js?v=tempo385';
+import {openingStar} from './worldtree-boss-cycle-art.js?v=break398';
 import {glint,strike,honey} from './worldtree-effect-ink.js?v=ink368';
 import {guardShield} from './worldtree-boss-impact-art.js?v=weave339';
 
@@ -20,11 +21,11 @@ export const treasureActions={
 const actions=[
  ['이동','왼쪽 패드 밀기','방향키 · WASD','왼쪽 스틱 · 십자키'],
  ['공격','길게 누르면 연속','Z','A'],
- ['회피','아래로 밀어 반격','Shift','오른쪽 스틱 누르기'],
+ ['회피','누르거나 공격에서 밀기','Shift','오른쪽 스틱 누르기'],
  ['새총','짱돌 숫자 누르기','Space · 우클릭','RT'],
  ['도토리 연사','공격 꾹','Z 꾹','A 꾹'],
  ['제자리 조준','버터에서 밀고 떼기','F + 방향 · F 떼기','오른쪽 스틱 밀고 놓기'],
- ['돌진','활을 얻으면 사용','V','LT'],
+ ['돌진','활 획득 후 · 공격에서 왼쪽','V','LT'],
  ['조사','대상이나 조사 버튼','E · 대상 클릭','B'],
  ['보물 사용','오른쪽 보물 그림','X','X'],
  ['보물 선택','보물 버튼 · 도구 길게','Tab · 숫자 1~6','Y'],
@@ -41,9 +42,13 @@ const samples={
  pitch:c=>returnSample(c,'pitch'),sweet:c=>returnSample(c,'sweet'),turn:c=>returnSample(c,'turn'),
  notice:c=>{c.scale(1.6,1.6);signal(c,0,-5.5,false);},
  rush:c=>{c.scale(1.55,1.55);rushMark(c,0,.7);},
+ warm:c=>{c.scale(1.26,1.26);dodgeWings(c,false,9,1,-.21);},
+ evade:c=>{c.translate(0,5);c.scale(1.26,1.26);dodgeWings(c,true,9);},
  wake:c=>dodgeWake(c,3,6,{age:.08,side:1},true),
  slip:c=>slipMark(c,15),
+ answer:c=>slipMark(c,15,true),
  opening:c=>glint(c,0,0,10,honey,.06),
+ crest:c=>{c.scale(1.32,1.32);openingStar(c);},
  paw:c=>pawBadge(c,1),
  last:c=>pawBadge(c,2),
  hit:c=>{c.scale(1.3,1.3);strike(c,-2,0,1,0,.09,false);},
@@ -61,7 +66,13 @@ function paintSignals(panel){
 export function controlGuide(root){
  for(const panel of root.querySelectorAll('#battleSignals,#acornSignals')){
   panel.addEventListener('toggle',()=>{
-   if(panel.open)document.fonts.ready.then(()=>paintSignals(panel));
+   if(!panel.open)return;
+   document.fonts.ready.then(()=>paintSignals(panel));
+   // Keep the warning and its response together when the summary is at
+   // the very bottom of a small phone. Only scroll inside the notebook.
+   const box=root.getBoundingClientRect();
+   if(panel.querySelector('li:nth-child(2)').getBoundingClientRect().bottom>box.bottom)
+    root.scrollTop+=panel.getBoundingClientRect().top-box.top;
   });
  }
  const devices=[...root.querySelectorAll('[data-device]')],list=root.querySelector('dl');
@@ -69,6 +80,12 @@ export function controlGuide(root){
   const index=['touch','keyboard','gamepad'].indexOf(name);
   if(index<0)return;
   devices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.device===name)));
+  root.querySelector('#evadeKeys').textContent=[
+   '발밑에 별이 뜨면 회피!', '발밑에 별이 뜨면 Shift!', '별이 뜨면 오른쪽 스틱을 눌러요.'
+  ][index];
+  root.querySelector('#replyKeys').textContent=[
+   '회피에서 공격으로 쓸어내려요.', 'Z로 받아쳐요.', 'A로 받아쳐요.'
+  ][index];
   root.querySelector('#acornKeys').textContent=[
    '새총 숫자를 누르고, 도토리가 돌아오면 공격을 톡! 반격할 땐 회피에서 공격으로 쓸어내려요.',
    'Space로 끊고 Z로 받아쳐요. 뒤에서 달려들면 Shift로 피한 뒤 Z로 반격해요.',

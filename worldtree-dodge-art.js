@@ -98,9 +98,14 @@ export function dodgeFooting(c,p,arrival,quiet,tile=36){
  const spread=(quiet?16:22-6*ease(u))+2*(size-1);
  c.save();c.translate((p.x+.5)*32,(p.y+.88)*32);
  c.globalAlpha*=ready?1:.91+.09*ease(u);
+ dodgeWings(c,ready,spread,size,quiet?0:-.36*(1-u));
+ c.restore();
+}
+
+export function dodgeWings(c,ready,spread,size=1,tilt=0){
  for(const sign of [-1,1]){
   c.save();c.scale(sign,1);c.translate(spread,-2);c.scale(size,size);
-  if(!quiet)c.rotate(-.36*(1-u));
+  if(tilt)c.rotate(tilt);
   if(!ready){
    // The folded blue edge tucks into the gold tips of the open wings.
    c.beginPath();c.moveTo(-6,3);
@@ -121,5 +126,4 @@ export function dodgeFooting(c,p,arrival,quiet,tile=36){
   }
   c.restore();
  }
- c.restore();
 }
