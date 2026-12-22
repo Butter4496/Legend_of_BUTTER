@@ -29,16 +29,18 @@ async function grip(browser,device,mode){
   const use=await controller(page),prompt=page.locator('#inspect');
   await until(1650);
   const atRest=await prompt.boundingBox();
-  await until(mode==='miss'?3030:2920);
-  const lit=mode!=='miss',down=await prompt.boundingBox();
+  const leading=mode==='early'||mode==='far';
+  const start=mode==='early'?1990:mode==='far'?1790:mode==='miss'?3030:2920;
+  await until(start);
+  const lit=mode!=='miss'&&!leading,down=await prompt.boundingBox();
   assert.equal((await prompt.innerText()).includes('발판 고리 걸기'),lit);
   if(!prior)assert.deepEqual(down,atRest);
-  const button=mode==='direct'?'#inspect':tool;
+  const button=mode==='direct'||leading?'#inspect':tool;
   await use('touchStart',button);
-  await until(mode==='hold'?3240:mode==='miss'?3170:3060);
+  await until(start+(mode==='hold'?320:mode==='miss'||!leading?140:70));
   await use(mode==='cancel'?'touchCancel':'touchEnd');
   await until(3530);
-  const attached=mode==='direct'||(!prior&&mode==='late');
+  const attached=mode==='direct'||(!prior&&(mode==='late'||mode==='early'));
   if(mode==='hold')assert.ok(await page.locator('#quickGear').isVisible());
   else assert.equal((await prompt.innerText()).includes('묶기'),attached);
   assert.equal((await read()).witch.ties.includes('bell'),false);
@@ -79,7 +81,7 @@ async function knot(browser,device,hold){
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined});
  try{
   for(const device of ['phone','short']){
-   for(const mode of ['late','miss','direct','cancel','hold'])await grip(browser,device,mode);
+   for(const mode of ['late','miss','direct','cancel','hold','early','far'])await grip(browser,device,mode);
   }
   for(const device of ['phone','short','keyboard','pad'])for(const hold of [160,350])await knot(browser,device,hold);
  }finally{await browser.close();}

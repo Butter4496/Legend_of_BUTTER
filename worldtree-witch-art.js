@@ -377,7 +377,7 @@ function plank(c,deck,offset,wet){
  c.restore();
 }
 export function movingSpan(c,s,deck,quiet=false){
- const tied=s.witch.ties.has(deck.id),offset=deckOffset(s,deck),wet=deck.scene==='reedgate',target=s.owned.includes('rope')?ropeTarget(s):null;
+ const tied=s.witch.ties.has(deck.id),wet=deck.scene==='reedgate',target=s.owned.includes('rope')?ropeTarget(s):null;
  if(!tied){
   for(const u of [deck.a+.75,deck.b-.75]){
    const [x,y]=pos(deckPoint(deck,u,deck.lane-deck.travel-.22)),[xx,yy]=pos(deckPoint(deck,u,deck.lane+deck.travel+.22));
@@ -386,10 +386,13 @@ export function movingSpan(c,s,deck,quiet=false){
   }
  }
  const knot=tied?s.events.findLast(e=>e.type==='knot'&&e.id===deck.id):null,age=knot?s.clock-knot.t:1;
+ // Finish the last inches of a fast pull instead of snapping the
+ // whole span sideways on the frame the second input ties it down.
+ const offset=knot?.offset&&age<.14?knot.offset*(1-easePull(age/.14)):deckOffset(s,deck);
  c.save();if(!quiet&&age<.38)c.translate(0,Math.round(Math.sin(age/.38*Math.PI*2)*2.4*(1-age/.38)));
  plank(c,deck,offset,wet);c.restore();
  for(const end of ['low','high']){
-  const [x,y]=pos(ringPoint(s,deck,end)),[px,py]=pos(cleat(deck,end));
+  const [x,y]=pos(ringPoint(s,deck,end,offset)),[px,py]=pos(cleat(deck,end));
   if(s.tether?.id===deck.id&&s.tether.end===end){
    oval(c,px,py+2,9,5,'#e8c68d33','#f3d69b');
    stroke(c,[[px-5,py-4],[px,py-7],[px+5,py-4]],'#ffe8a8',1.5);

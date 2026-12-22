@@ -85,14 +85,18 @@ function hero(s){
  const m=s.motion;if(!m)return s.p;const u=unit((s.clock-m.start)/m.duration);
  return {x:m.from.x+(m.to.x-m.from.x)*u,y:m.from.y+(m.to.y-m.from.y)*u};
 }
+const slideAt=(deck,t)=>Math.sin((t/deck.period+deck.phase)*Math.PI*2)*deck.travel;
+const inReach=(p,deck,offset)=>Math.abs(deck.lane+offset-across(deck,p))<=.67;
 export function deckOffset(s,deck){
  if(s.witch.ties.has(deck.id))return 0;
  const tether=s.tether;
  if(tether?.id===deck.id){
-  const u=unit((s.clock-tether.t)/.24),follow=across(deck,hero(s))-deck.lane;
+  const catchAt=tether.lead?tether.t+RING_TRAVEL:tether.t;
+  if(s.clock<catchAt)return slideAt(deck,s.clock);
+  const u=unit((s.clock-catchAt)/.24),follow=across(deck,hero(s))-deck.lane;
   return tether.offset+(follow-tether.offset)*u;
  }
- return Math.sin((s.clock/deck.period+deck.phase)*Math.PI*2)*deck.travel;
+ return slideAt(deck,s.clock);
 }
 export function cleat(deck,end){return deckPoint(deck,end==='low'?deck.a:deck.b,deck.lane);}
 export function ashBridgeGoal(s){
@@ -104,11 +108,11 @@ export function ashBridgeGoal(s){
  const end=held===deck?s.tether.end:bankEnd(deck,s.p);
  return {deck,end,post:cleat(deck,end)};
 }
-export function ringPoint(s,deck,end){
+export function ringPoint(s,deck,end,offset=deckOffset(s,deck)){
  // At the south bank the whole near loop used to pass behind Butter's
  // head. Mount it further up the planks. The catch uses the cross axis.
  const inset=end==='high'&&deck.axis==='y'?1.38:.72;
- return deckPoint(deck,end==='low'?deck.a+inset:deck.b-inset,deck.lane+deckOffset(s,deck));
+ return deckPoint(deck,end==='low'?deck.a+inset:deck.b-inset,deck.lane+offset);
 }
 export function ropeTarget(s){
  for(const deck of movingDecks(s.scene)){
@@ -118,8 +122,8 @@ export function ropeTarget(s){
   const low=u<=deck.a&&u>=deck.a-range,high=u>=deck.b&&u<=deck.b+range;
   const facing=deck.axis==='x'?(low?'right':'left'):(low?'down':'up');
   if((low||high)&&s.face===facing){
-   const end=low?'low':'high',ring=ringPoint(s,deck,end);
-   return {deck,end,ring,aligned:Math.abs(across(deck,ring)-v)<=.67};
+   const end=low?'low':'high',offset=deckOffset(s,deck);
+   return {deck,end,ring:ringPoint(s,deck,end,offset),aligned:inReach(s.p,deck,offset)};
   }
  }
  return null;
@@ -167,8 +171,9 @@ export function ropeUse(s,notify,press){
     if(s.clock<=s.tether.t)return false;
     s.tether.tieFace=s.face;return true;
    }
+   const offset=deckOffset(s,d);
    s.witch.ties.add(id);s.tether=null;s.revision++;
-   s.events.push({type:'knot',t:s.clock,at:post,id,end});
+   s.events.push({type:'knot',t:s.clock,at:post,id,end,offset});
    if(s.expedition&&(id==='bell'||id==='reeds')){
     s.events.push({type:'chime',at:{...post},t:s.clock,life:1.6});
     notify(s,id==='bell'?'판자가 멎고 큰 종이 울린다. 축축한 갈대 냄새가 계단에서 올라온다.':'판자가 고정됐다. 둑 끝에서 작은 종이 맑게 울린다.');
@@ -178,11 +183,18 @@ export function ropeUse(s,notify,press){
   }
   s.tether=null;notify(s,'밧줄을 거두자 발판이 다시 흔들린다.',2.1);return true;
  }
- const target=ropeTarget(s),hit=!!(target?.aligned||samePress(s,target,press));
- const from={...s.p},to=hit?target.ring:shift(from,...DIRECTIONS[s.face],2.6);
+ const target=ropeTarget(s),from={...s.p};
+ // A player can lead the moving loop by the actual flight of the lasso.
+ // The deck keeps sliding until contact. A late miss cannot rewind it.
+ const aimed=target?.aligned||samePress(s,target,press);
+ const landing=target&&s.dungeons&&!aimed?slideAt(target.deck,s.clock+RING_TRAVEL):null;
+ const lead=landing!=null&&inReach(from,target.deck,landing);
+ const hit=!!(aimed||lead);
+ const offset=lead?landing:aimed&&deckOffset(s,target.deck);
+ const to=hit?ringPoint(s,target.deck,target.end,offset):shift(from,...DIRECTIONS[s.face],2.6);
  s.events.push({type:'throwRope',at:from,to:{...to},t:s.clock,hit,sweep:!target,...(hit?{contact:RING_TRAVEL}:{})});
  if(!hit){notify(s,target?'고리가 비껴갔다. 발판이 둑에 닿을 때만 고리에 빛이 돈다.':'올가미에 아무것도 걸리지 않았다.',2);return true;}
- const {deck,end}=target;s.tether={id:deck.id,end,t:s.clock,offset:deckOffset(s,deck)};
+ const {deck,end}=target;s.tether={id:deck.id,end,t:s.clock,offset,lead};
  notify(s,same(s.p,cleat(deck,end))?'발판을 붙잡았다. 밧줄 끝이 발밑의 황동 고리에 닿았다.':'발판이 끌려왔다. 둑에 박힌 고리와 밧줄 끝이 같은 빛을 낸다.',3.9);return true;
 }
 export function checkTether(s,notify){

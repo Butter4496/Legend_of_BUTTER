@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {loadCampaign,progress,tick,use,interact,blocked,equip} from '../worldtree-journey.js';
-import {DECKS,cleat,ringPoint,ropeTarget,ropePrompt,ringPress} from '../worldtree-witch.js';
+import {DECKS,cleat,ringPoint,ropeTarget,ropePrompt,ringPress,deckOffset,RING_TRAVEL} from '../worldtree-witch.js';
 
 const {first}=JSON.parse(readFileSync(new URL('fixtures/worldtree-g367-effects.json',import.meta.url)));
 const owned=['staff','bow','sword','rope','shroud','crown'];
@@ -127,4 +127,46 @@ test('the second input cannot be the same cast, escape the bank or survive an in
   assert.equal(s.events.filter(e=>e.type==='knot').length,0);
   assert.equal(s.tether?.tieFace,undefined);
  }
+});
+
+test('a moving loop can enter the thrown lasso in flight, only within the actual travel time',()=>{
+ for(const deck of Object.values(DECKS))for(const end of ['low','high']){
+  for(const seconds of [.005,.074,.129,.131,.20,.42]){
+   const {s,open}=setup(deck,end);
+   s.clock=open-seconds;
+   assert.equal(ropePrompt(s).aligned,false);
+   const p=ringPoint(s,deck,end),start=s.clock;
+   use(s);
+   const hit=seconds<RING_TRAVEL;
+   assert.equal(lastThrow(s).hit,hit);
+   assert.equal(!!s.tether,hit);
+   if(!hit)continue;
+   const target=lastThrow(s).to;
+   assert.ok(s.tether.lead);
+   assert.deepEqual(p,ringPoint(s,deck,end));
+   for(const t of [.019,.052,.097,.13]){
+    wait(s,start+t-s.clock);
+    const moving=deckOffset({...s,tether:null},deck);
+    assert.ok(Math.abs(deckOffset(s,deck)-moving)<1e-8);
+   }
+   const at=ringPoint(s,deck,end);
+   assert.ok(Math.hypot(at.x-target.x,at.y-target.y)<1e-8);
+   assert.ok(!s.witch.ties.has(deck.id));
+   assert.ok(!loadCampaign(progress(s)).tether);
+   wait(s,.29);
+   assert.ok(Math.abs(deckOffset(s,deck))<1e-8);
+   assert.equal(s.witch.ties.size,0);
+   use(s);assert.ok(s.witch.ties.has(deck.id));
+  }
+ }
+});
+
+test('the same offset moving out of reach stays a miss without an actual lit touch',()=>{
+ const {s,close}=setup();
+ s.clock=close+.04;
+ use(s);
+ assert.equal(lastThrow(s).hit,false);
+ wait(s,.75);
+ assert.equal(s.tether,null);
+ assert.equal(s.witch.ties.size,0);
 });
