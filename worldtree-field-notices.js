@@ -93,7 +93,7 @@ export function noticeControlLabels(note,labels){
 
 export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,quickBowHint=()=>null,controlLabels=()=>null){
  const title=element.querySelector('[data-notice-title]'),body=element.querySelector('[data-notice-body]'),key=element.querySelector('kbd'),detail=element.querySelector('[data-notice-detail]'),picture=element.querySelector('canvas');
- const compactFeedback=typeof matchMedia==='function'?matchMedia('(any-pointer:coarse) and (max-height:480px) and (min-aspect-ratio:3/2)'):null;
+ const compactFeedback=typeof matchMedia==='function'?matchMedia('(any-pointer:coarse) and (max-height:480px) and (min-aspect-ratio:3/2), (any-pointer:coarse) and (max-height:400px) and (orientation:landscape)'):null;
  let controlsKey;
  let state,record,gift,seenGift,last='',pictureId,dirty=true,resetWidth=true,layout,previous=null,retry=0,activeGift=false,rebound=null,lastReturn=-Infinity;
  if(field){

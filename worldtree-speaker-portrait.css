@@ -21,6 +21,24 @@
 }
 
 #speech[data-side=edge]::before,#speech[data-side=edge]::after{display:none}
+/* In short portrait windows the space below the HUD and above both faces
+   can be only 74px. Let three full lines use the safe width of that strip. */
+@media (orientation:portrait) and (max-width:460px) and (max-height:760px){
+ #speech:not(.battleVoice){
+  padding:5px 8px;
+  font-size:15px;
+  line-height:1.31;
+  border-radius:12px;
+  max-width:100%;
+  text-wrap:wrap;
+ }
+ #speech:not(.battleVoice) .speechName{padding:0 5px;margin:0}
+ #speech:not(.battleVoice) [data-portrait]:not([hidden]){
+  width:36px;height:36px;
+  margin:1px 7px 1px 0;
+  border-radius:10px;
+ }
+}
 @media(max-height:400px) and (orientation:landscape){
  #speech:not(.battleVoice){
   padding:4px 8px;

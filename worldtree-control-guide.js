@@ -9,12 +9,12 @@ import {guardShield} from './worldtree-boss-impact-art.js?v=weave339';
 // The tray and its first-use card share the same verbs. Lore and the
 // relationships between relics are kept on their full notebook pages.
 export const treasureActions={
- staff:{short:'불 밝히기',action:'지팡이 휘두르기',detail:'X로 꽃과 등잔에 불빛을 옮겨요.'},
+ staff:{short:'불 밝히기',action:'지팡이 휘두르기',detail:'X로 꽃과 등잔 밝히기'},
  bow:{short:'돌진',action:'바라보는 쪽으로 최대 네 칸',detail:'다른 보물을 들어도 돌진할 수 있어요.'},
  sword:{short:'내려찍기',action:'검으로 내려찍기',detail:'기본 무기가 바뀌었어요. 돌추도 밀 수 있어요.'},
- rope:{short:'당기기',action:'적이나 고리 당기기',detail:'적을 당기는 도중 Z로 한꺼번에 쳐요.'},
+ rope:{short:'당기기',action:'적이나 고리 당기기',detail:'당길 때 Z 한 번으로 몰아쳐요.'},
  shroud:{short:'숨기',action:'몸을 감추고 기습하기',detail:'은신 중 첫 근접 공격의 피해가 두 배예요.'},
- crown:{short:'빛 반사',action:'왕관 세우기',detail:'방향을 고르면 빛을 그쪽으로 되비춰요.'}
+ crown:{short:'빛 반사',action:'세워서 빛 반사하기',detail:'방향을 고르면 빛을 그쪽으로 되비춰요.'}
 };
 
 const actions=[

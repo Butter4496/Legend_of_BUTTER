@@ -1,0 +1,89 @@
+// Pass the source URL and a G367_PROGRESS archive made with the ordinary route.
+// Use fresh browser storage. Nobody's personal slot or live party is touched.
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {chromium,webkit}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const key='butter.elias-treasures.v1';
+const records=JSON.parse(fs.readFileSync(process.argv[3],'utf8'));
+const saves=Object.fromEntries(records);
+const tools=['staff','bow','sword','rope','shroud','crown'];
+function beforeGift(id){
+ const n=records.findIndex(([step])=>step===id);
+ const before=records[n-1][1],after=records[n][1];
+ // Some route legs include the last guard *and* the pickup. Keep the real
+ // cleared room, chest position and purse, but undo just the equipment grant.
+ return {...after,owned:before.owned,equipped:before.equipped,previous:before.previous,
+  lanternOn:before.lanternOn,dungeons:{...after.dungeons,earned:before.dungeons.earned}};
+}
+const screens={small:[320,568],phone:[390,844],short:[568,320],keyboard:[952,652]};
+const campaign=new URL('worldtree.html?butter=G',process.argv[2]);
+async function run(browser,device){
+ const [width,height]=screens[device],mobile=device!=='keyboard';
+ const page=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1.5});
+ const errors=[];
+ try{
+  page.on('pageerror',e=>errors.push(e.message));
+  const initial=Date.UTC(2026,11,10);
+  await page.clock.install({time:new Date(initial)});await page.clock.pauseAt(new Date(initial+1000));
+  const step=async ms=>{
+   while(ms>0){const dt=Math.min(40,ms);await page.clock.fastForward(dt);ms-=dt;}
+  };
+  const tap=async selector=>{
+   const el=page.locator(selector);
+   if(mobile)await el.tap();else await el.click();
+   await step(100);
+  };
+  const read=()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k)),key);
+  const loaded=async()=>{
+   await page.locator('main[aria-busy=false]').waitFor({state:'attached'});
+   await page.evaluate(()=>document.fonts.ready);await step(240);
+  };
+  // Navigation itself reloads the engine, with the selected record already
+  // in place before any module can autosave.
+  await page.addInitScript(k=>{
+   const seed=sessionStorage.getItem('encounter');
+   if(seed)localStorage.setItem(k,seed);
+  },key);
+  await page.goto(campaign.href);await loaded();
+  const meet=async save=>{
+   await page.evaluate(v=>sessionStorage.setItem('encounter',JSON.stringify(v)),save);
+   await page.reload();await loaded();
+   assert.ok(await page.locator('#inspect').isVisible());
+   if(mobile)await tap('#inspect');else await page.keyboard.press('e');
+  };
+  const area=async id=>{
+   const el=page.locator(id);
+   assert.ok(await el.isVisible(),device+' '+id+' not visible');
+   const b=await el.boundingBox();
+   assert.ok(b.x>=-1&&b.y>=-1&&b.x+b.width<=width+1&&b.y+b.height<=height+1,device+' '+id);
+   return b;
+  };
+  const separate=(a,b)=>assert.ok(a.x+a.width<=b.x+1||b.x+b.width<=a.x+1||
+   a.y+a.height<=b.y+1||b.y+b.height<=a.y+1,device+' '+JSON.stringify([a,b]));
+  for(const id of tools){
+   await meet(beforeGift(id));await step(2240);
+   const save=await read(),card=page.locator('#fieldNotice');
+   assert.equal(save.owned.at(-1),id);
+   assert.equal(await card.getAttribute('data-icon'),id);
+   assert.equal(await card.getAttribute('data-fit'),'true',device+' '+id);
+   const rect=await area('#fieldNotice'),text=await card.innerText();
+   assert.match(text,/획득/);assert.doesNotMatch(text,/공격로/);
+   if(id==='staff'){
+    const speech=await area('#speech');
+    separate(speech,rect);
+    if(device==='small'){
+     assert.ok(speech.y+speech.height<=169,'leave the speaker visible');
+     assert.ok(rect.y>=280,'do not cover Butter');
+    }
+   }
+  }
+  assert.deepEqual(errors,[]);
+  console.log(device,'six real pickups, readable cards, first conversation');
+ }finally{await page.close();}
+}
+(async()=>{
+ const browser=await (process.env.WK?webkit:chromium).launch({executablePath:process.env.WK?webkit.executablePath():process.env.CHROMIUM_EXECUTABLE});
+ try{
+  for(const device of (process.env.G397_DEVICES||'small,short,phone,keyboard').split(','))await run(browser,device);
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
