@@ -172,9 +172,12 @@ export function castBook($,art,onChange,beginLesson){
   const target=cards.querySelector('[aria-pressed=true]')??cards.querySelector('[data-spirit="'+active+'"]');
   (target??cards.firstElementChild)?.focus({preventScroll:true});
  };
- $('cheerBack').onclick=()=>{
+ function back(){
+  if(page.hidden||sheet.hidden)return false;
   flip(false);select(run.spirit??active);open.focus({preventScroll:true});
- };
+  return true;
+ }
+ $('cheerBack').onclick=back;
  function helpers(practice){
   const ids=practice||run.watch||run.gauntlet?[]:spiritIds.filter(id=>metSpirit(run,id));
   open.hidden=!ids.length;
@@ -217,16 +220,39 @@ export function castBook($,art,onChange,beginLesson){
  function turn(delta,focus=true){
   if(page.hidden||!ids?.length)return false;
   if(!sheet.hidden){
+   if([practiceButton,$('cheerBack')].includes(document.activeElement)){
+    if(!practiceButton.hidden)(document.activeElement===practiceButton?$('cheerBack'):practiceButton).focus();
+    return true;
+   }
    const buttons=[...cards.children],i=buttons.indexOf(document.activeElement);
    buttons[i<0?0:(i+delta+buttons.length)%buttons.length]?.focus();return true;
   }
   select(ids[(ids.indexOf(active)+delta+ids.length)%ids.length],focus);return true;
  }
+ // A row of portraits is a single stop. Left/right already browse the row,
+ // so visiting more places must never add presses to reach the helpers.
+ function vertical(direction){
+  if(page.hidden||!ids?.length)return false;
+  const current=document.activeElement,tab=document.querySelector('[aria-controls=cast]');
+  if(sheet.hidden){
+   if(direction>0&&(current===tab||$('castRow').contains(current)&&current!==open)){
+    if(open.hidden)select(active,true);else open.focus();
+   }else if(direction<0&&$('castRow').contains(current))tab.focus();
+   else return false;
+  }else if(direction>0&&(current===tab||current===$('cheerBack')||current===practiceButton)){
+   (cards.querySelector('[aria-pressed=true]')??cards.firstElementChild)?.focus();
+  }else if(direction<0&&current===cards.firstElementChild){
+   (practiceButton.hidden?$('cheerBack'):practiceButton).focus();
+  }else return false;
+  return true;
+ }
  $('castPrev').onclick=()=>turn(-1,false);
  $('castNext').onclick=()=>turn(1,false);
  cards.onkeydown=e=>{
   if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
-  e.stopPropagation();e.preventDefault();turn(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1);
+  e.stopPropagation();e.preventDefault();
+  if(e.key==='ArrowUp'&&vertical(-1))return;
+  turn(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1);
  };
  row.onkeydown=e=>{
   const n={ArrowLeft:-1,ArrowRight:1,Home:0,End:0}[e.key];if(n==null)return;
@@ -254,7 +280,7 @@ export function castBook($,art,onChange,beginLesson){
   paint();
   if(portrait.hidden)art.ensurePortrait('npcs').then(ok=>{if(ok)paint();});
  }
- return {turn,field,bookmark(s,practice){
+ return {turn,vertical,back,field,bookmark(s,practice){
   const tab=document.querySelector('[aria-controls=cast]');
   const available=!practice&&!s.watch&&!s.gauntlet&&spiritIds.some(id=>metSpirit(s,id));
   tab.toggleAttribute('data-help',available);

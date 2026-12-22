@@ -1057,12 +1057,13 @@ addEventListener('keydown',e=>{
  if(intro.open){if(['KeyE','KeyZ','Space','Enter','NumpadEnter'].includes(code)){if(e.target===$('skip')&&code==='Enter')return;e.preventDefault();if(!e.repeat)advance();}return;}
  if(pantry.keyboard(e)||shop.keyboard(e)||letter.keyboard(e)||activity()?.keyboard(e))return;
  if(book.open){
-  if(['Escape','KeyM'].includes(code)||['Enter','NumpadEnter'].includes(code)&&[book,$('localChart')].includes(document.activeElement)){e.preventDefault();if(!e.repeat)book.close();}
+  if(['Escape','KeyM'].includes(code)||['Enter','NumpadEnter'].includes(code)&&[book,$('localChart')].includes(document.activeElement)){e.preventDefault();if(!e.repeat&&!(code==='Escape'&&cast.back()))book.close();}
+  else if(['ArrowDown','ArrowUp'].includes(code)&&cast.vertical(code==='ArrowDown'?1:-1))e.preventDefault();
   else if((tabs.includes(document.activeElement)||document.activeElement===book)&&['ArrowLeft','ArrowRight'].includes(code)){e.preventDefault();selectTab(tabIndex+(code==='ArrowRight'?1:-1),true);}
   return;
  }
  if(e.target instanceof HTMLButtonElement&&e.target.closest('main')&&['Enter','Space','NumpadEnter'].includes(code))return;
- if(practiceLinks.keyboard(e)||aim.keyboard(e,arrows))return;
+ if(aim.keyboard(e,arrows)||practiceLinks.keyboard(e))return;
  if(code==='Tab'&&!e.shiftKey&&s.owned.length>1&&(e.target===cv||e.target===document.body)){e.preventDefault();if(!e.repeat)quick.open();return;}
  if(arrows[code]){e.preventDefault();if(!e.repeat)begin(code,arrows[code]);return;}
  if(['Enter','NumpadEnter','Escape','KeyM'].includes(code)){e.preventDefault();if(!e.repeat)journal();return;}
@@ -1159,17 +1160,21 @@ function pollPad(time){
  }
  else if(pressed(9))journal();
  else if(book.open){
-  if(pressed(1))book.close();else if(pressed(4)||pressed(5))selectTab(tabIndex+(pressed(5)?1:-1),true);
+  if(pressed(1)){if(!cast.back())book.close();}
+  else if(pressed(4)||pressed(5))selectTab(tabIndex+(pressed(5)?1:-1),true);
   else if(f&&f!==padFace){
    const horizontal=f==='left'||f==='right',dir=f==='left'||f==='up'?-1:1;
    if(horizontal&&!$('cast').hidden)cast.turn(dir);
    else if(horizontal&&$('gearList').contains(document.activeElement)){
     const i=TREASURES.findIndex(t=>t.id===selectedItem);selectItem(TREASURES[(i+dir+6)%6].id,true);
    }else if(!horizontal||!maps.turnRoom(dir)&&!rehearsals.turn(dir)){
-    moveBookFocus(dir);
+    if(horizontal||!cast.vertical(dir))moveBookFocus(dir);
    }
   }
   else if(pressed(0)&&book.contains(document.activeElement)&&!maps.confirmSupply())document.activeElement.click();
+ }else if(pressed(1)&&practiceLinks.canLeave){
+  // Cancelling an aimed shot must never fire on release or exit the drill.
+  if(aim.active)aim.reset();else $('linkBack').click();
  }else{
   if(aim.stick(gp.axes[2]||0,gp.axes[3]||0,f||now.some(Boolean)))inputDevice('gamepad');
   if(f!==padFace){held.delete('pad');if(f)begin('pad',f);}

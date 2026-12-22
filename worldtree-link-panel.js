@@ -77,7 +77,7 @@ export function linkPanel($,launch,labels,preview=false,art={}){
   // demo returns to the launcher and never opens its seed as a real save.
   back.hidden=preview&&!title;
   back.textContent=title?'나가기':'복귀';
-  back.title=title?'연습을 끝내고 첫 화면으로':'연습을 끝내고 모험으로';
+  back.title=(title?'연습을 끝내고 첫 화면으로':'연습을 끝내고 모험으로')+' · Esc / B';
   box.dataset.link=l.id;
   box.dataset.won='false';
   $('linkName').textContent=l.title;
@@ -191,6 +191,7 @@ export function linkPanel($,launch,labels,preview=false,art={}){
    if(l?.move&&command)course.input(s,command,linkStage(s,l.move));
   },
   get waiting(){return waiting||!!drill?.waiting||!!(drill??course).followup;},get lesson(){return l;},
+  get canLeave(){return !!l&&!back.hidden;},
   get followup(){return (drill??course).followup;},
   get finished(){return !!drill?.finished;},
   replay(){
@@ -199,6 +200,9 @@ export function linkPanel($,launch,labels,preview=false,art={}){
    else if(course.followup)$(course.followup==='다시'?'linkRetry':'linkNext').click();
   },
   keyboard(e){
+   if(e.code==='Escape'&&this.canLeave){
+    e.preventDefault();if(!e.repeat)back.click();return true;
+   }
    if(!l||!['KeyR','KeyN'].includes(e.code))return false;
    e.preventDefault();if(!e.repeat)$(e.code==='KeyR'?'linkRetry':'linkNext').click();return true;
   }

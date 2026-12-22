@@ -107,6 +107,51 @@ async function select(browser,device){
   assert.equal(page.url(),url);
  });
 }
+// Use no mouse, programmatic .focus() or scripted click on this route. A
+// long roster used to cost 17 D-pad presses just to reach the helper page.
+async function navigate(browser,device,save,early){
+ const pad=device==='pad';
+ await check(browser,device,save,async({page,read})=>{
+  const before=await read(),url=page.url(),board=page.locator('#linkDrill');
+  const frame=()=>page.clock.fastForward(50);
+  const input=async(i,key)=>{
+   if(pad){
+    for(const v of [true,false]){
+     await page.evaluate(([i,v])=>{navigator.getGamepads()[0].buttons[i].pressed=v;},[i,v]);
+     await frame();
+    }
+   }else{await page.keyboard.press(key);await frame();}
+  };
+  const focused=selector=>page.evaluate(s=>document.activeElement.matches(s),selector);
+  const loaded=async()=>{
+   await page.locator('main[aria-busy=false]').waitFor({state:'attached'});await frame();await frame();
+  };
+  const back=()=>input(1,'Escape'),confirm=()=>input(0,'Enter');
+  await input(9,'m');await input(4,'ArrowLeft');
+  assert.ok(await focused(tab));
+  await input(13,'ArrowDown');assert.ok(await focused('#cheerOpen'));
+  await confirm();assert.ok(await focused('#cheerList button'));
+  await back();assert.ok(await focused('#cheerOpen'));
+  await confirm();
+  if(early)assert.equal(await page.locator('#cheerList button').count(),1);
+  await input(12,'ArrowUp');assert.ok(await focused('#cheerTry'));
+  await confirm();await loaded();
+  assert.equal(await board.getAttribute('data-link'),early?'chain-orchard-naia':'chain-help-ifrit');
+  assert.equal(await page.locator('#linkNext').isHidden(),early);
+  assert.equal(await page.locator('#linkBack').evaluate(b=>getComputedStyle(b,'::after').content),pad?'"B"':'"Esc"');
+  if(pad)await page.evaluate(()=>{
+   const controller=navigator.getGamepads()[0];controller.axes[2]=1;navigator.getGamepads=()=>[controller];
+  });
+  else await page.keyboard.down('f');
+  await frame();await back();
+  if(pad)await page.evaluate(()=>{navigator.getGamepads()[0].axes[2]=0;});
+  else await page.keyboard.up('f');
+  await frame();assert.ok(await board.isVisible(),'cancel the shot first');
+  assert.equal(await board.getAttribute('data-started'),'false','no projectile on release');
+  await back();await loaded();assert.ok(await board.isHidden());assert.equal(page.url(),url);
+  assert.deepEqual(await read(),before);
+ });
+}
 async function orchard(browser,device,save){
  await check(browser,device,save,async({page,read,press,until})=>{
   const snapshot=await read(),url=page.url(),board=page.locator('#linkDrill');
@@ -167,6 +212,10 @@ async function real(browser,device,id,checkpoint){
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});
  try{
   for(const device of (process.env.G397_DEVICES||'short,keyboard,phone,pad').split(',')){
+   if(device==='keyboard'||device==='pad'){
+    await navigate(browser,device,checkpoints?Object.values(checkpoints).at(-1):{...home,earth:{met:true}},false);
+    if(checkpoints?.naia)await navigate(browser,device,checkpoints.naia,true);
+   }
    if(checkpoints?.basalt)await orchard(browser,device,checkpoints.basalt);
    await select(browser,device);await practice(browser,device);
    for(const id of ids)await real(browser,device,id,checkpoints?.reed);
