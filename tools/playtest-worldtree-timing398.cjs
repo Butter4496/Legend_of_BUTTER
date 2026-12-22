@@ -72,10 +72,39 @@ async function run(browser,device,starter=false){
  },{tool:'staff',...(starter?{save:first}:{})});
 }
 
+async function manual(browser,device,toggle){
+ await fromBackpack(browser,device,async({page,read,board,pass,wait,move,tap,expectMark,snapshot,url})=>{
+  await tap('[aria-controls=keys]');await tap(toggle);
+  const preference=()=>page.locator(toggle).getAttribute('aria-pressed');
+  assert.equal(await preference(),'false');
+  await tap('[aria-controls=pack]');await tap('[data-item=staff]');
+  await tap('[data-lesson=reply]');await wait();await tap('#linkNext');await wait();
+  assert.equal(await board.getAttribute('data-link'),'reply-pulse');
+  for(let i=0;i<85&&await board.getAttribute('data-evade')!=='now';i++)await pass(40);
+  assert.equal(await board.getAttribute('data-evade'),'now');
+  await move('Shift');await move('z');
+  for(const mark of ['튕겨','홈런']){
+   await expectMark(mark);
+   await pass(200);
+   assert.equal(await board.getAttribute('data-settled'),'false');
+   assert.doesNotMatch(await page.locator('#linkTip').textContent(),/꾹|계속 누르면/);
+   await move('z');
+  }
+  await expectMark('다음');
+  assert.equal(await page.locator('#linkName').textContent(),'세 발 모두 명중!');
+  await tap('#linkBack');await wait();await pass(240);
+  assert.ok(await board.isHidden());assert.equal(await preference(),'false');
+  assert.deepEqual(await read(),snapshot);assert.equal(page.url(),url);
+  console.log(device,toggle,'two manual returns, preferences and save intact');
+ },{tool:'staff'});
+}
+
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined});
  try{
   for(const device of ['phone','short','keyboard','pad'])await run(browser,device);
   await run(browser,'short',true);
+  await manual(browser,'phone','#holdLinks');
+  await manual(browser,'keyboard','#meleeAssist');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

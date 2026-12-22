@@ -4,6 +4,7 @@ import {replies,linkTrial,linkRun} from '../worldtree-link-practice.js';
 import {replyLesson} from '../worldtree-reply-lesson.js';
 import {progress,loadCampaign,tick,pressAttack,dodgeTell} from '../worldtree-journey.js';
 import {dodge,DODGE} from '../worldtree-dodge.js';
+import {canBat} from '../worldtree-acorn.js';
 
 function lesson(l,dt=.025){
  const s=linkRun(l),drill=replyLesson(l);
@@ -51,6 +52,23 @@ test('three real rooms accept a short swipe at the sign across display rates and
   if(l.reply==='book')assert.equal(s.archive.clasps,3);
  }
 });
+test('Attack stays available until both deliberate returns have landed, including time with the button up',()=>{
+ for(const dt of [.1,.04,.025,1/60])for(const lag of [.12,.2,.32]){
+  const r=lesson(replies[1],dt);
+  r.pass(4,state=>state.danger);r.evade();r.pass(.08);r.strike();
+  for(const beat of [1,2]){
+   const step=r.pass(2,()=>r.s.acorn?.beat===beat&&canBat(r.s));
+   assert.ok(step.won&&!step.settled&&canBat(r.s),'catch '+beat+' at '+dt+', lag '+lag);
+   assert.equal(r.pass(lag).settled,false);
+   r.strike();
+  }
+  const landed=r.pass(1,state=>state.bonus);
+  assert.ok(landed.bonus&&!landed.settled);
+  assert.equal(r.pass(.18).settled,false);
+  assert.ok(r.pass(2).settled);
+ }
+});
+
 test('an early press, no defence, or a dodge without a hit do not award a stage',()=>{
  for(const l of replies){
   const early=lesson(l);

@@ -33,11 +33,17 @@ export function replyLesson(l){
    }
    const won=end?.outcome==='hit';
    if(end){
-    if(pulse&&won&&s.events.some(e=>e.type==='foeDown'&&e.t>=end.t&&e.cause==='acorn'))bonus=true;
-    // A held attack may still be returning the very same acorn.
-    const rolling=pulse&&won&&down&&!bonus&&s.acorn;
-    const pose=rolling?1.54:bonus?1.44:book&&won?1.12:.56;
-    if(s.clock-end.t>=pose)settled=true;
+    if(pulse&&won&&!bonus&&!settled){
+     const last=s.events.find(e=>e.type==='acornHit'&&e.beat===3&&e.t>=end.t);
+     if(last&&s.events.some(e=>e.type==='foeDown'&&e.t===last.t&&e.id===last.target&&e.cause==='acorn')){
+      bonus=true;end.landed=last.t;
+     }
+    }
+    // Attack becomes Next only when the return has actually ended. The
+    // finger is up between manual catches and while the acorn is flying.
+    const returning=pulse&&won&&!bonus&&s.acorn;
+    const pose=bonus?Math.max(1.44,end.landed-end.t+.34):book&&won?1.12:.56;
+    if(!returning&&s.clock-end.t>=pose)settled=true;
    }
    return {waiting,danger,ready,slipped:d?.hit!=null,outcome:end?.outcome,won,bonus,settled};
   }
@@ -45,7 +51,7 @@ export function replyLesson(l){
 }
 
 const misses={
- early:['조금 일찍 피했어요','발밑의 파란 선이 별로 모일 때 피하면 돼요.'],
+ early:['조금 일찍 피했어요','발밑에 별이 뜰 때까지 조금만 기다려요.'],
  late:['한 박자 빨리!','발밑 별이 보이는 순간 회피를 눌러 보세요.'],
  swing:['이번엔 회피부터','먼저 공격을 피한 뒤 받아쳐 보세요.'],
  miss:['회피는 성공!','피하자마자 공격을 누르면 반격해요.'],
@@ -70,16 +76,18 @@ export function replyBoard($,l,index,total){
    if(settled)followup=won?next:'다시';
    const live=!outcome,evade=live&&danger,reply=live&&ready;
    let title=l.guided?'발밑 별을 봐요':l.title,tip=l.hint;
+   if(pulse&&!canHold)tip='탄을 피하고 공격해요. 도토리가 돌아오면 한 번 더!';
    if(won){
     title=book?'책끈이 싹둑!':bonus?'세 발 모두 명중!':pulse?'되치기 성공!':'반격 성공!';
     tip=book?'책이 닫히고 다음 방이 열렸어요.':pulse?
-     bonus?'공격을 꾹 눌러 드론까지 잡았어요.':'공격을 계속 누르면 도토리를 또 튕겨요.':
+     bonus?'도토리 세 발로 드론을 쓰러뜨렸어요.':
+     canHold?'공격을 꾹 누르거나 도토리가 올 때마다 눌러요.':'‘튕겨’와 ‘홈런’에 맞춰 공격을 한 번씩 눌러요.':
      total>1?'다음부터는 실전 속도예요. 발밑 별을 봐요.':'실전에서도 별이 빛날 때 피하고 받아쳐요.';
    }else if(outcome)[title,tip]=misses[outcome];
    else if(evade)title='지금 회피!';
    else if(reply)title=pulse&&canHold?'공격 꾹!':'지금 공격!';
    else if(slipped)title='받아치기!';
-   const key=[title,keys[0],waiting,settled,slipped].join('/');
+   const key=[title,tip,keys[0],waiting,settled,slipped].join('/');
    if(key===stamp)return;
    stamp=key;
    box.dataset.started='true';
