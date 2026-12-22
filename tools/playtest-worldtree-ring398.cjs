@@ -10,6 +10,7 @@ const source=process.argv.slice(3).find(x=>!x.startsWith('--'));
 const saves=source&&Object.fromEntries(JSON.parse(readFileSync(source,'utf8')));
 const kit={...first,owned:['staff','bow','sword','rope'],equipped:'rope',water:{rubble:true}};
 const bell=saves?.bellDeck??{...kit,scene:'belfry',p:{x:12,y:11},face:'up'};
+const reeds={...(saves?.reed??kit),scene:'reedgate',p:{x:9,y:8},face:'right'};
 const tool='#thumbUse';
 async function controller(page){
  const cdp=await page.context().newCDPSession(page);
@@ -50,11 +51,36 @@ async function grip(browser,device,mode){
   console.log(device,mode,'movement',Math.round(down.x-atRest.x),'px','caught',attached);
  });
 }
+async function knot(browser,device,hold){
+ await check(browser,device,reeds,async({page,until,read})=>{
+  const mobile=device==='short'||device==='phone';
+  const touch=mobile&&await controller(page);
+  async function input(start){
+   if(device==='pad'){
+    await page.evaluate(value=>{navigator.getGamepads()[0].buttons[2].pressed=value;},start);
+   }else if(mobile)await touch(start?'touchStart':'touchEnd');
+   else if(start)await page.keyboard.down('x');
+   else await page.keyboard.up('x');
+  }
+  await until(825);await input(true);await until(890);await input(false);
+  await until(915);
+  const prompt=page.locator('#inspect');
+  assert.ok((await prompt.innerText()).includes('묶기'));
+  assert.equal((await read()).witch.ties.includes('reeds'),false);
+  if(!prior&&mobile)assert.equal(await page.locator(tool+' span').textContent(),'묶기');
+  await until(825+hold);await input(true);await until(890+hold);await input(false);
+  await until(1580);
+  const done=(await read()).witch.ties.includes('reeds');
+  assert.equal(done,!prior||hold>=300);
+  console.log(device,'X twice',hold,'ms, knot',done);
+ });
+}
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined});
  try{
   for(const device of ['phone','short']){
    for(const mode of ['late','miss','direct','cancel','hold'])await grip(browser,device,mode);
   }
+  for(const device of ['phone','short','keyboard','pad'])for(const hold of [160,350])await knot(browser,device,hold);
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

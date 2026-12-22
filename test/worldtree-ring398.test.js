@@ -76,3 +76,55 @@ test('the south loop clears Butter’s head without changing cross-lane timing o
   use(s);assert.deepEqual(lastThrow(s).to,p);
  }
 });
+
+test('two deliberate taps secure the real cleat without waiting for a second cast cooldown',()=>{
+ for(const deck of Object.values(DECKS))for(const end of ['low','high']){
+  for(const second of [use,interact])for(const delay of [.08,.16,.225,.295,.4]){
+   const {s,open,close}=setup(deck,end);
+   s.clock=(open+close)/2;
+   const start=s.clock;
+   assert.equal(use(s),true);assert.ok(s.tether);
+   assert.equal(s.witch.ties.size,0);
+   wait(s,delay);
+   assert.equal(s.witch.ties.size,0);
+   second(s);
+   if(delay<.13){
+    assert.ok(s.tether?.tieFace);assert.equal(s.witch.ties.size,0);
+    const restored=loadCampaign(progress(s));
+    assert.ok(!restored.tether);assert.ok(!restored.witch.ties.has(deck.id));
+   }
+   wait(s,.19);
+   assert.ok(s.witch.ties.has(deck.id),[deck.id,end,second.name,delay].join('/'));
+   assert.equal(s.events.filter(e=>e.type==='throwRope').length,1);
+   const knots=s.events.filter(e=>e.type==='knot');
+   assert.equal(knots.length,1);assert.ok(knots[0].t>=start+.13-1e-8);
+   assert.deepEqual(knots[0].at,cleat(deck,end));
+   assert.equal(s.events.filter(e=>e.type==='chime').length,['bell','reeds'].includes(deck.id)?1:0);
+   assert.ok(!s.tether);
+  }
+ }
+});
+test('the second input cannot be the same cast, escape the bank or survive an interruption',()=>{
+ for(const mode of ['same','press','move','swap','turn','hurt','post']){
+  const {s}=setup();
+  const finger=ringPress(s);
+  assert.ok(use(s));
+  if(mode==='same')assert.equal(use(s),false);
+  else{
+   wait(s,.073);
+   if(mode==='press')assert.equal(use(s,finger),false);
+   else{
+    if(mode==='post')s.p={x:13,y:11};
+    use(s);
+    if(mode==='move')s.turn={face:'right',source:1};
+    if(mode==='swap')equip(s,'sword');
+    if(mode==='turn')s.face='left';
+    if(mode==='hurt')s.recoveryUntil=s.clock+.3;
+   }
+  }
+  wait(s,.2);
+  assert.equal(s.witch.ties.size,0,mode);
+  assert.equal(s.events.filter(e=>e.type==='knot').length,0);
+  assert.equal(s.tether?.tieFace,undefined);
+ }
+});

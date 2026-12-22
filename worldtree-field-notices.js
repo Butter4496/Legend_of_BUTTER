@@ -19,6 +19,7 @@ const shelfArrivals=new Map([
  ['쇠줄이 풀리며 서가가 아래층으로 내려간다.',{high:false,body:'서가가 아래층 발판에 닿아 멎었다.'}]
 ]);
 const shortNotes=new Map([
+ ['고리가 비껴갔다. 발판이 둑에 닿을 때만 고리에 빛이 돈다.','고리를 놓쳤다.'],
  ['돌추의 북쪽 면을 기둥이 막는다. 옆면에는 설 자리가 남아 있다.','북쪽은 기둥에 막혔다. 옆면에서 돌추를 밀자.'],
  ['버터가 숨을 고르고 길목에 다시 섰다. 보물과 열어 둔 길은 간직하고 있다.','길목에서 다시 시작 · 보물과 열린 길 유지'],
  ['버터가 수의의 깃을 풀었다.','수의 해제'],
@@ -58,6 +59,9 @@ function crownPulseNote(s){
 export function fieldNotice(text,state=null){
  const spoken=speechLine(text),plain=(spoken?spoken.aside:text).trim();
  if(!plain)return null;
+ // The cleat and the post action are already visible. A second banner
+ // would cover the foot of the bridge on small touch windows.
+ if(state?.dungeons&&state.tether&&plain==='발판을 붙잡았다. 밧줄 끝이 발밑의 황동 고리에 닿았다.')return null;
  if(plain==='수의를 여미자 버터의 발소리가 안개에 묻힌다.'&&state?.dungeons&&!state.relicBoss&&!state.uros)return {body:'은신 중 · 첫 근접 기습 2배',kind:'result'};
  if(plain===crownRaised){const counter=crownPulseNote(state);if(counter)return counter;}
  if(spoken&&/체력(?:이|을)? (?:가득|회복|찼)/.test(plain))return {body:'체력 회복',kind:'result'};

@@ -21,7 +21,7 @@ import {burntBank} from './worldtree-apothecary-art.js?v=bloom337';
 import {mireWater,marshTrees} from './worldtree-mire-art.js?v=gather341';
 import {banks,bankRim,craft,rect,polygon,stroke,sample,sideDoor} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {twinkle} from './worldtree-journey-scenery.js?v=gather341';
-import {movingDecks,DECKS,HINGE,SHELF_FALL,deckPoint,deckOffset,cleat,ringPoint,ropeTarget,shelfCells} from './worldtree-witch.js?v=gather341';
+import {movingDecks,DECKS,RING_TRAVEL,HINGE,SHELF_FALL,deckPoint,deckOffset,cleat,ringPoint,ropeTarget,shelfCells} from './worldtree-witch.js?v=gather341';
 import {SCENES} from './worldtree-journey-world.js?v=gather341';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {roadVergeAt,roadRuns} from './worldtree-passages.js?v=lane336';
@@ -414,8 +414,8 @@ export function movingSpan(c,s,deck,quiet=false){
   if(glow)ringLight(c,x-6,y-7,3.7);
   if(s.tether?.id===deck.id&&s.tether.end===end){
    const at=s.clock-s.tether.t;
-   if(at>=.13)hitch(c,x,y-1,5.7,true);
-   catchPull(c,x,y,at-.13,quiet);
+   if(at>=RING_TRAVEL)hitch(c,x,y-1,5.7,true);
+   catchPull(c,x,y,at-RING_TRAVEL,quiet);
   }
  }
 }
@@ -562,7 +562,7 @@ export function lineInHand(c,s,p,quiet=false,design,palm){
  if(pull){
   to=ropeLootPosition(s,pull.id,pull.at,p);extension=Math.min(1,(s.clock-pull.start)/.1);slack=3;
  }else if(s.tether){
-  const {id,end}=s.tether;to=ringPoint(s,DECKS[id],end);extension=Math.min(1,(s.clock-s.tether.t)/.13);
+  const {id,end}=s.tether;to=ringPoint(s,DECKS[id],end);extension=Math.min(1,(s.clock-s.tether.t)/RING_TRAVEL);
  }else{
   to=cast.to;extension=Math.max(0,Math.sin(Math.min(1,age/.28)*Math.PI));slack=7;
  }

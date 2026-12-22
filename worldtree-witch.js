@@ -4,6 +4,7 @@ import {ropeRange} from './worldtree-treasure-growth.js?v=weave339';
 
 // a and b are the actual landings. The long section between them travels
 // perpendicular to the crossing. Each end carries a catch ring.
+export const RING_TRAVEL=.13;
 export const DECKS={
  bell:{scene:'belfry',axis:'y',a:6,b:11,lane:12,travel:1.55,period:6.4,phase:.08},
  east:{scene:'ashmarket',axis:'x',a:14,b:19,lane:10,travel:1.35,period:4.7,phase:.21},
@@ -146,11 +147,26 @@ export function tiePrompt(s){
  const d=DECKS[s.tether.id],p=cleat(d,s.tether.end);
  return same(s.p,p)?{kind:'tiePost',...p,label:'황동 고리에 밧줄 묶기'}:null;
 }
+// A second tap on the cleat can arrive while the line is in the air.
+// Never finish a knot from the throw alone or carry a tap off its post.
+export function settleKnot(s,notify){
+ const line=s.tether;
+ if(!line?.tieFace)return;
+ if(s.motion||s.turn||s.face!==line.tieFace||s.clock<s.recoveryUntil||
+    s.equipped!=='rope'||!tiePrompt(s)){
+  delete line.tieFace;return;
+ }
+ if(s.clock+1e-8>=line.t+RING_TRAVEL)ropeUse(s,notify);
+}
 export function ropeUse(s,notify,press){
  if(s.motion)return false;
  if(s.tether){
   const {id,end}=s.tether,d=DECKS[id],post=cleat(d,end);
   if(same(s.p,post)){
+   if(s.dungeons&&s.clock+1e-8<s.tether.t+RING_TRAVEL){
+    if(s.clock<=s.tether.t)return false;
+    s.tether.tieFace=s.face;return true;
+   }
    s.witch.ties.add(id);s.tether=null;s.revision++;
    s.events.push({type:'knot',t:s.clock,at:post,id,end});
    if(s.expedition&&(id==='bell'||id==='reeds')){
@@ -164,7 +180,7 @@ export function ropeUse(s,notify,press){
  }
  const target=ropeTarget(s),hit=!!(target?.aligned||samePress(s,target,press));
  const from={...s.p},to=hit?target.ring:shift(from,...DIRECTIONS[s.face],2.6);
- s.events.push({type:'throwRope',at:from,to:{...to},t:s.clock,hit,sweep:!target});
+ s.events.push({type:'throwRope',at:from,to:{...to},t:s.clock,hit,sweep:!target,...(hit?{contact:RING_TRAVEL}:{})});
  if(!hit){notify(s,target?'고리가 비껴갔다. 발판이 둑에 닿을 때만 고리에 빛이 돈다.':'올가미에 아무것도 걸리지 않았다.',2);return true;}
  const {deck,end}=target;s.tether={id:deck.id,end,t:s.clock,offset:deckOffset(s,deck)};
  notify(s,same(s.p,cleat(deck,end))?'발판을 붙잡았다. 밧줄 끝이 발밑의 황동 고리에 닿았다.':'발판이 끌려왔다. 둑에 박힌 고리와 밧줄 끝이 같은 빛을 낸다.',3.9);return true;

@@ -62,7 +62,7 @@ import {rigState,openWinchCover,updateMine,switchTrack,lowerBridge,mineBlocked,t
 
 import {provisions,recordedGold,packProvisions,regrowGrass,cutGrass,brushGrass,sweepLoot,pickGold,eatBread,openCache,purchaseSupply,gatherStones,stoneCapacity,STONE_PACK} from './worldtree-journey-forage.js?v=gather341';
 
-import {onReedBellCord,ringReedBell,rigging,packRigging,witchSolid,tipShelf,shelfBlockedText,settleShelf,ropeTarget,ropeUse,ropePrompt,checkTether,tiePrompt,witchInteract,witchLead} from './worldtree-witch.js?v=gather341';
+import {onReedBellCord,ringReedBell,rigging,packRigging,witchSolid,tipShelf,shelfBlockedText,settleShelf,ropeTarget,ropeUse,ropePrompt,checkTether,tiePrompt,settleKnot,witchInteract,witchLead} from './worldtree-witch.js?v=gather341';
 import {SEAMSTRESSES,seamstressHome,tailoring,finishedSeams,restoreThread,yarnPrompt,layYarn,warpSnag,trailYarn,prepareWatch,wardAt,flipShroud,breakShroud,observe,escapedGaze,shroudInteract,shroudLead} from './worldtree-shroud.js?v=hop244';
 import {audience,resetCourt,steadyCrown,turnFacet,palaceTime,courtInteract,crownLead} from './worldtree-crown.js?v=dungeons293';
 import {roots,rootEntry,rootGap,THROAT,ashNote,ashSettled,ashPrompt,rootJump,rootsSolid,rootStep,leverRoot,rootsTime,rootsInteract,rootsLead,retreatOpening,pullRootStair,RETURN_RING} from './worldtree-roots.js?v=cycles308';
@@ -868,6 +868,12 @@ export function use(s,press){
   if(follow){s.buffer=null;if(follow.targets)beginFollow(s,follow);}
   return !!follow;
  }
+ // A knot secures a line already in hand. Use the same action as E
+ // without starting a new cast or spending a combat cooldown.
+ if(tool==='rope'&&s.dungeons&&tiePrompt(s)){
+  if(press||s.melee&&!s.melee.hit)return false;
+  return ropeUse(s,cue);
+ }
  if(s.clock<s.castAt+.3){
   if(tool==='rope'&&linedCord(s)&&!s.buffer&&!ropeTarget(s)){
    s.buffer={item:tool,face:s.face,readyAt:s.castAt+.3,lining:true};
@@ -1492,6 +1498,7 @@ function advanceClock(s,dt){
  if(s.gleam?.until<=s.clock)s.gleam=null;
  if(s.veilRush&&(s.veilRush.until<=s.clock||!s.veilRush.until&&!groundRush(s)))s.veilRush=null;
  settleShelf(s,before,cue);
+ if(s.tether?.tieFace)settleKnot(s,cue);
  if(s.glide)settleStone(s,cue);
  lightNearbyLamps(s,SCENES[s.scene],position(s));
  advanceRelief(s,dt,cue);rollLine(s,before);

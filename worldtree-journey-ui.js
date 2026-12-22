@@ -686,14 +686,15 @@ function refresh(){
   else if(control.getAttribute('aria-pressed')!==String(toggle))control.setAttribute('aria-pressed',String(toggle));
  }
  const touchTool=$('thumbUse'),canChoose=s.owned.length>1;
- const reeling=tool==='rope'&&s.dungeons&&!s.tether&&!s.hook&&s.clock>=(s.hookReady??0)&&s.foes.some(canReel);
- const caption=touchTool.querySelector('span'),touchCaption=lined?'그늘줄':reeling?'회수':toolNames[!dropYarn&&tool]??'도구';
+ const knotAction=tool==='rope'&&s.dungeons&&s.tether?(ring==='tie'?'묶기':'거두기'):'';
+ const reeling=!ring&&tool==='rope'&&s.dungeons&&!s.tether&&!s.hook&&s.clock>=(s.hookReady??0)&&s.foes.some(canReel);
+ const caption=touchTool.querySelector('span'),touchCaption=knotAction||(lined?'그늘줄':reeling?'회수':toolNames[!dropYarn&&tool]??'도구');
  for(const id of ['use','thumbUse']){
   reflect($(id).dataset,'reel',reeling?'ready':'');
   reflect($(id).dataset,'lined',lined?'ready':'');
  }
  if(caption.textContent!==touchCaption)caption.textContent=touchCaption;
- const touchLabel=isLamp?toolDescription+' · 탭해서 '+(s.lanternOn?'끄기':'켜기'):dropYarn?toolDescription:toolDescription?toolDescription+' 사용':'보물 사용';
+ const touchLabel=knotAction?'밧줄 '+knotAction:isLamp?toolDescription+' · 탭해서 '+(s.lanternOn?'끄기':'켜기'):dropYarn?toolDescription:toolDescription?toolDescription+' 사용':'보물 사용';
  describeControl(touchTool,(lined?'수의 자락을 맨 밧줄 사용':touchLabel)+(canChoose?' · 길게 누르거나 위로 밀어 보물 선택':''));
  let text=s.clock<s.messageUntil?s.message:'';
  if(/^(돌진 준비 중|피격에서 회복 중|지팡이 내려찍기 준비|내려찍기 회수 중|돌진 중|돌판이 움직이는 중|다음 길로 이동 중)$/.test(text)){
@@ -906,8 +907,8 @@ function act(command,press){
   else if(tool==='staff')toolSound(6,true);
   else if(carriedThread)clothSound('threadDrop');
   else if(tool==='rope'){
-   const e=s.events.slice(eventStart).findLast(e=>['throwRope','knot','forkCatch','forkKnot','forkMiss','shelfUnroll','rootRetreat','relicTied'].includes(e.type));
-   if(e?.type==='rootRetreat')mineSound('bridgeJoin');else if(e?.type==='shelfUnroll')binderySound(e.type);else if(e)ropeSound(['knot','forkKnot','relicTied'].includes(e.type)?'knot':e.hit||e.type==='forkCatch'?'catch':'miss');
+   const e=s.events.slice(eventStart).findLast(e=>['throwRope','forkCatch','forkKnot','forkMiss','shelfUnroll','rootRetreat','relicTied'].includes(e.type));
+   if(e?.type==='rootRetreat')mineSound('bridgeJoin');else if(e?.type==='shelfUnroll')binderySound(e.type);else if(e)ropeSound(['forkKnot','relicTied'].includes(e.type)?'knot':e.hit||e.type==='forkCatch'?'catch':'miss',e.contact);
   }else if(tool==='shroud')clothSound('veil');
   else if(tool==='crown')glassSound('facet');
   else if(tool!=='sword')toolSound(tool==='bow'?5:6,true);
@@ -926,7 +927,7 @@ function act(command,press){
    else if(e.type==='turnLine')clothSound(e.type);
    else if(['takeMedicine','loadPhials','flaskGift','flaskRefill'].includes(e.type))phialSound();
    else if(e.type==='forkCatch')ropeSound('catch');
-   else if(e.type==='throwRope')ropeSound(e.hit?'catch':'miss');
+   else if(e.type==='throwRope')ropeSound(e.hit?'catch':'miss',e.contact);
    else if(e.type==='forkKnot')ropeSound('knot');
    else if(e.type==='relicTied')ropeSound('knot');
    else if(e.type==='rootRetreat'||e.type==='clinicUnbar')mineSound('bridgeJoin');
@@ -935,9 +936,11 @@ function act(command,press){
    else if(e.type==='facet')glassSound('facet');
   }
   if(sound&&carriedThread&&!s.thread)clothSound('threadDrop');
-  if(sound){const e=s.events.findLast(e=>e.t===s.clock&&['knot','chime'].includes(e.type));if(e)ropeSound(e.type);}
   if(sound){const a=s.events.slice(previous).findLast(e=>['threadTake','unbar'].includes(e.type));if(a)clothSound(a.type);}
   if(sound&&s.events.some(e=>e.t===s.clock&&e.type==='unroll'))toolSound(2,true);}
+ // X and E settle the same knot. Only a bell span contributes a chime.
+ if(sound&&(command==='inspect'||command==='use'))for(const e of s.events.slice(eventStart))
+  if(e.type==='knot'||e.type==='chime')ropeSound(e.type);
  const swapped=command==='previous'&&previousTreasure(s);
  if(swapped&&sound)swapSound();
  if(command==='snack')snack(s);
@@ -1313,7 +1316,7 @@ function loop(now){
     else if(e.type==='urosDown'||e.type==='coolArch')rootSound(e.type);
     else if(['stitch','hem','snag','spotted','watchWarn','veil'].includes(e.type))clothSound(e.type,e.index);
     else if(['sunReady','returnLight','crownGuard','litWindow','quietCrown','leafGlow','splitGlass','glassSeat'].includes(e.type))glassSound(e.type);
-    else if(e.type==='throwRope')ropeSound(e.hit?'catch':'miss');
+    else if(e.type==='throwRope')ropeSound(e.hit?'catch':'miss',e.contact);
     else if(e.type==='forkCatch')ropeSound('catch');
     else if(e.type==='forkKnot')ropeSound('knot');
     else if(e.type==='knot')ropeSound('knot');
