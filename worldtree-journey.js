@@ -56,6 +56,7 @@ import {WARDEN_HP,wardenPending,retainOldPassage} from './worldtree-mist-warden.
 import {STAFF,SLING_RECOVERY,SLING_POSE_DURATION,staffReach,staffObstacle,meetsBossEdge} from './worldtree-strikes.js?v=gale327';
 import {finisherPosition,finisherBeat,finisherDuration,interruptFinisher} from './worldtree-finisher.js?v=weave339';
 import {crownGuardPrompt} from './worldtree-crown-guard.js?v=gather341';
+import {bossOpen} from './worldtree-boss-cycles.js?v=weave339';
 import {motionPoint} from './worldtree-boss-path.js?v=body307';
 import {bossBody,bossWalkBlocked,bossLandingBlocked,settleBossContact} from './worldtree-boss-contact.js?v=gather341';
 
@@ -616,7 +617,7 @@ function startStep(s,face,dash=false,dismount=false,chain=false){
 export function walk(s,face){return startStep(s,face);}
 export function pressDirection(s,face,source){
  if(!validFace(face)||s.intro<PROLOGUE.length)return false;
- if(s.buffer?.chain||s.buffer?.coil)s.buffer=null;
+ if(s.buffer?.chain||s.buffer?.coil||s.buffer?.planted)s.buffer=null;
  if(s.lastMelee?.down)s.lastMelee.down.walked=true;
  if(s.lastMelee?.pullStep)delete s.lastMelee.pullStep;
  if(s.turn?.hook)s.turn=null;
@@ -1161,6 +1162,24 @@ function queueRushAttack(s,weapon){
  s.buffer={rush:weapon,expiresAt:Math.max(s.attackReady+.04,s.clock+DASH_TILES*DASH_STEP+.10+DASH_INPUT_BUFFER)};
  return true;
 }
+// The player let go of movement and pressed Attack during a ground
+// dash. Stop on the last tile that puts an exposed boss in the real
+// swing. A dash on its own, steering and a closed guard always pass.
+function plantRush(s){
+ const b=s.relicBoss??s.uros;
+ if(!b?.hp||s.buffer?.rush!=='staff'||s.turn||s.leap||s.dashAirborne||
+    b.phase!=='stun'||s.face!==s.dashFace||s.clock>s.buffer.expiresAt)return;
+ const readyAt=Math.max(s.clock,s.attackReady,(b.hurtUntil??0)-STAFF.wind);
+ if(readyAt>s.buffer.expiresAt||!bossOpen(b,readyAt+STAFF.wind))return;
+ const solid=p=>blocked(s,p),at=b.p;
+ if(!staffReach(s.p,at,s.face,solid))return;
+ if(s.dashLeft){
+  const step=shift(s.p,...DIRECTIONS[s.face]);
+  if(!bossLandingBlocked(s,step)&&staffReach(step,at,s.face,solid))return;
+  s.dashLeft=0;
+ }
+ if(readyAt>s.clock+1e-8)s.buffer={combat:'staff',face:s.face,readyAt,planted:true};
+}
 function pursuitTargets(s,face,late=false){
  if(!s.dashTargets?.size)return null;
  const targets=new Map();
@@ -1687,7 +1706,7 @@ function advanceClock(s,dt){
  }
 }
 function combatReadyAt(s){
- if(s.buffer.plates)return s.buffer.readyAt;
+ if(s.buffer.plates||s.buffer.planted)return s.buffer.readyAt;
  if(s.buffer.light)return lightReturning(s)?s.buffer.readyAt:s.clock;
  // A successful sling interrupt can bring the melee follow forward.
  return s.buffer.combat==='sling'?s.buffer.readyAt:Math.min(s.buffer.readyAt,s.attackReady);
@@ -1799,6 +1818,7 @@ export function tick(s,elapsed,held=null,repeat=false,sustain=false){
      else s.buffer={rush:follow,expiresAt:s.clock+.20};
     }
    }
+   if(s.buffer?.rush&&!held)plantRush(s);
    if(s.buffer?.rush&&!s.dashLeft){
     const {rush,expiresAt}=s.buffer;
     if(s.clock>expiresAt||s.clock<s.recoveryUntil||s.glide||s.leap||s.attackReady>expiresAt)s.buffer=null;

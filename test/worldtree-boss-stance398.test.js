@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {game,position,pressAttack,tick,quickBow,progress,loadCampaign,walk} from '../worldtree-journey.js';
+import {game,position,pressAttack,pressDirection,tick,quickBow,progress,loadCampaign,walk} from '../worldtree-journey.js';
+import {dodge} from '../worldtree-dodge.js';
 import {DIRECTIONS} from '../worldtree-world.js';
 import {bossOpen,openBossDuel} from '../worldtree-boss-cycles.js';
 import {meetsBossEdge,staffReach} from '../worldtree-strikes.js';
@@ -72,4 +73,54 @@ test('no extension through a gap, a wall, an active step, the wrong direction or
  assert.ok(pressAttack(s));pass(s,.2);
  assert.equal(b.hp,5);
  assert.equal(b.duel.quarters,0);
+});
+
+test('a ground dash with an attack plants at the exposed flank, still timing the real contact',()=>{
+ for(const id of ['crown','uros'])for(const face of Object.keys(DIRECTIONS))
+  for(const dt of [1/120,.033,.1])for(const side of [0,.76,1]){
+   const {s,b}=setup(id,face,3,side),hp=b.hp,[x,y]=DIRECTIONS[face];
+   const landing={x:s.p.x+2*x,y:s.p.y+2*y};
+   openBossDuel(s,b);
+   assert.ok(quickBow(s));pass(s,.034,dt);assert.ok(pressAttack(s));
+   pass(s,.16,dt);
+   assert.deepEqual(s.p,landing);assert.equal(b.hp,hp);
+   pass(s,.12,dt);
+   assert.equal(b.hp,hp-1);
+   assert.ok(staffReach(s.p,b.p,s.face,()=>false));
+   assert.equal(s.events.filter(e=>e.type==='staffSwing').length,1);
+  }
+});
+test('one attack during the step into a dash can meet the previous light strike recovery, never before',()=>{
+ for(const dt of [1/120,.05,.1])for(const action of ['tap','cancel','evade','save']){
+  const {s,b}=setup('crown','left',3,.76),hp=b.hp;
+  s.p.x=16;b.p.x=13;
+  openBossDuel(s,b);b.hurtUntil=.61;b.hurtAt=-.03;
+  assert.ok(pressDirection(s,'left'));quickBow(s);assert.ok(s.buffer.dash);
+  pass(s,.125,dt);assert.ok(pressAttack(s));pass(s,.14,dt);
+  assert.ok(s.buffer?.planted);assert.deepEqual(s.p,{x:14,y:8});
+  if(action==='cancel')assert.ok(pressDirection(s,'right'));
+  if(action==='evade')assert.ok(dodge(s));
+  if(action==='save'){
+   const copy=loadCampaign(progress(s));
+   pass(copy,.69,dt);assert.equal(copy.relicBoss.hp,hp);
+   assert.equal(copy.melee,null);continue;
+  }
+  pass(s,.34,dt);assert.equal(b.hp,hp);
+  pass(s,.18,dt);
+  assert.equal(b.hp,hp-(action==='tap'?1:0));
+  if(action==='tap')assert.equal(Math.round(1000*b.hitAt),610);
+ }
+});
+test('a free dash, steering, distant or protected targets never invoke the planted finish',()=>{
+ for(const action of ['plain','turn','far','guard','timeout']){
+  const {s,b}=setup('crown','right',3,action==='far'?1.16:.8),hp=b.hp;
+  if(action!=='guard')openBossDuel(s,b);
+  if(action==='timeout')b.duel.openUntil=b.until=.16;
+  assert.ok(quickBow(s));pass(s,.02);
+  if(action!=='plain')assert.ok(pressAttack(s));
+  if(action==='turn')assert.ok(pressDirection(s,'up'));
+  pass(s,.55);
+  assert.equal(s.p.x,16);assert.equal(b.hp,hp);
+  assert.equal(s.face,action==='turn'?'up':'right');
+ }
 });
