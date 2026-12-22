@@ -431,24 +431,28 @@ function butter(c,s,art,p,quiet,offered,flight,props,cart,foreground){
 // The floor, the lifted weapon, and warnings above the actors never enter it.
 export function bossPainter(){
  let layer;
- return (c,front,hero,paint)=>{
+ return (c,front,hero,paint,id)=>{
   const dx=hero?Math.abs(front.x-hero.x):Infinity,dy=hero?front.y-hero.y:0;
   if(dy<=0||dx>=1.62||dy>=2.95||!c.getTransform)return paint(c);
   const {a:scale,e:tx,f:ty}=c.getTransform();
   // Keep the camera's native sampling grid, including fractional hit kicks.
-  // Leave room for the entire raised fork, walking poses and their shadows.
-  const size=Math.ceil(156*scale);
-  if(!(size>0&&size<=1024))return paint(c);
+  // Keep one shape per encounter. At full elevation Ifrit's 58-unit jump
+  // and 51-unit raised sword are both scaled by 1.5. Trade unused width for
+  // headroom without growing the layer or reallocating during the jump.
+  const high=id==='sword',span=high?124:156,above=high?172:126;
+  const width=Math.ceil(span*scale),height=Math.ceil((high?196:156)*scale);
+  if(!(width>0&&width*height<=1024**2))return paint(c);
   try{
    if(!layer||layer.isContextLost?.())layer=document.createElement('canvas').getContext('2d');
    if(layer){
-    if(layer.canvas.width!==size||layer.canvas.height!==size)layer.canvas.width=layer.canvas.height=size;
-    else layer.clearRect(0,0,size,size);
+    if(layer.canvas.width!==width||layer.canvas.height!==height){
+     layer.canvas.width=width;layer.canvas.height=height;
+    }else layer.clearRect(0,0,width,height);
    }
   }catch{layer=null;}
   if(!layer||layer.isContextLost?.())return paint(c);
   const foot=groundPixel(front),at=groundPixel(hero);
-  const left=Math.floor((foot.x-78)*scale+tx),top=Math.floor((foot.y-126)*scale+ty);
+  const left=Math.floor((foot.x-span/2)*scale+tx),top=Math.floor((foot.y-above)*scale+ty);
   const edge=Math.min(1,(1.62-dx)*2.3)*Math.min(1,(2.95-dy)*1.6);
   layer.save();
   layer.setTransform(scale,0,0,scale,tx-left,ty-top);layer.imageSmoothingEnabled=false;
@@ -743,7 +747,7 @@ export function renderer(canvas,art){
   }
   if(m.relicDungeon&&s.relicBoss){
    const front=relicBossPosition(s);
-   stack.push({y:front.y,paint:()=>paintBoss(c,front,options.hidePlayer?null:p,layer=>relicBossArt(layer,s,m,art,treasureAt,quiet))});
+   stack.push({y:front.y,paint:()=>paintBoss(c,front,options.hidePlayer?null:p,layer=>relicBossArt(layer,s,m,art,treasureAt,quiet),s.relicBoss.id)});
   }
   const offered=s.clock-s.pickupAt<2&&s.events.findLast(e=>e.type==='acquire'&&!e.stowed&&e.id===s.equipped);
   let ropePalm,toolLayer;
