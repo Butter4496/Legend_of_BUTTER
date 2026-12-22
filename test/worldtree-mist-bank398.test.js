@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {game,progress,tick,pressAttack,pressDirection,pressSling,blocked} from '../worldtree-journey.js';
+import {game,progress,tick,pressAttack,pressDirection,pressSling,blocked,position} from '../worldtree-journey.js';
+import {eyeReturn,eyeReturnTiming} from '../worldtree-eye-return.js';
 
 function bank(scene='dyeYard',x=11,y=8){
  return game({v:1,scene,p:{x,y},face:'left',owned:['staff','bow','sword','rope','shroud'],
@@ -65,4 +66,43 @@ test('the last pellet stays on its original path across a sight return',()=>{
  assert.equal(hits.length,1);
  assert.deepEqual(hits[0].at,pellet.to);
  assert.equal(s.purse.stones,count-1);
+});
+test('the eye catches the actual moving foot; the marker and landing agree in reduced motion',()=>{
+ const s=bank();
+ while(s.exposure<.92)tick(s,.025);
+ pressDirection(s,'left');
+ const e=caught(s);
+ assert.ok(e.from.x>10&&e.from.x<11);
+ assert.deepEqual(e.at,{x:11,y:8});
+ assert.deepEqual(e.home,{x:6,y:4});
+ assert.equal(e.eye.x,12);assert.equal(e.eye.y,8);
+ const saved=progress(s);
+ assert.deepEqual(saved.p,e.home);assert.equal(eyeReturnTiming(game(saved)),null);
+ let d=Infinity,apex=0;
+ for(let i=0;i<75;i++){
+  const a=eyeReturn(s,position(s)),b=eyeReturn(s,position(s),true);
+  assert.deepEqual(a.point,b.point);
+  assert.equal(b.tilt,0);assert.ok(b.lift<=a.lift);
+  const remaining=Math.hypot(a.point.x-e.home.x,a.point.y-e.home.y);
+  assert.ok(remaining<=d+1e-8);d=remaining;apex=Math.max(apex,a.lift);
+  if(i===0)assert.deepEqual(a.point,e.from);
+  if(a.after>=0)assert.deepEqual(a.point,e.home);
+  tick(s,.01);
+ }
+ assert.ok(apex>20);assert.equal(d,0);
+ assert.deepEqual(saved,progress(s));
+});
+test('fresh commands shorten a bank toss and use the actual planted foot without presentation lag',()=>{
+ for(const dt of [.01,.025,1/30,.05,.1]){
+  const s=bank(),e=caught(s,dt);
+  const natural=eyeReturnTiming(s).land;
+  tick(s,.075);e.resume=s.clock;
+  const t=eyeReturnTiming(s);
+  assert.ok(t.land<natural&&t.land-t.resume<=.22);
+  while(eyeReturnTiming(s).after<0)tick(s,dt);
+  pressDirection(s,'left');
+  tick(s,dt);
+  assert.equal(eyeReturn(s,position(s)),null);
+  assert.ok(position(s).x<6);
+ }
 });

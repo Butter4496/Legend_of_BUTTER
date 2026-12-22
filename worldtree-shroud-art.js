@@ -352,6 +352,15 @@ export function shroudProp(c,s,art,o,x,y,face,quiet){
  if(o.kind==='watchOak'){
   const lens=s.watches.find(v=>v.eye.x===o.x&&v.eye.y===o.y);
   lookout(c,x,y,lens?.eye.base??0);
+  // The eye that caught her reacts in the bark. Her face and the
+  // direction of travel remain visible from the first frame of the toss.
+  if(lens&&s.clock-s.spottedAt<.31){
+   const e=s.events.findLast(e=>e.type==='spotted');
+   if(e?.eye===lens.eye){
+    c.save();c.translate(x-2,y-26);c.scale(.84,.84);
+    exposedEye(c,0,0,s.clock-e.t,quiet);c.restore();return true;
+   }
+  }
   openEye(c,s,lens,x,y);return true;
  }
  if(o.kind==='clothDrum'){handwheel(c,s,art,o,x,y);return true;}
@@ -370,7 +379,7 @@ export function shroudProp(c,s,art,o,x,y,face,quiet){
  }
  return false;
 }
-export function shroudOver(c,s,p,quiet=false){
+export function shroudOver(c,s,p,quiet=false,flight=null){
  if(s.exposure>.05){
   const [x,y]=px(p),danger=s.exposure,h=2+danger*4,warn=danger>.68?'#edaa88':amber;
   const reason=gazeReason(s,p),lid=!s.worn?'#f1e5cd':reason==='near'?'#f0ba9e':reason==='moving'?'#f1d49a':'#c9d8bd';
@@ -384,13 +393,8 @@ export function shroudOver(c,s,p,quiet=false){
   c.restore();
  }
  const event=s.events.findLast(e=>e.type==='veil'||e.type==='spotted');
- if(!event||event.rushing||s.lining||s.hook?.shade)return;
- const age=s.clock-event.t;
- if(event.type==='spotted'){
-  const [x,y]=px(event.at);
-  exposedEye(c,x,y-9,age,quiet);
- }else{
-  const [x,y]=px(event.on&&s.worn?p:event.at);
-  veilFold(c,x,y+5,age,quiet,event.on);
- }
+ if(event?.type!=='veil'||event.rushing||s.lining||s.hook?.shade)return;
+ const [x,y]=px(event.on&&s.worn?p:event.at);
+ const lift=event.on&&s.worn&&flight?flight.lift:0;
+ veilFold(c,x,y+5-lift,s.clock-event.t,quiet,event.on);
 }

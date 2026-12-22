@@ -183,6 +183,10 @@ export function gazeReason(s,hero){
 }
 export function observe(s,map,hero,dt,notify){
  if(!Object.hasOwn(EYES,s.scene))return;
+ if(s.motion&&s.clock-s.spottedAt<.75){
+  const flight=s.events.findLast(e=>e.type==='spotted');
+  if(flight)flight.resume??=s.motion.start;
+ }
  const beat=Math.floor(s.clock*12);
  const curtain=map.id==='dyeYard'?screenAlong(s):null;
  const cloth=wardClothClosed(s);
@@ -212,7 +216,7 @@ export function observe(s,map,hero,dt,notify){
  s.p=s.scene==='dyeYard'?{x:6,y:4}:s.veil.reached&&tile.x>=17?{x:22,y:8}:{x:7,y:10};
  s.motion=null;s.dashLeft=0;s.leap=null;s.buffer=null;s.turn=null;s.walkEnded=-1;s.tether=null;s.exposure=0;s.exposedBy=null;s.watchGrace=s.clock+1.5;s.revision++;
  s.warnedGaze=false;s.spottedAt=s.clock;
- s.events.push({type:'spotted',at:tile,t:s.clock,reason});
+ s.events.push({type:'spotted',scene:s.scene,at:tile,eye:source,from:{...hero},home:{...s.p},face:s.face,t:s.clock,life:.75,reason});
  notify(s,reason==='near'?'나무눈이 번쩍였다. 수의를 입어도 눈 바로 앞에서는 들킨다.':
   reason==='moving'?'나무눈이 번쩍였다. 빛 속에서는 수의를 입어도 쉬어 가야 한다.':
   '나무눈이 번쩍였다. 버터가 갈대 그늘로 몸을 피했다.',2.6);

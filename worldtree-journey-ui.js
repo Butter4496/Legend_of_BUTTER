@@ -342,6 +342,28 @@ const describeControl=(element,text)=>{
  if(element.getAttribute('aria-label')!==text)element.setAttribute('aria-label',text);
 };
 const inputDevice=kind=>{if(document.body.dataset.inputDevice!==kind)document.body.dataset.inputDevice=kind;};
+// In the marsh the save is already on the far bank while the camera is
+// still travelling. A fresh tap shortens the toss. Launch the actual
+// step and action together at the feet, never from an invisible square.
+let landingInput=null;
+function returningToBank(){
+ if(!(s.clock-s.spottedAt<.75))return;
+ const flight=eyeReturnTiming(s);
+ if(flight?.event.home&&flight.after<0)return flight.event;
+}
+function onLanding(request){
+ const flight=returningToBank();
+ if(!flight)return false;
+ flight.resume??=s.clock;
+ landingInput={...landingInput,...request};
+ return true;
+}
+function playLanding(){
+ if(!landingInput||returningToBank())return;
+ const {step,action}=landingInput;landingInput=null;
+ if(step)pressDirection(s,step.face,step.id);
+ if(action&&action.tool===s.equipped)act(action.command,action.press);
+}
 addEventListener('pointerdown',()=>inputDevice('pointer'),true);
 const resetFieldPress=bindFieldPress(cv,$('inspect'),(x,y)=>{
  if(s.watch||!ready||travel.active||book.open||intro.open||quick.isOpen()||pantry.isOpen())return null;
@@ -350,7 +372,7 @@ const resetFieldPress=bindFieldPress(cv,$('inspect'),(x,y)=>{
 const aim=bindAim(cv,{
  state:()=>s,view:()=>draw?.view,
  enabled:()=>!practiceLinks.followup&&ready&&!travel.active&&!book.open&&!intro.open&&!pantry.isOpen()&&!quick.isOpen()&&!document.hidden&&
-  !held.size&&!firing.size&&!s.watch?.result&&!s.gauntlet?.done&&canAim(s),
+  !held.size&&!firing.size&&!s.watch?.result&&!s.gauntlet?.done&&!returningToBank()&&canAim(s),
  fire:face=>{
   practiceLinks.start(s,'shoot');
   if(aimedShot(s,face)&&sound)slingSound('release');
@@ -362,6 +384,7 @@ const aim=bindAim(cv,{
 // The room clock stays paused until both decode and travel have finished.
 const crossing=()=>travel.active&&!failed;
 function clear({keepHeld=false,keepPad=false}={}){
+ landingInput=null;
  resetFieldPress();aim.reset();
  const pointers=new Set([...captured,...held.keys(),...firing].filter(id=>typeof id==='number'));
  const kept=touchControls?.reset({keepHeld,keepPad})??new Set();
@@ -897,6 +920,7 @@ function act(command,press){
  if(command!=='dash'&&s.clock<s.recoveryUntil)return;
  practiceLinks.start(s,command);
  if(sound||music)unlockSound();
+ if(['attack','shoot','dodge','use','dash'].includes(command)&&onLanding({action:{command,press,tool:s.equipped}}))return;
  if(command==='inspect'&&['bakeryTill','breadWrap','breadCart','breadDisplay'].includes(nearby(s)?.kind)){pantry.open();refresh();return;}
  const departure=['inspect','use'].includes(command)?travel.capture(s,0,true):null;
  const oldScene=s.scene,oldOwned=s.owned.length,carriedThread=!!s.thread,hp=s.hp,eventStart=s.events.length,tool=relicUseTool(s);
@@ -965,7 +989,7 @@ function begin(id,face){
  held.delete(id);held.set(id,face);
  if(!ready)return;
  if(s.watch)turnWatch(s,face);
- else if(!travel.active&&s.clock>=s.recoveryUntil&&previous!==face)pressDirection(s,face,id);
+ else if(!travel.active&&s.clock>=s.recoveryUntil&&previous!==face&&!onLanding({step:{face,id}}))pressDirection(s,face,id);
  refresh();
 }
 function beginAttack(id){
@@ -1115,7 +1139,10 @@ touchControls=bindTouchControls(pad,document.querySelector('.thumb'),{
 matchMedia('(orientation: landscape)').addEventListener('change',()=>{
  resetFieldPress();aim.reset();touchControls.reset();quick.releaseGesture();
 });
-function forgetSource(id){held.delete(id);firing.delete(id);if(s.turn?.source===id)s.turn=null;}
+function forgetSource(id){
+ held.delete(id);firing.delete(id);if(s.turn?.source===id)s.turn=null;
+ if(landingInput?.step?.id===id)delete landingInput.step;
+}
 addEventListener('pointerup',e=>{captured.delete(e.pointerId);held.delete(e.pointerId);firing.delete(e.pointerId);},true);
 addEventListener('pointercancel',e=>{captured.delete(e.pointerId);forgetSource(e.pointerId);},true);
 addEventListener('lostpointercapture',e=>{captured.delete(e.pointerId);if(held.has(e.pointerId)||firing.has(e.pointerId))forgetSource(e.pointerId);},true);
@@ -1235,6 +1262,7 @@ function loop(now){
   const heldTime=Math.min(impactPause,elapsed);impactPause-=heldTime;
   const departure=travel.capture(s,elapsed-heldTime);
   if(s.watch)tick(s,(elapsed-heldTime)*watchTempo(s),null,!s.watch.result&&firing.size>0);
+  else if(landingInput)tick(s,elapsed-heldTime);
   else tick(s,elapsed-heldTime,[...held.values()].at(-1),firing.size>0&&!practiceLinks.finished,holdHere());
   impactPause=Math.max(impactPause,contactPause(s.events,pausedContacts));
   // Don't carry a held direction through the throw and out the entrance.
@@ -1364,6 +1392,7 @@ function loop(now){
    }
   }
   if(s.watch)checkWatch();else if(s.gauntlet)checkGauntlet();
+  playLanding();
   refresh(elapsed);
   // Let the homecoming line land. Moving away or opening the book by hand
   // waives the automatic reading. The letter stays in the notebook.

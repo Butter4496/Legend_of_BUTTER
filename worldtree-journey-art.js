@@ -271,7 +271,8 @@ function butter(c,s,art,p,quiet,offered,flight,props,cart,foreground){
  const airborne=flight?.active&&flight.after<0;
  const slip=!offered&&!flight?.active&&dodgePose(s,quiet);
  const drawingSeed=s.lastMelee?.seed&&s.lastMelee.start===s.shotAt&&s.clock<s.attackReady&&!s.motion&&!slip;
- const age=s.aimFace?0:s.clock-s.shotAt,shooting=!!s.aimFace||drawingSeed||age<SLING_POSE_DURATION&&(!slip||s.shotAt>s.dodge.start),casting=s.clock-s.castAt<.23,tool=relicUseTool(s);
+ const caught=flight?.event.home?flight.event.t:-Infinity;
+ const age=s.aimFace?0:s.shotAt<caught?Infinity:s.clock-s.shotAt,shooting=!!s.aimFace||drawingSeed||age<SLING_POSE_DURATION&&(!slip||s.shotAt>s.dodge.start),casting=s.castAt>=caught&&s.clock-s.castAt<.23,tool=relicUseTool(s);
  // Keep the weapon in hand through the step, even with a rope in the
  // item slot. Do not show the previous swing facing away from the run.
  const swing=s.motion?.chain?null:visibleMelee(s);
@@ -711,7 +712,9 @@ export function renderer(canvas,art){
   const offered=s.clock-s.pickupAt<2&&s.events.findLast(e=>e.type==='acquire'&&!e.stowed&&e.id===s.equipped);
   let ropePalm,toolLayer;
   if(!options.hidePlayer){
-   stack.push({y:p.y,paint:()=>{ropePalm=butter(c,s,art,p,quiet,offered,flight,props,aid,paint=>{toolLayer=paint;});}});
+   // A high return crosses the top of the drying line and the low screens.
+   const order=flight?.event.home&&flight.after<0?p.y+flight.lift/T:p.y;
+   stack.push({y:order,paint:()=>{ropePalm=butter(c,s,art,p,quiet,offered,flight,props,aid,paint=>{toolLayer=paint;});}});
    if(s.melee?.face==='down')stack.push({y:p.y+1.42,paint:()=>toolLayer?.()});
   }
   stack.sort((a,b)=>a.y-b.y);for(const actor of stack)actor.paint();
@@ -729,7 +732,7 @@ export function renderer(canvas,art){
   if(archiveRooms.has(s.scene)||s.scene==='refuge'&&s.events.some(e=>e.type==='shelfUnroll'))archiveEffects(c,s,quiet);
   secretOver(c,s,quiet,art,treasureAt,flight);courtLight(c,s,p,quiet);pharmacyEffects(c,s,art,p,quiet);
   overhangingLeaves(c,art,ground,p);
-  packEffects(c,s,quiet);patrolEffects(c,s,quiet);lineInHand(c,s,p,quiet,art.butterLayout.design,ropePalm);shroudOver(c,s,p,quiet);facetLight(c,s,p,quiet);if(rootScene(s.scene))rootOver(c,s,quiet,p,ropePalm);
+  packEffects(c,s,quiet);patrolEffects(c,s,quiet);lineInHand(c,s,p,quiet,art.butterLayout.design,ropePalm);shroudOver(c,s,p,quiet,flight);facetLight(c,s,p,quiet);if(rootScene(s.scene))rootOver(c,s,quiet,p,ropePalm);
   const gleam=s.gleam??(!s.melee?.hit&&s.melee?.light),aim=s.melee?.face??s.face;
   if(gleam&&!s.motion?.dash&&lightAim(s,gleam,aim))carriedLight(c,p,aim,s.clock-gleam.start,gleam.until-s.clock,quiet,tile);
   const picked=s.events.findLast(e=>e.type==='coin'||e.type==='supplyPickup'||e.type==='weigh');

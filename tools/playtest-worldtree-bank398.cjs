@@ -39,6 +39,21 @@ async function verify(browser,device){
   assert.equal(fresh.hp,rest.hp);
   console.log(device,'yard, hold + fresh step',rest.p,fresh.p);
  });
+ await check(browser,device,yard,async({tap,until,read})=>{
+  await until(1950);
+  const landed=await read();
+  assert.deepEqual(landed.p,{x:6,y:4});
+  // This tap ends while the throw is still visible, before touchdown.
+  await tap(1950,'shot',75);await until(2050);
+  assert.equal((await read()).purse.stones,landed.purse.stones-(prior?1:0));
+  await until(2300);
+  assert.equal((await read()).purse.stones,landed.purse.stones-1);
+  await until(3000);
+  const ready=await read();
+  assert.equal(ready.purse.stones,landed.purse.stones-1);
+  assert.deepEqual(ready.p,landed.p);
+  console.log(device,'a single fresh shot',ready.purse.stones);
+ });
 }
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined});

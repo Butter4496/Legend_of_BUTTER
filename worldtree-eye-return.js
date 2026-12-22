@@ -5,23 +5,28 @@ const mix=(a,b,u)=>a+(b-a)*u;
 const dip=.046,settle=.135;
 
 export function eyeReturnTiming(s){
- if(s.scene!=='secretShroud')return null;
- const e=s.events.findLast(e=>e.type==='secretCaught');
+ const chapel=s.scene==='secretShroud';
+ if(!chapel&&s.scene!=='watchmere'&&s.scene!=='dyeYard')return null;
+ const e=s.events.findLast(e=>chapel?e.type==='secretCaught':e.type==='spotted'&&e.scene===s.scene);
  if(!e?.from)return null;
- const {from,at}=e,age=s.clock-e.t;
+ const {from}=e,at=e.home??e.at,age=s.clock-e.t;
  if(age<0||age>=e.life)return null;
  const d=Math.hypot(at.x-from.x,at.y-from.y);
  const natural=Math.min(.605,.225+d*.052);
- // A new step is accepted immediately by the game. Finish the remaining
- // arc faster and ease into the new step, even if the direction stays held.
+ // A fresh request shortens the remaining arc. In the marsh the tap
+ // plays on landing. The chapel still accepts walking during the toss.
  const resume=Math.min(natural,Math.max(dip,(e.resume??Infinity)-e.t));
- const land=Math.min(natural,resume+Math.min(.4,.105+d*.021));
+ const hurry=e.home?Math.min(.22,.092+d*.017):Math.min(.4,.105+d*.021);
+ const land=Math.min(natural,resume+hurry);
  return {event:e,age,after:age-land,land,resume,natural};
 }
 export function eyeReturn(s,live,quiet=false){
  const timing=eyeReturnTiming(s);
  if(!timing)return null;
- const {event:e,age,after,land,resume,natural}=timing,{from,at}=e;
+ const {event:e,age,after,land,resume,natural}=timing,{from}=e,at=e.home??e.at;
+ // A step or action launched from planted feet owns the whole pose. It
+ // should not inherit the time spent in the air as a lagging shadow.
+ if(e.home&&after>=0&&Math.max(s.motion?.start??-1,s.melee?.start??-1,s.dodge?.start??-1,s.shotAt,s.castAt)>=e.t+land-1e-8)return null;
  const dx=at.x-from.x,d=Math.hypot(dx,at.y-from.y);
  // Restore the lead at a steady rate, avoiding a burst of extra speed in
  // the first walking frames after landing under a continuously held key.
