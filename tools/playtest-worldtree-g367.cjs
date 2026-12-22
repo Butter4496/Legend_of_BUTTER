@@ -33,6 +33,10 @@ const checks={
  hot:s=>s.water.hearth===1&&!s.water.rubble,
  flood:s=>s.water.lake===3&&!s.water.rubble,
  stair:s=>s.water.rubble,
+ rOne:s=>s.cleared.includes('relic-rope-keeper-1')&&!s.cleared.includes('relic-rope-keeper-0'),
+ rFace:s=>s.face==='up'&&!s.dungeons.keys.includes('rope'),
+ rClear:s=>s.face==='right'&&s.cleared.includes('relic-rope-keeper-0')&&!s.dungeons.keys.includes('rope'),
+ rKey:s=>s.dungeons.keys.includes('rope'),
  tied:s=>s.witch.ties.length===1&&!s.witch.ring,
  echo:s=>s.witch.ties.length===2&&!s.witch.ring,
  ward:s=>s.witch.ring,
@@ -110,6 +114,19 @@ async function play(browser){
   }
  }
  async function input(op){
+  // Moving rings run on the world clock. Read the same prompt the player
+  // sees, then throw and tie with real controls. Never edit the clock phase.
+  if(op==='ring'){
+   for(let wait=0;wait<=3600;wait+=50){
+    const offered=await page.evaluate(()=>{
+     const button=document.querySelector('#inspect');
+     return !button.hidden&&button.querySelector('span').textContent.includes('발판 고리 걸기');
+    });
+    if(offered){console.log('ring lined up after',wait,'ms');return;}
+    await advance(50);
+   }
+   assert.fail('no moving ring lined up at '+elapsed+' ms');
+  }
   if(op==='reload'){await page.reload();await openField();return;}
   if(/^\d+$/.test(op))return advance(Number(op));
   const [ch,duration]=op.split(':'),keys=ch.split('+').map(k=>keymap[k]||k);

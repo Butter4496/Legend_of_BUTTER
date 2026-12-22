@@ -1220,14 +1220,14 @@ export function pressAttack(s,assist=false){
  if(accepted&&!ready)markReturnTap(s,s.clock);
  return accepted;
 }
-// Only on a fresh neutral press after letting go of movement. The swing
-// still starts here and must connect at the normal, later contact time.
-// Walking, holding, tool chains, dodge replies and puzzles own their facing.
-function faceThreat(s,weapon){
+// A fresh neutral press may turn to an exposed foe. A held repeat has a
+// narrower invitation: one neighbour began aiming at us during a missed
+// swing. Both must still connect at the normal, later contact time.
+function faceThreat(s,weapon,miss=null){
  if(!has(s,'staff')||s.watch||s.relicBoss?.hp||s.uros?.hp||s.motion||s.turn||s.buffer||
     s.finisher||s.hook||s.glide||s.leap||s.tether||s.dashLeft||s.gathered||s.worn||s.thread||
-    s.melee||s.inFlight||s.focus||s.clock<s.recoveryUntil||s.clock<s.attackReady||counterReady(s)||
-    s.clock-s.walkEnded<.18||s.lastMelee&&s.clock-s.lastMelee.start<STAFF.recovery+.10)return;
+    s.melee||s.inFlight||s.focus||s.clock<s.recoveryUntil||s.clock+1e-8<s.attackReady||counterReady(s)||
+    s.clock-s.walkEnded<.18||!miss&&s.lastMelee&&s.clock-s.lastMelee.start<STAFF.recovery+.10)return;
  const map=SCENES[s.scene],front=shift(s.p,...DIRECTIONS[s.face]);
  const solid=p=>blocked(s,p)||!!doorAt(map,p);
  if(propAt(map,front)||solid(front)||map.secret||s.scene==='witch')return;
@@ -1243,9 +1243,16 @@ function faceThreat(s,weapon){
    return dist(tile,at)<.8&&!solid(tile);
   };
   if(reaches(s.face))return;
+  if(miss){
+   // Leave facing alone in a crowd, at a shield or for an attack aimed
+   // somewhere else. Never rotate towards a switch or through a corner.
+   if(found||e.phase!=='wind'||e.since<miss.start-1e-8||e.kind==='guard'||
+      !e.targets?.some(p=>same(p,s.p))||dist(s.p,at)!==1)return;
+  }
   if(e.sentry||e.guardian||e.warden||e.shove||foeInvulnerable(e,s.clock)||
     !['wind','strike','resting','stun'].includes(e.phase))continue;
   const face=towards(at.x-s.p.x,at.y-s.p.y,s.face);
+  if(miss&&propAt(map,at))return;
   if(!reaches(face))continue;
   if(found&&found!==face)return;
   found=face;
@@ -1589,11 +1596,17 @@ function combatInput(s,repeat,sustain,held){
     }
    }
   }
-  const prev=s.lastMelee;
-  attack(s,primaryWeapon(s),true);
+  const prev=s.lastMelee,weapon=primaryWeapon(s),face=s.face;
+  const steady=sustain&&!held&&s.dungeons&&prev?.scene===s.scene&&prev.weapon===weapon&&
+   prev.face===face&&prev.origin&&same(prev.origin,s.p)&&s.walkEnded<=prev.start&&
+   s.clock<=prev.start+STAFF.recovery+1e-8;
+  if(steady&&!prev.pivot&&!prev.counter&&!prev.linked&&!prev.down&&!prev.contacts.size&&
+     !s.acorn&&!s.gleam&&!s.tether&&!s.lining&&!s.veilRush)faceThreat(s,weapon,prev);
+  attack(s,weapon,true);
   // An ordinary repeat never refreshes the original expiry. A fresh
   // tap can still use the remaining time to advance on foot.
   const next=s.lastMelee;
+  if(steady&&next&&next!==prev&&(prev.pivot||face!==s.face))next.pivot=true;
   if(prev?.down&&next&&prev!==next&&next.weapon===prev.weapon&&!next.linked&&!next.counter)next.down=prev.down;
  }
 }

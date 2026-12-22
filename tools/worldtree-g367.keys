@@ -123,30 +123,33 @@ d:350 100 r:650 100 d:200 100 d:50 100 1400 @court witchCourt 10 7 6 3 12 2
 d:50 100 r:1400 100 r:50 100 1300 @seeBell belfry 8 13 6 3 12 2
 r:500 100 u:350 100 @deck belfry 12 11 6 3 12 2
 d:200 100 l:650 100 1450 u:50 100 l:200 100 u:50 100 l:350 100 u:50 100 e:50 250 1350 @rDoor relic-rope-entry 12 13 6 3 12 2
-u:350 100 r:200 100 z:1450 130 u:200 100 l:500 100 z:1750 120 l:200 100 u:50 100 z:1650 100 u:350 100 r:1100 100 r:50 100 e:50 250 @rKey relic-rope-entry 16 6 6 3 12 2
-u:50 100 l:500 100 u:50 100 1400 u:500 100 r:500 100 @rBlock relic-rope-entry 16 5 6 3 12 2
-l:1700 100 1350 @rWest relic-rope-entry 6 5 6 3 12 2
-r:50 100 d:50 100 z:1610 190 d:50 100 z:2050 120 u:50 100 z:1920 170 r:1250 100 r:50 100 e:50 250 @rKey2 relic-rope-entry 16 6 5 3 12 2
-u:50 100 l:500 100 u:50 100 1400 u:500 100 r:500 100 @rBlock2 relic-rope-hall 15 9 5 3 12 2
-l:1700 100 1350 @rWest2 relic-rope-west 18 10 5 3 12 2
-l:1100 100 z:50 400 300 u:500 100 l:200 100 u:50 100 1300 @rGuard relic-rope-guard 8 12 5 3 13 2
+# V398: Watch both guardians and the real key separately. The neutral hold turns
+# towards the raider beside Butter. No second lap back to the locked chest.
+u:350 100 r:200 100 z:1450 130 @rOne relic-rope-entry 14 10 6 3 12 2
+u:200 100 l:500 100 z:1750 120 l:200 100 u:50 100 @rFace relic-rope-entry 8 9 6 3 12 2
+z:1650 100 @rClear relic-rope-entry 8 9 6 3 12 2
+u:350 100 r:1100 100 r:50 100 e:50 250 @rKey relic-rope-entry 16 6 6 3 12 2
+u:50 100 l:500 100 u:50 100 1400 u:500 100 r:500 100 @rBlock2 relic-rope-hall 15 9 6 3 12 2
+l:1700 100 1350 @rWest2 relic-rope-west 18 10 6 3 12 2
+l:1100 100 z:50 400 300 u:500 100 l:200 100 u:50 100 1300 @rGuard relic-rope-guard 8 12 6 3 13 2
 # V385: The raider falls on the upward attack. Release left two steps sooner to line up with the gate.
-r:200 100 u:200 100 z:1530 100 u:50 100 z:950 60 d:200 100 z:1470 70 r:650 100 u:50 100 z:1400 60 l:650 100 u:50 100 z:1200 90 l+z:280 390 u:350 100 r:950 100 u:50 100 r:50 100 u:200 100 1300 u:500 100 l:500 100 u:50 100 e:50 250 @rope relic-rope-treasure 12 8 4 4 13 2
-1100 r:1100 100 1350 r:350 100 x:50 300 450 @rLearn relic-rope-practice 8 10 4 4 14 2
-u:50 100 r:200 100 u:50 100 r:650 100 u:200 100 r:50 100 u:50 100 1300 u:350 100 r:1250 100 @rWall relic-rope-hall 15 9 4 4 14 2
-x:50 300 600 @rOpen relic-rope-hall 15 9 4 4 15 2
-r:650 100 1450 @rEast relic-rope-east 6 10 4 4 15 2
-r:350 100 x:50 300 550 r:650 100 u:50 100 x:50 300 500 u:500 100 r:50 100 x:50 300 550 r:200 100 u:50 100 1400 @rBack relic-rope-hall 17 12 4 4 16 2
+r:200 100 u:200 100 z:1530 100 u:50 100 z:950 60 d:200 100 z:1470 70 r:650 100 u:50 100 z:1400 60 l:650 100 u:50 100 z:1200 90 l+z:280 390 u:350 100 r:950 100 u:50 100 r:50 100 u:200 100 1300 u:500 100 l:500 100 u:50 100 e:50 250 @rope relic-rope-treasure 12 8 5 4 13 2
+1100 r:1100 100 1350 r:350 100 x:50 300 450 @rLearn relic-rope-practice 8 10 5 4 14 2
+u:50 100 r:200 100 u:50 100 r:650 100 u:200 100 r:50 100 u:50 100 1300 u:350 100 r:1250 100 @rWall relic-rope-hall 15 9 5 4 14 2
+x:50 300 600 @rOpen relic-rope-hall 15 9 5 4 15 2
+r:650 100 1450 @rEast relic-rope-east 6 10 5 4 15 2
+r:350 100 x:50 300 550 r:650 100 u:50 100 x:50 300 500 u:500 100 r:50 100 x:50 300 550 r:200 100 u:50 100 1400 @rBack relic-rope-hall 17 12 5 4 16 2
 u:350 100 l:650 100 u:650 100 1350 u:500 100 l:350 100 e:50 250 u:50 100 r:650 100 u:50 100 r:50 100 e:50 250 u:200 100 l:350 100 u:50 100 1350 @belita relic-rope-boss 12 13 7 4 17 2
 # V385: Turn to hook Belita as soon as the last anchor breaks.
 u:350 100 l:200 100 x:50 300 u:200 100 1200 x:50 300 z:1350 200 d:200 100 l:50 100 x:50 300 1000 x:50 300 r:500 100 1800 620 x:50 300 l:350 100 u:200 100 2150 620 r:50 100 x:50 300 z:1190 100 r:50 100 z:1450 1100 d:200 100 r:50 100 r:50 100 x:50 300 l:500 100 1150 780 x:50 300 200 r:50 100 x:50 300 300 z:1200 700 @bellwin relic-rope-boss 10 10 7 4 17 3
 u:650 100 r:200 100 u:50 100 1450 @tower witchCourt 15 6 7 4 17 3
 d:200 100 r:650 100 r:50 100 1400 @belfry belfry 8 13 7 4 17 3
 r:500 100 u:350 100 @bellDeck belfry 12 11 7 4 17 3
-100 100 100 x:50 300 e:50 250 @tied belfry 12 11 7 4 17 3
+# ring waits for the visible alignment prompt, then the player still needs both inputs.
+ring x:50 300 e:50 250 @tied belfry 12 11 7 4 17 3
 u:800 100 l:350 100 @steps belfry 9 5 7 4 17 3
 u:50 100 1350 @reed reedgate 9 11 7 4 17 3
-u:350 100 r:50 100 100 100 100 100 100 x:50 300 e:50 250 r:950 100 x:50 300 z:50 400 550 u:50 100 r:500 100 u:50 100 @echo reedgate 20 7 7 4 17 3
+u:350 100 r:50 100 ring x:50 300 e:50 250 r:950 100 x:50 300 z:50 400 550 u:50 100 r:500 100 u:50 100 @echo reedgate 20 7 7 4 17 3
 e:50 250 r:50 100 u:200 100 r:50 100 1450 @ward watchmere 3 9 7 4 17 3
 r:950 100 @preveil watchmere 9 9 7 4 17 3
 d:200 100 l:500 100 d:200 100 d:50 100 1450 @dye dyeYard 6 3 7 4 17 3
@@ -160,7 +163,9 @@ r:50 100 u:350 100 u:50 100 1300 r:200 100 u:50 100 x:50 300 z:50 400 600 u:200 
 x:50 300 u:50 100 r:350 100 u:350 100 r:50 100 u:50 100 1300 u:350 100 r:1250 100 @shWall relic-shroud-hall 15 9 7 5 19 3
 x:50 300 r:50 180 r:50 180 r:50 180 @shOpen relic-shroud-hall 18 9 7 5 20 3
 x:50 300 r:200 100 1400 @shEast relic-shroud-east 6 10 7 5 20 3
-u:50 100 r:50 100 u:50 100 r:350 100 950 x:50 50 u:50 165 d:50 180 d:50 180 d:50 180 d:50 180 r:50 180 r:50 180 d:50 165 u:50 180 u:50 180 u:50 180 r:50 180 r:50 180 r:50 180 r:50 180 50 r:50 165 x:50 300 u:350 100 l:50 100 u:50 100 1350 u:350 100 l:650 100 u:650 100 1350 u:500 100 l:350 100 e:50 250 u:200 100 r:800 100 e:50 250 u:50 100 l:50 100 u:50 100 l:200 100 u:50 100 1350 @shade relic-shroud-boss 12 13 8 5 22 3
+# The earlier arrival also changes the sweep of the three watch lights.
+# Let the second light pass while standing outside its circle at (10,10).
+u:50 100 r:50 100 u:50 100 r:350 100 850 x:50 50 u:50 165 d:50 180 d:50 180 d:50 180 2750 d:50 180 r:50 180 r:50 180 d:50 165 u:50 180 u:50 180 u:50 180 r:50 180 r:50 180 r:50 180 r:50 180 50 r:50 165 x:50 300 u:350 100 l:50 100 u:50 100 1350 u:350 100 l:650 100 u:650 100 1350 u:500 100 l:350 100 e:50 250 u:200 100 r:800 100 e:50 250 u:50 100 l:50 100 u:50 100 l:200 100 u:50 100 1350 @shade relic-shroud-boss 12 13 8 5 22 3
 u:350 100 100 100 x:50 100 r:300 300 950 l:50 180 z:2140 1100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 x:50 100 u:300 300 950 d:50 180 z:2210 1150 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 x:50 100 l:300 300 950 r:50 180 z:1590 220 @shadewin relic-shroud-boss 14 9 5 5 22 3
 560 x:50 20 u:350 360 650 d:50 180 z:1620 120 @shadeWin2 relic-shroud-boss 14 8 5 5 22 4
 u:350 100 l:200 100 u:50 100 1300 @house2 loomhouse 18 8 5 5 22 4
@@ -204,12 +209,13 @@ x:50 300 600 @spring rootCellar 6 8 6 6 27 5
 r:650 100 r:50 100 z:50 400 900 d:50 100 r:50 100 u:50 100 z:50 400 2300 @water rootCellar 12 9 6 6 27 5
 l:50 100 u:650 100 r:50 100 u:50 100 1350 @rootLift rootLift 4 13 6 6 27 5
 u:500 100 r:50 100 u:50 100 r:650 100 r:50 100 4:50 100 @rSpan rootLift 10 8 6 6 27 5
-100 100 100 100 100 100 100 100 100 100 100 100 x:50 300 e:50 250 r:650 100 x:50 300 z:1590 170 @rootsGuard rootLift 15 8 6 6 27 5
+ring x:50 300 e:50 250 r:650 100 x:50 300 z:1590 170 @rootsGuard rootLift 15 8 6 6 27 5
 u:200 100 r:350 100 u:50 100 r:200 100 x:50 300 z:1550 120 r:200 100 u:50 100 r:200 100 u:50 100 1450 @ember emberway 4 13 6 6 27 5
 u:650 100 r:50 100 u:50 100 r:650 100 r:50 100 v:50 300 @hotCliff emberway 10 7 6 6 27 5
 5:50 100 x:50 300 600 @settled emberway 10 7 6 6 27 5
 v:50 300 650 @across emberway 14 7 6 6 27 5
-u:50 100 r:50 100 u:50 100 r:800 100 u:50 100 1150 @uros heartwell 12 13 6 6 27 5
+# Cross the live vent with the bow on this earlier arrival.
+v:50 300 u:200 100 r:350 100 u:50 100 1150 @uros heartwell 12 13 6 6 27 5
 u:350 100 6:50 100 x:50 300 u:50 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 @gold heartwell 12 10 6 6 27 5
 # V385: Three regular hits trigger the fork earlier. Start moving back 100 ms sooner to place it on row 9.
 u:350 100 z:2360 350 d:350 100 600 1150 u:50 100 x:50 300 @pin heartwell 12 10 6 6 27 5
