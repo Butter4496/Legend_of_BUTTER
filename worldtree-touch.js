@@ -121,6 +121,11 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
    if(contact.swapped===undefined)contact.swapped=!!action(cmd);
   }else if(cmd==='use'&&contact.swapped!==undefined){
    if(contact.swapped&&!contact.used){contact.used=true;action(cmd);}
+  }else if(cmd==='use'&&command(contact.origin)==='attack'&&command(old)==='attack'){
+   // Resting on the tool after a strike means use it, even if the
+   // thumb stays there through a reflection. Leave the drawer on
+   // strokes that start on the tool itself.
+   contact.used=true;action(cmd,prepareTool?.());
   }else if(cmd==='use'&&canChooseTools()){
    const pending={button,intent:prepareTool?.(),x:point.clientX,y:point.clientY,originY:point.clientY,timer:setTimeout(()=>showTools(id),240)};
    pendingTools.set(id,pending);button.dataset.toolHold='pending';
@@ -152,7 +157,7 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
  });
  // A low-rate screen may report just the start and end of a downward
  // stroke. Only a finger that began on Swap can play the newly equipped
- // treasure here. Ordinary upward swipes retain the equipment drawer.
+ // treasure here. A swipe starting on Use retains the equipment drawer.
  function throughUse(e,contact){
   if(!contact.swapped||contact.used||contact.button&&command(contact.button)!=='previous')return;
   const tool=contact.layout.targets.find(t=>command(t.button)==='use');
@@ -192,7 +197,8 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
     const last=slideTarget(here,e.clientX,e.clientY,true);
     // A busy screen may deliver the landing point only on release.
     // Never repeat a dash that already opened the stroke.
-    if(command(last)==='attack'||outbound&&command(last)==='dodge'||pending&&!here.dashed&&command(last)==='dash')
+    const target=command(last);
+    if(target==='attack'||outbound&&(target==='dodge'||target==='use')||pending&&!here.dashed&&target==='dash')
      change(e.pointerId,last,e);
    }
    end(e.pointerId);

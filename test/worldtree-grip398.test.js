@@ -13,20 +13,20 @@ function buttons(){
  const rect={left:-120,top:-96,right:36,bottom:36,width:156,height:132};
  return {list,rect,attack,dodge,shoot,use,dash};
 }
-function stroke(){
- const {list,rect,dodge}=buttons(),events=[];
+function stroke(tray=false){
+ const {list,rect,dodge,use}=buttons(),events=[];
  const pad=Object.assign(new EventTarget(),{dataset:{}});
  const thumb=Object.assign(new EventTarget(),{
   querySelectorAll:()=>list,getBoundingClientRect:()=>rect,setPointerCapture(){}
  });
  bindTouchControls(pad,thumb,{
   attack:()=>events.push('attack'),action:cmd=>{events.push(cmd);if(cmd==='dodge')dodge.disabled=true;},
-  capture(){},release(){}
+  canChooseTools:()=>tray,chooseTools:()=>events.push('drawer'),capture(){},release(){}
  });
  function send(type,x,y){
   thumb.dispatchEvent(Object.assign(new Event('pointer'+type),{pointerId:1,pointerType:'touch',button:0,clientX:x,clientY:y}));
  }
- return {send,dodge,events};
+ return {send,dodge,use,events};
 }
 
 test('attack can slide out and back repeatedly without another press, even with coalesced moves',()=>{
@@ -81,5 +81,35 @@ test('short flicks belong to Attack alone, full strokes to a neighbouring button
    }
    assert.equal(next,t.button,[t.button.dataset.command,x,y,a,b].join(' '));
   }
+ }
+});
+
+test('rising from Attack uses one treasure even when only the lift reaches it',()=>{
+ for(const frames of [0,1,2,4,6,8,12,18]){
+  const {send,events,use}=stroke(true);
+  send('down',0,0);
+  for(let i=1;i<=frames;i++)send('move',10*i/frames,-70*i/frames);
+  if(frames)assert.deepEqual(events,['attack','use']);
+  assert.equal(use.dataset.toolHold,undefined);
+  send('up',10,-70);
+  assert.deepEqual(events,['attack','use']);
+ }
+});
+
+test('sliding back from the tool keeps the thumb live for a deliberate reply',()=>{
+ for(const lift of [true,false]){
+  const {send,events}=stroke(true);
+  send('down',0,0);send('move',7,-52);send('move',10,-70);
+  send('move',13,-72);send('move',11,-67);
+  if(!lift)send('move',0,0);
+  send('up',0,0);
+  assert.deepEqual(events,['attack','use','attack']);
+ }
+ for(const kind of ['cancel','cooling','drift']){
+  const {send,use,events}=stroke(true);
+  send('down',0,0);send('move',4,-35);
+  if(kind==='cooling')use.disabled=true;
+  send(kind==='cancel'?'cancel':'up',7,kind==='drift'?-42:-70);
+  assert.deepEqual(events,['attack']);
  }
 });
