@@ -98,7 +98,7 @@
  box-shadow:inset 0 2px #fffee7,inset 0 -2px #759f803b,0 2px #281d3699;
 }
 #menuG #combatG :is([data-start=chain],[data-start=parry],[data-start=rally],[data-start=combo],[data-start=watch],[data-start=bag],[data-start=run]) small {color:#435f52}
-#menuG #combatG :is([data-start=spirit],[data-start=chain]) {grid-column:span 2;justify-content:center}
+#menuG #combatG [data-start=spirit] {grid-column:span 2;justify-content:center}
 #menuG #combatG [data-start=spirit] {
  background:linear-gradient(110deg,#fff2cb,#ffdbbc);border-color:#a66850;
 }
@@ -107,6 +107,11 @@
 #menuG .spiritFaces .guest:first-child {background-color:#d3f5eb}
 #menuG .spiritFaces .guest:last-child {background-color:#ffcaae}
 #menuG .spiritFaces .guest+.guest {margin-left:-6px}
+#menuG #combatG [data-start=reply] {
+ background:linear-gradient(125deg,#f6fbfc,#cee9f3);border-color:#596988;
+ box-shadow:inset 0 2px #fffef5,inset 0 -2px #63839a42,0 2px #281d3699;
+}
+#menuG #combatG [data-start=reply] small {color:#435672}
 #menuG #combatG [data-start=cup] {
  border-color:#ad6847;background:linear-gradient(130deg,#ffefba,#ffd69f);
  box-shadow:inset 0 2px #fff9dd,inset 0 -3px #e49a594f,0 2px #281d3699;
@@ -266,7 +271,7 @@
 <div id="menuG" role="dialog" aria-modal="true" aria-labelledby="gameName">
  <div class="folio">
   <section class="cover">
-   <div class="volume">버터 G · V397</div>
+   <div class="volume">버터 G · V398</div>
    <h1 id="gameName">버터와 <b>여섯 보물</b></h1>
    <div class="butter" aria-hidden="true"></div>
    <div class="saveRow">
@@ -315,6 +320,18 @@
      <span class="spiritFaces" aria-hidden="true">SPIRIT_FACES</span>
      <span><strong>정령의 응원</strong><small>불씨 · 샘물 · 돌방패</small></span>
     </button>
+    <button data-start="reply">
+     <svg class="medal" viewBox="0 0 48 48" aria-hidden="true">
+      <g stroke-linecap="round" stroke-linejoin="round" transform="translate(4 6)">
+       <path d="M4 23C9 6 31 2 36 15C28 8 15 14 11 25Q9 29 7 30Q8 24 4 23Z" fill="#81bcde" stroke="#485674" stroke-width="1.5"/>
+       <path d="M4 15Q7 8 16 6" fill="none" stroke="#6a789a" stroke-width="1.6"/>
+       <path d="M14 27Q17 16 30 15Q20 18 19 28Z" fill="#fff4c4" stroke="#605472" stroke-width="1.25"/>
+       <path d="M30 3Q31 11 37 13Q30 14 28 20Q27 13 21 11Q28 10 30 3Z" fill="#ffdc75" stroke="#965845" stroke-width="1.35"/>
+       <path d="M29 9L30 12L28 14Z" fill="#fffdea"/>
+      </g>
+     </svg>
+     <span><strong>회피 반격</strong><small>돌진 · 탄환 · 책</small></span>
+    </button>
     <button data-start="chain">
      <svg class="medal" viewBox="0 0 48 48" aria-hidden="true">
       <g stroke-linejoin="round" stroke="#804047" stroke-width="1.7">
@@ -330,7 +347,7 @@
        <path d="M8 6Q9 11 14 12Q9 13 8 18Q7 13 2 12Q7 11 8 6M39 29Q40 35 46 36Q40 37 39 43Q38 37 32 36Q38 35 39 29" fill="#fffdda" stroke-width="1.1"/>
       </g>
      </svg>
-     <span><strong>이어치기</strong><small>공격 한 번 꾹! 도토리 연사</small></span>
+     <span><strong>이어치기</strong><small>꾹 눌러 연사</small></span>
     </button>
     <button data-start="parry">
      <svg class="medal" viewBox="0 0 48 48" aria-hidden="true">
@@ -390,7 +407,7 @@
   <div class="device">
    <span id="offlineState" aria-live="polite">오프라인 준비 중</span>
    <button id="installGame" aria-controls="deviceHelp" aria-expanded="false" disabled>홈 화면에 추가</button>
-   <a id="gameFile" download href="./Butter-G-397-Mobile.html" hidden>실행 파일 받기</a>
+   <a id="gameFile" download href="./Butter-G-398-Mobile.html" hidden>실행 파일 받기</a>
   </div>
   <p id="deviceHelp" hidden></p>
   <div class="tips"><span><b>방향키</b> 이동</span><span><b>Z</b> 공격</span><span><b>Shift</b> 회피</span><span><b>E</b> 조사</span></div>

@@ -3,6 +3,8 @@
 // G397_SPIRITS=1 visits the three elementals and swaps them through the journal.
 // G367_OFFLINE=1 targets the packaged launcher, installs its cache, then
 // disconnects before pressing New game. Supply its loopback server as argv[2].
+// G398_ATTACHMENT=/path/to/game.html tests one self-contained download.
+// Only that document is fulfilled in memory. Even the first load is offline.
 // Only browser inputs and the clock drive the game. The save is read-only here.
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -12,7 +14,8 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const route=fs.readFileSync(path.join(__dirname,'worldtree-g367.keys'),'utf8').trim().split(/\r?\n/);
 // Optional comparison artifacts come from this disposable browser only.
 const record=process.env.G367_PROGRESS,shots=process.env.G367_SHOTS;
-const offline=process.env.G367_OFFLINE==='1';
+const attachment=process.env.G398_ATTACHMENT;
+const offline=!!attachment||process.env.G367_OFFLINE==='1';
 const companions=process.env.G397_SPIRITS==='1'?new Map([
  ['naia','naia'],['slab','gabia'],['sLearn','ifrit'],['reed','naia'],['ward2','gabia']
 ]):null;
@@ -81,6 +84,11 @@ async function play(browser){
   }
   await ready();
  }
+ if(attachment){
+  await page.context().setOffline(true);
+  await page.route(url.href,r=>r.fulfill({path:attachment,contentType:'text/html; charset=utf-8'}));
+  page.on('request',r=>{if(/^https?:/.test(r.url())&&r.url()!==url.href)errors.push(r.url());});
+ }
  const initial=await page.goto(url.href);
  if(offline){
   const html=await initial.text();
@@ -88,8 +96,21 @@ async function play(browser){
    packedSheets.add(new URL(file,url).href);
   assert.ok(packedSheets.size>=3,'missing packaged G sheets');
   await page.locator('#offlineState[data-ready=true]').waitFor({state:'attached'});
-  await page.context().setOffline(true);
-  assert.ok((await page.reload()).fromServiceWorker(),'launcher must be cached before starting');
+  if(attachment){
+   // Embedded sheets become blob URLs and do not generate HTTP responses.
+   // Check the actual encoded data, including the small edition's AVIFs.
+   for(const file of packedSheets){
+    assert.match(file.slice(0,15),/^data:image\//);
+    const ok=await page.evaluate(async url=>{
+     const image=new Image();image.src=url;await image.decode();
+     return image.naturalWidth>0&&image.naturalHeight>0;
+    },file);
+    assert.ok(ok);sheets.add(file);
+   }
+  }else{
+   await page.context().setOffline(true);
+   assert.ok((await page.reload()).fromServiceWorker(),'launcher must be cached before starting');
+  }
   assert.equal(await save(),null);
  }
  await openField();

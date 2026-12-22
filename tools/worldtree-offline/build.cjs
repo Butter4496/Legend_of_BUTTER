@@ -12,7 +12,7 @@ const hash=data=>crypto.createHash('sha256').update(data).digest();
 const tag=data=>hash(data).toString('hex').slice(0,16);
 const inline=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const encoded=(type,data)=>'data:'+type+';base64,'+data.toString('base64');
-const release='397',mobileFile='Butter-G-'+release+'-Mobile.html';
+const release='398',mobileFile='Butter-G-'+release+'-Mobile.html';
 
 async function bundle(){
  const r=await esbuild.build({
@@ -96,6 +96,7 @@ async function build(){
  const {linkRun,linkTrial}=await import('../../worldtree-link-practice.js');
  const {progress}=await import('../../worldtree-journey.js');
  const activities={
+  reply:progress(linkRun(linkTrial('link-reply'))),
   spirit:progress(linkRun(linkTrial('link-chain-help-ifrit'))),
   chain:progress(linkRun(linkTrial('link-chain'))),
   parry:progress(linkRun(linkTrial('link-parry'))),
