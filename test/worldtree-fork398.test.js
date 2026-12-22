@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {game,progress,loadCampaign,walk,tick,use,pressAttack,pressDirection,pressSling} from '../worldtree-journey.js';
 import {dodge} from '../worldtree-dodge.js';
 import {hookable} from '../worldtree-thorn.js';
+import {forkActor} from '../worldtree-roots-art.js';
 import {SCENES} from '../worldtree-journey-world.js';
 
 function advance(s,until,dt){
@@ -72,5 +73,21 @@ test('new inputs and a reload can abandon an early loop, without a stored catch 
   }
   advance(s,s.uros.until+.18,.025);
   assert.equal(s.uros.pin.hooked,false);assert.ok(!s.buffer);
+ }
+});
+
+test('landing, tying and retrieving keep both prongs behind an adjacent face',()=>{
+ const s=flight(.025,.01);
+ use(s);
+ const pin=s.uros.pin;
+ for(const phase of ['forkAir','forkGround','forkPull','forkBack']){
+  s.uros.phase=phase;
+  if(phase==='forkBack'){s.uros.since=s.clock;s.uros.until=s.clock+.52;}
+  for(const [dx,dy] of [[0,0],[1,0],[0,1],[-1,0],[0,-1],[1,-1]]){
+   const hero={x:pin.at.x+dx,y:pin.at.y+dy};
+   assert.ok(forkActor(null,s,null,hero,false).y<hero.y);
+  }
+  assert.ok(forkActor(null,s,null,{x:pin.at.x,y:pin.at.y-2},false).y>pin.at.y-2);
+  assert.deepEqual(pin.at,{x:12,y:10});
  }
 });

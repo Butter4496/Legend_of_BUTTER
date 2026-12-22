@@ -526,10 +526,10 @@ export function drawUros(c,s,art,quiet=false){
 }
 export function forkActor(c,s,art,hero,quiet){
  const p=forkPosition(s);if(!p||s.uros.phase==='forkWind')return null;
- // At point-blank range the embedded fork and Butter share one tile.
- // Keep the face exposed, with the high grip and loop still visible above.
- const overlap=s.uros.phase==='forkGround'&&Math.hypot(p.x-hero.x,p.y-hero.y)<.55;
- return {y:overlap?hero.y-.015:p.y+.015,paint:()=>airborneFork(c,s,art,hero,quiet)};
+ // The prongs reach into the next tile, and the high grip overlaps
+ // a hero one row north. Only the cord needs to cross that silhouette.
+ const near=Math.abs(p.x-hero.x)<1.64&&Math.abs(p.y-hero.y)<1.42;
+ return {y:near?Math.min(hero.y-.015,p.y):p.y+.015,paint:()=>airborneFork(c,s,art,hero,quiet)};
 }
 const cap01=value=>Math.max(0,Math.min(1,value));
 function shelteredEmbers(c,s,quiet){

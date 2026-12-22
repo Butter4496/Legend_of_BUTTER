@@ -131,13 +131,19 @@ export function airborneFork(c,s,art,hero,quiet){
 }
 // Run after the carried item is painted so the moving end follows the
 // animated hand. On tying it, transfer that end to the actual stump.
-const forkGrip=p=>[p.x-2,p.y-41*bossScale('uros')];
+function forkGrip(p,hero){
+ // Near the north side of the pin the high grip is behind the face.
+ // Let the loop slide to the junction of the two prongs there.
+ const dx=Math.abs(p.x-hero.x),dy=p.y-hero.y;
+ const bend=cap((38-dx)/30)*cap((dy-5)/24)*cap((59-dy)/22);
+ return [p.x-2+6*bend,p.y-41*bossScale('uros')+18*bend];
+}
 function forkCord(c,s,hero,palm,quiet){
  const b=s.uros,pin=b?.pin;
  if(!pin)return;
  const cast=b.phase==='forkAir'&&s.buffer?.fork===pin?s.buffer:null;
  if(!cast&&b.phase!=='forkPull'&&!(b.phase==='forkGround'&&pin.hooked))return;
- const [x,y]=forkGrip(pixel(pin.at));
+ const [x,y]=forkGrip(pixel(pin.at),pixel(hero));
  if(cast||pin.hooked){
   const p=pixel(hero),[sx,sy]=palm??[p.x,p.y-13];
   const reach=cast?cap((s.clock-cast.start)/Math.max(.001,cast.readyAt-cast.start)):1;
@@ -165,6 +171,6 @@ export function forkBursts(c,s,quiet,hero=s.p,palm){
    c.save();c.globalAlpha*=1-age/.41;
    flick(c,p.x+r*dx,p.y-13+r*dy,7*dx,7*dy,1.7,steel[2],steel[0]);c.restore();
   }else if(e.type==='forkKnot')catchPull(c,p.x,p.y-9,age,quiet);
-  else catchPull(c,...forkGrip(p),age,quiet,e.type==='forkCatch');
+  else catchPull(c,...forkGrip(p,pixel(hero)),age,quiet,e.type==='forkCatch');
  }
 }
