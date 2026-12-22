@@ -42,11 +42,14 @@ export function forkSolid(s,p){
 function nearestPost(s,hero){
  return s.uros.pin.posts.reduce((best,p)=>!best||distance(p,hero)<distance(best,hero)?p:best,null);
 }
-export function hookable(s,map){
- const b=s.uros,pin=b?.pin;if(b?.phase!=='forkGround'||!pin||pin.hooked||s.motion)return false;
+function aimed(s,map,pin){
+ if(!pin||pin.hooked||s.motion)return false;
  const dx=pin.at.x-s.p.x,dy=pin.at.y-s.p.y,len=Math.hypot(dx,dy),[fx,fy]=DIRECTIONS[s.face];
  if(len>(refined(s,'rope')?4.5:3.4)||len>.45&&(fx*dx+fy*dy)/len<.66)return false;
  return !firstCover(s.p,pin.at,p=>obstruction(map,p));
+}
+export function hookable(s,map){
+ return s.uros?.phase==='forkGround'&&aimed(s,map,s.uros.pin);
 }
 function tiePost(s){
  if(s.uros?.phase!=='forkGround'||!s.uros.pin.hooked||s.motion)return null;
@@ -56,7 +59,15 @@ export function forkPrompt(s){
  const post=tiePost(s);return post?{kind:'thornPost',...post,label:'그루터기에 밧줄 묶기'}:null;
 }
 export function forkUse(s,map,notify){
- const b=s.uros,pin=b?.pin;if(b?.phase!=='forkGround'||!pin)return false;
+ const b=s.uros,pin=b?.pin;if(!pin)return false;
+ // The loop may already be leaving the hand on the last fraction of
+ // the descent. It catches only on the ground, from the same clear tile.
+ if(b.phase==='forkAir'&&b.until-s.clock<=.15+1e-8&&distance(s.p,pin.at)>=FORK_RADIUS&&
+    !s.turn&&aimed(s,map,pin)){
+  s.buffer={fork:pin,face:s.face,at:{...s.p},start:s.clock,readyAt:b.until};
+  return true;
+ }
+ if(b.phase!=='forkGround')return false;
  if(s.motion)return false;
  if(!pin.hooked){
   if(!hookable(s,map)){tag(s,'forkMiss',s.p,{face:s.face});notify(s,'땅에 박힌 가시 끝이 흔들린다. 가까이서 그쪽을 향해 밧줄을 던져 보자.',2.3);return true;}
@@ -86,11 +97,15 @@ export function thornTime(s,map,hero,notify,injure,hit,heldTool=s.equipped){
  case 'forkWind':{
   set(s,'forkAir',.36+distance(pin.origin,pin.at)*.058);tag(s,'forkHurl',pin.origin);break;
  }
- case 'forkAir':
+ case 'forkAir':{
+  const cast=s.buffer?.fork===pin?s.buffer:null;
+  if(cast)s.buffer=null;
   set(s,'forkGround',2.75);pin.posts=map.props.filter(p=>p.kind==='rootStump'&&distance(pin.at,p)<=7.9).map(o=>({x:o.x,y:o.y}));
   tag(s,'forkLands',pin.at);
   if(distance(hero,pin.at)<FORK_RADIUS&&!s.motion?.dash){injure(s,hero,'가시가 땅을 갈랐다. 갈래 그림자가 선 자리를 벗어나면 피할 수 있다.','thorn');}
+  else if(cast&&heldTool==='rope'&&s.face===cast.face&&same(s.p,cast.at)&&!s.turn&&hookable(s,map))forkUse(s,map,notify);
   break;
+ }
  case 'forkGround':
   if(pin.hooked)loose(s,notify,'고리를 매기 전에 줄이 풀렸다.');
   else{set(s,'forkBack',.52);tag(s,'forkSlip',pin.at);}

@@ -617,7 +617,7 @@ function startStep(s,face,dash=false,dismount=false,chain=false){
 export function walk(s,face){return startStep(s,face);}
 export function pressDirection(s,face,source){
  if(!validFace(face)||s.intro<PROLOGUE.length)return false;
- if(s.buffer?.chain||s.buffer?.coil||s.buffer?.planted)s.buffer=null;
+ if(s.buffer?.chain||s.buffer?.coil||s.buffer?.planted||s.buffer?.fork)s.buffer=null;
  if(s.lastMelee?.down)s.lastMelee.down.walked=true;
  if(s.lastMelee?.pullStep)delete s.lastMelee.pullStep;
  if(s.turn?.hook)s.turn=null;
@@ -1132,7 +1132,7 @@ export function shoot(s,face=s.turn?.face??s.face){
  }
  cancelRopeLoot(s);
  finishHandoff(s);
- if(s.buffer?.rush||s.buffer?.combat)s.buffer=null;
+ if(s.buffer?.rush||s.buffer?.combat||s.buffer?.fork)s.buffer=null;
  s.lastMelee=null;
  s.shotReady=s.clock+SLING_RECOVERY;s.attackReady=s.clock+STAFF.recovery;s.melee=null;s.shotAt=s.clock;s.focus=false;breakShroud(s);layYarn(s,cue);
  s.slingFace=face;

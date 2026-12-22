@@ -134,11 +134,14 @@ export function airborneFork(c,s,art,hero,quiet){
 const forkGrip=p=>[p.x-2,p.y-41*bossScale('uros')];
 function forkCord(c,s,hero,palm,quiet){
  const b=s.uros,pin=b?.pin;
- if(!pin||!(b.phase==='forkPull'||b.phase==='forkGround'&&pin.hooked))return;
+ if(!pin)return;
+ const cast=b.phase==='forkAir'&&s.buffer?.fork===pin?s.buffer:null;
+ if(!cast&&b.phase!=='forkPull'&&!(b.phase==='forkGround'&&pin.hooked))return;
  const [x,y]=forkGrip(pixel(pin.at));
- if(pin.hooked){
+ if(cast||pin.hooked){
   const p=pixel(hero),[sx,sy]=palm??[p.x,p.y-13];
-  throwLine(c,hero,sx,sy,x,y,1,quiet?2:Math.min(11,Math.hypot(x-sx,y-sy)*.067),true);
+  const reach=cast?cap((s.clock-cast.start)/Math.max(.001,cast.readyAt-cast.start)):1;
+  throwLine(c,hero,sx,sy,x,y,reach,quiet?2:Math.min(11,Math.hypot(x-sx,y-sy)*.067),!cast);
  }else{
   const post=pixel(pin.post),target=drawnTowardRoot(s);
   if(target){
