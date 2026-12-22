@@ -48,7 +48,7 @@ function play(spec,dt,react=false,limit=1){
 }
 
 test('stationary G can read each arena and the archive, with the star inside the real window',()=>{
- for(const spec of cases)for(const dt of [1/60,.025,.05,.1]){
+ for(const spec of cases)for(const dt of [1/60,.025,.05,1/12,.1]){
   const [{e,first,star}]=play(spec,dt);
   assert.equal(e.type,'hurt');assert.equal(e.kind,spec[3]);
   assert.ok(e.t-first>.23&&e.t-first<=.41,spec[0]);

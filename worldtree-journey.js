@@ -1210,7 +1210,10 @@ export function dodgeTell(s,step=dodgeState(s),sample){
  if(!step.enabled||s.motion||s.watch||s.turn)return;
  const frame=measured?Math.min(.1,Math.max(1/144,sample)):1/60;
  const boss=s.relicBoss?.hp||s.uros?.hp||s.compositor;
- const lead=.325;
+ // Leave a quarter second to respond to the folded wings, even if
+ // their first frame lands an entire display interval late. The bright
+ // tips below still use the original dodge window.
+ const lead=Math.max(.325,.25+frame+1e-8);
  const field=s.clock>=s.immuneUntil&&(s.foes.length||s.pulses.length);
  if(!boss&&!field||s.clock+lead<s.immuneUntil)return;
  const at=Math.min(boss?bossApproach(s,SCENES[s.scene],s.p,lead,frame):Infinity,

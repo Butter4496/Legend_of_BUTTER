@@ -160,6 +160,12 @@ export function linkSound(kind){
 
 export function combatSound(kind){
  if(!canPlay())return;
+ if(kind==='prepareDodge'){
+  // The reverse of the escaping rustle, softer than the step itself.
+  brush(810,2610,.068,.126);
+  tone(492,656,.026,.089,'sine',.008);
+  return;
+ }
  if(kind==='dodge'){brush(2150,530,.095,.115);tone(260,440,.025,.068,'sine');return;}
  if(kind==='dodgeSlip'){
   tone(755,1070,.063,.083,'triangle');tone(1270,1440,.04,.115,'sine',.028);return;

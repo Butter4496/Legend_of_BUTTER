@@ -95,12 +95,18 @@ export function dodgeFooting(c,p,arrival,quiet,tile=36){
  // opens the second curl and lights both tips beside the feet.
  const ready=arrival.now,u=arrival.phase;
  const size=Math.max(1,Math.min(1.32,35/tile));
- const spread=(quiet?16:20-4*ease(u))+2*(size-1);
+ const spread=(quiet?16:22-6*ease(u))+2*(size-1);
  c.save();c.translate((p.x+.5)*32,(p.y+.88)*32);
- c.globalAlpha*=ready?1:.8+.18*ease(u);
+ c.globalAlpha*=ready?1:.91+.09*ease(u);
  for(const sign of [-1,1]){
   c.save();c.scale(sign,1);c.translate(spread,-2);c.scale(size,size);
   if(!quiet)c.rotate(-.36*(1-u));
+  if(!ready){
+   // The folded blue edge tucks into the gold tips of the open wings.
+   c.beginPath();c.moveTo(-6,3);
+   c.quadraticCurveTo(1,8,9,-3);c.quadraticCurveTo(7,8,-6,5);
+   c.closePath();wash(c,'#72bbde',cool[0],.9);
+  }
   c.beginPath();c.moveTo(-5,3);
   c.quadraticCurveTo(2,2,8,-2);c.quadraticCurveTo(6,6,-5,3);
   c.closePath();wash(c,ready?honey[2]:cool[2],cool[0],.9);

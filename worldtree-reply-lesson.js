@@ -52,7 +52,7 @@ export function replyLesson(l){
 
 const misses={
  early:['조금 일찍 피했어요','발밑에 별이 뜰 때까지 조금만 기다려요.'],
- late:['한 박자 빨리!','발밑 별이 보이는 순간 회피를 눌러 보세요.'],
+ late:['한 박자 빨리!','파란 날개가 보이면 준비하고 별이 뜰 때 피하세요.'],
  swing:['이번엔 회피부터','먼저 공격을 피한 뒤 받아쳐 보세요.'],
  miss:['회피는 성공!','피하자마자 공격을 누르면 반격해요.'],
  away:['제자리에서 도전','움직이지 않고 발밑 별을 기다려 보세요.']
@@ -82,7 +82,7 @@ export function replyBoard($,l,index,total){
     tip=book?'책이 닫히고 다음 방이 열렸어요.':pulse?
      bonus?'도토리 세 발로 드론을 쓰러뜨렸어요.':
      canHold?'공격을 꾹 누르거나 도토리가 올 때마다 눌러요.':'‘튕겨’와 ‘홈런’에 맞춰 공격을 한 번씩 눌러요.':
-     total>1?'다음부터는 실전 속도예요. 발밑 별을 봐요.':'실전에서도 별이 빛날 때 피하고 받아쳐요.';
+     total>1?'다음은 실전 속도예요. 파란 날개가 모이면 피하세요.':'실전에서도 별이 빛날 때 피하고 받아쳐요.';
    }else if(outcome)[title,tip]=misses[outcome];
    else if(evade)title='지금 회피!';
    else if(reply)title=pulse&&canHold?'공격 꾹!':'지금 공격!';

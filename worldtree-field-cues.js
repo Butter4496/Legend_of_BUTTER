@@ -35,3 +35,21 @@ export function fieldCues({combat,boss,device}){
   }
  };
 }
+
+// Let the same breath precede a book, a charge or a projectile. The
+// bright star means the window is already open, so a late first view
+// must not play a preparation cue. A rapid pair shares a single cue.
+export function dodgeBreath(play){
+ let run,room,shown=false,previous=-Infinity;
+ return (s,arrival,enabled)=>{
+  if(run!==s||room!==s.scene){
+   run=s;room=s.scene;previous=-Infinity;shown=false;
+  }
+  if(!arrival){shown=false;return;}
+  if(shown)return;
+  shown=true;
+  if(s.clock-previous<.48)return;
+  previous=s.clock;
+  if(enabled&&!arrival.now&&arrival.phase<.58)play('prepareDodge');
+ };
+}

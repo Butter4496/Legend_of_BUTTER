@@ -63,7 +63,7 @@ import {foePosition} from './worldtree-journey-combat.js?v=gather341';
 import {bossContactPosture} from './worldtree-contact-feedback.js?v=weave339';
 import {urosBossView} from './worldtree-uros.js?v=gather341';
 import {bossWhisperId,bossWhispers} from './worldtree-boss-whispers.js?v=weave339';
-import {fieldCues} from './worldtree-field-cues.js?v=polish373';
+import {fieldCues,dodgeBreath} from './worldtree-field-cues.js?v=polish373';
 import {duelRelease,bossSound,deviceSound,linkSound,acornSound,chainSound,spiritSound} from './worldtree-sound.js?v=weave339';
 import {bowMovesSlab} from './worldtree-cave.js?v=dungeons293';
 const $=id=>document.getElementById(id),cv=$('field'),book=$('book'),intro=$('intro');
@@ -448,6 +448,7 @@ const pantry=pantryShop($('pantry'),{
  pause:()=>{clear();last=0;save(bossTimersRunning());},resume,
  changed:(item,bought)=>{if(bought&&sound)combatSound(item==='wrap'?'chest':'coin');refresh();}
 });
+const anticipate=dodgeBreath(combatSound);
 const playCues=fieldCues({combat:combatSound,boss:bossSound,device:deviceSound});
 const whispers=bossWhispers((id,run)=>{
  const page=RELIC_DUNGEONS[id];
@@ -497,6 +498,7 @@ function refresh(frame=1/60){
  shownAttackHold=firing.size>0;
  const canHold=holdHere()&&(!held.size||!!s.acorn),sustained=canHold&&shownAttackHold;
  const step=dodgeState(s),arrival=art.dodgeTell=dodgeTell(s,step,frame);
+ anticipate(s,arrival,sound&&!document.hidden&&!travel.active&&!book.open&&!intro.open&&!quick.isOpen()&&!pantry.isOpen());
  practiceLinks.render(s,shownAttackHold,canHold,arrival);
  // Mistletoe has the staff in hand before the player receives it.
  if((s.scene==='witch'||has(s,'staff'))&&!art.studies&&!weaponStudyRequested){

@@ -1,8 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fieldCues} from '../worldtree-field-cues.js';
+import {fieldCues,dodgeBreath} from '../worldtree-field-cues.js';
 import {scoreFor} from '../worldtree-score.js';
 import {SCENES} from '../worldtree-journey-world.js';
+
+test('only one soft lead per volley, no late alert after a mute, a pause or a missed wind-up',()=>{
+ const notes=[],cue=dodgeBreath(kind=>notes.push(kind)),s={scene:'works',clock:5};
+ const wing={now:false,phase:.25},star={now:true,phase:1};
+ cue(s,wing,true);cue(s,wing,true);cue(s,star,true);
+ s.clock+=.09;cue(s,null,true);cue(s,wing,true);
+ assert.deepEqual(notes,['prepareDodge']);
+ s.clock++;cue(s,null,true);cue(s,wing,false);cue(s,wing,true);cue(s,star,true);
+ s.clock++;cue(s,null,true);cue(s,star,true);
+ s.clock++;cue(s,null,true);cue(s,{now:false,phase:.82},true);cue(s,wing,true);
+ assert.equal(notes.length,1);
+ s.clock++;cue(s,null,true);cue(s,wing,true);
+ s.scene='firstLeaf';cue(s,wing,true);
+ cue({...s,clock:0},wing,true);
+ assert.equal(notes.length,4);
+});
 
 function listen(){
  const notes=[],play=fieldCues(Object.fromEntries(['combat','boss','device'].map(source=>[source,k=>notes.push(source+' '+k)])));

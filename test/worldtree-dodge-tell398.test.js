@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {game,progress,tick,dodgeTell} from '../worldtree-journey.js';
 import {dodge,DODGE} from '../worldtree-dodge.js';
+import {dodgeBreath} from '../worldtree-field-cues.js';
 import {fieldApproach} from '../worldtree-journey-combat.js';
 import {releasePair} from '../worldtree-patrol.js';
 
@@ -41,6 +42,20 @@ test('the foot cue previews real contacts on the current tile without advancing 
   assert.equal(hit?.kind,stop[0],ctx);
   assert.ok(hit.t-start>.25&&hit.t-start<=.41,ctx);
   assert.ok(hit.t-ready>0&&hit.t-ready<=DODGE.window+1e-8,ctx);
+ }
+});
+
+test('reacting to the first sound at 200 ms still works between slow display frames',()=>{
+ for(const stop of stops)for(const fps of [12,24,60]){
+  const s=field(stop),dt=1/fps,cues=[],cue=dodgeBreath(()=>cues.push(s.clock));
+  while(s.clock<5&&!s.events.some(e=>e.type==='dodgeSlip'||e.type==='hurt')){
+   const signal=dodgeTell(s,undefined,dt);
+   cue(s,signal,true);
+   if(!s.dodge&&s.clock>=cues[0]+.2-1e-8)assert.ok(dodge(s));
+   tick(s,dt);
+  }
+  assert.equal(cues.length,1);
+  assert.equal(s.events.find(e=>e.type==='dodgeSlip')?.kind,stop[0],stop[0]+' at '+fps);
  }
 });
 
