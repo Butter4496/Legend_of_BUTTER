@@ -68,7 +68,7 @@ export function interruptFinisher(s,reason=null){
  if(reason==='hurt'&&!f.struck&&!f.landing)
   s.events.push({type:'finishInterrupted',id:f.id,at:{...foot},face:f.face,reason,t:s.clock,life:.24});
  releaseTarget(s,f);s.finisher=null;
- if(f.landing&&!f.landing.landed)returnLanding(s,foot,f.landing.home,f.face,'interrupted');
+ if(f.landing&&!f.landing.landed&&reason!=='spotted')returnLanding(s,foot,f.landing.home,f.face,'interrupted');
 }
 export function advanceFinisher(s,hurt,loc=e=>e.finishAt??e.p,solid=()=>false){
  const f=s.finisher;if(!f)return;

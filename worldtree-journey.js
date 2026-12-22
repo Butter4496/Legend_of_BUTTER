@@ -1572,7 +1572,8 @@ function resolveLethal(s,at=position(s)){
  if(!saveWithFlask(s,at,cue))recover(s);
 }
 function advanceClock(s,dt){
- const before=s.clock,fromHero=position(s),beforeBoss=bossBody(s);
+ const before=s.clock,beforeBoss=bossBody(s);
+ let fromHero=position(s);
  const aid=s.inFlight&&aidPosition(s);
  const column=s.scene==='dyeYard'&&s.inFlight?screenAlong(s):null;
  const archive=s.inFlight&&archiveBody(s,.57);
@@ -1589,7 +1590,16 @@ function advanceClock(s,dt){
  secretTime(s,SCENES[s.scene],position(s),dt,cue);
  const shot=s.inFlight;catchPellet(s,shot,before,column);
  if(aid)intercept(s,shot,before,aid,aidPosition(s)??AID_ROUTE.at(-1),.46,.39,'wood');
- observe(s,SCENES[s.scene],position(s),dt,cue);
+ if(observe(s,SCENES[s.scene],position(s),dt,cue)){
+  // This return is not a charge across the field. Drop body-bound actions
+  // and buffered replies, but let a pellet already in flight finish.
+  interruptFinisher(s,'spotted');cancelHook(s);cancelRopeLoot(s);
+  s.dashTargets=null;s.veilRush=null;s.gathered=null;s.gleam=null;s.lining=null;
+  s.melee=null;s.lastMelee=null;
+  if(!s.acorn?.flight)s.acorn=null;
+  if(s.dodge){s.dodge.spent=true;s.dodge.hit=null;}
+  fromHero=s.p;
+ }
  palaceTime(s,SCENES[s.scene],position(s),dt,cue);
  rootsTime(s,position(s),dt,cue,harm);urosTime(s,SCENES[s.scene],position(s),before,dt,cue,harm);
  if(archiveRooms.has(s.scene))archiveTime(s,SCENES[s.scene],position(s),cue,harm);
@@ -1711,9 +1721,9 @@ export function tick(s,elapsed,held=null,repeat=false,sustain=false){
  sustain=sustain&&repeat&&!s.watch&&!s.gauntlet&&!s.uros?.hp&&!s.relicBoss?.hp;
  if(held&&s.dodge&&!s.dodge.steered&&!s.dodge.spent)s.dodge.steered=true;
  if(s.lastMelee?.pullStep&&(!sustain||held))delete s.lastMelee.pullStep;
- const scene=s.scene;
+ const scene=s.scene,spotted=s.spottedAt;
  let left=Math.max(0,Math.min(.12,elapsed));
- while(left>1e-8){
+ while(left>1e-8&&s.spottedAt===spotted){
   if(s.finisher){const dt=Math.min(left,Math.max(1e-8,finisherBeat(s)));advanceClock(s,dt);left-=dt;continue;}
   // Defeat clears old holds. A fresh held direction should lead the first
   // swing on standing up, even on a frame spanning the end of recovery.
@@ -1837,7 +1847,7 @@ export function tick(s,elapsed,held=null,repeat=false,sustain=false){
   if(s.motion!==m)break;
   if(remaining-dt<1e-8){finishStep(s);if(s.sceneChanged){s.sceneChanged=false;break;}}
  }
- if(elapsed>0&&s.scene===scene)combatInput(s,repeat,sustain,held);
+ if(elapsed>0&&s.scene===scene&&s.spottedAt===spotted)combatInput(s,repeat,sustain,held);
  s.events=s.events.filter(e=>s.clock-e.t<(e.life??(e.type==='acquire'?2:.85)));
 }
 function rangedPrompt(s){

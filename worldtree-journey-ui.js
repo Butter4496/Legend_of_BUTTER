@@ -1238,7 +1238,7 @@ function loop(now){
   else tick(s,elapsed-heldTime,[...held.values()].at(-1),firing.size>0&&!practiceLinks.finished,holdHere());
   impactPause=Math.max(impactPause,contactPause(s.events,pausedContacts));
   // Don't carry a held direction through the throw and out the entrance.
-  const recovery=s.events.findLast(e=>e.type==='recover'||e.type==='secretCaught');
+  const recovery=s.events.findLast(e=>e.type==='recover'||e.type==='secretCaught'||e.type==='spotted');
   if(recovery&&recovery!==lastRecovery){lastRecovery=recovery;clear();}
   const crownRest=s.events.findLast(e=>e.type==='crownRest');
   if(crownRest&&crownRest!==lastCrownRest){lastCrownRest=crownRest;if(!crownRest.keepHeld)clear();}

@@ -207,12 +207,16 @@ export function observe(s,map,hero,dt,notify){
  }
  if(s.exposure<.12)s.warnedGaze=false;
  if(s.exposure<1)return;
- s.p=s.scene==='dyeYard'?{x:6,y:4}:s.veil.reached&&tile.x>=17?{x:20,y:8}:{x:7,y:10};
+ // The ordinary east checkpoint lies inside the last eye's sweep. Land
+ // in the actual reeds two steps farther east, outside every beam.
+ s.p=s.scene==='dyeYard'?{x:6,y:4}:s.veil.reached&&tile.x>=17?{x:22,y:8}:{x:7,y:10};
  s.motion=null;s.dashLeft=0;s.leap=null;s.buffer=null;s.turn=null;s.walkEnded=-1;s.tether=null;s.exposure=0;s.exposedBy=null;s.watchGrace=s.clock+1.5;s.revision++;
+ s.warnedGaze=false;s.spottedAt=s.clock;
  s.events.push({type:'spotted',at:tile,t:s.clock,reason});
  notify(s,reason==='near'?'나무눈이 번쩍였다. 수의를 입어도 눈 바로 앞에서는 들킨다.':
   reason==='moving'?'나무눈이 번쩍였다. 빛 속에서는 수의를 입어도 쉬어 가야 한다.':
   '나무눈이 번쩍였다. 버터가 갈대 그늘로 몸을 피했다.',2.6);
+ return true;
 }
 export function escapedGaze(s,notify){
  if(s.scene!=='watchmere'||s.veil.reached||!owns(s,'shroud')||s.p.x<19)return;
