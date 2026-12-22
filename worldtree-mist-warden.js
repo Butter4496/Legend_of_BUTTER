@@ -75,6 +75,16 @@ function commit(s,e,hero,obstacle){
 }
 export function advanceWarden(s,e,hero,obstacle){
  const t=s.clock;
+ // Only an actual riposte can bat a shared landing clear. Keep both
+ // hops, the impact point and the remaining recovery on their old clocks.
+ if(e.phase==='resting'&&s.dungeons&&e.hitAt===t&&s.dodge?.answer?.t===t&&
+    s.dodge.attacker===e.id&&!s.motion&&same(e.p,s.p)){
+  const away=shift(e.p,...DIRECTIONS[e.hitFace]);
+  if(bank(away)&&!obstacle(away)&&!occupied(s,e,away)&&
+     !s.foes.some(f=>f!==e&&f.hp&&f.phase==='step'&&same(f.to,away))){
+   e.brake={from:e.p,start:t};e.p=away;
+  }
+ }
  if(e.phase==='rest'){
   if(t<e.until)return;
   // A connected landing can share Butter's feet. Step clear before aiming

@@ -3,6 +3,7 @@ import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 // Protection belongs to the struck actor. Same-weapon hits, pellets and bodies
 // respect this beat; combat separately validates an ordinary melee link.
 export const FOE_HURT_SECONDS=.42;
+export const brakeProgress=age=>1-(1-Math.max(0,Math.min(1,age/.10)))**2;
 export const SENTRY_HURT_SECONDS=.60;
 export const foeInvulnerable=(e,time)=>e.hp>0&&time+1e-8<(e.hurtUntil??-Infinity);
 // Only the actor and the point of light rise. The shadow, collision

@@ -3,7 +3,7 @@ import {cutKnot,silk,windKnot} from './worldtree-link-cord.js?v=synergy392';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {droneImpactPoint} from './worldtree-patrol-geometry.js?v=volley252';
 import {strike,settle,unit,honey,ember,mint,plum,wash} from './worldtree-effect-ink.js?v=ink368';
-import {foeHitRecoil,foeInvulnerable} from './worldtree-foe-hurt.js?v=combat201';
+import {foeHitRecoil,foeInvulnerable,brakeProgress} from './worldtree-foe-hurt.js?v=combat201';
 import {BUTTER_WORLD_SIZE} from './worldtree-actor-density.js?v=focus187';
 const T=32,cap=u=>Math.max(0,Math.min(1,u));
 const pixel=(c,x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);};
@@ -93,9 +93,15 @@ export function hitRays(c,{e,where,top},bodies,hero,time,quiet){
  c.restore();
 }
 // Always read the point at impact. The victim may have recoiled since then.
-function hullPoint(event,quiet,foes){
+function hullPoint(event,quiet,foes,age=0){
  if(!event.id)return null;
  const body=foes?.find(e=>e.id===event.id);
+ // When a hilt reply separates two overlapping bodies the point of
+ // contact leaves Butter's feet with the edge of the blade.
+ if(body?.warden&&body.brake&&body.brake.start===event.t&&body.hurtAt===event.t){
+  const [x,y]=DIRECTIONS[event.face],edge=13+16*brakeProgress(age);
+  return {x:(event.at.x+.5)*T+x*edge,y:(event.at.y+.88)*T-16+y*edge};
+ }
  if(body?.hitLift&&body.hurtAt===event.t)return {x:(event.at.x+.5)*T,y:(event.at.y+.88)*T-16-body.hitLift};
  if(body?.kind!=='drone')return null;
  return droneImpactPoint(event.at,event.t,quiet,event.type==='foeDown');
@@ -146,7 +152,7 @@ export function foeImpact(c,event,age,quiet=false,foes=null){
  const colors=event.wind?mint:event.ambush?plum:heavy?ember:event.cause==='bow'?mint:honey;
  if(down||finish)settle(c,x,feet,unit(age/(finish?.4:.34)),quiet,finish?22:15,colors);
  if(event.cause==='sling'||event.cause==='collision'||age>=.24)return;
- const hull=finish?null:hullPoint(event,quiet,foes);
+ const hull=finish?null:hullPoint(event,quiet,foes,age);
  const [dx,dy]=finish?[0,1]:DIRECTIONS[event.face??'down'];
  if(event.combo==='silk'&&event.linked){
   windKnot(c,hull?.x??x,hull?.y??feet-10,event.face,age/.24,quiet);

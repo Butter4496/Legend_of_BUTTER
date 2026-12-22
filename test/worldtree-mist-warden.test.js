@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game,progress,tick,use,walk,attack,blocked,pressAttack,pressDirection,equip} from '../worldtree-journey.js';
 import {dodge} from '../worldtree-dodge.js';
-import {foePosition,hurtFoe,staffStrike,prizeFor,advanceField} from '../worldtree-journey-combat.js';
-import {MIST_WARDEN,WARDEN_HP,wardenOf,wardenPending,wardenOpen,wardenArmoured} from '../worldtree-mist-warden.js';
+import {foePosition,hurtFoe,staffStrike,prizeFor,advanceField,walkBodyInWay} from '../worldtree-journey-combat.js';
+import {MIST_WARDEN,WARDEN_HP,wardenOf,wardenPending,wardenOpen,wardenArmoured,advanceWarden} from '../worldtree-mist-warden.js';
+import {DIRECTIONS,shift} from '../worldtree-world.js';
 import {dashOpening,catchesRush} from '../worldtree-rebound.js';
 import {FOE_HURT_SECONDS} from '../worldtree-foe-hurt.js';
 import {sceneSheets} from '../worldtree-art-library.js';
@@ -98,6 +99,12 @@ test('a planted sword answer catches a slipped landing at the hilt only after th
   assert.equal(hits.length,1);assert.equal(hits[0].power,2);assert.deepEqual(hits[0].at,home);
   assert.ok(hits[0].t>land);assert.equal(s.dodge.answer.t,hits[0].t);
   assert.equal(e.openBudget,0);assert.equal(s.hp,hp);assert.deepEqual(s.p,home);
+  const end=shift(home,...DIRECTIONS[face]);
+  assert.deepEqual(e.p,end);assert.equal(e.brake.start,hits[0].t);
+  assert.deepEqual(foePosition(e,e.brake.start),home);
+  assert.deepEqual(foePosition(e,e.brake.start+.1),end);
+  assert.equal(walkBodyInWay({...s,clock:e.brake.start},home,end,.15),true);
+  assert.equal(s.events.some(v=>v.type==='foeNotice'&&v.id===e.id),false);
   assert.equal(e.hp,WARDEN_HP-2);
   assert.equal(wardenOf(game(progress(s),{campaign:true})).hp,e.hp);
  }
@@ -114,6 +121,19 @@ test('neither just standing under the warden nor cancelling the reply grants a f
   wait(end,.53);
   if(mode==='no dodge'){pressAttack(end);wait(end,.25);}
   assert.equal(wardenOf(end).hp,WARDEN_HP,mode);assert.ok(!end.dodge?.answer,mode);
+ }
+});
+test('the riposte never knocks the warden off its bank, into cover, or into a moving patrol',()=>{
+ for(const mode of ['bank','obstacle','taken','reserved','normal']){
+  const {s,e}=pounce(2),p=mode==='bank'?{x:9,y:10}:{x:7,y:10};
+  const next={x:p.x+1,y:p.y};
+  Object.assign(e,{phase:'resting',p,hitAt:s.clock,hitFace:'right',since:s.clock-.08,until:s.clock+1});
+  s.p=p;
+  if(mode!=='normal')s.dodge={answer:{t:s.clock},attacker:e.id};
+  if(mode==='taken')s.foes.push({hp:1,p:next});
+  if(mode==='reserved')s.foes.push({hp:1,p:{x:8,y:9},phase:'step',to:next});
+  advanceWarden(s,e,p,()=>mode==='obstacle');
+  assert.deepEqual(e.p,p);assert.equal(e.brake,undefined);
  }
 });
 test('the bound physical cloth shadows the entire western combat bank in both light paint and detection, then releases immediately for the original stealth',()=>{

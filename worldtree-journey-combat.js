@@ -26,7 +26,7 @@ import {mobileFoe,noticeFoe,observeFoe,pursuitStep,separateFoeStep} from './worl
 import {advanceCrag} from './worldtree-crag.js?v=crag76';
 import {advanceWeights,WEIGHT_RAILS} from './worldtree-weight-motion.js?v=sluice82';
 import {SLUICE_STONE,SLUICE_HP,sluicePack,outsideSluice,stoneArmoured} from './worldtree-sluice.js?v=sluice82';
-import {foeInvulnerable,markFoeHurt,jumpContact} from './worldtree-foe-hurt.js?v=combat201';
+import {foeInvulnerable,markFoeHurt,jumpContact,brakeProgress} from './worldtree-foe-hurt.js?v=combat201';
 import {recoveringContact} from './worldtree-contact-feedback.js?v=weave339';
 import {MIST_WARDEN,WARDEN_HP,wardenPending,wardenOpen,wardenArmoured,advanceWarden} from './worldtree-mist-warden.js?v=hop244';
 import {firstDashContact,finishDashContact,advanceFinisher,interruptFinisher} from './worldtree-finisher.js?v=weave339';
@@ -148,8 +148,8 @@ export function foePosition(e,time){
  if(e.finishAt)return e.finishAt;
  if(e.finishReturn)return mix(e.finishReturn.from,e.finishReturn.to,unit((time-e.since)/(e.until-e.since)));
  const flying=flyingPosition(e,time);if(flying)return flying;
- if(e.brake&&(e.phase==='resting'||e.phase==='stun')&&e.brake.start===e.since&&time<e.since+.10){
-  return mix(e.brake.from,e.p,1-(1-unit((time-e.since)/.10))**2);
+ if(e.brake&&(e.phase==='resting'||e.phase==='stun')&&e.brake.start>=e.since&&time<e.brake.start+.10){
+  return mix(e.brake.from,e.p,brakeProgress(time-e.brake.start));
  }
  const u=unit((time-e.since)/(e.until-e.since));
  if(e.phase==='step')return mix(e.p,e.to,u);
@@ -174,6 +174,9 @@ export function walkBodyInWay(s,from,to,duration,lead=0){
  const radius2=.68**2,origin={x:0,y:0};
  for(const e of s.foes){
   if(e.hp<=0)continue;
+  // A counter can start with both centres exactly coincident. Reserve
+  // the warden's resting tile even on the first frame of separation.
+  if(e.warden&&e.phase==='resting'&&same(to,e.p))return true;
   if(!e.shove&&e.phase==='strike'&&rushes(e)){
    const now=foePosition(e,start),end=foePosition(e,start+duration),dx=to.x-from.x,dy=to.y-from.y;
    // An incoming attack is resolved by its original damage clock. Predicting
@@ -325,7 +328,9 @@ export function hurtFoe(s,e,power,face=s.face,cause='sword',source=s.p){
  if(wardenArmoured(e)){s.events.push({type:'guardBlock',id:e.id,at:{...at},t:s.clock});return true;}
  if(e.warden){power=Math.min(power,e.openBudget);e.openBudget-=power;}
  if(cause!=='collision'&&stoneArmoured(e)){s.events.push({type:'guardBlock',id:e.id,at:{...at},t:s.clock});noticeFoe(s,e,source);return true;}
- if(cause!=='collision')noticeFoe(s,e,source);
+ // The warden is already tracking us. Do not play a second discovery
+ // cue over its landing counter.
+ if(cause!=='collision'&&!e.warden)noticeFoe(s,e,source);
  if(sentryArmoured(e)){s.events.push({type:'guardBlock',id:e.id,at:{...at},t:s.clock});return true;}
  if(e.phase==='tumble'&&cause!=='collision')return true;
  if(cause!=='collision'&&shieldFaces(e,face)){
