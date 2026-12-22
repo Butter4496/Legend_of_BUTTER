@@ -228,6 +228,28 @@ async function styles(browser,device){
  for(const pin of ['bell','knot','feather','candy']){
   const seed={...first,purse:{...first.purse,huntGold:19},charms:{owned:['bell','knot','feather','candy'],worn:pin,sweets:2},hp:4};
   if(pin==='knot')Object.assign(seed,{p:{x:8,y:10},face:'right'});
+  // Kill the same lookout with two ordinary swings first. A counter
+  // carries its own prize now and cannot prove the bell works by itself.
+  if(pin==='bell'||pin==='candy')await check(browser,device,seed,async({page,read,until,tap})=>{
+   await tap(0,'attack');await tap(480,'attack',40);await until(1080);
+   const flying=await read();
+   assert.equal(flying.purse.gold,0);
+   assert.equal(flying.purse.drops[0][0],'orchard-lookout');
+   if(pin==='bell')await snap(page,device+'-bell-flight');
+   await until(1325);
+   const s=await read();
+   assert.deepEqual(s.p,first.p);assert.equal(s.hp,4);
+   assert.equal(s.purse.gold,pin==='bell'?1:0);
+   if(pin==='candy'){
+    assert.deepEqual(s.purse.treats,['orchard-lookout']);
+    await tap(1350,'down');await until(1690);
+    const paid=await read();
+    assert.equal(paid.hp,5);assert.equal(paid.charms.sweets,undefined);
+    assert.equal(paid.purse.gold,1);
+   }else{
+    assert.equal(s.purse.stones,8);assert.deepEqual(s.purse.drops,[]);
+   }
+  });
   await check(browser,device,seed,async({page,read,until,tap,counter})=>{
    if(pin==='knot'){
     await tap(100,'shot');await until(610);
@@ -236,26 +258,21 @@ async function styles(browser,device){
     await until(960);assert.ok((await read()).cleared.includes('fruit-pit'));
     return;
    }
-   await counter(1350);await until(1940);
+   await counter(1350);await until(1825);
+   const returning=await read();
+   assert.equal(returning.purse.gold,0);assert.equal(returning.hp,4);
+   assert.equal(returning.purse.drops[0][0],'orchard-lookout');
+   if(pin==='candy')assert.deepEqual(returning.purse.treats,['orchard-lookout']);
+   await until(1940);
    const dodge=page.locator(device==='keyboard'?'#dodge':'#thumbDodge');
    assert.equal(await dodge.isEnabled(),pin==='feather');
    await snap(page,device+'-'+pin);
-   if(pin==='bell'){
-    // The wallet must not be credited just because the enemy fell.
-    // At 2100 ms the coin is still pulling toward the bag. Let a late
-    // touch and two more simulation frames fit before checking arrival.
-    await until(2100);
-    const flying=await read();
-    assert.equal(flying.purse.gold,0);
-    assert.equal(flying.purse.drops[0][0],'orchard-lookout');
-    await snap(page,device+'-bell-flight');
-   }
    await until(2275);
    const s=await read();
-   assert.equal(s.purse.gold,pin==='bell'?1:0);
-   assert.deepEqual(s.p,first.p);assert.equal(s.hp,4);
+   assert.equal(s.purse.gold,1);
+   assert.deepEqual(s.p,first.p);assert.equal(s.hp,pin==='candy'?5:4);
+   assert.equal(s.purse.stones,8);assert.deepEqual(s.purse.drops,[]);
    if(pin==='bell'){
-    assert.equal(s.purse.stones,8);assert.deepEqual(s.purse.drops,[]);
     await page.reload();await page.locator('main[aria-busy=false]').waitFor({state:'attached'});
     for(let i=0;i<12;i++)await page.clock.fastForward(50);
     const after=await read();
@@ -263,9 +280,11 @@ async function styles(browser,device){
     assert.deepEqual(after.charms,s.charms);
    }
    if(pin==='candy'){
-    assert.deepEqual(s.purse.treats,['orchard-lookout']);
+    assert.equal(s.purse.treats?.length??0,0);
     await tap(2290,'down');await until(2640);
-    assert.equal((await read()).hp,5);assert.equal((await read()).charms.sweets,undefined);
+    const after=await read();
+    assert.equal(after.hp,5);assert.equal(after.charms.sweets,undefined);
+    assert.deepEqual(after.purse,s.purse);
    }
   });
  }
