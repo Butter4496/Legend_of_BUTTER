@@ -121,7 +121,7 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
    // Track both ends of a back-and-forth stroke. The next reversal
    // starts at the closest approach to the button, even if we caught
    // that button several pointer samples before the thumb came to rest.
-   if(contact.reversing&&(command(old)==='dodge'||command(old)==='attack')){
+   if(contact.reversing&&(command(old)==='dodge'||command(old)==='dash'||command(old)==='attack')){
     const aim=contact.layout.targets.find(t=>t.button===old);
     if(Math.hypot(point.clientX-aim.x,point.clientY-aim.y)<Math.hypot(contact.x-aim.x,contact.y-aim.y)){
      contact.x=point.clientX;contact.y=point.clientY;
@@ -135,7 +135,7 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
   if(old)release(id,true);
   contact.button=button;contact.x=point.clientX;contact.y=point.clientY;
   if(next==='dash')contact.dashed=true;
-  if(next==='dodge'&&command(contact.origin)==='attack')contact.reversing=true;
+  if((next==='dodge'||next==='dash')&&command(contact.origin)==='attack')contact.reversing=true;
   paint();
   const cmd=next;
   if(cmd==='previous'){
@@ -225,7 +225,8 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
     // A busy screen may deliver the landing point only on release.
     // Never repeat a dash that already opened the stroke.
     const target=command(last);
-    if(target==='attack'||outbound&&(target==='dodge'||target==='use')||pending&&!here.dashed&&target==='dash')
+    const dash=(outbound||pending)&&!here.dashed&&target==='dash';
+    if(target==='attack'||outbound&&(target==='dodge'||target==='use')||dash)
      change(e.pointerId,last,e);
    }
    end(e.pointerId);

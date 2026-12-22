@@ -14,7 +14,7 @@ function buttons(){
  return {list,rect,attack,dodge,shoot,use,dash};
 }
 function stroke(tray=false){
- const {list,rect,dodge,use}=buttons(),events=[];
+ const {list,rect,dodge,use,dash}=buttons(),events=[];
  const pad=Object.assign(new EventTarget(),{dataset:{}});
  const thumb=Object.assign(new EventTarget(),{
   querySelectorAll:()=>list,getBoundingClientRect:()=>rect,setPointerCapture(){}
@@ -26,8 +26,49 @@ function stroke(tray=false){
  function send(type,x,y){
   thumb.dispatchEvent(Object.assign(new Event('pointer'+type),{pointerId:1,pointerType:'touch',button:0,clientX:x,clientY:y}));
  }
- return {send,dodge,use,events};
+ return {send,dodge,use,dash,events};
 }
+
+test('short lateral strokes dash and return to attack even when only the lift reaches the gap',()=>{
+ for(const n of [0,1,3,7,12])for(const span of [43,88]){
+  const {send,events}=stroke();
+  send('down',0,0);
+  for(let i=1;i<=n;i++)send('move',-span*i/n,2*i/n);
+  send('up',-span,2);
+  assert.deepEqual(events,['attack','dash']);
+  const back=stroke();
+  back.send('down',-88,4);
+  for(let i=1;i<=n;i++)back.send('move',-88+span*i/n,4-2*i/n);
+  back.send('up',-88+span,2);
+  assert.deepEqual(back.events,['dash','attack']);
+ }
+ for(const n of [1,2,6,14]){
+  const {send,events}=stroke();
+  send('down',0,0);
+  for(const span of [43,88,43]){
+   for(let i=1;i<=n;i++)send('move',-span*i/n,2*i/n);
+   for(let i=n-1;i>=0;i--)send('move',-span*i/n,2*i/n);
+  }
+  send('up',0,0);
+  assert.deepEqual(events,['attack','dash','attack','dash','attack','dash','attack']);
+ }
+});
+
+test('only a horizontal stroke into a live lower button can bridge the dash gap',()=>{
+ for(const [dx,dy,kind] of [[-42,1],[-43,-20],[-44,18],[-43,0,'disabled'],[-43,0,'hidden'],[-43,0,'cancel']]){
+  const {send,dash,events}=stroke();
+  send('down',0,0);
+  if(kind==='hidden'||kind==='disabled')dash[kind]=true;
+  if(kind!=='cancel')send('move',dx,dy);
+  dash.disabled=dash.hidden=false;
+  send(kind==='cancel'?'cancel':'up',dx,dy);
+  assert.deepEqual(events,['attack']);
+ }
+ const fromTool=stroke(true);
+ fromTool.send('down',10,-70);fromTool.send('move',0,0);
+ fromTool.send('move',-43,2);fromTool.send('up',-43,2);
+ assert.deepEqual(fromTool.events,['attack']);
+});
 
 test('attack can slide out and back repeatedly without another press, even with coalesced moves',()=>{
  for(const frames of [1,2,3,5,9,14])for(const full of [false,true]){

@@ -2,7 +2,7 @@
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const assert=require('node:assert/strict');
 const {check}=require('./playtest-worldtree-g385.cjs');
-const {first}=require('../test/fixtures/worldtree-g367-effects.json');
+const {first,ifrit}=require('../test/fixtures/worldtree-g367-effects.json');
 const before=process.argv.includes('--v397');
 const reed={...first,scene:'reedgate',p:{x:9,y:11},checkpoint:{x:9,y:11},face:'up',
  owned:['staff','bow','sword','rope'],equipped:'rope',previous:'sword'};
@@ -51,6 +51,34 @@ async function sidestep(browser,device){
  });
 }
 
+// Edge of the rope guard's charge. A short sweep and return reaches the
+// raider, while simply holding the sword here cannot reach the second tile.
+async function rush(browser,device){
+ const {relicBossHp,relicBossState,dungeons,...record}=ifrit;
+ const save={...record,scene:'relic-rope-guard',p:{x:8,y:12},checkpoint:{x:8,y:12},
+  dungeons:{...dungeons,cleared:['bow','sword'],keys:['bow','sword','rope'],seals:[...dungeons.seals,'rope-west']}};
+ await check(browser,device,save,async({page,tap,until,read})=>{
+  await tap(0,'right',200);await tap(300,'up',200);
+  const cdp=await page.context().newCDPSession(page);
+  const r=await page.locator('#thumbAttack').boundingBox();
+  async function stroke(t,type,k){
+   await until(t);
+   const point={x:r.x+r.width/2-43*k,y:r.y+r.height/2+2*k,id:3};
+   await cdp.send('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints:[point]});
+  }
+  await stroke(600,'Start',0);
+  for(let i=1;i<=6;i++)await stroke(700+14*i,'Move',i/6);
+  await until(855);
+  for(let i=1;i<=6;i++)await stroke(855+14*i,'Move',1-i/6);
+  await stroke(1950,'End',0);await until(2550);
+  const result=await read();
+  assert.equal(result.hp,save.hp-(before?1:0));
+  assert.deepEqual(result.p,{x:10,y:before?10:9});
+  assert.equal(result.cleared.includes('relic-rope-inner-guard-0'),!before);
+  console.log(device,'rush',result.p,result.hp);
+ });
+}
+
 async function gather(browser,device,drive){
  await check(browser,device,reed,async({page,until,press,tap,read})=>{
   const touch=device==='phone'||device==='short';
@@ -85,6 +113,7 @@ async function gather(browser,device,drive){
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined});
  try{
   for(const device of ['phone','short','keyboard','pad']){
+   if(device==='phone'||device==='short')await rush(browser,device);
    await sidestep(browser,device);
    for(const drive of [false,true])await gather(browser,device,drive);
   }
