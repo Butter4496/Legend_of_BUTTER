@@ -17,7 +17,7 @@ export function paceDuel(s,b){
  const m=s.lastMelee;
  if(!m||m.scene!==s.scene||m.weapon!=='staff'||b?.hitAt!==s.clock||s.melee?.sequence!==m)return;
  if(!b.hp||b.phase==='reform'){
-  m.repeatAt=b.until;
+  m.sealClosed=true;m.repeatAt=b.until;
   return;
  }
  const next=b.hurtUntil-STAFF.wind;
@@ -61,6 +61,12 @@ export function takeMeleeFollow(s){
  const m=s.lastMelee,follow=m?.follow;if(!follow)return null;
  if(m.scene!==s.scene||s.clock<s.recoveryUntil||s.finisher||s.glide||s.motion?.dash||s.buffer?.dash||follow.weapon==='sword'&&s.equipped!=='sword'&&!(s.dungeons&&s.owned.includes('sword'))){
   cancelMeleeFollow(s);return null;
+ }
+ // A quick extra tap before recovery must not erase the pause earned
+ // by breaking a seal. Discard that stroke, never bank it for a second
+ // later. A turn or a different weapon still owns its normal follow.
+ if(m.sealClosed&&follow.weapon===m.weapon&&follow.face===m.face){
+  m.follow=m.after;m.after=null;return null;
  }
  if(s.clock+1e-8>=meleeReady(s,follow.weapon,follow.face)){
   if(s.clock<=(m.tapAt??m.start+STAFF.recovery)+.12)return consume(m);
