@@ -1,3 +1,4 @@
+import {cairn} from './worldtree-apostle-art.js?v=cast396';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {strata,ledges} from './worldtree-strata.js?v=petal334';
 import {environmentScenery} from './worldtree-environment-art.js?v=petal334';
@@ -199,6 +200,7 @@ export function cavernUnder(c,s,art,quiet,guide){
   const lit=guide&&same(guide.from,pos),face=lit?guide.face:s.face,cells=lit?guide.cells:slideCells(s.scene,pos,face);
   if(cells.length){
    sandTrace(c,cells,face,s.clock,quiet,lit);
+   if(s.earth.met&&!s.motion)cairn(c,...xy(cells.at(-1)),s.clock,quiet);
    const [dx,dy]=DIRECTIONS[face];lineArrow(c,x+dx*15,y+dy*8+4,dx,dy);
   }
  }

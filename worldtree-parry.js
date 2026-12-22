@@ -17,7 +17,7 @@ export function parryLesson(l){
    waiting=false;
    if(command)round.input(s,command,0);
   },
-  update(s,down){
+  update(s,down,sustained=false){
    round.update(s,down);
    const {hits,started,ended}=round;
    const turn=l.cross&&hits.length===1;
@@ -27,8 +27,8 @@ export function parryLesson(l){
    const answer=turn&&!ended&&counterReady(s);
    const cut=!ended&&!started&&slingOpeningNow(s);
    const ready=!turn&&!ended&&started&&canBat(s);
-   const release=!!(down&&started&&!ended&&!s.acorn?.flight&&s.acorn?.press==null&&s.melee?.returnTap==null&&s.buffer?.returnTap==null);
-   if(l.guided&&seen<step&&(cut||ready&&s.clock>=catchAt(s.acorn)-.04)){
+   const release=!!(!sustained&&down&&started&&!ended&&!s.acorn?.flight&&s.acorn?.press==null&&s.melee?.returnTap==null&&s.buffer?.returnTap==null);
+   if(l.guided&&seen<step&&(cut||!sustained&&ready&&s.clock>=catchAt(s.acorn)-.04)){
     seen=step;waiting=true;
    }
    if(ended)waiting=false;
@@ -49,8 +49,9 @@ export function parryBoard($,l){
  return {
   get waiting(){return lesson.waiting;},get followup(){return followup;},
   start:lesson.start,
-  show(s,keys,down){
-   const {step,cut,ready,release,waiting,settled,evade,answer}=lesson.update(s,down);
+  get finished(){return lesson.round.ended;},
+  show(s,keys,down,canHold){
+   const {step,cut,ready,release,waiting,settled,evade,answer}=lesson.update(s,down,canHold&&down);
    const {started,ended,won,reason,hits,clean}=lesson.round;
    const active=ready||cut||evade||answer;
    if(settled)followup=won&&!l.cross?nextLane:'다시';
@@ -61,7 +62,7 @@ export function parryBoard($,l){
    else if(release)title='떼고 다시 톡!';
    else if(evade)title='지금 회피!';
    else if(answer)title='이제 반격!';
-   else if(ready)title='지금 받아쳐요!';
+   else if(ready)title=canHold?keys[1]+' 꾹!':'지금 받아쳐요!';
    else if(l.cross&&step===2)title='왼쪽을 봐요!';
    else if(l.cross&&step===3)title='반격!';
    else if(started&&s.acorn&&(s.acorn.flight||s.acorn.press!=null))title=l.cross?'왼쪽을 봐요!':'받아치기!';

@@ -5,6 +5,7 @@ import {FIELD_SIZE,COMPANION_SIZE} from './worldtree-monster-style.js?v=actors18
 import {PATROL_FOOT,PATROL_SIZE,droneImpactPoint} from './worldtree-patrol-geometry.js?v=volley252';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
+import {SLING_GRIP} from './worldtree-sling-origin.js?v=bindery105';
 import {unit,out,oval,wash,honey,mint,ember,glint} from './worldtree-effect-ink.js?v=ink368';
 
 // World pixels. The seed, its two leaves and the little target sprout
@@ -56,8 +57,17 @@ function stroke(c,x,y,a,b,r,pal){
  c.restore();
 }
 function outbound(c,f,t,beat,quiet,crisp,look){
- const [ax,ay]=f.cross?shoulder(f.origin,f.cross):point(f.from);
- const [bx,by]=impactPoint(f.to,f.hull,t,quiet),u=unit((t-f.start)/(f.end-f.start));
+ let [ax,ay]=f.cross?shoulder(f.origin,f.cross):point(f.from);
+ const [bx,by]=impactPoint(f.to,f.hull,t,quiet);
+ // Follow the pocket until the band is taut. Keep collision timing and
+ // the travelling nut on the same clock even on a very short shot.
+ const release=f.sling?.055:0;
+ if(f.sling){
+  const [mx,my]=SLING_GRIP[f.sling].mouth,[dx,dy]=DIRECTIONS[f.sling];
+  const pull=3+9*(1-unit((t-f.start)/.065));
+  ax=(f.origin.x+.5)*32+mx-dx*pull;ay=(f.origin.y+.88)*32+my-dy*pull;
+ }
+ const u=unit((t-f.start-release)/(f.end-f.start-release));
  const [cx]=point(f.origin);
  // A shot across the body clears the face. A straight reply goes low.
  const across=(ax-cx)*(bx-cx)<-220&&Math.abs(ay-by)<65;

@@ -1,6 +1,6 @@
 import {rallyBoard,acornPin} from './worldtree-rally.js?v=rally393';
 import {rallyCard,countClean,looks} from './worldtree-rally-card.js?v=cup394';
-import {chainBoard} from './worldtree-chain-lesson.js?v=chain395';
+import {chainBoard} from './worldtree-chain-lesson.js?v=hold396';
 import {parryBoard} from './worldtree-parry.js?v=cup394';
 import {links,rallies,parries,chains,cup,linkTrial,linkFor} from './worldtree-link-practice.js?v=links391';
 import {windOpening} from './worldtree-treasure-links.js?v=links391';
@@ -84,9 +84,9 @@ export function linkPanel($,launch,labels,preview=false,art={}){
    drill=chainBoard($,l,next.guided?'연습':next.bat?'늪으로':'실전');
   }
  }
- function render(s,down=false){
+ function render(s,down=false,canHold=false){
   if(!l)return;
-  if(drill){drill.show(s,steps(l,labels()),down);return;}
+  if(drill){drill.show(s,steps(l,labels()),down,canHold);return;}
   if(l.move){
    const line=labels();
    course.show(s,l,choices,waiting,steps(l,line),linkStage(s,l.move),line?.Z??'Z',down);
@@ -182,6 +182,7 @@ export function linkPanel($,launch,labels,preview=false,art={}){
   },
   get waiting(){return waiting||!!drill?.waiting||!!(drill??course).followup;},get lesson(){return l;},
   get followup(){return (drill??course).followup;},
+  get finished(){return !!drill?.finished;},
   replay(){
    if(drill?.followup)$(drill.followup==='다시'?'linkRetry':'linkNext').click();
    else if(course.followup==='처음')launch('link-'+rallies[0].id);

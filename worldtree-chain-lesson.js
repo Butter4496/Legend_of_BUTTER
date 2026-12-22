@@ -1,6 +1,6 @@
 import {chainTarget} from './worldtree-journey.js?v=vault360';
 import {canBat} from './worldtree-acorn.js?v=rally393';
-import {CHAIN} from './worldtree-follow-through.js?v=chain395';
+import {CHAIN} from './worldtree-follow-through.js?v=hold396';
 
 // Observe real contacts, including both landings of the acorn. Never score
 // a held button, an animation frame or a swing into an empty tile.
@@ -20,8 +20,9 @@ export function chainLesson(l){
  return {
   get waiting(){return waiting;},
   start(){waiting=false;},
-  update(s){
-   const paw=chainTarget(s),bat=l.bat&&canBat(s);
+  get finished(){return end!=null;},
+  update(s,sustained=false){
+   const paw=chainTarget(s,sustained),bat=l.bat&&canBat(s);
    if(end==null){
     for(const e of s.events){
      if(events.has(e))continue;
@@ -32,7 +33,7 @@ export function chainLesson(l){
     if(s.scene!==l.scene)reason='연습장 밖';
     else if(step<4&&!reason){
      const nextPaw=l.bat?step===1:step>=2;
-     const committed=s.buffer?.chain||s.melee?.chain&&!s.melee.hit;
+     const committed=s.buffer?.chain||s.melee?.chain&&!s.melee.hit||s.acorn?.chain;
      if(nextPaw&&!committed&&s.clock>since+CHAIN.until)reason='놓쳤어요!';
      else if(l.bat&&step>=2&&!s.acorn&&s.clock>since+.32)reason='도토리 놓침';
      else if(s.clock>since+2.5)reason='다시 해 볼까요?';
@@ -40,7 +41,7 @@ export function chainLesson(l){
     if(step===4||reason){end=s.clock;waiting=false;}
     // The first hit and each paw get a single pause. Respect a second
     // physical tap that already queued the other half of the opener.
-    else if(l.guided&&seen<step&&(paw||step===1&&s.clock>=since+.19)){
+    else if(!sustained&&l.guided&&seen<step&&(paw||step===1&&s.clock>=since+.19)){
      seen=step;waiting=!!paw||!s.lastMelee?.follow;
     }
    }
@@ -57,15 +58,18 @@ export function chainBoard($,l,next){
  $('linkNext').textContent=next;
  return {
   start:lesson.start,get waiting(){return lesson.waiting;},get followup(){return followup;},
-  show(s,keys,down){
-   const {step,reason,paw,bat,won,waiting,settled}=lesson.update(s);
+  get finished(){return lesson.finished;},
+  show(s,keys,down,canHold){
+   const sustained=down&&canHold;
+   const {step,reason,paw,bat,won,waiting,settled}=lesson.update(s,sustained);
    const mark=paw?(paw.beat===1?'잇기':'끝타'):bat?'튕겨':'';
    if(settled)followup=won&&!l.bat?next:'다시';
    const title=won?(l.bat?'광전사 격파!':'세 마리 성공!'):reason||
+    (canHold&&(!step||sustained||waiting)?sustained&&step?'누른 채로!':keys[0]+' 꾹!':'')||
     ((waiting||mark)&&down?'떼고 다시 톡!':mark?(bat?'도토리 톡!':paw.beat===1?'노란 발바닥!':'마무리!'):
      l.bat?['루파루 먼저','광전사에게','도토리 두 번','마지막 한 번'][step]:
      [l.guided?'공격 두 번':'실전 · 두 번!', '한 번 더!', '이어치기', '끝타'][step]);
-   const state=[title,mark,step,waiting,settled,keys[0],s.clock>0].join('/');
+   const state=[title,mark,step,waiting,settled,keys[0],s.clock>0,canHold,sustained].join('/');
    if(stamp===state)return;
    stamp=state;
    box.dataset.rally=won?'won':reason?'miss':'live';
@@ -74,12 +78,13 @@ export function chainBoard($,l,next){
    box.dataset.won=String(won);box.dataset.settled=String(settled);
    $('linkName').textContent=title;$('linkCount').textContent=step+' / 4';
    $('linkTip').textContent=won?l.guided?'이번엔 쉬지 않고 이어쳐요.':l.bat?'검과 도토리를 이어서 맞혔어요.':'지팡이로 세 마리를 연달아 잡았어요.':
-    reason?l.bat&&step>=2?'도토리가 돌아올 때마다 한 번씩 쳐요.':'방향을 놓고 발바닥이 뜰 때마다 공격을 한 번씩 눌러요.':l.hint;
+    canHold?'방향을 놓고 공격을 계속 눌러 보세요.':reason?l.bat&&step>=2?'도토리가 돌아올 때마다 한 번씩 쳐요.':'방향을 놓고 발바닥이 뜰 때마다 공격을 한 번씩 눌러요.':l.hint;
    const touch=keys[0]==='공격';
-   const beats=l.bat?['공격','잇기','튕겨','튕겨']:['공격','공격','잇기','끝타'];
+   const beats=l.bat?['베기','연사','튕겨','튕겨']:['첫타','처치','연사','끝타'];
+   if(!canHold||!sustained&&step>0&&!won)beats[l.bat?1:2]='잇기';
    $('linkSteps').replaceChildren(...keys.map((k,i)=>{
     const el=document.createElement('kbd');
-    el.textContent=touch?beats[i]:k;
+    el.textContent=canHold||touch?beats[i]:k;
     el.setAttribute('aria-label',touch?beats[i]:beats[i]+' · '+k);
     if(i===step&&mark)el.dataset.mark=mark;
     el.dataset.step=i<step?'done':i===step?'now':'later';

@@ -183,7 +183,7 @@ export function witchInteract(s,obj,receive,notify){
  switch(obj.kind){
  case 'hinge':notify(s,'책장 발치에 경첩이 두 개다. 왼쪽과 아래쪽에 칼을 받치기 좋게 홈이 패였다.');return true;
  case 'tiePost':ropeUse(s,notify);return true;
- case 'posher':notify(s,'포셔　“약병을 위 선반에 두고 왔어. 버터, 좀 가져다줄래? 기다리는 애들이 있어서 말이야.”');return true;
+ case 'posher':notify(s,'포셔　“약병을 왜 맨 위 선반에 뒀을까… 기다리는 애들이 있는데. 버터, 좀 꺼내 줄래?”');return true;
  case 'medicine':{
   const first=!s.witch.medicine;s.hp=maxHealth(s);s.witch.medicine=true;s.revision++;
   if(first)s.events.push({type:'takeMedicine',at:{...obj},face:s.face,t:s.clock,life:1.2});
@@ -191,7 +191,7 @@ export function witchInteract(s,obj,receive,notify){
  }
  case 'belita':
   if(!owned(s,'rope'))receive(s,'rope');
-  else notify(s,s.witch.ties.has('bell')?'벨리타　“종각도 잠잠해졌군. 이제 모두 걸어서 건널 수 있겠구나. 수고했다, 버터.”':'벨리타　“종각 쪽에 아직 못 건넌 아이들이 남아 있다. 그대도… 그냥 두고 갈 생각은 아니겠지?”');return true;
+  else notify(s,s.witch.ties.has('bell')?'벨리타　“저 종을 잠재웠구나. 이제 다들 걸어서 건널 수 있겠어. 마지막 아이까지 내가 지켜보마.”':'벨리타　“종각 너머에 아직 못 건넌 아이들이 있다. 저 종을 통째로 뽑아 버리기 전에 길이 나면 좋으련만.”');return true;
  case 'bellNotice':notify(s,'낡은 장부　“고리는 양쪽 끝에. 줄을 잡았으면 둑의 황동 굽쇠까지 끌고 와 묶을 것.”');return true;
  case 'ghostBell':return ringReedBell(s,notify);
  }

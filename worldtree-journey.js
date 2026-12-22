@@ -1,5 +1,5 @@
-import {canInterrupt,canWindBat,markReturnTap,prepareBat,batAcorn,advanceAcorn,acornBeat,pullPrizes} from './worldtree-acorn.js?v=rally393';
-import {CHAIN,planChain,chainAim,chainContact,freeHand,stepReady} from './worldtree-follow-through.js?v=chain395';
+import {canInterrupt,canWindBat,canBat,markReturnTap,prepareBat,batAcorn,advanceAcorn,acornBeat,pullPrizes,offerAcorn} from './worldtree-acorn.js?v=rally393';
+import {CHAIN,planChain,chainAim,chainContact,freeHand,stepReady,seedRange,retreatShot} from './worldtree-follow-through.js?v=hold396';
 import {foeInvulnerable} from './worldtree-foe-hurt.js?v=combat201';
 import {DODGE,dodgeContact,counterReady} from './worldtree-dodge.js?v=tempo385';
 import {fieldNote,clockNote} from './worldtree-field-notes.js?v=journal367';
@@ -316,7 +316,7 @@ function receive(s,id){
  if(SCENES[s.scene].relicDungeon)s.dungeons.earned.add(id);
  s.owned.push(id);if(id==='staff'&&s.dungeons)setLantern(s,true);equip(s,id);s.pickupAt=s.clock;
  const dungeonGift=SCENES[s.scene].relicDungeon?.part==='treasure'?{sword:'화로에 놓인 이프리트의 검을 두 손으로 들었다. 낯선 자의 활이 검의 무게를 덜어 준다.',rope:'말려 있던 밧줄이 손목에 감겼다. 이프리트의 검이 밧줄의 쇠약을 막아 준다.',shroud:'세 유령의 바느질 자국이 남은 수의를 어깨에 둘렀다. 밧줄이 천의 부작용을 붙잡아 준다.',crown:'에르핀이 맡긴 왕관을 받침대에서 들어 올렸다. 지팡이의 어둡던 빛도 맑게 돌아온다.'}[id]:null;
- event(s,'acquire',{id,from,side:source&&source.x>s.p.x?-1:1});cue(s,dungeonGift??{staff:'겨우살이　“이건 마카샤의 지팡이야. 그… 우로스는 내가 꺼내 버렸어. 나머지 다섯 보물도 모아야 해. 버터, 도와줄래?”',bow:'버터가 나무 고무줄총을 집어 들었다. 초대 인간이 엘드르에게 장난치려고 만든 낯선 자의 활이다.',sword:'이프리트　“하핫! 이 몸의 검을 빌려주지! 우로스한테… 한 방 제대로 보여 주라고!”',rope:'벨리타　“무사했구나, 버터여. 이 밧줄은 그대에게 맡기마. 돌아오는 길에도 놓지 말거라.”',shroud:'베루　“하하! 이제야 한 벌 됐네! 버터, 이건 빌려주는 거야. 꼭 돌려줘야 한다?”',crown:s.court.met?'에르핀　“어? 버터였어?! 아까 케이크 배달 왔냐고 한 게 너였구나! 자, 내 왕관! 잘 부탁해!”':'에르핀　“버터! 이제 얼굴이 제대로 보이잖아! 이 왕관, 네가 좀 맡아 줘. 꼭 잘 써야 해!”'}[id],id==='staff'||id==='crown'||id==='bow'?6.6:4.4);
+ event(s,'acquire',{id,from,side:source&&source.x>s.p.x?-1:1});cue(s,dungeonGift??{staff:'겨우살이　“이건 마카샤의 지팡이야. 그… 우로스는 내가 꺼내 버렸어. 나머지 다섯 보물도 모아야 해. 버터, 도와줄래?”',bow:'버터가 나무 고무줄총을 집어 들었다. 초대 인간이 엘드르에게 장난치려고 만든 낯선 자의 활이다.',sword:'이프리트　“하핫! 이 몸의 검을 빌려주지! 우로스한테… 한 방 제대로 보여 주라고!”',rope:'벨리타　“무사했구나, 버터여. 이 밧줄은 그대에게 맡기마. 돌아오는 길에도 놓지 말거라.”',shroud:'베루　“겨우 한 벌 됐다… 빌려줄게. 올이 풀리면 꼭 나한테 가져와.”',crown:s.court.met?'에르핀　“어? 버터였어?! 아까 케이크 배달 왔냐고 한 게 너였구나! 자, 내 왕관! 잘 부탁해!”':'에르핀　“버터! 이제 얼굴이 제대로 보이잖아! 이 왕관, 네가 좀 맡아 줘. 꼭 잘 써야 해!”'}[id],id==='staff'||id==='crown'||id==='bow'?6.6:4.4);
 }
 function pushStoreroomDoor(s){
  if(s.rig.compass)return;
@@ -1108,9 +1108,39 @@ function chainFloor(s,from,to){
   map.gate&&(same(map.gate.p,p)||same(map.gate.plate,p));
  return !special(from)&&!special(to)&&!blocked(s,to,s.clock+CHAIN.stride)&&!warpSnag(s,from,to);
 }
-export function chainTarget(s){
+export function chainTarget(s,ranged=false){
  if(!s.lastMelee?.down||ridingShelf(s)||SCENES[s.scene].secret||s.clock<s.secretCaughtUntil)return null;
- return planChain(s,p=>chainSolid(s,p),(a,b)=>chainFloor(s,a,b));
+ return planChain(s,p=>chainSolid(s,p),(a,b)=>chainFloor(s,a,b),ranged);
+}
+function fireSeed(s,chain){
+ const {id,face,flight,beat,to,hull}=chain,origin={...s.p},start=s.clock;
+ const [dx,dy]=DIRECTIONS[face],from=shift(origin,dx,dy,.56);
+ s.face=s.slingFace=face;s.shotAt=start;s.melee=null;s.revision++;
+ s.attackReady=start+STAFF.recovery;
+ const sequence=beginMeleeSequence(s,primaryWeapon(s));
+ sequence.face=face;sequence.beat=beat;sequence.seed=true;
+ s.acorn={scene:s.scene,chain,start,beat,side:face,receipts:new Set(chain.receipts),
+  flight:{from,origin,start,end:start+flight,id,to:{...to},hull,sling:face}};
+ event(s,'seedShot',{at:origin,beat,face,life:.22});
+}
+function landSeed(s,r,e,at,solid){
+ const {origin}=r.flight,{side:face,beat}=r;
+ if(Math.hypot(origin.x-at.x,origin.y-at.y)>seedRange+.4||
+    pelletContact(s,origin,at).first!==e||e.hook||e.shove||e.finishAt||e.finishReturn)return;
+ const hp=e.hp;
+ const chase=r.chain.chase;
+ hurtFoe(s,e,chase?1:beat===CHAIN.limit?3:2,face,'acorn',origin);
+ if(hp===e.hp)return;
+ if(!e.hp){
+  r.receipts.add(e.id);
+  // A spent shot may land after a turn. Never resume a cancelled chain.
+  const m=s.lastMelee;
+  if(m?.seed&&m.start===r.start&&same(origin,s.p)&&!s.motion&&!s.turn&&s.face===face)
+   m.down={t:s.clock,origin,beat:chase?0:beat,ids:[e.id]};
+ }else if(!chase)offerAcorn(s,e,at,{carry:true});
+ pullPrizes(s,r,origin,solid);
+ if(chase)return;
+ event(s,'chainHit',{from:origin,at:{...at},hull:r.flight.hull,id:e.id,beat,face,ranged:true,life:.27});
 }
 // Commit only to the advertised lane. A moving enemy may still escape,
 // a new obstruction stops the next step, and a turn or dodge takes over.
@@ -1314,7 +1344,7 @@ function startMelee(s,weapon,face,linkTargets=null){
  const previous=s.lastMelee,counter=counterReady(s);
  if(counter)s.dodge.spent=true;
  const sequence=beginMeleeSequence(s,weapon,!!linkTargets);
- sequence.face=face;sequence.counter=counter;
+ sequence.face=face;sequence.counter=counter;sequence.origin={...s.p};
  const repeated=!counter&&!linkTargets&&previous?.face===face&&previous.weapon===weapon&&
   s.clock-previous.start<=STAFF.recovery+.14&&s.clock>=previous.start+STAFF.recovery-1e-8;
  sequence.beat=repeated?(previous.beat+1)%3:0;
@@ -1468,7 +1498,7 @@ function advanceClock(s,dt){
   const cursor=s.events.length,projectile=p=>projectileBlocked(s,p);
   advanceField(s,before,position(s),p=>blocked(s,p),()=>resolveLethal(s),fromHero,p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p),{projectile,surface:dashSurface,droneSight:p=>projectile(p)||!!doorAt(SCENES[s.scene],p)});
   if(s.acorn||s.acornPull)advanceAcorn(s,position(s),p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p),foePosition,hurtFoe,
-   ids=>pickGold(s,SCENES[s.scene],s.messageUntil>s.clock?()=>{}:cue,ids));
+   ids=>pickGold(s,SCENES[s.scene],cue,ids),landSeed);
   if(!s.motion&&s.purse.drops.size)pickGold(s,SCENES[s.scene],cue);
   for(let i=cursor;i<s.events.length;i++){
    const e=s.events[i];
@@ -1513,7 +1543,7 @@ function nextCombatBeat(s,repeat){
  const end=s.dodge?s.dodge.start+DODGE.window:0;
  return Math.min(meleeBeat(s),acornBeat(s),input>s.clock+1e-8?input-s.clock:Infinity,end>s.clock+1e-8?end-s.clock:Infinity);
 }
-function combatInput(s,repeat){
+function combatInput(s,repeat,sustain){
  if(s.buffer?.combat){
   const {combat,face,returnTap}=s.buffer,readyAt=combatReadyAt(s);
   if(s.clock+1e-8<readyAt)return;
@@ -1529,16 +1559,35 @@ function combatInput(s,repeat){
  // deliberate turn, tool, dash, hook or landing follow with an extra swing.
  if(repeat&&s.clock>=s.recoveryUntil&&!s.buffer&&!s.finisher&&!s.hook&&!s.glide&&!s.motion?.dash&&!s.motion?.exit&&
     !s.motion?.rushStop&&!s.dashLeft&&!s.leap&&s.clock+1e-8>=repeatReady(s)){
+  if(sustain&&!s.motion&&!s.turn){
+   const seed=chainTarget(s,true)??(!ridingShelf(s)&&!SCENES[s.scene].secret&&s.clock>=s.secretCaughtUntil&&
+    retreatShot(s,p=>chainSolid(s,p)));
+   if(seed?.readAt){s.lastMelee.repeatAt=seed.readAt;return;}
+   if(seed){fireSeed(s,seed);return;}
+   // Wait for the return instead of using up the next swing in empty air.
+   // A held return can never earn a precision mark.
+   const r=s.acorn;
+   if(r?.flight)return;
+   if(r&&!r.pitch&&r.press==null&&r.wind==null&&s.clock<=r.until){
+    if(s.clock+1e-8<r.opens)return;
+    if(canBat(s)){
+     r.assisted=true;r.press=s.clock;
+     if(attack(s,primaryWeapon(s),true))return;
+     r.press=null;delete r.assisted;
+    }
+   }
+  }
   const prev=s.lastMelee;
   attack(s,primaryWeapon(s),true);
-  // Keep the original expiry while the thumb is down. Only a new
-  // physical tap can spend it. Another knockout starts its own window.
+  // An ordinary repeat never refreshes the original expiry. A fresh
+  // tap can still use the remaining time to advance on foot.
   const next=s.lastMelee;
   if(prev?.down&&next&&prev!==next&&next.weapon===prev.weapon&&!next.linked&&!next.counter)next.down=prev.down;
  }
 }
-export function tick(s,elapsed,held=null,repeat=false){
+export function tick(s,elapsed,held=null,repeat=false,sustain=false){
  if(s.intro<PROLOGUE.length)return;
+ sustain=sustain&&repeat&&!held&&!s.watch&&!s.gauntlet&&!s.uros?.hp&&!s.relicBoss?.hp;
  if(held&&s.dodge&&!s.dodge.steered&&!s.dodge.spent)s.dodge.steered=true;
  const scene=s.scene;
  let left=Math.max(0,Math.min(.12,elapsed));
@@ -1552,7 +1601,7 @@ export function tick(s,elapsed,held=null,repeat=false){
    if(held&&s.clock>=s.recoveryUntil)pressDirection(s,held);
    continue;
   }
-  combatInput(s,repeat);
+  combatInput(s,repeat,sustain);
   if(!s.motion){
    if(s.leap&&!s.dashLeft){returnLanding(s,position(s),s.leap,s.dashFace);continue;}
    if(s.hook){
@@ -1642,7 +1691,7 @@ export function tick(s,elapsed,held=null,repeat=false){
   if(s.motion!==m)break;
   if(remaining-dt<1e-8){finishStep(s);if(s.sceneChanged){s.sceneChanged=false;break;}}
  }
- if(elapsed>0&&s.scene===scene)combatInput(s,repeat);
+ if(elapsed>0&&s.scene===scene)combatInput(s,repeat,sustain);
  s.events=s.events.filter(e=>s.clock-e.t<(e.life??(e.type==='acquire'?2:.85)));
 }
 function rangedPrompt(s){
@@ -1813,7 +1862,7 @@ function inspectObject(s,obj){
  case 'grass':cue(s,has(s,'sword')?'긴 풀잎에 이슬이 맺혀 있다. 검으로 한 번 베어 보자.':'버터의 발목까지 풀이 자랐다. 잎 사이에서 동전 빛이 난다.');break;
  case 'breadCart':case 'breadDisplay':cue(s,'우유빵 한 개는 2골드다. 가격표에서 살 물건을 고르자.');break;
  case 'bakeryTill':case 'breadWrap':cue(s,'우유빵은 2골드, 보온 보자기는 8골드다. 보자기에 감싼 빵은 체력 3칸을 회복한다.');break;
- case 'eshur':cue(s,s.root.ending?'에슈르　“어서 와요, 버터! 오늘은 얼굴 모양 과자를 구웠어요. 버터 건 볼을 제일 빵빵하게 만들었죠. 헤헤.”':s.purse.bun?'에슈르　“빵은 식기 전에 먹어요. 바삭한 데가 눅눅해지면 곤란하잖아요! 마법으로 다 해결되는 건 아니라구요.”':'에슈르　“우유빵은 하나에 2골드예요. 학교 운영비도 있어야 하거든요… 아, 창가에서 먹어도 돼요!”');break;
+ case 'eshur':cue(s,s.root.ending?'에슈르　“버터 얼굴로 과자를 구웠는데… 볼이 부풀어서 다 붙어 버렸어요. 하나씩 떼어 먹을래요?”':s.purse.bun?'에슈르　“보온 마법을 조금만 더… 아휴, 또 서비스해 버렸네. 식기 전에 드세요.”':'에슈르　“우유빵 하나에 2골드예요. 이만큼 팔면 학교 운영비가… 아, 버터 건 갓 구운 걸로 드릴게요.”');break;
  case 'pastryTable':cue(s,'딸기 케이크 위에 은박지가 꽂혀 있다. 「에르핀 몫. 딸기만 빼먹지 말 것!」');break;
  case 'teaStand':cue(s,'작은 찻잔 두 개가 놓여 있다. 한쪽 접시에는 딸기 꼭지만 세 개 남았다.');break;
  case 'bakeOven':s.hp=maxHealth(s);s.revision++;event(s,'ovenWarm',{at:obj});cue(s,'버터가 장갑을 벗고 화덕 가까이 손을 뻗었다. 발끝까지 기운이 돌아왔다.');break;

@@ -174,7 +174,16 @@ export function pickGold(s,map,notify,remoteId=null,reach=p=>same(p,s.p)){
  const healed=Math.min(treats,maxHealth(s)-s.hp);s.hp+=healed;
  if(healed)s.events.push({type:'candyHeal',at:{...s.p},t:s.clock});
  const extra=health?' · 체력 +'+health:battery?' · 드론의 축전지를 챙겼다.':healed?' · 사탕으로 체력 +'+healed:'';
- s.events.push({type:'coin',at:{...s.p},t:s.clock,face:s.face,gold:n,ammo,health:healed+health,battery});notify(s,'골드 +'+n+extra+(ammo?' · 짱돌 +'+ammo:''),extra?2.8:1.15);
+ const coin={type:'coin',at:{...s.p},t:s.clock,face:s.face,gold:n,ammo,health:healed+health,battery};
+ const pulled=remoteId instanceof Set;
+ const prior=pulled&&s.messageUntil>s.clock&&s.events.findLast(e=>e.type==='coin')?.receipt;
+ s.events.push(coin);
+ // Separate payouts animate and bank on their own frames. A returning
+ // nut can refresh only its own receipt, never an NPC, item or quest.
+ if(pulled&&s.messageUntil>s.clock&&(!prior||prior.scene!==s.scene||prior.notice!==s.notice))return;
+ const gold=n+(prior?.gold??0),stonesShown=ammo+(prior?.ammo??0);
+ notify(s,'골드 +'+gold+extra+(stonesShown?' · 짱돌 +'+stonesShown:''),extra?2.8:1.15);
+ if(pulled&&!extra)coin.receipt={gold,ammo:stonesShown,scene:s.scene,notice:s.notice};
 }
 export function buyBread(s,notify){
  if(s.purse.bun&&breadCount(s)>=breadCapacity(s)){notify(s,s.purse.spare?'보자기 두 칸에 우유빵이 하나씩 들었다.':'가방에 우유빵이 하나 있다. 체력 옆 빵 버튼이나 H로 먹을 수 있다.');return;}

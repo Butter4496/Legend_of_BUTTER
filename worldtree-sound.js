@@ -1,3 +1,4 @@
+import {duelApostle} from './worldtree-apostles.js?v=cast396';
 import {scoreFrame} from './worldtree-score.js?v=audio232';
 // Short synthesized cues keep timing independent of downloaded audio.
 let ctx,noise,standby,wakeUntil=-1;
@@ -314,6 +315,28 @@ export function glassSound(action){
  tone(660,680,.034,.11,'sine');
 }
 
+// One short cue at the actual release. No timers, background loops or
+// simulated impact in advance of a projectile that might miss.
+export function duelRelease(id,attack){
+ if(!canPlay())return;
+ const a=duelApostle(id);
+ if(a?.role==='tank'){
+  brush(1350,380,.088,.074);
+  tone(430,96,.097,.12,'triangle');tone(830,420,.038,.085,'sine',.026);
+ }else if(a?.attackType==='physical'){
+  brush(3450,625,.12,.147);tone(365,128,.057,.145,'triangle');
+ }else if(a?.race==='elemental'){
+  brush(680,1800,.12,.112);brush(1510,265,.116,.16,.067);
+  tone(258,98,.066,.14,'triangle');
+ }else if(a?.race==='witch'){
+  const f=attack==='pendulum'?392:523;
+  brush(1630,410,.053,.13);tone(f,f*.988,.064,.24,'sine');
+  tone(f*2.13,f*2.1,.032,.16,'sine',.008);
+ }else if(a?.race==='sprite'){
+  const gold=attack==='gold',f=gold?740:554;
+  tone(f*.8,f,.051,.123,'sine');tone(f*1.5,f*(gold?1.52:1.2),.043,.17,'sine',.032);
+ }else combatSound('vault');
+}
 export function rootSound(kind){
  if(!canPlay())return;
  if(kind==='urosRoot'){brush(410,240,.10,.4);tone(82,115,.08,.37,'triangle');}

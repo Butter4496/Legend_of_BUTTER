@@ -557,7 +557,7 @@ export function rootOver(c,s,quiet=false,hero=s.p,palm){
  const b=s.uros;
  if(b?.hp&&['aim','forkWind','rain','rootWind'].includes(b.phase)){
   const until=b.phase==='rain'?b.marks.find(m=>!m.fell)?.fire:b.until;
-  if(until!=null)chargeBud(c,urosPosition(s),until-s.clock,quiet,true);
+  if(until!=null)chargeBud(c,urosPosition(s),until-s.clock,quiet,true,b);
  }
  if(b)for(const shot of b.shots){
   const [x,y]=feet(shot),a=Math.atan2(shot.vy,shot.vx),colors=shot.turned?mint:honey;

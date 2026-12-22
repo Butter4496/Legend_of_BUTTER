@@ -98,6 +98,12 @@ export function slabLineTo(s,target){
  if(!cells.length||!same(cells.at(-1),target))return null;
  return {from:{...s.p},face,cells};
 }
+// The gift marks only the endpoint along the player's current facing.
+// No navigation search, hidden destination, or modification of the trail.
+export function gabiaStone(s){
+ if(!CAVES[s.scene]||!s.earth.met||s.glide||s.motion||!onSlab(s))return null;
+ return slideCells(s.scene,s.p,s.face).at(-1)??null;
+}
 export function glideStone(s,notify){
  if(!onSlab(s)||s.motion||s.glide)return false;
  const cells=slideCells(s.scene,s.p,s.face);
@@ -131,7 +137,7 @@ export function rockConversation(s,obj,notify){
  }
  if(obj.kind!=='gabia')return false;
  s.earth.met=true;s.revision++;
- notify(s,s.owned.includes('sword')?'가비아　“[검 받았네. 무사히 와서 다행이야.]”':'가비아　“[이프리트는 안쪽에 있어. 모래가 흘러. 발밑 조심해.]”',5.2);
+ notify(s,s.owned.includes('sword')?'가비아　“[검이 뜨거워? 여기에 내려놔. 돌은 뜨거워도 괜찮아.]”':'가비아　“[이프리트는 안쪽에 있어. 돌판에 올라서 봐. 멈출 자리에 조약돌을 놓아 줄게.]”',5.2);
  return true;
 }
 export function caveLead(s){

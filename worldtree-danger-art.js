@@ -1,3 +1,4 @@
+import {duelApostle} from './worldtree-apostles.js?v=cast396';
 import {exposedArcs} from './worldtree-danger-zones.js?v=ink368';
 import {unit,flick,oval,wash,rose,honey,mint} from './worldtree-effect-ink.js?v=ink368';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
@@ -86,23 +87,55 @@ export function dangerGround(c,zones,quiet=false){
 }
 // A coral bud closing over the caster's shoulder signals a boss attack even
 // when the target is off screen or another body covers most of its footprint.
-export function chargeBud(c,at,left,quiet=false,high=false){
+function chargingCrest(c,a,attack,ready,fold){
+ // Keep the exclamation point and its timing common. Its flanks show
+ // both the source and whether the incoming shot can be reflected.
+ const tone=attack==='gold'||attack==='aim'?'#ffcd63':attack==='fan'?'#ed9cc5':rose[1];
+ for(const sign of [-1,1]){
+  c.save();c.scale(sign,1);
+  if(a?.role==='tank'){
+   // A pair of thick dragon horns braces inward on the last beat.
+   c.translate(6,1);c.rotate(-.6*fold);
+   c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(7,0,10,-12);
+   c.quadraticCurveTo(4,-7,0,-8);c.closePath();
+  }else if(a?.personality==='resonance'){
+   // A drawn string across two bent limbs.
+   c.translate(5,1);c.beginPath();c.moveTo(1,0);c.lineTo(13,-8-fold*5);
+   wash(c,null,tip,1.4);c.beginPath();c.moveTo(0,1);
+   c.quadraticCurveTo(12,2,13,-8-fold*5);c.quadraticCurveTo(10,-3,0,-3);c.closePath();
+  }else if(a?.attackType==='physical'){
+   c.translate(4,2);c.rotate(-.74*fold);
+   c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(8,1,14,-8);
+   c.quadraticCurveTo(5,-5,1,-8);c.quadraticCurveTo(3,-4,0,0);
+  }else if(a?.race==='elemental'){
+   c.translate(4,1);c.beginPath();c.moveTo(0,0);
+   c.quadraticCurveTo(0,-5,9,-10-fold*6);c.quadraticCurveTo(8,-4,13,-7);
+   c.quadraticCurveTo(11,4,0,0);
+  }else if(a?.race==='witch'){
+   c.translate(6,1);c.rotate(.43-.95*fold);
+   c.beginPath();c.ellipse(4,-4,3.2,6.6,.76,0,tau);
+  }else{
+   c.translate(5,2);c.rotate(-.16-fold*1.03);
+   c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(3,-6,14,-3.5);
+   c.quadraticCurveTo(9,3,0,0);
+  }
+  wash(c,ready?tip:tone,edge,1.12);
+  if(a?.race==='witch'){
+   c.beginPath();c.ellipse(4,-4,1.36,4.6,.76,0,tau);wash(c,edge);
+  }else if(a?.personality!=='resonance'){
+   c.beginPath();c.moveTo(2,-.9);c.quadraticCurveTo(4,-2.6,7,-3.6);
+   wash(c,null,ready?'#ff9c58':tip,1.15);
+  }
+  c.restore();
+ }
+}
+export function chargeBud(c,at,left,quiet=false,high=false,b=null){
  if(left<0)return;
  const p=groundPixel(at),u=heat(left),ready=left<=.205;
  // Clear the crown, horns and the jewel above Uros's head, including
  // the lower dot of the folded bud. Both stay inside the boss camera box.
  c.save();c.translate(p.x,p.y-(high?112:90));
- // The two petals fold in towards the warning, even when the footprint
- // below the caster is covered. Keep only the colour change in quiet mode.
- for(const side of [-1,1]){
-  c.save();c.scale(side,1);c.translate(4,3);
-  c.rotate(quiet?-.68:-.16-u*u*1.03);
-  c.beginPath();c.moveTo(0,0);
-  c.quadraticCurveTo(3,-6,14,-3.5);c.quadraticCurveTo(9,3,0,0);
-  wash(c,ready?tip:rose[1],edge,1);
-  c.beginPath();c.moveTo(2,-.6);c.quadraticCurveTo(4,-2.6,10,-3);
-  wash(c,null,ready?'#ff9c58':tip,1);c.restore();
- }
+ chargingCrest(c,duelApostle(b?.id),high?b?.phase:b?.attack,ready,quiet?.5:u*u);
  c.beginPath();c.moveTo(0,2);c.bezierCurveTo(-4,1,-10,-12,0,-14);
  c.bezierCurveTo(10,-12,4,1,0,2);wash(c,ready?tip:'#de4557',edge,1.2);
  c.beginPath();c.moveTo(0,-.8);c.quadraticCurveTo(-4,-10,0,-11);

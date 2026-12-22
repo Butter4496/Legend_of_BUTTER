@@ -1,3 +1,4 @@
+import {voices} from './worldtree-apostles.js?v=cast396';
 import {cameraBounds} from './worldtree-camera.js?v=lane336';
 import {NATIVE_NPC} from './worldtree-actor-density.js?v=focus187';
 import {speakerPortrait} from './worldtree-speaker-portrait.js?v=cast382';
@@ -8,7 +9,7 @@ import {aidPosition} from './worldtree-relief.js?v=dungeons293';
 import {blockerKey,endingLandmarks,actionNoticeZones} from './worldtree-notice-space.js?v=shed342';
 import {bossScale} from './worldtree-boss-feedback.js?v=weave339';
 
-const speakers={겨우살이:['mistletoe'],에르핀:['erpin','royalErpin'],가비아:['gabia'],나이아:['naia'],이프리트:['ifrit'],벨리타:['belita'],포셔:['posher','wardPosher'],메죵:['maison'],사리:['sari'],베루:['veroo'],에슈르:['eshur']};
+const speakers={...voices};
 for(const {boss} of Object.values(RELIC_DUNGEONS))speakers[boss]??=[];
 const residents=new Set(Object.values(speakers).flat());
 const clamp=(n,lo,hi)=>Math.max(lo,Math.min(n,Math.max(lo,hi)));
@@ -264,9 +265,10 @@ export function speechBubbles(element,field,blockers,art){
   if(element.hidden||!view)return;
   const actor=speechActor(s,line);
   if(!actor){element.style.visibility='hidden';return;}
-  const duel=actor.remote&&(s.relicBoss?.hp>0||s.uros?.hp>0);
-  if(element.classList.contains('battleVoice')!==actor.remote){
-   element.classList.toggle('battleVoice',actor.remote);resetWidth=dirty=true;
+  const duel=!!(s.relicBoss?.hp||s.uros?.hp);
+  const atEdge=actor.remote||duel;
+  if(element.classList.contains('battleVoice')!==atEdge){
+   element.classList.toggle('battleVoice',atEdge);resetWidth=dirty=true;
   }
   const remote=actor.remote?'전음':'';
   if(voice.textContent!==remote){voice.textContent=remote;voice.hidden=!remote;dirty=true;resetWidth=true;}

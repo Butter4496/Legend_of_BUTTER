@@ -1,3 +1,4 @@
+import {conversationDetail} from './worldtree-apostle-art.js?v=cast396';
 import {picnic} from './worldtree-watch-art.js?v=watch390';
 import {sidestep,actionStroke} from './worldtree-action-motion.js?v=foot386';
 import {chainMark,chainWake,chainFlick} from './worldtree-chain-art.js?v=chain395';
@@ -267,7 +268,8 @@ function object(c,s,art,o,quiet,lead,p){
 function butter(c,s,art,p,quiet,offered,flight,props,cart,foreground){
  const airborne=flight?.active&&flight.after<0;
  const slip=!offered&&!flight?.active&&dodgePose(s,quiet);
- const age=s.aimFace?0:s.clock-s.shotAt,shooting=!!s.aimFace||age<SLING_POSE_DURATION&&(!slip||s.shotAt>s.dodge.start),casting=s.clock-s.castAt<.23,tool=relicUseTool(s);
+ const drawingSeed=s.lastMelee?.seed&&s.lastMelee.start===s.shotAt&&s.clock<s.attackReady&&!s.motion&&!slip;
+ const age=s.aimFace?0:s.clock-s.shotAt,shooting=!!s.aimFace||drawingSeed||age<SLING_POSE_DURATION&&(!slip||s.shotAt>s.dodge.start),casting=s.clock-s.castAt<.23,tool=relicUseTool(s);
  // Keep the weapon in hand through the step, even with a rope in the
  // item slot. Do not show the previous swing facing away from the run.
  const swing=s.motion?.chain?null:visibleMelee(s);
@@ -656,6 +658,7 @@ export function renderer(canvas,art){
    if(s.melee?.face==='down')stack.push({y:p.y+1.42,paint:()=>toolLayer?.()});
   }
   stack.sort((a,b)=>a.y-b.y);for(const actor of stack)actor.paint();
+  if(!options.hidePlayer&&art.conversation)conversationDetail(c,s,art,props,p,quiet);
   if(s.relicBoss)relicDuelAir(c,s,m.relicDungeon,quiet,art);
   // Keep the actionable dash-finish cue above bodies, without an HP display.
   for(const body of foeMarks){

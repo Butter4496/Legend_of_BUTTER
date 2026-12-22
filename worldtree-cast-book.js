@@ -1,0 +1,173 @@
+import {apostles,duelCast,residentId,disposition,formation} from './worldtree-apostles.js?v=cast396';
+import {SCENES} from './worldtree-journey-world.js?v=gather341';
+import {delivered} from './worldtree-relief.js?v=dungeons293';
+import {activeProp} from './worldtree-journey.js?v=shed342';
+import {speakerCell,paintSpeaker} from './worldtree-speaker-portrait.js?v=cast382';
+import {DIRECTIONS} from './worldtree-world.js?v=relic23';
+
+// Memories are local writing for this adventure, never dialogue or skills
+// imported from the database. Revisiting the page reads the current world.
+const title={
+ butter:'내 새총',mistletoe:'숲에서 온 목소리',erpin:'케이크 한 조각',eshur:'마지막 우유빵',
+ neti:'자석 꼬리',naia:'한 모금의 호수',gabia:'길 위의 조약돌',ifrit:'손끝의 불씨',
+ posher:'라즈베리 약병',belita:'종을 매단 실',maison:'실을 당기는 손',sari:'가윗날 사이',
+ veroo:'접어 준 소매',shady:'꼬리 그림자',uros:'뿌리의 울림'
+};
+const name=id=>id==='mistletoe'?'겨우살이':apostles[id].name;
+const sheetFor=id=>id==='erpin'?'queenHome':id==='shady'||id==='neti'?'relicCast':
+ id==='uros'?'uros':id==='butter'?'butter':'npcs';
+const tailors=['maison','sari','veroo'];
+export function castEntry(s,id,hold=true){
+ const own=item=>s.owned.includes(item);
+ const duel=tool=>s.seen.has('relic-'+tool+'-boss')||s.dungeons?.cleared.has(tool);
+ const garden=s.veil.latch;
+ switch(id){
+ case 'butter':return !own('staff')?'양손이 비어도 새총은 꼭 챙겨야지. 오늘은 짱돌을 몇 개나 주울 수 있을까?':
+  hold?'적을 쓰러뜨리고 방향을 놓은 채 공격을 꾹! 제자리에서 도토리를 쏜다. 가까이 가고 싶을 땐 한 번 더 톡!':
+  '노란 발바닥을 보고 공격을 한 번 더 누르면 다음 녀석에게 쏙! 제자리 연사는 조작에서 켤 수 있다.';
+ case 'mistletoe':return s.root.ending?'처음엔 숲에서 이름을 불러 줬는데, 이젠 내가 먼저 불러도 된다. 같이 돌아와서 참 좋다.':
+  '멀리 있어도 내 목소리가 들린대. 모험수첩에서 전음을 보내면 같이 주변을 살펴봐 준다.';
+ case 'eshur':return s.purse.wrap?'보자기를 펴면 아직도 오븐 냄새가 난다. 따뜻한 우유빵 하나면 체력이 세 칸이나 찬다.':
+  '우유빵은 한 개에 2골드. 학교 운영비를 세다가도 내 빵이 식으면 마법을 한 번 더 걸어 준다.';
+ case 'erpin':return duel('crown')?'왕관에서 쏟아지는 빛을 보고 꿀 같다고 했다. 정말로 금빛이 날아올 때만 보석이 반짝였다.':
+  s.court.inside?'오후인데도 어두워서 간식이 잘 안 보인단다. 에르핀은 빛도 간식처럼 나눠 먹고 싶은 모양이다.':
+  '빈손으로 갔더니 내 뒤를 빼꼼 내다봤다. 다음엔 볼에 생크림을 묻히고 가 봐야지.';
+ case 'neti':return '내가 움직일 때마다 커다란 꼬리가 장비 앞을 막는다. 다리에 힘을 주고 달려들 때 선로도 같이 울린다.';
+ case 'naia':return s.water.spring?'한 모금 마셨더니 기운이 다 돌아왔다. 남은 물은 꼬리에 튀었다. 일부러 그런 것 같은데…':
+  '물안개 사이에서 손을 흔든다. 물이 한 방울씩 손바닥으로 모이는데, 마셔도 괜찮을까?';
+ case 'gabia':return s.earth.met?'돌판 위에서 몸을 돌릴 때마다 작은 돌탑도 자리를 옮긴다. 쭉 미끄러져도 꼭 거기서 멈춘다.':
+  '모래밭 한가운데 작은 돌을 가만히 쌓고 있다. 어디에 놓을지 가비아한테 물어봐야겠다.';
+ case 'ifrit':return duel('sword')?'가까이 오자 검끝에 붙은 불이 확 번졌다. 불길을 다 쏟고 나면 커다란 검을 한참 들어 올린다.':
+  '검을 자랑하려고 바짝 다가왔다. 손등이 따끈따끈하다. 조금만 더 오면 내 귀도 구워지겠는데?';
+ case 'posher':return s.relief.flask?s.relief.flask==='full'?'약병에 라즈베리 냄새가 밴다. 쓰러질 때 한 번, 체력 두 칸을 돌려 준다.':'남은 건 빈 병뿐. 약방 증류기에서 한 번 더 채워 준다고 했지.':
+  s.witch.medicine?'수레에서 달그락 소리가 날 때마다 포셔가 약병을 다시 센다. 뒤에서 밀어 주면 덜 흔들릴까?':
+  '높은 선반만 보고 한숨을 쉰다. 그러면서 약 먹을 아이들 이름은 한 번도 안 틀렸다.';
+ case 'belita':return duel('rope')?'멀찍이 서서 손끝만 까딱하는데 종추가 휙 날아왔다. 지나간 자리의 고리가 한참 흔들렸다.':
+  '다들 무사한지 한 명씩 세어 본다. 종이 또 울리면 종각째 뽑아 버릴 기세다.';
+ case 'maison':return garden?'왕궁 기둥 사이를 벌써 몇 번이나 재 봤다. 장막을 달겠대. 이번엔 내가 어디까지 뛰어야 하지?':
+  '한쪽 끝은 메죵이 꽉 잡아 준다. 아무리 멀어져도 내 손에 감긴 실이 팽팽하다.';
+ case 'sari':return garden?'볕에 말린 실 한 줄을 내 옷에 달아 주겠다고 했다. 하얗고 반짝이는 걸 골라 뒀다.':
+  '천이 따갑지 않게 모서리부터 다듬는다. 가위가 싹 닫히면 꼬인 실 한 올만 똑 떨어진다.';
+ case 'veroo':return garden?'좀 앉아도 된다고 했더니 자꾸 발에 힘이 들어간단다. 오늘은 내가 옆에 꼭 붙어 있어야지.':
+  s.veil.hemmed?'길게 늘어진 소매를 말없이 한 번 접어 줬다. 발판을 오래 밟아서 다리가 저리다던데.':
+  '발판 위에서 다리를 바꿔 디딘다. 힘들다고 하면서도 실이 느슨해질 때마다 다시 꾹 밟아 준다.';
+ case 'shady':return '내가 사라져도 마지막으로 본 꼬리 쪽으로 몸을 날린다. 숨은 뒤에 가만있으면 들키겠다!';
+ case 'uros':return s.root.defeated?'뿌리가 잠잠해지더니 활시위의 울림도 멎었다. 숲이 이렇게 조용한 곳이었구나.':
+  '저 멀리서 시위를 당기는데 발밑 뿌리가 먼저 운다. 활과 가지가 서로의 힘을 나눠 쓰는 걸까?';
+ }
+}
+// Reconstruct from visited rooms and permanent quest evidence. No parallel
+// unlock log, no practice-to-story carryover and no index of unseen bosses.
+export function castRoster(s,practice=false){
+ const seen=new Set(['butter']);
+ const [dx,dy]=DIRECTIONS[s.face];
+ let focus,nearest=Infinity;
+ const live=duelCast[s.relicBoss?.id]??(s.uros?'uros':null);
+ for(const scene of practice?[s.scene]:s.seen){
+  const map=SCENES[scene];if(!map)continue;
+  for(const o of map.props){
+   const id=residentId(o.kind);
+   if(!Object.hasOwn(title,id))continue;
+   if(o.kind==='wardPosher'&&!delivered(s)||scene==='palaceGarden'&&!s.veil.latch)continue;
+   if(scene===s.scene&&!activeProp(s,o))continue;
+   seen.add(id);
+   if(scene===s.scene){
+    const x=o.x-s.p.x,y=o.y-s.p.y;
+    const d=Math.hypot(x,y)-(x===dx&&y===dy?.5:0);
+    if(d<nearest){nearest=d;focus=id;}
+   }
+  }
+  const room=map.relicDungeon;
+  if(room?.part==='boss'&&duelCast[room.id])seen.add(duelCast[room.id]);
+  if(scene==='heartwell')seen.add('uros');
+ }
+ // Practice seeds borrow equipment and flags to unlock their setting.
+ // Only the story can infer encounters from these flags.
+ if(!practice){
+  if(s.owned.includes('staff'))seen.add('mistletoe');
+  if(s.court.met||s.court.inside)seen.add('erpin');
+  if(s.water.spring)seen.add('naia');
+  if(s.earth.met)seen.add('gabia');
+  if(s.witch.medicine||s.relief.at>=0)seen.add('posher');
+  if(s.veil.stitches||s.veil.hemmed)for(const id of tailors)seen.add(id);
+  for(const key of s.dungeons?.cleared??[])if(duelCast[key])seen.add(duelCast[key]);
+  if(s.root.defeated)seen.add('uros');
+ }
+ if(live)seen.add(live);
+ return {ids:Object.keys(title).filter(id=>seen.has(id)),focus:live??(nearest<2?focus:'butter')};
+}
+function drawFace(canvas,id,s,art){
+ if(id==='butter'){
+  if(!art.butter)return false;
+  const c=canvas.getContext('2d');
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  c.drawImage(art.butter,36,70,96,96,0,0,canvas.width,canvas.height);
+  return true;
+ }
+ // Pose the local crop without changing the active speaker or the scene.
+ const view={...art,conversation:{id,at:0}};
+ const cell=speakerCell(id,{...s,clock:.45},view,'menu');
+ return paintSpeaker(canvas,cell);
+}
+export function castBook($,art){
+ const row=$('castNames'),page=$('cast');
+ let active,ids,run,hold;
+ const face=(el,id)=>{
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=144;
+  canvas.setAttribute('aria-hidden','true');
+  function paint(){
+   if(!el.isConnected||el.dataset.actor!==id)return;
+   if(drawFace(canvas,id,run,art))el.replaceChildren(canvas);
+  }
+  el.dataset.actor=id;el.textContent=name(id)[0];
+  const key=sheetFor(id);
+  if(art[key])paint();
+  else art.ensurePortrait(key).then(ok=>{if(ok)paint();});
+ };
+ function select(id,focus=false){
+  active=id;
+  const a=apostles[id];
+  page.dataset.temper=a?.personality??'guide';
+  $('castName').textContent=name(id);
+  $('castNature').textContent=disposition(id)||'숲길의 동행';
+  $('castRole').textContent=formation(id)||'겨우살이의 전음';
+  $('castTopic').textContent=title[id];
+  $('castMemory').textContent=castEntry(run,id,hold);
+  face($('castPortrait'),id);
+  for(const b of row.children){
+   const on=b.dataset.actor===id;
+   b.setAttribute('aria-pressed',String(on));
+   b.tabIndex=on?0:-1;
+   if(on){
+    if(focus)b.focus({preventScroll:true});
+    const x=b.offsetLeft-(row.clientWidth-b.offsetWidth)/2;
+    row.scrollLeft=x;
+   }
+  }
+ }
+ function turn(delta,focus=true){
+  if(page.hidden||!ids?.length)return false;
+  select(ids[(ids.indexOf(active)+delta+ids.length)%ids.length],focus);return true;
+ }
+ $('castPrev').onclick=()=>turn(-1,false);
+ $('castNext').onclick=()=>turn(1,false);
+ row.onkeydown=e=>{
+  const n={ArrowLeft:-1,ArrowRight:1,Home:0,End:0}[e.key];if(n==null)return;
+  e.stopPropagation();e.preventDefault();
+  if(n)turn(n);else select(e.key==='Home'?ids[0]:ids.at(-1),true);
+ };
+ return {turn,show(s,canHold,practice){
+  run=s;hold=canHold;
+  const roster=castRoster(s,practice);ids=roster.ids;
+  row.replaceChildren(...ids.map(id=>{
+   const b=document.createElement('button'),icon=document.createElement('span');
+   b.dataset.actor=id;b.setAttribute('aria-label',name(id));b.title=name(id);
+   b.append(icon);b.onclick=()=>select(id,true);
+   return b;
+  }));
+  for(const b of row.children)face(b.firstChild,b.dataset.actor);
+  $('castPrev').disabled=$('castNext').disabled=ids.length<2;
+  select(roster.focus);
+  page.scrollTop=0;
+ }};
+}

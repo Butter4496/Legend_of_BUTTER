@@ -106,10 +106,10 @@ export function aidInteract(s,o,notify){
    if(farewell)farewell.t=s.clock;
    else s.events.push({type:'posherFarewell',at:{...o},t:s.clock,life:POSHER_FAREWELL_SECONDS});
   }
-  notify(s,'포셔　“약병은 멀쩡하네. 후후, 좋아. 기다리는 애들한테 가져가야겠어. 수레는 내가 가져올게.”',POSHER_FAREWELL_SECONDS);return true;
+  notify(s,'포셔　“하나, 둘… 다 있네. 어디 깨진 덴 없지? 병은 수레에 실을게. 기다리는 애들한테 가자.”',POSHER_FAREWELL_SECONDS);return true;
  case 'aidCart':{
   const stop=waiting(s.relief.at,s.witch.ties);
-  notify(s,stop?'포셔　“앗, 약병끼리 부딪히잖아. 이러다 실험도 하기 전에 다 깨지겠어!”':'포셔　“버터, 잠깐만 비켜 줄래? 수레가 지나가야 하거든.”');return true;
+  notify(s,stop?'포셔　“달그락… 또 부딪혀. 이러다 약방에 빈 병만 가져가겠어.”':'포셔　“버터, 한 발만 옆으로… 수레가 무거워서 잘 안 멈춰.”');return true;
  }
  case 'wardPosher':
   if(!delivered(s))return false;
@@ -117,7 +117,7 @@ export function aidInteract(s,o,notify){
    s.relief.flask='full';s.revision++;s.events.push({type:'flaskGift',at:{...o},face:s.face,t:s.clock,life:1.3});
    notify(s,'포셔의 비상약을 받았다. 치명상을 한 번 막고 체력 2칸을 회복한다. 빈 병은 이 약방의 증류기에서 다시 채울 수 있다.',6);return true;
   }
-  notify(s,flaskStatus(s)==='empty'?'포셔　“빈 병은 버리지 마. 옆 증류기에 약이 더 남아 있거든. 아직 쓸 수 있어.”':'포셔　“버터 몫은 따로 담아 뒀어. 후후, 네가 도와줬으니 이 정도는 해줘야지.”');return true;
+  notify(s,flaskStatus(s)==='empty'?'포셔　“빈 병은 버리지 마. 옆 증류기에 약이 더 남아 있거든. 아직 쓸 수 있어.”':'포셔　“네 병에는 라즈베리를 한 알 더 넣었어. 써서 뱉어 버리면… 곤란하니까.”');return true;
  case 'sickCot':s.hp=maxHealth(s);s.revision++;s.events.push({type:'wardRest',at:{...o},t:s.clock});
   notify(s,delivered(s)?'따뜻한 약초 찜질팩을 무릎에 올렸다. 옆방에서 작은 잔을 꺼내는 소리가 난다. 체력이 찼다.':'마른 담요에 감싸 앉았다. 빈 찜질팩 옆에 낡은 약 상자가 놓여 있다. 체력이 찼다.');return true;
  case 'still':

@@ -8,6 +8,12 @@ const {check}=require('./playtest-worldtree-g385.cjs');
 
 async function notebook(browser,device){
  await fromBackpack(browser,device,async({page,read,mobile,action,board,pass,reaction,wait,move,tap,swipe,expectMark,snapshot,url})=>{
+  // Exercise the original deliberate release while the hold option is off.
+  if(device==='keyboard'){
+   await tap('[aria-controls=keys]');await tap('#holdLinks');
+   assert.equal(await page.locator('#holdLinks').getAttribute('aria-pressed'),'false');
+   await tap('[aria-controls=pack]');await tap('[data-item=staff]');
+  }
   const ranged=page.locator(mobile?'#thumbRanged':'#ranged');
   const guide=()=>board.getAttribute('data-guide');
   const count=()=>board.locator('#linkCount').innerText();

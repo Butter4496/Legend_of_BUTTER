@@ -54,11 +54,11 @@ parries.push({...parries[1],id:'parry-cross',title:'양쪽 반격',x:14,y:7,face
 const orchard={chain:true,tool:'staff',scene:'southwall',x:7,y:8,face:'up',keys:'ZZZZ'};
 export const chains=[
  {...orchard,id:'chain',title:'이어치기',guided:true,delay:2.6,
-  hint:'두 번 쳐서 한 마리를 잡아요. 발바닥이 뜨면 방향을 놓고 공격을 다시 톡!'},
+  hint:'방향을 놓고 공격을 꾹 누르면 제자리 연사, 한 번 더 톡 누르면 파고들기.'},
  {...orchard,id:'chain-fast',title:'성벽길 실전',delay:.8,
   hint:'이번엔 멈추지 않아요. 하나를 잡고 뒤쪽 둘까지 이어쳐요.'},
  {id:'chain-bat',chain:true,bat:true,title:'늪의 광전사',tool:'sword',scene:'reedgate',x:4,y:11,face:'right',keys:'ZZZZ',delay:4.6,
-  hint:'루파루를 베고 광전사에게 파고들어요. 버틴 광전사는 도토리로 두 번!'}
+  hint:'루파루를 벤 뒤에도 공격을 계속 누르면 광전사에게 도토리를 되받아쳐요.'}
 ];
 export const linkTrial=id=>chains.find(l=>'link-'+l.id===id)??parries.find(l=>'link-'+l.id===id)??links.find(l=>'link-'+l.id===id)??rallies.find(l=>'link-'+l.id===id)??cup.find(l=>'link-'+l.id===id);
 export const linkFor=tool=>({staff:'parry',rope:'drive',shroud:'shade',crown:'light'})[tool]??'wind';

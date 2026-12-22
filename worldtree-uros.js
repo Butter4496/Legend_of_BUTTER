@@ -1,3 +1,4 @@
+import {duelApostle} from './worldtree-apostles.js?v=cast396';
 import {beginFork,drawnTowardRoot,thornTime} from './worldtree-thorn.js?v=weave339';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {towards} from './worldtree-facing.js?v=turn11';
@@ -165,7 +166,13 @@ function nextAttack(s,map,hero){
 function relocate(s,hero){
  const b=s.uros;
  // Keep the next perch and its approach clear of the player's committed step.
- const index=[1,2].map(n=>(b.perch+n)%perches.length).find(i=>!bodyPathsBlocked(t=>{
+ const choices=[1,2].map(n=>(b.perch+n)%perches.length);
+ const actor=duelApostle(b.id);
+ // If cornered, return behind the roots. While a fork is binding the
+ // archer or a wave is live, keep its origin and the original route.
+ if(actor?.position==='back'&&actor.role==='supporter'&&!b.pin&&!b.wave&&length(b.p,hero)<2.65)
+  choices.sort((i,j)=>length(perches[j],hero)-length(perches[i],hero));
+ const index=choices.find(i=>!bodyPathsBlocked(t=>{
   const u=clamp((t-s.clock)/.79);return mix(b.p,perches[i],u*u*(3-2*u));
  },t=>heroBodyAt(s,hero,t),s.clock,.79));
  if(index===undefined){phase(s,'watch',.52);return;}

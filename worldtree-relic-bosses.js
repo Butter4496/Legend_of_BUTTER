@@ -1,3 +1,4 @@
+import {duelApostle} from './worldtree-apostles.js?v=cast396';
 import {DIRECTIONS,same,shift} from './worldtree-world.js?v=relic23';
 import {towards} from './worldtree-facing.js?v=turn11';
 import {staffReach} from './worldtree-strikes.js?v=gale327';
@@ -77,6 +78,30 @@ function nextStep(s,map,b,target,hero){
  candidates.sort((a,z)=>hyp(a,target)-hyp(z,target));
  const best=candidates[0];
  return best&&!same(best,start)?best:null;
+}
+// A weapon glancing off a live guard prompts ONE response on the next
+// normal walking beat, never during a cast, stagger, chase or exposed hit.
+// Every candidate still goes through nextStep's arena and swept-body tests.
+function guardStep(s,map,b,hero,actor){
+ const stamp=b.duel?.chipUntil;
+ if(!actor||!stamp||stamp===b.answered||s.clock>stamp+2.1)return null;
+ b.answered=stamp;
+ if(actor.role==='tank'){
+  const coil=netiNodes(b).filter((p,i)=>!(b.broken&(1<<i)))
+   .sort((p,q)=>hyp(p,hero)-hyp(q,hero))[0];
+  if(!coil)return null;
+  const front=towards(hero.x-coil.x,hero.y-coil.y,b.face);
+  const screen=shift(coil,...DIRECTIONS[front]);
+  return nextStep(s,map,b,screen,hero);
+ }
+ if(actor.position==='back'&&actor.attackType==='magic'&&hyp(hero,b.p)<2.35){
+  // A fixed pendulum, broken hooks and returning light must stay aligned.
+  if(b.tied!=null||b.id==='rope'&&devicesBroken(b)||b.shots.some(shot=>shot.turned))return null;
+  const delta=unit(b.p.x-hero.x,b.p.y-hero.y);
+  const away=nextStep(s,map,b,{x:b.p.x+delta.x*2,y:b.p.y+delta.y*2},hero);
+  return away&&hyp(away,hero)>hyp(b.p,hero)?away:null;
+ }
+ return null;
 }
 function deflect(s,b,at,face=s.face){
  const last=s.events.findLast(e=>e.type==='relicDeflect'&&e.id===b.id);
@@ -347,7 +372,7 @@ export function advanceRelicBoss(s,map,hero,notify,harm){
   if(s.clock>=b.until){setPhase(s,b,'hunt',.1);b.nextCast=s.clock+.5;b.walkAt=s.clock+.25;}
   return;
  }
- if(b.id==='shroud'&&!s.worn)b.lastSeen={...hero};
+ if(b.id==='shroud'&&(!s.worn||!b.lastSeen))b.lastSeen={...hero};
  moveBoss(s,map,b,hero,harm);if(s.relicBoss!==b||!b.hp)return;
  travelShots(s,map,b,hero,dt,notify,harm);if(s.relicBoss!==b||!b.hp)return;
  resolveHazards(s,b,hero,notify,harm);if(s.relicBoss!==b||!b.hp)return;
@@ -375,14 +400,17 @@ export function advanceRelicBoss(s,map,hero,notify,harm){
  if(b.phase==='rush'||b.phase==='leap')return;
  if(!b.move&&s.clock>=b.nextCast){beginAttack(s,map,b,hero);return;}
  if(b.move||s.clock<b.walkAt)return;
+ const actor=duelApostle(b.id);
  let target;
- if(b.id==='sword'||b.id==='shroud'){
-  const goal=b.id==='shroud'&&s.worn?(b.lastSeen??hero):hero;
+ if(actor?.position==='front'&&actor.role==='dealer'){
+  // Shady follows a footprint when the body has vanished. Ifrit can
+  // keep pressing the current position with a close-range spell.
+  const goal=actor.race==='phantom'&&s.worn?b.lastSeen:hero;
   b.face=towards(goal.x-b.p.x,goal.y-b.p.y,b.face);
   if(hyp(b.p,goal)>1.7)target=nextStep(s,map,b,goal,hero);
  }else{
   const next=routes[(Math.floor(b.round/2)+(b.id==='crown'?1:0))%routes.length];
-  target=nextStep(s,map,b,next,hero);
+  target=guardStep(s,map,b,hero,actor)??nextStep(s,map,b,next,hero);
  }
  b.walkAt=s.clock+.38;
  if(target&&hyp(target,hero)>.95)move(s,b,target,b.id==='shroud'?.31:.44);

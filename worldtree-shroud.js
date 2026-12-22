@@ -228,24 +228,24 @@ export function shroudInteract(s,obj,receive,notify){
    notify(s,seamstressHome(s)==='palaceGarden'?'재단대에 접힌 쪽지가 남아 있다. “왕궁 안뜰로 먼저 갈게. 버터, 거기서 보자! — 메죵·사리·베루”':'재단본에 꿰맨 작은 천 조각이 세 장 있다. 붉은 실은 위쪽, 푸른 실은 아래쪽, 마지막 흰 실은 다시 위쪽을 지난다.');return true;
   case 'maison':
    if(s.scene==='palaceGarden'){
-    notify(s,s.root.defeated?'메죵　“후후~ 돌아왔네, 버터? 이번엔 옷도 안 찢고 왔잖아. 제법인데~?”':'메죵　“후후~ 왕궁은 역시 살 만하네! 네가 길 열어 둬서 천도 안 젖었어~”');return true;
+    notify(s,s.root.defeated?'메죵　“돌아왔네! 버터, 한 바퀴 돌아 봐. 솔기 하나 안 터졌어! 역시 내 솜씨야!”':'메죵　“저 기둥부터 저쪽 끝까지 실을 걸면… 왕궁에 딱 맞는 장막이 되겠어!”');return true;
    }
-   if(s.veil.hemmed)notify(s,'메죵　“후훗, 됐다~ 베루, 네 것도 다 붙었잖아? 이제 투덜대지 마~”');
-   else if(s.thread)notify(s,'메죵　“자꾸 손에서 빠지잖아, 정말~! 가장자리는 내가 잡아 둘게.”');
-   else if(!s.veil.stitches){notify(s,'메죵　“수의가 세 폭으로 찢어졌잖아~! 버터, 보고만 있을 거야? 너도 좀 도와줘~”');}
-   else notify(s,'메죵　“어머~ 벌써 이만큼 했네? 좋아, 남은 데도 마저 해보자~”');return true;
+   if(s.veil.hemmed)notify(s,'메죵　“쭈욱, 당겨서… 됐다! 베루! 소매는 붙었어? 양쪽 다?”');
+   else if(s.thread)notify(s,'메죵　“그대로 당겨! 멀리 가도 돼. 이쪽 끝은 내가 잡고 있으니까!”');
+   else if(!s.veil.stitches){notify(s,'메죵　“수의가 세 쪽이야! 잘됐다. 이참에 길게 잇자! 버터, 저기 북 좀 잡아 봐!”');}
+   else notify(s,'메죵　“잠깐! 매듭은 아직이야. 저 끝까지 한 가닥으로 쭉 갈 거거든!”');return true;
   case 'sari':
    if(s.scene==='palaceGarden'){
-    notify(s,s.root.defeated?'사리　“와아~ 정말 끝까지 해냈구나! 역시 주연은 다르네. 이제 너도 좀 쉬어!”':'사리　“방죽길도 열었구나! 대단해~ 도구도 옮겼으니 여기서 실 말리면 되겠네.”');return true;
+    notify(s,s.root.defeated?'사리　“끝까지 해냈구나! 가만있어 봐. 어깨에 실밥 하나… 싹! 이제 진짜 끝!”':'사리　“볕에 널어 두니까 흰 실이 반짝반짝해. 네 옷에도 한 줄 달아 줄까?”');return true;
    }
-   notify(s,s.veil.stitches<2?'사리　“와아, 잘하고 있어! 실밥은 내가 정리할게. 천은 아직 놓지 마!”':'사리　“우와~ 뜯어진 데가 하나도 없잖아! 역시 대단해! 베루도 한숨 돌리겠네.”');return true;
+   notify(s,s.veil.stitches<2?'사리　“실이 꼬이면 내가 싹둑 해 줄게. 버터는 천을 꼭 잡고 있어 줘.”':'사리　“봐, 여기 모서리도 동글동글해졌어. 입을 때 따갑지 않게 다 잘랐어.”');return true;
   case 'veroo':
    if(s.scene==='palaceGarden'){
-    notify(s,s.root.defeated?'베루　“오~ 안 찢고 왔네? 우로스한테도 안 졌다고? 하하, 제법인데!”':'베루　“와, 습기도 없고 발판도 안 밟아도 되네! 이제 여기서 좀 놀아 볼까?”');return true;
+    notify(s,s.root.defeated?'베루　“우로스한테도 안 졌다고…? 다행이다. 난 또 네 옷만 돌아올까 봐.”':'베루　“앉아도 되는데 자꾸 발에 힘이 들어가… 그 발판, 꿈에도 나와.”');return true;
    }
-   if(owns(s,'shroud'))notify(s,'베루　“하하, 제법 잘 어울리네! 나가서 또 찢어 오면 네가 꿰매야 한다~?”');
+   if(owns(s,'shroud'))notify(s,'베루　“소매가 좀 길지…? 걸리면 또 찢어질 텐데. 이리 와, 한 번만 접어 줄게.”');
    else if(s.veil.hemmed)receive(s,'shroud');
-   else notify(s,'베루　“으으, 발판은 내가 누르고 있을게! 빨리 끝내~ 이러고 서 있는 건 재미없단 말이야!”');return true;
+   else notify(s,'베루　“발판은 내가 누르고 있을게… 아, 다리 저려. 실만 놓치지 마, 응?”');return true;
   case 'watchOak':notify(s,'검은 껍질의 틈이 깜박인다. 빛줄기가 가리키는 바닥을 훑고 있다.');return true;
   case 'dyeScreen':case 'dyeVat':case 'fullReeds':notify(s,'젖은 천과 갈대가 짙은 그림자를 만든다. 나무눈의 빛이 여기서 끊긴다.');return true;
   case 'sluiceBolt':

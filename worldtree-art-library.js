@@ -119,7 +119,7 @@ export function createArtLibrary(look){
  if(design==='G')extras.push('passing','swingSteps','action','actionSteps');
  const actorPaths=actorSheets(design);
  const pending=new Map(),attempts=new Map(),warmFailures=new Set(),environmentFailures=new Set();
- const art={uros:null,studies:null,butterLayout:design?{...model01,design}:model01,npcLayout:NATIVE_NPC,staffGripX:20,prepare,prepareAll,warm,ensureStudies:()=>optionalImage('studies'),ensureUros:()=>optionalImage('uros')};
+ const art={uros:null,studies:null,butterLayout:design?{...model01,design}:model01,npcLayout:NATIVE_NPC,staffGripX:20,prepare,prepareAll,warm,ensurePortrait:key=>Object.hasOwn(nativeCast,key)?optionalImage(key):Promise.resolve(false),ensureStudies:()=>optionalImage('studies'),ensureUros:()=>optionalImage('uros')};
  async function fetchSheet(key,priority){
   for(let repeat=0;;repeat++){
    const attempt=attempts.get(key)??0;attempts.set(key,attempt+1);

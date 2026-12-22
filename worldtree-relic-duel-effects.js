@@ -223,7 +223,7 @@ function burst(c,e,age,quiet){
 }
 export function relicDuelAir(c,s,room,quiet,art){
  const b=s.relicBoss;if(!b)return;
- if(b.hp&&b.phase==='wind')chargeBud(c,b.p,b.until-s.clock,quiet);
+ if(b.hp&&b.phase==='wind')chargeBud(c,b.p,b.until-s.clock,quiet,false,b);
  relicChargeAir(c,s,b,quiet);
  for(const e of s.events){
   const age=s.clock-e.t;

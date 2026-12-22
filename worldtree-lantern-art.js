@@ -1,3 +1,4 @@
+import {gabiaStone} from './worldtree-cave.js?v=dungeons293';
 import {glint,honey,flick,wash,oval} from './worldtree-effect-ink.js?v=ink368';
 import {DARK_ROOMS,lanternRadius,lanternLit,lampLit,lightPolygon} from './worldtree-lantern.js?v=weave339';
 const T=32,W=800,H=544;
@@ -71,9 +72,13 @@ export function lanternLighting(){
  let scene=null,stamp=null,terrain=null,state=null,brightness=0,lastClock=0,maskAt=null,maskLight=-1;
  return function draw(c,s,map,p,quiet){
   const room=DARK_ROOMS[s.scene];if(!room)return;
-  const lamps=room.lamps.map(lamp=>lampLit(s,lamp)?1:0).join('')+':'+lanternRadius(s);
+  const stone=gabiaStone(s);
+  const lamps=(stone?stone.x+','+stone.y+'/':'')+room.lamps.map(lamp=>lampLit(s,lamp)?1:0).join('')+':'+lanternRadius(s);
   if(scene!==s.scene||stamp!==lamps||terrain!==map){
    scene=s.scene;stamp=lamps;terrain=map;maskAt=null;fixed.clearRect(0,0,W,H);fixed.fillStyle='rgba(13,20,31,.97)';fixed.fillRect(0,0,W,H);
+   // A palm-sized pool allows the pale pebbles to read beyond the
+   // lantern edge. Turning or dismounting invalidates this cached mask.
+   if(stone)pool(fixed,map,{x:stone.x+.5,y:stone.y+.45},.84,.93,false);
    for(const lamp of room.lamps)if(lampLit(s,lamp))pool(fixed,map,lamp,lamp.r,.94,room.occlude!==false);
   }
   const on=lanternLit(s)?1:0;

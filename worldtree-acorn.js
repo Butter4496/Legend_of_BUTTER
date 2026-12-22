@@ -122,18 +122,18 @@ export function markReturnTap(s,tap){
 }
 
 function grade(r,press){
+ if(r.assisted){r.crisp=false;r.timing='hit';return;}
  r.crisp=sweetSpot(r,press);
  r.timing=r.crisp?'clean':press<catchAt(r)?'early':'late';
 }
 
-// Called only for a fresh attack press, never the auto-repeat beat. A
-// buffered moving sword must still arrive at its normal contact frame.
+// A buffered moving sword must still arrive at its normal contact frame.
 export function prepareBat(s){
  const r=s.acorn;
  if(!r||r.press==null||r.wind!=null||r.flight)return;
  if(s.clock-r.press>.28||s.melee.start+STAFF.wind+1e-8<r.opens||s.dodge?.start>=r.press||
     s.melee.sequence.counter||s.melee.linkTargets){
-  r.press=null;return;
+  r.press=null;delete r.assisted;return;
  }
  s.melee.bat=r.beat+1;r.wind=s.melee.start;
  // Grade the tap itself, not the beginning of a buffered swing.
@@ -199,11 +199,11 @@ export function batAcorn(s,hero,solid,loc){
 }
 
 export function acornBeat(s){
- const f=s.acorn?.flight;
- return f&&f.end>s.clock+1e-8?f.end-s.clock:Infinity;
+ const r=s.acorn,end=r?.flight?.end??r?.opens;
+ return end>s.clock+1e-8?end-s.clock:Infinity;
 }
 
-export function advanceAcorn(s,hero,solid,loc,hurt,collect){
+export function advanceAcorn(s,hero,solid,loc,hurt,collect,landSeed){
  const pulls=s.acornPull;
  if(pulls){
   let due;
@@ -225,7 +225,7 @@ export function advanceAcorn(s,hero,solid,loc,hurt,collect){
   // Cancelling the queued follow (e.g. dodge) also cancels its bat.
   // A later ordinary swing must never inherit a different physical tap.
   if(r.press!=null&&r.wind==null&&(s.clock-r.press>.28||
-     !s.lastMelee?.follow&&!s.buffer?.attack&&!s.buffer?.bat))r.press=null;
+     !s.lastMelee?.follow&&!s.buffer?.attack&&!s.buffer?.bat)){r.press=null;delete r.assisted;}
   if(r.press==null&&s.clock>r.until){s.acorn=null;return;}
   if(r.wind==null&&(dist(hero,r.from)>reach+1||!clear(hero,r.from,solid))){s.acorn=null;return;}
   if(r.press==null){
@@ -252,6 +252,7 @@ export function advanceAcorn(s,hero,solid,loc,hurt,collect){
  if(s.clock+1e-8<f.end)return;
  s.acorn=null;
  if(!targetable(target,s.clock))return;
+ if(r.chain){landSeed(s,r,target,to,solid);return;}
  const before=target.hp,face=towards(to.x-f.origin.x,to.y-f.origin.y);
  hurt(s,target,r.beat===LAST_RETURN?2:1,face,'acorn',f.origin);
  if(target.hp>=before)return;

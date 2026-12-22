@@ -71,7 +71,7 @@ export function chainFlick(c,e,age,quiet){
  const ax=from.x+dx*29,ay=from.y-16+dy*24;
  const bx=at.x-dx*6,by=at.y-(e.hull?25:15)-dy*5;
  const length=Math.hypot(ax-bx,ay-by);
- if(length>11&&u<.65){
+ if(!e.ranged&&length>11&&u<.65){
   c.save();c.translate(ax,ay);c.rotate(Math.atan2(by-ay,bx-ax));
   c.scale(1,(dx*(by-ay)-dy*(bx-ax)>0?-1:1));
   c.globalAlpha*=.94*(1-unit(u/.65)**2);

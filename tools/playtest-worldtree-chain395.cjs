@@ -6,6 +6,17 @@ const {first}=require('../test/fixtures/worldtree-g367-effects.json');
 const {check}=require('./playtest-worldtree-g385.cjs');
 const {fromBackpack}=require('./playtest-worldtree-rally393.cjs');
 
+// The old release-and-retap contract is now a player option. Set it
+// through the visible menu only for the input paths that exercise it.
+async function manualHold(page){
+ await page.evaluate(()=>{
+  const click=id=>document.getElementById(id).click();
+  click('journal');document.querySelector('[aria-controls=keys]').click();
+  click('holdLinks');click('closeBook');
+ });
+ assert.equal(await page.locator('#holdLinks').getAttribute('aria-pressed'),'false');
+}
+
 async function practice(browser,device,sword){
  await fromBackpack(browser,device,async({page,read,mobile,action,board,pass,reaction,wait,move,tap,expectMark,snapshot,url})=>{
   const count=()=>board.locator('#linkCount').innerText();
@@ -15,6 +26,11 @@ async function practice(browser,device,sword){
     await pass(40);
    }
    assert.fail(device+' missing '+label+' '+await board.innerText());
+  }
+  if(device==='keyboard'&&!sword){
+   await tap('[aria-controls=keys]');await tap('#holdLinks');
+   assert.equal(await page.locator('#holdLinks').getAttribute('aria-pressed'),'false');
+   await tap('[aria-controls=pack]');await tap('[data-item=staff]');
   }
   const manual=device==='phone'&&!sword;
   if(manual){
@@ -93,7 +109,7 @@ async function practice(browser,device,sword){
 async function field(browser,device,hold){
  const start={...first,p:{x:7,y:8},face:'up'};
  await check(browser,device,start,async({page,tap,until,read})=>{
-  if(hold)await tap(210,'attack',2050);
+  if(hold){await manualHold(page);await tap(210,'attack',2050);}
   else for(const t of [210,630,1090,1610])await tap(t,'attack',65);
   await until(2850);
   const s=await read();
@@ -120,6 +136,7 @@ async function release(browser,device){
  const start={...first,p:{x:7,y:8},face:'up'};
  await check(browser,device,start,async({page,press,tap,until,read})=>{
   const control=page.locator(device==='phone'?'#thumbAttack':'#attack');
+  await manualHold(page);
   await press(195,'attack');await until(1190);
   assert.equal(await control.getAttribute('data-paw'),'떼기');
   assert.deepEqual((await read()).p,start.p);

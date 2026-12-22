@@ -1,3 +1,4 @@
+import {castBook} from './worldtree-cast-book.js?v=cast396';
 import {pairWith,swapTarget} from './worldtree-quick-pair.js?v=swap391';
 import {canBat,sweetSpot,LAST_RETURN} from './worldtree-acorn.js?v=rally393';
 import {linkCue,returnedHit} from './worldtree-link-response.js?v=synergy392';
@@ -12,11 +13,11 @@ import {watchPanel} from './worldtree-watch-panel.js?v=duels390';
 import {isArena} from './worldtree-camera.js?v=lane336';
 import {DODGE,dodge,dodgeState,dodgeSuccess,counterReady} from './worldtree-dodge.js?v=tempo385';
 import {attackIcon,chainIcon,dashIcon,dodgeIcon,toolIcon} from './worldtree-command-art.js?v=polish373';
-import {CHAIN} from './worldtree-follow-through.js?v=chain395';
+import {CHAIN} from './worldtree-follow-through.js?v=hold396';
 import {puzzleId,nextPuzzle,puzzleNames} from './worldtree-relic-trials.js?v=vault360';
 import {APPLE_CAPACITY} from './worldtree-orchard.js?v=lane336';
 import {screenTravel} from './worldtree-screen-travel.js?v=passage359';
-import {relicBossView,relicTrialId,relicUseTool,forcedRelicTool,campaignDungeons} from './worldtree-relic-dungeons.js?v=vault360';
+import {RELIC_DUNGEONS,relicBossView,relicTrialId,relicUseTool,forcedRelicTool,campaignDungeons} from './worldtree-relic-dungeons.js?v=vault360';
 import {dashRecovery,REFINEMENTS} from './worldtree-treasure-growth.js?v=weave339';
 import {bossHitKind,bossContact,showSeals} from './worldtree-boss-feedback.js?v=weave339';
 import {meleeReady} from './worldtree-melee-links.js?v=duel390';
@@ -62,7 +63,7 @@ import {bossContactPosture} from './worldtree-contact-feedback.js?v=weave339';
 import {urosBossView} from './worldtree-uros.js?v=gather341';
 import {bossWhisperId,bossWhispers} from './worldtree-boss-whispers.js?v=weave339';
 import {fieldCues} from './worldtree-field-cues.js?v=polish373';
-import {bossSound,deviceSound,linkSound,acornSound,chainSound} from './worldtree-sound.js?v=weave339';
+import {duelRelease,bossSound,deviceSound,linkSound,acornSound,chainSound} from './worldtree-sound.js?v=weave339';
 import {bowMovesSlab} from './worldtree-cave.js?v=dungeons293';
 const $=id=>document.getElementById(id),cv=$('field'),book=$('book'),intro=$('intro');
 const dashCaption=$('thumbDash').querySelector('span');
@@ -79,8 +80,9 @@ const maps=mapBook($('atlas'),atlas,regionStamp);
 const tabs=[...book.querySelectorAll('[role=tab]')],held=new Map(),firing=new Set(),captured=new Set();
 let touchControls=null;
 const arrows={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
-let raw,sound=true,music=true,meleeAssist=true;
+let raw,sound=true,music=true,meleeAssist=true,holdLinks=true;
 try{meleeAssist=localStorage.getItem('worldtree-melee-assist')!=='off';}catch{}
+try{holdLinks=localStorage.getItem('worldtree-hold-links')!=='off';}catch{}
 try{raw=JSON.parse(localStorage.getItem(SAVE));sound=localStorage.getItem('worldtree-sfx')!=='off';const stored=localStorage.getItem('worldtree-music');music=stored===null?sound:stored==='on';}catch{}
 // Only the launcher's disposable practice sessions mount this button.
 const restartPractice=$('restartPractice'),practiceSeed=restartPractice&&JSON.stringify(raw);
@@ -313,7 +315,7 @@ let readingTime=0,paintedStory=-1,paintedArcher=null,fieldSize='';
 const storyLink=new URLSearchParams(location.search).get('story')==='opening';
 let memoryPage=storyLink&&s.intro>=PROLOGUE.length?0:null,returnToBook=false;
 const storyPage=()=>memoryPage??s.intro;
-let linkedLeaf=({pack:2,map:1,notes:0})[new URLSearchParams(location.search).get('book')];
+let linkedLeaf=({pack:2,map:1,notes:0,cast:4})[restartPractice?.dataset.book??new URLSearchParams(location.search).get('book')];
 // These launch directly into a practice page only when its disposable
 // store is already mounted. A query string cannot unlock a real campaign.
 const activityPage=()=>({watch:'startWatch',run:'openGauntlet',bag:'bagButton'})[restartPractice?.dataset.launch];
@@ -421,7 +423,12 @@ const pantry=pantryShop($('pantry'),{
  changed:(item,bought)=>{if(bought&&sound)combatSound(item==='wrap'?'chest':'coin');refresh();}
 });
 const playCues=fieldCues({combat:combatSound,boss:bossSound,device:deviceSound});
-const whispers=bossWhispers();let weaponStudyRequested=false;
+const whispers=bossWhispers((id,run)=>{
+ const page=RELIC_DUNGEONS[id];
+ // Only the actual combatant speaks. The bound archer still needs
+ // Mistletoe's distant voice. Her observations also remain in the book.
+ if(page&&id!=='staff'&&run.relicBoss?.hp&&!run.gauntlet)return page.boss+'　“'+page.greeting+'”';
+});let weaponStudyRequested=false;
 function recoveryRim(button,wait,duration){
  const value=String(Math.ceil(Math.min(1,Math.max(0,wait/duration))*32)/32);
  if(button.style.getPropertyValue('--wait')!==value)button.style.setProperty('--wait',value);
@@ -462,7 +469,8 @@ function refresh(){
  playCues(s,SCENES[s.scene].relicDungeon,sound);
  save();if(!ready)return;
  shownAttackHold=firing.size>0;
- practiceLinks.render(s,shownAttackHold);
+ const canHold=holdHere(),sustained=canHold&&shownAttackHold;
+ practiceLinks.render(s,shownAttackHold,canHold);
  // Mistletoe has the staff in hand before the player receives it.
  if((s.scene==='witch'||has(s,'staff'))&&!art.studies&&!weaponStudyRequested){
   weaponStudyRequested=true;
@@ -471,7 +479,7 @@ function refresh(){
   art.ensureStudies().then(loaded=>{if(loaded)fieldSize='';});
  }
  const weapon=primaryWeapon(s),tool=relicUseTool(s);
- const chain=art.chainCue=assistHere()&&chainTarget(s);
+ const chain=art.chainCue=assistHere()&&chainTarget(s,sustained);
  const iconKey=chain?chain.beat:weapon;
  if(iconKey!==shownPrimary&&art.treasures){
   shownPrimary=iconKey;
@@ -516,12 +524,12 @@ function refresh(){
  const result=practiceLinks.followup;
  // A held button still auto-attacks. Keep the lift prompt stable while
  // that swing recovers, without advertising a second hit during a volley.
- const lift=firing.size&&s.acorn?.chimed&&s.acorn.press==null&&!s.acorn.flight&&
+ const lift=!sustained&&firing.size&&s.acorn?.chimed&&s.acorn.press==null&&!s.acorn.flight&&
   (s.melee?.returnTap==null||s.melee.hit)&&s.buffer?.returnTap==null;
  const evadeLesson=practiceLinks.lesson?.cross&&s.acorn?.beat===1;
  const volley=result||(!nextHit&&!queuedHit&&(lift||!evadeLesson&&canBat(s))?
   lift?'떼기':!s.acorn.target?'줍기':s.acorn.beat===LAST_RETURN-1?'홈런':'튕겨':'');
- const paw=chain?(shownAttackHold?'떼기':chain.beat===1?'잇기':'끝타'):'';
+ const paw=chain?(shownAttackHold&&!sustained?'떼기':chain.beat===1?sustained?'연사':'잇기':'끝타'):'';
  const chase=volley||paw||(queuedHit&&!sliding?'예약':nextHit);
  const label=(volley||paw||combo||(answering?'반격':weapon==='sword'?'이프리트의 검 내려찍기':'지팡이 휘두르기'))+' · Z';
  set('thumbAttackHint',chase);
@@ -690,11 +698,13 @@ function refresh(){
  notices.show(s,fighting?'':text,paused||!!fighting||returning?.after<.11);
  speech.say(s,fighting?dialogue:text,paused,fighting&&!spoken&&voice?voice:{});
 }
+const cast=castBook($,art);
 const showControls=controlGuide($('keys'));
 function selectTab(i,focus=false){
  tabIndex=(i+tabs.length)%tabs.length;
  tabs.forEach((button,n)=>{const active=n===tabIndex;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;$(button.getAttribute('aria-controls')).hidden=!active;});
  if(tabIndex===1)maps.show();
+ if(!$('cast').hidden)cast.show(s,holdLinks&&meleeAssist,!!trial||!!restartPractice);
  if(!$('keys').hidden)showControls(document.body.dataset.inputDevice);
  if(tabs[tabIndex].getAttribute('aria-controls')==='pack'&&!art.studies){
   art.ensureStudies().then(loaded=>{if(loaded&&book.open&&!$('pack').hidden)illustrateTreasure($('study'),art,selectedItem);});
@@ -942,14 +952,27 @@ $('journal').onclick=journal;$('closeBook').onclick=()=>book.close();
 // The optional rehearsal is always playable, without changing the
 // player's campaign control setting.
 function assistHere(){return !held.size&&(meleeAssist||!!practiceLinks.lesson?.chain);}
+function holdHere(){
+ const lesson=practiceLinks.lesson;
+ return holdLinks&&assistHere()&&!!s.dungeons&&!s.watch&&!s.gauntlet&&!s.relicBoss?.hp&&!s.uros?.hp&&
+  (!lesson||lesson.chain||lesson.interrupt&&!lesson.cross);
+}
 function showAssist(){
  set('meleeAssist',meleeAssist?'방향 보조 켜짐':'방향 보조 꺼짐');
  $('meleeAssist').setAttribute('aria-pressed',String(meleeAssist));
+ set('holdLinks',holdLinks?'꾹 연사 켜짐':'꾹 연사 꺼짐');
+ $('holdLinks').setAttribute('aria-pressed',String(holdLinks));
+ set('holdHelp',!meleeAssist&&!practiceLinks.lesson?.chain?'방향 보조를 켜면 연사도 쓸 수 있어요.':
+  holdLinks?'공격을 꾹 누르면 적을 잡고 도토리를 쏴요. 손을 떼면 다음 발부터 멈춰요.':'꾹 누르면 평타만 나가요. 발바닥이 뜰 때 다시 눌러 파고들어요.');
 }
 showAssist();
 $('meleeAssist').onclick=()=>{
  meleeAssist=!meleeAssist;showAssist();
  try{localStorage.setItem('worldtree-melee-assist',meleeAssist?'on':'off');}catch{}
+};
+$('holdLinks').onclick=()=>{
+ holdLinks=!holdLinks;showAssist();
+ try{localStorage.setItem('worldtree-hold-links',holdLinks?'on':'off');}catch{}
 };
 $('hint').onclick=()=>{
  if(entry.field&&!bossWhisperId(s)){set('answer',winterReply(s));$('answer').hidden=false;$('hint').disabled=true;return;}
@@ -1124,7 +1147,8 @@ function pollPad(time){
   if(pressed(1))book.close();else if(pressed(4)||pressed(5))selectTab(tabIndex+(pressed(5)?1:-1),true);
   else if(f&&f!==padFace){
    const horizontal=f==='left'||f==='right',dir=f==='left'||f==='up'?-1:1;
-   if(horizontal&&$('gearList').contains(document.activeElement)){
+   if(horizontal&&!$('cast').hidden)cast.turn(dir);
+   else if(horizontal&&$('gearList').contains(document.activeElement)){
     const i=TREASURES.findIndex(t=>t.id===selectedItem);selectItem(TREASURES[(i+dir+6)%6].id,true);
    }else if(!horizontal||!maps.turnRoom(dir)&&!rehearsals.turn(dir)){
     moveBookFocus(dir);
@@ -1164,7 +1188,7 @@ function loop(now){
   const heldTime=Math.min(impactPause,elapsed);impactPause-=heldTime;
   const departure=travel.capture(s,elapsed-heldTime);
   if(s.watch)tick(s,(elapsed-heldTime)*watchTempo(s),null,!s.watch.result&&firing.size>0);
-  else tick(s,elapsed-heldTime,[...held.values()].at(-1),firing.size>0);
+  else tick(s,elapsed-heldTime,[...held.values()].at(-1),firing.size>0&&!practiceLinks.finished,holdHere());
   impactPause=Math.max(impactPause,contactPause(s.events,pausedContacts));
   // Don't carry a held direction through the throw and out the entrance.
   const recovery=s.events.findLast(e=>e.type==='recover'||e.type==='secretCaught');
@@ -1198,7 +1222,7 @@ function loop(now){
     else if(e.type==='staffSurface')slingSound(e.surface);
     else if(e.type==='grassBrush'&&e.sound)combatSound('foliage');
     else if(e.type==='dash')toolSound(5,true);
-    else if(e.type==='shot')slingSound('release');
+    else if(e.type==='shot'||e.type==='seedShot')slingSound('release');
     else if(e.type==='hookLand')ropeSound('catch');
     else if(e.type==='shakeTree')slingSound('wood');
     else if(e.type==='chime')ropeSound('chime');
@@ -1242,7 +1266,7 @@ function loop(now){
     else if(e.type==='relicCounter')combatSound(e.id==='crown'||e.id==='rope'?'shield':'boss');
     else if(e.type==='relicDeflect')combatSound('armor');
     else if(e.type==='relicTied')ropeSound('knot');
-    else if(e.type==='relicRelease')combatSound(e.id==='sword'||e.id==='rope'||e.id==='shroud'?'swing':'vault');
+    else if(e.type==='relicRelease')duelRelease(e.id,e.attack);
     else if(e.type==='urosShield')combatSound('armor');
     else if(e.type==='urosDown'||e.type==='coolArch')rootSound(e.type);
     else if(['stitch','hem','snag','spotted','watchWarn','veil'].includes(e.type))clothSound(e.type,e.index);

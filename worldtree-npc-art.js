@@ -1,3 +1,4 @@
+import {apostles} from './worldtree-apostle-data.js?v=cast396';
 import {nativeName} from './worldtree-native-cast.js?v=cast382';
 import {expandedCast,highResolutionCast} from './worldtree-cast-sheet.js?v=cast381';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
@@ -74,9 +75,12 @@ export function conversationCel(art,name,clock){
  // Let each speaker finish the gesture before closing the eyes. Do not
  // index the extra half-poses from the later eight-column sheets.
  if(nativeName(name==='erpin'?art.queenHome:art.npcs??art.winterVoice)){
+  const mood=apostles[name]?.personality;
+  const delay=mood==='depressed'?.27:mood==='innocent'&&name!=='erpin'?.08:0;
   const hold=greetingHold[name]??.83;
-  if(age<hold)return 2;
-  const beat=(age-hold)%(rhythms[name]?.period??5);
+  if(age<delay)return mood==='depressed'&&age<.15?1:0;
+  if(age<hold+delay)return 2;
+  const beat=(age-hold-delay)%(rhythms[name]?.period??5);
   return beat>=.27&&beat<.43?1:0;
  }
  const extra=art.actorQuiet===false;

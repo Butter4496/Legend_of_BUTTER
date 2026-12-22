@@ -119,8 +119,8 @@ export function visitSpirit(s,who,receive,notify){
   s.hp=maxHealth(s);s.revision++;
   const first=!s.water.spring;
   if(first||!s.owned.includes('sword'))partMist(s);
-  if(first)notify(s,'나이아　“히히, 이프리트를 찾는 거야? 저 바위굴의 가비아한테 물어봐. 안개는 내가 걷어 줄게~” 체력이 찼다.');
-  else notify(s,s.owned.includes('sword')?'나이아　“어라~ 벌써 돌아왔네? 물 한 모금 하고 가. 이번엔 안 놀릴 테니까, 히히.” 시원한 호숫물로 체력을 회복했다.':'나이아　“가비아는 아직 저 바위굴에 있을걸? 잠깐, 물부터 마시고 가~ 장난 안 칠게!” 시원한 호숫물로 체력을 회복했다.');
+  if(first)notify(s,'나이아　“두 손 모아 봐. 한 모금은 버터 거, 나머지는 안개 걷을 거야! 이프리트는 저 바위굴의 가비아한테 물어봐.” 체력이 찼다.');
+  else notify(s,s.owned.includes('sword')?'나이아　“검까지 데워 왔네? 발부터 담가 봐. 간질간질하지?” 시원한 호숫물로 체력을 회복했다.':'나이아　“물방울 따라가 봐. 가비아가 있는 바위굴까지 통통, 통!” 시원한 호숫물로 체력을 회복했다.');
  }else if(!s.owned.includes('sword'))receive(s,'sword');
- else notify(s,'이프리트　“하핫! 검은 손에 좀 익었나? 그, 그래도 다치지는 말고!”');
+ else notify(s,'이프리트　“어이, 검끝에 아직 불씨가 살아 있네! 한 판 더… 어어, 머리카락 탄다!”');
 }

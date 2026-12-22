@@ -49,14 +49,15 @@ export function bossWhisper(s,detail=false){
 }
 // One entrance line per visited arena in this UI session. Retries, new phases
 // and tool changes do not chatter. This record never enters the campaign save.
-export function bossWhispers(){
+export function bossWhispers(greeting=null){
  let state,seen=new Set(),current=null;
  return (s,paused=false)=>{
   if(state!==s){state=s;seen=new Set();current=null;}
   const id=bossWhisperId(s);if(!id){current=null;return null;}
   if(!paused&&!seen.has(s.scene)){
-   seen.add(s.scene);current={scene:s.scene,notice:'winter-boss:'+s.scene,
-    text:'겨우살이　“'+bossWhisper(s)+'”',duration:6,until:s.clock+6};
+   const line=greeting?.(id,s),duration=line?3.65:6;
+   seen.add(s.scene);current={scene:s.scene,notice:(line?'arena:':'winter-boss:')+s.scene,
+    text:line??'겨우살이　“'+bossWhisper(s)+'”',duration,until:s.clock+duration};
   }
   return current?.scene===s.scene&&s.clock<current.until?current:null;
  };

@@ -1,0 +1,84 @@
+/* A page of Butter's notebook. Keep the tabs and the save line fixed. */
+#book nav [aria-controls=notes]{flex-grow:1.28}
+#book nav button[role=tab]{white-space:nowrap;padding-inline:4px}
+#cast{
+ --ink:#865241;--wash:#f6d89d;--page-ink:#5a4042;
+ container-type:inline-size;
+}
+#cast[data-temper=innocent]{--ink:#487260;--wash:#cbe4bd}
+#cast[data-temper=depressed]{--ink:#58577b;--wash:#dad9ef}
+#cast[data-temper=mad]{--ink:#9b4a50;--wash:#f5c5af}
+#cast[data-temper=resonance]{--ink:#456579;--wash:#bcdedc}
+#cast[data-temper=guide]{--ink:#59683f;--wash:#dae8ba}
+#cast .castRow{display:flex;align-items:center;gap:5px;margin:3px 0 12px}
+#book #cast .castRow>button{
+ display:grid;place-content:center;font:700 27px/1 system-ui;color:#715149;
+ border:1px solid #cfaf84;background:#f8e9cd;min-height:44px;padding:0;flex:0 0 36px
+}
+#castNames{position:relative;flex:1 1 0;display:flex;gap:5px;overflow:auto;scrollbar-width:none;
+ padding:4px;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+#castNames::-webkit-scrollbar{display:none}
+#book #castNames button{
+ display:grid;place-items:center;border:1px solid #cfaf84;border-radius:50%;
+ min-height:0;flex:0 0 49px;height:49px;padding:0;overflow:hidden;
+ background:#f8e8c8;color:var(--ink);box-shadow:inset 0 -3px #cb90631f;
+}
+#book #castNames button[aria-pressed=true]{
+ background:var(--wash);border-color:#fffbdf;box-shadow:0 0 0 2px var(--ink);
+}
+#book #castNames button:focus-visible{outline:2px dashed #422b35;outline-offset:2px}
+#castNames button span{display:grid;place-content:center;height:100%;width:100%}
+#cast canvas{display:block;width:100%;height:auto;max-width:100%}
+#castPaper{
+ display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px 18px;
+ border:1px solid #d7b78f;border-radius:18px 10px 16px 11px;padding:17px 19px 16px;
+ background:linear-gradient(120deg,#fffae8,#fff4d8);
+ color:var(--page-ink);box-shadow:inset 0 0 0 3px #fffbee,0 2px #a47e5826
+}
+#castPortrait{
+ display:grid;place-items:center;width:110px;aspect-ratio:1;border-radius:50%;
+ font-size:30px;color:var(--ink);
+ background:radial-gradient(ellipse at 40% 38%,#fffaee,var(--wash) 67%,#fff2cf 68%);
+ box-shadow:0 0 0 1px #d8b781,inset 0 0 0 4px #fffbeb;overflow:hidden
+}
+#castPortrait canvas{width:94%}
+#castPaper header{display:flex;align-items:flex-start;flex-direction:column;gap:4px}
+#book #castName{margin:0;line-height:1.12;color:var(--page-ink);font-size:26px}
+#castNature{color:var(--ink);font-size:16px}
+#castRole{background:var(--wash);color:var(--page-ink);padding:3px 10px;border-radius:8px;font-size:14px}
+#cast .castStory{grid-column:1/-1;border-top:1px dashed #cfac78;padding-top:10px;word-break:keep-all;overflow-wrap:anywhere}
+#book #castTopic{color:var(--ink);margin:0 0 3px;font-size:17px}
+#book #castMemory{font-size:16px;line-height:1.58;color:#5c4245;margin:0}
+@container (max-width:365px){
+ #castPaper{padding:12px 10px;gap:10px}
+ #castPortrait{width:clamp(70px,26cqw,94px)}
+ #book #castName{font-size:22px}
+ #castRole{font-size:13px;padding:3px 7px}
+ #castNature{font-size:14px}
+}
+@media(max-width:410px){
+ #book nav button[role=tab]{padding-inline:2px;font-size:14px}
+}
+@media(max-height:520px){
+ #cast .castRow{margin:0 0 5px}
+ #book #castNames button{height:44px;flex-basis:44px}
+ #castPaper{padding:8px 12px;gap:7px 12px}
+ #book #castName{font-size:21px}
+ #castNature,#castRole{font-size:13px}
+ #castPortrait{width:69px}
+ #book #castMemory{font-size:14px;line-height:1.44}
+ #book #castTopic{font-size:15px}
+ @container (min-width:411px){
+  #castPaper{grid-template-columns:70px 116px 1fr;gap:8px}
+  #cast .castStory{grid-column:auto;padding:2px 0 2px 10px;border:0;border-left:1px dashed #cfac78}
+  #castRole{font-size:12px;padding-inline:5px}
+ }
+}
+@media(max-height:365px) and (min-width:460px){
+ #book:has(#cast:not([hidden])){padding-block:6px;max-height:calc(100dvh - 8px)}
+ #book:has(#cast:not([hidden])) .bookhead{padding:0 0 2px;min-height:42px;margin:0}
+ #book:has(#cast:not([hidden])) nav{position:static;margin-bottom:0;padding-block:3px}
+ #book:has(#cast:not([hidden])) .castRow{margin-bottom:1px}
+ #cast .castStory{overflow-wrap:anywhere;word-break:normal}
+ #book #castMemory{line-height:1.32}
+}

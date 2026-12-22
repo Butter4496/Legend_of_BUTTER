@@ -1,3 +1,4 @@
+import {duelApostle} from './worldtree-apostles.js?v=cast396';
 import {advanceTrial,restoreTrials,shapeTrial,trialAction,trialHint,trialJump,trialPrompt,trialSolid} from './worldtree-relic-trials.js?v=flow331';
 import {activeDevice,bars,relayDevice,relayOpen} from './worldtree-relic-relay.js?v=var330';
 import {authorRelicLayout,relicCrownPulse} from './worldtree-relic-layout.js?v=stairs361';
@@ -15,34 +16,34 @@ export const RELIC_DUNGEONS = {
   greeting:'어머, 벌써 여기까지 왔니? 나랑 조금만 더 놀다 가렴.'
  },
  bow: {
-  title:'묻힌 집의 시계실', boss:'네티', trial:'발굴 장비 시험', sheet:'relicCast', source:['netiStore','bowShelf'], color:'#c49256',
+  title:'묻힌 집의 시계실', boss:duelApostle('bow').name, trial:'발굴 장비 시험', sheet:'relicCast', source:['netiStore','bowShelf'], color:'#c49256',
   lanes:[[6,10,10,10],[18,8,14,8]], wind:'선로에서 옆으로 피하기', striking:'전류 통과',
   hint:BOSS_WHISPERS.bow[0],
-  greeting:'내가 조립한 장비들이야! 끝까지 멈추지 말고 따라와 봐!'
+  greeting:'저 전선은 내가 지킨다! 버터, 정면으로 와 봐!'
  },
  sword: {
-  title:'불씨 제련소', boss:'이프리트', trial:'불씨 대련', sheet:'duelNpcs', source:['hearth','ifrit'], color:'#ba6951',
+  title:'불씨 제련소', boss:duelApostle('sword').name, trial:'불씨 대련', sheet:'duelNpcs', source:['hearth','ifrit'], color:'#ba6951',
   lanes:[[8,11,8,8],[16,7,16,10]], wind:'불길 밖으로 피하기', striking:'불길이 번진다',
   hint:BOSS_WHISPERS.sword[0],
-  greeting:'하핫! 오늘은 기운이 넘치는데? 어서 덤벼봐!'
+  greeting:'검이 식기 전에… 하핫! 내가 먼저 간다!'
  },
  rope: {
-  title:'매달린 왕궁', boss:'벨리타', trial:'종추 매듭 시험', sheet:'duelNpcs', source:['witchCourt','belita'], color:'#a27367',
+  title:'매달린 왕궁', boss:duelApostle('rope').name, trial:'종추 매듭 시험', sheet:'duelNpcs', source:['witchCourt','belita'], color:'#a27367',
   lanes:[[6,10,9,10],[18,9,15,9]], wind:'종추가 지나갈 줄', striking:'종추가 휩쓴다',
   hint:BOSS_WHISPERS.rope[0],
-  greeting:'여기까지 용케 왔구나. 자, 네 각오를 보여주겠느냐?'
+  greeting:'내 손끝을 봐라. 저 종추도 춤추게 해 주마.'
  },
  shroud: {
-  title:'안개 종묘', boss:'셰이디', trial:'그림자 추격전', sheet:'relicCast', source:['loomhouse','veroo'], color:'#659b91',
+  title:'안개 종묘', boss:duelApostle('shroud').name, trial:'그림자 추격전', sheet:'relicCast', source:['loomhouse','veroo'], color:'#659b91',
   lanes:[[7,11,7,8],[17,7,17,10]], wind:'마지막 발자국을 노림', striking:'그림자 사슬 베기',
   hint:BOSS_WHISPERS.shroud[0],
-  greeting:'숨바꼭질? 좋아. 먼저 술래를 맡아줄게.'
+  greeting:'꽁꽁 숨어라~ 꼬리 그림자 다 보인다!'
  },
  crown: {
-  title:'빛이 잠긴 회랑', boss:'에르핀', trial:'왕관 빛 겨루기', sheet:'duelQueen', source:['throneHall','royalErpin'], color:'#caaa57',
+  title:'빛이 잠긴 회랑', boss:duelApostle('crown').name, trial:'왕관 빛 겨루기', sheet:'duelQueen', source:['throneHall','royalErpin'], color:'#caaa57',
   lanes:[[6,11,6,7],[18,7,18,11]], wind:'마력탄 준비', striking:'마력탄이 날아온다',
   hint:BOSS_WHISPERS.crown[0],
-  greeting:'좋아! 버터가 이기면 간식 한 입 양보해 줄게! 딱 한 입만이야!'
+  greeting:'꿀처럼 반짝이는 게 네 몫이야! 어어, 또 나간다!'
  }
 };
 // Keep the old room definitions for reading historical data, but never
