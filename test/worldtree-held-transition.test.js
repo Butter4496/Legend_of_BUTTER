@@ -36,6 +36,22 @@ function fixture(t,retarget=false){
 }
 function pressBoth(f){f.pad.emit('pointerdown',1,94,50);f.thumb.emit('pointerdown',2,282,132,f.attack);}
 
+test('the last pad sample can finish a corner or a flick, never an inward release or cancellation',t=>{
+ const f=fixture(t,true);
+ function stroke(id,x,y,dx,dy,type='pointerup'){
+  f.pad.emit('pointerdown',id,x,y);
+  f.surface.emit(type,id,x+dx,y+dy);
+  assert.equal(f.held.size,0);
+  return f.events.filter(e=>e[0]==='direction'&&e[1]===id).map(e=>e[2]);
+ }
+ assert.deepEqual(stroke(1,85,50,0,20),['right','down']);
+ assert.deepEqual(stroke(2,85,50,-32,11),['right']);
+ assert.deepEqual(stroke(3,85,50,0,20,'pointercancel'),['right']);
+ assert.deepEqual(stroke(4,50,50,-16,0),['left']);
+ assert.deepEqual(stroke(5,50,50,0,-10),[]);
+ assert.deepEqual(stroke(6,50,50,0,-16,'pointercancel'),[]);
+});
+
 test('a downward stroke keeps the left thumb walking and cannot open the drawer on a slow phone',async t=>{
  const f=fixture(t,true);
  f.pad.emit('pointerdown',1,94,50);

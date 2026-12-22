@@ -45,8 +45,28 @@ export function steerStick(stick,x,y,time=0){
  // Pulling the thumb straight back must not introduce a reverse step on
  // the original side of the pad. Keep a little weight on the active axis.
  const axis=(v,pivot)=>Math.sign(v)*Math.min(Math.abs(v),Math.max(reach/2,Math.abs(v)-Math.sign(v)*pivot));
+ // Track the pivot around a bend even when the browser combines several
+ // moves into one. Only report the final heading. Leave the path back to
+ // neutral, the initial press and a straight reversal alone.
+ const fromX=stick.dragX??dx,fromY=stick.dragY??dy,prior=Math.hypot(fromX,fromY);
+ stick.dragX=dx;stick.dragY=dy;
+ if(stick.face&&!returning&&prior>=reach&&Math.hypot(dx,dy)>=prior&&fromX*dx+fromY*dy>0){
+  const count=Math.min(16,Math.ceil(Math.hypot(dx-fromX,dy-fromY)*12/reach));
+  for(let i=1;i<count;i++){
+   const u=fromX+(dx-fromX)*i/count,v=fromY+(dy-fromY)*i/count;
+   const a=axis(u,stick.pivotX),b=axis(v,stick.pivotY),k=Math.min(1,reach/Math.hypot(a,b));
+   stick.pivotX=u-a*k;stick.pivotY=v-b*k;
+  }
+ }
  const a=axis(dx,stick.pivotX),b=axis(dy,stick.pivotY);
- const face=directionOf(a,b,size,stick.face);
+ let face=directionOf(a,b,size,stick.face);
+ // After turning, the original axis can be much longer than the new
+ // one. Keep the heading while both ease inwards towards the centre.
+ if(returning&&face&&stick.face&&face!==stick.face){
+  const vertical=stick.face==='up'||stick.face==='down';
+  const inward=Math.abs(dx)<=Math.abs(fromX)&&Math.abs(dy)<=Math.abs(fromY);
+  if(inward&&(vertical?dx!==fromX:dy!==fromY)&&dx*fromX>=0&&dy*fromY>=0)face=stick.face;
+ }
  const scale=face?Math.min(1,reach/Math.hypot(a,b)):0;
  if(returning&&!face&&distance<deadZone(size,true))stick.restedAt??=time;
  else stick.restedAt=null;
@@ -72,6 +92,7 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
   }
  }
  function steer(e){
+  stick.lastX=e.clientX;stick.lastY=e.clientY;
   const {face:next,x,y}=steerStick(stick,e.clientX,e.clientY,e.timeStamp);
   pad.style.setProperty('--stick-x',x+'px');
   pad.style.setProperty('--stick-y',y+'px');
@@ -188,6 +209,12 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
  });
  for(const el of new Set([padTrack,thumbTrack])){
   el.addEventListener('pointerup',e=>{
+   // A corner can arrive with the lift on a busy screen. Require a
+   // deliberate flick from rest and leave inward releases alone.
+   if(e.pointerId===mover&&Math.hypot(e.clientX-stick.cx,e.clientY-stick.cy)>=stick.peak){
+    const gap=Math.hypot(e.clientX-stick.lastX,e.clientY-stick.lastY);
+    if(gap>(face?3:stick.size*.12)&&gap<=stick.size)steer(e);
+   }
    // A lift must not repeat a dodge or tool on the way to Attack.
    const here=actions.get(e.pointerId);
    if(here?.swapped)throughUse(e,here);

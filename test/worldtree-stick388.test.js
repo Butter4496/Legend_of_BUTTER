@@ -38,6 +38,30 @@ test('an extended stick turns with the same travel on either side of the pad',()
  }
 });
 
+test('a short corner survives batched samples in either hand, easing back never adds a turn',()=>{
+ for(const size of [96,144,192])for(const sizeFactor of [.34,.5,1.1])for(const samples of [1,2,4,8]){
+  for(const vertical of [false,true])for(const across of [-1,1])for(const along of [-1,1])for(const offset of [-.1,0,.1]){
+   const xy=(a,b)=>vertical?[size*(b+offset)*across,size*a*along]:[size*a*along,size*(b+offset)*across];
+   const horizontal=sign=>sign<0?'left':'right',upright=sign=>sign<0?'up':'down';
+   const first=(vertical?upright:horizontal)(along),second=(vertical?horizontal:upright)(across);
+   const s=startStick({left:-size/2,top:-size/2,width:size,height:size},...xy(0,0));
+   const move=(x,y)=>steerStick(s,...xy(x,y)).face;
+   assert.equal(move(0,0),null);
+   assert.equal(move(sizeFactor,0),first);
+   // 28 CSS pixels on the phone pad. Both axes remain displaced.
+   const bend=28/144;
+   for(let i=1;i<=samples;i++)move(sizeFactor,bend*i/samples);
+   assert.equal(s.face,second);
+   for(let i=5;i>=0;i--){
+    const face=move(sizeFactor*i/6,bend*i/6);
+    assert.ok(face===second||!face);
+   }
+   assert.equal(s.face,null);
+   assert.equal(move(-.23,0),(vertical?upright:horizontal)(-along));
+  }
+ }
+});
+
 test('a straight outward drag and return cannot produce an extra side or reverse step',()=>{
  for(let angle=0;angle<360;angle++){
   const move=press(),x=Math.cos(Math.PI*angle/180),y=Math.sin(Math.PI*angle/180);
