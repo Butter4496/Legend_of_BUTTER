@@ -226,7 +226,7 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
     // Never repeat a dash that already opened the stroke.
     const target=command(last);
     const dash=(outbound||pending)&&!here.dashed&&target==='dash';
-    if(target==='attack'||outbound&&(target==='dodge'||target==='use')||dash)
+    if(target==='attack'||outbound&&(target==='dodge'||target==='use'||target==='shoot')||dash)
      change(e.pointerId,last,e);
    }
    end(e.pointerId);

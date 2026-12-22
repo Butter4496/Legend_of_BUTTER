@@ -59,8 +59,14 @@ export function slideTarget(contact,x,y,lift=false){
   const d=layout.targets.find(t=>t.button.dataset.command==='dodge');
   if(d&&!d.button.hidden&&!d.button.disabled&&(!next||next===button||next===d.button)){
    const gap=Math.hypot(d.x-x,d.y-y);
+   // A thumb arcing left towards Sling often skirts Dodge. The last
+   // segment can widen that aim only outside Dodge and off its centre.
+   const vx=x-(contact.lastX??x),vy=y-(contact.lastY??y);
+   const curvingLeft=gap>d.radius-4&&!aims(d,d.radius/2)&&vx<-2&&vy<0&&
+    vx*dy-vy*dx>.02*length*Math.hypot(vx,vy);
    const past=layout.targets.some(t=>!t.button.hidden&&
-    (t.button.dataset.command==='shoot'||t.button.dataset.command==='use')&&aims(t,t.radius*.75));
+    (t.button.dataset.command==='shoot'&&aims(t,t.radius*(curvingLeft?1.1:.75))||
+     t.button.dataset.command==='use'&&aims(t,t.radius*.75)));
    if(past){
     if(next===d.button&&gap>d.radius/2&&!lift)return button;
    }else if(moved&&length>=37&&dy<=-24&&gap<=d.radius+34&&aims(d,d.radius-4))return d.button;

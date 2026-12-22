@@ -14,7 +14,7 @@ function buttons(){
  return {list,rect,attack,dodge,shoot,use,dash};
 }
 function stroke(tray=false){
- const {list,rect,dodge,use,dash}=buttons(),events=[];
+ const {list,rect,dodge,use,dash,shoot}=buttons(),events=[];
  const pad=Object.assign(new EventTarget(),{dataset:{}});
  const thumb=Object.assign(new EventTarget(),{
   querySelectorAll:()=>list,getBoundingClientRect:()=>rect,setPointerCapture(){}
@@ -26,8 +26,37 @@ function stroke(tray=false){
  function send(type,x,y){
   thumb.dispatchEvent(Object.assign(new Event('pointer'+type),{pointerId:1,pointerType:'touch',button:0,clientX:x,clientY:y}));
  }
- return {send,dodge,use,dash,events};
+ return {send,dodge,use,dash,shoot,events};
 }
+
+test('a rising arc to Sling clears the Dodge rim and fires once even on a lift-only sample',()=>{
+ for(const points of [
+  [[0,0]],
+  [[0,0],[-14,-15],[-28,-28],[-43,-41],[-60,-51],[-78,-60],[-96,-68]],
+  [[-5,-11],[-18,-25],[-31,-37],[-45,-48],[-61,-56],[-78,-63],[-96,-68]]
+ ]){
+  const {send,events}=stroke();
+  send('down',...points[0]);
+  for(const p of points.slice(1))send('move',...p);
+  send('up',-96,-68);
+  assert.deepEqual(events,['attack','shoot']);
+ }
+ for(const kind of ['cancel','hidden','disabled']){
+  const {send,events,shoot}=stroke();
+  send('down',0,0);
+  if(kind!=='cancel')shoot[kind]=true;
+  send(kind==='cancel'?'cancel':'up',-96,-68);
+  assert.deepEqual(events,['attack']);
+ }
+});
+
+test('a short curve through the middle of Dodge still slips before the lift',()=>{
+ const {send,events}=stroke();
+ send('down',0,0);send('move',-8,-17);send('move',-23,-36);
+ assert.deepEqual(events,['attack','dodge']);
+ send('up',-23,-36);
+ assert.deepEqual(events,['attack','dodge']);
+});
 
 test('short lateral strokes dash and return to attack even when only the lift reaches the gap',()=>{
  for(const n of [0,1,3,7,12])for(const span of [43,88]){
