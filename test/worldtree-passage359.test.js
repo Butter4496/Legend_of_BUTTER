@@ -43,6 +43,7 @@ for(const delayed of [false,true])test(delayed?
  assert.equal(s.scene,'relic-bow-hall');assert.deepEqual(s.p,{x:17,y:12});
  const saved=progress(s);
  travel.depart(snapshot,s);
+ assert.equal(travel.arriving,false);
  if(delayed){
   travel.frame(0);
   assert.equal(stage.dataset.screenTravel,'loading');
@@ -50,8 +51,19 @@ for(const delayed of [false,true])test(delayed?
   travel.frame(.05);
  }else travel.arrive(s);
  assert.equal(stage.dataset.screenTravel,'passage-up');
- for(let i=0;i<8;i++)travel.frame(.1);
+ const cutoff=[];
+ while(travel.active&&cutoff.length<8){
+  travel.frame(.1);
+  if(travel.arriving){
+   assert.equal(travel.inward('down'),false,'do not bounce down the same stair');
+   assert.equal(travel.inward('up'),true);
+  }
+  cutoff.push(travel.arriving);
+ }
+ // .44 s passage; even a slow display must show its dark midpoint.
+ assert.deepEqual(cutoff,delayed?[false,false,true,true,false]:[false,false,false,true,true,false]);
  assert.ok(frames.includes(1));assert.equal(travel.active,false);
+ assert.equal(travel.arriving,false);
  assert.deepEqual(new Set(actors.map(([scene])=>scene)),new Set(['relic-bow-east','relic-bow-hall']));
  assert.ok(surfaces.every(c=>!c.width&&!c.height));assert.deepEqual(progress(s),saved);
 });

@@ -342,9 +342,9 @@ const describeControl=(element,text)=>{
  if(element.getAttribute('aria-label')!==text)element.setAttribute('aria-label',text);
 };
 const inputDevice=kind=>{if(document.body.dataset.inputDevice!==kind)document.body.dataset.inputDevice=kind;};
-// In the marsh the save is already on the far bank while the camera is
-// still travelling. A fresh tap shortens the toss. Launch the actual
-// step and action together at the feet, never from an invisible square.
+// The save is already on the far bank or through the door while the
+// camera is still travelling. Launch the step and action together at
+// the feet, never from an invisible square.
 let landingInput=null;
 function returningToBank(){
  if(!(s.clock-s.spottedAt<.75))return;
@@ -359,7 +359,7 @@ function onLanding(request){
  return true;
 }
 function playLanding(){
- if(!landingInput||returningToBank())return;
+ if(!landingInput||travel.active||returningToBank())return;
  const {step,action}=landingInput;landingInput=null;
  if(step)pressDirection(s,step.face,step.id);
  if(action&&action.tool===s.equipped)act(action.command,action.press);
@@ -989,7 +989,10 @@ function begin(id,face){
  held.delete(id);held.set(id,face);
  if(!ready)return;
  if(s.watch)turnWatch(s,face);
- else if(!travel.active&&s.clock>=s.recoveryUntil&&previous!==face&&!onLanding({step:{face,id}}))pressDirection(s,face,id);
+ else if(s.clock>=s.recoveryUntil&&previous!==face){
+  if(travel.arriving)landingInput={...landingInput,step:travel.inward(face)?{face,id}:null};
+  else if(!travel.active&&!onLanding({step:{face,id}}))pressDirection(s,face,id);
+ }
  refresh();
 }
 function beginAttack(id){
@@ -1250,10 +1253,16 @@ let impactPause=0;const pausedContacts=new WeakSet();
 function loop(now){
  const elapsed=last?Math.min(.1,(now-last)/1000):0;last=now;pollPad(now);
  if(!ready){requestAnimationFrame(loop);return;}
- if(!document.hasFocus()&&(held.size||firing.size))clear();
+ if(!document.hasFocus()&&(held.size||firing.size||landingInput))clear();
  const travelWasActive=travel.active;
  const fieldActive=!document.hidden&&document.hasFocus()&&!intro.open&&!book.open&&!quick.isOpen()&&!pantry.isOpen();
- if(travelWasActive)travel.frame(fieldActive?elapsed:0,trial);
+ if(travelWasActive){
+  const arriving=fieldActive&&travel.arriving;
+  if(!travel.frame(fieldActive?elapsed:0,trial)){
+   if(arriving)playLanding();
+   else landingInput=null;
+  }
+ }
  // A release while reading a frozen return changes the prompt, not
  // the clock. Waiting for another tick would leave 떼기 on screen.
  if(fieldActive&&practiceLinks.waiting&&(practiceLinks.lesson?.interrupt||practiceLinks.lesson?.chain)&&shownAttackHold!==!!firing.size)refresh();

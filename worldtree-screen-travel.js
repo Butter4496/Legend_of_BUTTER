@@ -1,4 +1,5 @@
-import {DIRECTIONS} from './worldtree-world.js?v=relic23';
+import {DIRECTIONS,shift} from './worldtree-world.js?v=relic23';
+import {roadVergeAt} from './worldtree-passages.js?v=lane336';
 
 export const TRAVEL_BUDGET=16*1024*1024;
 export function departureSnapshot(s,map,seconds=0,force=false){
@@ -102,6 +103,20 @@ export function screenTravel(canvas,renderer,{scene,point,quiet=()=>false}){
  }
  return {
   get active(){return !!trip;},
+  // Only the visible end of a decoded crossing accepts a short tap.
+  // Never turn an old contact from the previous room into a fresh step.
+  get arriving(){
+   return !!trip?.ready&&trip.amount>.5&&trip.seconds+.15>=trip.duration&&
+    trip.w===canvas.clientWidth&&trip.h===canvas.clientHeight;
+  },
+  inward(face){
+   // A tap just before landing must not bounce straight into a second
+   // transition. A physical hold can still take that exit as usual.
+   const map=scene(trip.to.scene),p=trip.to.p,next=shift(p,...DIRECTIONS[face]);
+   const door=q=>map.exits.find(e=>e.x===q.x&&e.y===q.y)??roadVergeAt(map,q);
+   const out=door(next);
+   return door(p)?.face!==face&&!out?.groundEntry&&out?.face!==face;
+  },
   capture(s,seconds=0,force=false){
    const state=departureSnapshot(s,scene(s.scene),seconds,force),view=renderer()?.view;
    return state&&view?{state,view:{...view},point:point(s)}:null;
