@@ -4,6 +4,8 @@ import {game,use,tick,dodgeTell,progress,loadCampaign} from '../worldtree-journe
 import {SCENES} from '../worldtree-journey-world.js';
 import {relicAttackPlan} from '../worldtree-relic-attack-plan.js';
 import {dodgeState,dodge} from '../worldtree-dodge.js';
+import {relicDuelAir} from '../worldtree-relic-duel-effects.js';
+import {recordingCanvas} from '../tools/worldtree-vigor-fixtures.mjs';
 
 const start={v:1,scene:'relic-crown-boss',intro:3,owned:['staff','bow','sword','rope','shroud','crown'],
  equipped:'crown',p:{x:12,y:9},face:'up'};
@@ -77,5 +79,25 @@ test('the fan can be dodged but a raised crown remains steady outside a live pin
   assert.ok(room.focus);
   assert.equal(dodge(room),false);
   assert.ok(room.focus);
+ }
+});
+
+test('only a pending pink follow gets a second warning once the central gold shot turns',()=>{
+ for(const hp of [5,2])for(const last of [true,false])for(const dt of [1/60,.05,.1]){
+  const s=volley(dt,hp),b=s.relicBoss;
+  if(last)b.duel.returns=b.duel.level-1;
+  let signals=0;
+  while(s.clock<.96){
+   tick(s,dt);
+   const {context,calls}=recordingCanvas();
+   relicDuelAir(context,s,null,true);
+   // The rounded warning bud, clear of the shot and the caster's head.
+   const shown=calls.some(([op,x,y])=>op==='translate'&&x>120&&y<(b.p.y+.88)*32-75);
+   const incoming=b.shots.some(q=>q.gold&&!q.turned);
+   assert.equal(shown,!!b.followShot&&!last&&!incoming);
+   if(shown)signals++;
+  }
+  assert.equal(signals>0,!last);
+  assert.equal(b.phase==='stun',last);
  }
 });

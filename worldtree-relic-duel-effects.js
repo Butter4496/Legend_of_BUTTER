@@ -261,6 +261,15 @@ function burst(c,e,age,quiet){
 export function relicDuelAir(c,s,room,quiet,art,hero=s.p,tile=32){
  const b=s.relicBoss;if(!b)return;
  if(b.hp&&b.phase==='wind')chargeBud(c,b.p,b.until-s.clock,quiet,false,b,hero,tile);
+ else if(b.hp&&b.followShot){
+  // Gold takes priority until it turns. On the last return the pending
+  // shot can still be cancelled, so do not flash a false second warning.
+  const last=b.duel.returns+1>=b.duel.level;
+  if(!b.shots.some(q=>q.gold&&!q.gone&&(!q.turned||last))){
+   const pink={id:b.id,face:b.face,attack:'fan'};
+   chargeBud(c,relicBossPosition(s),b.followShot.at-s.clock,quiet,false,pink,hero,tile);
+  }
+ }
  relicChargeAir(c,s,b,quiet);
  for(const e of s.events){
   const age=s.clock-e.t;
