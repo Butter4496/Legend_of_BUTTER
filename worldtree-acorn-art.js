@@ -1,3 +1,7 @@
+import {actionStroke} from './worldtree-action-motion.js?v=foot386';
+import {BUTTER_WORLD_SIZE,NATIVE_BUTTER} from './worldtree-actor-density.js?v=focus187';
+import {HERO_PLANT} from './worldtree-hero-ground.js?v=ground205';
+import {STAFF} from './worldtree-strikes.js?v=gale327';
 import {canBat,catchAt,sweetSpot,LAST_RETURN,SWEET} from './worldtree-acorn.js?v=rally393';
 import {blossom,tints} from './worldtree-rally-flower.js?v=cup394';
 import {drawMonsterFrame} from './worldtree-monster-frame.js?v=bounce356';
@@ -56,8 +60,18 @@ function stroke(c,x,y,a,b,r,pal){
  c.beginPath();c.moveTo(d*.35,0);c.lineTo(d,-r*.24);wash(c,pal[2],pal[2],1.32);
  c.restore();
 }
-function outbound(c,f,t,beat,quiet,crisp,look){
- let [ax,ay]=f.cross?shoulder(f.origin,f.cross):point(f.from);
+// Use the registered weapon end at contact, independent of the first
+// displayed frame or a later change of direction during the flight.
+function batPoint(at,face,weapon,sequence,tool){
+ const {tip}=actionStroke({face,weapon,start:0,sequence},STAFF.wind,tool);
+ const {center,foot,unit}=NATIVE_BUTTER,scale=BUTTER_WORLD_SIZE/unit;
+ return [(at.x+.5)*32+(tip.x-center)*scale,(at.y+.88)*32+HERO_PLANT+(tip.y-foot)*scale];
+}
+const launched=r=>batPoint(r.at,r.face,r.weapon,r,r.tool);
+const clearFace=(p,x,y)=>Math.hypot(x-(p.x+.5)*32,y-(p.y+.88)*32+29)>20;
+function outbound(c,r,t,quiet,look,keyed){
+ const {flight:f,beat,crisp}=r;
+ let [ax,ay]=f.cross?shoulder(f.origin,f.cross):keyed&&r.release?launched(r.release):point(f.from);
  const [bx,by]=impactPoint(f.to,f.hull,t,quiet);
  // Follow the pocket until the band is taut. Keep collision timing and
  // the travelling nut on the same clock even on a very short shot.
@@ -129,12 +143,13 @@ export function returnSample(c,phase){
  nut(c,ready?0:10,ready?0:-1,-.27,1.03);
  if(ready)glint(c,-8,-8,5.4,honey,-.14);
 }
-function waiting(c,s,r,hero,quiet,look,evade){
+function waiting(c,s,r,hero,quiet,look,evade,keyed){
  const age=s.clock-r.start,held=r.wind!=null,primed=r.press!=null;
- const take=held?unit((s.clock-r.wind)/.12):0;
+ const take=held?unit((s.clock-r.wind)/STAFF.wind):0;
  const [a,b]=impactPoint(r.from,r.hull,r.start,quiet),face=held?s.melee?.face??s.face:s.face;
  const [u,v]=catchPoint(hero,r.side),[dx,dy]=DIRECTIONS[face];
- const x0=(hero.x+.5)*32+dx*18.56,y0=(hero.y+.88)*32+dy*18.56-16;
+ const [x0,y0]=keyed&&held&&s.melee?batPoint(hero,face,s.melee.weapon,s.melee.sequence,s.equipped):
+  [(hero.x+.5)*32+dx*18.56,(hero.y+.88)*32+dy*18.56-16];
  // First drop to the bat, then one small hop before it slips away.
  const span=r.sweet??SWEET,center=catchAt(r),arrival=center-span;
  const t=unit((age-.06)/(arrival-r.start-.06)),j=unit((s.clock-center-span)/(r.until-center-span));
@@ -174,34 +189,39 @@ function waiting(c,s,r,hero,quiet,look,evade){
  if(crisp)glint(c,x-7.5,y-7,5.4,honey,-.14);
  c.restore();
 }
-export function acornAir(c,s,p,quiet,marks,look=0,holdOff=false){
+export function acornAir(c,s,p,quiet,marks,look=0,holdOff=false,keyed=false){
  const r=s.acorn;
  if(r?.scene===s.scene){
-  if(r.flight)outbound(c,r.flight,s.clock,r.beat,quiet,r.crisp,look);
+  if(r.flight)outbound(c,r,s.clock,quiet,look,keyed);
   else{
    if(!holdOff&&r.target&&canBat(s)){
     const body=marks.find(m=>m.e.id===r.target);
     if(body){
      const [x,y]=point(body.where);
-     leaf(c,x+5,y+14,.04,.87,colors[r.beat]);
-     leaf(c,x+5,y+14,-1.82,.77,colors[r.beat]);
+     if(clearFace(p,x+5,y+14)){
+      leaf(c,x+5,y+14,.04,.87,colors[r.beat]);
+      leaf(c,x+5,y+14,-1.82,.77,colors[r.beat]);
+     }
     }
    }
-   waiting(c,s,r,p,quiet,look,holdOff);
+   waiting(c,s,r,p,quiet,look,holdOff,keyed);
   }
  }
  for(const ev of s.events){
   const hit=ev.type==='acornHit',bank=ev.type==='acornBank';
   if(!hit&&!bank&&ev.type!=='acornBat')continue;
   const t=(s.clock-ev.t)/Math.min(.32,ev.life);if(t<0||t>=1)continue;
-  const [x,y]=impactPoint(ev.at,ev.hull,ev.t,quiet),pal=ev.cross&&!hit?slip:colors[ev.beat-1];
+  const [x,y]=keyed&&ev.release?launched(ev.release):impactPoint(ev.at,ev.hull,ev.t,quiet);
+  const pal=ev.cross&&!hit?slip:colors[ev.beat-1];
   const k=quiet?.62:out(t),w=bank?15:ev.beat===3?18:12;
   c.save();c.globalAlpha*=unit((1-t)*1.6);
   if(!hit)glint(c,x,y,bank?10:7,pal,-.24);
   for(const sign of [-1,1]){
    const r=6+k*w;
-   leaf(c,x+sign*r*.74,y-r*.7+(quiet?0:t*t*8),sign>0?-.62:-1.7,hit?.97:.84,pal);
-   if((bank||ev.crisp||ev.beat===3)&&!quiet)glint(c,x-sign*r,y+r*.39,3.4,pal,.16);
+   const lx=x+sign*r*.74,ly=y-r*.7+(quiet?0:t*t*8);
+   if(clearFace(p,lx,ly))leaf(c,lx,ly,sign>0?-.62:-1.7,hit?.97:.84,pal);
+   const gx=x-sign*r,gy=y+r*.39;
+   if((bank||ev.crisp||ev.beat===3)&&!quiet&&clearFace(p,gx,gy))glint(c,gx,gy,3.4,pal,.16);
   }
   c.restore();
  }

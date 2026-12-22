@@ -164,6 +164,7 @@ export function pullPrizes(s,r,hero,solid){
 }
 function burst(s,r,at,kind,face,launch){
  s.events.push({type:kind,at:{...at},face,beat:r.beat,crisp:r.crisp,timing:r.timing,t:s.clock,life:launch?.46:.32,
+  ...(kind!=='acornHit'&&r.release?{release:r.release}:{}),
   ...(r.flight?.hull&&kind==='acornHit'?{hull:true}:{}),...(r.cross?{cross:true}:{}),...(launch?{launch}:{})});
 }
 // Only a lethal last contact sends a sprite flying. Close to a wall it
@@ -216,6 +217,12 @@ function launch(s,target,hero,solid,loc){
  const edge={x:hero.x+dx*.58,y:hero.y+dy*.58};
  const from=clear(hero,edge,solid)?edge:hero;
  r.beat++;
+ // Remember the stroke at contact, even for the last catch with no
+ // target. Collision and cover still use the original lane below.
+ if(!r.cross){
+  const {weapon,sequence}=s.melee;
+  r.release={at:{...hero},face,weapon,tool:s.equipped,counter:sequence?.counter,beat:sequence?.beat};
+ }
  pullPrizes(s,r,hero,solid);
  if(!target){burst(s,r,from,'acornBank',aim);s.acorn=null;return;}
  const to=loc(target,s.clock),duration=travel(dist(to,hero),r.crisp);

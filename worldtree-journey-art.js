@@ -820,7 +820,7 @@ export function renderer(canvas,art){
   if(!options.hidePlayer&&art.chainCue)chainMark(c,s,p,art.chainCue,foeMarks,quiet);
   if(!options.hidePlayer){
    const holdOff=trial==='link-parry-cross'&&s.acorn?.beat===1||s.stoneWard&&linkTrial(trial)?.spirit==='gabia';
-   acornAir(c,s,p,quiet,foeMarks,art.rallyLook,holdOff);
+   acornAir(c,s,p,quiet,foeMarks,art.rallyLook,holdOff,art.action&&art.butterLayout.design==='G');
   }
   if(!options.hidePlayer&&s.spirit)spiritEffects(c,s,p,quiet);
   const reply=s.dodge?.answer??avoided;
