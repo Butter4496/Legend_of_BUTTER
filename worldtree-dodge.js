@@ -5,6 +5,17 @@ import {wearing} from './worldtree-charms.js?v=bag390';
 // changes collision, or substitutes for a bow crossing or a puzzle tool.
 export const DODGE={window:.20,landing:.24,cooldown:.95,counter:.46};
 
+// The pink fan and the aimed second shot cannot be reflected. Once
+// gold has turned, Dodge can lower the crown and evade in one press.
+// A gold wind-up and all puzzle aiming still own the normal stance.
+function pinkAttack(s){
+ const b=s.relicBoss;
+ if(!s.dungeons||b?.id!=='crown'||!b.hp||!b.attack||
+    b.shots.some(p=>p.gold&&!p.gone&&!p.turned))return false;
+ if(b.phase==='wind')return b.attack==='fan';
+ return !!b.followShot||b.shots.some(p=>!p.gold&&!p.gone);
+}
+
 export function dodgeState(s){
  // A feather can release a confirmed counter sooner, never chain two
  // invulnerable windows or cut the landing short.
@@ -12,12 +23,13 @@ export function dodgeState(s){
  const remaining=Math.max(0,(s.dodge?.start??-Infinity)+cooldown-s.clock);
  const locked=!s.owned.includes('staff')||s.clock<s.recoveryUntil||s.clock<s.secretCaughtUntil||
   !!(s.finisher||s.hook||s.glide||s.leap||s.dashLeft||s.motion?.dash||s.motion?.exit||
-     s.worn||s.thread||s.focus||s.tether||s.ferryTrip?.rider);
+     s.worn||s.thread||(s.focus&&!pinkAttack(s))||s.tether||s.ferryTrip?.rider);
  return {remaining,enabled:!locked&&remaining<=1e-8};
 }
 
 export function dodge(s,steering=false){
  if(!dodgeState(s).enabled)return false;
+ if(s.focus)s.focus=false;
  // A deliberate dodge cancels even a raised weapon. Nothing has struck yet
  // in that case. A miss still pays the remainder of the original recovery.
  // A cancelled swing can still be on screen. Carry its last grip into
