@@ -4,7 +4,8 @@ import {spiritBoard} from './worldtree-spirit-lesson.js?v=orchard397';
 import {metSpirit} from './worldtree-spirits.js?v=spirits397';
 import {chainBoard} from './worldtree-chain-lesson.js?v=hold396';
 import {parryBoard} from './worldtree-parry.js?v=cup394';
-import {links,rallies,parries,chains,spiritTrials,orchardTrials,cup,linkTrial,linkFor} from './worldtree-link-practice.js?v=links391';
+import {replyBoard} from './worldtree-reply-lesson.js?v=timing398';
+import {links,rallies,parries,replies,chains,spiritTrials,orchardTrials,cup,linkTrial,linkFor} from './worldtree-link-practice.js?v=links391';
 import {windOpening} from './worldtree-treasure-links.js?v=links391';
 import {canReel} from './worldtree-rope-combat.js?v=gather341';
 
@@ -41,6 +42,7 @@ function hint(l,labels){
 }
 function steps(l,labels){
  const touch=labels?.Z==='공격';
+ if(l.reply)return [touch?'회피':labels?.Z==='A'?'RS':'Shift',labels?.Z??'Z'];
  if(l.interrupt){
   const pad=labels?.Z==='A',attack=labels?.Z??'Z';
   const inputs=[touch?'새총':pad?'RT':'Space',attack,attack];
@@ -68,7 +70,7 @@ export function linkPanel($,launch,labels,preview=false,art={}){
   delete box.dataset.guide;delete box.dataset.combined;delete box.dataset.evade;
   drill=null;
   if(!l){preview=false;mastered.clear();return;}
-  const group=l.spirit?(l.bat?spiritTrials:orchardTrials):l.chain?chains:l.interrupt?parries:l.pitch?cup:l.move?rallies:links;
+  const group=l.reply?replies:l.spirit?(l.bat?spiritTrials:orchardTrials):l.chain?chains:l.interrupt?parries:l.pitch?cup:l.move?rallies:links;
   choices=group
    .filter(a=>preview||campaign.owned.includes(a.tool)&&(!a.previous||campaign.owned.includes(a.previous))&&
     (!a.spirit||metSpirit(campaign,a.spirit)));
@@ -83,6 +85,7 @@ export function linkPanel($,launch,labels,preview=false,art={}){
   $('linkName').textContent=l.title;
   $('linkTip').textContent=hint(l,labels());
   $('linkNext').title=l.pitch?'일반 랠리로 · N':(choices[(choices.indexOf(l)+1)%choices.length]?.title??'다음')+' · N';
+  if(l.reply){waiting=false;drill=replyBoard($,l,choices.indexOf(l),choices.length);}
   if(l.interrupt){waiting=false;drill=parryBoard($,l);}
   if(l.spirit)drill=spiritBoard($,l,choices.indexOf(l),choices.length);
   else if(l.chain){
@@ -90,9 +93,9 @@ export function linkPanel($,launch,labels,preview=false,art={}){
    drill=chainBoard($,l,next.guided?'연습':next.bat?'늪으로':'실전');
   }
  }
- function render(s,down=false,canHold=false){
+ function render(s,down=false,canHold=false,arrival){
   if(!l)return;
-  if(drill){drill.show(s,steps(l,labels()),down,canHold);return;}
+  if(drill){drill.show(s,steps(l,labels()),down,canHold,arrival);return;}
   if(l.move){
    const line=labels();
    course.show(s,l,choices,waiting,steps(l,line),linkStage(s,l.move),line?.Z??'Z',down);
@@ -135,10 +138,10 @@ export function linkPanel($,launch,labels,preview=false,art={}){
   const target=linkFor(id);
   page.hidden=!enabled||!owned.includes(id)||id!=='staff'&&!owned.includes('bow');
   if(page.hidden)return;
-  const options=id==='staff'?[parries[0],chains[0]]:id==='sword'?[chains[2],spiritTrials[0]]:links.filter(a=>a.id===target||id==='rope'&&a.id==='reel'||
+  const options=id==='staff'?[parries[0],chains[0],replies[0]]:id==='sword'?[chains[2],spiritTrials[0],replies[2]]:links.filter(a=>a.id===target||id==='rope'&&a.id==='reel'||
    a.id==='silk'&&['rope','shroud'].includes(id)&&owned.includes('rope')&&owned.includes('shroud'));
   if(id==='bow'){
-   options.push(rallies[0]);
+   options.push(rallies[0],replies[1]);
    if(owned.includes('shroud')&&owned.includes('rope'))options.push(cup[0]);
   }
   page.replaceChildren(...options.map(a=>{

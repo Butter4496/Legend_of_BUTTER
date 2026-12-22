@@ -25,7 +25,7 @@ async function notebook(browser,device){
    assert.equal(page.url(),url);
    assert.equal(await page.evaluate(()=>localStorage.getItem('worldtree-rally.v1')),null);
   };
-  assert.deepEqual(await page.locator('[data-lesson]').evaluateAll(items=>items.map(b=>b.dataset.lesson)),['parry','chain']);
+  assert.deepEqual(await page.locator('[data-lesson]').evaluateAll(items=>items.map(b=>b.dataset.lesson)),['parry','chain','reply']);
   await tap('[data-lesson=parry]');await wait();await pass(2200);
   assert.equal(await guide(),'shoot');
   assert.equal(await ranged.getAttribute('data-cut'),'open');

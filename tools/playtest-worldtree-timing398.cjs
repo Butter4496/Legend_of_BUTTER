@@ -1,0 +1,81 @@
+// Play the same evasive reply against a charge, twin shots and a book.
+// All field states use the ordinary engine and the book's disposable trial.
+const assert=require('node:assert/strict');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {first}=require('../test/fixtures/worldtree-g367-effects.json');
+const {fromBackpack}=require('./playtest-worldtree-rally393.cjs');
+
+async function run(browser,device,starter=false){
+ await fromBackpack(browser,device,async({page,read,mobile,pad,action,board,pass,wait,move,tap,swipe,snapshot,url})=>{
+  const guide=()=>board.getAttribute('data-guide');
+  const won=()=>board.getAttribute('data-won');
+  const shot=async label=>{
+   const target=process.env.G398_CAPTURES;
+   if(target)await page.screenshot({path:target+'/'+device+'-'+label+'.png',scale:'css'});
+  };
+  async function expect(id){
+   assert.equal(await board.getAttribute('data-link'),id);
+   assert.equal(await won(),'false');
+   assert.deepEqual(await read(),snapshot);assert.equal(page.url(),url);
+  }
+  async function now(){
+   for(let i=0;i<85;i++){
+    if(await board.getAttribute('data-evade')==='now')return;
+    await pass(40);
+   }
+   assert.fail(await board.innerText());
+  }
+  await tap('[data-lesson=reply]');await wait();await expect('reply');
+  await pass(3100);await shot('star');assert.equal(await guide(),'evade');
+  assert.equal(await page.locator('#linkCount').textContent(),starter?'1 / 1':'1 / 3');
+  await move('Shift');await pass(1000);await shot('slip');
+  assert.equal(await guide(),'attack');assert.equal(await won(),'false');
+  await move('z');await pass(940);await shot('claw');
+  assert.equal(await won(),'true');
+  if(starter){
+   assert.ok(await page.locator('#linkNext').isHidden());
+   await move('z');await wait();await expect('reply');
+  }else{
+   await move('z');await wait();await expect('reply-pulse');
+   await pass(3400);await shot('miss');
+   assert.equal(await board.getAttribute('data-rally'),'miss');
+   assert.equal(await action.getAttribute('data-volley'),'다시');
+   await move('z');await wait();await expect('reply-pulse');await now();await shot('pulse');
+   await move('Shift');
+   if(mobile){
+    const cdp=await page.context().newCDPSession(page),r=await action.boundingBox();
+    const point={x:r.x+r.width/2,y:r.y+r.height/2,id:7};
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+    await pass(2150);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[point]});
+   }else if(pad){
+    await page.evaluate(()=>{navigator.getGamepads()[0].buttons[0].pressed=true;});
+    await pass(2150);
+    await page.evaluate(()=>{navigator.getGamepads()[0].buttons[0].pressed=false;});
+   }else{
+    await page.keyboard.down('z');await pass(2150);await page.keyboard.up('z');
+   }
+   await pass(120);await shot('three');assert.equal(await won(),'true');
+   assert.equal(await page.locator('#linkName').textContent(),'세 발 모두 명중!');
+   await move('z');await wait();await expect('reply-book');await now();await shot('book');
+   if(mobile)await swipe(['Shift','z']);
+   else{await move('Shift');await move('z');}
+   await pass(1520);await shot('spine');
+   assert.equal(await won(),'true');
+   assert.equal(await action.getAttribute('data-volley'),'처음');
+   await move('z');await wait();await expect('reply');
+  }
+  await tap('#linkBack');await wait();await pass(240);
+  assert.ok(await board.isHidden());
+  assert.deepEqual(await read(),snapshot);assert.equal(page.url(),url);
+  console.log(device,starter?'staff only':'three rooms, hit, miss, retry, hold and cycle','returned to the original save');
+ },{tool:'staff',...(starter?{save:first}:{})});
+}
+
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined});
+ try{
+  for(const device of ['phone','short','keyboard','pad'])await run(browser,device);
+  await run(browser,'short',true);
+ }finally{await browser.close();}
+})().catch(error=>{console.error(error);process.exitCode=1;});

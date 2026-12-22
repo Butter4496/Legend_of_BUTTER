@@ -234,11 +234,12 @@ function trialRun(chapter){
  return run;
 }
 const demo=restartPractice?.dataset.launch;
-const comboDemo=demo==='spirit'||demo==='chain'||demo==='combo'||demo==='rally'||demo==='cup'||demo==='parry';
+const comboDemo=demo==='spirit'||demo==='chain'||demo==='combo'||demo==='rally'||demo==='cup'||demo==='parry'||demo==='reply';
 const trialQuery=$('toTitle')?restartPractice?.dataset.trial??null:new URLSearchParams(location.search).get('trial');
 const chapter=comboDemo?({spirit:linkTrial(trialQuery)?.spirit?trialQuery:'link-chain-help-ifrit',
  chain:linkTrial(trialQuery)?.chain&&!linkTrial(trialQuery).spirit?trialQuery:'link-chain',rally:'link-rally',cup:'link-rally-cup',
- parry:linkTrial(trialQuery)?.interrupt?trialQuery:'link-parry',combo:'link-silk'})[demo]:trialQuery;
+ parry:linkTrial(trialQuery)?.interrupt?trialQuery:'link-parry',combo:'link-silk',
+ reply:linkTrial(trialQuery)?.reply?trialQuery:'link-reply'})[demo]:trialQuery;
 // A deep link or reload always enters the first lane of an unbroken run.
 const trialParam=linkTrial(chapter)?.pitch?'link-rally-cup':chapter;
 const requestedTrial=trialParam==='neti'?'oldhome':trialParam;
@@ -495,7 +496,8 @@ function refresh(frame=1/60){
  save();if(!ready)return;
  shownAttackHold=firing.size>0;
  const canHold=holdHere()&&(!held.size||!!s.acorn),sustained=canHold&&shownAttackHold;
- practiceLinks.render(s,shownAttackHold,canHold);
+ const step=dodgeState(s),arrival=art.dodgeTell=dodgeTell(s,step,frame);
+ practiceLinks.render(s,shownAttackHold,canHold,arrival);
  // Mistletoe has the staff in hand before the player receives it.
  if((s.scene==='witch'||has(s,'staff'))&&!art.studies&&!weaponStudyRequested){
   weaponStudyRequested=true;
@@ -516,8 +518,7 @@ function refresh(frame=1/60){
  const lamp=$('lanternToggle'),noStaff=!has(s,'staff');
  reflect(lamp,'hidden',!s.dungeons||noStaff);
  if(lamp.getAttribute('aria-pressed')!==String(s.lanternOn))lamp.setAttribute('aria-pressed',String(s.lanternOn));
- const dash=quickBowState(s),step=dodgeState(s),slipped=dodgeSuccess(s);
- const arrival=art.dodgeTell=dodgeTell(s,step,frame);
+ const dash=quickBowState(s),slipped=dodgeSuccess(s);
  for(const id of ['dodge','thumbDodge']){
   const b=$(id);
   reflect(b.dataset,'approach',arrival?arrival.now?'now':'near':'');
@@ -1023,7 +1024,7 @@ function holdHere(){
  const lesson=practiceLinks.lesson;
  if(lesson?.spirit)return true; // Guided hold, without changing the player's saved preference.
  return holdLinks&&(meleeAssist||!!lesson?.chain)&&!!s.dungeons&&!s.watch&&!s.gauntlet&&!s.relicBoss?.hp&&!s.uros?.hp&&
-  (!lesson||lesson.chain||lesson.interrupt&&!lesson.cross);
+  (!lesson||lesson.chain||lesson.reply==='pulse'||lesson.interrupt&&!lesson.cross);
 }
 function showAssist(){
  set('meleeAssist',meleeAssist?'방향 보조 켜짐':'방향 보조 꺼짐');

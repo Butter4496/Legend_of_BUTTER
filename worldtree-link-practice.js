@@ -71,11 +71,27 @@ export const orchardTrials=[
  {spirit:'naia',hint:'공격을 계속 누르면 두 적에게서 샘물을 한 모금씩 받아요.'},
  {spirit:'gabia',hint:'돌방패가 생기면 손을 떼고 동석의 공격을 기다려 보세요.'}
 ].map(a=>({...orchard,...a,tool:'bow',carry:'staff',id:'chain-orchard-'+a.spirit,title:'성벽길 응원',delay:.8}));
-const byTrial=new Map([...orchardTrials,...spiritTrials,...chains,...parries,...links,...rallies,...cup].map(l=>['link-'+l.id,l]));
+// Only the first encounter waits on the live tell. The next two run
+// at field speed and reuse that same input against different threats.
+export const replies=[
+ {id:'reply',reply:'paw',guided:true,title:'첫 반격',scene:'southwall',x:12,y:4,face:'down',tool:'staff',
+  hint:'발밑 별이 빛날 때 피하고, 스친 순간 공격해요.'},
+ {id:'reply-pulse',reply:'pulse',title:'드론 되치기',scene:'relic-bow-east',x:6,y:10,face:'right',tool:'bow',
+  hint:'탄을 피하고 공격을 꾹 눌러 도토리를 돌려보내요.'},
+ {id:'reply-book',reply:'book',title:'책등 베기',scene:'firstLeaf',x:16,y:8,face:'up',tool:'sword',
+  hint:'책이 떨어질 때 제자리에서 피하고 검으로 받아쳐요.'}
+];
+const byTrial=new Map([...replies,...orchardTrials,...spiritTrials,...chains,...parries,...links,...rallies,...cup].map(l=>['link-'+l.id,l]));
 export const linkTrial=id=>byTrial.get(id);
 export const linkFor=tool=>({staff:'parry',rope:'drive',shroud:'shade',crown:'light'})[tool]??'wind';
 export function linkRun(l){
  const owned=TREASURES.slice(0,TREASURES.findIndex(t=>t.id===l.tool)+1).map(t=>t.id);
+ if(l.reply){
+  const earned=owned.slice(1),book=l.reply==='book';
+  return game({v:1,intro:3,scene:l.scene,p:{x:l.x,y:l.y},face:l.face,owned,equipped:l.tool,
+   dungeons:{earned,cleared:book?earned:[]},water:{rubble:book},archive:{water:book,print:book,clasps:book?1:0}
+  },{campaign:true});
+ }
  const s=game({v:1,intro:3,scene:l.scene,p:{x:l.x,y:l.y},face:l.face,owned,equipped:l.carry??l.tool,previous:l.previous,
   dungeons:{cleared:owned,earned:owned,master:owned},lanternOn:true,returned:true,
   water:{spring:true,hearth:1,lake:3,rubble:true,letter:true},
