@@ -19,8 +19,8 @@ async function stop(server){
 }
 const ready=async page=>{
  await page.locator('#offlineState[data-ready=true]').waitFor();
- assert.match(await page.title(),/G V395$/);
- assert.match(await page.locator('#menuG .volume').textContent(),/V395$/);
+ assert.match(await page.title(),/G V396$/);
+ assert.match(await page.locator('#menuG .volume').textContent(),/V396$/);
 };
 const play=page=>page.locator('main[aria-busy=false]').waitFor({state:'attached'});
 const store=page=>page.evaluate(k=>JSON.parse(window.g369store.getItem(k)),save);
@@ -102,6 +102,7 @@ async function chainControls(page){
 }
 async function scenes(page,location,offline){
  const campaign=await stored(page);
+ const {disposition,formation}=await import('../../worldtree-apostles.js');
  for(const [id,scene] of Object.entries({
   chain:'southwall',parry:'works',rally:'southwall',cup:'southwall',combo:'reedgate',watch:'hub',bag:'southwall',run:'witch',
   lining:'secretShroud',bud:'witch',gold:'witch',ward2:'watchmere',neti:'relic-bow-boss',rope:'relic-rope-hall',ifrit:'relic-sword-boss',uros:'heartwell',
@@ -216,6 +217,14 @@ async function scenes(page,location,offline){
    await page.locator('#speech [data-portrait]:visible').waitFor();
    assert.equal(await page.locator('[data-speaker]').textContent(),speaker);
    assert.equal((await store(page)).equipped,'staff');
+   await page.locator('#journal').tap();
+   await page.locator('[aria-controls=cast]').tap();
+   await page.locator('#castPortrait canvas').waitFor();
+   const actor=id==='talk-garden'?'maison':id.slice(5);
+   assert.equal(await page.locator('#castName').textContent(),speaker);
+   assert.equal(await page.locator('#castNature').textContent(),disposition(actor)||'숲길의 동행');
+   assert.equal(await page.locator('#castRole').textContent(),formation(actor)||'겨우살이의 전음');
+   assert.equal(await page.locator('#castNames [aria-pressed=true]').getAttribute('data-actor'),actor);
   }
   if(id==='lining'){
    await page.locator('#thumbUse').tap();
@@ -268,7 +277,7 @@ async function restart(){
   // A saved V391 practice link must still reach the active build, even
   // while the installed worker owns the canonical campaign URL.
   const legacy=new URL('Butter-G-391.html?scene=combo',location);
-  const link=new URL('Butter-G-395.html?scene=combo',location);
+  const link=new URL('Butter-G-396.html?scene=combo',location);
   const prior=new URL('Butter-G-392.html?scene=combo',location);
   // The simulated 503 server takes over this port below. Do not reuse
   // sockets belonging to the previous listener across that handoff.
@@ -278,6 +287,7 @@ async function restart(){
    return response.text();
   };
   const active=await html(link);
+  assert.equal(await html(new URL('Butter-G-395.html?scene=chain',location)),active);
   assert.equal(await html(new URL('Butter-G-394.html?scene=chain',location)),active);
   assert.equal(await html(prior),active);
   assert.equal(await html(legacy),active);
@@ -285,6 +295,12 @@ async function restart(){
   assert.equal((await request(legacy)).headers.get('location'),'/worldtree.html?butter=G');
   await page.goto(link.href);await play(page);
   await page.locator('#linkDrill[data-link=silk][data-started=false]').waitFor();
+  assert.equal(page.url(),location);
+  assert.deepEqual(await stored(page),campaign);
+  await page.goto(new URL('Butter-G-396.html?scene=talk-veroo&book=cast',location).href);await play(page);
+  await page.locator('#castPortrait canvas').waitFor();
+  assert.equal(await page.locator('#castName').textContent(),'베루');
+  assert.equal(await page.locator('#castNames button').count(),4);
   assert.equal(page.url(),location);
   assert.deepEqual(await stored(page),campaign);
   await context.close();context=null;
@@ -409,7 +425,7 @@ async function file(){
  const strip=online.match(/#menuG \.guest\s*\{[^}]*url\(\.\/(g\/[0-9a-f]{16}\.webp)\)/);
  assert.ok(strip,'Missing launcher portraits');
  const original=fs.readFileSync(path.join(folder,strip[1])).toString('base64');
- const offline=fs.readFileSync(path.join(folder,'Butter-G-395-Mobile.html'),'utf8');
+ const offline=fs.readFileSync(path.join(folder,'Butter-G-396-Mobile.html'),'utf8');
  assert.ok(offline.includes('url(data:image/webp;base64,'+original+')'),'Launcher faces were recompressed');
  const browser=await chromium.launch(launch);
  try{
@@ -418,7 +434,7 @@ async function file(){
   const page=watch(await context.newPage());
   const requests=new Set();
   page.on('request',r=>{if(r.url().startsWith('http'))requests.add(r.url());});
-  await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-395-Mobile.html'),contentType:'text/html; charset=utf-8'}));
+  await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-396-Mobile.html'),contentType:'text/html; charset=utf-8'}));
   await page.goto(location);await ready(page);
   const campaign=await checkStory(page);
   await page.goto(location);await reward(page);await retryPractice(page,campaign);

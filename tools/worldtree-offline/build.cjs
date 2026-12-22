@@ -11,7 +11,7 @@ const hash=data=>crypto.createHash('sha256').update(data).digest();
 const tag=data=>hash(data).toString('hex').slice(0,16);
 const inline=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const encoded=(type,data)=>'data:'+type+';base64,'+data.toString('base64');
-const release='395',mobileFile='Butter-G-'+release+'-Mobile.html';
+const release='396',mobileFile='Butter-G-'+release+'-Mobile.html';
 
 async function bundle(){
  const r=await esbuild.build({
@@ -84,6 +84,7 @@ async function build(){
  fs.mkdirSync(path.join(folder,'g'),{recursive:true});fs.mkdirSync(cache,{recursive:true});
  const files=new Map(),urls={},local={},images={},rehearsals=require('./scenes.json');
  const {meetings,faces,controls,visits}=require('./meetings.cjs');
+ const {disposition}=await import('../../worldtree-apostles.js');
  const meetingsByName=await meetings();
  const {first,ifrit}=require('../../test/fixtures/worldtree-g367-effects.json');
  const {linkRun,linkTrial}=await import('../../worldtree-link-practice.js');
@@ -126,7 +127,7 @@ async function build(){
  const menu=template('menu.html').replace(/\.\/g\/([a-z0-9]+\.webp)/g,(_,name)=>{
   const data=medals[name]??fs.readFileSync(path.join(__dirname,'icons',name)),url=resource(data,'.webp');
   images[url]={name,data};return url;
- }).replace('MEETING_BUTTONS',controls()).replace('MEETING_FACES',strip).replace('MEETING_SIZE',visits.length*100+'%');
+ }).replace('MEETING_BUTTONS',controls(disposition)).replace('MEETING_FACES',strip).replace('MEETING_SIZE',visits.length*100+'%');
  const body=book.slice(book.indexOf('<body'),book.lastIndexOf('</dialog>')+9)
   .replace(/<p><a href="worldtree-six-roots\.html">.*?<\/a><\/p>/,'');
  const head=book.slice(0,book.indexOf('<link rel="icon"')).replace(/<title>.*?<\/title>/,'<title>버터와 여섯 보물 · G V'+release+'</title>');

@@ -62,6 +62,7 @@ function installSessionControls(button){
   retry.type='button';retry.textContent='다시 시작';retry.id='restartPractice';
   retry.dataset.launch=button.dataset.start;
   if(button.dataset.trial)retry.dataset.trial=button.dataset.trial;
+  if(button.dataset.book)retry.dataset.book=button.dataset.book;
   bar.append(label,retry,leave);notes.prepend(bar);
  }else{
   const backup=document.createElement('button');
@@ -143,6 +144,7 @@ if(shortcut){
  // Carry only the optional practice stages past the URL cleanup. A
  // pasted trial must never override another demo or the story slot.
  const trial=args.get('trial');
+ if(args.get('book')==='cast')shortcut.dataset.book='cast';
  if(scene==='chain'&&['link-chain-fast','link-chain-bat'].includes(trial))shortcut.dataset.trial=trial;
  if(scene==='parry'&&['link-parry-fast','link-parry-cross'].includes(trial))shortcut.dataset.trial=trial;
  // After following an online, versioned practice link, returning to

@@ -74,10 +74,11 @@ async function faces(){
  }
  return {strip,medals};
 }
-function controls(){
+function controls(disposition){
  return visits.map(([id,name],i)=>
   '<button data-start="talk-'+id+'"><span class="guest" style="background-position:'+
-  (i*100/(visits.length-1)).toFixed(4)+'% center"></span><strong>'+name+'</strong></button>'
+  (i*100/(visits.length-1)).toFixed(4)+'% center"></span><span><strong>'+name+'</strong><small>'+
+  (disposition(id)||(id==='garden'?'궁전 재봉실':'숲길의 동행'))+'</small></span></button>'
  ).join('\n');
 }
 module.exports={visits,meetings,faces,controls};

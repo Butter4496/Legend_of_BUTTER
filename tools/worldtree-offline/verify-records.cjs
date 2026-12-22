@@ -39,7 +39,7 @@ async function run(browser,location,device,portable){
  };
  const field=()=>page.locator('main[aria-busy=false]').waitFor({state:'attached'});
  try{
-  if(portable)await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-395-Mobile.html'),contentType:'text/html; charset=utf-8'}));
+  if(portable)await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-396-Mobile.html'),contentType:'text/html; charset=utf-8'}));
   await page.goto(location);await title();
   await page.evaluate(([key,raw])=>{localStorage.setItem(key,raw);localStorage.setItem('other-game','opaque');},[base,old]);
   await page.reload();await title();
@@ -135,7 +135,7 @@ async function transfer(browser,url,fileProtocol){
   const outbound=await backup(web,'#recordOut');
   assert.deepEqual(JSON.parse(outbound.buffer),{...JSON.parse(old),rally:score});
   assert.equal(await web.evaluate(k=>localStorage.getItem(k),base),old);
-  const portable=path.resolve(folder,'Butter-G-395-Mobile.html'),entry='http://portable.local/Butter.html';
+  const portable=path.resolve(folder,'Butter-G-396-Mobile.html'),entry='http://portable.local/Butter.html';
   if(fileProtocol)await pc.route(/^https?:/,r=>{errors.push(r.request().url());return r.abort();});
   else{
    await pc.context().setOffline(true);
