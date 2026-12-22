@@ -21,6 +21,12 @@ async function notebook(browser,device){
    }else await page.keyboard[on?'down':'up']('Space');
    await pass(40);
   }
+  async function slide(selector,dx=0){
+   const r=await page.locator(selector).boundingBox();
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',
+    touchPoints:[{x:r.x+r.width/2+dx,y:r.y+r.height/2,id:2}]});
+   await pass(40);
+  }
   const guide=()=>board.getAttribute('data-guide');
   const count=()=>board.locator('#linkCount').innerText();
   async function clear(gold){
@@ -47,8 +53,16 @@ async function notebook(browser,device){
   await hold(true);await pass(130);await hold(false);await pass(1400);
   assert.equal(await guide(),'attack');assert.equal(await count(),'0 / 2');
   await tap('#linkRetry');await wait();await pass(1900);
+  if(mobile){
+   await hold(true);await pass(120);
+   await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+   await pass(1500);
+   assert.equal(await guide(),'attack');assert.equal(await count(),'0 / 2');
+   await tap('#linkRetry');await wait();await pass(1400);
+  }
   await hold(true);
   assert.equal(await ranged.getAttribute('data-cut'),'hold');
+  if(mobile)await slide('#thumbRanged',16); // A small drift while reloading.
   await pass(300);
   assert.equal(await ranged.getAttribute('data-cut'),'hold');
   await pass(2400);await hold(false);await expectMark('실전');await clear(2);
@@ -64,9 +78,15 @@ async function notebook(browser,device){
   await hold(true);await pass(3100);
   assert.equal(await guide(),'evade');assert.equal(await count(),'1 / 2');
   assert.equal(await board.locator('#linkName').innerText(),'지금 회피!');
-  await hold(false);await pass(1300);
+  if(device!=='short')await hold(false);
+  await pass(1300);
   assert.equal(await board.getAttribute('data-evade'),'now');
-  if(mobile)await swipe(['Shift','z']);
+  if(device==='short'){
+   // One continuous touch. No second finger, lift or rapid presses.
+   await slide('#thumbDodge');await pass(1200);
+   assert.equal(await guide(),'attack');
+   await slide('#thumbAttack');await hold(false);
+  }else if(mobile)await swipe(['Shift','z']);
   else{
    await move('Shift');await pass(1400);
    assert.equal(await guide(),'attack');
