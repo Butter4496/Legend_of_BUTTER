@@ -133,3 +133,19 @@ test('a blocked pulse at the end of Neti’s rail cannot inflict a second invisi
  }
  assert.deepEqual(times,[2500,5300]);
 });
+
+test('one long frame during protection does not flash a false warning for a queued or moving shot',()=>{
+ const s=room(cases[4]),b=s.relicBoss;
+ const shot=(distance,speed)=>relicShot({x:s.p.x,y:s.p.y-distance},s.p,{speed});
+ b.attack='fan';b.phase='wind';b.until=.077;
+ b.plan={shots:[shot(1,3.3)],hazards:[]};
+ s.immuneUntil=.246;
+ for(const frame of [.033,.067,.03])assert.equal(dodgeTell(s,undefined,frame),undefined);
+ s.immuneUntil=.21;
+ assert.ok(dodgeTell(s,undefined,.067));
+ b.phase='hunt';b.plan=null;b.shots=[shot(1.52,5)];
+ s.immuneUntil=.23;
+ for(const frame of [.042,.10,.042])assert.equal(dodgeTell(s,undefined,frame),undefined);
+ s.immuneUntil=.17;
+ assert.ok(dodgeTell(s,undefined,.10));
+});

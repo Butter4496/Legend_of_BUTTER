@@ -22,7 +22,7 @@ export function bossApproach(s,map,hero,seconds,frame=1/60){
 
 // The frame hint is only for the last edge of a protected interval,
 // point-blank releases and slow displays. Never move the real projectile.
-function shotTime(view,shot,start,arrow=false){
+function shotTime(view,shot,start,arrow=false,earliest=start){
  const {hero,map,frame,end,immune}=view;
  if(start>=end||shot.gone||shot.turned)return Infinity;
  const rate=arrow?1:Math.min(1,SHOT_STEP/frame);
@@ -32,8 +32,11 @@ function shotTime(view,shot,start,arrow=false){
  const hit=movingContact(hero,hero,shot,to,arrow?ARROW_RADIUS:SHOT_RADIUS,true);
  if(!hit||firstCover(shot,hit.foe,tile=>map.tiles[tile.y]?.[tile.x]!=='.'))return Infinity;
  if(arrow&&coverBetween(map,shot,hit.foe))return Infinity;
- const delay=span*hit.u/rate;
- const at=start+delay;
+ const flight=span*hit.u,at=start+flight/rate;
+ // After a stall, assuming every future frame will be just as slow
+ // can make a covered pellet look live. Allow one more sample when
+ // normal travel and an on-time launch would still meet protection.
+ if(frame>.05&&at>view.now+2*frame&&earliest+flight<immune)return Infinity;
  // A shot landing in hurt protection must not mask the live one behind it.
  return at>=immune?at:Infinity;
 }
@@ -78,7 +81,7 @@ function relicTime(s,b,view){
  const start=now+frame*Math.ceil((b.until-now)/frame);
  if(plan.dash)next=Math.min(next,rushTime(hero,plan.dash.from,plan.dash.to,start,RUSH_DURATION));
  for(const h of plan.hazards)next=Math.min(next,groundTime(view,h,start+h.wait));
- for(const p of plan.shots)next=Math.min(next,shotTime(view,p,start));
+ for(const p of plan.shots)next=Math.min(next,shotTime(view,p,start,false,b.until));
  return next;
 }
 
