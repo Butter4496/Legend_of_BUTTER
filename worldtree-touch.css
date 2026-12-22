@@ -16,6 +16,9 @@
   border:2px solid #fff4cd;box-shadow:0 0 0 1px #72463799;opacity:0;
  }
  .touch .thumb button[data-held=true]::before {opacity:1}
+ .touch #thumbUse[data-tool-hold=slide] {
+  border-color:#905631;box-shadow:inset 0 0 0 3px #ffd786;
+ }
  main .touch .pad[data-active=true]::after {
   background:linear-gradient(#fff3d3,#ffcc86) padding-box;
   box-shadow:inset 0 2px 1px #a1614033,0 0 0 1px #fff2c9ba;

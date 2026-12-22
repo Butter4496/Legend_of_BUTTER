@@ -27,7 +27,7 @@ function fixture(t,retarget=false){
  const controls=bindTouchControls(pad,thumb,{
   direction:(id,face)=>{events.push(['direction',id,face]);held.set(id,face);},
   attack:id=>{events.push(['attack',id]);firing.add(id);},
-  action:cmd=>commands.push(cmd),capture:id=>captured.add(id),
+  action:cmd=>commands.push(cmd),chainTool:next=>commands.push('link-'+next),capture:id=>captured.add(id),
   release:(id,cancel)=>{events.push(['release',id,cancel]);held.delete(id);firing.delete(id);captured.delete(id);},
   canChooseTools:()=>true,chooseTools:(...args)=>menus.push(args)
  });
@@ -35,6 +35,56 @@ function fixture(t,retarget=false){
  return {surface,pad,thumb,attack,dash,use,held,firing,captured,commands,menus,events,controls};
 }
 function pressBoth(f){f.pad.emit('pointerdown',1,94,50);f.thumb.emit('pointerdown',2,282,132,f.attack);}
+
+test('a downward stroke keeps the left thumb walking and cannot open the drawer on a slow phone',async t=>{
+ const f=fixture(t,true);
+ f.pad.emit('pointerdown',1,94,50);
+ f.thumb.emit('pointerdown',2,292,62);
+ f.surface.emit('pointermove',2,259,89);
+ assert.equal(f.use.dataset.toolHold,'slide');
+ await new Promise(resolve=>setTimeout(resolve,280));
+ assert.deepEqual(f.menus,[]);
+ assert.equal(f.held.get(1),'right');
+ f.surface.emit('pointermove',2,202,132);
+ f.surface.emit('pointerup',2,282,132);
+ assert.deepEqual(f.commands,['link-dash','dash']);
+ assert.deepEqual(f.events.filter(e=>e[0]==='attack'),[['attack',2]]);
+ assert.equal(f.firing.size,0);
+ assert.equal(f.use.dataset.toolHold,undefined);
+ assert.equal(f.held.get(1),'right');
+});
+test('a release-only treasure stroke can finish on attack or dash, never both',t=>{
+ const f=fixture(t);
+ f.thumb.emit('pointerdown',1,292,62);
+ f.thumb.emit('pointerup',1,282,132);
+ assert.deepEqual(f.commands,['link-attack']);
+ assert.equal(f.firing.size,0);
+ assert.deepEqual(f.events.filter(e=>e[0]==='attack'),[['attack',1]]);
+ f.thumb.emit('pointerdown',2,292,62);
+ f.thumb.emit('pointerup',2,202,132);
+ assert.deepEqual(f.commands,['link-attack','link-dash','dash']);
+ f.thumb.emit('pointerdown',3,202,132);
+ f.thumb.emit('pointermove',3,292,62);
+ assert.equal(f.use.dataset.toolHold,'slide');
+ f.thumb.emit('pointerup',3,202,132);
+ assert.deepEqual(f.commands.slice(3),['dash','use']);
+});
+test('small drift still opens the tray, a tap uses once and a cancelled slide uses nothing',async t=>{
+ const f=fixture(t);
+ f.thumb.emit('pointerdown',1,292,62);
+ f.thumb.emit('pointermove',1,287,73);
+ await new Promise(resolve=>setTimeout(resolve,280));
+ assert.equal(f.menus.length,1);
+ f.thumb.emit('pointerup',1,287,73);
+ f.thumb.emit('pointerdown',2,292,62);
+ f.thumb.emit('pointerup',2,292,62);
+ f.thumb.emit('pointerdown',3,292,62);
+ f.thumb.emit('pointermove',3,271,86);
+ f.thumb.emit('pointercancel',3,202,132);
+ assert.deepEqual(f.commands,['use']);
+ assert.equal(f.use.dataset.toolHold,undefined);
+ assert.equal(f.firing.size,0);
+});
 
 test('a room handoff retains physical movement and attack but cancels the pending tool menu',async t=>{
  const f=fixture(t);pressBoth(f);f.thumb.emit('pointerdown',3,292,62,f.use);

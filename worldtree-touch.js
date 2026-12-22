@@ -86,6 +86,14 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
   cancelTool(id);
   chooseTools(pending.button,{pointerId:id,clientX:pending.x,clientY:pending.y,swiped});
  }
+ // Resting on a treasure opens the drawer. Once the finger is sweeping
+ // down to another action, keep the tool pending without a time limit.
+ // The gap between Rope and Dash alone can take longer than the hold.
+ function sweepTool(pending){
+  if(pending.timer===null)return;
+  clearTimeout(pending.timer);pending.timer=null;
+  pending.button.dataset.toolHold='slide';
+ }
  function change(id,button,point){
   const contact=actions.get(id),old=contact.button;
   if(old===button)return;
@@ -94,8 +102,9 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
   if(swipe)chainTool(next);
   if(old)release(id,true);
   contact.button=button;contact.x=point.clientX;contact.y=point.clientY;
+  if(next==='dash')contact.dashed=true;
   paint();
-  const cmd=command(button);
+  const cmd=next;
   if(cmd==='previous'){
    if(contact.swapped===undefined)contact.swapped=!!action(cmd);
   }else if(cmd==='use'&&contact.swapped!==undefined){
@@ -103,6 +112,8 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
   }else if(cmd==='use'&&canChooseTools()){
    const pending={button,x:point.clientX,y:point.clientY,originY:point.clientY,timer:setTimeout(()=>showTools(id),240)};
    pendingTools.set(id,pending);button.dataset.toolHold='pending';
+   // Dash → Rope → Attack starts in the middle of an existing stroke.
+   if(command(old)==='dash')sweepTool(pending);
   }else if(cmd==='attack')attack(id);else if(cmd)action(cmd);
  }
  function end(id,cancel=false){
@@ -152,7 +163,8 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
   if(pending){
    pending.x=e.clientX;pending.y=e.clientY;
    const lift=pending.originY-e.clientY;
-   if((!b||b===pending.button)&&lift>14){showTools(e.pointerId,true);return;}
+   if(pending.timer!==null&&(!b||b===pending.button)&&lift>14){showTools(e.pointerId,true);return;}
+   if(lift<=-10&&Math.hypot(e.clientX-contact.x,lift)>=14)sweepTool(pending);
   }
   change(e.pointerId,b,e);
  });
@@ -161,9 +173,12 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
    // A lift must not repeat a dodge or tool on the way to Attack.
    const here=actions.get(e.pointerId);
    if(here?.swapped)throughUse(e,here);
-   if(here&&actions.has(e.pointerId)&&(here.used||['dodge','dash'].includes(command(here.button)))){
+   const pending=pendingTools.get(e.pointerId);
+   if(here&&actions.has(e.pointerId)&&(pending||here.used||['dodge','dash'].includes(command(here.button)))){
     const last=slideTarget(here,e.clientX,e.clientY);
-    if(command(last)==='attack')change(e.pointerId,last,e);
+    // A busy screen may deliver the landing point only on release.
+    // Never repeat a dash that already opened the stroke.
+    if(command(last)==='attack'||pending&&!here.dashed&&command(last)==='dash')change(e.pointerId,last,e);
    }
    end(e.pointerId);
   });

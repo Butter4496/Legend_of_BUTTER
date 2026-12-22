@@ -42,7 +42,7 @@ async function play(browser,device){
    }else if(touch)await choose(ids[key]);
    else{await page.keyboard.press(key);await step(80);}
   }
-  async function sweep(keys,samples=8,id=1){
+  async function sweep(keys,samples=8,id=1,period=18){
    const points={};
    for(const key of keys){
     const rect=await page.locator(ids[key]).boundingBox();
@@ -55,7 +55,7 @@ async function play(browser,device){
    for(let n=1;n<keys.length;n++){
     const a=points[keys[n-1]],b=points[keys[n]];
     for(let i=1;i<=samples;i++){
-     await step(18);await send('Move',{x:a.x+(b.x-a.x)*i/samples,y:a.y+(b.y-a.y)*i/samples});
+     await step(period);await send('Move',{x:a.x+(b.x-a.x)*i/samples,y:a.y+(b.y-a.y)*i/samples});
     }
    }
    await step(40);await send('End',points[keys.at(-1)]);
@@ -170,6 +170,14 @@ async function play(browser,device){
      assert.equal(await drill.getAttribute('data-won'),'true',device+' '+id+' '+(slide?'slide':'tap'));
      assert.deepEqual(await read(),record,'no practice writes to campaign');
      console.log(device,id,slide?'slide':'tap',await page.locator('#linkCount').textContent());
+    }
+    if(touch&&['drive','shade','reel'].includes(id)){
+     await choose('#linkRetry');await wait();
+     await sweep(keys,8,1,38);await step(1280);
+     assert.equal(await page.locator('#quickGear').isVisible(),false);
+     assert.equal(await drill.getAttribute('data-won'),'true',device+' slow '+id);
+     assert.equal(await page.locator('.thumb [data-held=true]').count(),0);
+     assert.deepEqual(await read(),record);
     }
     if(touch&&id==='silk'){
      // One move can span both the tool and the attack target on a busy phone.
