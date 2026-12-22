@@ -121,11 +121,43 @@ async function manual(browser,device,toggle){
  },{tool:'staff'});
 }
 
+async function splitScreen(browser){
+ await fromBackpack(browser,'phone',async({page,read,board,pass,wait,swipe,tap,snapshot})=>{
+  await tap('[data-lesson=reply]');await wait();
+  const hidden=['swap','lanternToggle','previousGear','thumbRanged','thumbUse','thumbDash','bossStatus'];
+  for(const [lane,width,height] of [['reply',320,255],['reply-pulse',320,320],['reply-book',511,275]]){
+   await page.setViewportSize({width,height});await pass(120);
+   if(lane!=='reply'){await tap('#linkNext');await wait();}
+   assert.equal(await board.getAttribute('data-link'),lane);
+   for(let i=0;i<90&&await board.getAttribute('data-evade')!=='now';i++)await pass(40);
+   assert.equal(await board.getAttribute('data-evade'),'now');
+   for(const id of hidden)assert.ok(await page.locator('#'+id).isHidden(),id+' covers '+lane);
+   for(const id of ['thumbAttack','thumbDodge','linkBack','linkRetry','linkNext','journal']){
+    const clear=await page.locator('#'+id).evaluate(b=>{
+     const r=b.getBoundingClientRect();
+     return r.width>=40&&r.height>=40&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    });
+    assert.ok(clear,id+' inaccessible in '+lane);
+   }
+   await swipe(['Shift','z']);await pass(2250);
+   assert.equal(await board.getAttribute('data-won'),'true');
+  }
+  await tap('#linkBack');await wait();await pass(240);
+  assert.ok(await board.isHidden());
+  assert.deepEqual(await read(),snapshot);
+  for(const id of ['swap','thumbUse','thumbRanged','thumbDash']){
+   assert.ok(await page.locator('#'+id).isVisible(),id+' must return in the field');
+  }
+  console.log('split touch view, three live replies, clear controls and full field loadout restored');
+ },{tool:'staff'});
+}
+
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined});
  try{
   for(const device of ['phone','short','keyboard','pad'])await run(browser,device);
   await run(browser,'short',true);
+  await splitScreen(browser);
   await manual(browser,'phone','#holdLinks');
   await manual(browser,'keyboard','#meleeAssist');
  }finally{await browser.close();}

@@ -46,4 +46,3 @@ test('a charge stays clear of Butter while she crosses behind either shoulder',(
   }
  }
 });
-
