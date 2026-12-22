@@ -40,7 +40,7 @@ test('a browser denying construction outside gestures gets a second chance on in
  gesture=true;unlockSound();assert.equal(resumed,true);
 });
 
-function assets(t,make,extra){
+function assets(t,make,extra,paint=()=>{}){
  class Img{
   async decode(){
    const path=new URL(this.src).pathname;
@@ -53,7 +53,7 @@ function assets(t,make,extra){
     path.includes('/swing369/')?[passCount*model01.cell,5*model01.height]:[n*model01.cell,model01.height*4];
   }
  }
- use(t,{Image:Img,document:{createElement:()=>({getContext:()=>({drawImage(){}})})},createImageBitmap:make});
+ use(t,{Image:Img,document:{createElement:()=>({getContext:()=>({drawImage:paint})})},createImageBitmap:make});
  return createArtLibrary('G');
 }
 test('the G prologue starts motion sheets first and waits for the room and every pose before play',async t=>{
@@ -90,6 +90,33 @@ test('only the four G action atlases are retained, at native dimensions, includi
  assert.equal(art.steps.width,stepFrames.length*model01.cell);
  assert.equal(art.stroke.height,model01.height*4);
  assert.equal(art.passing.height,model01.height*5);
+ assert.equal(art.prepare(s),null);
+});
+for(const [name,delay,original] of [
+ ['long initial upload',[92,1],true],
+ ['persistent full-atlas upload',[28,24,1],true],
+ ['first upload only',[28,1],false],
+ ['similar source cost',[28,24,23],false],
+ ['cheap first sample',[1],false]
+])test('native G movement keeps the cheaper decoded sheet on '+name,async t=>{
+ let now=0,probes=0,made=0,closed=0;
+ use(t,{performance:{now:()=>now}});
+ const art=assets(t,async img=>{
+  made++;
+  return {width:img.naturalWidth,height:img.naturalHeight,close(){closed++;}};
+ },null,(sheet,x,y,w,h,left,top,dw,dh)=>{
+  if(w===model01.cell&&h===model01.height){
+   assert.deepEqual([dw,dh],[w/2,h/2]);
+   assert.equal(!!sheet.naturalWidth,probes===(delay[0]>=50?1:2));
+   now+=delay[probes++];
+  }
+ });
+ const s=game();
+ await Promise.all([art.prepare(s),art.prepare(s)]);
+ assert.equal(probes,delay.length);assert.ok(made>0);
+ assert.equal(closed,original?made:0);
+ for(const sheet of [art.steps,art.stroke,art.passing,art.swingSteps])
+  assert.equal(!!sheet.naturalWidth,original);
  assert.equal(art.prepare(s),null);
 });
 test('faulty bitmap decoders keep both the original animation and the weapon sheets playable',async t=>{

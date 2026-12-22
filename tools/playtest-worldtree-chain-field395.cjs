@@ -46,7 +46,8 @@ async function replay(browser,device,saves,previous){
  }
  console.log(previous?'V394':'V395',device,totals);
 }
-(async()=>{
+module.exports={fights};
+if(require.main===module)(async()=>{
  const saves=Object.fromEntries(JSON.parse(fs.readFileSync(process.argv[3],'utf8')));
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});
  try{

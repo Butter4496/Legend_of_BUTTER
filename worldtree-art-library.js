@@ -89,16 +89,28 @@ async function imageAt(path,attempt,priority){
   return img;
  }finally{clearTimeout(timer);}
 }
-// Retain the alternate movement sheets at native size. A decoded <img>
-// can be evicted before the first step or swing, stalling that input frame.
-async function actionSheet(sheet){
- if(!globalThis.createImageBitmap)return sheet;
- try{
-  const image=await createImageBitmap(sheet);
-  if(image.width===sheet.naturalWidth&&image.height===sheet.naturalHeight)return image;
-  image.close();
- }catch{} // Leave the validated image playable on older / low-memory devices.
- return sheet;
+// Some 2D backends read the entire atlas for every ImageBitmap crop. Check
+// two poses while loading, before the first real swing.
+function preferSource(sheet,bitmap){
+ if(!globalThis.performance?.now||!globalThis.document?.createElement)return false;
+ const tile=document.createElement('canvas'),{cell,height}=model01;
+ // Match the actual shrink used for Butter's moving ink mask. A 1:1 copy
+ // can be fast even on backends that rebuild a full mipmap for a small crop.
+ tile.width=cell/2;tile.height=height/2;
+ const c=tile.getContext('2d');
+ if(!c)return false;
+ function cost(source,x){
+  const start=performance.now();
+  c.drawImage(source,x,0,cell,height,0,0,tile.width,tile.height);
+  return performance.now()-start;
+ }
+ // Retain the bitmap on a fast path, including a modest one-off upload.
+ // A long task on first use would recur for each of the larger sheets.
+ const frame=1000/60,first=cost(bitmap,0);
+ if(first<frame/3)return false;
+ if(first>=50)return cost(sheet,cell)<frame/3;
+ const again=cost(bitmap,cell);
+ return again>=frame/10&&cost(sheet,cell)<again*.6;
 }
 function actorSheets(design){
  return {
@@ -118,6 +130,22 @@ export function createArtLibrary(look){
  const extras=design?['eliasAtlas','stroke','steps']:['eliasAtlas','stroke'];
  if(design==='G')extras.push('passing','swingSteps','action','actionSteps');
  const actorPaths=actorSheets(design);
+ // Normally retain full resolution action sheets to avoid re-decoding on a
+ // later input. Only probe once per library, also for concurrent requests.
+ let useSource;
+ async function actionSheet(sheet){
+  if(useSource||!globalThis.createImageBitmap)return sheet;
+  let image;
+  try{
+   image=await createImageBitmap(sheet);
+   if(image.width===sheet.naturalWidth&&image.height===sheet.naturalHeight){
+    useSource??=preferSource(sheet,image);
+    if(!useSource)return image;
+   }
+  }catch{} // A faulty decoder or canvas must leave the original playable.
+  try{image?.close?.();}catch{} // Already released by the decoder.
+  return sheet;
+ }
  const pending=new Map(),attempts=new Map(),warmFailures=new Set(),environmentFailures=new Set();
  const art={uros:null,studies:null,butterLayout:design?{...model01,design}:model01,npcLayout:NATIVE_NPC,staffGripX:20,prepare,prepareAll,warm,ensurePortrait:key=>Object.hasOwn(nativeCast,key)?optionalImage(key):Promise.resolve(false),ensureStudies:()=>optionalImage('studies'),ensureUros:()=>optionalImage('uros')};
  async function fetchSheet(key,priority){

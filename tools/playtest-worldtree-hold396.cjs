@@ -5,6 +5,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {first}=require('../test/fixtures/worldtree-g367-effects.json');
 const {check}=require('./playtest-worldtree-g385.cjs');
 const {fromBackpack}=require('./playtest-worldtree-rally393.cjs');
+const {fights}=require('./playtest-worldtree-chain-field395.cjs');
 
 async function practice(browser,device,sword){
  await fromBackpack(browser,device,async({page,mobile,pad,action,board,tap,wait,pass,move,read,snapshot,url})=>{
@@ -55,26 +56,40 @@ async function practice(browser,device,sword){
  },sword?{tool:'sword'}:{save:first,tool:'staff'});
 }
 
-async function campaign(browser,device){
- const start={...first,p:{x:7,y:8},face:'up'};
- await check(browser,device,start,async({page,press,until,read})=>{
-  await press(210,'attack');await press(2410,'attack','End');await until(3320);
-  const s=await read();
-  assert.deepEqual(s.p,start.p);assert.equal(s.hp,start.hp);
-  assert.deepEqual(s.patrolDown,['fruit-fork','orchard-run','fruit-pit']);
-  assert.equal(s.purse.gold,start.purse.gold+4);assert.deepEqual(s.owned,start.owned);
-  assert.ok(s.purse.stones>=start.purse.stones);
-  await page.reload();
-  await page.locator('main[aria-busy=false]').waitFor({state:'attached'});
-  await page.clock.fastForward(80);
-  assert.deepEqual(await read(),s);
- });
+async function campaign(browser,device,saves,previous){
+ const total={presses:0,defeated:0,gold:0,damage:0};
+ for(const {key,x,y,face,ids,gold,times} of saves?fights:fights.slice(0,1)){
+  const seed=saves?saves[key]:first,when=times[0][0];
+  assert.ok(seed,'Missing campaign checkpoint '+key);
+  const start={...seed,p:{x,y},face};
+  await check(browser,device,start,async({page,press,until,read})=>{
+   await press(when,'attack');await press(when+2200,'attack','End');await until(3320);
+   const s=await read(),down=s.patrolDown.filter(id=>!start.patrolDown.includes(id));
+   assert.deepEqual(s.p,start.p);assert.deepEqual(s.owned,start.owned);
+   assert.equal(s.scene,start.scene);assert.equal(s.equipped,start.equipped);
+   assert.ok(s.purse.stones>=start.purse.stones);
+   total.presses++;total.defeated+=down.length;
+   total.gold+=s.purse.gold-start.purse.gold;total.damage+=start.hp-s.hp;
+   if(previous)return; // Measurement of the V395 hold, which depended on input frame.
+   assert.equal(s.hp,start.hp);assert.deepEqual(down,ids,key);
+   assert.equal(s.purse.gold,start.purse.gold+gold[1],key);
+   await page.reload();
+   await page.locator('main[aria-busy=false]').waitFor({state:'attached'});
+   await page.clock.fastForward(80);
+   assert.deepEqual(await read(),s);
+  });
+ }
+ console.log(previous?'V395':'V396',device,total);
 }
 (async()=>{
+ const saves=process.argv[3]&&Object.fromEntries(JSON.parse(require('node:fs').readFileSync(process.argv[3],'utf8')));
+ const previous=process.argv.includes('--v395');
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});
  try{
   for(const device of (process.env.G396_DEVICES||'keyboard,phone,short,pad').split(',')){
-   await campaign(browser,device);await practice(browser,device,false);await practice(browser,device,true);
+   await campaign(browser,device,saves,previous);
+   if(previous)continue;
+   await practice(browser,device,false);await practice(browser,device,true);
    console.log(device,'G one press, three chains, drone returns, live orchard, release, drops, resume and reload');
   }
  }finally{await browser.close();}
