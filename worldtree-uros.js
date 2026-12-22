@@ -1,4 +1,5 @@
 import {duelApostle} from './worldtree-apostles.js?v=cast396';
+import {pendingCounter,confirmCounter} from './worldtree-dodge.js?v=tempo385';
 import {beginFork,drawnTowardRoot,thornTime} from './worldtree-thorn.js?v=weave339';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {towards} from './worldtree-facing.js?v=turn11';
@@ -72,7 +73,17 @@ export function strikeUros(s,power,at,notify,weapon='staff',origin=s.p){
  const b=s.uros;if(!b?.hp||length(urosPosition(s),at)>.86)return false;
  if(foeInvulnerable(b,s.clock)){recoveringContact(s,b,at);return true;}
  if(!urosOpening(s)||weapon!=='staff'){
+  // Between the two required returns, striking back through the
+  // expanding wave makes Uros answer in place with another gold shot.
+  // Even at the last quarter the counter can draw that shot, never KO.
+  const reply=weapon==='staff'&&b.phase==='rootWave'&&b.duel.bound&&
+   b.duel.returns===1&&bossLevel(b)===3&&pendingCounter(s)&&b.wave?.slip===s.dodge.hit;
+  if(reply){
+   b.wave.answered=true;
+   b.until=Math.min(b.until,s.clock+.36);
+  }
   if(weapon==='staff'&&chipBoss(s,b,origin,at,s.melee?.face??s.face))return true;
+  if(reply){confirmCounter(s,at);return true;}
   if(s.clock-b.shieldAt>.29){b.shieldAt=s.clock;event(s,'urosShield',urosPosition(s));}
   return true;
  }
@@ -154,14 +165,17 @@ function mark(s,map,hero){
  if(bossLevel(b)===3){add(1,1,.48);add(-1,-1,.63);}
  b.marks=tiles;phase(s,'rain',1.78);event(s,'urosSign',p);
 }
+function nock(s,b,target){
+ b.face=towards(target.x-b.p.x,target.y-b.p.y,'down');
+ b.aim=target;phase(s,'aim',b.hp>4?1.05:.90);event(s,'urosNock',b.p);
+}
 function nextAttack(s,map,hero){
  const b=s.uros,pattern=bossLevel(b)===1?['gold','rain']:['gold','wave','rain','gold'];
  if(bossLevel(b)>1&&!b.duel.bound){s.focus=false;beginFork(s,map,b.p,shadowAim(s,map,hero));return;}
  const type=pattern[b.turn++%pattern.length];b.openHits=0;
- const target=shadowAim(s,map,hero);b.face=towards(target.x-b.p.x,target.y-b.p.y,'down');
- if(type==='gold'){
-  b.aim=target;phase(s,'aim',b.hp>4?1.05:.90);event(s,'urosNock',b.p);return;
- }
+ const target=shadowAim(s,map,hero);
+ if(type==='gold'){nock(s,b,target);return;}
+ b.face=towards(target.x-b.p.x,target.y-b.p.y,'down');
  if(type==='rain'){mark(s,map,hero);return;}
  if(type==='fork'){beginFork(s,map,b.p,target);return;}
  phase(s,'rootWind',1.0);b.wave={origin:{...b.p},radius:0,last:0,hit:false};event(s,'urosRoot',b.p);
@@ -196,7 +210,12 @@ function progressUros(s,map,hero){
   case 'loose':relocate(s,hero);break;
   case 'rain':b.marks=[];relocate(s,hero);break;
   case 'rootWind':phase(s,'rootWave',WAVE_DURATION);event(s,'rootWave',b.p);break;
-  case 'rootWave':b.wave=null;relocate(s,hero);break;
+  case 'rootWave':{
+   const answer=b.wave?.answered;b.wave=null;
+   if(answer)nock(s,b,shadowAim(s,map,hero));
+   else relocate(s,hero);
+   break;
+  }
   case 'open':case 'stun':
   relocate(s,hero);break;
   case 'float':b.p={...b.to};b.to=null;b.from=null;phase(s,'watch',.52);break;
@@ -230,7 +249,11 @@ export function urosTime(s,map,hero,t0,dt,notify,injure){
   const wave=b.wave;wave.last=wave.radius;wave.radius=(s.clock-b.since)*WAVE_SPEED;
   const d=length(hero,wave.origin);
   if(!wave.hit&&d>=wave.last-WAVE_PAD&&d<=wave.radius+WAVE_PAD&&!coverBetween(map,wave.origin,hero)){
-   wave.hit=true;if(!s.motion?.dash)injure(s,hero,'뿌리의 불길이 퍼졌다. 굵은 그루터기 뒤로 숨거나 활로 불턱을 건너자.','wave',wave.origin);
+   wave.hit=true;
+   if(!s.motion?.dash){
+    injure(s,hero,'뿌리의 불길이 퍼졌다. 굵은 그루터기 뒤로 숨거나 활로 불턱을 건너자.','wave',wave.origin);
+    if(s.dodge?.hit===s.clock)wave.slip=s.clock;
+   }
    if(s.uros!==b)return;
   }
  }

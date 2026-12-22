@@ -432,7 +432,13 @@ function aiming(c,s,quiet){
    flick(c,x,yy-3,0,6,1.2,rose[2]);
   }
  }
- if(b.wave&&b.phase==='rootWave')waveFront(c,b.wave,SCENES[s.scene]);
+ if(b.wave&&b.phase==='rootWave'){
+  c.save();
+  // Only a spent wave can be met by a counter. Let its thin rim
+  // dissolve into the short recovery before the next gold shot.
+  if(b.wave.answered)c.globalAlpha*=cap01(left/.36);
+  waveFront(c,b.wave,SCENES[s.scene]);c.restore();
+ }
  if(b.phase==='rootWind'){
   const [x,y]=feet(at),r=23+Math.max(0,left)*13;
   for(let i=0;i<6;i++){
