@@ -1579,9 +1579,9 @@ function advanceBat(s){
  }
  // hurtFoe records a kill before the drop is placed. Collect after all
  // contacts of this beat, using the same path and payment as a batted nut.
- if(m?.counterDrops){
-  pullPrizes(s,{receipts:m.counterDrops},position(s),p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p));
-  delete m.counterDrops;
+ if(m?.returnDrops){
+  pullPrizes(s,{receipts:m.returnDrops},position(s),p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p));
+  delete m.returnDrops;
  }
  if(m?.hit&&(m.caught||m.bat&&s.acorn?.wind===m.start&&!s.acorn.flight)){
   batAcorn(s,position(s),p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p),foePosition);

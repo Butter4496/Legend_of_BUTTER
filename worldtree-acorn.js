@@ -32,9 +32,10 @@ function toss(s,at,foe,receipts,beat=0){
 
 export function offerAcorn(s,e,at,hit){
  if(!active(s)||!ordinary(e))return;
- // Only the actual counter KOs come back with the weapon. A cross
- // volley already in the air can still have its own separate receipts.
- if(!e.hp&&s.melee?.sequence?.counter)(s.melee.counterDrops??=[]).push(e.id);
+ // A clean counter or a direct cut on the taut rope brings that foe's
+ // drop back. A dash that sends the row away still needs a real bank.
+ // Neither the rope nor the counter collects a neighbouring casualty.
+ if(!e.hp&&(hit.onCord||s.melee?.sequence?.counter))(s.melee.returnDrops??=[]).push(e.id);
  const r=s.acorn;
  if(r&&r.start===s.clock){
   if(!e.hp)r.receipts.add(e.id);

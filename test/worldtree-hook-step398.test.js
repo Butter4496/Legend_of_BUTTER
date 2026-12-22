@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {loadCampaign,progress,tick,use,pressAttack,pressDirection,quickBow,equip} from '../worldtree-journey.js';
+import {loadCampaign,progress,tick,use,pressAttack,pressDirection,quickBow,equip,previousTreasure} from '../worldtree-journey.js';
 
 const bank={v:1,scene:'reedgate',p:{x:8,y:11},face:'left',intro:3,owned:['staff','bow','sword','rope'],equipped:'rope'};
 const lift={...bank,scene:'rootLift',p:{x:15,y:8},face:'right',owned:[...bank.owned,'shroud','crown'],
@@ -74,5 +74,39 @@ test('stowing the line, choosing a drive and reloading all discard a pending wal
   assert.ok(!s.turn);
   to(1.5);assert.equal(s.p.y,11);
   assert.equal(events('ropeDrive').length,mode==='drive'?1:0);
+ }
+});
+
+test('a direct cut hauls back just its own bound knockout even if attack is released',()=>{
+ for(const dt of [.12,.05,1/30,1/60,1/120]){
+  const {s,to,events}=cast(bank,dt);
+  assert.ok(pressAttack(s,true));to(.95);
+  assert.equal(events('hookLand')[0].count,2);
+  assert.equal(events('foeHit')[0].id,'alder-axe');
+  assert.deepEqual([...s.acornPull.keys()],['alder-drop']);
+  assert.equal(s.purse.gold,0);
+  to(2);assert.equal(s.purse.gold,1);assert.equal(events('coin').length,1);
+  assert.equal(events('swordWind').length,1);
+  assert.ok(s.foes.find(e=>e.id==='alder-axe').hp>0);
+ }
+});
+
+test('one short silk cut pays after the return trip, with a real drop on a mid-air reload',()=>{
+ const id='relic-crown-keeper-0';
+ for(const dt of [.12,.05,1/30,1/60,1/120]){
+  const s=loadCampaign({...bank,scene:'relic-crown-entry',p:{x:10,y:8},owned:[...bank.owned,'shroud'],
+   previous:'shroud',cleared:['relic-crown-keeper-1']});
+  function to(t){while(t-s.clock>1e-8)tick(s,Math.min(t-s.clock,dt));}
+  to(.15);previousTreasure(s);to(.225);use(s);to(.29);previousTreasure(s);
+  to(.36);use(s);to(.445);assert.ok(pressAttack(s,true));to(1.07);
+  const hit=s.events.find(v=>v.type==='foeDown');
+  assert.ok(hit.hooked&&hit.combo==='silk'&&hit.id===id);
+  assert.equal(s.acornPull.get(id).start,hit.t);assert.ok(!s.acorn);
+  const mid=loadCampaign(progress(s));assert.equal(mid.purse.gold,0);
+  assert.ok(mid.purse.drops.has(id)&&!mid.acornPull);
+  to(1.5);assert.equal(s.purse.gold,2);
+  assert.equal(s.events.filter(v=>v.type==='coin').length,1);
+  const paid=loadCampaign(progress(s));assert.equal(paid.purse.gold,2);
+  assert.ok(!paid.purse.drops.has(id)&&paid.purse.paid.has(id));
  }
 });

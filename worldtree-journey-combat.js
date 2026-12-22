@@ -365,7 +365,7 @@ export function hurtFoe(s,e,power,face=s.face,cause='sword',source=s.p){
  const bank=cause==='collision'&&e.shove?.bank;
  if(combo==='light')s.events.push({type:'lightStrike',from:{...source},at:{...at},face,t:s.clock,life:.29});
  s.events.push({type:e.hp?'foeHit':'foeDown',id:e.id,cause,face,power,at,t:s.clock,...(combo?{combo}:{}),...(knot?{knot:true}:{}),...(linked?{linked:true}:{}),...(ambush?{ambush:true}:{}),...(hooked?{hooked:true}:{}),...(wind?{wind:true,from:{...source}}:{}),...(bank?{surface:'water',life:.74}:{})});
- if(melee)offerAcorn(s,e,at,{combo,knot,carry:!!s.melee?.chain&&!!e.hp});
+ if(melee)offerAcorn(s,e,at,{combo,knot,onCord:hooked&&!linked,carry:!!s.melee?.chain&&!!e.hp});
  if(!e.hp){
   // Multiple casualties of a single stroke share one invitation. Only a
   // genuine, unassisted melee knockout can start a ground sequence.
