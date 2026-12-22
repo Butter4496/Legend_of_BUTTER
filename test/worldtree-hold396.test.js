@@ -12,10 +12,10 @@ const begin=(which='chain')=>{
  assert.ok(pressAttack(s,true));
  return {s,drill,events:new Set()};
 };
-function run(play,until,{dt=.02,pressed=true,hold=true}={}){
+function run(play,until,{dt=.02,pressed=true,hold=true,dir=null}={}){
  const {s,events,drill}=play;
  while(s.clock<until-1e-8){
-  tick(s,Math.min(dt,until-s.clock),null,pressed,hold);
+  tick(s,Math.min(dt,until-s.clock),dir,pressed,hold);
   for(const e of s.events)events.add(e);
   play.check=drill.update(s,pressed&&hold);
  }
@@ -53,6 +53,39 @@ test('G hold stays planted, finishes the real three encounters and collects ever
  }
 });
 
+test('walk after the first shot to return both nuts without losing direction, gold or a hit',()=>{
+ for(const dir of ['up','left','down'])for(const dt of [.008,.016,.04,.084,.12]){
+  const play=begin('chain-bat'),{s}=play,at=where(s),hp=s.hp;
+  run(play,.8,{dt});
+  assert.equal(play.check.step,2);
+  pressDirection(s,dir);
+  run(play,2.75,{dt,dir});
+  assert.notDeepEqual(where(s),at);
+  assert.equal(s.face,dir);assert.equal(s.hp,hp);
+  assert.equal(count(play,'seedShot'),1);
+  assert.equal(count(play,'acornHit'),2,dir+' at '+dt);
+  assert.ok(events(play,'acornHit').every(e=>!e.crisp&&e.timing==='hit'));
+  assert.equal(play.check.won,true);assert.equal(s.purse.gold,3);
+ }
+});
+test('steering before launch prevents a new shot, release mid-step cancels a pending automatic return',()=>{
+ const early=begin('chain-bat');
+ run(early,.25);
+ pressDirection(early.s,'up');
+ run(early,2,{dir:'up'});
+ assert.equal(count(early,'seedShot'),0);
+ for(const mode of ['release','manual']){
+  const play=begin('chain-bat'),{s}=play;
+  run(play,.8);pressDirection(s,'up');
+  run(play,.89,{dir:'up'});
+  assert.ok(s.motion&&s.acorn.opens<s.clock);
+  assert.ok(s.acorn.press==null&&!s.buffer);
+  run(play,2.7,{dir:'up',pressed:mode!=='release',hold:mode!=='manual'});
+  if(mode==='release')assert.equal(count(play,'acornHit'),0);
+  assert.equal(count(play,'seedShot'),1);
+  assert.equal(play.check.won,false);
+ }
+});
 test('knockout, recovery, physical release and first impact are distinct beats even in a long frame',()=>{
  const play=begin(),{s}=play;
  run(play,.68);assert.equal(count(play,'seedShot'),0);

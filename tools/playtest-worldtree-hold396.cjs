@@ -10,18 +10,34 @@ const {fights}=require('./playtest-worldtree-chain-field395.cjs');
 async function practice(browser,device,sword){
  await fromBackpack(browser,device,async({page,mobile,pad,action,board,tap,wait,pass,move,read,snapshot,url})=>{
   const cdp=mobile&&await page.context().newCDPSession(page);
-  async function hold(name,gold,goal='4 / 4'){
+  async function hold(name,gold,goal='4 / 4',walk=false){
    assert.equal(await board.getAttribute('data-link'),name);
    assert.equal(await board.locator('#linkCount').innerText(),'0 / '+goal[0]);
    const r=await action.boundingBox();
    assert.ok(r&&r.height>=44&&r.width>=44);
+   const thumb={x:r.x+r.width/2,y:r.y+r.height/2,id:1};
    async function press(down){
     if(pad)return page.evaluate(v=>{navigator.getGamepads()[0].buttons[0].pressed=v;},down);
     if(!mobile)return down?page.keyboard.down('z'):page.keyboard.up('z');
     await cdp.send('Input.dispatchTouchEvent',{type:down?'touchStart':'touchEnd',
-     touchPoints:down?[{x:r.x+r.width/2,y:r.y+r.height/2,id:1}]:[]});
+     touchPoints:down?[thumb]:[]});
    }
-   await press(true);await pass(2760);
+   async function steer(down){
+    if(pad)return page.evaluate(v=>{navigator.getGamepads()[0].buttons[12].pressed=v;},down);
+    if(!mobile)return down?page.keyboard.down('ArrowUp'):page.keyboard.up('ArrowUp');
+    const up=await page.locator('[data-face=up]').boundingBox();
+    await cdp.send('Input.dispatchTouchEvent',{type:down?'touchStart':'touchEnd',
+     touchPoints:down?[thumb,{x:up.x+up.width/2,y:up.y+up.height/2,id:2}]:[thumb]});
+   }
+   await press(true);
+   if(walk){
+    await pass(800);
+    assert.equal(await board.locator('#linkCount').innerText(),'2 / 4');
+    await steer(true);await pass(760);
+    assert.equal(await board.locator('#linkName').innerText(),'걸어도 돼요!');
+    if(mobile)assert.equal(await page.locator('.pad').getAttribute('data-direction'),'up');
+    await pass(1200);await steer(false);
+   }else await pass(2760);
    // The original contact must not restart the trial even after it wins.
    for(const down of [true,false]){
     if(!down){await press(false);await pass(240);}
@@ -33,7 +49,11 @@ async function practice(browser,device,sword){
    }
   }
   await tap(sword?'[data-lesson=chain-bat]':'[data-lesson=chain]');await wait();
-  if(sword)await hold('chain-bat','3');
+  if(sword){
+   await hold('chain-bat','3');
+   await tap('#linkRetry');await wait();
+   await hold('chain-bat','3','4 / 4',true);
+  }
   else{
    await hold('chain','4');
    await move('z');await wait();

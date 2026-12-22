@@ -65,7 +65,7 @@ export function chainBoard($,l,next){
    const mark=paw?(paw.beat===1?'잇기':'끝타'):bat?'튕겨':'';
    if(settled)followup=won&&!l.bat?next:'다시';
    const title=won?(l.bat?'광전사 격파!':'세 마리 성공!'):reason||
-    (canHold&&(!step||sustained||waiting)?sustained&&step?'누른 채로!':keys[0]+' 꾹!':'')||
+    (canHold&&(!step||sustained||waiting)?sustained&&step?(l.bat&&step>=2?'걸어도 돼요!':'누른 채로!'):keys[0]+' 꾹!':'')||
     ((waiting||mark)&&down?'떼고 다시 톡!':mark?(bat?'도토리 톡!':paw.beat===1?'노란 발바닥!':'마무리!'):
      l.bat?['루파루 먼저','광전사에게','도토리 두 번','마지막 한 번'][step]:
      [l.guided?'공격 두 번':'실전 · 두 번!', '한 번 더!', '이어치기', '끝타'][step]);
@@ -78,7 +78,7 @@ export function chainBoard($,l,next){
    box.dataset.won=String(won);box.dataset.settled=String(settled);
    $('linkName').textContent=title;$('linkCount').textContent=step+' / 4';
    $('linkTip').textContent=won?l.guided?'이번엔 쉬지 않고 이어쳐요.':l.bat?'검과 도토리를 이어서 맞혔어요.':'지팡이로 세 마리를 연달아 잡았어요.':
-    canHold?'방향을 놓고 공격을 계속 눌러 보세요.':reason?l.bat&&step>=2?'도토리가 돌아올 때마다 한 번씩 쳐요.':'방향을 놓고 발바닥이 뜰 때마다 공격을 한 번씩 눌러요.':l.hint;
+    canHold?(l.bat?'공격을 꾹! 도토리를 쏜 뒤엔 걸으면서 받아쳐요.':'방향을 놓고 공격을 계속 눌러 보세요.'):reason?l.bat&&step>=2?'도토리가 돌아올 때마다 한 번씩 쳐요.':'방향을 놓고 발바닥이 뜰 때마다 공격을 한 번씩 눌러요.':l.hint;
    const touch=keys[0]==='공격';
    const beats=l.bat?['베기','연사','튕겨','튕겨']:['첫타','처치','연사','끝타'];
    if(!canHold||!sustained&&step>0&&!won)beats[l.bat?1:2]='잇기';

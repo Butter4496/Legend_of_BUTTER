@@ -469,7 +469,7 @@ function refresh(){
  playCues(s,SCENES[s.scene].relicDungeon,sound);
  save();if(!ready)return;
  shownAttackHold=firing.size>0;
- const canHold=holdHere(),sustained=canHold&&shownAttackHold;
+ const canHold=holdHere()&&(!held.size||!!s.acorn),sustained=canHold&&shownAttackHold;
  practiceLinks.render(s,shownAttackHold,canHold);
  // Mistletoe has the staff in hand before the player receives it.
  if((s.scene==='witch'||has(s,'staff'))&&!art.studies&&!weaponStudyRequested){
@@ -956,7 +956,7 @@ $('journal').onclick=journal;$('closeBook').onclick=()=>book.close();
 function assistHere(){return !held.size&&(meleeAssist||!!practiceLinks.lesson?.chain);}
 function holdHere(){
  const lesson=practiceLinks.lesson;
- return holdLinks&&assistHere()&&!!s.dungeons&&!s.watch&&!s.gauntlet&&!s.relicBoss?.hp&&!s.uros?.hp&&
+ return holdLinks&&(meleeAssist||!!lesson?.chain)&&!!s.dungeons&&!s.watch&&!s.gauntlet&&!s.relicBoss?.hp&&!s.uros?.hp&&
   (!lesson||lesson.chain||lesson.interrupt&&!lesson.cross);
 }
 function showAssist(){
@@ -965,7 +965,7 @@ function showAssist(){
  set('holdLinks',holdLinks?'꾹 연사 켜짐':'꾹 연사 꺼짐');
  $('holdLinks').setAttribute('aria-pressed',String(holdLinks));
  set('holdHelp',!meleeAssist&&!practiceLinks.lesson?.chain?'방향 보조를 켜면 연사도 쓸 수 있어요.':
-  holdLinks?'공격을 꾹 누르면 적을 잡고 도토리를 쏴요. 손을 떼면 다음 발부터 멈춰요.':'꾹 누르면 평타만 나가요. 발바닥이 뜰 때 다시 눌러 파고들어요.');
+  holdLinks?'제자리에서 공격을 꾹 누르면 적을 잡고 도토리를 쏴요. 날아간 뒤엔 걸으면서 받아칠 수 있어요.':'꾹 누르면 평타만 나가요. 발바닥이 뜰 때 다시 눌러 파고들어요.');
 }
 showAssist();
 $('meleeAssist').onclick=()=>{

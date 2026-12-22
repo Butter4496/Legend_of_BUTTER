@@ -1543,7 +1543,7 @@ function nextCombatBeat(s,repeat){
  const end=s.dodge?s.dodge.start+DODGE.window:0;
  return Math.min(meleeBeat(s),acornBeat(s),input>s.clock+1e-8?input-s.clock:Infinity,end>s.clock+1e-8?end-s.clock:Infinity);
 }
-function combatInput(s,repeat,sustain){
+function combatInput(s,repeat,sustain,held){
  if(s.buffer?.combat){
   const {combat,face,returnTap}=s.buffer,readyAt=combatReadyAt(s);
   if(s.clock+1e-8<readyAt)return;
@@ -1559,16 +1559,19 @@ function combatInput(s,repeat,sustain){
  // deliberate turn, tool, dash, hook or landing follow with an extra swing.
  if(repeat&&s.clock>=s.recoveryUntil&&!s.buffer&&!s.finisher&&!s.hook&&!s.glide&&!s.motion?.dash&&!s.motion?.exit&&
     !s.motion?.rushStop&&!s.dashLeft&&!s.leap&&s.clock+1e-8>=repeatReady(s)){
-  if(sustain&&!s.motion&&!s.turn){
+  if(sustain&&!held&&!s.motion&&!s.turn){
    const seed=chainTarget(s,true)??(!ridingShelf(s)&&!SCENES[s.scene].secret&&s.clock>=s.secretCaughtUntil&&
     retreatShot(s,p=>chainSolid(s,p)));
    if(seed?.readAt){s.lastMelee.repeatAt=seed.readAt;return;}
    if(seed){fireSeed(s,seed);return;}
-   // Wait for the return instead of using up the next swing in empty air.
-   // A held return can never earn a precision mark.
-   const r=s.acorn;
-   if(r?.flight)return;
-   if(r&&!r.pitch&&r.press==null&&r.wind==null&&s.clock<=r.until){
+  }
+  // A shot needs a planted stance. Once a nut is on its way back,
+  // walking must not spend the next swing in empty air. Let a pending
+  // turn land first, and never store an automatic sword tap after release.
+  const r=s.acorn;
+  if(sustain&&r&&!r.pitch){
+   if(r.flight||s.turn||(s.motion&&primaryWeapon(s)==='sword'))return;
+   if(r.press==null&&r.wind==null&&s.clock<=r.until){
     if(s.clock+1e-8<r.opens)return;
     if(canBat(s)){
      r.assisted=true;r.press=s.clock;
@@ -1587,7 +1590,7 @@ function combatInput(s,repeat,sustain){
 }
 export function tick(s,elapsed,held=null,repeat=false,sustain=false){
  if(s.intro<PROLOGUE.length)return;
- sustain=sustain&&repeat&&!held&&!s.watch&&!s.gauntlet&&!s.uros?.hp&&!s.relicBoss?.hp;
+ sustain=sustain&&repeat&&!s.watch&&!s.gauntlet&&!s.uros?.hp&&!s.relicBoss?.hp;
  if(held&&s.dodge&&!s.dodge.steered&&!s.dodge.spent)s.dodge.steered=true;
  const scene=s.scene;
  let left=Math.max(0,Math.min(.12,elapsed));
@@ -1601,7 +1604,7 @@ export function tick(s,elapsed,held=null,repeat=false,sustain=false){
    if(held&&s.clock>=s.recoveryUntil)pressDirection(s,held);
    continue;
   }
-  combatInput(s,repeat,sustain);
+  combatInput(s,repeat,sustain,held);
   if(!s.motion){
    if(s.leap&&!s.dashLeft){returnLanding(s,position(s),s.leap,s.dashFace);continue;}
    if(s.hook){
@@ -1691,7 +1694,7 @@ export function tick(s,elapsed,held=null,repeat=false,sustain=false){
   if(s.motion!==m)break;
   if(remaining-dt<1e-8){finishStep(s);if(s.sceneChanged){s.sceneChanged=false;break;}}
  }
- if(elapsed>0&&s.scene===scene)combatInput(s,repeat,sustain);
+ if(elapsed>0&&s.scene===scene)combatInput(s,repeat,sustain,held);
  s.events=s.events.filter(e=>s.clock-e.t<(e.life??(e.type==='acquire'?2:.85)));
 }
 function rangedPrompt(s){
