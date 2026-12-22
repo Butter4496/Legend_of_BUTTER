@@ -87,9 +87,9 @@ export function controlGuide(root){
    '회피에서 공격으로 쓸어내려요.', 'Z로 받아쳐요.', 'A로 받아쳐요.'
   ][index];
   root.querySelector('#acornKeys').textContent=[
-   '새총 숫자를 누르고, 도토리가 돌아오면 공격을 톡! 반격할 땐 회피에서 공격으로 쓸어내려요.',
-   'Space로 끊고 Z로 받아쳐요. 뒤에서 달려들면 Shift로 피한 뒤 Z로 반격해요.',
-   'RT로 끊고 A로 받아쳐요. 뒤에서 달려들면 오른쪽 스틱을 눌러 피한 뒤 A로 반격해요.'
+   '새총 숫자를 꾹! 짧게 쏘면 공격으로 받아쳐요. 협공에선 회피에서 공격으로 쓸어내려요.',
+   'Space 꾹! 짧게 쏘면 Z로 받아쳐요. 협공에선 Shift로 피한 뒤 Z로 반격해요.',
+   'RT 꾹! 짧게 쏘면 A로 받아쳐요. 협공에선 오른쪽 스틱을 눌러 피한 뒤 A로 반격해요.'
   ][index];
   list.replaceChildren(...actions.map(row=>{
    const pair=document.createElement('div'),key=document.createElement('dt'),value=document.createElement('dd');

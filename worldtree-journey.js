@@ -1,5 +1,5 @@
 import {metSpirit,packSpirit} from './worldtree-spirits.js?v=spirits397';
-import {canInterrupt,canWindBat,canBat,markReturnTap,prepareBat,batAcorn,answerPulse,advanceAcorn,acornBeat,pullPrizes,offerAcorn} from './worldtree-acorn.js?v=rally393';
+import {canInterrupt,canWindBat,canBat,markReturnTap,prepareBat,batAcorn,answerPulse,advanceAcorn,acornBeat,pullPrizes,offerAcorn,slingReturn} from './worldtree-acorn.js?v=sling399';
 import {CHAIN,planChain,chainAim,chainContact,freeHand,stepReady,seedRange,retreatShot,landingWait} from './worldtree-follow-through.js?v=hold396';
 import {foeInvulnerable} from './worldtree-foe-hurt.js?v=combat201';
 import {bossApproach} from './worldtree-boss-approach.js?v=breath398';
@@ -50,7 +50,7 @@ import {WALK_SECONDS,DIRECTIONS,dist,same,shift} from './worldtree-world.js?v=re
 import {alongPassage,roadVergeAt} from './worldtree-passages.js?v=lane336';
 import {SCENES,START,PROLOGUE,TREASURES,TRANSMISSIONS,SLUICES,lakeFloodCell,FORD,WINCH,YARD,CONNECTIONS,SPAN,gapAt,roadKey} from './worldtree-journey-world.js?v=gather341';
 import {waterworks,freeWater,drained,rubbleNote,sluiceLift,fordGap,fordJump,waterSolid,pushStone,weightPrompt,weightHint,weightLead,visitSpirit,mistPrompt,inspectMist} from './worldtree-river.js?v=gather341';
-import {fieldApproach,hurtFoe,pelletContact,pelletTime,interruptLane,clearedFoes,patrolDefeats,renewPatrol,foePosition,walkBodyInWay,enterField,advanceField,settleDashLanding,swordStrike,swordCleave,staffStrike} from './worldtree-journey-combat.js?v=gather341';
+import {fieldApproach,hurtFoe,pelletContact,pelletTime,interruptLane,clearedFoes,patrolDefeats,renewPatrol,foePosition,walkBodyInWay,enterField,advanceField,settleDashLanding,swordStrike,swordCleave,staffStrike} from './worldtree-journey-combat.js?v=sling399';
 import {returnLanding,finishLanding} from './worldtree-touchdown.js?v=return262';
 import {WARDEN_HP,wardenPending,retainOldPassage} from './worldtree-mist-warden.js?v=hop244';
 import {STAFF,SLING_RECOVERY,SLING_POSE_DURATION,staffReach,staffObstacle,meetsBossEdge} from './worldtree-strikes.js?v=gale327';
@@ -1025,7 +1025,7 @@ export function slingInput(s){
  return {readyAt,wait,queued,enabled:available&&!queued&&(!wait||wait<=window+1e-8&&
   !s.buffer&&!s.motion?.dash&&!s.dashLeft&&!s.glide)};
 }
-export function pressSling(s){
+export function pressSling(s,grip){
  const input=slingInput(s);
  if(!input.enabled){
   if(!input.wait&&s.dungeons&&!s.purse.stones)shoot(s); // No-ammo hint on a shortcut.
@@ -1044,9 +1044,10 @@ export function pressSling(s){
    if(x*dx+y*dy>0&&Math.abs(x*dy-y*dx)<=.48)readyAt=e.hurtUntil;
   }
  }
- if(readyAt<=s.clock)return shoot(s,face);
+ if(readyAt<=s.clock)return shoot(s,face,grip);
  cancelMeleeFollow(s);
  s.buffer={combat:'sling',face,readyAt};
+ if(grip)s.buffer.grip=grip;
  return false;
 }
 function slingPath(s,face){
@@ -1105,11 +1106,11 @@ function slingRay(s,face){
  }
  return ray;
 }
-export function slingOpeningNow(s){
+export function slingOpeningNow(s,assist=false){
  if(!canInterrupt(s)||s.intro<PROLOGUE.length||!s.purse.stones||s.hook||s.finisher||
     s.clock<Math.max(s.shotReady,s.attackReady)||
     !s.foes.some(e=>e.hp>1&&e.phase==='wind'&&!e.sentry&&!e.warden&&!e.guardian))return false;
- return interruptLane(s,slingRay(s,s.aimFace??s.turn?.face??s.face));
+ return interruptLane(s,slingRay(s,s.aimFace??s.turn?.face??s.face),assist);
 }
 export function slingSight(s,face){
  const ray=slingRay(s,face);
@@ -1129,7 +1130,7 @@ function blockRelicShot(s,shot,before,from){
  shot.boss=true;
  event(s,'relicDeflect',{id:body.id,at:body.at,face:shot.face,life:.25,cause:'sling'});
 }
-export function shoot(s,face=s.turn?.face??s.face){
+export function shoot(s,face=s.turn?.face??s.face,grip){
  if(s.hook)return false;
  forgetContext(s);
  if(s.intro<PROLOGUE.length||s.clock<s.recoveryUntil||s.clock+1e-8<s.shotReady||s.clock+1e-8<s.attackReady)return false;
@@ -1146,6 +1147,7 @@ export function shoot(s,face=s.turn?.face??s.face){
  const {from,to,hit,surface}=slingPath(s,face);
  const flight=pelletTime(from,to);
  const shot={type:'shot',t:s.clock,from,to,face,flight,surface};s.inFlight=shot;s.events.push(shot);
+ if(grip)shot.grip=grip;
  if(wearing(s,'knot'))shot.knot=true;
  if(hit==='shelfBell')shot.shelfBell=true;
  else if(hit)s.pending={at:s.clock+flight,key:hit,shot};
@@ -1754,13 +1756,13 @@ function nextCombatBeat(s,repeat){
  const end=s.dodge?s.dodge.start+DODGE.window:0;
  return Math.min(meleeBeat(s),acornBeat(s),input>s.clock+1e-8?input-s.clock:Infinity,end>s.clock+1e-8?end-s.clock:Infinity);
 }
-function combatInput(s,repeat,sustain,held){
+function combatInput(s,repeat,sustain,held,grip){
  if(s.buffer?.combat){
-  const {combat,face,returnTap,veil}=s.buffer,readyAt=combatReadyAt(s);
+  const {combat,face,returnTap,veil,grip:queuedGrip}=s.buffer,readyAt=combatReadyAt(s);
   if(s.clock+1e-8<readyAt)return;
   s.buffer=null;
   if(s.clock>readyAt+.12||s.motion?.dash||s.motion?.exit||s.dashLeft||s.glide||s.hook||s.finisher||s.clock<s.recoveryUntil)return;
-  if(combat==='sling')shoot(s,face);
+  if(combat==='sling')shoot(s,face,queuedGrip);
   else if(combat==='sword'&&s.motion)s.buffer={attack:combat,face,veil};
   else{
    primarySwing(s,combat,counterFace(s,combat,face));
@@ -1774,7 +1776,8 @@ function combatInput(s,repeat,sustain,held){
  // The latest stance owns the hand. Old repeats cannot lower the
  // crown or shed the cloak, but a fresh attack still can. On a real
  // opening finishReflection resumes the hold.
- if(repeat&&!s.focus&&!s.worn&&s.clock>=s.recoveryUntil&&!s.buffer&&!s.finisher&&!s.hook&&!s.glide&&!s.motion?.dash&&!s.motion?.exit&&
+ const returning=slingReturn(s,grip);
+ if((repeat||returning)&&!s.focus&&!s.worn&&s.clock>=s.recoveryUntil&&!s.buffer&&!s.finisher&&!s.hook&&!s.glide&&!s.motion?.dash&&!s.motion?.exit&&
     !s.motion?.rushStop&&!s.dashLeft&&!s.leap&&s.clock+1e-8>=repeatReady(s)){
   if(sustain&&!held&&!s.motion&&!s.turn){
    const seed=chainTarget(s,true)??(!ridingShelf(s)&&!SCENES[s.scene].secret&&s.clock>=s.secretCaughtUntil&&
@@ -1788,7 +1791,7 @@ function combatInput(s,repeat,sustain,held){
   // walking must not spend the next swing in empty air. Let a pending
   // turn land first, and never store an automatic sword tap after release.
   const r=s.acorn;
-  if(sustain&&r&&!r.pitch){
+  if((sustain||returning)&&r&&!r.pitch){
    if(r.flight||s.turn||(s.motion&&primaryWeapon(s)==='sword'))return;
    if(r.press==null&&r.wind==null&&s.clock<=r.until){
     if(s.clock+1e-8<r.opens)return;
@@ -1799,6 +1802,9 @@ function combatInput(s,repeat,sustain,held){
     }
    }
   }
+  // Holding the sling never fires another pellet or starts an ordinary
+  // attack between catches, after a miss, or once the last nut lands.
+  if(!repeat)return;
   const prev=s.lastMelee,weapon=primaryWeapon(s),face=s.face;
   const steady=sustain&&!held&&s.dungeons&&prev?.scene===s.scene&&prev.weapon===weapon&&
    prev.face===face&&prev.origin&&same(prev.origin,s.p)&&s.walkEnded<=prev.start&&
@@ -1813,7 +1819,7 @@ function combatInput(s,repeat,sustain,held){
   if(prev?.down&&next&&prev!==next&&next.weapon===prev.weapon&&!next.linked&&!next.counter)next.down=prev.down;
  }
 }
-export function tick(s,elapsed,held=null,repeat=false,sustain=false){
+export function tick(s,elapsed,held=null,repeat=false,sustain=false,grip=null){
  if(s.intro<PROLOGUE.length)return;
  sustain=sustain&&repeat&&!s.watch&&!s.gauntlet&&!s.uros?.hp&&!s.relicBoss?.hp;
  if(held&&s.dodge&&!s.dodge.steered&&!s.dodge.spent)s.dodge.steered=true;
@@ -1830,7 +1836,7 @@ export function tick(s,elapsed,held=null,repeat=false,sustain=false){
    if(held&&s.clock>=s.recoveryUntil)pressDirection(s,held);
    continue;
   }
-  combatInput(s,repeat,sustain,held);
+  combatInput(s,repeat,sustain,held,grip);
   if(s.buffer?.afterStrike&&veilInterrupted(s,s.buffer))s.buffer=null;
   if(s.buffer?.coil&&(s.motion||s.turn||s.buffer.face!==s.face||
      s.buffer.coil!==s.lastMelee||s.buffer.immune!==s.immuneUntil))s.buffer=null;
@@ -1945,7 +1951,7 @@ export function tick(s,elapsed,held=null,repeat=false,sustain=false){
   if(s.motion!==m)break;
   if(remaining-dt<1e-8){finishStep(s);if(s.sceneChanged){s.sceneChanged=false;break;}}
  }
- if(elapsed>0&&s.scene===scene&&s.spottedAt===spotted)combatInput(s,repeat,sustain,held);
+ if(elapsed>0&&s.scene===scene&&s.spottedAt===spotted)combatInput(s,repeat,sustain,held,grip);
  s.events=s.events.filter(e=>s.clock-e.t<(e.life??(e.type==='acquire'?2:.85)));
 }
 function rangedPrompt(s){

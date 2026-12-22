@@ -1,5 +1,5 @@
 import {aidLink,wardContact} from './worldtree-spirits.js?v=spirits397';
-import {offerAcorn,offerInterrupt,reboundPrize,LAST_RETURN} from './worldtree-acorn.js?v=rally393';
+import {offerAcorn,offerInterrupt,reboundPrize,LAST_RETURN} from './worldtree-acorn.js?v=sling399';
 import {dodgeContact,confirmCounter,pendingCounter} from './worldtree-dodge.js?v=tempo385';
 import {charmStrike,countSweet,rewardCounter} from './worldtree-charms.js?v=bag390';
 import {driveCatch,passBehind,lightReturn,windDistance} from './worldtree-treasure-links.js?v=links391';
@@ -497,14 +497,14 @@ export function pelletContact(s,a,b){
 export const pelletTime=(a,b)=>Math.max(.045,Math.hypot(b.x-a.x,b.y-a.y)*.038);
 // One definition for the actual interruption and the read-only cue.
 // Immunity, armour and charge time are checked again on real contact.
-function interruptible(target,time){
+function interruptible(target,time,drawnAt){
  return !target.sentry&&!target.guardian&&!target.warden&&target.phase==='wind'&&target.until>time&&
-  (target.kind==='drone'?time-target.since>=LOCK_TIME:target.until-time<=.42);
+  (target.kind==='drone'?time-target.since>=LOCK_TIME||drawnAt!=null&&drawnAt>=target.since:target.until-time<=.42);
 }
-export function interruptLane(s,ray){
+export function interruptLane(s,ray,assist=false){
  const {first:e,point}=pelletContact(s,ray.from,ray.to);
  if(!e||e.hp<=1||shieldFaces(e,ray.face)||stoneArmoured(e)||foeInvulnerable(e,s.clock))return false;
- if(e.kind==='drone'&&!e.locked)return false;
+ if(e.kind==='drone'&&!e.locked&&!assist)return false;
  // A glancing shot enters the .48 radius later than a centre hit.
  const p=foePosition(e,s.clock),d=Math.hypot(point.x-ray.from.x,point.y-ray.from.y);
  const length=Math.hypot(ray.to.x-ray.from.x,ray.to.y-ray.from.y);
@@ -512,7 +512,7 @@ export function interruptLane(s,ray){
  const offset=Math.hypot(p.x-point.x,p.y-point.y);
  const entry=Math.max(0,d-Math.sqrt(Math.max(0,.48**2-offset**2)));
  const flight=pelletTime(ray.from,ray.to);
- return interruptible(e,s.clock+entry/length*flight)&&s.clock+d/length*flight+.02<e.until;
+ return interruptible(e,s.clock+entry/length*flight,assist?s.clock:undefined)&&s.clock+d/length*flight+.02<e.until;
 }
 function advancePellet(s,t0,obstacle){
  const shot=s.pellet;if(!shot)return;
@@ -529,9 +529,9 @@ function advancePellet(s,t0,obstacle){
   for(const {target} of group){
    const hp=target.hp;
    hurtFoe(s,target,1,shot.face,'sling',shot.from);
-   // Interrupt only on an actual, nonlethal pellet hit in the last beat
-   // before release. Armor, invulnerability and boss windows take priority.
-   if(!s.dungeons||target.hp===hp||!target.hp||!interruptible(target,s.clock))continue;
+   // The assisted window begins when this particular drone starts aiming.
+   // A shot already airborne then cannot claim that earlier opportunity.
+   if(!s.dungeons||target.hp===hp||!target.hp||!interruptible(target,s.clock,shot.grip?shot.t:undefined))continue;
    target.tip=null;target.targets=[];target.locked=false;target.connected=false;
    phase(target,'resting',s.clock,1.45);
    shot.counter=true;

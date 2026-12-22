@@ -152,7 +152,9 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
    pendingTools.set(id,pending);button.dataset.toolHold='pending';
    // Dash → Rope → Attack starts in the middle of an existing stroke.
    if(command(old)==='dash')sweepTool(pending);
-  }else if(cmd==='attack')attack(id);else if(cmd)action(cmd);
+  }else if(cmd==='attack')attack(id);
+  else if(cmd==='shoot')action(cmd,id);
+  else if(cmd)action(cmd);
  }
  function end(id,cancel=false){
   if(id!==mover&&!actions.has(id))return;

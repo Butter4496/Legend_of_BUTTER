@@ -1,9 +1,9 @@
 import {ringPress} from './worldtree-witch.js?v=gather341';
 import {castBook} from './worldtree-cast-book.js?v=cast396';
 import {pairWith,swapTarget} from './worldtree-quick-pair.js?v=swap391';
-import {canBat,sweetSpot,LAST_RETURN} from './worldtree-acorn.js?v=rally393';
+import {canBat,sweetSpot,LAST_RETURN,slingReturn,canInterrupt} from './worldtree-acorn.js?v=sling399';
 import {linkCue,returnedHit} from './worldtree-link-response.js?v=synergy392';
-import {linkPanel} from './worldtree-link-panel.js?v=links391';
+import {linkPanel} from './worldtree-link-panel.js?v=sling399';
 import {linkRun,linkTrial} from './worldtree-link-practice.js?v=links391';
 import {canReel,linedCord} from './worldtree-rope-combat.js?v=gather341';
 import {windOpening,shadowTarget,tiedReach} from './worldtree-treasure-links.js?v=links391';
@@ -39,8 +39,8 @@ import {scoreFor} from './worldtree-score.js?v=audio232';
 import {chapterMemory,winterReply} from './worldtree-return.js?v=voices189';
 import {notebookSeal} from './worldtree-waymark-art.js?v=vault360';
 import {quickGear} from './worldtree-quick-gear.js?v=touch388';
-import {controlGuide} from './worldtree-control-guide.js?v=touch388';
-import {bindTouchControls} from './worldtree-touch.js?v=touch388';
+import {controlGuide} from './worldtree-control-guide.js?v=sling399';
+import {bindTouchControls} from './worldtree-touch.js?v=sling399';
 import {pantryShop} from './worldtree-pantry.js?v=gather341';
 import {breadHealing,breadCount,breadCapacity} from './worldtree-journey-forage.js?v=gather341';
 import {delivered,flaskStatus} from './worldtree-relief.js?v=dungeons293';
@@ -48,7 +48,7 @@ import {journalEntry} from './worldtree-itinerary.js?v=bounce356';
 import {practiceIndex,chapterIllustration} from './worldtree-notebook.js?v=vault360';
 import {mapBook} from './worldtree-map-book.js?v=vault360';
 import {supplyPlaces} from './worldtree-resupply.js?v=bounce356';
-import {SAVE,game,loadCampaign,lightAim,veilLane,progress,takeOuting,position,dodgeTell,pressDirection,tick,use,groundRush,quickBowState,quickBow,interact,nearby,chainTarget,pressAttack,primaryWeapon,toggleLantern,pressSling,slingInput,slingOpeningNow,canAim,aimedShot,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=vault360';
+import {SAVE,game,loadCampaign,lightAim,veilLane,progress,takeOuting,position,dodgeTell,pressDirection,tick,use,groundRush,quickBowState,quickBow,interact,nearby,chainTarget,pressAttack,primaryWeapon,toggleLantern,pressSling,slingInput,slingOpeningNow,canAim,aimedShot,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=sling399';
 import {bindAim} from './worldtree-aim.js?v=aim390';
 import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-world.js?v=gather341';
 import {prepareHood} from './worldtree-hood.js?v=bounce356';
@@ -59,7 +59,7 @@ import {bindFieldPress,fieldHitTarget} from './worldtree-field-press.js?v=field3
 import {secondaryButtons} from './worldtree-secondary-press.js?v=touch388';
 import {contactPause} from './worldtree-finisher.js?v=weave339';
 import {finisherBearing} from './worldtree-finisher-art.js?v=bounce356';
-import {foePosition} from './worldtree-journey-combat.js?v=gather341';
+import {foePosition} from './worldtree-journey-combat.js?v=sling399';
 import {bossContactPosture} from './worldtree-contact-feedback.js?v=weave339';
 import {urosBossView} from './worldtree-uros.js?v=gather341';
 import {bossWhisperId,bossWhispers} from './worldtree-boss-whispers.js?v=weave339';
@@ -79,7 +79,10 @@ if(fingerSwap){
 secondaryButtons(document.body,'.touch button',[$('linkDrill'),$('quickGear'),$('journal')]);
 const maps=mapBook($('atlas'),atlas,regionStamp);
 const tabs=[...book.querySelectorAll('[role=tab]')],held=new Map(),firing=new Set(),captured=new Set();
-let touchControls=null;
+let touchControls=null,slingGrip=null;
+function dropSling(id){
+ if(slingGrip?.id===id)slingGrip=null;
+}
 const arrows={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
 let raw,sound=true,music=true,meleeAssist=true,holdLinks=true;
 try{meleeAssist=localStorage.getItem('worldtree-melee-assist')!=='off';}catch{}
@@ -385,6 +388,7 @@ const aim=bindAim(cv,{
 // The room clock stays paused until both decode and travel have finished.
 const crossing=()=>travel.active&&!failed;
 function clear({keepHeld=false,keepPad=false}={}){
+ slingGrip=null;
  landingInput=null;
  resetFieldPress();aim.reset();
  const pointers=new Set([...captured,...held.keys(),...firing].filter(id=>typeof id==='number'));
@@ -496,10 +500,11 @@ function refresh(frame=1/60){
  playCues(s,SCENES[s.scene].relicDungeon,sound);
  save();if(!ready)return;
  shownAttackHold=firing.size>0;
- const canHold=holdHere()&&(!held.size||!!s.acorn),sustained=canHold&&shownAttackHold;
+ const canHold=holdHere()&&(!held.size||!!s.acorn||!!practiceLinks.lesson?.interrupt),sustained=canHold&&shownAttackHold;
  const step=dodgeState(s),arrival=art.dodgeTell=dodgeTell(s,step,frame);
  anticipate(s,arrival,sound&&!document.hidden&&!travel.active&&!book.open&&!intro.open&&!quick.isOpen()&&!pantry.isOpen());
- practiceLinks.render(s,shownAttackHold,canHold,arrival);
+ const receiving=slingReturn(s,slingGrip);
+ practiceLinks.render(s,shownAttackHold,canHold,arrival,receiving);
  // Mistletoe has the staff in hand before the player receives it.
  if((s.scene==='witch'||has(s,'staff'))&&!art.studies&&!weaponStudyRequested){
   weaponStudyRequested=true;
@@ -559,7 +564,7 @@ function refresh(frame=1/60){
  const lift=!sustained&&firing.size&&s.acorn?.chimed&&s.acorn.press==null&&!s.acorn.flight&&
   (s.melee?.returnTap==null||s.melee.hit)&&s.buffer?.returnTap==null;
  const evadeLesson=practiceLinks.lesson?.cross&&s.acorn?.beat===1;
- const volley=result||(!shieldLesson&&!nextHit&&!queuedHit&&(lift||!evadeLesson&&canBat(s))?
+ const volley=result||(!shieldLesson&&!nextHit&&!queuedHit&&!receiving&&!evadeLesson&&(lift||canBat(s))?
   lift?'떼기':!s.acorn.target?'줍기':s.acorn.beat===LAST_RETURN-1?'홈런':'튕겨':'');
  const paw=chain?(shownAttackHold&&!sustained?'떼기':chain.beat===1?sustained?'연사':'잇기':'끝타'):'';
  const chase=volley||paw||(shieldLesson&&shownAttackHold?'떼기':queuedHit&&!sliding?'예약':nextHit);
@@ -597,16 +602,19 @@ function refresh(frame=1/60){
  }
  const sling=slingInput(s),reload=sling.wait,reloading=reload>0;
  const limited=!!s.dungeons,stones=s.purse.stones;
- const cut=sling.enabled&&!reloading&&slingOpeningNow(s);
+ const assist=slingAssist();
+ const cut=sling.enabled&&!reloading&&slingOpeningNow(s,assist);
  for(const id of ['ranged','thumbRanged']){
   reflect($(id),'disabled',!sling.enabled);
   recoveryRim($(id),reload,SLING_RECOVERY);
-  reflect($(id).dataset,'cut',cut?'open':'');
+  reflect($(id).dataset,'cut',receiving?'hold':cut?'open':'');
+  const note=$(id).querySelector('.slingReply'),word=receiving?'받기':cut&&assist?'꾹':'끊기';
+  if(note.textContent!==word)note.textContent=word;
   reflect($(id).dataset,'state',s.aimFace?'aim':sling.queued?'queued':sling.enabled&&reloading?'buffer':'');
  }
  set('stoneCount',limited?String(stones):'');
  set('thumbStoneCount',limited?String(stones):'');
- const touchSling=(cut?'공격 끊기 · ':'')+(limited?'새총 · 짱돌 '+stones+'개':'새총 한 발')+(sling.queued?' · 예약':reloading&&sling.enabled?' · 연계 가능':'');
+ const touchSling=(receiving?'계속 눌러 받아치기 · ':cut?(assist?'공격 끊기 · 꾹 눌러 받아치기 · ':'공격 끊기 · '):'')+(limited?'새총 · 짱돌 '+stones+'개':'새총 한 발')+(sling.queued?' · 예약':reloading&&sling.enabled?' · 연계 가능':'');
  if($('thumbRanged').getAttribute('aria-label')!==touchSling)$('thumbRanged').setAttribute('aria-label',touchSling);
  const slingLabel=touchSling+' · Space / 마우스 오른쪽 · 제자리 조준 F + 방향';
  if($('ranged').getAttribute('aria-label')!==slingLabel)$('ranged').setAttribute('aria-label',slingLabel);
@@ -793,7 +801,7 @@ function selectItem(id,focus=false){
  }
  $('itemPage').dataset.study=id;
  set('wear',controlLabels()?.Z==='공격'?'장착하기':'X에 장착');
- practiceLinks.describe(id,!trial&&!s.watch&&!s.gauntlet&&!restartPractice,s.owned);
+ practiceLinks.describe(id,!trial&&!s.watch&&!s.gauntlet&&!restartPractice,s.owned,holdLinks&&meleeAssist);
  set('itemPlace',origins[id]);set('itemName',item.name);set('itemUse',item.use+(s.upgrades.has(id)?'\n강화 · '+REFINEMENTS[id].effect:''));
  const lore=owned&&item.lore;set('itemLore',lore||'');$('itemLore').hidden=!lore;
  set('itemState',carried?'장착 중':owned?'가방에 소지 중':'아직 찾지 못했다');
@@ -928,14 +936,22 @@ function act(command,press){
  if(command!=='dash'&&s.clock<s.recoveryUntil)return;
  practiceLinks.start(s,command);
  if(sound||music)unlockSound();
- if(['attack','shoot','dodge','use','dash'].includes(command)&&onLanding({action:{command,press,tool:s.equipped}}))return;
+ if(['attack','shoot','dodge','use','dash'].includes(command)&&onLanding({action:{command,press:command==='shoot'?undefined:press,tool:s.equipped}}))return;
  if(command==='inspect'&&['bakeryTill','breadWrap','breadCart','breadDisplay'].includes(nearby(s)?.kind)){pantry.open();refresh();return;}
  const departure=['inspect','use'].includes(command)?travel.capture(s,0,true):null;
  const oldScene=s.scene,oldOwned=s.owned.length,carriedThread=!!s.thread,hp=s.hp,eventStart=s.events.length,tool=relicUseTool(s);
+ if(command==='attack'||command==='dodge'||command==='use'||command==='dash'||command==='previous')slingGrip=null;
  if(command==='attack')pressAttack(s,assistHere());
  if(command==='dodge'&&dodge(s,held.size>0)&&sound)combatSound('dodge');
  if(command==='lantern'&&toggleLantern(s)&&sound)toolSound(6,true);
- if(command==='shoot'&&pressSling(s)&&sound)slingSound('release');
+ if(command==='shoot'){
+  // Each physical press may follow only its own interrupted shot. A
+  // pointer-less click or a queued landing cannot hold the next return.
+  const grip=slingAssist()?{id:press,single:!!practiceLinks.lesson?.cross}:null;
+  const fired=pressSling(s,grip);
+  if(fired||grip&&s.buffer?.grip===grip)slingGrip=press!=null?grip:null;
+  if(fired&&sound)slingSound('release');
+ }
  const used=command==='dash'?quickBow(s,{feedback:true}):command==='use'?use(s,press):false;
  if(used&&sound){
   if(s.glide)stoneSound('push');
@@ -1030,11 +1046,15 @@ $('journal').onclick=journal;$('closeBook').onclick=()=>book.close();
 // The optional rehearsal is always playable, without changing the
 // player's campaign control setting.
 function assistHere(){return !held.size&&(meleeAssist||!!practiceLinks.lesson?.chain);}
+function slingAssist(){
+ const l=practiceLinks.lesson;
+ return holdLinks&&meleeAssist&&(!l||!!l.interrupt)&&!s.aimFace&&canInterrupt(s);
+}
 function holdHere(){
  const lesson=practiceLinks.lesson;
  if(lesson?.spirit)return true; // Guided hold, without changing the player's saved preference.
  return holdLinks&&(meleeAssist||!!lesson?.chain)&&!!s.dungeons&&!s.watch&&!s.gauntlet&&!s.relicBoss?.hp&&!s.uros?.hp&&
-  (!lesson||lesson.chain||lesson.reply==='pulse'||lesson.interrupt&&!lesson.cross);
+  (!lesson||lesson.chain||lesson.reply==='pulse'||lesson.interrupt);
 }
 function showAssist(){
  set('meleeAssist',meleeAssist?'방향 보조 켜짐':'방향 보조 꺼짐');
@@ -1042,7 +1062,7 @@ function showAssist(){
  set('holdLinks',holdLinks?'꾹 연사 켜짐':'꾹 연사 꺼짐');
  $('holdLinks').setAttribute('aria-pressed',String(holdLinks));
  set('holdHelp',!meleeAssist&&!practiceLinks.lesson?.chain?'방향 보조를 켜면 연사도 쓸 수 있어요.':
-  holdLinks?'제자리에서 공격을 꾹 누르면 적을 잡고 도토리를 쏴요. 날아간 뒤엔 걸으면서 받아칠 수 있어요.':'꾹 누르면 평타만 나가요. 발바닥이 뜰 때 다시 눌러 파고들어요.');
+  holdLinks?'제자리에서 공격을 꾹 누르면 적을 잡고 도토리를 쏴요. 새총도 금빛일 때 꾹 누르면 받아쳐요.':'꾹 누르면 평타만 나가요. 발바닥이 뜰 때 다시 눌러 파고들어요.');
 }
 showAssist();
 $('meleeAssist').onclick=()=>{
@@ -1085,7 +1105,15 @@ tabs.forEach((t,i)=>t.onclick=()=>selectTab(i,true));
 for(const [id,cmd] of Object.entries({inspect:'inspect',previousGear:'previous',snack:'snack',ranged:'shoot',dodge:'dodge',lanternToggle:'lantern'})){
  const button=$(id);
  if(button===exchange&&fingerSwap)continue;
- button.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();act(cmd);};
+ button.onpointerdown=e=>{
+  if(e.button!==0)return;
+  e.preventDefault();
+  if(cmd==='shoot'){
+   // Keep release observable even when reloading disables the button.
+   button.parentElement.setPointerCapture(e.pointerId);
+   act(cmd,e.pointerId);
+  }else act(cmd);
+ };
  button.onclick=e=>{if(e.detail===0)act(cmd);};
 }
 for(const id of ['use','dash']){
@@ -1134,10 +1162,10 @@ addEventListener('keydown',e=>{
  if(['Enter','NumpadEnter','Escape','KeyM'].includes(code)){e.preventDefault();if(!e.repeat)journal();return;}
  if((code==='ShiftLeft'||code==='ShiftRight')&&e.target instanceof HTMLButtonElement)return;
  const cmd={KeyZ:'attack',ShiftLeft:'dodge',ShiftRight:'dodge',Space:'shoot',KeyE:'inspect',KeyX:'use',KeyV:'dash',KeyQ:'previous',KeyC:'previous',KeyH:'snack',KeyL:'lantern'}[code];
- if(cmd){e.preventDefault();if(!e.repeat){if(cmd==='attack')beginAttack(code);else act(cmd);}}
+ if(cmd){e.preventDefault();if(!e.repeat){if(cmd==='attack')beginAttack(code);else act(cmd,cmd==='shoot'?code:undefined);}}
  const number=/^(?:Digit|Numpad)([1-6])$/.exec(code),shortcut=number?TREASURES[Number(number[1])-1].id:null;if(shortcut&&!s.watch&&!s.gauntlet?.done){e.preventDefault();aim.reset();if(!e.repeat&&wearTreasure(shortcut))refresh();}
 });
-addEventListener('keyup',e=>{held.delete(e.code);firing.delete(e.code);aim.keyup(e);});
+addEventListener('keyup',e=>{held.delete(e.code);firing.delete(e.code);dropSling(e.code);aim.keyup(e);});
 const pad=document.querySelector('.pad');
 touchControls=bindTouchControls(pad,document.querySelector('.thumb'),{
  direction:begin,attack:beginAttack,action:act,capture:id=>captured.add(id),
@@ -1149,7 +1177,7 @@ touchControls=bindTouchControls(pad,document.querySelector('.thumb'),{
   if(!s.thread&&!s.relicBoss&&!s.uros&&(tool==='rope'&&!s.tether||tool==='shroud'&&!s.worn))act('use');
  },
  chooseTools:(anchor,pointer)=>quick.open({anchor,pointer}),
- release:(id,cancel)=>{captured.delete(id);if(cancel)forgetSource(id);else{held.delete(id);firing.delete(id);}}
+ release:(id,cancel)=>{captured.delete(id);dropSling(id);if(cancel)forgetSource(id);else{held.delete(id);firing.delete(id);}}
 });
 // Old contact coordinates no longer describe either thumb after rotation.
 // Leave keys, gamepads and normal browser toolbar resizes alone.
@@ -1157,13 +1185,14 @@ matchMedia('(orientation: landscape)').addEventListener('change',()=>{
  resetFieldPress();aim.reset();touchControls.reset();quick.releaseGesture();
 });
 function forgetSource(id){
+ dropSling(id);
  held.delete(id);firing.delete(id);if(s.turn?.source===id)s.turn=null;
  if(landingInput?.step?.id===id)delete landingInput.step;
  if(landingInput?.action?.id===id)delete landingInput.action;
 }
-addEventListener('pointerup',e=>{captured.delete(e.pointerId);held.delete(e.pointerId);firing.delete(e.pointerId);},true);
+addEventListener('pointerup',e=>{captured.delete(e.pointerId);held.delete(e.pointerId);firing.delete(e.pointerId);dropSling(e.pointerId);},true);
 addEventListener('pointercancel',e=>{captured.delete(e.pointerId);forgetSource(e.pointerId);},true);
-addEventListener('lostpointercapture',e=>{captured.delete(e.pointerId);if(held.has(e.pointerId)||firing.has(e.pointerId))forgetSource(e.pointerId);},true);
+addEventListener('lostpointercapture',e=>{captured.delete(e.pointerId);if(held.has(e.pointerId)||firing.has(e.pointerId)||slingGrip?.id===e.pointerId)forgetSource(e.pointerId);},true);
 function suspendInputs(){invalidateRally();musicFrame(null);if(quick.isOpen())quick.cancel();clear();last=0;save(writeFailed||s.scene==='ashmarket'&&s.relief.u>0||bossTimersRunning());}
 addEventListener('blur',suspendInputs);addEventListener('pagehide',suspendInputs);
 document.addEventListener('visibilitychange',suspendInputs);
@@ -1251,7 +1280,7 @@ function pollPad(time){
   if(aim.stick(gp.axes[2]||0,gp.axes[3]||0,f||now.some(Boolean)))inputDevice('gamepad');
   if(f!==padFace){held.delete('pad');if(f)begin('pad',f);}
   if(now[0])beginAttack('pad');else firing.delete('pad');
-  if(pressed(7))act('shoot');
+  if(pressed(7))act('shoot','pad');else if(!now[7])dropSling('pad');
   if(pressed(6))act('dash');
   if(pressed(11))act('dodge');
   if(pressed(3))quick.open();
@@ -1268,7 +1297,7 @@ let impactPause=0;const pausedContacts=new WeakSet();
 function loop(now){
  const elapsed=last?Math.min(.1,(now-last)/1000):0;last=now;pollPad(now);
  if(!ready){requestAnimationFrame(loop);return;}
- if(!document.hasFocus()&&(held.size||firing.size||landingInput))clear();
+ if(!document.hasFocus()&&(held.size||firing.size||slingGrip||landingInput))clear();
  const travelWasActive=travel.active;
  const fieldActive=!document.hidden&&document.hasFocus()&&!intro.open&&!book.open&&!quick.isOpen()&&!pantry.isOpen();
  if(travelWasActive){
@@ -1287,7 +1316,11 @@ function loop(now){
   const departure=travel.capture(s,elapsed-heldTime);
   if(s.watch)tick(s,(elapsed-heldTime)*watchTempo(s),null,!s.watch.result&&firing.size>0);
   else if(landingInput)tick(s,elapsed-heldTime);
-  else tick(s,elapsed-heldTime,[...held.values()].at(-1),firing.size>0&&!practiceLinks.finished,holdHere());
+  else{
+   const flank=practiceLinks.lesson?.cross&&s.acorn?.beat===1;
+   tick(s,elapsed-heldTime,[...held.values()].at(-1),firing.size>0&&!practiceLinks.finished&&!flank,holdHere(),
+    practiceLinks.finished?null:slingGrip);
+  }
   impactPause=Math.max(impactPause,contactPause(s.events,pausedContacts));
   // Don't carry a held direction through the throw and out the entrance.
   const recovery=s.events.findLast(e=>e.type==='recover'||e.type==='secretCaught'||e.type==='spotted');

@@ -3,7 +3,7 @@ import {rallyCard,countClean,looks} from './worldtree-rally-card.js?v=cup394';
 import {spiritBoard} from './worldtree-spirit-lesson.js?v=orchard397';
 import {metSpirit} from './worldtree-spirits.js?v=spirits397';
 import {chainBoard} from './worldtree-chain-lesson.js?v=hold396';
-import {parryBoard} from './worldtree-parry.js?v=cup394';
+import {parryBoard} from './worldtree-parry.js?v=sling399';
 import {replyBoard} from './worldtree-reply-lesson.js?v=timing398';
 import {links,rallies,parries,replies,chains,spiritTrials,orchardTrials,cup,linkTrial,linkFor} from './worldtree-link-practice.js?v=links391';
 import {windOpening} from './worldtree-treasure-links.js?v=links391';
@@ -93,9 +93,9 @@ export function linkPanel($,launch,labels,preview=false,art={}){
    drill=chainBoard($,l,next.guided?'연습':next.bat?'늪으로':'실전');
   }
  }
- function render(s,down=false,canHold=false,arrival){
+ function render(s,down=false,canHold=false,arrival,receiving=false){
   if(!l)return;
-  if(drill){drill.show(s,steps(l,labels()),down,canHold,arrival);return;}
+  if(drill){drill.show(s,steps(l,labels()),down,canHold,l.interrupt?receiving:arrival);return;}
   if(l.move){
    const line=labels();
    course.show(s,l,choices,waiting,steps(l,line),linkStage(s,l.move),line?.Z??'Z',down);
@@ -134,7 +134,7 @@ export function linkPanel($,launch,labels,preview=false,art={}){
    l.id==='silk'?'매듭에 두 배 피해! 이번엔 밧줄과 공격 사이에 돌진을 넣어 보세요.':l.result;
   [...pips.children].forEach((p,i)=>p.dataset.step=i<n?'done':i===n?'now':'later');
  }
- function describe(id,enabled,owned){
+ function describe(id,enabled,owned,holdSling=false){
   const target=linkFor(id);
   page.hidden=!enabled||!owned.includes(id)||id!=='staff'&&!owned.includes('bow');
   if(page.hidden)return;
@@ -149,6 +149,10 @@ export function linkPanel($,launch,labels,preview=false,art={}){
    b.type='button';b.dataset.lesson=a.id;
    name.textContent=a.title+'　'+steps(a,labels()).join(' → ');
    hint.textContent=a.hint;play.textContent=a.move?'도전':'연습';
+   if(a.interrupt&&holdSling){
+    name.textContent=a.title+'　'+steps(a,labels())[0]+' 꾹';
+    hint.textContent='새총이 금빛일 때부터 도토리를 두 번 받아칠 때까지 누르고 있어요.';
+   }
    if(a.chain)name.textContent=a.bat?'이어치기와 도토리':'이어치기';
    if(a.spirit){
     name.textContent=a.title;

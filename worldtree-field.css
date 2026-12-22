@@ -560,9 +560,12 @@ main :is(#ranged,#thumbRanged)[data-cut=open] {
  border-color:#ad553b;background:linear-gradient(#fff7b9,#ffc95c);
  box-shadow:inset 0 0 0 2px #fff3bc,0 0 0 2px #a84d39,0 2px 5px #4c22254d;
 }
-main :is(#ranged,#thumbRanged)[data-cut=open] canvas {visibility:hidden}
+main :is(#ranged,#thumbRanged)[data-cut=hold] {
+ opacity:1;border-color:#527766;background:linear-gradient(#fff8ce,#aadfb6);color:#305549;
+}
+main :is(#ranged,#thumbRanged):is([data-cut=open],[data-cut=hold]) canvas {visibility:hidden}
 main .slingReply {display:none}
-main :is(#ranged,#thumbRanged)[data-cut=open] .slingReply {
+main :is(#ranged,#thumbRanged):is([data-cut=open],[data-cut=hold]) .slingReply {
  position:absolute;inset:0 0 13px;display:grid;place-items:center;
  font:15px/1 pop,sans-serif;color:#713236;pointer-events:none;
 }
@@ -570,6 +573,8 @@ main :is(#ranged,#thumbRanged)[data-cut=open] .slingReply {
    control in its usual thumb position, including in landscape. */
 #linkDrill[data-link^=parry] #linkTip:empty {display:none}
 #linkDrill[data-link^=parry] .linkRead {min-width:148px}
+main :is(#ranged,#thumbRanged)[data-cut=hold] .slingReply {color:#305549}
+main:has(#linkDrill:not([hidden])[data-link=parry-cross][data-guide=evade]) :is(#thumbDodge,#dodge),
 main:has(#linkDrill:not([hidden])[data-guide=shoot]) :is(#thumbRanged,#ranged),
 main:has(#linkDrill:not([hidden])[data-guide=attack]) :is(#thumbAttack,#attack) {
  outline:3px solid #fff6bf;outline-offset:2px;

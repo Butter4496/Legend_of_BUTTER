@@ -59,10 +59,17 @@ export function offerAcorn(s,e,at,hit){
 // One stone, even through an overlapping group, earns at most one toss.
 // The pellet alone never bats it, pays gold or extends an existing rally.
 export const canInterrupt=s=>active(s)&&s.owned.includes('staff');
+// Only the hand still holding the stone that started this exchange can
+// receive it. A second press, a different toss and a restored save cannot.
+export function slingReturn(s,grip){
+ const r=s.acorn;
+ return !!(grip&&r?.sling===grip&&(!grip.single||!r.beat));
+}
 export function offerInterrupt(s,e,at,shot){
  if(!canInterrupt(s)||!ordinary(e)||s.acorn||dist(at,shot.from)>reach)return;
  toss(s,at,e,new Set([e.id]));
  s.acorn.interrupt=shot.t;
+ if(shot.grip)s.acorn.sling=shot.grip;
  s.acorn.opens=Math.max(s.acorn.opens,shot.t+STAFF.recovery);
 }
 
@@ -300,6 +307,7 @@ export function advanceAcorn(s,hero,solid,loc,hurt,collect,landSeed){
  if(r.beat<LAST_RETURN&&dist(hero,to)<=reach+.5&&clear(hero,to,solid)&&
     (target.hp||choose(s,r,hero,solid,loc))){
   toss(s,to,target,r.receipts,r.beat);
+  if(r.sling)s.acorn.sling=r.sling;
   if(f.reply!=null)s.acorn.answered=true;
  }
 }
