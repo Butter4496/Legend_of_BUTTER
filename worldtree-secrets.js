@@ -2,7 +2,7 @@ import {SECRET_PORTS,SECRET_CLUES,SECRET_RETURNS,secretId,STAFF_LAMPS,STAFF_BRID
 import {REFINEMENTS} from './worldtree-treasure-growth.js?v=weave339';
 import {DIRECTIONS,same,shift} from './worldtree-world.js?v=relic23';
 import {firstCover} from './worldtree-patrol.js?v=volley252';
-import {advanceLightRay} from './worldtree-light-ray.js?v=secrets194b';
+import {advanceLightRay,LIGHT_SPEED} from './worldtree-light-ray.js?v=secrets194b';
 import {railPosition,prismShift,splitRailRay,finishReflection} from './worldtree-glass.js?v=reflect247';
 import {bowTrialStep} from './worldtree-bow-trial.js?v=secrets313';
 import {weightSocket,seatedWeights,pinnedWeightText,looseWeightReturns,swordTrialStep} from './worldtree-sword-trial.js?v=secrets313';
@@ -207,7 +207,8 @@ export function secretTime(s,map,hero,dt,notify){
   if(secretSolved(s))return;
   if(!s.secretRay&&s.clock>=s.secretNextRay){s.secretRay={...CROWN_TRIAL.source,y:CROWN_TRIAL.source.y-.55,face:'up',turned:false,life:0};s.secretNextRay=s.clock+2.8;mark(s,'sunDrop',CROWN_TRIAL.source);}
   const r=s.secretRay;if(!r)return;
-  const step=advanceLightRay(r,hero,s.face,s.focus&&s.equipped==='crown',dt);
+  const step=advanceLightRay(r,hero,s.face,s.focus&&s.equipped==='crown',dt,LIGHT_SPEED,s.clock<s.settingFacetUntil);
+  if(step.caught)return;
   if(step.reflected){mark(s,'returnLight',hero,{face:r.face});return;}
   const split=splitRailRay(r,step.previousX,secretPrismX(s),CROWN_PRISM.y);
   if(split){s.secretLeafRay=split;mark(s,'splitGlass',{x:split.x,y:split.y});}

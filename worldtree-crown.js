@@ -1,7 +1,7 @@
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {gardenGlass,settlePrism,splitGardenRay,shinePane,travelLeaf,GLASS_RAIL,finishReflection} from './worldtree-glass.js?v=reflect247';
 import {DIRECTIONS,dist,same} from './worldtree-world.js?v=relic23';
-import {advanceLightRay} from './worldtree-light-ray.js?v=secrets194b';
+import {advanceLightRay,LIGHT_SPEED} from './worldtree-light-ray.js?v=secrets194b';
 
 const owns=(s,id)=>s.owned.includes(id);
 export const QUEEN={x:12,y:5};
@@ -9,7 +9,6 @@ export const WINDOWS={
  sunPorch:{source:{x:4,y:8},direction:'right',inlay:{x:13,y:8},socket:{x:13,y:4},outward:'up',flag:'glass',period:3.6},
  palaceGarden:{source:{x:17,y:5},direction:'down',inlay:{x:17,y:10},socket:{x:22,y:10},outward:'right',flag:'procession',period:3.1}
 };
-const LIGHT_SPEED=4.9;
 const add=(s,type,at,more={})=>s.events.push({type,t:s.clock,at:{...at},...more});
 export function audience(data,owned){
  const crowned=owned.includes('crown'),glass=crowned&&data?.glass===true;
@@ -17,16 +16,20 @@ export function audience(data,owned){
  return {met:data?.met===true,inside:data?.inside===true||crowned,glass,procession:panes.east&&panes.north,...panes};
 }
 export function resetCourt(s){
- s.ray=null;s.leafRay=null;s.prismMove=null;s.nextRay=s.clock+.88;s.fontBeat=-1;s.focus=false;s.calm=0;s.reassured=false;s.facetSeen=false;
+ s.ray=null;s.leafRay=null;s.prismMove=null;s.nextRay=s.clock+.88;s.fontBeat=-1;s.focus=false;s.settingFacetUntil=0;s.calm=0;s.reassured=false;s.facetSeen=false;
 }
 export function steadyCrown(s,notify){
  if(s.motion)return false;
  s.focus=!s.focus;s.buffer=null;
+ // On a fresh raise the player is still placing the mirror. A real
+ // direction press, even in the same heading, immediately sets it.
+ s.settingFacetUntil=s.focus?s.clock+.4:0;
  if(s.focus)add(s,'facet',s.p,{face:s.face});
  notify(s,s.focus?'버터가 왕관의 보석을 세웠다. 방향으로 빛을 겨누고 X로 내릴 수 있다.':'왕관을 바로 썼다.',s.focus?2.8:1.35);return true;
 }
 export function turnFacet(s,face){
  if(!s.focus)return false;
+ s.settingFacetUntil=0;
  if(s.face!==face){s.face=face;s.revision++;add(s,'facet',s.p,{face});}
  return true;
 }
@@ -89,7 +92,8 @@ function hitGlass(s,window,notify){
  notify(s,window.flag==='glass'?'창에 잎맥이 떠올랐다. 위쪽 빗장이 들리고 안뜰의 물받이에 볕이 흐른다.':'색유리의 씨앗에서 가지 끝까지 빛이 찼다. 교단의 옆문이 열린다.',4);
 }
 function travel(s,map,window,hero,dt,notify){
- const r=s.ray,step=advanceLightRay(r,hero,s.face,s.focus&&owns(s,'crown'),dt,LIGHT_SPEED);
+ const r=s.ray,step=advanceLightRay(r,hero,s.face,s.focus&&owns(s,'crown'),dt,LIGHT_SPEED,s.clock<s.settingFacetUntil);
+ if(step.caught)return;
  if(step.reflected){
   add(s,'returnLight',hero,{face:r.face});return;
  }

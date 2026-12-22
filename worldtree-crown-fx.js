@@ -16,16 +16,17 @@ function glass(c,x,y,colors,r){
  c.beginPath();c.moveTo(x-r*.55,y);c.lineTo(x,y-r*.75);c.lineTo(x+r*.4,y);c.lineTo(x,y+r*.38);c.closePath();
  wash(c,light);
 }
-export function focusFacet(c,p,face,ready,raised,quiet){
+export function focusFacet(c,p,face,ready,raised,quiet,caught=false){
  const [x,y]=facetPoint(p,face),[dx,dy]=DIRECTIONS[face];
- const colors=ready?mint:honey,opening=quiet?1:out(raised/.11);
+ const colors=ready||caught?mint:honey,opening=quiet||caught?1:out(raised/.11);
  c.save();c.translate(x,y);c.rotate(Math.atan2(dy,dx));
  c.scale(1,.51+.49*opening);
  // Two curved lips and a cut stone. The convex face points outwards.
  c.beginPath();c.moveTo(-3,-12);c.quadraticCurveTo(8,0,-3,12);
  c.quadraticCurveTo(3,0,-3,-12);wash(c,colors[2],colors[0],.92);
- glass(c,3.8,0,colors,4.7);
- if(ready)for(const side of [-1,1])glint(c,0,side*9,3,mint);
+ glass(c,3.8,0,caught?honey:colors,caught?6.2:4.7);
+ if(caught)glint(c,4,0,3.8,honey);
+ if(ready||caught)for(const side of [-1,1])glint(c,0,side*9,3,mint);
  c.restore();
 }
 // Clip the wake at emission, reflection and split. At contact the crystal
@@ -59,7 +60,7 @@ export function ribbon(c,x,y,dx,dy,length,colors=honey,quiet=false){
  c.restore();
 }
 export function lightRay(c,r,events=[],hero=null,quiet=false){
- if(!r)return;
+ if(!r||r.caught)return;
  const [dx,dy]=DIRECTIONS[r.face],[x,y]=center(r),h=y-17;
  const colors=!r.turned?honey:r.split?seed:r.face==='up'?leaf:honey;
  const {length,opacity}=raySpan(r,events,hero);

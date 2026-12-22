@@ -197,10 +197,12 @@ u:350 100 x:50 300 u:50 100 1650 100 100 100 100 r:350 100 u:350 100 z:2200 1050
 u:200 100 l:50 100 u:50 100 1350 @royal throneHall 12 6 6 6 27 5
 d:50 100 r:1100 100 r:50 100 1350 @glass sunPorch 4 11 6 6 27 5
 u:200 100 r:50 100 u:50 100 r:1100 100 @overlook sunPorch 13 8 6 6 27 5
-x:50 300 u:50 100 4200 @lit sunPorch 13 8 6 6 27 5
+# The first pulse reaches the crown before the turn. Check the window
+# before a second pulse can arrive, here and at the split in the garden.
+x:50 300 u:50 100 900 @lit sunPorch 13 8 6 6 27 5
 u:200 100 r:950 100 u:50 100 u:50 100 1450 @gatepal palaceGarden 6 13 6 6 27 5
 u:500 100 r:1400 100 d:50 100 r:200 100 r:50 100 z:50 400 550 l:50 100 @glass2 palaceGarden 17 10 6 6 27 5
-x:50 300 r:50 100 4900 @beam palaceGarden 17 10 6 6 27 5
+x:50 300 r:50 100 1250 @beam palaceGarden 17 10 6 6 27 5
 u:50 100 r:500 100 r:50 100 1450 @nave nave 4 8 6 6 27 5
 r:200 100 u:50 100 r:50 100 u:200 100 r:50 100 u:50 100 r:500 100 e:50 250 @altar nave 12 4 6 6 27 5
 u:50 100 1450 @basement rootCellar 12 13 6 6 27 5
@@ -209,9 +211,12 @@ x:50 300 600 @spring rootCellar 6 8 6 6 27 5
 r:650 100 r:50 100 z:50 400 900 d:50 100 r:50 100 u:50 100 z:50 400 2300 @water rootCellar 12 9 6 6 27 5
 l:50 100 u:650 100 r:50 100 u:50 100 1350 @rootLift rootLift 4 13 6 6 27 5
 u:500 100 r:50 100 u:50 100 r:650 100 r:50 100 4:50 100 @rSpan rootLift 10 8 6 6 27 5
-ring x:50 300 e:50 250 r:650 100 x:50 300 z:1590 170 @rootsGuard rootLift 15 8 6 6 27 5
-u:200 100 r:350 100 u:50 100 r:200 100 x:50 300 z:1550 120 r:200 100 u:50 100 r:200 100 u:50 100 1450 @ember emberway 4 13 6 6 27 5
-u:650 100 r:50 100 u:50 100 r:650 100 r:50 100 v:50 300 @hotCliff emberway 10 7 6 6 27 5
+# Stop one step before the patrol lane. Pull and finish there, even
+# when the runner is on the other row as the moving deck lines up.
+ring x:50 300 e:50 250 r:650 100 u:200 100 r:50 100 x:50 300 z:960 120 @rootsGuard rootLift 16 6 6 6 27 5
+r:200 100 u:50 100 r:200 100 u:50 100 1450 @ember emberway 4 13 6 6 27 5
+# Dash past the two vents, then try the blocked crossing before using the shroud.
+u:650 100 r:50 100 u:50 100 r:50 100 v:50 650 v:50 300 @hotCliff emberway 10 7 6 6 27 5
 5:50 100 x:50 300 600 @settled emberway 10 7 6 6 27 5
 v:50 300 650 @across emberway 14 7 6 6 27 5
 # Cross the live vent with the bow on this earlier arrival.

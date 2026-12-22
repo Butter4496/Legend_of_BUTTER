@@ -427,7 +427,7 @@ const lightEvents=new Set(['returnLight','crownGuard','litWindow','sunDust','qui
 export function facetLight(c,s,p,quiet=false){
  if(s.focus){
   const facet=s.events.findLast(e=>e.type==='facet');
-  focusFacet(c,p,s.face,crownReturnReady(s),facet?s.clock-facet.t:1,quiet);
+  focusFacet(c,p,s.face,crownReturnReady(s),facet?s.clock-facet.t:1,quiet,s.ray?.caught||s.secretRay?.caught);
  }
  for(const e of s.events)if(lightEvents.has(e.type))lightResponse(c,s,e,quiet);
 }
