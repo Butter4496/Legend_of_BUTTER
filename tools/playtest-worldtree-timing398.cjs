@@ -13,6 +13,18 @@ async function run(browser,device,starter=false){
    const target=process.env.G398_CAPTURES;
    if(target)await page.screenshot({path:target+'/'+device+'-'+label+'.png',scale:'css'});
   };
+  async function recap(){
+   const steps=await page.locator('#linkTip .timingStep').evaluateAll(nodes=>nodes.map(el=>{
+    const icon=el.querySelector('canvas'),b=el.getBoundingClientRect();
+    const pixels=icon.getContext('2d').getImageData(0,0,icon.width,icon.height).data;
+    return [icon.dataset.signal,el.textContent,pixels.some((v,i)=>i%4===3&&v>100),
+     b.width>0&&b.x>=0&&b.y>=0&&b.right<=innerWidth&&b.bottom<=innerHeight];
+   }));
+   assert.deepEqual(steps,[
+    ['warm','날개가 보이면 준비',true,true],
+    ['evade','별이 뜨면 '+(mobile?'회피':pad?'RS 누르기':'Shift'),true,true]
+   ]);
+  }
   async function expect(id){
    assert.equal(await board.getAttribute('data-link'),id);
    assert.equal(await won(),'false');
@@ -30,17 +42,27 @@ async function run(browser,device,starter=false){
   assert.equal(await page.locator('#linkCount').textContent(),starter?'1 / 1':'1 / 3');
   await move('Shift');await pass(1000);await shot('slip');
   assert.equal(await guide(),'attack');assert.equal(await won(),'false');
-  await move('z');await pass(940);await shot('claw');
+  await move('z');await pass(940);await shot('claw');await recap();
   assert.equal(await won(),'true');
   if(starter){
    assert.ok(await page.locator('#linkNext').isHidden());
    await move('z');await wait();await expect('reply');
   }else{
    await move('z');await wait();await expect('reply-pulse');
-   await pass(3400);await shot('miss');
+   await pass(3400);await shot('miss');await recap();
    assert.equal(await board.getAttribute('data-rally'),'miss');
    assert.equal(await action.getAttribute('data-volley'),'다시');
+   // Respond immediately to the blue wings. The hero lands before
+   // the shot and learns to wait for the gold tips on the next try.
+   await move('z');await wait();await expect('reply-pulse');
+   const button=page.locator(mobile?'#thumbDodge':'#dodge');
+   for(let t=0;t<3000&&await button.getAttribute('data-approach')!=='near';t+=40)await pass(40);
+   assert.equal(await button.getAttribute('data-approach'),'near');
+   await shot('warm');await move('Shift');await pass(2400);await shot('early');
+   assert.equal(await page.locator('#linkName').textContent(),'조금 일찍 피했어요');
+   await recap();
    await move('z');await wait();await expect('reply-pulse');await now();await shot('pulse');
+   assert.equal(await page.locator('#linkTip .timingStep').count(),0);
    await move('Shift');
    if(mobile){
     const cdp=await page.context().newCDPSession(page),r=await action.boundingBox();
