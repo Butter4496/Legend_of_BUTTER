@@ -84,6 +84,21 @@ async function raider(browser,device){
   console.log(device,'raider',state.hp,state.purse.gold);
  });
 }
+async function turnBack(browser,device){
+ await check(browser,device,ifrit,async({page,tap,counter,read,until})=>{
+  const words=await labels(page);
+  await tap(0,'up',500);await tap(600,'left',200);await tap(900,'up',200);
+  // Stop facing the exit. Dodge the blade from the right without
+  // steering. The same thumb returns to Attack while still airborne.
+  await tap(1200,'down');await counter(2000);await until(2600);
+  const state=await read();
+  assert.equal(state.hp,ifrit.hp);assert.deepEqual(state.p,{x:10,y:8});
+  assert.equal(state.relicBossState.hp,prior?8:7);
+  assert.equal(state.face,prior?'down':'right');
+  assert.deepEqual(await words(),prior?['회피']:['회피','반격']);
+  console.log(device,'turn-back',state.face,state.relicBossState.hp);
+ });
+}
 async function approach(tap){
  await tap(0,'up',500);await tap(600,'left',200);await tap(900,'up',200);
  await tap(1200,'down');await tap(1350,'right');
@@ -151,6 +166,7 @@ async function stroke(browser,device,back){
  try{
   for(const device of ['phone','short','keyboard','pad']){
    if(device==='phone'||device==='short')for(const back of [true,false])await stroke(browser,device,back);
+   await turnBack(browser,device);
    await raider(browser,device);
    await orchard(browser,device);
    await twinBarrels(browser,device);

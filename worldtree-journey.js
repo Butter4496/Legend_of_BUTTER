@@ -1317,14 +1317,23 @@ export function attack(s,weapon=primaryWeapon(s),answer=false){
 function counterFace(s,weapon,face){
  const d=s.dodge;
  if(!counterReady(s)||d.attacker==null||d.steered||s.motion||s.turn||face!==d.face||face!==s.face)return face;
- const e=s.foes.find(f=>f.id===d.attacker&&f.hp>0);
- if(!e)return face;
- const at=e.brake&&e.phase==='resting'&&e.brake.start===e.since?e.p:foePosition(e,s.clock);
+ // Only direct lunges and blade contact identify a boss. A volley,
+ // wave or distant mark never pulls a planted reply off its chosen line.
+ const body=s.relicBoss?.id===d.attacker&&bossBody(s);
+ let at;
+ if(body){
+  if(body.airborne||body.phase==='reform')return face;
+  at=body.at;
+ }else{
+  const e=s.foes.find(f=>f.id===d.attacker&&f.hp>0);
+  if(!e)return face;
+  at=e.brake&&e.phase==='resting'&&e.brake.start===e.since?e.p:foePosition(e,s.clock);
+ }
  const next=towards(at.x-s.p.x,at.y-s.p.y,face);
  if(next===face)return face;
  const solid=p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p);
  const canHit=f=>{
-  if(weapon==='staff')return staffReach(s.p,at,f,solid,staffScale(s));
+  if(weapon==='staff')return staffReach(s.p,at,f,solid,body?1:staffScale(s));
   const front=shift(s.p,...DIRECTIONS[f]);
   return dist(front,at)<.8&&!solid(front);
  };
@@ -1489,11 +1498,11 @@ function recover(s){
  s.inFlight=null;s.pending=null;s.shotAt=-5;s.melee=null;s.lastMelee=null;resetArchive(s);resetCourt(s);prepareWatch(s);rootEntry(s);enterUros(s);enterRelicRoom(s,SCENES[s.scene]);populateField(s);event(s,'recover',{at:{...s.p},from,life:.85});
  cue(s,'버터가 숨을 고르고 길목에 다시 섰다. 보물과 열어 둔 길은 간직하고 있다.');
 }
-function harm(s,hero,reason,kind,from){
+function harm(s,hero,reason,kind,from,attacker){
  if(s.clock<s.immuneUntil)return false;
  // Boss attacks count as resolved on a dodge. Environmental hazards (steam,
  // surveillance glyphs and the chapel eyes) keep their own rules.
- if((s.relicBoss?.hp||s.uros?.hp||kind==='ink')&&dodgeContact(s,hero,kind,from))return true;
+ if((s.relicBoss?.hp||s.uros?.hp||kind==='ink')&&dodgeContact(s,hero,kind,from,attacker))return true;
  interruptFinisher(s,'hurt');
  s.hp--;s.revision++;s.immuneUntil=s.clock+1.35;event(s,'hurt',{at:{...hero},kind,from:from&&{...from}});
  if(!s.hp)resolveLethal(s,hero);else cue(s,reason,2.5);return true;

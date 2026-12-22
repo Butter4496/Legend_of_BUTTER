@@ -274,7 +274,7 @@ function moveBoss(s,map,b,hero,harm){
  const movement=b.move,from=relicBossPosition(s,movement.checked),now=relicBossPosition(s);
  if(movement.rush){
   if(hyp(nearestPoint(from,now,hero),hero)<RUSH_RADIUS&&!s.motion?.dash){
-   harm(s,hero,'돌진에 맞았다.','relic',from);
+   harm(s,hero,'돌진에 맞았다.','relic',from,b.id);
    if(s.relicBoss!==b)return;
   }
  }
@@ -352,7 +352,7 @@ function resolveHazards(s,b,hero,notify,harm){
   }
   const repeat=h.kind==='scorch'&&s.clock>=(h.nextHit??0);
   if((!h.hit||repeat)&&hyp(h.at,hero)<relicHazardRadius(h,s.clock)+GROUND_PAD&&!s.motion?.dash){
-   h.hit=harm(s,hero,'발밑의 공격에 맞았다.','relic',h.at);
+   h.hit=harm(s,hero,'발밑의 공격에 맞았다.','relic',h.at,h.kind==='cleave'?b.id:undefined);
    if(h.hit&&h.kind==='scorch')h.nextHit=s.clock+1.35;
    if(s.relicBoss!==b)return;
   }

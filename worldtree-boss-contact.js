@@ -72,7 +72,7 @@ export function settleBossContact(s,map,fromHero,before,hero,notify,harm,solid){
   if(!accepted)s.events.push({type:after.id==='uros'?'urosShield':'relicDeflect',at:{...contact.foe},id:after.id,t:s.clock,life:.25});
  }
  if((before.rush||after.rush)&&!dashing){
-  harm(s,contact.hero,'돌진에 맞았다.','relic',contact.foe);
+  harm(s,contact.hero,'돌진에 맞았다.','relic',contact.foe,after.id);
   if(bossBody(s)?.actor!==b)return;
  }
  const body=bossBody(s).at;
