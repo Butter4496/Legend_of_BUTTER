@@ -34,6 +34,29 @@ function planks(c,x,y,w,h){
  }
 }
 function reeds(c,art,x,y,k=1){mirePiece(c,art,'rush',x,y,k*.8);}
+// This one-cell thicket stops both a step and the eyes' light. Ordinary
+// tufts on the shore stay ankle-high and leave the ground between stems visible.
+function reedCover(c,x,y){
+ c.save();c.translate(x,y+1);
+ const {path,oval}=brush(c),edge='#38575a';
+ oval(0,-1,15,4.8,'#25465452');oval(0,-2,12,3.8,'#22445359');
+ path('M-9 0 Q-9 -12 -15 -22 Q-8 -21 -5 -14 Q-10 -23 -8 -28 Q-3 -26 0 -15 Q3 -26 8 -27 L6 -16 Q10 -22 15 -22 Q11 -16 10 -3 Q5 3 -9 0Z','#428265',edge,.95);
+ const stems='M-7 -4 Q-9 -20 -12 -25 M-2 -6 Q-2 -27 -1 -31 M3 -4 Q8 -23 11 -26';
+ path(stems,null,edge,2);path(stems,null,'#c7da73',.88);
+ for(const [a,b,r] of [[-11.5,-24,-.27],[10.7,-26,.28],[-1,-30,.055]]){
+  oval(a,b,2.45,5.4,'#a45138','#70483e',.91,r);
+  oval(a-.48,b-1,1.48,3.89,'#e69b45',null,0,r);oval(a-.65,b-3,.89,1.24,'#ffe396',null,0,r);
+ }
+ for(const side of [-1,1]){
+  c.save();c.scale(side,side<0?.86:1);
+  path('M1 -2 Q-5 -19 4 -25 Q2 -19 5 -10 Q8 -18 15 -17 Q10 -14 11 -5 Q9 0 1 -2','#67ac56',edge,.93);
+  path('M0 -1 Q6 -7 5 -18 Q9 -14 8 -8 Q10 -10 16 -9 Q12 -6 11 -3 Q7 2 0 -1','#8cc45c',edge,.86);
+  path('M3 -5 Q6 -9 6 -14 M8 -4 L13 -8 M1 -10 Q0 -18 3 -22 M9 -11 Q11 -15 14 -16',null,'#d9ec83',.97);c.restore();
+ }
+ path('M-2 1 Q-7 -2 -9 -9 Q-3 -7 -2 -5 Q-5 -11 0 -18 Q4 -14 3 -7 Q5 -10 10 -11 Q6 -2 2 1 Z','#73bc55',edge,.93);
+ path('M-1 -4 Q1 -9 0 -15 M1 -2 L7 -9 M-3 -2 L-7 -7',null,'#d6ec7e',1.27);
+ c.restore();
+}
 function sails(c,x,y,t){
  c.save();c.translate(x,y);c.rotate(-.47+t*.28);
  for(let i=0;i<4;i++){
@@ -365,7 +388,7 @@ export function shroudProp(c,s,art,o,x,y,face,quiet){
  }
  if(o.kind==='clothDrum'){handwheel(c,s,art,o,x,y);return true;}
  if(o.kind==='dyeScreen'){mirePiece(c,art,o.x%2?'madder':'indigo',x,y,.84);return true;}
- if(o.kind==='fullReeds'){reeds(c,art,x-5,y,1.04);reeds(c,art,x+4,y-2,.89);return true;}
+ if(o.kind==='fullReeds'){reedCover(c,x,y);return true;}
  if(o.kind==='dyeVat'){
   patch(c,x,y,14,3,'#68726a60');polygon(c,[[x-13,y-18],[x+13,y-18],[x+11,y-4],[x+6,y],[x-7,y],[x-11,y-3]],'#9d8173',bark);
   for(let a=-9;a<=10;a+=6)stroke(c,[[x+a,y-16],[x+a*.79,y-2]],'#796d69');
