@@ -8,7 +8,7 @@ import {fieldNote,clockNote} from './worldtree-field-notes.js?v=journal367';
 import {restoreExpedition,equipmentLock,wheelBarrier,briars,behindThicket,fireflower,bloom} from './worldtree-expedition.js?v=grove367';
 import {readPair,swapTarget,rememberMember} from './worldtree-quick-pair.js?v=swap391';
 import {windOpening,tiedReach,tiedSweep,landBehind,shadowTarget,canSlipPast,lightReturning,lightTarget} from './worldtree-treasure-links.js?v=links391';
-import {castHook,cancelHook,advanceHook,takeGathered,canReel,reelAt,linedCord} from './worldtree-rope-combat.js?v=gather341';
+import {hasCatch,castHook,cancelHook,advanceHook,takeGathered,canReel,reelAt,linedCord} from './worldtree-rope-combat.js?v=gather341';
 import {resumeRelay} from './worldtree-relic-relay.js?v=var330';
 import {packCargo,shearBriar,restoreCargo,cargoAt,cargoSolid,cargoPrompt,cargoHint,resetBox,pushBox,pouch,paired,west,east,mill,millApple} from './worldtree-cargo.js?v=lane336';
 import {restoreOrchard,packOrchard,fruitTrees,shakeTree,eatApple} from './worldtree-orchard.js?v=lane336';
@@ -615,7 +615,7 @@ function startStep(s,face,dash=false,dismount=false,chain=false){
 export function walk(s,face){return startStep(s,face);}
 export function pressDirection(s,face,source){
  if(!validFace(face)||s.intro<PROLOGUE.length)return false;
- if(s.buffer?.chain)s.buffer=null;
+ if(s.buffer?.chain||s.buffer?.coil)s.buffer=null;
  if(s.lastMelee?.down)s.lastMelee.down.walked=true;
  if(s.dodge&&!s.dodge.spent)s.dodge.steered=true;
  if(s.buffer?.inspect&&face!==s.buffer.face)forgetContext(s);
@@ -789,6 +789,9 @@ function waitingForTool(s){
 export function quickBow(s,{feedback=false}={}){
  forgetContext(s);
  const state=quickBowState(s),face=s.turn?.face??s.face;
+ // With an eye sounding its alarm, escape takes priority over a pull
+ // that has not left the hand. A live line still has to finish.
+ if(s.buffer?.coil&&s.warnedGaze)s.buffer=null;
  if(waitingForTool(s)){
   s.buffer.thenDash=true;return false;
  }
@@ -844,6 +847,25 @@ function veilInterrupted(s,b){
  const m=s.motion;
  return b.veil!==s.immuneUntil||b.afterStrike!==s.melee||m?.exit||m?.dash||
   m?.impact&&!(m.recoil&&b.afterStrike.sequence?.counter);
+}
+// During the backswing an X can otherwise miss a whole pack just
+// because the grab and the blade share a hand. Reserve only the cast.
+// Nothing is tethered, shielded or moved until both hands are free.
+function requestGather(s,lined){
+ if(s.buffer?.coil)return true;
+ if(!s.dungeons||!s.melee||s.melee.start>s.clock||s.clock>=s.attackReady||
+    s.buffer||s.turn||s.dashLeft||s.leap||s.tether||s.lootRope||
+    s.relicBoss?.hp||s.uros?.hp||!s.foes.length||s.attackReady<s.hookReady||
+    ropeTarget(s)||ropeLootPrompt(s,p=>blocked(s,p)))return false;
+ if(!hasCatch(s,p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p),foePosition,lined))return false;
+ s.buffer={item:'rope',face:s.face,coil:s.lastMelee,immune:s.immuneUntil,readyAt:s.attackReady};
+ return true;
+}
+function castGather(s,escape){
+ if(escape&&s.warnedGaze)return;
+ if(s.tether||s.lootRope||ropeTarget(s)||s.clock<s.recoveryUntil||s.clock<s.castAt+.3)return;
+ const lined=linedCord(s);s.lining=null;s.castAt=s.clock;
+ if(!castHook(s,p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p),foePosition,lined))ropeUse(s,cue);
 }
 export function use(s,press){
  const tool=relicUseTool(s);
@@ -904,18 +926,23 @@ export function use(s,press){
   }
   return false;
  }
- if((tool==='rope'||tool==='shroud')&&s.melee&&!s.melee.hit)return false;
- s.melee=null;
- if(tool==='crown'){s.castAt=s.clock;return relicAction(s,SCENES[s.scene],'crown',s.face,cue)||secretSealUse(s,'crown',SCENES[s.scene],cue)||steadyCrown(s,cue);}
- if(tool==='shroud'){s.castAt=s.clock;return secretSealUse(s,'shroud',SCENES[s.scene],cue)||flipShroud(s,cue);}
  if(tool==='rope'){
-  const lined=linedCord(s);s.lining=null;
-  s.castAt=s.clock;
-  alignTrial(s,'rope');
-  if(relicAction(s,SCENES[s.scene],'rope',s.face,cue)||secretSealUse(s,'rope',SCENES[s.scene],cue)||pullRootStair(s,cue)||lowerArchiveStair(s,cue)||forkUse(s,SCENES[s.scene],cue)){cancelRopeLoot(s);return true;}
+  const lined=linedCord(s);
+  if(!s.melee||s.melee.hit){
+   alignTrial(s,'rope');
+   if(relicAction(s,SCENES[s.scene],'rope',s.face,cue)||secretSealUse(s,'rope',SCENES[s.scene],cue)||pullRootStair(s,cue)||lowerArchiveStair(s,cue)||forkUse(s,SCENES[s.scene],cue)){
+    s.castAt=s.clock;s.melee=null;s.lining=null;cancelRopeLoot(s);return true;
+   }
+  }
+  if(requestGather(s,lined)||s.melee&&!s.melee.hit)return false;
+  s.melee=null;s.lining=null;s.castAt=s.clock;
   if(!s.tether&&!ropeTarget(s)&&castHook(s,p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p),foePosition,lined))return true;
   return useRopeLoot(s,p=>blocked(s,p),cue)||ropeUse(s,cue,press);
  }
+ if(tool==='shroud'&&s.melee&&!s.melee.hit)return false;
+ s.melee=null;
+ if(tool==='crown'){s.castAt=s.clock;return relicAction(s,SCENES[s.scene],'crown',s.face,cue)||secretSealUse(s,'crown',SCENES[s.scene],cue)||steadyCrown(s,cue);}
+ if(tool==='shroud'){s.castAt=s.clock;return secretSealUse(s,'shroud',SCENES[s.scene],cue)||flipShroud(s,cue);}
  if(tool==='sword'){
   s.castAt=s.clock;startMelee(s,'sword',s.face);return true;
  }
@@ -1686,6 +1713,8 @@ export function tick(s,elapsed,held=null,repeat=false,sustain=false){
   }
   combatInput(s,repeat,sustain,held);
   if(s.buffer?.afterStrike&&veilInterrupted(s,s.buffer))s.buffer=null;
+  if(s.buffer?.coil&&(s.motion||s.turn||s.buffer.face!==s.face||
+     s.buffer.coil!==s.lastMelee||s.buffer.immune!==s.immuneUntil))s.buffer=null;
   if(!s.motion){
    if(s.leap&&!s.dashLeft){returnLanding(s,position(s),s.leap,s.dashFace);continue;}
    if(s.hook){
@@ -1726,7 +1755,7 @@ export function tick(s,elapsed,held=null,repeat=false,sustain=false){
     if(!held)carryStrike(s,chain);
    }
    if(s.buffer&&!s.buffer.chain&&!s.buffer.reel&&!s.buffer.rush&&!s.buffer.combat&&
-      (s.buffer.readyAt??0)<=s.clock+(s.buffer.afterStrike?1e-8:0)){
+      (s.buffer.readyAt??0)<=s.clock+(s.buffer.afterStrike||s.buffer.coil?1e-8:0)){
     const queued=s.buffer;s.buffer=null;
     const atTarget=!queued.at||same(s.p,queued.at)&&s.face===queued.face&&nearby(s)?.useTool===queued.item;
     if(queued.inspect){
@@ -1751,7 +1780,8 @@ export function tick(s,elapsed,held=null,repeat=false,sustain=false){
     }else if(queued.shot){
      if(same(s.p,queued.at)&&s.face===queued.face&&rangedPrompt(s))shoot(s);
     }else if(queued.item===relicUseTool(s)&&atTarget){
-     if(queued.afterStrike){
+     if(queued.coil)castGather(s,queued.thenDash);
+     else if(queued.afterStrike){
       // Only the cloth. Never press a seal, pull a thread, or store a
       // second interaction on the tile where the moving attack landed.
       if(!s.worn&&!s.thread&&!s.glide&&!s.leap&&s.clock>=s.castAt+.3&&s.clock>=s.recoveryUntil){
@@ -1761,8 +1791,8 @@ export function tick(s,elapsed,held=null,repeat=false,sustain=false){
       if(s.face!==queued.face){s.face=queued.face;s.revision++;}
       use(s);
      }
-     if(queued.thenDash&&(s.worn||s.hook||s.buffer?.lining))quickBow(s);
-     if(queued.follow&&(s.worn||s.hook||s.buffer?.lining||groundRush(s)))attack(s,queued.follow);
+     if(queued.thenDash&&(queued.coil||s.worn||s.hook||s.buffer?.lining))quickBow(s);
+     if(queued.follow&&(queued.coil||s.worn||s.hook||s.buffer?.lining||groundRush(s)))attack(s,queued.follow);
      if(s.buffer?.lining)continue;
     }
    }

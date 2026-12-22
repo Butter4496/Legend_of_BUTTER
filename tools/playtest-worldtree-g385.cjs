@@ -9,7 +9,7 @@ const controls={
  up:['[data-face=up]','ArrowUp',12],down:['[data-face=down]','ArrowDown',13],
  left:['[data-face=left]','ArrowLeft',14],right:['[data-face=right]','ArrowRight',15],
  evade:['#thumbDodge','Shift',11],attack:['#thumbAttack','z',0],shot:['#thumbRanged','Space',7],
- tool:['#thumbUse','x',2]
+ tool:['#thumbUse','x',2],dash:['#thumbDash','v',6]
 };
 async function check(browser,device,save,play){
  const mobile=device==='phone'||device==='short',pad=device==='pad';

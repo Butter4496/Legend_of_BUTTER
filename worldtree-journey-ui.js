@@ -693,6 +693,7 @@ function refresh(frame=1/60){
  const reeling=!ring&&tool==='rope'&&s.dungeons&&!s.tether&&!s.hook&&s.clock>=(s.hookReady??0)&&s.foes.some(canReel);
  const caption=touchTool.querySelector('span'),touchCaption=knotAction||(lined?'그늘줄':reeling?'회수':toolNames[!dropYarn&&tool]??'도구');
  for(const id of ['use','thumbUse']){
+  reflect($(id).dataset,'cast',s.buffer?.coil||s.buffer?.veil!=null?'pending':'');
   reflect($(id).dataset,'reel',reeling?'ready':'');
   reflect($(id).dataset,'lined',lined?'ready':'');
  }

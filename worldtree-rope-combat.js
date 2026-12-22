@@ -81,9 +81,8 @@ export function linedCord(s){
  return !!c&&s.equipped==='rope'&&c.scene===s.scene&&s.clock<c.until&&
   s.shotAt<c.start&&!(s.dodge?.start>=c.start)&&c.hp===s.hp;
 }
-export function castHook(s,solid,loc,lined=false){
- if(s.hook||s.motion||s.finisher||s.lootRope||s.clock<s.attackReady||s.clock<s.hookReady)return false;
- const home={...s.p},[dx,dy]=DIRECTIONS[s.face],radius=gatherRadius(s),available=new Map();
+function inReach(s,solid,loc,lined){
+ const home=s.p,radius=gatherRadius(s),available=new Map();
  for(const e of s.foes){
   if(!e.hp||e.finishAt||e.guardian||e.sentry||e.warden||e.finishReturn||e.phase==='strike')continue;
   if((e.shove||foeInvulnerable(e,s.clock))&&!(s.dungeons&&canReel(e)))continue;
@@ -92,6 +91,17 @@ export function castHook(s,solid,loc,lined=false){
   if(!lined&&shieldFaces(e,towards(from.x-home.x,from.y-home.y)))continue;
   available.set(e,{...from});
  }
+ return available;
+}
+
+export function hasCatch(s,solid,loc,lined){
+ return inReach(s,solid,loc,lined).size>0;
+}
+
+export function castHook(s,solid,loc,lined=false){
+ if(s.hook||s.motion||s.finisher||s.lootRope||s.clock+1e-8<s.attackReady||s.clock<s.hookReady)return false;
+ const home={...s.p},[dx,dy]=DIRECTIONS[s.face],radius=gatherRadius(s);
+ const available=inReach(s,solid,loc,lined);
  // Other frontal shields remain solid for landing and spacing.
  let guard;
  if(lined)for(const [e,p] of available){
