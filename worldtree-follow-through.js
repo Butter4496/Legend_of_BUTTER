@@ -67,7 +67,13 @@ export const seedRange=butter.position==='back'&&butter.attackType==='physical'?
 function seedLane(s,e,solid){
  const p=s.p,q=foePosition(e,s.clock),dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);
  const face=towards(dx,dy,s.face);
- if(d>seedRange||d<.01||shieldFaces(e,face)||s.lastMelee.down?.walked)return;
+ const m=s.lastMelee;
+ if(d>seedRange||d<.01||shieldFaces(e,face))return;
+ // With a short step already requested during the pull, carry the
+ // existing shot to the same caught survivor only. No fresh search.
+ if(m.pullStep){
+  if(!same(m.pullStep.to,s.p)||!m.pullStep.targets.has(e.id)||!m.contacts.has(e.id))return;
+ }else if(m.down?.walked)return;
  const flight=.104+Math.min(d,seedRange)*.043;
  if(foeInvulnerable(e,s.clock+flight)||firstCover(p,q,solid)||pelletContact(s,p,q).first!==e)return;
  return {id:e.id,face,steps:0,score:d+(face===s.face?0:.22),flight,to:q,hull:e.kind==='drone'};
@@ -77,8 +83,8 @@ function seedLane(s,e,solid){
 // swing for ONE light shot. Do not sweep for a new target on a miss.
 export function retreatShot(s,solid){
  const m=s.lastMelee;
- if(!m||m.scene!==s.scene||m.face!==s.face||m.seed||m.down||m.counter||m.linked||
-    m.contactAt==null||!m.origin||!same(m.origin,s.p)||s.walkEnded>m.start||
+ if(!m||m.scene!==s.scene||m.seed||m.down||m.counter||m.linked||m.contactAt==null||!m.origin||
+    (!m.pullStep&&(m.face!==s.face||!same(m.origin,s.p)||s.walkEnded>m.start))||
     s.clock>m.start+STAFF.recovery+.05||!freeHand(s,m.contactAt))return;
  const scale=m.weapon==='staff'?staffScale(s):refined(s,'sword')?1.18:0;
  const front=shift(s.p,...DIRECTIONS[s.face]);
@@ -94,7 +100,7 @@ export function retreatShot(s,solid){
   if(scale?staffReach(s.p,p,s.face,solid,scale):Math.hypot(p.x-front.x,p.y-front.y)<.8)return;
   if(!hit)continue;
   const lane=seedLane(s,e,solid);
-  if(lane?.face===s.face&&(!target||target.score>lane.score))target=lane;
+  if(lane&&(m.pullStep||lane.face===s.face)&&(!target||target.score>lane.score))target=lane;
  }
  return target&&{...target,chase:true,beat:1,start:m.contactAt,receipts:[]};
 }

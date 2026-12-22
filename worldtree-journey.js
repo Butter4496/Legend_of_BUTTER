@@ -278,6 +278,7 @@ function finishHandoff(s){
  if(gift)gift.stowed=true;
 }
 function releaseTool(s){
+ if(s.lastMelee?.pullStep)delete s.lastMelee.pullStep;
  s.lining=null;
  cancelHook(s);
  if(s.motion?.tiedTargets)delete s.motion.tiedTargets;
@@ -617,9 +618,17 @@ export function pressDirection(s,face,source){
  if(!validFace(face)||s.intro<PROLOGUE.length)return false;
  if(s.buffer?.chain||s.buffer?.coil)s.buffer=null;
  if(s.lastMelee?.down)s.lastMelee.down.walked=true;
+ if(s.lastMelee?.pullStep)delete s.lastMelee.pullStep;
+ if(s.turn?.hook)s.turn=null;
  if(s.dodge&&!s.dodge.spent)s.dodge.steered=true;
  if(s.buffer?.inspect&&face!==s.buffer.face)forgetContext(s);
  if(s.buffer?.light||s.buffer?.lining&&s.buffer.face!==face)s.buffer=null;
+ // The pull holds the feet for a third of a second. A brief steering
+ // tap still owns the next step, after the sweep if one was requested.
+ if(s.hook||s.buffer?.hook){
+  if(s.buffer?.dash)return false;
+  s.turn={face,source,hook:true};return true;
+ }
  if(s.melee?.weapon==='sword'&&!s.melee.hit){s.turn={face,source};return true;}
  if(onSlab(s)&&!s.glide&&s.face===face)s.slabTurnUntil=0;
  if(!s.motion&&!s.finisher&&!s.dashLeft)return walk(s,face);
@@ -797,6 +806,7 @@ export function quickBow(s,{feedback=false}={}){
  }
  if(s.hook&&(state.kind==='ready'||state.kind==='waiting'&&state.readyAt<=s.hook.end)){
   const {end,face}=s.hook;
+  if(s.turn?.hook)s.turn=null;
   s.buffer={hook:true,dash:true,face,readyAt:end,expiresAt:end+.14,follow:s.buffer?.attack};
   return false;
  }
@@ -1260,6 +1270,7 @@ function chainStrike(s,m){
 // Touch, keyboard and pad taps can arrive before the sling pose finishes.
 // Record one press, never a repeating source, and leave movement independent.
 export function pressAttack(s,assist=false){
+ if(s.lastMelee?.pullStep)delete s.lastMelee.pullStep;
  const weapon=primaryWeapon(s);
  if(s.buffer?.chain)return false;
  const chain=assist&&chainTarget(s);
@@ -1358,7 +1369,7 @@ export function attack(s,weapon=primaryWeapon(s),answer=false){
  if(weapon==='sword'&&s.motion){
   s.buffer={attack:weapon,face:s.turn?.face??s.face};s.turn=null;return true;
  }
- const face=s.turn?.face??s.face;
+ const face=s.turn?.hook&&s.gathered?s.gathered.face:s.turn?.face??s.face;
  return primarySwing(s,weapon,answer?counterFace(s,weapon,face):face);
 }
 // On a stationary, unaimed reply, turn once towards the attacker we slipped.
@@ -1699,6 +1710,7 @@ export function tick(s,elapsed,held=null,repeat=false,sustain=false){
  if(s.intro<PROLOGUE.length)return;
  sustain=sustain&&repeat&&!s.watch&&!s.gauntlet&&!s.uros?.hp&&!s.relicBoss?.hp;
  if(held&&s.dodge&&!s.dodge.steered&&!s.dodge.spent)s.dodge.steered=true;
+ if(s.lastMelee?.pullStep&&(!sustain||held))delete s.lastMelee.pullStep;
  const scene=s.scene;
  let left=Math.max(0,Math.min(.12,elapsed));
  while(left>1e-8){
@@ -1800,9 +1812,17 @@ export function tick(s,elapsed,held=null,repeat=false,sustain=false){
     s.dashLeft--;
     if(!startStep(s,s.dashFace,true)&&(s.buffer?.rush||s.buffer?.reel)){s.dashLeft=0;continue;}
    }
-   if(!s.motion&&!(s.melee?.weapon==='sword'&&!s.melee.hit)){
-    const direction=s.turn?.face??held;s.turn=null;
+   const planting=s.melee&&!s.melee.hit&&(s.melee.weapon==='sword'||s.turn?.hook&&s.melee.hookStrike);
+   if(!s.motion&&!planting){
+    const step=s.turn,direction=step?.face??held;s.turn=null;
     if(direction)startStep(s,direction);
+    if(step?.hook&&sustain&&!held&&
+       s.motion&&!s.motion.impact&&!s.motion.exit&&s.melee?.hookStrike&&s.lastMelee===s.melee.sequence&&
+       chainFloor(s,s.p,s.motion.to)){
+     // One short tap made before the catch may carry the volley out
+     // of the crowd. The only eligible target is a survivor of this sweep.
+     s.lastMelee.pullStep={to:s.motion.to,targets:s.melee.hookStrike};
+    }
    }
    if(!s.motion){
     const until=nextCombatBeat(s,repeat);

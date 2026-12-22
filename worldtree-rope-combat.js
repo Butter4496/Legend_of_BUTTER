@@ -169,6 +169,7 @@ export function cancelHook(s){
  for(const e of s.foes)if(e.hook)release(s,e,false);
  s.hook=null;
  if(s.buffer?.hook)s.buffer=null;
+ if(s.turn?.hook)s.turn=null;
 }
 
 export function advanceHook(s,solid,loc){
