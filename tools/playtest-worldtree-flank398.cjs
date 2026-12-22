@@ -29,8 +29,28 @@ async function bend(browser,device){
 }
 
 const orchard={...first,p:{x:6,y:10},face:'right',hp:4};
+async function receipt(page,amounts){
+ const row=await page.locator('#fieldNotice').evaluate(el=>{
+  const rect=el.getBoundingClientRect();
+  const visible=el=>el.offsetWidth&&getComputedStyle(el).visibility==='visible';
+  const covered=[...document.querySelectorAll('.hud,.thumb,.pad,.start,#inspect,#speech')].some(item=>{
+   const b=item.getBoundingClientRect();
+   return visible(item)&&b.x<rect.right&&rect.x<b.right&&b.y<rect.bottom&&rect.y<b.bottom;
+  });
+  const paid=[...el.querySelectorAll('[data-pay]')].filter(visible);
+  return {amounts:paid.map(part=>[part.dataset.pay,part.textContent]),
+   visible:visible(el),covered,overflow:el.scrollWidth>el.clientWidth+1,
+   label:el.querySelector('[data-notice-body]').textContent,
+   box:[rect.x,rect.y,rect.height]};
+ });
+ assert.ok(row.visible);assert.ok(!row.covered&&!row.overflow);
+ assert.deepEqual(row.amounts,[['gold','+'+amounts[0]],['health','+1'],['ammo','+'+amounts[1]]]);
+ assert.equal(row.label,'골드 +'+amounts[0]+' · 사탕으로 체력 +1 · 짱돌 +'+amounts[1]);
+ return row.box;
+}
+
 async function bank(browser,device,hold){
- await check(browser,device,orchard,async({press,tap,until,read})=>{
+ await check(browser,device,orchard,async({press,tap,until,read,page})=>{
   await press(1210,'attack','Start');
   if(!hold)await press(1280,'attack','End');
   await until(1770);
@@ -38,6 +58,11 @@ async function bank(browser,device,hold){
   assert.equal(before.purse.gold,0);
   assert.deepEqual(before.cleared,['orchard-run']);
   if(!hold)await tap(1890,'attack',90);
+  if(hold&&!prior){
+   await until(2270);const before=await receipt(page,[1,2]);
+   await until(2900);const after=await receipt(page,[4,6]);
+   assert.ok(after.every((v,i)=>Math.abs(v-before[i])<=2),device+' receipt jumped');
+  }
   if(hold)await press(3490,'attack','End');
   await until(3860);
   const s=await read();

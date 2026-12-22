@@ -707,3 +707,12 @@ main:has(#linkDrill:not([hidden])[data-evade=now]) :is(#thumbDodge,#dodge) {
  #fieldNotice[data-kind=treasure][data-icon=staff] p{display:inline}
  #fieldNotice[data-kind=treasure][data-icon=staff] small{line-height:1.12;text-align:center}
 }
+
+/* A compact receipt by the purse. Keep the full Korean status for speech. */
+#fieldNotice[data-pickup=true]{padding:4px 9px;border-radius:12px;gap:0;font-size:14px;line-height:20px}
+#fieldNotice[data-pickup=true]>div:first-of-type{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#fieldNotice [data-pickups]:not([hidden]),#fieldNotice [data-pay]:not([hidden]){display:flex;align-items:center}
+#fieldNotice [data-pickups]{gap:8px}
+#fieldNotice [data-pay]{gap:2px}
+#fieldNotice [data-pay]>span{min-width:18px;text-align:center}
+#fieldNotice [data-pay] canvas{width:20px;height:20px;background:none;image-rendering:auto}

@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="worldtree-polish373.css?v=polish373">
 <link rel="stylesheet" href="worldtree-speaker-portrait.css?v=talk397">
 <link rel="stylesheet" href="worldtree-action.css?v=aim390">
-<link rel="stylesheet" href="worldtree-field.css?v=read397">
+<link rel="stylesheet" href="worldtree-field.css?v=loot398">
 <link rel="stylesheet" href="worldtree-touch.css?v=swipe397">
 <link rel="stylesheet" href="worldtree-charms.css?v=bag390">
 <link rel="stylesheet" href="worldtree-letter.css?v=letter390">
@@ -105,7 +105,7 @@
  "./worldtree-foundry-art.js?v=gather341":"./worldtree-foundry-art.js?v=floor370",
  "./worldtree-relic-art.js?v=gather341":"./worldtree-relic-art.js?v=ink368",
  "./worldtree-neti-art.js?v=gather341":"./worldtree-neti-art.js?v=floor370",
- "./worldtree-journey-forage.js?v=gather341":"./worldtree-journey-forage.js?v=cast396",
+ "./worldtree-journey-forage.js?v=gather341":"./worldtree-journey-forage.js?v=loot398",
  "./worldtree-sling-art.js?v=grip352":"./worldtree-sling-art.js?v=cup394",
  "./worldtree-rebound-art.js?v=bloom337":"./worldtree-rebound-art.js?v=synergy392",
  "./worldtree-combat-fx.js?v=secrets194b":"./worldtree-combat-fx.js?v=ink368",
@@ -144,7 +144,7 @@
  "./worldtree-journey-trails.js?v=gather341":"./worldtree-journey-trails.js?v=silt367",
  "./worldtree-waymark-art.js?v=vault360":"./worldtree-waymark-art.js?v=journal367",
  "./worldtree-mine.js?v=gather341":"./worldtree-mine.js?v=ink368",
- "./worldtree-journey-art.js?v=vault360":"./worldtree-journey-art.js?v=reply398",
+ "./worldtree-journey-art.js?v=vault360":"./worldtree-journey-art.js?v=loot398",
  "./worldtree-foe-hurt.js?v=combat201":"./worldtree-foe-hurt.js?v=ink368",
  "./worldtree-impact-art.js?v=weave339":"./worldtree-impact-art.js?v=synergy392",
  "./worldtree-river-art.js?v=bounce356":"./worldtree-river-art.js?v=field387",
@@ -180,7 +180,7 @@
  "./worldtree-screen-travel.js?v=passage359":"./worldtree-screen-travel.js?v=crossing390",
  "./worldtree-tree-layout.js?v=lane336":"./worldtree-tree-layout.js?v=polish373",
  "./worldtree-strata.js?v=petal334":"./worldtree-strata.js?v=polish373",
- "./worldtree-field-notices.js?v=bag390":"./worldtree-field-notices.js?v=turn397",
+ "./worldtree-field-notices.js?v=bag390":"./worldtree-field-notices.js?v=loot398",
  "./worldtree-speech.js?v=shed342":"./worldtree-speech.js?v=turn397",
  "./worldtree-boss-whispers.js?v=weave339":"./worldtree-boss-whispers.js?v=cast396",
  "./worldtree-cave.js?v=dungeons293":"./worldtree-cave.js?v=spirits397"
@@ -216,7 +216,13 @@
  <div id="watchPrompt" role="status" aria-live="polite"></div>
 </div>
 <div id="speechLayer"><div id="speech" role="status" aria-atomic="true" hidden><canvas data-portrait width="164" height="164" aria-hidden="true" hidden></canvas><div class="speechName"><span data-speaker></span><small data-voice hidden></small></div><span data-line></span></div></div>
-<div id="fieldNotice" role="status" aria-atomic="true" hidden><canvas width="36" height="36" aria-hidden="true" hidden></canvas><div><strong data-notice-title hidden></strong><p><kbd hidden></kbd><span data-notice-body></span></p><small data-notice-detail hidden></small></div></div><button id="inspect" class="interact" hidden><kbd>E</kbd> <span></span></button>
+<div id="fieldNotice" role="status" aria-atomic="true" hidden><canvas width="36" height="36" aria-hidden="true" hidden></canvas><div><strong data-notice-title hidden></strong><p><kbd hidden></kbd><span data-notice-body></span></p><small data-notice-detail hidden></small></div>
+ <div data-pickups aria-hidden="true" hidden>
+  <span data-pay="gold"><canvas width="20" height="20"></canvas><span></span></span>
+  <span data-pay="health"><canvas width="20" height="20"></canvas><span></span></span>
+  <span data-pay="ammo"><canvas width="20" height="20"></canvas><span></span></span>
+ </div>
+</div><button id="inspect" class="interact" hidden><kbd>E</kbd> <span></span></button>
 <div class="touch"><div class="pad" aria-label="방향 조작 · 손가락을 밀어 방향 전환"><button data-face="up" aria-label="위">▲</button><button data-face="left" aria-label="왼쪽">◀</button><button data-face="right" aria-label="오른쪽">▶</button><button data-face="down" aria-label="아래">▼</button></div><div class="thumb" aria-label="공격, 회피와 돌진 · 버튼 사이를 밀어 전환"><button id="thumbDash" data-command="dash" aria-label="총 돌진 · V" title="장착 없이 총 돌진 · V" hidden><canvas id="thumbDashIcon" width="40" height="40" aria-hidden="true"></canvas><span>돌진</span><small id="thumbDashHint" aria-hidden="true"></small></button><button id="thumbUse" data-command="use" aria-label="보물 사용" hidden><canvas id="thumbToolIcon" width="32" height="32" aria-hidden="true"></canvas><span>도구</span></button><button id="thumbRanged" data-command="shoot" aria-label="새총 한 발"><canvas id="thumbSlingIcon" width="32" height="32" aria-hidden="true"></canvas><span>새총</span><i class="slingReply" aria-hidden="true">끊기</i><small id="thumbStoneCount" aria-hidden="true"></small></button><button id="thumbDodge" data-command="dodge" aria-label="회피" hidden><canvas id="thumbDodgeIcon" width="40" height="40" aria-hidden="true"></canvas><span>회피</span></button><button id="thumbAttack" data-command="attack" aria-label="지팡이 휘두르기 · Z"><canvas id="thumbWeaponIcon" width="40" height="40" aria-hidden="true"></canvas><span>공격</span><small id="thumbAttackHint" aria-hidden="true"></small></button></div></div>
 <div id="arrival" aria-live="polite"><span id="arrivalText">버터와 여섯 보물 · 불러오는 중</span><div><button id="retryArt" hidden>다시 불러오기</button><button id="skipArt" hidden>회상 건너뛰기</button></div></div>
 </main>

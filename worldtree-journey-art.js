@@ -139,6 +139,7 @@ export function icon(canvas,art,id,inventory=false){
   const k=Math.min(w/25,h/37);
   if(art.apothecary)c.drawImage(art.apothecary,324,234,25,37,(w-25*k)/2,(h-37*k)/2,25*k,37*k);return;
  }
+ if(id==='pebble'){pebble(c,w/2,h/2,Math.min(w,h)*.74);return;}
  if(id==='coin'){craft(c,art,'coinFace',w/2,h*.9,Math.min(w,h)/(art.eliasAtlas?23:64)*.9);return;}
  if(id==='sling'){slingshot(c,art,w/2,h-2,h-4);return;}
  if(id==='apple'){apple(c,art,w*.45,h*.94,Math.min(w,h)/31);return;}

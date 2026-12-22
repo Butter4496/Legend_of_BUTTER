@@ -96,7 +96,8 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
  const compactFeedback=typeof matchMedia==='function'?matchMedia('(any-pointer:coarse) and (max-height:480px) and (min-aspect-ratio:3/2), (any-pointer:coarse) and (max-height:400px) and (orientation:landscape)'):null;
  // A very short touch window only has a two-line strip above the handoff.
  const smallHandoff=typeof matchMedia==='function'?matchMedia('(any-pointer:coarse) and (max-width:469px) and (max-height:400px)'):null;
- let controlsKey;
+ const pickups=field&&element.querySelector('[data-pickups]');
+ let controlsKey,painted=false;
  let state,record,gift,seenGift,last='',pictureId,dirty=true,resetWidth=true,layout,previous=null,retry=0,activeGift=false,rebound=null,lastReturn=-Infinity;
  if(field){
   const observer=new ResizeObserver(entries=>{dirty=true;if(entries.some(e=>e.target!==element))resetWidth=true;});
@@ -153,13 +154,16 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
     body:short?relic(upgrade.id).short+' 강화 · '+item.brief:(item.feeling??item.effect),
     detail:short?'':SECRET_RETURNS[upgrade.id]?'귀환 계단 열림':'가운데 귀환 다리 열림'};activeGift=false;
   }
-  if(note?.kind==='result'&&/^골드 \+/.test(note.body)&&s.charms&&!s.charms.owned.size&&s.purse.gold===1)
+  const receipt=s.lastPickup;
+  if(receipt&&receipt.notice===s.notice&&receipt.scene===s.scene&&receipt.body===text&&note?.body===text)
+   note={kind:'result',body:text,pickups:receipt};
+  else if(note?.kind==='result'&&/^골드 \+/.test(note.body)&&s.charms&&!s.charms.owned.size&&s.purse.gold===1)
    note.detail='START에서 가방 장식을 살 수 있어요.';
   note=noticeControlLabels(note,controlLabels());
   const growth=s.events.findLast(e=>e.type==='vigor'&&s.clock-e.t<3);
   if(growth){
-   const receipt=note?.kind==='result'&&/^골드 \+\d+$/.test(note.body)?note.body:null;
-   note={kind:'result',title:'최대 체력 +1',body:growth.body??(receipt?receipt+' · 체력 모두 회복\n정비반 옆문 열림':'체력이 모두 회복됐다. 정비반 옆문이 열린다.')};activeGift=false;
+   const gold=note?.pickups?.gold?'골드 +'+note.pickups.gold:note?.kind==='result'&&/^골드 \+\d+$/.test(note.body)?note.body:null;
+   note={kind:'result',title:'최대 체력 +1',body:growth.body??(gold?gold+' · 체력 모두 회복\n정비반 옆문 열림':'체력이 모두 회복됐다. 정비반 옆문이 열린다.')};activeGift=false;
   }
   if(!note&&(!text.trim()||record.outdated)&&rebound)note={kind:'observation',body:rebound.type==='finishInterrupted'?
    '피격으로 내려찍기가 끊겼다.':rebound.reason==='occupied'?
@@ -181,6 +185,20 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
    last=signature;dirty=true;previous=null;element.dataset.kind=note.kind;element.dataset.icon=note.icon??'';
    title.textContent=note.title??'';title.hidden=!note.title;body.textContent=note.body;
    key.textContent=note.key??'';key.hidden=!note.key;detail.textContent=note.detail??'';detail.hidden=!note.detail;
+   if(pickups){
+    pickups.hidden=!note.pickups;
+    element.dataset.pickup=String(!!note.pickups);
+    if(note.pickups){
+     const icons={gold:'coin',health:'dropHeart',ammo:'pebble'};
+     for(const part of pickups.children){
+      const k=part.dataset.pay,n=note.pickups[k];
+      if(!painted)drawIcon(part.querySelector('canvas'),icons[k]);
+      part.hidden=!n;
+      part.lastElementChild.textContent=n?'+'+n:'';
+     }
+     painted=true;
+    }
+   }
    picture.hidden=!note.icon;
    if(note.icon&&note.icon!==pictureId){drawIcon(picture,note.icon);pictureId=note.icon;}
   }
@@ -199,7 +217,10 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
    const water=!touch&&s.scene==='rootCellar'&&area.width>area.height*1.5&&area.height<=480;
    const maximum=Math.max(80,Math.min(touch?400:460,bounds.w)),ideal=Math.max(80,Math.min(touch?400:water?340:460,right-left));
    const bottom=touch&&!short?pr.y-12:area.height-(short?16:68);
-   layout={maximum,ideal,bounds,controls,anchor:{x:(left+right)/2,y:bottom},sizes:new Map()};
+   const hud=pickups&&!pickups.hidden&&blockers.find(el=>el.classList.contains('hud'));
+   const hp=hud&&rect(hud);
+   const anchor=hp?.h?{x:hp.x+Math.min(78,hp.w/2),y:hp.y+hp.h+40}:{x:(left+right)/2,y:bottom};
+   layout={maximum,ideal,bounds,controls,anchor,sizes:new Map()};
    if(resetWidth){previous=null;resetWidth=false;}dirty=false;
   }
   const zones=noticeZones(s).map(r=>r.ring?{...r,cx:r.cx*view.tile+view.offsetX,cy:r.cy*view.tile+view.offsetY,radius:r.radius*view.tile,thickness:r.thickness*view.tile}:{x:r.x*view.tile+view.offsetX,y:r.y*view.tile+view.offsetY,w:r.w*view.tile,h:r.h*view.tile,gap:r.gap??8});

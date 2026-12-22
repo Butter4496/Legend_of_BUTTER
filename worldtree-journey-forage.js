@@ -142,6 +142,28 @@ export function sweepLoot(s,map,notify,origin,face,solid,scale){
  const carried=s.melee?.bat&&s.acorn?.receipts;
  pickGold(s,map,notify,null,(p,id)=>!(carried&&carried.has(id))&&!solid(p)&&staffReach(origin,p,face,solid,scale));
 }
+// Payments, sounds and save records stay on their own contact frames.
+// Only the currently visible result may add the next delivery. It outlives
+// the individual effects, but never another message, a transfer or a load.
+function announcePickup(s,notify,gold,ammo,health,candy,pulled=false){
+ const active=s.messageUntil>s.clock;
+ const r=s.lastPickup;
+ const sameRoom=r&&r.scene===s.scene;
+ const previous=active&&sameRoom&&r.notice===s.notice&&r.body===s.message?r:null;
+ // Walking across the second coin must not erase the person we just
+ // spoke to or the treasure we just opened between two deliveries.
+ if(active&&!previous&&(pulled||sameRoom&&r.until>s.clock||
+    s.dungeons&&(s.message.includes('“')||s.events.some(e=>e.type==='acquire'))))return;
+ gold+=previous?.gold??0;ammo+=previous?.ammo??0;
+ health+=previous?.health??0;candy+=previous?.candy??0;
+ const words=[];
+ if(gold)words.push('골드 +'+gold);
+ if(health)words.push((candy===health?'사탕으로 ':'')+'체력 +'+health);
+ if(ammo)words.push('짱돌 +'+ammo);
+ const body=words.join(' · ');
+ notify(s,body,health?1.85:gold?1.3:1.65);
+ if(s.dungeons&&s.message===body)s.lastPickup={scene:s.scene,notice:s.notice,until:s.messageUntil,body,gold,ammo,health,candy};
+}
 export function pickGold(s,map,notify,remoteId=null,reach=p=>same(p,s.p)){
  let n=0,battery=false,treats=0,hearts=0,stones=0;
  if(!remoteId)for(const blade of map.props){
@@ -167,23 +189,18 @@ export function pickGold(s,map,notify,remoteId=null,reach=p=>same(p,s.p)){
  if(!n){
   s.revision++;
   if(ammo||health)s.events.push({type:'supplyPickup',at:{...s.p},face:s.face,ammo,health,t:s.clock});
-  if(ammo||health)notify(s,[ammo?'짱돌 +'+ammo:'',health?'체력 +'+health:''].filter(Boolean).join(' · '),1.65);
+  if(ammo||health)announcePickup(s,notify,0,ammo,health,0);
   return;
  }
  s.purse.gold+=n;s.revision++;
  const healed=Math.min(treats,maxHealth(s)-s.hp);s.hp+=healed;
  if(healed)s.events.push({type:'candyHeal',at:{...s.p},t:s.clock});
- const extra=health?' · 체력 +'+health:battery?' · 드론의 축전지를 챙겼다.':healed?' · 사탕으로 체력 +'+healed:'';
- const coin={type:'coin',at:{...s.p},t:s.clock,face:s.face,gold:n,ammo,health:healed+health,battery};
- const pulled=remoteId instanceof Set;
- const prior=pulled&&s.messageUntil>s.clock&&s.events.findLast(e=>e.type==='coin')?.receipt;
- s.events.push(coin);
- // Separate payouts animate and bank on their own frames. A returning
- // nut can refresh only its own receipt, never an NPC, item or quest.
- if(pulled&&s.messageUntil>s.clock&&(!prior||prior.scene!==s.scene||prior.notice!==s.notice))return;
- const gold=n+(prior?.gold??0),stonesShown=ammo+(prior?.ammo??0);
- notify(s,'골드 +'+gold+extra+(stonesShown?' · 짱돌 +'+stonesShown:''),extra?2.8:1.15);
- if(pulled&&!extra)coin.receipt={gold,ammo:stonesShown,scene:s.scene,notice:s.notice};
+ s.events.push({type:'coin',at:{...s.p},t:s.clock,face:s.face,gold:n,ammo,health:healed+health,battery});
+ if(battery){
+  notify(s,'골드 +'+n+' · 드론의 축전지를 챙겼다.'+(ammo?' · 짱돌 +'+ammo:''),2.8);
+  return;
+ }
+ announcePickup(s,notify,n,ammo,health+healed,healed,remoteId instanceof Set);
 }
 export function buyBread(s,notify){
  if(s.purse.bun&&breadCount(s)>=breadCapacity(s)){notify(s,s.purse.spare?'보자기 두 칸에 우유빵이 하나씩 들었다.':'가방에 우유빵이 하나 있다. 체력 옆 빵 버튼이나 H로 먹을 수 있다.');return;}
