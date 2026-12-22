@@ -823,6 +823,28 @@ function equipAndUse(s,id){
  const turn=s.turn;equip(s,id);s.turn=turn;
  return use(s);
 }
+// The thumb can reach the cloth while a reply is still coming down.
+// Let the swing finish its hit window and the feet keep moving. Never
+// carry a generic X interaction onto a different tile.
+function requestVeil(s){
+ const m=s.melee,b=s.buffer;
+ if(b?.afterStrike)return true;
+ if(!s.dungeons||s.worn||s.thread||s.tether||s.leap||s.dashLeft||s.focus||
+    s.motion?.dash||s.motion?.exit||s.clock<s.castAt+.3||
+    (!s.relicBoss?.hp&&!s.uros?.hp&&!s.foes.some(e=>e.hp)))return false;
+ const reply=b?.combat&&b.combat!=='sling'&&s.dodge&&s.clock-s.dodge.start<DODGE.landing;
+ if(reply||b?.attack&&!b.hook){
+  b.veil=s.immuneUntil;return true;
+ }
+ if(!m||m.hit||m.start>s.clock||b)return false;
+ s.buffer={item:'shroud',afterStrike:m,veil:s.immuneUntil,readyAt:m.start+(m.weapon==='staff'?STAFF.active:STAFF.wind)};
+ return true;
+}
+function veilInterrupted(s,b){
+ const m=s.motion;
+ return b.veil!==s.immuneUntil||b.afterStrike!==s.melee||m?.exit||m?.dash||
+  m?.impact&&!(m.recoil&&b.afterStrike.sequence?.counter);
+}
 export function use(s,press){
  const tool=relicUseTool(s);
  if(s.finisher||s.hook)return false;
@@ -841,6 +863,7 @@ export function use(s,press){
  if(s.glide||ridingShelf(s))return false;
  if(layYarn(s,cue))return true;
  if(tool==='sword'&&queueRushAttack(s,tool))return true;
+ if(tool==='shroud'&&requestVeil(s))return false;
  if(tool==='rope'&&s.dungeons&&!s.tether&&s.clock>=(s.hookReady??0)&&s.foes.length){
   if(s.buffer?.dash){s.buffer.thenHook=true;return false;}
   if(groundRush(s)||!s.motion&&!ropeTarget(s)&&s.clock>=s.castAt+.3&&reelAt(s)>s.clock+1e-8){
@@ -1591,13 +1614,16 @@ function nextCombatBeat(s,repeat){
 }
 function combatInput(s,repeat,sustain,held){
  if(s.buffer?.combat){
-  const {combat,face,returnTap}=s.buffer,readyAt=combatReadyAt(s);
+  const {combat,face,returnTap,veil}=s.buffer,readyAt=combatReadyAt(s);
   if(s.clock+1e-8<readyAt)return;
   s.buffer=null;
   if(s.clock>readyAt+.12||s.motion?.dash||s.motion?.exit||s.dashLeft||s.glide||s.hook||s.finisher||s.clock<s.recoveryUntil)return;
   if(combat==='sling')shoot(s,face);
-  else if(combat==='sword'&&s.motion)s.buffer={attack:combat,face};
-  else primarySwing(s,combat,counterFace(s,combat,face));
+  else if(combat==='sword'&&s.motion)s.buffer={attack:combat,face,veil};
+  else{
+   primarySwing(s,combat,counterFace(s,combat,face));
+   if(veil===s.immuneUntil&&relicUseTool(s)==='shroud')requestVeil(s);
+  }
   if(returnTap!=null)markReturnTap(s,returnTap);
   return;
  }
@@ -1659,6 +1685,7 @@ export function tick(s,elapsed,held=null,repeat=false,sustain=false){
    continue;
   }
   combatInput(s,repeat,sustain,held);
+  if(s.buffer?.afterStrike&&veilInterrupted(s,s.buffer))s.buffer=null;
   if(!s.motion){
    if(s.leap&&!s.dashLeft){returnLanding(s,position(s),s.leap,s.dashFace);continue;}
    if(s.hook){
@@ -1698,7 +1725,8 @@ export function tick(s,elapsed,held=null,repeat=false,sustain=false){
     const {chain}=s.buffer;s.buffer=null;
     if(!held)carryStrike(s,chain);
    }
-   if(s.buffer&&!s.buffer.chain&&!s.buffer.reel&&!s.buffer.rush&&!s.buffer.combat&&(s.buffer.readyAt??0)<=s.clock){
+   if(s.buffer&&!s.buffer.chain&&!s.buffer.reel&&!s.buffer.rush&&!s.buffer.combat&&
+      (s.buffer.readyAt??0)<=s.clock+(s.buffer.afterStrike?1e-8:0)){
     const queued=s.buffer;s.buffer=null;
     const atTarget=!queued.at||same(s.p,queued.at)&&s.face===queued.face&&nearby(s)?.useTool===queued.item;
     if(queued.inspect){
@@ -1716,12 +1744,23 @@ export function tick(s,elapsed,held=null,repeat=false,sustain=false){
      }
     }else if(queued.attack){
      s.face=queued.face;
-     if(attack(s,queued.attack)&&queued.returnTap!=null)markReturnTap(s,queued.returnTap);
+     if(attack(s,queued.attack)){
+      if(queued.returnTap!=null)markReturnTap(s,queued.returnTap);
+      if(queued.veil===s.immuneUntil&&relicUseTool(s)==='shroud')requestVeil(s);
+     }
     }else if(queued.shot){
      if(same(s.p,queued.at)&&s.face===queued.face&&rangedPrompt(s))shoot(s);
     }else if(queued.item===relicUseTool(s)&&atTarget){
-     if(s.face!==queued.face){s.face=queued.face;s.revision++;}
-     use(s);
+     if(queued.afterStrike){
+      // Only the cloth. Never press a seal, pull a thread, or store a
+      // second interaction on the tile where the moving attack landed.
+      if(!s.worn&&!s.thread&&!s.glide&&!s.leap&&s.clock>=s.castAt+.3&&s.clock>=s.recoveryUntil){
+       s.melee=null;s.castAt=s.clock;flipShroud(s,cue);
+      }
+     }else{
+      if(s.face!==queued.face){s.face=queued.face;s.revision++;}
+      use(s);
+     }
      if(queued.thenDash&&(s.worn||s.hook||s.buffer?.lining))quickBow(s);
      if(queued.follow&&(s.worn||s.hook||s.buffer?.lining||groundRush(s)))attack(s,queued.follow);
      if(s.buffer?.lining)continue;

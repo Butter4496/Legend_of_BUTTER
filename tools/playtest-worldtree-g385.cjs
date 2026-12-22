@@ -8,7 +8,8 @@ const url=new URL('worldtree.html?butter=G',process.argv[2]||'http://127.0.0.1:4
 const controls={
  up:['[data-face=up]','ArrowUp',12],down:['[data-face=down]','ArrowDown',13],
  left:['[data-face=left]','ArrowLeft',14],right:['[data-face=right]','ArrowRight',15],
- evade:['#thumbDodge','Shift',11],attack:['#thumbAttack','z',0],shot:['#thumbRanged','Space',7]
+ evade:['#thumbDodge','Shift',11],attack:['#thumbAttack','z',0],shot:['#thumbRanged','Space',7],
+ tool:['#thumbUse','x',2]
 };
 async function check(browser,device,save,play){
  const mobile=device==='phone'||device==='short',pad=device==='pad';

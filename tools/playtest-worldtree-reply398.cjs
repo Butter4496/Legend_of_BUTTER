@@ -99,6 +99,31 @@ async function turnBack(browser,device){
   console.log(device,'turn-back',state.face,state.relicBossState.hp);
  });
 }
+async function cloak(browser,device){
+ const save={...first,scene:'relic-shroud-boss',equipped:'shroud',face:'up',
+  p:{x:12,y:13},checkpoint:{x:12,y:13},owned:['staff','bow','sword','rope','shroud'],
+  relicBossState:{v:1,id:'shroud',p:{x:12,y:7},hp:5,face:'down'}};
+ await check(browser,device,save,async({page,tap,press,until,read})=>{
+  const words=await labels(page);
+  await tap(0,'up',350);
+  // Slip, return to the weapon, then reach X before the reply lands.
+  if(device==='phone'||device==='short'){
+   await press(2075,'evade');await press(2150,'attack','Move');
+   await press(2225,'tool','Move');await press(2275,'tool','End');
+  }else{
+   await tap(2075,'evade');await tap(2150,'attack',75);await tap(2225,'tool');
+  }
+  await tap(2325,'right',325);await until(3625);
+  const state=await read();
+  assert.equal(state.hp,first.hp);assert.deepEqual(state.p,{x:14,y:10});
+  assert.equal(state.worn,!prior);
+  if(!prior){
+   assert.equal(state.relicBossState.hp,4);
+   assert.deepEqual(await words(),['회피','반격']);
+  }
+  console.log(device,'shroud',state.relicBossState.hp,state.worn);
+ });
+}
 async function approach(tap){
  await tap(0,'up',500);await tap(600,'left',200);await tap(900,'up',200);
  await tap(1200,'down');await tap(1350,'right');
@@ -166,6 +191,7 @@ async function stroke(browser,device,back){
  try{
   for(const device of ['phone','short','keyboard','pad']){
    if(device==='phone'||device==='short')for(const back of [true,false])await stroke(browser,device,back);
+   await cloak(browser,device);
    await turnBack(browser,device);
    await raider(browser,device);
    await orchard(browser,device);
