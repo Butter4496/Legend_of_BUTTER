@@ -57,10 +57,24 @@ async function checkStory(page){
 }
 async function reward(page){
  await input(page,'first');await play(page);
- await page.waitForTimeout(375);
- await page.locator('#thumbAttack').tap();await page.waitForTimeout(500);
- await page.locator('#thumbAttack').tap();await page.waitForTimeout(570);
- await page.locator('[data-face=down]').tap();
+ // The lookout walks away. Wait for the actual defeat on one physical
+ // hold, not two fixed wall-clock sleeps around independent tap gestures.
+ const r=await page.locator('#thumbAttack').boundingBox();
+ assert.ok(r&&r.width>=44&&r.height>=44);
+ const touch=await page.context().newCDPSession(page);
+ try{
+  await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2,id:1}]});
+  await waitSave(page,k=>JSON.parse(g369store.getItem(k)).cleared.includes('orchard-lookout'));
+ }finally{
+  await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await touch.detach();
+ }
+ const after=await store(page);
+ assert.deepEqual(after.cleared,['orchard-lookout']);
+ if(!after.purse.gold){
+  assert.deepEqual(after.purse.drops,[['orchard-lookout',{x:12,y:5}]]);
+  await page.locator('[data-face=down]').tap();
+ }
  await waitSave(page,k=>JSON.parse(g369store.getItem(k)).purse.gold===1);
 }
 async function retryPractice(page,campaign){
@@ -208,6 +222,15 @@ async function scenes(page,location,offline){
    await page.locator('#journal').tap();
    await page.locator(id==='watch'?'#watchBack':'#restFight').tap();await play(page);
    assert.deepEqual(await store(page),state);
+  }
+  if(id==='uros'){
+   await page.locator('#journal').tap();
+   await page.locator('[aria-controls=cast]').tap();
+   await page.locator('#castNames button[data-actor=uros]').tap();
+   const face=page.locator('#castPortrait[data-actor=uros] canvas');
+   await face.waitFor();
+   assert.equal(await page.locator('#castName').textContent(),'우로스');
+   assert.ok(await face.evaluate(c=>c.getContext('2d').getImageData(72,72,1,1).data[3]>0));
   }
   if(id.startsWith('talk-')){
    const [,name]=visits.find(([key])=>'talk-'+key===id);
