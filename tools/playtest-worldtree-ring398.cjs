@@ -1,0 +1,60 @@
+// Real taps on the moving ring, with a disposable campaign record.
+// node tools/playtest-worldtree-ring398.cjs <url> [G367_PROGRESS.json] [--v397]
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {readFileSync}=require('node:fs');
+const assert=require('node:assert/strict');
+const {check}=require('./playtest-worldtree-g385.cjs');
+const {first}=require('../test/fixtures/worldtree-g367-effects.json');
+const prior=process.argv.includes('--v397');
+const source=process.argv.slice(3).find(x=>!x.startsWith('--'));
+const saves=source&&Object.fromEntries(JSON.parse(readFileSync(source,'utf8')));
+const kit={...first,owned:['staff','bow','sword','rope'],equipped:'rope',water:{rubble:true}};
+const bell=saves?.bellDeck??{...kit,scene:'belfry',p:{x:12,y:11},face:'up'};
+const tool='#thumbUse';
+async function controller(page){
+ const cdp=await page.context().newCDPSession(page);
+ let point;
+ return async(action,selector=tool)=>{
+  if(action==='touchStart'){
+   const b=await page.locator(selector).boundingBox();
+   assert.ok(b&&b.width>=44&&b.height>=44,selector);
+   point={x:b.x+b.width/2,y:b.y+b.height/2,id:1};
+  }
+  await cdp.send('Input.dispatchTouchEvent',{type:action,touchPoints:action==='touchCancel'?[]:[point]});
+ };
+}
+async function grip(browser,device,mode){
+ await check(browser,device,bell,async({page,until,read})=>{
+  const use=await controller(page),prompt=page.locator('#inspect');
+  await until(1650);
+  const atRest=await prompt.boundingBox();
+  await until(mode==='miss'?3030:2920);
+  const lit=mode!=='miss',down=await prompt.boundingBox();
+  assert.equal((await prompt.innerText()).includes('발판 고리 걸기'),lit);
+  if(!prior)assert.deepEqual(down,atRest);
+  const button=mode==='direct'?'#inspect':tool;
+  await use('touchStart',button);
+  await until(mode==='hold'?3240:mode==='miss'?3170:3060);
+  await use(mode==='cancel'?'touchCancel':'touchEnd');
+  await until(3530);
+  const attached=mode==='direct'||(!prior&&mode==='late');
+  if(mode==='hold')assert.ok(await page.locator('#quickGear').isVisible());
+  else assert.equal((await prompt.innerText()).includes('묶기'),attached);
+  assert.equal((await read()).witch.ties.includes('bell'),false);
+  if(attached){
+   if(!prior)assert.deepEqual(await prompt.boundingBox(),atRest);
+   await use('touchStart','#inspect');await until(3580);await use('touchEnd');
+   await until(3900);
+   assert.ok((await read()).witch.ties.includes('bell'));
+  }
+  console.log(device,mode,'movement',Math.round(down.x-atRest.x),'px','caught',attached);
+ });
+}
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined});
+ try{
+  for(const device of ['phone','short']){
+   for(const mode of ['late','miss','direct','cancel','hold'])await grip(browser,device,mode);
+  }
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -104,7 +104,10 @@ export function ashBridgeGoal(s){
  return {deck,end,post:cleat(deck,end)};
 }
 export function ringPoint(s,deck,end){
- return deckPoint(deck,end==='low'?deck.a+.72:deck.b-.72,deck.lane+deckOffset(s,deck));
+ // At the south bank the whole near loop used to pass behind Butter's
+ // head. Mount it further up the planks. The catch uses the cross axis.
+ const inset=end==='high'&&deck.axis==='y'?1.38:.72;
+ return deckPoint(deck,end==='low'?deck.a+inset:deck.b-inset,deck.lane+deckOffset(s,deck));
 }
 export function ropeTarget(s){
  for(const deck of movingDecks(s.scene)){
@@ -120,17 +123,30 @@ export function ropeTarget(s){
  }
  return null;
 }
+// Touch waits for release to distinguish a tap from the gear drawer. A
+// fingertip that landed on a lit ring already chose a valid moment. This
+// sample belongs to one pending tap only. Combat and queued uses get none.
+export function ringPress(s){
+ if(!s.dungeons||s.equipped!=='rope'||s.tether||s.motion||s.turn||s.buffer||
+    s.clock<s.castAt+.3||s.clock<s.recoveryUntil||s.melee&&!s.melee.hit)return;
+ const target=ropeTarget(s);
+ if(target?.aligned)return {id:target.deck.id,end:target.end,p:s.p,face:s.face,t:s.clock,revision:s.revision};
+}
+function samePress(s,target,press){
+ return press&&target&&target.deck.id===press.id&&target.end===press.end&&s.p===press.p&&s.face===press.face&&
+  s.revision===press.revision&&s.clock>=press.t&&s.clock-press.t<.24&&!s.turn;
+}
 export function ropePrompt(s){
  if(!owned(s,'rope')||s.motion||s.tether)return null;
  const target=ropeTarget(s);if(!target)return null;
- return {kind:'deckRing',...cleat(target.deck,target.end),id:target.deck.id,end:target.end,useTool:'rope',label:target.aligned?'밧줄로 발판 고리 걸기':'고리가 반짝일 때 밧줄 걸기'};
+ return {kind:'deckRing',...cleat(target.deck,target.end),id:target.deck.id,end:target.end,useTool:'rope',aligned:target.aligned,label:target.aligned?'밧줄로 발판 고리 걸기':'고리가 빛날 때 걸기'};
 }
 export function tiePrompt(s){
  if(!s.tether)return null;
  const d=DECKS[s.tether.id],p=cleat(d,s.tether.end);
  return same(s.p,p)?{kind:'tiePost',...p,label:'황동 고리에 밧줄 묶기'}:null;
 }
-export function ropeUse(s,notify){
+export function ropeUse(s,notify,press){
  if(s.motion)return false;
  if(s.tether){
   const {id,end}=s.tether,d=DECKS[id],post=cleat(d,end);
@@ -146,9 +162,10 @@ export function ropeUse(s,notify){
   }
   s.tether=null;notify(s,'밧줄을 거두자 발판이 다시 흔들린다.',2.1);return true;
  }
- const target=ropeTarget(s),from={...s.p},to=target?.aligned?target.ring:shift(from,...DIRECTIONS[s.face],2.6);
- s.events.push({type:'throwRope',at:from,to:{...to},t:s.clock,hit:!!target?.aligned,sweep:!target});
- if(!target?.aligned){notify(s,target?'고리가 비껴갔다. 발판이 둑에 닿을 때만 고리에 빛이 돈다.':'올가미에 아무것도 걸리지 않았다.',2);return true;}
+ const target=ropeTarget(s),hit=!!(target?.aligned||samePress(s,target,press));
+ const from={...s.p},to=hit?target.ring:shift(from,...DIRECTIONS[s.face],2.6);
+ s.events.push({type:'throwRope',at:from,to:{...to},t:s.clock,hit,sweep:!target});
+ if(!hit){notify(s,target?'고리가 비껴갔다. 발판이 둑에 닿을 때만 고리에 빛이 돈다.':'올가미에 아무것도 걸리지 않았다.',2);return true;}
  const {deck,end}=target;s.tether={id:deck.id,end,t:s.clock,offset:deckOffset(s,deck)};
  notify(s,same(s.p,cleat(deck,end))?'발판을 붙잡았다. 밧줄 끝이 발밑의 황동 고리에 닿았다.':'발판이 끌려왔다. 둑에 박힌 고리와 밧줄 끝이 같은 빛을 낸다.',3.9);return true;
 }

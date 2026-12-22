@@ -55,7 +55,7 @@ export function steerStick(stick,x,y,time=0){
  stick.pivotY=face?dy-b*scale:0;
  return {face,x:Math.round(a*scale),y:Math.round(b*scale)};
 }
-export function bindTouchControls(pad,thumb,{direction,attack,action,release,capture,canChooseTools=()=>false,chooseTools=()=>false,chainTool=()=>{}}){
+export function bindTouchControls(pad,thumb,{direction,attack,action,release,capture,prepareTool,canChooseTools=()=>false,chooseTools=()=>false,chainTool=()=>{}}){
  let mover=null,stick=null,face=null;const actions=new Map(),pendingTools=new Map();
  const command=button=>button?.dataset.command;
  const buttons=[...thumb.querySelectorAll('button')];
@@ -122,7 +122,7 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
   }else if(cmd==='use'&&contact.swapped!==undefined){
    if(contact.swapped&&!contact.used){contact.used=true;action(cmd);}
   }else if(cmd==='use'&&canChooseTools()){
-   const pending={button,x:point.clientX,y:point.clientY,originY:point.clientY,timer:setTimeout(()=>showTools(id),240)};
+   const pending={button,intent:prepareTool?.(),x:point.clientX,y:point.clientY,originY:point.clientY,timer:setTimeout(()=>showTools(id),240)};
    pendingTools.set(id,pending);button.dataset.toolHold='pending';
    // Dash → Rope → Attack starts in the middle of an existing stroke.
    if(command(old)==='dash')sweepTool(pending);
@@ -130,10 +130,10 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
  }
  function end(id,cancel=false){
   if(id!==mover&&!actions.has(id))return;
-  const useOnRelease=pendingTools.has(id)&&!cancel;cancelTool(id);
+  const tap=!cancel&&pendingTools.get(id);cancelTool(id);
   if(id===mover){mover=null;stick=null;face=null;pad.style.removeProperty('--stick-x');pad.style.removeProperty('--stick-y');release(id,cancel);}
   if(actions.has(id)){actions.delete(id);release(id,cancel);}paint();
-  if(useOnRelease)action('use');
+  if(tap)action('use',tap.intent);
  }
  pad.addEventListener('pointerdown',e=>{
   if(e.button!==0||mover!==null)return;e.preventDefault();mover=e.pointerId;face=null;

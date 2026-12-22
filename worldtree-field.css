@@ -716,3 +716,9 @@ main:has(#linkDrill:not([hidden])[data-evade=now]) :is(#thumbDodge,#dodge) {
 #fieldNotice [data-pay]{gap:2px}
 #fieldNotice [data-pay]>span{min-width:18px;text-align:center}
 #fieldNotice [data-pay] canvas{width:20px;height:20px;background:none;image-rendering:auto}
+
+/* Keep the same contact area through alignment and the separate knot. */
+#inspect:is([data-ring=moving],[data-ring=lit],[data-ring=tie]){width:216px}
+#inspect[data-ring=lit]:not([data-direct=true]){background:#fff0ae;border-color:#91532d}
+#inspect[data-ring=lit] kbd{background:#80502f;color:#fff7cd}
+#thumbUse[data-ring=lit]{background:#ffefad;box-shadow:inset 0 0 0 3px #f7c569,0 2px #4a314556}

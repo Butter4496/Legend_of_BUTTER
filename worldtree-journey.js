@@ -822,7 +822,7 @@ function equipAndUse(s,id){
  const turn=s.turn;equip(s,id);s.turn=turn;
  return use(s);
 }
-export function use(s){
+export function use(s,press){
  const tool=relicUseTool(s);
  if(s.finisher||s.hook)return false;
  if(s.intro<PROLOGUE.length||s.clock<s.recoveryUntil||!tool)return false;
@@ -884,7 +884,7 @@ export function use(s){
   alignTrial(s,'rope');
   if(relicAction(s,SCENES[s.scene],'rope',s.face,cue)||secretSealUse(s,'rope',SCENES[s.scene],cue)||pullRootStair(s,cue)||lowerArchiveStair(s,cue)||forkUse(s,SCENES[s.scene],cue)){cancelRopeLoot(s);return true;}
   if(!s.tether&&!ropeTarget(s)&&castHook(s,p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p),foePosition,lined))return true;
-  return useRopeLoot(s,p=>blocked(s,p),cue)||ropeUse(s,cue);
+  return useRopeLoot(s,p=>blocked(s,p),cue)||ropeUse(s,cue,press);
  }
  if(tool==='sword'){
   s.castAt=s.clock;startMelee(s,'sword',s.face);return true;

@@ -1,3 +1,4 @@
+import {ringPress} from './worldtree-witch.js?v=gather341';
 import {castBook} from './worldtree-cast-book.js?v=cast396';
 import {pairWith,swapTarget} from './worldtree-quick-pair.js?v=swap391';
 import {canBat,sweetSpot,LAST_RETURN} from './worldtree-acorn.js?v=rally393';
@@ -598,7 +599,11 @@ function refresh(){
   const name=relicBoss?.name??(s.uros?'프론티어 우로스':elite?elite.spec.name:'꺼지지 않는 소환서');
   if(boss.getAttribute('aria-label')!==name){boss.querySelector('span').textContent=name;boss.setAttribute('aria-label',name);}
  }
- const inspect=$('inspect');reflect(inspect,'hidden',!!s.watch||!o||pantry.isOpen()||!!bossWhisperId(s));
+ const ring=o?.kind==='deckRing'?(o.aligned?'lit':'moving'):o?.kind==='tiePost'?'tie':'';
+ const inspect=$('inspect');
+ reflect(inspect.dataset,'ring',ring);
+ reflect($('thumbUse').dataset,'ring',tool==='rope'?ring:'');
+ reflect(inspect,'hidden',!!s.watch||!o||pantry.isOpen()||!!bossWhisperId(s));
  if((inspect.hidden||s.motion)&&(inspect.dataset.direct||cv.style.cursor))resetFieldPress();
  if(o){
   let label=freightActionLabel(s,o)??sumpActionLabel(s,o);
@@ -877,7 +882,7 @@ function swordSound(time,immediate){
  }
  else combatSound(impact?.type==='snip'?'grass':impact?'hit':'swing');
 }
-function act(command){
+function act(command,press){
  if(s.gauntlet?.done||command==='previous'&&exchange.hidden)return;
  if(s.watch&&(s.watch.result||!['shoot','attack','dodge'].includes(command)||
     !s.watch.lesson&&command!=='shoot'||s.watch.lesson===1&&command==='shoot'))return;
@@ -894,7 +899,7 @@ function act(command){
  if(command==='dodge'&&dodge(s,held.size>0)&&sound)combatSound('dodge');
  if(command==='lantern'&&toggleLantern(s)&&sound)toolSound(6,true);
  if(command==='shoot'&&pressSling(s)&&sound)slingSound('release');
- const used=command==='dash'?quickBow(s,{feedback:true}):command==='use'?use(s):false;
+ const used=command==='dash'?quickBow(s,{feedback:true}):command==='use'?use(s,press):false;
  if(used&&sound){
   if(s.glide)stoneSound('push');
   else if(command==='dash')toolSound(5,true);
@@ -1088,6 +1093,7 @@ addEventListener('keyup',e=>{held.delete(e.code);firing.delete(e.code);aim.keyup
 const pad=document.querySelector('.pad');
 touchControls=bindTouchControls(pad,document.querySelector('.thumb'),{
  direction:begin,attack:beginAttack,action:act,capture:id=>captured.add(id),
+ prepareTool:()=>ringPress(s),
  canChooseTools:()=>ready&&!travel.active&&s.owned.length>1,
  chainTool:next=>{
   if(next==='dash'&&!has(s,'bow'))return;
