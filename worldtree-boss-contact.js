@@ -1,3 +1,4 @@
+import {bossOpen} from './worldtree-boss-cycles.js?v=weave339';
 import {DIRECTIONS,shift} from './worldtree-world.js?v=relic23';
 import {movingContact} from './worldtree-contact-motion.js?v=contact208';
 import {firstCover} from './worldtree-patrol.js?v=volley252';
@@ -90,5 +91,8 @@ export function settleBossContact(s,map,fromHero,before,hero,notify,harm,solid){
  const {home,foot}=landing;
  s.p={...home};s.dashLeft=0;
  s.motion={from:{...foot},to:{...home},face:m?.face??s.face,dash:false,impact:true,recoil:true,start:s.clock,duration:dashing?.10:.12};
+ // Crashing through Neti's guard can create the opening on this
+ // very frame. Keep a real attack tap through the normal recoil.
+ if(dashing&&bossOpen(b,s.clock))s.motion.rushStop=true;
  s.walkEnded=-1;s.revision++;
 }

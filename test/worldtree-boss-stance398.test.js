@@ -124,3 +124,31 @@ test('a free dash, steering, distant or protected targets never invoke the plant
   assert.equal(s.face,action==='turn'?'up':'right');
  }
 });
+
+test('a tap just before or during Neti’s opening crash winds once after the recoil',()=>{
+ for(const face of Object.keys(DIRECTIONS))for(const dt of [1/120,.05,.10])
+  for(const at of [0,.003,.035,.09]){
+   const {s,b}=setup('bow',face,1),origin={...s.p};
+   b.broken=3;
+   assert.ok(quickBow(s));pass(s,at,dt);assert.ok(pressAttack(s));
+   pass(s,.10-at,dt);
+   assert.ok(bossOpen(b,s.clock));assert.equal(b.hp,5);assert.ok(!s.melee);
+   const ready=s.motion.start+s.motion.duration;
+   pass(s,.32,dt);
+   const hits=s.events.filter(e=>e.type==='relicHit');
+   assert.equal(hits.length,1);assert.ok(Math.abs(hits[0].t-ready-.12)<1e-8);
+   pass(s,.60,dt);
+   assert.deepEqual(s.p,origin);assert.equal(b.hp,4);
+  }
+});
+test('crashing alone or hitting an intact coil guard spends no staff attack',()=>{
+ for(const broken of [0,3]){
+  const {s,b}=setup('bow','up',1);
+  b.broken=broken;
+  assert.ok(quickBow(s));
+  if(!broken)assert.ok(pressAttack(s));
+  pass(s,.72);
+  assert.equal(b.hp,5);assert.equal(b.duel.quarters,0);
+  assert.equal(s.events.some(e=>e.type==='staffWind'),false);
+ }
+});
