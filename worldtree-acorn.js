@@ -4,7 +4,8 @@
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {staffScale} from './worldtree-treasure-growth.js?v=weave339';
 import {STAFF,staffReach} from './worldtree-strikes.js?v=gale327';
-import {DODGE,counterReady} from './worldtree-dodge.js?v=tempo385';
+import {rewardCounter} from './worldtree-charms.js?v=bag390';
+import {DODGE,counterReady,confirmCounter} from './worldtree-dodge.js?v=tempo385';
 import {towards} from './worldtree-facing.js?v=turn11';
 import {firstCover,shieldFaces} from './worldtree-patrol.js?v=volley252';
 
@@ -87,10 +88,10 @@ function choose(s,r,hero,solid,loc){
   const swing=s.melee;
   const close=swing?.bat&&swing.weapon==='staff'&&e.phase==='step'&&
    staffReach(hero,loc(e,swing.start+STAFF.active),swing.face,solid,staffScale(s));
-  // A stone deliberately picked a lane. Don't let an enemy behind
+  // A stone or aimed counter picked this lane. Don't let an enemy behind
   // Butter steal that first reply while the shooter is still flinching.
   // Turning away restores the usual preference for a fresh target.
-  const reply=r.interrupt!=null&&r.last===e.id&&along>.8;
+  const reply=(r.interrupt!=null||r.answered)&&r.last===e.id&&along>.8;
   const score=(close?12:0)+d-along*1.32+(reply?-.45:r.last===e.id?1.7:0)-(e.phase==='wind'?1.65:0)-(locked?.86:0);
   if(score<low){low=score;best=e;}
  }
@@ -190,15 +191,33 @@ export function batAcorn(s,hero,solid,loc){
  // aiming, so a close cut and a ranged volley can be played in one beat.
  for(const e of s.events)if(e.t===s.clock&&e.type==='foeDown')r.receipts.add(e.id);
  target??=choose(s,r,hero,solid,loc);
+ launch(s,target,hero,solid,loc);
+}
+
+// An aimed counter after a clean dodge starts a rally only against
+// the actual shooter. Keep the normal wind-up, flight and cover checks.
+export function answerPulse(s,e,hero,solid,loc){
+ if(s.dodge?.pulse!==e.id||!s.melee?.sequence.counter||s.acorn||
+    !active(s)||!ordinary(e)||e.kind!=='drone'||!targetable(e,s.clock))return;
+ const face=s.melee.face,[dx,dy]=DIRECTIONS[face],p=loc(e,s.clock);
+ const x=p.x-hero.x,y=p.y-hero.y,front=dx*x+dy*y;
+ if(front<=0||Math.abs(x*dy-y*dx)>front+1e-8||dist(p,hero)>reach||!clear(hero,p,solid))return;
+ s.acorn={scene:s.scene,side:face,beat:0,receipts:new Set(),start:s.clock,crisp:false,timing:'hit'};
+ launch(s,e,hero,solid,loc);
+ s.acorn.flight.reply=s.dodge.start;
+}
+
+function launch(s,target,hero,solid,loc){
+ const r=s.acorn,aim=s.melee.face;
  // A counter covers the close side with the weapon. Release the nut
  // from the shoulder where it arrived, without snapping it across Butter.
- const face=r.cross?r.side:m.face;
+ const face=r.cross?r.side:aim;
  const [dx,dy]=DIRECTIONS[face];
  const edge={x:hero.x+dx*.58,y:hero.y+dy*.58};
  const from=clear(hero,edge,solid)?edge:hero;
  r.beat++;
  pullPrizes(s,r,hero,solid);
- if(!target){burst(s,r,from,'acornBank',m.face);s.acorn=null;return;}
+ if(!target){burst(s,r,from,'acornBank',aim);s.acorn=null;return;}
  const to=loc(target,s.clock),duration=travel(dist(to,hero),r.crisp);
  r.flight={from:{...from},to:{...to},id:target.id,start:s.clock,end:s.clock+duration,origin:{...hero}};
  if(target.kind==='drone')r.flight.hull=true;
@@ -265,11 +284,15 @@ export function advanceAcorn(s,hero,solid,loc,hurt,collect,landSeed){
  const before=target.hp,face=towards(to.x-f.origin.x,to.y-f.origin.y);
  hurt(s,target,r.beat===LAST_RETURN?2:1,face,'acorn',f.origin);
  if(target.hp>=before)return;
+ if(f.reply!=null&&s.dodge?.start===f.reply){rewardCounter(s);confirmCounter(s,to);}
  burst(s,r,to,'acornHit',face,r.beat===LAST_RETURN&&!target.hp?exitArc(f,to,face,solid):null);
  r.receipts.add(target.id);
  pullPrizes(s,r,hero,solid);
  if(r.beat<LAST_RETURN&&dist(hero,to)<=reach+.5&&clear(hero,to,solid)&&
-    (target.hp||choose(s,r,hero,solid,loc)))toss(s,to,target,r.receipts,r.beat);
+    (target.hp||choose(s,r,hero,solid,loc))){
+  toss(s,to,target,r.receipts,r.beat);
+  if(f.reply!=null)s.acorn.answered=true;
+ }
 }
 
 export function prizeArc(s,id,at,hero,quiet){

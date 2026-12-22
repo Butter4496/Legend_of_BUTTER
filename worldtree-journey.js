@@ -1,5 +1,5 @@
 import {metSpirit,packSpirit} from './worldtree-spirits.js?v=spirits397';
-import {canInterrupt,canWindBat,canBat,markReturnTap,prepareBat,batAcorn,advanceAcorn,acornBeat,pullPrizes,offerAcorn} from './worldtree-acorn.js?v=rally393';
+import {canInterrupt,canWindBat,canBat,markReturnTap,prepareBat,batAcorn,answerPulse,advanceAcorn,acornBeat,pullPrizes,offerAcorn} from './worldtree-acorn.js?v=rally393';
 import {CHAIN,planChain,chainAim,chainContact,freeHand,stepReady,seedRange,retreatShot,landingWait} from './worldtree-follow-through.js?v=hold396';
 import {foeInvulnerable} from './worldtree-foe-hurt.js?v=combat201';
 import {bossApproach} from './worldtree-boss-approach.js?v=breath398';
@@ -1539,8 +1539,15 @@ function advanceStaff(s){
  if(s.clock+1e-8>=swing.start+STAFF.recovery)s.melee=null;
 }
 function advanceBat(s){
- const m=s.melee;
+ const m=s.melee,source=m&&!m.hit&&m.sequence?.counter&&s.dodge?.pulse;
  advanceStaff(s);
+ // Resolve the ordinary weapon first. A close hit or a solid obstacle
+ // owns that swing, even when the drone itself is in range.
+ if(source&&m.hit&&!s.acorn&&!s.dodge.answer&&!m.contacts.size&&!m.surfaceContact){
+  const hero=position(s),e=s.foes.find(f=>f.id===source&&f.hp);
+  if(e&&pelletContact(s,hero,foePosition(e,s.clock)).first===e)
+   answerPulse(s,e,hero,p=>chainSolid(s,p),foePosition);
+ }
  // hurtFoe records a kill before the drop is placed. Collect after all
  // contacts of this beat, using the same path and payment as a batted nut.
  if(m?.counterDrops){

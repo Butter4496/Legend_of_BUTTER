@@ -690,8 +690,12 @@ export function advanceField(s,t0,hero,solid,fall,fromHero=hero,obstacle=solid,{
   // A sentry's other lanes and even the same drone's next pair stay live.
   const volley=shot.volley;
   if(slippedPulse(shot))return false;
+  const fresh=s.dodge&&s.dodge.hit==null;
   if(dodgeContact(s,at,'drone',shot.from)){
    if(volley)volley.evaded=shot.to;
+   // Only the first actual slip can offer a return. Keep this separate
+   // from the close attacker so a shot never turns Butter around.
+   if(fresh&&volley&&s.dungeons&&!s.acorn)s.dodge.pulse=shot.owner;
    return false;
   }
   return fieldHit(s,at,fall,'drone',shot.from,
