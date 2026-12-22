@@ -120,7 +120,7 @@ function trackPellet(s,t0,notify){
 }
 export function urosArrow(origin,at){
  const d=unit(at.x-origin.x,at.y-origin.y),v=5.45;
- return {x:origin.x+d.x*.52,y:origin.y+d.y*.52,vx:d.x*v,vy:d.y*v,turned:false,age:0,origin:{...origin},span:length(origin,at)};
+ return {x:origin.x+d.x*.52,y:origin.y+d.y*.52,vx:d.x*v,vy:d.y*v,gold:true,turned:false,age:0,origin:{...origin},span:length(origin,at)};
 }
 function arrow(s,origin,at){
  s.uros.shots.push(urosArrow(origin,at));

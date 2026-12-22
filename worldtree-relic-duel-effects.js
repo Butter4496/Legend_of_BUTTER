@@ -258,9 +258,9 @@ function burst(c,e,age,quiet){
  for(const side of [-1,1])glint(c,x+side*(d+(quiet?0:6*u)),y-(reflect?12:broken?6:30)-(quiet?0:u*10),r,colors,side*.15);
  c.restore();
 }
-export function relicDuelAir(c,s,room,quiet,art){
+export function relicDuelAir(c,s,room,quiet,art,hero=s.p,tile=32){
  const b=s.relicBoss;if(!b)return;
- if(b.hp&&b.phase==='wind')chargeBud(c,b.p,b.until-s.clock,quiet,false,b);
+ if(b.hp&&b.phase==='wind')chargeBud(c,b.p,b.until-s.clock,quiet,false,b,hero,tile);
  relicChargeAir(c,s,b,quiet);
  for(const e of s.events){
   const age=s.clock-e.t;

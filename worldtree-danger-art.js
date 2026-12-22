@@ -129,19 +129,49 @@ function chargingCrest(c,a,attack,ready,fold){
   c.restore();
  }
 }
-export function chargeBud(c,at,left,quiet=false,high=false,b=null){
+export function chargeBud(c,at,left,quiet=false,high=false,b=null,hero=null,tile=T){
  if(left<0)return;
- const p=groundPixel(at),u=heat(left),ready=left<=.205;
- // Clear the crown, horns and the jewel above Uros's head, including
- // the lower dot of the folded bud. Both stay inside the boss camera box.
- c.save();c.translate(p.x,p.y-(high?112:90));
- chargingCrest(c,duelApostle(b?.id),high?b?.phase:b?.attack,ready,quiet?.5:u*u);
- c.beginPath();c.moveTo(0,2);c.bezierCurveTo(-4,1,-10,-12,0,-14);
- c.bezierCurveTo(10,-12,4,1,0,2);wash(c,ready?tip:'#de4557',edge,1.2);
- c.beginPath();c.moveTo(0,-.8);c.quadraticCurveTo(-4,-10,0,-11);
- c.quadraticCurveTo(4,-10,0,-.8);wash(c,ready?'#b82349':tip);
+ const p=groundPixel(at),size=Math.max(1,Math.min(1.25,24/tile));
+ const x=p.x,y=p.y-(high?112:90)-(size-1)*8;
+ const player=hero&&groundPixel(hero);
+ // Two steps behind the caster, the warning and Butter's face line up.
+ // Transfer it to a clear shoulder without sweeping across her or losing
+ // the final cue. Use the interpolated feet even during a dash.
+ const clear=(cx,cy)=>player?unit(Math.max(Math.abs(player.x-cx)-17-18*size,
+  player.y-47-cy-8*size,cy-player.y-2-16*size)/8):1;
+ const paint=(cx,cy,alpha)=>{
+  if(alpha<=0)return;
+  c.save();c.globalAlpha*=alpha;c.translate(cx,cy);c.scale(size,size);
+  warning(c,b,high?b?.phase:b?.attack,left,quiet);c.restore();
+ };
+ const centre=clear(x,y);
+ paint(x,y,centre);
+ if(centre<1){
+  const offset=(b?.face==='right'?1:-1)*(24+19*size),lower=y+36;
+  const side=clear(x+offset,lower);
+  paint(x+offset,lower,(1-centre)*side);
+  paint(x-offset,lower,(1-centre)*(1-side));
+ }
+}
+function warning(c,b,attack,left,quiet){
+ const u=heat(left),ready=left<=.205;
+ chargingCrest(c,duelApostle(b?.id),attack,ready,quiet?.5:u*u);
+ if(attack==='gold'||attack==='aim'){
+  // A cut stone echoes the facet on Butter's crown. Keep the point and
+  // the dot distinct from the four-point star of a successful opening.
+  c.beginPath();c.moveTo(0,-16);c.lineTo(8,-7);c.lineTo(0,2);
+  c.lineTo(-8,-7);c.closePath();wash(c,ready?honey[2]:'#ffcc4c',edge,1.52);
+  c.beginPath();c.moveTo(0,-15);c.lineTo(6.8,-7);c.lineTo(0,1);
+  c.closePath();wash(c,ready?'#ffd664':'#e68332');
+  c.beginPath();c.moveTo(0,-12);c.lineTo(3.6,-7);c.lineTo(0,-2);c.lineTo(-3.6,-7);
+  c.closePath();wash(c,ready?honey[0]:honey[2]);
+ }else{
+  c.beginPath();c.moveTo(0,2);c.bezierCurveTo(-4,1,-10,-12,0,-14);
+  c.bezierCurveTo(10,-12,4,1,0,2);wash(c,ready?tip:'#de4557',edge,1.2);
+  c.beginPath();c.moveTo(0,-.8);c.quadraticCurveTo(-4,-10,0,-11);
+  c.quadraticCurveTo(4,-10,0,-.8);wash(c,ready?'#b82349':tip);
+ }
  oval(c,0,5,2.45,2.45,tip,edge,1);
- c.restore();
 }
 // A short taper leaves the actual emitter at the shot angle. No long sight
 // lines. The star on a returnable shot and the hooked tail on a return are

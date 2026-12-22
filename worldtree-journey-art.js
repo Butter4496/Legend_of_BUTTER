@@ -761,7 +761,7 @@ export function renderer(canvas,art){
   stack.sort((a,b)=>a.y-b.y);for(const actor of stack)actor.paint();
   peekWisp?.();
   if(!options.hidePlayer&&art.conversation)conversationDetail(c,s,art,props,p,quiet);
-  if(s.relicBoss)relicDuelAir(c,s,m.relicDungeon,quiet,art);
+  if(s.relicBoss)relicDuelAir(c,s,m.relicDungeon,quiet,art,p,tile);
   // Keep the actionable dash-finish cue above bodies, without an HP display.
   for(const body of foeMarks){
    const {e,where,top}=body;
@@ -774,7 +774,7 @@ export function renderer(canvas,art){
   if(archiveRooms.has(s.scene)||s.scene==='refuge'&&s.events.some(e=>e.type==='shelfUnroll'))archiveEffects(c,s,quiet);
   secretOver(c,s,quiet,art,treasureAt,flight);courtLight(c,s,p,quiet);pharmacyEffects(c,s,art,p,quiet);
   overhangingLeaves(c,art,ground,p);
-  packEffects(c,s,quiet);patrolEffects(c,s,quiet);lineInHand(c,s,p,quiet,art.butterLayout.design,ropePalm);shroudOver(c,s,p,quiet,flight);facetLight(c,s,p,quiet);if(rootScene(s.scene))rootOver(c,s,quiet,p,ropePalm);
+  packEffects(c,s,quiet);patrolEffects(c,s,quiet);lineInHand(c,s,p,quiet,art.butterLayout.design,ropePalm);shroudOver(c,s,p,quiet,flight);facetLight(c,s,p,quiet);if(rootScene(s.scene))rootOver(c,s,quiet,p,ropePalm,tile);
   const gleam=s.gleam??(!s.melee?.hit&&s.melee?.light),aim=s.melee?.face??s.face;
   if(gleam&&!s.motion?.dash&&lightAim(s,gleam,aim))carriedLight(c,p,aim,s.clock-gleam.start,gleam.until-s.clock,quiet,tile);
   const picked=s.events.findLast(e=>e.type==='coin'||e.type==='supplyPickup'||e.type==='weigh');

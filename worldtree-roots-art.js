@@ -558,12 +558,12 @@ function shelteredEmbers(c,s,quiet){
  }
  c.restore();
 }
-export function rootOver(c,s,quiet=false,hero=s.p,palm){
+export function rootOver(c,s,quiet=false,hero=s.p,palm,tile=T){
  shelteredEmbers(c,s,quiet);
  const b=s.uros;
  if(b?.hp&&['aim','forkWind','rain','rootWind'].includes(b.phase)){
   const until=b.phase==='rain'?b.marks.find(m=>!m.fell)?.fire:b.until;
-  if(until!=null)chargeBud(c,urosPosition(s),until-s.clock,quiet,true,b);
+  if(until!=null)chargeBud(c,urosPosition(s),until-s.clock,quiet,true,b,hero,tile);
  }
  if(b)for(const shot of b.shots){
   const [x,y]=feet(shot),a=Math.atan2(shot.vy,shot.vx),colors=shot.turned?mint:honey;
