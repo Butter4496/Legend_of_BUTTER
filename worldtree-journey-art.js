@@ -74,7 +74,7 @@ import {courtScene,courtFloor,courtDoor,courtUnder,courtProp,prismActor,courtLig
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
 import {marshPaths} from './worldtree-marsh-paths.js?v=polish373';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=petal334';
-import {fieldProp,craft,stroke} from './worldtree-fieldcraft-art.js?v=bloom337';
+import {fieldProp,craft} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {WIDTH,HEIGHT,DIRECTIONS,same} from './worldtree-world.js?v=relic23';
 import {drawButter} from './worldtree-sprites.js?v=bounce356';
 import {BUTTER_WORLD_SIZE,BUTTER_SCALE} from './worldtree-actor-density.js?v=focus187';
@@ -97,7 +97,7 @@ import {foePosition,prizeFor,slingOpening} from './worldtree-journey-combat.js?v
 import {screenDensity,worldSurface,uiSurface,WORLD_CACHE_BUDGET} from './worldtree-render-density.js?v=quality314';
 import {CROWN_TRIAL} from './worldtree-secret-fields.js?v=secrets313';
 import {GLASS_RAIL} from './worldtree-glass.js?v=reflect247';
-import {floorWidth,lightStrip,moveArena} from './worldtree-floor-strip.js?v=ink368';
+import {floorWidth,lightStrip,moveArena,walkFloor,walkingView} from './worldtree-floor-strip.js?v=ink368';
 
 import {netiFloor,netiDoor,netiProp} from './worldtree-neti-art.js?v=gather341';
 import {mineFloor,mineUnderlay,machineProp} from './worldtree-mine-art.js?v=gather341';
@@ -196,7 +196,12 @@ function fieldBeyond(c,map,left,top,width,height,art){
   const ink=materialPattern(c,art,pass?'haul':'dirt')??'#edc370';
   for(const [,line] of routes){
    const size=yard?60:pass?33:52;
-   stroke(c,line.map(([a,b])=>[(a+.5)*T,(b+(yard?.68:.5))*T]),ink,size);
+   // Outside the room, the road centre can lie beyond the field while
+   // its outer shoulder is still visible. These continuations are axial.
+   const [[x,y],[u,v]]=line.map(([a,b])=>[(a+.5)*T,(b+(yard?.68:.5))*T]);
+   c.fillStyle=ink;
+   if(x===u)c.fillRect(x-size/2,y,size,v-y);
+   else c.fillRect(x,y-size/2,u-x,size);
   }
  });
 }
@@ -481,8 +486,8 @@ export function renderer(canvas,art){
  let cacheBytes=0,currentMap,ground,viewClock=0,routeState,routeRevision=-1,phase,lead,frameSize='',frameSpace;
  const camera=createRoomCamera(),coarse=globalThis.matchMedia?.('(any-pointer:coarse)');
  // Keep a single native-resolution view of the *static* floor, sharing
- // the existing room budget. Only populate after the camera has settled.
- let still,lastView,paintedView,strip;
+ // the existing room budget. Start on the second frame of a room.
+ let still,lastView,paintedView,strip,walk;
  function releaseStill(){
   if(still)still.width=still.height=0;
   paintedView=null;
@@ -551,7 +556,7 @@ export function renderer(canvas,art){
   if(mapKey!==currentMap){
    viewClock=s.clock;loadRoom(m,mapKey,renewed);
    if(s.scene==='heartwell'&&!s.root.defeated)art.ensureUros();
-   lastView=paintedView=strip=null;
+   lastView=paintedView=strip=walk=null;
   }
   const quiet=!!motionPreference?.matches,live=position(s),touch=!!coarse?.matches;
   const flight=eyeReturn(s,live,quiet),p=flight?.point??live;
@@ -593,7 +598,8 @@ export function renderer(canvas,art){
   const viewKey=[canvas.width,canvas.height,scale,baseX,baseY,left,top,viewW,viewH].join(',');
   if(!ground.width&&viewKey!==paintedView)loadRoom(m,mapKey,renewed);
   const available=WORLD_CACHE_BUDGET-ground.width*ground.height*4;
-  if(light&&mirror&&same(p,mirror.inlay)){
+  const atMirror=light&&mirror&&same(p,mirror.inlay);
+  if(atMirror){
    const panes=mirror.sockets??(mirror===WINDOWS.palaceGarden?[mirror.socket,GLASS_RAIL.leaf]:[mirror.socket]);
    // Rotation can reset the lens in mid-pan. Let it come to rest before
    // reserving a new strip, including the ease back after the last light.
@@ -601,17 +607,20 @@ export function renderer(canvas,art){
    strip=lightStrip(strip,{width:canvas.width,height:canvas.height,scale,tx,ty,dpr},frameSpace,panes,
     available,!settled||light.length>0);
   }else strip=null;
-  const key=strip??viewKey;
+  if(arena||options.view||strip||light?.length||atMirror||kick.x||kick.y)walk=null;
+  else if(walk?.scale!==scale||walk.width!==canvas.width||walk.height!==canvas.height)
+   walk=walkingView(scale,canvas.width,canvas.height,available);
+  const key=strip??walk??viewKey;
   const capture=arena&&canvas.width*canvas.height*4>available?
    ()=>paintFloor(c,m,scale,baseX,baseY,left,top,viewW,viewH):null;
-  const width=strip?.w??(arena?canvas.width:floorWidth(canvas.width,canvas.height,available));
-  const buffer=steadyView(key,width,strip?.h??canvas.height,capture);
+  const width=strip?.w??walk?.w??(arena?canvas.width:floorWidth(canvas.width,canvas.height,available));
+  const buffer=steadyView(key,width,strip?.h??walk?.h??canvas.height,capture);
   if(!buffer){
    if(!ground.width)loadRoom(m,mapKey,renewed);
    paintFloor(c,m,scale,tx,ty,left,top,viewW,viewH);
   }
   else{
-   if(key!==paintedView){
+   if(!walk&&key!==paintedView){
     if(strip){
      const size=scale*T;
      paintFloor(buffer,m,scale,strip.tx,strip.ty,-strip.tx/size,-strip.ty/size,strip.w/size,strip.h/size);
@@ -627,7 +636,25 @@ export function renderer(canvas,art){
     c.restore();
    }
    if(arena&&(kick.x||kick.y))moveArena(c,still,Math.round(tx-baseX),Math.round(ty-baseY));
-   else c.drawImage(still,x,y);
+   else if(walk){
+    const size=scale*T;
+    walkFloor(walk,c,buffer,tx,ty,(px,py)=>{
+     paintFloor(buffer,m,scale,px,py,-walk.tx/size,-walk.ty/size,walk.w/size,walk.h/size);
+    },key!==paintedView);
+    paintedView=key;
+   }else c.drawImage(still,x,y);
+   // A curved path can start outside the clip of a recycled column.
+   // Redraw its narrow continuation with the full centreline in view,
+   // including the single subpixel seam where the room texture ends.
+   if(walk&&m.trail&&!m.openField){
+    const x2=Math.floor(tx+WIDTH*T*scale),y2=Math.floor(ty+HEIGHT*T*scale);
+    if(tx>0||ty>0||x2<canvas.width||y2<canvas.height){
+     c.save();c.beginPath();c.rect(0,0,canvas.width,canvas.height);
+     c.rect(tx,ty,x2-tx,y2-ty);c.clip('evenodd');
+     paintFloor(c,m,scale,tx,ty,left,top,viewW,viewH);
+     c.restore();
+    }
+   }
    c.setTransform(scale,0,0,scale,tx,ty);c.imageSmoothingEnabled=false;
   }
   if(options.exit?.road)vergeJoin(c,options.exit,p,left,top,viewW,viewH,art);
