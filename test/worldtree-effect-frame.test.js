@@ -5,7 +5,7 @@ import {SCENES} from '../worldtree-journey-world.js';
 import {butterBounds} from '../worldtree-actor-density.js';
 import {WINDOWS} from '../worldtree-crown.js';
 import {CROWN_TRIAL} from '../worldtree-secret-fields.js';
-import {floorWidth,lightStrip} from '../worldtree-floor-strip.js';
+import {floorWidth,lightStrip,moveArena} from '../worldtree-floor-strip.js';
 import {WORLD_CACHE_BUDGET} from '../worldtree-render-density.js';
 
 test('stationary camera retains every whole native column that fits beside the room',()=>{
@@ -21,6 +21,17 @@ test('stationary camera retains every whole native column that fits beside the r
  }
  assert.equal(floorWidth(2000,0,4096),0);
  assert.equal(floorWidth(2000,1500,5999),0);
+});
+
+test('a single-axis impact nudges the native view and covers the exposed row or column',()=>{
+ const still={width:3139,height:2004};
+ for(const [x,y,edge] of [[-3,0,[3138,0,1,2004,3136,0,3,2004]],[2,0,[0,0,1,2004,0,0,2,2004]],
+  [0,-2,[0,2003,3139,1,0,2002,3139,2]],[0,1,[0,0,3139,1,0,0,3139,1]],[0,0,null]]){
+  const calls=[],c={drawImage:(...args)=>calls.push(args)};
+  moveArena(c,still,x,y);
+  assert.equal(c.imageSmoothingEnabled,false);
+  assert.deepEqual(calls,[[still,x,y],...(edge?[[still,...edge]]:[])]);
+ }
 });
 
 test('only a real outgoing ray or a just-lit pane can influence the view',()=>{

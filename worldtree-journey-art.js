@@ -96,7 +96,7 @@ import {foePosition,prizeFor,slingOpening} from './worldtree-journey-combat.js?v
 import {screenDensity,worldSurface,uiSurface,WORLD_CACHE_BUDGET} from './worldtree-render-density.js?v=quality314';
 import {CROWN_TRIAL} from './worldtree-secret-fields.js?v=secrets313';
 import {GLASS_RAIL} from './worldtree-glass.js?v=reflect247';
-import {floorWidth,lightStrip} from './worldtree-floor-strip.js?v=ink368';
+import {floorWidth,lightStrip,moveArena} from './worldtree-floor-strip.js?v=ink368';
 
 import {netiFloor,netiDoor,netiProp} from './worldtree-neti-art.js?v=gather341';
 import {mineFloor,mineUnderlay,machineProp} from './worldtree-mine-art.js?v=gather341';
@@ -478,6 +478,17 @@ export function renderer(canvas,art){
  // Keep a single native-resolution view of the *static* floor, sharing
  // the existing room budget. Only populate after the camera has settled.
  let still,lastView,paintedView,strip;
+ function releaseStill(){
+  if(still)still.width=still.height=0;
+  paintedView=null;
+ }
+ function loadRoom(m,key,renewed){
+  if(ground&&!ground.width)releaseStill();
+  ground=cache.get(key);
+  if(!ground){ground=backdrop(m,art,renewed);cacheBytes+=ground.width*ground.height*4;}
+  cache.delete(key);cache.set(key,ground);currentMap=key;
+  trimRooms();
+ }
  function trimRooms(){
   const extra=still?still.width*still.height*4:0;
   while(cache.size>1&&(cache.size>4||cacheBytes+extra>WORLD_CACHE_BUDGET)){
@@ -485,19 +496,33 @@ export function renderer(canvas,art){
    cacheBytes-=surface.width*surface.height*4;surface.width=surface.height=0;
   }
  }
- function steadyView(key,width,height){
+ function steadyView(key,width,height,capture){
   if(lastView!==key){lastView=key;if(!strip)return null;}
   if(!width||!height)return null;
   if(!still){
    still=document.createElement('canvas');
    still.addEventListener('contextrestored',()=>{paintedView=null;});
   }
+  const context=still.getContext('2d',{alpha:false});
+  if(!context||context.isContextLost?.()||c.isContextLost?.())return null;
+  if(capture){
+   // On a wide fixed arena the room and its native view may not both
+   // fit. Paint the floor alone on the field, free the source pixels
+   // (retaining their scenery metadata), then keep the full-size view.
+   capture();
+   for(const surface of cache.values())surface.width=surface.height=0;
+   cache.clear();cacheBytes=0;
+  }
   if(still.width!==width||still.height!==height){
    // Avoid a full square allocation while rotating a tall phone.
    still.height=0;still.width=width;still.height=height;paintedView=null;trimRooms();
   }
-  const context=still.getContext('2d',{alpha:false});
-  return context?.isContextLost?.()?null:context;
+  if(context.isContextLost?.())return null;
+  if(capture){
+   context.setTransform(1,0,0,1,0,0);context.drawImage(canvas,0,0);
+   paintedView=key;
+  }
+  return context;
  }
  function paintFloor(base,m,scale,px,py,x,y,columns,rows){
   base.setTransform(1,0,0,1,0,0);
@@ -519,11 +544,9 @@ export function renderer(canvas,art){
   const m=SCENES[s.scene];
   const renewed=s.root.defeated&&rootScene(m.id)||m.id==='dispensary'&&delivered(s),mapKey=renewed?m.id+'-spring':m.id;
   if(mapKey!==currentMap){
-   viewClock=s.clock;ground=cache.get(mapKey);
-   if(!ground){ground=backdrop(m,art,renewed);cacheBytes+=ground.width*ground.height*4;}
-   cache.delete(mapKey);cache.set(mapKey,ground);currentMap=mapKey;
+   viewClock=s.clock;loadRoom(m,mapKey,renewed);
    if(s.scene==='heartwell'&&!s.root.defeated)art.ensureUros();
-   trimRooms();lastView=paintedView=strip=null;
+   lastView=paintedView=strip=null;
   }
   const quiet=!!motionPreference?.matches,live=position(s),touch=!!coarse?.matches;
   const flight=eyeReturn(s,live,quiet),p=flight?.point??live;
@@ -560,6 +583,10 @@ export function renderer(canvas,art){
   const kick=bossCameraKick(s,quiet),offsetX=-Math.round(left*tile*dpr)/dpr+kick.x,offsetY=-Math.round(top*tile*dpr)/dpr+kick.y;
   const scale=tile*dpr/T,tx=offsetX*dpr,ty=offsetY*dpr;
   const mirror=window??(s.scene==='secretCrown'?CROWN_TRIAL:null);
+  const arena=isArena(m)&&canvas.width*canvas.height*4<=WORLD_CACHE_BUDGET;
+  const baseX=arena?-Math.round(left*tile*dpr):tx,baseY=arena?-Math.round(top*tile*dpr):ty;
+  const viewKey=[canvas.width,canvas.height,scale,baseX,baseY,left,top,viewW,viewH].join(',');
+  if(!ground.width&&viewKey!==paintedView)loadRoom(m,mapKey,renewed);
   const available=WORLD_CACHE_BUDGET-ground.width*ground.height*4;
   if(light&&mirror&&same(p,mirror.inlay)){
    const panes=mirror.sockets??(mirror===WINDOWS.palaceGarden?[mirror.socket,GLASS_RAIL.leaf]:[mirror.socket]);
@@ -569,15 +596,21 @@ export function renderer(canvas,art){
    strip=lightStrip(strip,{width:canvas.width,height:canvas.height,scale,tx,ty,dpr},frameSpace,panes,
     available,!settled||light.length>0);
   }else strip=null;
-  const key=strip??[canvas.width,canvas.height,scale,tx,ty,left,top,viewW,viewH].join(',');
-  const buffer=steadyView(key,strip?.w??floorWidth(canvas.width,canvas.height,available),strip?.h??canvas.height);
-  if(!buffer)paintFloor(c,m,scale,tx,ty,left,top,viewW,viewH);
+  const key=strip??viewKey;
+  const capture=arena&&canvas.width*canvas.height*4>available?
+   ()=>paintFloor(c,m,scale,baseX,baseY,left,top,viewW,viewH):null;
+  const width=strip?.w??(arena?canvas.width:floorWidth(canvas.width,canvas.height,available));
+  const buffer=steadyView(key,width,strip?.h??canvas.height,capture);
+  if(!buffer){
+   if(!ground.width)loadRoom(m,mapKey,renewed);
+   paintFloor(c,m,scale,tx,ty,left,top,viewW,viewH);
+  }
   else{
    if(key!==paintedView){
     if(strip){
      const size=scale*T;
      paintFloor(buffer,m,scale,strip.tx,strip.ty,-strip.tx/size,-strip.ty/size,strip.w/size,strip.h/size);
-    }else paintFloor(buffer,m,scale,tx,ty,left,top,viewW,viewH);
+    }else paintFloor(buffer,m,scale,baseX,baseY,left,top,viewW,viewH);
     paintedView=key;
    }
    const x=strip?Math.round(tx-strip.tx):0,y=strip?Math.round(ty-strip.ty):0;
@@ -588,7 +621,8 @@ export function renderer(canvas,art){
     paintFloor(c,m,scale,tx,ty,left,top,viewW,viewH);
     c.restore();
    }
-   c.drawImage(still,x,y);
+   if(arena&&(kick.x||kick.y))moveArena(c,still,Math.round(tx-baseX),Math.round(ty-baseY));
+   else c.drawImage(still,x,y);
    c.setTransform(scale,0,0,scale,tx,ty);c.imageSmoothingEnabled=false;
   }
   if(options.exit?.road)vergeJoin(c,options.exit,p,left,top,viewW,viewH,art);

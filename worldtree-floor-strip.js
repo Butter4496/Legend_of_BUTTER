@@ -36,3 +36,13 @@ export function lightStrip(previous,view,space,panes,budget,active){
  const leftGap=w===full?0:Math.round((full-w)*west/(west+east));
  return {...view,w,h,tx:tx+west-leftGap,ty:ty+north,leftGap,rightGap:full-w-leftGap};
 }
+
+// The short, single-axis impact camera movement exposes only a sliver
+// of the edge. Extend that column or row instead of re-rasterizing a room.
+export function moveArena(c,view,x,y){
+ const {width:w,height:h}=view;
+ c.imageSmoothingEnabled=false;
+ c.drawImage(view,x,y);
+ if(x)c.drawImage(view,x>0?0:w-1,0,1,h,x>0?0:w+x,0,Math.abs(x),h);
+ if(y)c.drawImage(view,0,y>0?0:h-1,w,1,0,y>0?0:h+y,w,Math.abs(y));
+}
