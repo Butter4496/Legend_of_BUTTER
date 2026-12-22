@@ -1,4 +1,5 @@
-import {game} from './worldtree-journey.js?v=vault360';
+import {game,blocked} from './worldtree-journey.js?v=vault360';
+import {observeFoe} from './worldtree-foe-awareness.js?v=gather341';
 import {TREASURES} from './worldtree-journey-world.js?v=gather341';
 
 // Each exercise loads the real room with the equipment available at that
@@ -48,7 +49,18 @@ export const parries=[true,false].map(guided=>({
 // behind. It uses its ordinary route and can hurt Butter.
 parries.push({...parries[1],id:'parry-cross',title:'양쪽 반격',x:14,y:7,face:'right',
  delay:.8,cross:'yard',hint:'드론의 공격을 끊고 한 번 튕겨요. 등 뒤에서 달려들면 피하고 반격해요.'});
-export const linkTrial=id=>parries.find(l=>'link-'+l.id===id)??links.find(l=>'link-'+l.id===id)??rallies.find(l=>'link-'+l.id===id)??cup.find(l=>'link-'+l.id===id);
+// The same two groups can be found in the campaign. The live orchard
+// starts on the ordinary .8 s patrol clock. No practice-only damage or HP.
+const orchard={chain:true,tool:'staff',scene:'southwall',x:7,y:8,face:'up',keys:'ZZZZ'};
+export const chains=[
+ {...orchard,id:'chain',title:'이어치기',guided:true,delay:2.6,
+  hint:'두 번 쳐서 한 마리를 잡아요. 발바닥이 뜨면 방향을 놓고 공격을 다시 톡!'},
+ {...orchard,id:'chain-fast',title:'성벽길 실전',delay:.8,
+  hint:'이번엔 멈추지 않아요. 하나를 잡고 뒤쪽 둘까지 이어쳐요.'},
+ {id:'chain-bat',chain:true,bat:true,title:'늪의 광전사',tool:'sword',scene:'reedgate',x:4,y:11,face:'right',keys:'ZZZZ',delay:4.6,
+  hint:'루파루를 베고 광전사에게 파고들어요. 버틴 광전사는 도토리로 두 번!'}
+];
+export const linkTrial=id=>chains.find(l=>'link-'+l.id===id)??parries.find(l=>'link-'+l.id===id)??links.find(l=>'link-'+l.id===id)??rallies.find(l=>'link-'+l.id===id)??cup.find(l=>'link-'+l.id===id);
 export const linkFor=tool=>({staff:'parry',rope:'drive',shroud:'shade',crown:'light'})[tool]??'wind';
 export function linkRun(l){
  const owned=TREASURES.slice(0,TREASURES.findIndex(t=>t.id===l.tool)+1).map(t=>t.id);
@@ -60,6 +72,11 @@ export function linkRun(l){
   root:{altar:true,shown:true,valve:'north',cooled:true,crossed:true},latches:['main','practice']
  },{campaign:true});
  if(l.pitch)s.cupPitches=l.pitch;
- for(const e of s.foes)e.until=s.clock+(l.interrupt&&e.id!==l.interrupt&&e.id!==l.cross?6:l.delay??6);
+ for(const e of s.foes){
+  e.until=s.clock+(l.interrupt&&e.id!==l.interrupt&&e.id!==l.cross?6:l.delay??6);
+  // A frozen start has no idle tick. Let the patrol see Butter before a
+  // delayed first frame can include both the opening hit and first sight.
+  if(l.chain)observeFoe(s,e,s.p,p=>blocked(s,p),e.p);
+ }
  return s;
 }

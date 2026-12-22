@@ -11,7 +11,8 @@ import {startWatch,turnWatch,watchTempo,advanceWatch,finishWatch} from './worldt
 import {watchPanel} from './worldtree-watch-panel.js?v=duels390';
 import {isArena} from './worldtree-camera.js?v=lane336';
 import {DODGE,dodge,dodgeState,dodgeSuccess,counterReady} from './worldtree-dodge.js?v=tempo385';
-import {attackIcon,dashIcon,dodgeIcon,toolIcon} from './worldtree-command-art.js?v=polish373';
+import {attackIcon,chainIcon,dashIcon,dodgeIcon,toolIcon} from './worldtree-command-art.js?v=polish373';
+import {CHAIN} from './worldtree-follow-through.js?v=chain395';
 import {puzzleId,nextPuzzle,puzzleNames} from './worldtree-relic-trials.js?v=vault360';
 import {APPLE_CAPACITY} from './worldtree-orchard.js?v=lane336';
 import {screenTravel} from './worldtree-screen-travel.js?v=passage359';
@@ -45,7 +46,7 @@ import {journalEntry} from './worldtree-itinerary.js?v=bounce356';
 import {practiceIndex,chapterIllustration} from './worldtree-notebook.js?v=vault360';
 import {mapBook} from './worldtree-map-book.js?v=vault360';
 import {supplyPlaces} from './worldtree-resupply.js?v=bounce356';
-import {SAVE,game,loadCampaign,lightAim,veilLane,progress,takeOuting,position,pressDirection,tick,use,groundRush,quickBowState,quickBow,interact,nearby,pressAttack,primaryWeapon,toggleLantern,pressSling,slingInput,slingOpeningNow,canAim,aimedShot,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=vault360';
+import {SAVE,game,loadCampaign,lightAim,veilLane,progress,takeOuting,position,pressDirection,tick,use,groundRush,quickBowState,quickBow,interact,nearby,chainTarget,pressAttack,primaryWeapon,toggleLantern,pressSling,slingInput,slingOpeningNow,canAim,aimedShot,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=vault360';
 import {bindAim} from './worldtree-aim.js?v=aim390';
 import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-world.js?v=gather341';
 import {prepareHood} from './worldtree-hood.js?v=bounce356';
@@ -61,7 +62,7 @@ import {bossContactPosture} from './worldtree-contact-feedback.js?v=weave339';
 import {urosBossView} from './worldtree-uros.js?v=gather341';
 import {bossWhisperId,bossWhispers} from './worldtree-boss-whispers.js?v=weave339';
 import {fieldCues} from './worldtree-field-cues.js?v=polish373';
-import {bossSound,deviceSound,linkSound,acornSound} from './worldtree-sound.js?v=weave339';
+import {bossSound,deviceSound,linkSound,acornSound,chainSound} from './worldtree-sound.js?v=weave339';
 import {bowMovesSlab} from './worldtree-cave.js?v=dungeons293';
 const $=id=>document.getElementById(id),cv=$('field'),book=$('book'),intro=$('intro');
 const dashCaption=$('thumbDash').querySelector('span');
@@ -230,9 +231,9 @@ function trialRun(chapter){
  return run;
 }
 const demo=restartPractice?.dataset.launch;
-const comboDemo=demo==='combo'||demo==='rally'||demo==='cup'||demo==='parry';
+const comboDemo=demo==='chain'||demo==='combo'||demo==='rally'||demo==='cup'||demo==='parry';
 const trialQuery=$('toTitle')?restartPractice?.dataset.trial??null:new URLSearchParams(location.search).get('trial');
-const chapter=comboDemo?({rally:'link-rally',cup:'link-rally-cup',
+const chapter=comboDemo?({chain:linkTrial(trialQuery)?.chain?trialQuery:'link-chain',rally:'link-rally',cup:'link-rally-cup',
  parry:linkTrial(trialQuery)?.interrupt?trialQuery:'link-parry',combo:'link-silk'})[demo]:trialQuery;
 // A deep link or reload always enters the first lane of an unbroken run.
 const trialParam=linkTrial(chapter)?.pitch?'link-rally-cup':chapter;
@@ -470,9 +471,14 @@ function refresh(){
   art.ensureStudies().then(loaded=>{if(loaded)fieldSize='';});
  }
  const weapon=primaryWeapon(s),tool=relicUseTool(s);
- if(weapon!==shownPrimary&&art.treasures){
-  shownPrimary=weapon;
-  for(const id of ['staffIcon','thumbWeaponIcon'])attackIcon($(id),art,weapon);
+ const chain=art.chainCue=assistHere()&&chainTarget(s);
+ const iconKey=chain?chain.beat:weapon;
+ if(iconKey!==shownPrimary&&art.treasures){
+  shownPrimary=iconKey;
+  for(const id of ['staffIcon','thumbWeaponIcon']){
+   if(chain)chainIcon($(id),chain.beat);
+   else attackIcon($(id),art,weapon);
+  }
  }
  const lamp=$('lanternToggle'),noStaff=!has(s,'staff');
  reflect(lamp,'hidden',!s.dungeons||noStaff);
@@ -488,7 +494,7 @@ function refresh(){
  // A slip confirms what just happened. The attack button describes what a
  // fresh press can do. An already queued swipe often spends the counter on
  // the exact frame that opened it, so it must not invite a second attack.
- const queuedHit=s.buffer?.rush||s.buffer?.attack||s.buffer?.follow||s.lastMelee?.follow||
+ const queuedHit=s.buffer?.rush||s.buffer?.attack||s.buffer?.chain||s.buffer?.follow||s.lastMelee?.follow||
   s.buffer?.combat&&s.buffer.combat!=='sling';
  const answering=counterReady(s)&&!queuedHit&&!s.worn&&!s.hook&&!s.finisher&&!s.glide&&!s.dashLeft&&
   !s.motion?.dash&&!s.motion?.exit&&s.clock+1e-8>=s.attackReady;
@@ -515,8 +521,9 @@ function refresh(){
  const evadeLesson=practiceLinks.lesson?.cross&&s.acorn?.beat===1;
  const volley=result||(!nextHit&&!queuedHit&&(lift||!evadeLesson&&canBat(s))?
   lift?'떼기':!s.acorn.target?'줍기':s.acorn.beat===LAST_RETURN-1?'홈런':'튕겨':'');
- const chase=volley||(queuedHit&&!sliding?'예약':nextHit);
- const label=(volley||combo||(answering?'반격':weapon==='sword'?'이프리트의 검 내려찍기':'지팡이 휘두르기'))+' · Z';
+ const paw=chain?(shownAttackHold?'떼기':chain.beat===1?'잇기':'끝타'):'';
+ const chase=volley||paw||(queuedHit&&!sliding?'예약':nextHit);
+ const label=(volley||paw||combo||(answering?'반격':weapon==='sword'?'이프리트의 검 내려찍기':'지팡이 휘두르기'))+' · Z';
  set('thumbAttackHint',chase);
  for(const id of ['attack','thumbAttack']){
   const b=$(id);
@@ -525,8 +532,10 @@ function refresh(){
   reflect(b.dataset,'chain',chase?'rush':'');
   reflect(b.dataset,'counter',answering?'ready':'');
   reflect(b.dataset,'volley',volley);
+  reflect(b.dataset,'paw',paw);
   reflect(b.dataset,'sweet',volley&&!result&&!lift&&sweetSpot(s.acorn,s.clock)?'on':'');
   if(result)recoveryRim(b,0,1);
+  else if(chain)recoveryRim(b,chain.start+CHAIN.until-s.clock,CHAIN.until-CHAIN.opens);
   else if(volley)recoveryRim(b,s.acorn.until-s.clock,s.acorn.until-s.acorn.opens);
   else if(answering)recoveryRim(b,s.dodge.hit+DODGE.counter-s.clock,DODGE.counter);
   else recoveryRim(b,meleeReady(s,weapon,s.turn?.face??s.face)-s.clock,STAFF.recovery);
@@ -846,7 +855,7 @@ function act(command){
  if(command==='inspect'&&['bakeryTill','breadWrap','breadCart','breadDisplay'].includes(nearby(s)?.kind)){pantry.open();refresh();return;}
  const departure=['inspect','use'].includes(command)?travel.capture(s,0,true):null;
  const oldScene=s.scene,oldOwned=s.owned.length,carriedThread=!!s.thread,hp=s.hp,eventStart=s.events.length,tool=relicUseTool(s);
- if(command==='attack')pressAttack(s,meleeAssist&&!held.size);
+ if(command==='attack')pressAttack(s,assistHere());
  if(command==='dodge'&&dodge(s,held.size>0)&&sound)combatSound('dodge');
  if(command==='lantern'&&toggleLantern(s)&&sound)toolSound(6,true);
  if(command==='shoot'&&pressSling(s)&&sound)slingSound('release');
@@ -930,6 +939,9 @@ intro.onclose=()=>{resume();if(returnToBook){returnToBook=false;journal();$('rea
 intro.oncancel=e=>{e.preventDefault();advance(true);};
 $('advance').onclick=()=>advance();$('skip').onclick=()=>advance(true);
 $('journal').onclick=journal;$('closeBook').onclick=()=>book.close();
+// The optional rehearsal is always playable, without changing the
+// player's campaign control setting.
+function assistHere(){return !held.size&&(meleeAssist||!!practiceLinks.lesson?.chain);}
 function showAssist(){
  set('meleeAssist',meleeAssist?'방향 보조 켜짐':'방향 보조 꺼짐');
  $('meleeAssist').setAttribute('aria-pressed',String(meleeAssist));
@@ -1146,7 +1158,7 @@ function loop(now){
  if(travelWasActive)travel.frame(fieldActive?elapsed:0,trial);
  // A release while reading a frozen return changes the prompt, not
  // the clock. Waiting for another tick would leave 떼기 on screen.
- if(fieldActive&&practiceLinks.waiting&&practiceLinks.lesson?.interrupt&&shownAttackHold!==!!firing.size)refresh();
+ if(fieldActive&&practiceLinks.waiting&&(practiceLinks.lesson?.interrupt||practiceLinks.lesson?.chain)&&shownAttackHold!==!!firing.size)refresh();
  if(!travelWasActive&&fieldActive&&!practiceLinks.waiting){
   const scene=s.scene,from=s.p,latches=s.latches.size,clock=s.clock,cart=s.cart,priorEvent=s.events.at(-1);
   const heldTime=Math.min(impactPause,elapsed);impactPause-=heldTime;
@@ -1193,6 +1205,7 @@ function loop(now){
     else if(e.type==='catchReady')slingSound('ready');
     else if(e.type==='rebound'&&!e.tied)slingSound('rebound');
     else if(e.cause==='acorn')continue;
+    else if(e.type==='chainHit')chainSound(e.beat);
     else if(e.type==='acornBank'||e.type==='acornBat'||e.type==='acornReady'||e.type==='acornHit')acornSound(e.type,e.beat,e.crisp,e.cross);
     else if(e.type==='lightStrike'&&e.boss&&returnedHit(s.events,e))linkSound('prism');
     else if(e.type==='ropeDrive')ropeSound('knot');
@@ -1255,6 +1268,7 @@ function loop(now){
      linkedAt=e.t;
     }
     else if(e.type==='foeDown'&&e.surface==='water')slingSound('water');
+    else if((e.type==='foeDown'||e.type==='foeHit')&&s.events.some(h=>h.type==='chainHit'&&h.id===e.id&&h.t===e.t))continue;
     else if(e.type==='foeDown')combatSound(e.cause==='finisher'?'finish':'defeat');
     else if(e.type==='foeHit'&&e.cause!=='sling')combatSound('hit');
     else if(e.type==='recoverContact')combatSound('recover');
@@ -1296,7 +1310,7 @@ function loop(now){
  if(!document.hidden){
   if(intro.open&&document.hasFocus()){readingTime+=elapsed;paintStory();}
   const size=cv.clientWidth+'×'+cv.clientHeight+'@'+screenDensity(cv.clientWidth,cv.clientHeight,devicePixelRatio||1);
-  const still=practiceLinks.waiting&&!!(practiceLinks.lesson?.move||practiceLinks.lesson?.interrupt)&&!aim.active;
+  const still=practiceLinks.waiting&&!!(practiceLinks.lesson?.move||practiceLinks.lesson?.interrupt||practiceLinks.lesson?.chain)&&!aim.active;
   const paint=(!still||!rallyPainted)&&document.hasFocus()&&!book.open&&!intro.open&&!quick.isOpen()&&!pantry.isOpen();
   if(!travel.active&&(size!==fieldSize||paint)){
    fieldSize=size;

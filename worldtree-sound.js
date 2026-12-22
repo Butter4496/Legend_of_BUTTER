@@ -72,6 +72,16 @@ export function foeSound(kind){
   if(pitch)tone(pitch,pitch*.53,.067,.085,kind===7||kind===10?'triangle':'sine');
  }
 }
+export function chainSound(beat){
+ if(!canPlay())return;
+ // A low wooden tap and a rising fifth. The second note resolves on
+ // the last blow. Neither the preview nor a miss plays a success cue.
+ const pitch=beat===1?587:880;
+ brush(1380,450,.16,.065);
+ tone(beat===1?210:250,74,.13,.09,'triangle');
+ tone(pitch*1.045,pitch,.078,.18,'sine',.012);
+ if(beat===2)tone(1175,1175,.043,.21,'sine',.056);
+}
 export function acornSound(type,beat,crisp,cross=false){
  if(!canPlay())return;
  const pitch=[587,740,880][beat-1];

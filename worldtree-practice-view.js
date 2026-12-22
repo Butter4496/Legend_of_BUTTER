@@ -7,7 +7,19 @@ export function practiceView(view,l,p,space){
  const {width:w,height:h}=space.viewport,wide=w>h*1.25;
  let {tile,left,top}=view;
  const drone=l.interrupt,compact=w<=510&&h<=480;
- if(l.id==='light'){
+ if(l.chain){
+  // Both enemies can be behind the player. Keep the whole pack on
+  // screen and hold the ground still through the two short steps.
+  const small=compact&&h<=380;
+  const roof=space.score.bottom+6,mid=!small&&wide&&thumb.left-pad.right>122;
+  const bottom=small?h-88:mid?h-8:Math.min(thumb.top,pad.top)-6;
+  const lo=mid?pad.right:0,hi=mid?thumb.left:w;
+  const rows=l.bat?4:5.34;
+  tile=Math.min(tile,Math.max(17,Math.min((bottom-roof)/rows,(hi-lo)/4.65)));
+  const center=small?Math.max(w/2,pad.right+tile*1.48):(lo+hi)/2;
+  left=l.x+1.5-center/tile;
+  top=l.y+(l.bat?.65:.44)-(bottom+roof)/2/tile;
+ }else if(l.id==='light'){
   // On a split phone the notch between two thumbs can be narrower than
   // one tile. Fit the whole court below the two status strips instead.
   if(compact){

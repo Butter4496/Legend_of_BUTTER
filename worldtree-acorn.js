@@ -36,7 +36,7 @@ export function offerAcorn(s,e,at,hit){
   if(!e.hp)r.receipts.add(e.id);
   return;
  }
- if(!hit.combo&&!hit.knot&&!s.melee?.sequence?.counter)return;
+ if(!hit.combo&&!hit.knot&&!hit.carry&&!s.melee?.sequence?.counter)return;
  // Resolve a new volley only from its own blow. A returning acorn
  // cannot multiply itself, even with a bag charm or two targets.
  if(s.melee?.bat||r?.flight)return;
@@ -144,7 +144,7 @@ function availableDrop(s,id,hero,solid){
  return at&&!s.acornPull?.has(id)&&s.bellPull?.id!==id&&s.lootRope?.id!==id&&
   dist(hero,at)<=reach+.6&&clear(hero,at,solid);
 }
-function pullPrizes(s,r,hero,solid){
+export function pullPrizes(s,r,hero,solid){
  for(const id of r.receipts){
   if(!availableDrop(s,id,hero,solid))continue;
   const at=s.purse.drops.get(id);

@@ -1,4 +1,5 @@
 import {returnSample} from './worldtree-acorn-art.js?v=rally393';
+import {pawBadge} from './worldtree-chain-art.js?v=chain395';
 import {signal} from './worldtree-foe-awareness-art.js?v=field206';
 import {rushMark} from './worldtree-rebound-art.js?v=bloom337';
 import {dodgeWake,slipMark} from './worldtree-dodge-art.js?v=tempo385';
@@ -42,6 +43,8 @@ const samples={
  wake:c=>dodgeWake(c,3,6,{age:.08,side:1},true),
  slip:c=>slipMark(c,15),
  opening:c=>glint(c,0,0,10,honey,.06),
+ paw:c=>pawBadge(c,1),
+ last:c=>pawBadge(c,2),
  hit:c=>{c.scale(1.3,1.3);strike(c,-2,0,1,0,.09,false);},
  block:c=>guardShield(c,2,0,1,0,.1,true,21)
 };

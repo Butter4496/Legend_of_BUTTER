@@ -1,4 +1,5 @@
-import {canInterrupt,canWindBat,markReturnTap,prepareBat,batAcorn,advanceAcorn,acornBeat} from './worldtree-acorn.js?v=rally393';
+import {canInterrupt,canWindBat,markReturnTap,prepareBat,batAcorn,advanceAcorn,acornBeat,pullPrizes} from './worldtree-acorn.js?v=rally393';
+import {CHAIN,planChain,chainAim,chainContact,freeHand,stepReady} from './worldtree-follow-through.js?v=chain395';
 import {foeInvulnerable} from './worldtree-foe-hurt.js?v=combat201';
 import {DODGE,dodgeContact,counterReady} from './worldtree-dodge.js?v=tempo385';
 import {fieldNote,clockNote} from './worldtree-field-notes.js?v=journal367';
@@ -546,7 +547,7 @@ function moveCargo(s,r,face,dash){
  if(move?.done)deliverCargo(s,r);
  return move;
 }
-function startStep(s,face,dash=false,dismount=false){
+function startStep(s,face,dash=false,dismount=false,chain=false){
  if(s.hook)return false;
  if(s.finisher||s.intro<PROLOGUE.length||s.clock<s.recoveryUntil||s.motion||!validFace(face))return false;
  if(s.melee?.weapon==='sword'&&!s.melee.hit)return false;
@@ -557,7 +558,7 @@ function startStep(s,face,dash=false,dismount=false){
   if(s.clock<s.slabTurnUntil)return false;
  }
  if(turnFacet(s,face))return false;
- const map=SCENES[s.scene],next=shift(s.p,...DIRECTIONS[face]),duration=dash?(s.dashStride??DASH_STEP):WALK_SECONDS*cloakPace(s);
+ const map=SCENES[s.scene],next=shift(s.p,...DIRECTIONS[face]),duration=dash?(s.dashStride??DASH_STEP):chain?CHAIN.stride:WALK_SECONDS*cloakPace(s);
  if(s.face!==face){s.face=face;s.revision++;}
  // On open ground a player can cross a road mouth sideways, then turn out.
  // Take the last half-step to the edge without entering the scenery beyond it.
@@ -611,6 +612,8 @@ function startStep(s,face,dash=false,dismount=false){
 export function walk(s,face){return startStep(s,face);}
 export function pressDirection(s,face,source){
  if(!validFace(face)||s.intro<PROLOGUE.length)return false;
+ if(s.buffer?.chain)s.buffer=null;
+ if(s.lastMelee?.down)s.lastMelee.down.walked=true;
  if(s.dodge&&!s.dodge.spent)s.dodge.steered=true;
  if(s.buffer?.inspect&&face!==s.buffer.face)forgetContext(s);
  if(s.buffer?.light||s.buffer?.lining&&s.buffer.face!==face)s.buffer=null;
@@ -648,6 +651,11 @@ function finishStep(s){
   return;
  }
  if(m.exit){enter(s,m.exit);return;}
+ const down=s.lastMelee?.down;
+ if(down){
+  if(m.dash||s.clock>down.t+CHAIN.until||!chainFloor(s,m.from,m.to))delete s.lastMelee.down;
+  else {down.origin=m.to;down.mark=null;down.walked=true;}
+ }
  s.p=m.to;s.revision++;
  if(m.dash)landBehind(s);
  else s.veilRush=null;
@@ -1090,10 +1098,73 @@ function pursuitTargets(s,face,late=false){
  }
  return targets;
 }
+function chainSolid(s,p){
+ return blocked(s,p)||!!doorAt(SCENES[s.scene],p);
+}
+function chainFloor(s,from,to){
+ const map=SCENES[s.scene];
+ const special=p=>doorAt(map,p)||roadVergeAt(map,p)||onSlab(s,p)||
+  !s.witch.ring&&onReedBellCord(s,map,p)||
+  map.gate&&(same(map.gate.p,p)||same(map.gate.plate,p));
+ return !special(from)&&!special(to)&&!blocked(s,to,s.clock+CHAIN.stride)&&!warpSnag(s,from,to);
+}
+export function chainTarget(s){
+ if(!s.lastMelee?.down||ridingShelf(s)||SCENES[s.scene].secret||s.clock<s.secretCaughtUntil)return null;
+ return planChain(s,p=>chainSolid(s,p),(a,b)=>chainFloor(s,a,b));
+}
+// Commit only to the advertised lane. A moving enemy may still escape,
+// a new obstruction stops the next step, and a turn or dodge takes over.
+function carryStrike(s,chain){
+ const {face,id,beat}=chain,e=s.foes.find(f=>f.id===id);
+ if(!freeHand(s,chain.start)||!e?.hp||ridingShelf(s))return false;
+ const readyAt=stepReady(s);
+ if(s.clock+1e-8<readyAt){
+  s.buffer={chain,readyAt};
+  return true;
+ }
+ const solid=p=>chainSolid(s,p);
+ const aim=chainAim(e,s.p,Math.max(s.attackReady,s.clock)+STAFF.wind,chain.aim,solid);
+ if(chain.steps&&!aim){
+  const next=shift(s.p,...DIRECTIONS[face]);
+  if(!chainFloor(s,s.p,next)||!startStep(s,face,false,false,true))return false;
+  s.motion.chain=beat;
+  event(s,'chainStep',{at:{...s.p},foot:s.strides,face,beat,life:.28});
+  s.buffer={chain:{...chain,steps:chain.steps-1}};
+  return true;
+ }
+ if(s.clock+1e-8<s.attackReady){
+  s.buffer={chain:{...chain,steps:0},readyAt:s.attackReady};
+  return true;
+ }
+ const facing=aim??chain.aim;
+ if(s.face!==facing){s.face=facing;s.revision++;}
+ startMelee(s,primaryWeapon(s),facing);
+ s.melee.chain=chain;
+ s.melee.sequence.beat=beat;
+ return true;
+}
+function chainStrike(s,m){
+ const {face,weapon,chain}=m,solid=p=>chainSolid(s,p);
+ const e=s.foes.find(f=>f.id===chain.id);
+ const from=position(s);
+ if(!chainContact(s,e,m,solid,from))return;
+ const before=e.hp;
+ hurtFoe(s,e,chain.beat===CHAIN.limit?3:2,face,weapon,from);
+ if(e.hp===before)return;
+ const receipts=e.hp?chain.receipts:[...chain.receipts,e.id];
+ pullPrizes(s,{receipts},from,solid);
+ event(s,'chainHit',{from:{...from},at:foePosition(e,s.clock),hull:e.kind==='drone',id:e.id,beat:chain.beat,face,life:.27});
+}
 // Touch, keyboard and pad taps can arrive before the sling pose finishes.
 // Record one press, never a repeating source, and leave movement independent.
 export function pressAttack(s,assist=false){
  const weapon=primaryWeapon(s);
+ if(s.buffer?.chain)return false;
+ const chain=assist&&chainTarget(s);
+ if(chain){
+  delete s.lastMelee.down;
+  if(carryStrike(s,chain))return true;
+ }
  // A fast reply as the reflected shot flies waits for the actual return.
  // A missed shot still gets a normal swing. Moving or dodging cancels it.
  if(!s.motion&&!s.melee&&!s.buffer&&!s.finisher&&!s.turn&&s.clock>=s.attackReady&&
@@ -1289,6 +1360,16 @@ export function lightAim(s,mark=s.gleam,face=s.face){
 function advanceStaff(s){
  const swing=s.melee;if(!swing)return;
  if(s.motion?.dash){s.melee=null;return;}
+ if(swing.chain){
+  if(!swing.hit&&s.clock+1e-8>=swing.start+STAFF.wind){
+   swing.hit=true;
+   chainStrike(s,swing);
+   const sword=swing.weapon==='sword';
+   event(s,sword?'swing':'staffSwing',{at:sword?shift(s.p,...DIRECTIONS[swing.face]):{...s.p},face:swing.face,life:STAFF.duration});
+  }
+  if(s.clock+1e-8>=swing.start+STAFF.recovery)s.melee=null;
+  return;
+ }
  // Keep the loose cloth moving if a second swing takes over the recovery.
  if(swing.light&&!swing.hit&&s.clock+1e-8>=swing.start+STAFF.wind){
   const at=lightAim(s,swing.light,swing.face);
@@ -1407,6 +1488,13 @@ function advanceClock(s,dt){
   event(s,'slingImpact',{at:{...shot.to},face:shot.face,surface:shot.surface,boss:!!shot.boss,counter:!!shot.counter,...(shot.hull?{hull:shot.hull}:{})});s.inFlight=null;
  }
  const follow=takeMeleeFollow(s);if(follow)beginFollow(s,follow);
+ // Pin the first available target while it remains in reach. Comparing
+ // distances on every frame would make the paw jump between neighbours.
+ const down=s.lastMelee?.down;
+ if(down){
+  if(s.clock>down.t+CHAIN.until||s.events.some(e=>e.type==='hurt'&&e.t>=down.t))delete s.lastMelee.down;
+  else if(!s.motion)down.mark=chainTarget(s)?.id;
+ }
  advanceRopeLoot(s,SCENES[s.scene],p=>blocked(s,p),cue,position(s));
  if(wearing(s,'bell')&&(s.purse.drops.size||s.bellPull)){
   const map=SCENES[s.scene];
@@ -1419,7 +1507,7 @@ function combatReadyAt(s){
  return s.buffer.combat==='sling'?s.buffer.readyAt:Math.min(s.buffer.readyAt,s.attackReady);
 }
 function nextCombatBeat(s,repeat){
- const input=s.buffer?.combat?combatReadyAt(s):repeat?repeatReady(s):0;
+ const input=s.buffer?.combat?combatReadyAt(s):s.buffer?.chain?s.buffer.readyAt:repeat?repeatReady(s):0;
  // Split a long display frame at the end of the dodge window, before
  // resolving the next swept body contact.
  const end=s.dodge?s.dodge.start+DODGE.window:0;
@@ -1440,7 +1528,14 @@ function combatInput(s,repeat){
  // Repeat on the same simulation beat at 30 and 60 Hz. Never overwrite a
  // deliberate turn, tool, dash, hook or landing follow with an extra swing.
  if(repeat&&s.clock>=s.recoveryUntil&&!s.buffer&&!s.finisher&&!s.hook&&!s.glide&&!s.motion?.dash&&!s.motion?.exit&&
-    !s.motion?.rushStop&&!s.dashLeft&&!s.leap&&s.clock+1e-8>=repeatReady(s))attack(s,primaryWeapon(s),true);
+    !s.motion?.rushStop&&!s.dashLeft&&!s.leap&&s.clock+1e-8>=repeatReady(s)){
+  const prev=s.lastMelee;
+  attack(s,primaryWeapon(s),true);
+  // Keep the original expiry while the thumb is down. Only a new
+  // physical tap can spend it. Another knockout starts its own window.
+  const next=s.lastMelee;
+  if(prev?.down&&next&&prev!==next&&next.weapon===prev.weapon&&!next.linked&&!next.counter)next.down=prev.down;
+ }
 }
 export function tick(s,elapsed,held=null,repeat=false){
  if(s.intro<PROLOGUE.length)return;
@@ -1493,7 +1588,11 @@ export function tick(s,elapsed,held=null,repeat=false){
      const dt=Math.min(left,s.attackReady-s.clock);advanceClock(s,dt);left-=dt;continue;
     }
    }
-   if(s.buffer&&!s.buffer.reel&&!s.buffer.rush&&!s.buffer.combat&&(s.buffer.readyAt??0)<=s.clock){
+   if(s.buffer?.chain&&(s.buffer.readyAt??0)<=s.clock+1e-8){
+    const {chain}=s.buffer;s.buffer=null;
+    if(!held)carryStrike(s,chain);
+   }
+   if(s.buffer&&!s.buffer.chain&&!s.buffer.reel&&!s.buffer.rush&&!s.buffer.combat&&(s.buffer.readyAt??0)<=s.clock){
     const queued=s.buffer;s.buffer=null;
     const atTarget=!queued.at||same(s.p,queued.at)&&s.face===queued.face&&nearby(s)?.useTool===queued.item;
     if(queued.inspect){

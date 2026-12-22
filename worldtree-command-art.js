@@ -2,9 +2,15 @@ import {icon,drawTreasure} from './worldtree-journey-art.js?v=vault360';
 import {uiSurface} from './worldtree-render-density.js?v=quality314';
 import {brassLantern} from './worldtree-lantern-art.js?v=weave339';
 import {wash,glint,mint,honey} from './worldtree-effect-ink.js?v=ink368';
+import {pawBadge} from './worldtree-chain-art.js?v=chain395';
 
 // The journal, C and X use the inventory art. Z shows the weapon in motion
 // and V shows the rush, which stays available after changing equipment.
+export function chainIcon(canvas,beat){
+ const {c,width,height}=uiSurface(canvas);
+ c.save();c.translate(width/2,height/2);c.scale(width/21,height/21);
+ pawBadge(c,beat);c.restore();
+}
 export function attackIcon(canvas,art,weapon){
  const {c,width,height}=uiSurface(canvas);
  c.save();c.scale(width/40,height/40);

@@ -111,6 +111,7 @@ export function contactPause(events,seen){
   if(seen.has(e))continue;seen.add(e);
   pause=Math.max(pause,bossHitPause(e));
   if(e.type==='dodgeSlip')pause=Math.max(pause,.036);
+  else if(e.type==='chainHit')pause=Math.max(pause,e.beat===2?.062:.038);
   else if(e.type==='finishImpact')pause=Math.max(pause,.065);
   else if(e.type==='rebound'&&e.cause==='bow')pause=Math.max(pause,.022);
   else if((e.type==='foeHit'||e.type==='foeDown')&&e.cause!=='sling')pause=Math.max(pause,e.ambush?.072:e.linked||e.hooked?.058:e.type==='foeDown'?.045:.032);

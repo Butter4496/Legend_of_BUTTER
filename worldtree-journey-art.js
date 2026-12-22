@@ -1,5 +1,6 @@
 import {picnic} from './worldtree-watch-art.js?v=watch390';
 import {sidestep,actionStroke} from './worldtree-action-motion.js?v=foot386';
+import {chainMark,chainWake,chainFlick} from './worldtree-chain-art.js?v=chain395';
 import {dodgePose,dodgeWake,dodgeSlip} from './worldtree-dodge-art.js?v=tempo385';
 import {staffCue} from './worldtree-gear-light.js?v=ink368';
 import {groundResponse,swordContact} from './worldtree-device-art.js?v=ink368';
@@ -22,7 +23,7 @@ import {ropeLootPosition} from './worldtree-rope-loot.js?v=gather341';
 import {petalRush} from './worldtree-rally-flower.js?v=cup394';
 import {acornAir,homeRun} from './worldtree-acorn-art.js?v=rally393';
 import {linkTrial} from './worldtree-link-practice.js?v=links391';
-import {practiceView} from './worldtree-practice-view.js?v=cup394';
+import {practiceView} from './worldtree-practice-view.js?v=chain395';
 import {prizeArc} from './worldtree-acorn.js?v=rally393';
 import {bellPosition} from './worldtree-bell.js?v=bag390';
 import {knotSignal} from './worldtree-charm-art.js?v=bag390';
@@ -267,7 +268,9 @@ function butter(c,s,art,p,quiet,offered,flight,props,cart,foreground){
  const airborne=flight?.active&&flight.after<0;
  const slip=!offered&&!flight?.active&&dodgePose(s,quiet);
  const age=s.aimFace?0:s.clock-s.shotAt,shooting=!!s.aimFace||age<SLING_POSE_DURATION&&(!slip||s.shotAt>s.dodge.start),casting=s.clock-s.castAt<.23,tool=relicUseTool(s);
- const swing=visibleMelee(s);
+ // Keep the weapon in hand through the step, even with a rope in the
+ // item slot. Do not show the previous swing facing away from the run.
+ const swing=s.motion?.chain?null:visibleMelee(s);
  const keyed=art.butterLayout.design==='G'&&art.action&&(!s.motion||art.actionSteps);
  const footwork=keyed&&!s.hook&&!s.tether;
  const planted=footwork&&slip;
@@ -400,7 +403,8 @@ function butter(c,s,art,p,quiet,offered,flight,props,cart,foreground){
   if(face!=='up')fire();
   return;
  }
- const id=carryItem(s,tool);
+ const chasing=art.chainCue||s.buffer?.chain||s.motion?.chain||s.melee?.chain;
+ const id=carryItem(s,chasing?s.lastMelee?.weapon??tool:tool);
  // Movement, attack and item-use poses keep their original grips and clocks.
  // Only the carried item retracts toward the palm on approaching a speaker.
  if(props&&!casting&&!s.leap&&!s.glide&&(id==='staff'||id==='sword'||id==='bow')){
@@ -475,7 +479,7 @@ export function renderer(canvas,art){
   const flight=eyeReturn(s,live,quiet),p=flight?.point??live;
   art.actorClock=s.clock;art.actorQuiet=quiet;
   const lesson=touch&&trial?linkTrial(trial):null;
-  const course=lesson?.scene===s.scene&&(lesson.move||lesson.interrupt||lesson.id==='light');
+  const course=lesson?.scene===s.scene&&(lesson.chain||lesson.move||lesson.interrupt||lesson.id==='light');
   const size=w+','+h+','+touch+','+isArena(m)+','+(course?trial:'');
   if(size!==frameSize){
    const origin=canvas.getBoundingClientRect(),rect=selector=>{
@@ -602,6 +606,7 @@ export function renderer(canvas,art){
   }
   const stone=stonePosition(s);if(stone)stack.push({y:stone.y,paint:()=>stoneArt(c,s,art,stone,quiet)});
   const foeMarks=[],brace=art.butterLayout.design==='G'&&art.action?braceCel(s):null;
+  if(!options.hidePlayer)for(const e of s.events)if(e.type==='chainStep')chainWake(c,e,s.clock-e.t,quiet);
   for(const e of s.foes){
    const where=foePosition(e,s.clock),bound=bindingFor(s,e);
    if(bound)drawBridle(c,s,p,e,where,bound,quiet,brace);
@@ -701,6 +706,7 @@ export function renderer(canvas,art){
     swordContact(c,s.events,e,age,quiet);
    }
    if(e.type==='staffSwing')staffExtension(c,e,age,quiet);
+   if(e.type==='chainHit')chainFlick(c,e,age,quiet);
    foeImpact(c,e,age,quiet,s.foes);
    if(e===response){
     const answered=art.action&&s.melee?.sequence?.counter&&e.t>=s.melee.start;
@@ -712,6 +718,7 @@ export function renderer(canvas,art){
   destinationMemory(c,s,p,quiet);
   if(s.aimFace)sightLine(c,slingSight(s,s.aimFace));
   lighting(c,s,m,p,quiet);
+  if(!options.hidePlayer&&art.chainCue)chainMark(c,s,p,art.chainCue,foeMarks,quiet);
   if(!options.hidePlayer)acornAir(c,s,p,quiet,foeMarks,art.rallyLook,trial==='link-parry-cross');
   if(avoided&&!options.hidePlayer)dodgeSlip(c,avoided,s.clock-avoided.t,p,quiet,{tile,offsetX,offsetY,frame:frameSpace});
   c.setTransform(1,0,0,1,0,0);

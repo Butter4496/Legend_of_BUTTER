@@ -167,12 +167,13 @@ export function foePosition(e,time){
 }
 // Ordinary walking stops at a living body. Keep this separate from world walls:
 // an enemy must remain a valid weapon target, and bow impacts use their own sweep.
-export function walkBodyInWay(s,from,to,duration){
+export function walkBodyInWay(s,from,to,duration,lead=0){
+ const start=s.clock+lead;
  const radius2=.68**2,origin={x:0,y:0};
  for(const e of s.foes){
   if(e.hp<=0)continue;
   if(!e.shove&&e.phase==='strike'&&rushes(e)){
-   const now=foePosition(e,s.clock),end=foePosition(e,s.clock+duration),dx=to.x-from.x,dy=to.y-from.y;
+   const now=foePosition(e,start),end=foePosition(e,start+duration),dx=to.x-from.x,dy=to.y-from.y;
    // An incoming attack is resolved by its original damage clock. Predicting
    // its body into the first part of an escape must not pin the player on its
    // target. Start only away from the current body and finish clear of it.
@@ -181,7 +182,7 @@ export function walkBodyInWay(s,from,to,duration){
   const relative=u=>{
    // Airborne bodies leave their takeoff ground free, but their landing is
    // reserved. A grounded stun keeps the same body as any other living foe.
-   const hero=mix(from,to,u),foe=e.shove&&e.phase==='tumble'?e.shove.end:foePosition(e,s.clock+duration*u);
+   const hero=mix(from,to,u),foe=e.shove&&e.phase==='tumble'?e.shove.end:foePosition(e,start+duration*u);
    return {x:hero.x-foe.x,y:hero.y-foe.y};
   };
   let a=relative(0);const initial=a.x*a.x+a.y*a.y,escaping=initial<radius2;
@@ -354,8 +355,16 @@ export function hurtFoe(s,e,power,face=s.face,cause='sword',source=s.p){
  const bank=cause==='collision'&&e.shove?.bank;
  if(combo==='light')s.events.push({type:'lightStrike',from:{...source},at:{...at},face,t:s.clock,life:.29});
  s.events.push({type:e.hp?'foeHit':'foeDown',id:e.id,cause,face,power,at,t:s.clock,...(combo?{combo}:{}),...(knot?{knot:true}:{}),...(linked?{linked:true}:{}),...(ambush?{ambush:true}:{}),...(hooked?{hooked:true}:{}),...(wind?{wind:true,from:{...source}}:{}),...(bank?{surface:'water',life:.74}:{})});
- if(melee)offerAcorn(s,e,at,{combo,knot});
+ if(melee)offerAcorn(s,e,at,{combo,knot,carry:!!s.melee?.chain&&!!e.hp});
  if(!e.hp){
+  // Multiple casualties of a single stroke share one invitation. Only a
+  // genuine, unassisted melee knockout can start a ground sequence.
+  const m=s.lastMelee;
+  if(melee&&s.dungeons&&m&&m===s.melee?.sequence&&m.weapon===cause&&!s.acorn&&
+     !s.melee.bat&&!m.counter&&!m.linked&&!e.sentry&&!e.guardian&&!e.warden){
+   if(!m.down||m.down.t<m.start)m.down={t:s.clock,origin:{...s.p},beat:s.melee.chain?.beat??0,ids:[]};
+   m.down.ids.push(e.id);
+  }
   if(e.healing){s.events.push({type:'cutBead',at:{...at},t:s.clock});e.healing=null;}
   if(bank)e.sunk=true;
   s.cleared.add(e.id);if(repeatableFoe(e.id))s.patrolDown?.add(e.id);
