@@ -6,6 +6,7 @@ const {pathToFileURL}=require('node:url');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {createServer}=require('./serve.cjs');
 const folder=process.argv[2],shots=process.env.G390_SHOTS;
+const fileName=process.argv.includes('--compact')?'Butter-G-397-Play.html':'Butter-G-397-Mobile.html';
 const base='playtest.G.369.butter.elias-treasures.v1';
 const {loadCampaign,progress}=require('../../worldtree-journey.js');
 const home=process.env.G390_ROUTE?new Map(require(process.env.G390_ROUTE)).get('home'):require('../../test/fixtures/worldtree-home390.json');
@@ -39,7 +40,7 @@ async function run(browser,location,device,portable){
  };
  const field=()=>page.locator('main[aria-busy=false]').waitFor({state:'attached'});
  try{
-  if(portable)await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-397-Mobile.html'),contentType:'text/html; charset=utf-8'}));
+  if(portable)await page.route(location,r=>r.fulfill({path:path.join(folder,fileName),contentType:'text/html; charset=utf-8'}));
   await page.goto(location);await title();
   await page.evaluate(([key,raw])=>{localStorage.setItem(key,raw);localStorage.setItem('other-game','opaque');},[base,old]);
   await page.reload();await title();
@@ -135,7 +136,7 @@ async function transfer(browser,url,fileProtocol){
   const outbound=await backup(web,'#recordOut');
   assert.deepEqual(JSON.parse(outbound.buffer),{...JSON.parse(old),rally:score});
   assert.equal(await web.evaluate(k=>localStorage.getItem(k),base),old);
-  const portable=path.resolve(folder,'Butter-G-397-Mobile.html'),entry='http://portable.local/Butter.html';
+  const portable=path.resolve(folder,fileName),entry='http://portable.local/Butter.html';
   if(fileProtocol)await pc.route(/^https?:/,r=>{errors.push(r.request().url());return r.abort();});
   else{
    await pc.context().setOffline(true);

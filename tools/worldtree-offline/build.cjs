@@ -1,5 +1,6 @@
 // Build the private G launcher and a self-contained, lower-bandwidth copy.
-// Node 20+, esbuild and sharp. The output directory has no repository files.
+// Add --compact for a small single-file attachment as well as the normal
+// installation and download. Node 20+, esbuild and sharp.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),zlib=require('node:zlib');
 const sharp=require('sharp'),esbuild=require('esbuild');
 const root=path.resolve(__dirname,'../..');
@@ -40,17 +41,20 @@ async function bundle(){
  return Buffer.from(r.outputFiles[0].contents);
 }
 
-async function phoneAsset(name,data,cache){
+async function phoneAsset(name,data,cache,compact=false){
  const ext=path.extname(name),raw=()=>encoded(types[ext],data);
- if(!['.png','.webp'].includes(ext)||data.length<45000)return raw();
- // Keep the native portraits. Keep both halves of each new G pose lossless
- // too: the shoe patch meets unchanged pixels at the edge of the apron.
- if(/\/(residents383|cast300|boss-walk306|action386)\/|\/(voice382|journey-uros)\.webp$/.test(name))return raw();
+ if(!['.png','.webp'].includes(ext)||data.length<(compact?14000:45000))return raw();
+ // The regular download preserves the original portraits and action cells.
+ // The small attachment compresses whole sheets at their native dimensions.
+ // Keep the title portraits and two idle cells identical in both editions.
+ if(name.endsWith('/faces.webp')||name==='idle.webp')return raw();
+ if(!compact&&/\/(residents383|cast300|boss-walk306|action386)\/|\/(voice382|journey-uros)\.webp$/.test(name))return raw();
  const hero=/\/(swish357|grip352|swing369|cast378)\//.test(name);
- const quality=hero?60:name.endsWith('elias333.png')?64:51;
- const file=path.join(cache,tag(data)+'-'+quality+'.avif');
+ const settings=compact?{quality:40,effort:5,chromaSubsampling:'4:2:0'}:
+  {quality:hero?60:name.endsWith('elias333.png')?64:51,effort:4,chromaSubsampling:hero?'4:4:4':'4:2:0'};
+ const file=path.join(cache,tag(data)+(compact?'-compact-':'-')+settings.quality+'.avif');
  if(!fs.existsSync(file)){
-  const avif=await sharp(data).avif({quality,effort:4,chromaSubsampling:hero?'4:4:4':'4:2:0'}).toBuffer();
+  const avif=await sharp(data).avif(settings).toBuffer();
   fs.writeFileSync(file,avif);
  }
  const compressed=fs.readFileSync(file);
@@ -78,11 +82,13 @@ function subsetFont(data,cache,text){
 }
 
 async function build(){
- if(!process.argv[2])throw Error('Supply an output directory');
- const folder=path.resolve(process.argv[2]);
- const cache=path.resolve(process.argv[3]||path.join(folder,'../.butter-avif'));
+ const args=process.argv.slice(2),compact=args.includes('--compact');
+ const [output,cachePath]=args.filter(arg=>arg!=='--compact');
+ if(!output)throw Error('Supply an output directory');
+ const folder=path.resolve(output);
+ const cache=path.resolve(cachePath||path.join(folder,'../.butter-avif'));
  fs.mkdirSync(path.join(folder,'g'),{recursive:true});fs.mkdirSync(cache,{recursive:true});
- const files=new Map(),urls={},local={},images={},rehearsals=require('./scenes.json');
+ const files=new Map(),urls={},images={},rehearsals=require('./scenes.json');
  const {meetings,faces,controls,visits}=require('./meetings.cjs');
  const {disposition}=await import('../../worldtree-apostles.js');
  const meetingsByName=await meetings();
@@ -169,17 +175,23 @@ async function build(){
  console.log('Offline cache',inventory.length,'files',version);
  // Keep the download independent of service workers, the cache, and HTTP.
  sharp.concurrency(3);
- for(const [key,{name,data}]of Object.entries(images)){
-  const bytes=name.endsWith('.woff2')?subsetFont(data,cache,files.get('worldtree.html')+engine+template('file.js')):data;
-  local[key]=await phoneAsset(name,bytes,cache);
- }
  const inlineEngine=zlib.gzipSync(engine,{level:9}).toString('base64');
- const portable=header('<link rel="icon" href="data:,">',template('file.js').replace('ENGINE_BYTES',inlineEngine),'')
-  .replace(/\.\/g\/[0-9a-f]{16}\.[a-z0-9]+/g,k=>{
+ const standalone=header('<link rel="icon" href="data:,">',template('file.js').replace('ENGINE_BYTES',inlineEngine),'')
+  .replace(' download href="./'+mobileFile+'"','');
+ async function writeAttachment(filename,small){
+  const local={};
+  for(const [key,{name,data}]of Object.entries(images)){
+   const bytes=name.endsWith('.woff2')?subsetFont(data,cache,files.get('worldtree.html')+engine+template('file.js')):data;
+   local[key]=await phoneAsset(name,bytes,cache,small);
+  }
+  const html=standalone.replace(/\.\/g\/[0-9a-f]{16}\.[a-z0-9]+/g,k=>{
    if(!local[k])throw Error('Missing local file '+k);
    return local[k];
-  }).replace(' download href="./'+mobileFile+'"','');
- fs.writeFileSync(path.join(folder,mobileFile),portable);
- console.log('HTML',Buffer.byteLength(portable),'bytes');
+  });
+  fs.writeFileSync(path.join(folder,filename),html);
+  console.log(filename,Buffer.byteLength(html),'bytes');
+ }
+ await writeAttachment(mobileFile,false);
+ if(compact)await writeAttachment('Butter-G-'+release+'-Play.html',true);
 }
 build().catch(e=>{console.error(e);process.exitCode=1;});

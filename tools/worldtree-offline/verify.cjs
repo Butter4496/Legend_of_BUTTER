@@ -350,6 +350,22 @@ async function restart(){
   assert.deepEqual(await stored(page),campaign);
   await context.close();context=null;
   await stop(server);
+  // Only the canonical entry belongs to the installed game. A versioned
+  // shortcut still goes to the host, which may now require a sign-in.
+  server=await start(http.createServer((req,res)=>{
+   if(req.url==='/sign-in')return res.writeHead(200,{'Content-Type':'text/plain'}).end('Sign in');
+   res.writeHead(302,{Location:'/sign-in'}).end();
+  }),port);
+  context=await persistent(profile);page=watch(context.pages()[0]);
+  await page.goto(new URL('Butter-G-397.html?scene=spirit',location).href);
+  assert.equal(new URL(page.url()).pathname,'/sign-in');
+  await fromCache(page,location+'?scene=spirit');await play(page);
+  await page.locator('#linkDrill[data-link=chain-help-ifrit]').waitFor();
+  await fromCache(page,location);await ready(page);
+  await input(page,'story');await play(page);assert.deepEqual(await store(page),campaign);
+  console.log('Installed campaign and spirit practice reopen locally when the hosted shortcut requests sign-in');
+  await context.close();context=null;
+  await stop(server);
   server=await start(http.createServer((req,res)=>{
    res.writeHead(503,{'Content-Type':'text/html'});res.end('<h1>Unavailable</h1>');
   }),port);
@@ -465,12 +481,36 @@ async function interrupted(){
   console.log('Interrupted install rejected, clean retry and intact V369 save after failed update');
  }finally{await browser.close();await stop(server);}
 }
-async function file(){
+async function compareEditions(compact){
+ const sharp=require('sharp');
+ const regular=fs.readFileSync(path.join(folder,'Butter-G-397-Mobile.html'),'utf8');
+ assert.ok(Buffer.byteLength(compact)<5000000,'Keep the small attachment under 5 MB');
+ // Only image payloads may differ. This also checks the embedded engine,
+ // menu, records, character data, font and all practice starts byte for byte.
+ const uri=/data:image\/(?:webp|avif|png);base64,([a-zA-Z0-9+/=]+)/g;
+ assert.ok(compact.replace(uri,'@')===regular.replace(uri,'@'),'Non-image content changed');
+ async function shape(bytes){
+  const {width,height,channels}=await sharp(Buffer.from(bytes,'base64')).metadata();
+  return [width,height,channels];
+ }
+ const full=[...regular.matchAll(uri)],small=[...compact.matchAll(uri)];
+ assert.equal(small.length,full.length);
+ let changed=0;
+ for(const [i,match]of small.entries()){
+  if(match[0]===full[i][0])continue;
+  assert.deepEqual(await shape(match[1]),await shape(full[i][1]),'Changed image geometry at '+i);
+  changed++;
+ }
+ console.log(small.length,'image slots,',changed,'re-encoded at original dimensions');
+}
+async function file(name){
+ const attachment=path.join(folder,name);
  const online=fs.readFileSync(path.join(folder,'worldtree.html'),'utf8');
  const strip=online.match(/#menuG \.guest\s*\{[^}]*url\(\.\/(g\/[0-9a-f]{16}\.webp)\)/);
  assert.ok(strip,'Missing launcher portraits');
  const original=fs.readFileSync(path.join(folder,strip[1])).toString('base64');
- const offline=fs.readFileSync(path.join(folder,'Butter-G-397-Mobile.html'),'utf8');
+ const offline=fs.readFileSync(attachment,'utf8');
+ if(name.endsWith('-Play.html'))await compareEditions(offline);
  assert.ok(offline.includes('url(data:image/webp;base64,'+original+')'),'Launcher faces were recompressed');
  const browser=await chromium.launch(launch);
  try{
@@ -479,7 +519,7 @@ async function file(){
   const page=watch(await context.newPage());
   const requests=new Set();
   page.on('request',r=>{if(r.url().startsWith('http'))requests.add(r.url());});
-  await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-397-Mobile.html'),contentType:'text/html; charset=utf-8'}));
+  await page.route(location,r=>r.fulfill({path:attachment,contentType:'text/html; charset=utf-8'}));
   await page.goto(location);await ready(page);
   const campaign=await checkStory(page);
   await page.goto(location);await reward(page);await retryPractice(page,campaign);
@@ -487,10 +527,12 @@ async function file(){
   await page.goto(location);await input(page,'story');await play(page);
   assert.deepEqual(await store(page),campaign);
   assert.deepEqual([...requests],[location]);
-  console.log('Self-contained HTML without network,',25+visits.length,'scenes, reward and campaign OK');
+  console.log(name,'without network,',25+visits.length,'scenes, reward and campaign OK');
  }finally{await browser.close();}
 }
 (async()=>{
  if(!folder)throw Error('Supply the packaged game directory');
- await interrupted();await restart();await file();assert.deepEqual(errors,[]);
+ if(process.argv.includes('--compact'))await file('Butter-G-397-Play.html');
+ else{await interrupted();await restart();await file('Butter-G-397-Mobile.html');}
+ assert.deepEqual(errors,[]);
 })().catch(e=>{console.error(e.stack.slice(0,1200),e.cause??'',errors.slice(0,3));process.exitCode=1;});
