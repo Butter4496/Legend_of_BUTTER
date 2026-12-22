@@ -281,6 +281,10 @@ body[data-input-device=gamepad] #linkBack::after {content:"B"}
  text-align:center;line-height:1.35;width:max-content;max-width:min(390px,100vw - 32px);padding:5px 12px;
 }
 #linkDrill[data-started=true][data-won=false] #linkTip {display:none}
+#linkDrill[data-link=reply] #linkTip:empty {display:none}
+#linkTip .timingStep {display:inline-flex;align-items:center;gap:3px;vertical-align:middle;white-space:nowrap;color:#c0e7ff}
+#linkTip .timingStep + .timingStep {margin-left:10px;color:#ffe497}
+#linkTip .timingStep canvas {width:clamp(33px,11vw,44px);height:auto}
 #linkLesson {display:grid;gap:6px;margin-top:10px}
 #book #linkLesson button {
  display:grid;text-align:left;align-items:center;gap:3px 10px;

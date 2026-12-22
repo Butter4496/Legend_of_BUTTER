@@ -54,7 +54,7 @@ const samples={
  hit:c=>{c.scale(1.3,1.3);strike(c,-2,0,1,0,.09,false);},
  block:c=>guardShield(c,2,0,1,0,.1,true,21)
 };
-function paintSignals(panel){
+export function paintSignals(panel){
  for(const canvas of panel.querySelectorAll('canvas[data-signal]')){
   canvas.width=156;canvas.height=102;
   const c=canvas.getContext('2d');

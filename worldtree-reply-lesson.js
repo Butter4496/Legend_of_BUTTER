@@ -1,3 +1,4 @@
+import {paintSignals} from './worldtree-control-guide.js?v=touch388';
 import {DODGE,counterReady} from './worldtree-dodge.js?v=tempo385';
 
 // Observe the same contacts that earned the field's counter mark. A tap,
@@ -58,6 +59,21 @@ const misses={
  away:['제자리에서 도전','움직이지 않고 발밑 별을 기다려 보세요.']
 };
 
+// The lead-in is earlier than the dodge window. Show the same two
+// field signs together on the recap, never over a live hit.
+function timingTip(tip,key){
+ const step=(id,label)=>{
+  const span=document.createElement('span'),icon=document.createElement('canvas');
+  span.className='timingStep';
+  icon.dataset.signal=id;
+  icon.setAttribute('aria-hidden','true');
+  span.append(icon,label);
+  return span;
+ };
+ tip.replaceChildren(step('warm','날개가 보이면 준비'),step('evade','별이 뜨면 '+(key==='RS'?'RS 누르기':key)));
+ paintSignals(tip);
+}
+
 export function replyBoard($,l,index,total){
  const lesson=replyLesson(l),box=$('linkDrill'),pips=$('linkSteps');
  const pulse=l.reply==='pulse',book=l.reply==='book';
@@ -82,7 +98,7 @@ export function replyBoard($,l,index,total){
     tip=book?'책이 닫히고 다음 방이 열렸어요.':pulse?
      bonus?'도토리 세 발로 드론을 쓰러뜨렸어요.':
      canHold?'공격을 꾹 누르거나 도토리가 올 때마다 눌러요.':'‘튕겨’와 ‘홈런’에 맞춰 공격을 한 번씩 눌러요.':
-     total>1?'다음은 실전 속도예요. 파란 날개가 모이면 피하세요.':'실전에서도 별이 빛날 때 피하고 받아쳐요.';
+     '';
    }else if(outcome)[title,tip]=misses[outcome];
    else if(evade)title='지금 회피!';
    else if(reply)title=pulse&&canHold?'공격 꾹!':'지금 공격!';
@@ -97,7 +113,8 @@ export function replyBoard($,l,index,total){
    box.dataset.guide=waiting;
    box.dataset.evade=evade?'now':'';
    $('linkName').textContent=title;
-   $('linkTip').textContent=tip;
+   if(settled&&(won&&l.guided||outcome==='early'||outcome==='late'))timingTip($('linkTip'),keys[0]);
+   else $('linkTip').textContent=tip;
    pips.replaceChildren(...keys.map((label,i)=>{
     const b=document.createElement('kbd');b.textContent=label;
     b.dataset.step=won||!i&&slipped?'done':(i?reply:evade)?'now':'later';
