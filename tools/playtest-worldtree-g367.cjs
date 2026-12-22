@@ -84,14 +84,18 @@ async function play(browser){
   }
   await ready();
  }
+ // The full-quality download exceeds Chromium's response body cache.
+ // Inspect precisely the bytes served even if DevTools evicts the response.
+ const download=attachment?fs.readFileSync(attachment):null;
  if(attachment){
   await page.context().setOffline(true);
-  await page.route(url.href,r=>r.fulfill({path:attachment,contentType:'text/html; charset=utf-8'}));
+  await page.route(url.href,r=>r.fulfill({body:download,contentType:'text/html; charset=utf-8'}));
   page.on('request',r=>{if(/^https?:/.test(r.url())&&r.url()!==url.href)errors.push(r.url());});
  }
  const initial=await page.goto(url.href);
  if(offline){
-  const html=await initial.text();
+  assert.ok(initial.ok(),'offline document did not load');
+  const html=download?download.toString('utf8'):await initial.text();
   for(const [,file]of html.matchAll(/"worldtree-plush\/(?:swish357|grip352)[^"]*\/G\.png":"([^"]+)"/g))
    packedSheets.add(new URL(file,url).href);
   assert.ok(packedSheets.size>=3,'missing packaged G sheets');
