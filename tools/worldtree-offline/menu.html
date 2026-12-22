@@ -93,11 +93,11 @@
  box-shadow:inset 0 2px #fff9e4,inset 0 -2px #b57b465c,0 2px #281d3699;
 }
 #menuG .chapters small {display:block;color:#77533e;font-size:13px;margin-top:3px}
-#menuG #combatG :is([data-start=parry],[data-start=rally],[data-start=combo],[data-start=watch],[data-start=bag],[data-start=run]) {
+#menuG #combatG :is([data-start=chain],[data-start=parry],[data-start=rally],[data-start=combo],[data-start=watch],[data-start=bag],[data-start=run]) {
  background:linear-gradient(125deg,#f3ffdc,#d5eed6);border-color:#5c7264;
  box-shadow:inset 0 2px #fffee7,inset 0 -2px #759f803b,0 2px #281d3699;
 }
-#menuG #combatG :is([data-start=parry],[data-start=rally],[data-start=combo],[data-start=watch],[data-start=bag],[data-start=run]) small {color:#435f52}
+#menuG #combatG :is([data-start=chain],[data-start=parry],[data-start=rally],[data-start=combo],[data-start=watch],[data-start=bag],[data-start=run]) small {color:#435f52}
 #menuG #combatG [data-start=cup] {
  border-color:#ad6847;background:linear-gradient(130deg,#ffefba,#ffd69f);
  box-shadow:inset 0 2px #fff9dd,inset 0 -3px #e49a594f,0 2px #281d3699;
@@ -256,7 +256,7 @@
 <div id="menuG" role="dialog" aria-modal="true" aria-labelledby="gameName">
  <div class="folio">
   <section class="cover">
-   <div class="volume">버터 G · V394</div>
+   <div class="volume">버터 G · V395</div>
    <h1 id="gameName">버터와 <b>여섯 보물</b></h1>
    <div class="butter" aria-hidden="true"></div>
    <div class="saveRow">
@@ -301,6 +301,23 @@
    </div>
    <div class="chapters" id="meetG" hidden>MEETING_BUTTONS</div>
    <div class="chapters" id="combatG" hidden>
+    <button data-start="chain">
+     <svg class="medal" viewBox="0 0 48 48" aria-hidden="true">
+      <g stroke-linejoin="round" stroke="#804047" stroke-width="1.7">
+       <circle cx="24" cy="24" r="18.5" fill="#fcaf55"/>
+       <circle cx="24" cy="24" r="15.2" fill="#fff4cb" stroke="#fffada"/>
+       <g transform="rotate(17 24 24)" fill="#b85638" stroke-width="1.35">
+        <path d="M17 27Q24 17 31 27C36 35 30 36 26 34Q24 33 22 34C17 36 12 34 17 27Z"/>
+        <ellipse cx="14.3" cy="22.1" rx="2.5" ry="3.7" transform="rotate(-24 14 22)"/>
+        <ellipse cx="20.2" cy="16.8" rx="2.7" ry="3.8"/>
+        <ellipse cx="27.8" cy="16.8" rx="2.7" ry="3.8"/>
+        <ellipse cx="33.7" cy="22.1" rx="2.5" ry="3.7" transform="rotate(24 34 22)"/>
+       </g>
+       <path d="M8 6Q9 11 14 12Q9 13 8 18Q7 13 2 12Q7 11 8 6M39 29Q40 35 46 36Q40 37 39 43Q38 37 32 36Q38 35 39 29" fill="#fffdda" stroke-width="1.1"/>
+      </g>
+     </svg>
+     <span><strong>이어치기</strong><small>발바닥 뜨면 톡!</small></span>
+    </button>
     <button data-start="parry">
      <svg class="medal" viewBox="0 0 48 48" aria-hidden="true">
       <g transform="translate(23 25) rotate(21)" stroke="#73413b" stroke-linejoin="round" stroke-linecap="round">
@@ -359,7 +376,7 @@
   <div class="device">
    <span id="offlineState" aria-live="polite">오프라인 준비 중</span>
    <button id="installGame" aria-controls="deviceHelp" aria-expanded="false" disabled>홈 화면에 추가</button>
-   <a id="gameFile" download href="./Butter-G-394-Mobile.html" hidden>실행 파일 받기</a>
+   <a id="gameFile" download href="./Butter-G-395-Mobile.html" hidden>실행 파일 받기</a>
   </div>
   <p id="deviceHelp" hidden></p>
   <div class="tips"><span><b>방향키</b> 이동</span><span><b>Z</b> 공격</span><span><b>Shift</b> 회피</span><span><b>E</b> 조사</span></div>

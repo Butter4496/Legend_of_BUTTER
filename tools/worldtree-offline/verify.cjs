@@ -19,8 +19,8 @@ async function stop(server){
 }
 const ready=async page=>{
  await page.locator('#offlineState[data-ready=true]').waitFor();
- assert.match(await page.title(),/G V394$/);
- assert.match(await page.locator('#menuG .volume').textContent(),/V394$/);
+ assert.match(await page.title(),/G V395$/);
+ assert.match(await page.locator('#menuG .volume').textContent(),/V395$/);
 };
 const play=page=>page.locator('main[aria-busy=false]').waitFor({state:'attached'});
 const store=page=>page.evaluate(k=>JSON.parse(window.g369store.getItem(k)),save);
@@ -80,10 +80,30 @@ async function retryPractice(page,campaign){
  assert.equal(await page.locator('[data-start=story] strong').textContent(),'모험 이어하기');
  assert.deepEqual(await stored(page),campaign);
 }
+// The installed game adds an exit button that the in-bag lesson lacks.
+// Check the real hit targets while the first paw is waiting for the tap.
+async function chainControls(page){
+ const original=page.viewportSize();
+ for(const [width,height] of [[320,568],[568,320],[320,320],[390,844],[original.width,original.height]]){
+  await page.setViewportSize({width,height});
+  const issues=await page.evaluate(()=>{
+   const failures=[];
+   for(const id of ['linkBack','linkRetry','linkNext','journal','thumbAttack']){
+    const el=document.getElementById(id),r=el.getBoundingClientRect();
+    if(r.left<0||r.right>innerWidth||r.top<0||r.bottom>innerHeight||r.width<40||r.height<40||
+       !el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)))failures.push(id);
+   }
+   const panel=document.getElementById('linkDrill').getBoundingClientRect();
+   if(panel.left<0||panel.right>innerWidth||panel.top<0||panel.bottom>innerHeight)failures.push('panel');
+   return failures;
+  });
+  assert.deepEqual(issues,[],width+' × '+height+' hidden or clipped controls: '+issues.join(', '));
+ }
+}
 async function scenes(page,location,offline){
  const campaign=await stored(page);
  for(const [id,scene] of Object.entries({
-  parry:'works',rally:'southwall',cup:'southwall',combo:'reedgate',watch:'hub',bag:'southwall',run:'witch',
+  chain:'southwall',parry:'works',rally:'southwall',cup:'southwall',combo:'reedgate',watch:'hub',bag:'southwall',run:'witch',
   lining:'secretShroud',bud:'witch',gold:'witch',ward2:'watchmere',neti:'relic-bow-boss',rope:'relic-rope-hall',ifrit:'relic-sword-boss',uros:'heartwell',
   erpin:'relic-crown-boss',belita:'relic-rope-boss',shady:'relic-shroud-boss',tailors:'loomhouse',cart:'ashmarket',
   first:'southwall',sentry:'serviceHall',pass:'highpass',codex:'firstLeaf',
@@ -93,6 +113,21 @@ async function scenes(page,location,offline){
   else await page.goto(location);
   await input(page,id);await play(page);
   const state=await store(page);assert.equal(state.scene,scene);
+  if(id==='chain'){
+   const drill=page.locator('#linkDrill[data-link=chain]');
+   await drill.waitFor();
+   await page.locator('#thumbAttack').tap();
+   await page.waitForFunction(()=>document.getElementById('linkCount').textContent==='1 / 4');
+   await page.locator('#thumbAttack').tap();
+   await page.locator('#thumbAttack[data-paw="잇기"]').waitFor();
+   await chainControls(page);
+   for(const mark of ['잇기','끝타'])await page.locator('#thumbAttack[data-paw="'+mark+'"]').tap();
+   await page.locator('#linkDrill[data-won=true][data-settled=true]').waitFor();
+   assert.equal(await drill.locator('#linkCount').textContent(),'4 / 4');
+   await page.locator('#thumbAttack[data-volley="실전"]').tap();await play(page);
+   await page.locator('#linkDrill[data-link=chain-fast]').waitFor();
+   assert.deepEqual(await stored(page),campaign);
+  }
   if(id==='parry'){
    const drill=page.locator('#linkDrill[data-link=parry]');
    await page.locator('#thumbRanged[data-cut=open]').tap();
@@ -186,7 +221,7 @@ async function scenes(page,location,offline){
    await page.locator('#thumbUse').tap();
    await waitSave(page,k=>JSON.parse(g369store.getItem(k)).worn);
   }
-  if(['parry','rally','cup','combo'].includes(id)){
+  if(['chain','parry','rally','cup','combo'].includes(id)){
    const exit=page.locator('#linkBack');
    assert.equal(await exit.innerText(),'나가기');
    await exit.tap();
@@ -233,7 +268,7 @@ async function restart(){
   // A saved V391 practice link must still reach the active build, even
   // while the installed worker owns the canonical campaign URL.
   const legacy=new URL('Butter-G-391.html?scene=combo',location);
-  const link=new URL('Butter-G-394.html?scene=combo',location);
+  const link=new URL('Butter-G-395.html?scene=combo',location);
   const prior=new URL('Butter-G-392.html?scene=combo',location);
   // The simulated 503 server takes over this port below. Do not reuse
   // sockets belonging to the previous listener across that handoff.
@@ -243,6 +278,7 @@ async function restart(){
    return response.text();
   };
   const active=await html(link);
+  assert.equal(await html(new URL('Butter-G-394.html?scene=chain',location)),active);
   assert.equal(await html(prior),active);
   assert.equal(await html(legacy),active);
   legacy.search='?butter=G';
@@ -274,7 +310,7 @@ async function restart(){
    await fromCache(page,location+'?scene='+id);await play(page);
    await page.locator(selector).waitFor();assert.deepEqual(await stored(page),campaign);
   }
-  for(const [id,expected] of [['parry','works'],['cup','southwall'],['rally','southwall'],['combo','reedgate'],['first','southwall'],['ifrit','relic-sword-boss'],['neti','relic-bow-boss'],['rope','relic-rope-hall'],['uros','heartwell'],['erpin','relic-crown-boss'],['sentry','serviceHall'],['cart','ashmarket']]){
+  for(const [id,expected] of [['chain','southwall'],['parry','works'],['cup','southwall'],['rally','southwall'],['combo','reedgate'],['first','southwall'],['ifrit','relic-sword-boss'],['neti','relic-bow-boss'],['rope','relic-rope-hall'],['uros','heartwell'],['erpin','relic-crown-boss'],['sentry','serviceHall'],['cart','ashmarket']]){
    await fromCache(page,location+'?scene='+id);await play(page);
    assert.equal((await store(page)).scene,expected);
    if(id==='rope'){
@@ -283,8 +319,9 @@ async function restart(){
    }
    assert.deepEqual(await stored(page),campaign);
   }
-  for(const [id,stage] of [['link-parry-fast','parry-fast'],['link-parry-cross','parry-cross'],['link-light','parry']]){
-   await fromCache(page,location+'?scene=parry&trial='+id);await play(page);
+  for(const [scene,id,stage] of [['parry','link-parry-fast','parry-fast'],['parry','link-parry-cross','parry-cross'],
+    ['parry','link-light','parry'],['chain','link-chain-fast','chain-fast'],['chain','link-chain-bat','chain-bat'],['chain','link-parry','chain']]){
+   await fromCache(page,location+'?scene='+scene+'&trial='+id);await play(page);
    assert.equal(await page.locator('#linkDrill').getAttribute('data-link'),stage);
    assert.equal(new URL(page.url()).search,'');
    await page.locator('#linkBack').tap();await ready(page);
@@ -295,7 +332,7 @@ async function restart(){
   await scenes(page,location,true);
   assert.deepEqual(await stored(page),campaign);
   assert.equal(await page.evaluate(k=>localStorage.getItem(k),save),'unrelated');
-  console.log('Fresh browser with server stopped, deep link and',23+visits.length,'scene starts OK');
+  console.log('Fresh browser with server stopped, deep link and',24+visits.length,'scene starts OK');
  }finally{
   await context?.close();await stop(server);
   fs.rmSync(profile,{recursive:true,force:true});
@@ -372,7 +409,7 @@ async function file(){
  const strip=online.match(/#menuG \.guest\s*\{[^}]*url\(\.\/(g\/[0-9a-f]{16}\.webp)\)/);
  assert.ok(strip,'Missing launcher portraits');
  const original=fs.readFileSync(path.join(folder,strip[1])).toString('base64');
- const offline=fs.readFileSync(path.join(folder,'Butter-G-394-Mobile.html'),'utf8');
+ const offline=fs.readFileSync(path.join(folder,'Butter-G-395-Mobile.html'),'utf8');
  assert.ok(offline.includes('url(data:image/webp;base64,'+original+')'),'Launcher faces were recompressed');
  const browser=await chromium.launch(launch);
  try{
@@ -381,7 +418,7 @@ async function file(){
   const page=watch(await context.newPage());
   const requests=new Set();
   page.on('request',r=>{if(r.url().startsWith('http'))requests.add(r.url());});
-  await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-394-Mobile.html'),contentType:'text/html; charset=utf-8'}));
+  await page.route(location,r=>r.fulfill({path:path.join(folder,'Butter-G-395-Mobile.html'),contentType:'text/html; charset=utf-8'}));
   await page.goto(location);await ready(page);
   const campaign=await checkStory(page);
   await page.goto(location);await reward(page);await retryPractice(page,campaign);
@@ -389,7 +426,7 @@ async function file(){
   await page.goto(location);await input(page,'story');await play(page);
   assert.deepEqual(await store(page),campaign);
   assert.deepEqual([...requests],[location]);
-  console.log('Self-contained HTML without network,',23+visits.length,'scenes, reward and campaign OK');
+  console.log('Self-contained HTML without network,',24+visits.length,'scenes, reward and campaign OK');
  }finally{await browser.close();}
 }
 (async()=>{

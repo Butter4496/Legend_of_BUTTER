@@ -50,7 +50,8 @@ async function play(browser,base,scene,width,height,mobile){
  }
  try{
   const combined=scene==='silk-drive',parry=scene.startsWith('parry-'),rally=scene==='rally'||scene==='cup';
-  await page.goto(base+'?scene='+(parry?'parry&trial=link-'+scene:combined?'combo':scene));
+  const chain=scene==='chain'||scene==='chain-fast'||scene==='chain-bat';
+  await page.goto(base+'?scene='+(chain?'chain&trial=link-'+scene:parry?'parry&trial=link-'+scene:combined?'combo':scene));
   await ready();
   await page.evaluate(()=>document.fonts.ready);
   if(scene==='run'||scene==='watch'){
@@ -59,18 +60,20 @@ async function play(browser,base,scene,width,height,mobile){
    await ready();
   }
   if(mobile&&parry)await locate(['#thumbAttack','#thumbRanged','#thumbDodge']);
+  if(mobile&&chain)await locate(['#thumbAttack']);
   if(mobile&&rally)await locate(['#thumbAttack','#thumbDash']);
   await page.evaluate(()=>new Promise(resolve=>{
    const button=document.querySelector('#attack');
    const drill=document.querySelector('#linkDrill:not([hidden])');
    const rally=drill?.dataset.link?.startsWith('rally'),parry=drill?.dataset.link?.startsWith('parry-');
+   const chain=drill?.dataset.link?.startsWith('chain');
    const sample=window.playSample={frames:[],attacked:false,contacts:[]};
    function step(t){
     if(!window.playSample)return;
     sample.frames.push(t);
     if(drill){
      if(parry?document.getElementById('ranged').dataset.cut==='open':drill.dataset.started==='true')sample.opened??=t;
-     if(parry&&Number(document.getElementById('linkCount').textContent.split('/')[0])>sample.contacts.length)sample.contacts.push(t);
+     if((parry||chain)&&Number(document.getElementById('linkCount').textContent.split('/')[0])>sample.contacts.length)sample.contacts.push(t);
      if(drill.dataset.won==='true')sample.hit??=t;
      // The cup recap repeats the three medals. Count only live contact slots.
      if(rally&&drill.querySelectorAll('#linkSteps [data-grade=clean]').length>sample.contacts.length)sample.contacts.push(t);
@@ -81,7 +84,24 @@ async function play(browser,base,scene,width,height,mobile){
    }
    requestAnimationFrame(step);
   }));
-  if(parry){
+  if(chain){
+   const bat=scene==='chain-bat';
+   await hold('#thumbAttack','z',65);
+   if(!bat){
+    await page.waitForFunction(()=>document.getElementById('linkCount').textContent==='1 / 4',null,{timeout:2500});
+    await page.waitForTimeout(145);
+    await hold('#thumbAttack','z',65);
+   }
+   for(const mark of bat?['잇기','튕겨','튕겨']:['잇기','끝타']){
+    await page.waitForFunction(mark=>{
+     const {paw,volley}=document.getElementById('attack').dataset;
+     return paw===mark||volley===mark;
+    },mark,{timeout:3000});
+    await page.waitForTimeout(mark==='튕겨'?250:130);
+    await hold('#thumbAttack','z',65);
+   }
+   await page.locator('#linkDrill[data-won=true][data-settled=true]').waitFor({timeout:3500});
+  }else if(parry){
    await page.waitForFunction(()=>document.getElementById('ranged').dataset.cut==='open',null,{timeout:2900});
    await hold('#thumbRanged','Space',60);
    for(let i=0;i<2;i++){
@@ -155,15 +175,15 @@ async function play(browser,base,scene,width,height,mobile){
   assert.deepEqual(errors,[]);
   const gaps=frames.slice(1).map((t,i)=>t-frames[i]);
   const n=gaps.length,round=x=>Number(x.toFixed(1)),link={};
-  if(parry||rally||scene==='combo'||combined){
+  if(chain||parry||rally||scene==='combo'||combined){
    assert.ok(opened<hit,'Missing practice start or confirmed contact');
    // Include the callback straddling each change, even when a slow
    // frame delayed the first visible update of the practice panel.
    const worst=t=>round(Math.max(...gaps.filter((_,i)=>frames[i+1]>=t-50&&frames[i]<t+180)));
    link.openMaxMs=worst(opened);
    link.hitMaxMs=worst(hit);
-   if(parry||rally){
-    assert.equal(contacts.length,parry?2:3);
+   if(chain||parry||rally){
+    assert.equal(contacts.length,chain?4:parry?2:3);
     assert.equal(contacts.at(-1),hit);
     link.contactMaxMs=contacts.map(worst);
    }
@@ -185,7 +205,7 @@ async function play(browser,base,scene,width,height,mobile){
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,args:['--mute-audio']});
   for(const screen of [[1120,720,false],[390,844,true],[844,390,true]]){
    const cases=process.argv.slice(3);
-   for(const scene of cases.length?cases:['first','parry-fast','parry-cross','rally','cup','combo','silk-drive','neti','run','watch']){
+   for(const scene of cases.length?cases:['first','chain-fast','chain-bat','parry-fast','parry-cross','rally','cup','combo','silk-drive','neti','run','watch']){
     await play(browser,base,scene,...screen);
    }
   }

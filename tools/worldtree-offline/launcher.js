@@ -140,9 +140,10 @@ for(const button of menu.querySelectorAll('[data-start]'))button.onclick=async()
 const args=new URLSearchParams(location.search),scene=args.get('scene');
 const shortcut=[...menu.querySelectorAll('[data-start]')].find(b=>b.dataset.start===scene&&Object.hasOwn(scenes,scene));
 if(shortcut){
- // Carry only the two optional yard stages past the URL cleanup. A
+ // Carry only the optional practice stages past the URL cleanup. A
  // pasted trial must never override another demo or the story slot.
  const trial=args.get('trial');
+ if(scene==='chain'&&['link-chain-fast','link-chain-bat'].includes(trial))shortcut.dataset.trial=trial;
  if(scene==='parry'&&['link-parry-fast','link-parry-cross'].includes(trial))shortcut.dataset.trial=trial;
  // After following an online, versioned practice link, returning to
  // the menu or reloading should use the normal offline-capable entry.
