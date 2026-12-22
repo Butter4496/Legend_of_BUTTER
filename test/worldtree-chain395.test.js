@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {loadCampaign,progress,pressAttack,chainTarget,tick,pressDirection} from '../worldtree-journey.js';
+import {loadCampaign,progress,pressAttack,chainTarget,tick,pressDirection,blocked} from '../worldtree-journey.js';
 import {linkRun,linkTrial} from '../worldtree-link-practice.js';
 import {CHAIN,planChain} from '../worldtree-follow-through.js';
 import {chainLesson} from '../worldtree-chain-lesson.js';
@@ -92,6 +92,47 @@ test('the early tap waits for recovery, one step and contact. A second hit lands
  assert.equal(chainTarget(back),null);
  assert.deepEqual(progress(back),saved);
  until(back,.6);assert.equal(back.purse.gold,4);
+});
+
+test('reloading during either stride, wind-up or payout keeps the last landing and every unpaid drop',()=>{
+ const s=orchard();
+ let strides=0,pulls=0;
+ for(let i=0;i<209;i++){
+  if([0,43,68,120].includes(i))assert.ok(pressAttack(s,true));
+  tick(s,.01);
+  if(s.motion?.chain)strides++;
+  if(s.acornPull?.size)pulls++;
+  const data=progress(s);
+  const r=loadCampaign(JSON.parse(JSON.stringify(data)));
+  assert.deepEqual(progress(r),data);
+  assert.deepEqual(r.p,s.p);
+  assert.equal(chainTarget(r),null);
+  assert.ok(!r.motion&&!r.buffer&&!r.melee&&!r.acornPull);
+  // Nothing in a restored save may finish the interrupted strike or
+  // pay a pickup from the old animation without collecting its drop.
+  until(r,.38);
+  assert.equal(r.purse.gold,s.purse.gold);
+  assert.deepEqual([...r.purse.drops],[...s.purse.drops]);
+  assert.equal(seen(r,'chainHit').length,0);
+ }
+ assert.ok(strides>0&&pulls>0);
+ assert.equal(s.purse.gold,4);
+});
+
+test('an open door and a walkable floor switch require manual movement, the adjacent clear lane works',()=>{
+ for(const [scene,x,y,dx,dy] of [['works',18,12,1,0],['entry',12,11,0,-1]]){
+  const s=ready(),e=enemy(s);
+  s.scene=s.lastMelee.scene=scene;s.foes=[e];
+  // Shift the same two-tile approach one lane sideways as the control.
+  for(const offset of [0,1]){
+   const a=x-dy*offset,b=y-dx*offset;
+   s.p=s.lastMelee.down.origin={x:a,y:b};
+   e.p={x:a+2*dx,y:b+2*dy};
+   assert.equal(blocked(s,{x:a+dx,y:b+dy}),false);
+   if(offset)assert.equal(chainTarget(s)?.steps,1);
+   else assert.equal(chainTarget(s),null);
+  }
+ }
 });
 
 test('a held repeat preserves the original deadline, never the permission to spend it',()=>{
