@@ -124,7 +124,31 @@ function gemStand(c,s,b,at,i){
  }
  c.restore();
 }
-function ropeTrack(c,b){
+// The tiles are scheduled in both directions, and the return swing can
+// outlive the next wind-up. Follow impact times, not array order or plan age.
+// A 30 ms offset keeps the moving centre inside the overlapping .13 s hits.
+export function bellWeight(b,time){
+ if(!b.hp)return null;
+ let from,to;
+ const at=time-.03;
+ for(const h of b.hazards){
+  if(h.kind!=='pendulum'||h.end<time)continue;
+  if(h.start<=at){if(!from||from.start<h.start)from=h;}
+  else if(!to||to.start>h.start)to=h;
+ }
+ if(from||to){
+  const a=from??to,d=to??from;
+  const u=a===d?0:(at-a.start)/(d.start-a.start);
+  return {x:a.at.x+(d.at.x-a.at.x)*u,load:1,
+   alpha:to?1:.65+.35*clamp((a.end-time)/.075),tilt:Math.sign(a.at.x-d.at.x)*.12};
+ }
+ if(b.phase!=='wind'||b.attack!=='pendulum')return null;
+ const first=b.plan?.hazards.find(h=>h.wait===0);
+ if(!first)return null;
+ const load=clamp((time-b.since)/(b.until-b.since||1));
+ return {x:first.at.x,load,alpha:clamp(load*5),tilt:Math.sign(first.at.x-12)*load*.17};
+}
+function ropeTrack(c,b,weight,at){
  for(const [i,at] of BELITA_HOOKS.entries()){
   const [x,y]=center(at),broken=!!(b.broken&(1<<i));
   c.save();if(broken||i>=ropeNodes(b).length)c.globalAlpha*=.43;
@@ -133,18 +157,17 @@ function ropeTrack(c,b){
   if(tied)cord(c,[x,y-11],[x,y-32],'#ffdd9b',1);
   if(broken)line(c,[x-7,y-19],[x+7,y-7],2,'#ab8c7c');
  }
- if(devicesBroken(b))return;
+ if(devicesBroken(b)&&!weight)return;
  const y=9*T+16;
- line(c,[7*T+16,y+4],[17*T+16,y+4],7,'#4b3c43');
- line(c,[7*T+16,y+4],[17*T+16,y+4],2,'#a98c79');
- const live=b.hazards.filter(h=>Math.abs(h.at.y-9)<.1&&h.start<=b.updatedAt+.06&&h.end>=b.updatedAt);
- let x;
- if(live.length)x=center(live.at(-1).at)[0];
- else x=(b.round%4===1?7:17)*T+16;
- const [bx,by]=center(b.p);
+ line(c,[7*T+16,y+4],[17*T+16,y+4],6,'#60404e');
+ line(c,[7*T+16,y+4],[17*T+16,y+4],2,'#cda283');
+ for(const side of [7,17])ellipse(c,side*T+16,y+4,4,4,'#dda069','#764451');
+ if(!weight)return;
+ c.save();c.globalAlpha*=weight.alpha;
+ const x=(weight.x+.5)*T;
+ const [bx,by]=center(at);
  const a=[bx,by-28],end=[x,y-13];
- const tension=b.phase==='wind'?clamp((b.updatedAt-b.since)/(b.until-b.since||1)):live.length?1:0;
- const bow=4+25*(1-tension);
+ const bow=4+25*(1-weight.load);
  cord(c,a,end,'#eeb272',bow);
  const count=Math.ceil(Math.hypot(x-bx,end[1]-a[1])/13);
  for(let i=1;i<count;i++){
@@ -155,13 +178,24 @@ function ropeTrack(c,b){
   ellipse(c,u,v,5,4,'#d7965b',ink);line(c,[u-2,v+2],[u+1,v-3],2,'#ffe4a2');
  }
  ellipse(c,x,y+3,13,4,'#362b3a66');
- c.save();
- if(b.phase==='wind'&&b.attack==='pendulum'){
-  const load=Math.min(1,(b.updatedAt-b.since)/(b.until-b.since));
-  c.translate(x,y-13);c.rotate((b.round%4===1?-1:1)*load*.18);c.translate(-x,-y+13);
- }
- polygon(c,[[x-9,y-13],[x+8,y-13],[x+12,y-2],[x+7,y+7],[x-8,y+7],[x-12,y-2]],'#be8d6d',ink);
- ellipse(c,x,y-2,4,4,'#675358','#f2ce99');
+ c.restore();
+}
+// The floor warning stays visible around the moving brass weight. Keep it
+// below the actors but above the ink so its leading edge still reads.
+function bellHead(c,weight,quiet){
+ const x=(weight.x+.5)*T,y=9*T+16;
+ c.save();c.globalAlpha*=weight.alpha;
+ c.translate(x,y-13);
+ if(!quiet)c.rotate(weight.tilt);
+ const pen=brush(c);
+ pen.path('M-7 0 Q-10 0 -11 6 L-13 13 L-8 20 Q0 23 8 20 L13 13 L11 6 Q10 0 7 0 Z','#b0705d','#653848',1.15);
+ pen.path('M-8 1 Q-10 1 -10 7 L-11 13 Q0 16 11 13 L10 7 Q10 1 8 1 Z','#f2b85f');
+ pen.path('M-8 2 L-9 7 Q0 9 9 7 L8 2 Z','#ffdc90');
+ pen.path('M-10 14 Q0 17 10 14',null,'#ffe093',1.2);
+ pen.oval(0,0,4.5,3,'#bc7753','#693448',1);
+ pen.oval(-1,-1,2,1,'#fff3bd');
+ pen.path('M0 4 L5 10 L0 16 L-5 10 Z','#943f49','#713445',.9);
+ pen.path('M0 6 L3 10 L0 12 L-3 10 Z','#ffefe0');
  c.restore();
 }
 export function relicDuelGround(c,s,map,quiet,art){
@@ -191,7 +225,8 @@ export function relicDuelGround(c,s,map,quiet,art){
    netiCoil(c,...center(p),broken,charging,snap?s.clock-snap.t:Infinity);
   }
  }
- if(b.id==='rope')ropeTrack(c,b);
+ const weight=b.id==='rope'?bellWeight(b,s.clock):null;
+ if(b.id==='rope')ropeTrack(c,b,weight,at);
  if(b.id==='shroud'&&s.worn&&b.lastSeen){
   const [px,py]=center(b.lastSeen);ellipse(c,px,py+3,7,3,'#302b3b32');
  }
@@ -209,6 +244,7 @@ export function relicDuelGround(c,s,map,quiet,art){
  relicAttackWarning(c,s,map,b,quiet);
  for(const h of b.hazards)relicHazardGround(c,s,b,h);
  c.restore();
+ if(weight)bellHead(c,weight,quiet);
 }
 function burst(c,e,age,quiet){
  if(age<0||age>=e.life)return;

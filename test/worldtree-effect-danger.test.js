@@ -3,10 +3,41 @@ import assert from 'node:assert/strict';
 import {game,progress,tick,position} from '../worldtree-journey.js';
 import {SCENES,TREASURES} from '../worldtree-journey-world.js';
 import {relicAttackPlan,relicHazardRadius,GROUND_PAD,RUSH_RADIUS} from '../worldtree-relic-attack-plan.js';
+import {bellWeight} from '../worldtree-relic-duel-effects.js';
 import {relicDanger,exposedArcs,warningBox} from '../worldtree-danger-zones.js';
 import {dangerGround,chargeBud} from '../worldtree-danger-art.js';
 import {bossCameraKick} from '../worldtree-boss-feedback.js';
 import {relicReleaseAir,relicImpactAir} from '../worldtree-relic-telegraph-art.js';
+
+test('Belita’s brass weight tracks both sweeps through the last live tile after the hooks break',()=>{
+ const scene=SCENES['relic-rope-boss'];
+ for(const hp of [5,3,1])for(const round of [1,3]){
+  const b={id:'rope',p:{x:12,y:7},face:'down',attackAt:{x:10,y:10},
+   hp,round,attack:'pendulum',phase:'wind',since:-1,until:0,hazards:[],broken:0};
+  b.plan=relicAttackPlan(scene,b);
+  const hazards=b.plan.hazards.map(h=>({...h,start:h.wait,end:h.wait+h.duration}));
+  assert.equal(bellWeight(b,-.1).x,round===1?7:17);
+  b.phase='hunt';b.broken=3;
+  const end=Math.max(...hazards.map(h=>h.end));
+  for(const fps of [10,24,60,120]){
+   let last;
+   for(let i=0;i/fps<=end;i++){
+    const time=i/fps;
+    // In the last phase the next cast starts before the return is safe.
+    if(time>1.05){b.phase='wind';b.attack='chain';b.plan=null;}
+    b.hazards=hazards.filter(h=>time<=h.end);
+    if(i%2)b.hazards.reverse();
+    const mark=bellWeight(b,time);
+    assert.ok(mark?.alpha>0&&mark.alpha<=1);
+    if(last)assert.ok(Math.abs(mark.x-last.x)<=1/(.075*fps)+1e-8);
+    const live=b.hazards.filter(h=>h.start<=time);
+    if(live.length)assert.ok(live.some(h=>Math.abs(h.at.x-mark.x)<h.radius+GROUND_PAD));
+    last=mark;
+   }
+  }
+  b.hazards=[];assert.equal(bellWeight(b,end+.1),null);
+ }
+});
 
 const room=id=>game({v:1,scene:'relic-'+id+'-boss',owned:TREASURES.map(t=>t.id),
  intro:3,p:{x:12,y:11}},{campaign:true});
