@@ -66,3 +66,39 @@ test('a held weapon alone never activates the cloth and a quiet room gets no new
  pressAttack(safe);tick(safe,.04);use(safe);until(safe,.55);
  assert.equal(safe.worn,false);assert.ok(!safe.buffer);
 });
+
+test('the cloak stays on through an old hold or queued tap until the player chooses a new strike',()=>{
+ for(const dt of [.1,.05,.025,1/60,1/120])for(const tap of [.04,.245]){
+  const s=loadCampaign(road),events=new Set();
+  function hold(to){
+   while(s.clock<to-1e-8){
+    tick(s,Math.min(dt,to-s.clock),null,true,true);
+    for(const e of s.events)events.add(e);
+   }
+  }
+  assert.ok(pressAttack(s));hold(.03);
+  assert.ok(pressAttack(s));assert.ok(s.lastMelee.follow);
+  hold(tap);use(s);hold(1.22);
+  assert.equal(s.worn,true);
+  assert.equal([...events].filter(e=>e.type==='swing').length,1);
+  assert.ok(!s.lastMelee?.follow);
+  assert.ok(pressAttack(s));
+  assert.ok(!s.worn&&s.melee.fromShroud);
+  hold(2.14);
+  assert.ok([...events].filter(e=>e.type==='swing').length>=3);
+ }
+});
+
+test('holding attack while cloaking and stepping aside still lets Shady lose the trail',()=>{
+ for(const dt of [.05,.025,1/60,1/90]){
+  const s=loadCampaign({...seal,relicBossState:{...seal.relicBossState,hp:8}}),hp=s.hp;
+  const hold=(to,dir)=>{while(s.clock<to-1e-8)tick(s,Math.min(dt,to-s.clock),dir,true);};
+  until(s,.15,dt);pressDirection(s,'up');until(s,.50,dt,'up');until(s,.70,dt);
+  assert.ok(pressAttack(s));hold(.94);use(s);hold(1.005);
+  pressDirection(s,'right');hold(1.305,'right');hold(2.25);until(s,3.27,dt);
+  assert.equal(s.hp,hp);assert.ok(s.worn);
+  assert.equal(s.relicBoss.phase,'stun');assert.equal(s.relicBoss.hp,8);
+  pressDirection(s,'left');until(s,3.49,dt);pressAttack(s);hold(4.04);
+  assert.equal(s.relicBoss.hp,7);assert.ok(!s.worn);
+ }
+});

@@ -962,7 +962,7 @@ export function use(s,press){
   s.castAt=s.clock;cancelMeleeFollow(s);
   return relicAction(s,SCENES[s.scene],'crown',s.face,cue)||secretSealUse(s,'crown',SCENES[s.scene],cue)||steadyCrown(s,cue);
  }
- if(tool==='shroud'){s.castAt=s.clock;return secretSealUse(s,'shroud',SCENES[s.scene],cue)||flipShroud(s,cue);}
+ if(tool==='shroud'){s.castAt=s.clock;cancelMeleeFollow(s);return secretSealUse(s,'shroud',SCENES[s.scene],cue)||flipShroud(s,cue);}
  if(tool==='sword'){
   s.castAt=s.clock;startMelee(s,'sword',s.face);return true;
  }
@@ -1738,9 +1738,10 @@ function combatInput(s,repeat,sustain,held){
  }
  // Repeat on the same simulation beat at 30 and 60 Hz. Never overwrite a
  // deliberate turn, tool, dash, hook or landing follow with an extra swing.
- // Raising the crown takes over from a held attack. A fresh press can
- // still lower it. On a real opening finishReflection resumes the hold.
- if(repeat&&!s.focus&&s.clock>=s.recoveryUntil&&!s.buffer&&!s.finisher&&!s.hook&&!s.glide&&!s.motion?.dash&&!s.motion?.exit&&
+ // The latest stance owns the hand. Old repeats cannot lower the
+ // crown or shed the cloak, but a fresh attack still can. On a real
+ // opening finishReflection resumes the hold.
+ if(repeat&&!s.focus&&!s.worn&&s.clock>=s.recoveryUntil&&!s.buffer&&!s.finisher&&!s.hook&&!s.glide&&!s.motion?.dash&&!s.motion?.exit&&
     !s.motion?.rushStop&&!s.dashLeft&&!s.leap&&s.clock+1e-8>=repeatReady(s)){
   if(sustain&&!held&&!s.motion&&!s.turn){
    const seed=chainTarget(s,true)??(!ridingShelf(s)&&!SCENES[s.scene].secret&&s.clock>=s.secretCaughtUntil&&
@@ -1871,7 +1872,7 @@ export function tick(s,elapsed,held=null,repeat=false,sustain=false){
       // Only the cloth. Never press a seal, pull a thread, or store a
       // second interaction on the tile where the moving attack landed.
       if(!s.worn&&!s.thread&&!s.glide&&!s.leap&&s.clock>=s.castAt+.3&&s.clock>=s.recoveryUntil){
-       s.melee=null;s.castAt=s.clock;flipShroud(s,cue);
+       s.melee=null;s.castAt=s.clock;cancelMeleeFollow(s);flipShroud(s,cue);
       }
      }else{
       if(s.face!==queued.face){s.face=queued.face;s.revision++;}
