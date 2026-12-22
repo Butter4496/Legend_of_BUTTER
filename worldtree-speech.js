@@ -345,5 +345,5 @@ export function speechBubbles(element,field,blockers,art){
   if(tip!==tail){element.style.setProperty('--tail',tip);tail=tip;}
   return {x:at.x-layout.dx,y:at.y-layout.dy,w:at.w,h:at.h,gap:16};
  }
- return {say,place};
+ return {say,place,resize(){dirty=resetWidth=true;}};
 }

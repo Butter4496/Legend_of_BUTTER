@@ -56,6 +56,7 @@ async function run(browser,device){
   const area=async id=>{
    const el=page.locator(id);
    assert.ok(await el.isVisible(),device+' '+id+' not visible');
+   const {width,height}=page.viewportSize();
    const b=await el.boundingBox();
    assert.ok(b.x>=-1&&b.y>=-1&&b.x+b.width<=width+1&&b.y+b.height<=height+1,device+' '+id);
    return b;
@@ -68,6 +69,21 @@ async function run(browser,device){
    separate(button,box);
    for(const el of await page.locator('#journal,#previousGear,.thumb button,#inspect').all()){
     if(await el.isVisible())separate(button,await el.boundingBox());
+   }
+   // Keep the same speaker or gift on screen through orientation changes.
+   // On WebKit the first paint can precede the ResizeObserver callback.
+   if(device==='short'){
+    for(const [w,h] of [screens.small,screens.compact,[480,320],screens.window,screens.phone,screens.short]){
+     await page.setViewportSize({width:w,height:h});await step(68);
+     const note=await area(id==='ifrit'?'#fieldNotice':'#speech');
+     const invite=await area('#cheerInvite');
+     separate(invite,note);
+     for(const el of await page.locator('#journal,.hud,#previousGear,.thumb button,.pad,#inspect').all()){
+      if(!await el.isVisible())continue;
+      const r=await el.boundingBox();
+      separate(note,r);separate(invite,r);
+     }
+    }
    }
    assert.equal(await page.locator('#cheerInvite').getAttribute('data-spirit'),id);
    if(mobile)await tap('#cheerInvite');else await page.keyboard.press('g');

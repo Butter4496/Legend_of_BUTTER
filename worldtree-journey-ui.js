@@ -1375,7 +1375,9 @@ function loop(now){
   const still=practiceLinks.waiting&&!aim.active;
   const paint=(!still||!rallyPainted)&&document.hasFocus()&&!book.open&&!intro.open&&!quick.isOpen()&&!pantry.isOpen();
   if(!travel.active&&(size!==fieldSize||paint)){
-   fieldSize=size;
+   // WebKit may deliver ResizeObserver after the first rotated frame.
+   // Reflow both layers with the new camera, even during a retry delay.
+   if(size!==fieldSize){speech.resize();notices.resize();fieldSize=size;}
    const view=draw(s,trial);
    notices.place(s,view,speech.place(s,view));
    rallyPainted=still;

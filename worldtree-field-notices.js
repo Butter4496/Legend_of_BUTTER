@@ -223,5 +223,5 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
    gift.last=at?s.clock:null;
   }
  }
- return {show,place};
+ return {show,place,resize(){dirty=resetWidth=true;}};
 }
