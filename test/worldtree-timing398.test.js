@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {replies,linkTrial,linkRun} from '../worldtree-link-practice.js';
 import {replyLesson} from '../worldtree-reply-lesson.js';
 import {progress,loadCampaign,tick,pressAttack,dodgeTell} from '../worldtree-journey.js';
-import {dodge} from '../worldtree-dodge.js';
+import {dodge,DODGE} from '../worldtree-dodge.js';
 
 function lesson(l,dt=.025){
  const s=linkRun(l),drill=replyLesson(l);
@@ -66,4 +66,20 @@ test('an early press, no defence, or a dodge without a hit do not award a stage'
  const without=lesson(replies[0]);
  without.pass(1.4);without.strike(true);
  assert.equal(without.pass(3).won,false);
+});
+
+test('a committed drop or drone pulse leaves a slow display frame to respond without firing the star outside the window',()=>{
+ for(const l of replies.slice(1))for(const rate of [10,12,15,20,24,30,40,60,90,120,144]){
+  const dt=1/rate;
+  const idle=lesson(l,dt);assert.ok(idle.pass(4,a=>a.danger).danger);
+  const at=idle.s.clock;
+  assert.equal(idle.pass(.35).outcome,'late');
+  const contact=idle.s.events.find(e=>e.type==='hurt');
+  assert.ok(contact.t-at<=DODGE.window+1e-8,l.id+' at '+rate);
+  const live=lesson(l,dt);live.pass(4,a=>a.danger);
+  assert.equal(live.s.clock,at);
+  live.pass(.1);live.evade();live.pass(.075);live.strike();
+  assert.ok(live.pass(2).won,l.id+' at '+rate);
+  assert.ok(live.s.dodge.hit-live.s.dodge.start<=DODGE.window+1e-8);
+ }
 });

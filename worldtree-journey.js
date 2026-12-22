@@ -1205,16 +1205,28 @@ function pursuitTargets(s,face,late=false){
 }
 // At rest the two curls of the dodge icon gather at the planted feet.
 // Leave a small margin for the tick that commits a wind-up into a strike.
-export function dodgeTell(s,step=dodgeState(s),frame=1/60){
+export function dodgeTell(s,step=dodgeState(s),sample){
+ const measured=Number.isFinite(sample)&&sample>0;
  if(!step.enabled||s.motion||s.watch||s.turn)return;
- frame=Math.min(.1,Math.max(1/144,frame));
+ const frame=measured?Math.min(.1,Math.max(1/144,sample)):1/60;
  const boss=s.relicBoss?.hp||s.uros?.hp||s.compositor;
- const lead=.325,now=DODGE.window-(boss?Math.max(.06,frame):.06);
+ const lead=.325;
  const field=s.clock>=s.immuneUntil&&(s.foes.length||s.pulses.length);
  if(!boss&&!field||s.clock+lead<s.immuneUntil)return;
- const left=Math.min(boss?bossApproach(s,SCENES[s.scene],s.p,lead,frame):Infinity,
-  field?fieldApproach(s,s.p,lead,p=>chainSolid(s,p),p=>projectileBlocked(s,p)):Infinity)-s.clock;
- if(left>=0&&left<=lead&&s.clock+left>=s.immuneUntil)return {now:left<=now+1e-8,phase:Math.min(1,(lead-left)/(lead-now))};
+ const at=Math.min(boss?bossApproach(s,SCENES[s.scene],s.p,lead,frame):Infinity,
+  field?fieldApproach(s,s.p,lead,p=>chainSolid(s,p),p=>projectileBlocked(s,p)):Infinity);
+ const left=at-s.clock;
+ if(left<0||left>lead||at<s.immuneUntil)return;
+ // A locked drop and a launched pulse have a fixed impact time. The tick
+ // already splits at the dodge boundary. Holding their star for another
+ // wind-up frame leaves no time to react on a slow display.
+ const fixed=s.compositor?.phase==='poise'&&at===s.compositor.until||
+  s.pulses.some(p=>p.fired&&p.start+p.duration===at);
+ // Round down to a whole number of measured frames. With no frame
+ // sample, keep the conservative field margin used for moving targets.
+ const now=fixed&&measured?Math.floor(DODGE.window/frame+1e-8)*frame-1e-6:
+  DODGE.window-(boss?Math.max(.06,frame):.06);
+ return {now:left<=now+1e-8,phase:Math.min(1,(lead-left)/(lead-now))};
 }
 function chainSolid(s,p){
  return blocked(s,p)||!!doorAt(SCENES[s.scene],p);
