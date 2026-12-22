@@ -785,7 +785,7 @@ export function renderer(canvas,art){
   }
   if(!options.hidePlayer&&s.spirit)spiritEffects(c,s,p,quiet);
   const reply=s.dodge?.answer??avoided;
-  if(art.dodgeTell&&!options.hidePlayer)dodgeFooting(c,p,art.dodgeTell,quiet);
+  if(art.dodgeTell&&!options.hidePlayer)dodgeFooting(c,p,art.dodgeTell,quiet,tile);
   if(reply&&!options.hidePlayer)dodgeSlip(c,reply,s.clock-reply.t,p,quiet,{tile,offsetX,offsetY,frame:frameSpace});
   c.setTransform(1,0,0,1,0,0);
   if(s.clock<s.recoveryUntil){

@@ -465,7 +465,7 @@ let rallyPainted=false,shownAttackHold=false;
 function invalidateRally(){rallyPainted=false;}
 motionSetting.addEventListener('change',invalidateRally);
 cv.addEventListener('contextrestored',invalidateRally);
-function refresh(){
+function refresh(frame=1/60){
  invalidateRally();
  aim.update();if(s.watch||fieldStage.hasAttribute('data-watch'))watch.fieldNote();
  playCues(s,SCENES[s.scene].relicDungeon,sound);
@@ -494,7 +494,7 @@ function refresh(){
  reflect(lamp,'hidden',!s.dungeons||noStaff);
  if(lamp.getAttribute('aria-pressed')!==String(s.lanternOn))lamp.setAttribute('aria-pressed',String(s.lanternOn));
  const dash=quickBowState(s),step=dodgeState(s),slipped=dodgeSuccess(s);
- const arrival=art.dodgeTell=dodgeTell(s,step);
+ const arrival=art.dodgeTell=dodgeTell(s,step,frame);
  for(const id of ['dodge','thumbDodge']){
   const b=$(id);
   reflect(b.dataset,'approach',arrival?arrival.now?'now':'near':'');
@@ -1363,7 +1363,7 @@ function loop(now){
    }
   }
   if(s.watch)checkWatch();else if(s.gauntlet)checkGauntlet();
-  refresh();
+  refresh(elapsed);
   // Let the homecoming line land. Moving away or opening the book by hand
   // waives the automatic reading. The letter stays in the notebook.
   if(!trial&&s.root.home&&s.scene==='witch'){

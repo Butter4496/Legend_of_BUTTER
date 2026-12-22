@@ -5,9 +5,10 @@ export const RELIC_BOSS_HP=Object.fromEntries(Object.entries(BOSS_HP).filter(([i
 export const RELIC_BOSS_HOME={x:12,y:7};
 export {OPAL_GEMS,NETI_COILS,BELITA_HOOKS};
 export const RELIC_ARENA={left:8,right:16,top:5,bottom:12};
-export const RUSH_RADIUS=.7,GROUND_PAD=.18,SHOT_RADIUS=.52;
+export const SHOT_STEP=.08,RUSH_DURATION=.45,RUSH_RADIUS=.7,GROUND_PAD=.18,SHOT_RADIUS=.52;
 export const relicLow=b=>bossLevel(b)>1;
-export const relicHazardRadius=(h,clock)=>h.kind==='campfire'?h.radius*(.45+.55*Math.max(0,Math.min(1,(clock-h.start)/.16))):h.radius;
+export const FIRE_GROW=.16;
+export const relicHazardRadius=(h,clock)=>h.kind==='campfire'?h.radius*(.45+.55*Math.max(0,Math.min(1,(clock-h.start)/FIRE_GROW))):h.radius;
 const hyp=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const floor=(map,p)=>map.tiles[Math.round(p.y)]?.[Math.round(p.x)]==='.';
 export function relicWarningBounds(plan){

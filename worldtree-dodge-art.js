@@ -90,14 +90,15 @@ export function slipMark(c,size,counter=false){
  c.restore();
 }
 
-export function dodgeFooting(c,p,arrival,quiet){
+export function dodgeFooting(c,p,arrival,quiet,tile=36){
  const u=arrival.phase,ready=arrival.now;
  c.save();c.translate((p.x+.5)*32,(p.y+.88)*32);
- const spread=quiet?16:20-4*ease(u);
- c.globalAlpha*=ready?1:.6+.32*ease(u);
+ const size=Math.max(1,Math.min(1.32,35/tile));
+ const spread=(quiet?16:20-4*ease(u))+2*(size-1);
+ c.globalAlpha*=ready?1:.72+.22*ease(u);
  for(const sign of [-1,1]){
   c.save();c.scale(sign,1);
-  c.translate(spread,-2);
+  c.translate(spread,-2);c.scale(size,size);
   if(!quiet)c.rotate(-.36*(1-u));
   c.beginPath();c.moveTo(-6,2);
   c.bezierCurveTo(-1,1,2,-5,8,-8);

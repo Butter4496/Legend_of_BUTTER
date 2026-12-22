@@ -10,7 +10,7 @@ import {bodyPathsBlocked,heroBodyAt} from './worldtree-boss-path.js?v=body307';
 import {remainingBossHealth,BOSS_HP,bossLevel,bossFloor,chipBoss,bossOpen,bossTool,restoreBossDuel,packBossDuel,openBossDuel,reformBossDuel} from './worldtree-boss-cycles.js?v=weave339';
 
 export const UROS_HP=BOSS_HP.uros;
-export const SEED_RADIUS=.76,WAVE_PAD=.31,ARROW_RADIUS=.54;
+export const WAVE_DURATION=1.78,WAVE_SPEED=5.85,SEED_RADIUS=.76,WAVE_PAD=.31,ARROW_RADIUS=.54;
 const perches=[{x:12,y:6},{x:9,y:7},{x:15,y:7}];
 const clamp=v=>Math.min(1,Math.max(0,v));
 const length=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -107,9 +107,12 @@ function trackPellet(s,t0,notify){
   shot.to=hit;shot.flight=Math.max(.001,length(shot.from,hit)*.038);s.bossPellet=null;
  }else if(s.clock>=shot.t+shot.flight)s.bossPellet=null;
 }
-function arrow(s,origin,at){
+export function urosArrow(origin,at){
  const d=unit(at.x-origin.x,at.y-origin.y),v=5.45;
- s.uros.shots.push({x:origin.x+d.x*.52,y:origin.y+d.y*.52,vx:d.x*v,vy:d.y*v,turned:false,age:0,origin:{...origin},span:length(origin,at)});
+ return {x:origin.x+d.x*.52,y:origin.y+d.y*.52,vx:d.x*v,vy:d.y*v,turned:false,age:0,origin:{...origin},span:length(origin,at)};
+}
+function arrow(s,origin,at){
+ s.uros.shots.push(urosArrow(origin,at));
  event(s,'urosLoose',origin);
 }
 function travelArrows(s,map,hero,dt,notify,injure){
@@ -192,7 +195,7 @@ function progressUros(s,map,hero){
   case 'aim':arrow(s,b.p,b.aim);phase(s,'loose',2.5);break;
   case 'loose':relocate(s,hero);break;
   case 'rain':b.marks=[];relocate(s,hero);break;
-  case 'rootWind':phase(s,'rootWave',1.78);event(s,'rootWave',b.p);break;
+  case 'rootWind':phase(s,'rootWave',WAVE_DURATION);event(s,'rootWave',b.p);break;
   case 'rootWave':b.wave=null;relocate(s,hero);break;
   case 'open':case 'stun':
   relocate(s,hero);break;
@@ -224,7 +227,7 @@ export function urosTime(s,map,hero,t0,dt,notify,injure){
   }
  }
  if(b.phase==='rootWave'){
-  const wave=b.wave;wave.last=wave.radius;wave.radius=(s.clock-b.since)*5.85;
+  const wave=b.wave;wave.last=wave.radius;wave.radius=(s.clock-b.since)*WAVE_SPEED;
   const d=length(hero,wave.origin);
   if(!wave.hit&&d>=wave.last-WAVE_PAD&&d<=wave.radius+WAVE_PAD&&!coverBetween(map,wave.origin,hero)){
    wave.hit=true;if(!s.motion?.dash)injure(s,hero,'뿌리의 불길이 퍼졌다. 굵은 그루터기 뒤로 숨거나 활로 불턱을 건너자.','wave',wave.origin);

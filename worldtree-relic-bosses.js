@@ -9,7 +9,7 @@ import {bodyPathsBlocked,bodyMix,heroBodyAt} from './worldtree-boss-path.js?v=bo
 import {bossLevel,bossFloor,chipBoss,bossOpen,restoreBossDuel,packBossDuel,openBossDuel,reformBossDuel,
  opalNodes,netiNodes,ropeNodes,devicesBroken,nextOpalNode} from './worldtree-boss-cycles.js?v=weave339';
 import {RELIC_BOSS_HP,RELIC_BOSS_HOME,OPAL_GEMS,NETI_COILS,BELITA_HOOKS,RELIC_ARENA as arena,
- relicLow as low,relicArenaObstacle as obstacle,relicAttackPlan,relicShot,relicHazardRadius,RUSH_RADIUS,GROUND_PAD,SHOT_RADIUS} from './worldtree-relic-attack-plan.js?v=weave339';
+ relicLow as low,relicArenaObstacle as obstacle,relicAttackPlan,relicShot,relicHazardRadius,SHOT_STEP,RUSH_DURATION,RUSH_RADIUS,GROUND_PAD,SHOT_RADIUS} from './worldtree-relic-attack-plan.js?v=weave339';
 export {RELIC_BOSS_HP,RELIC_BOSS_HOME,OPAL_GEMS,NETI_COILS,BELITA_HOOKS} from './worldtree-relic-attack-plan.js?v=weave339';
 
 const routes=[{x:9,y:6},{x:15,y:6},{x:15,y:11},{x:9,y:11}];
@@ -257,8 +257,8 @@ function release(s,map,b){
   setPhase(s,b,'leap',plan.leap.duration);
   move(s,b,plan.leap.to,plan.leap.duration);b.move.leap=true;b.face=plan.face;b.marks=[];
  }else if(plan.dash){
-  setPhase(s,b,'rush',.45);
-  move(s,b,plan.dash.to,.45,true);b.marks=[];
+  setPhase(s,b,'rush',RUSH_DURATION);
+  move(s,b,plan.dash.to,RUSH_DURATION,true);b.marks=[];
  }else{
   for(const h of plan.hazards)addHazard(s,b,h.at,h.wait,h.radius,h.duration,h.kind);
   for(const pulse of plan.shots)b.shots.push({...pulse,origin:{...pulse.origin}});
@@ -361,7 +361,7 @@ function resolveHazards(s,b,hero,notify,harm){
 }
 export function advanceRelicBoss(s,map,hero,notify,harm){
  const b=s.relicBoss;if(!b?.hp)return;
- const dt=Math.min(.08,Math.max(0,s.clock-b.updatedAt));b.updatedAt=s.clock;
+ const dt=Math.min(SHOT_STEP,Math.max(0,s.clock-b.updatedAt));b.updatedAt=s.clock;
  b.duel.saved=true;
  if(b.legacyReady){b.legacyReady=false;expose(s,b);return;}
  if(b.duel.openUntil>0){

@@ -2,6 +2,7 @@ import {metSpirit,packSpirit} from './worldtree-spirits.js?v=spirits397';
 import {canInterrupt,canWindBat,canBat,markReturnTap,prepareBat,batAcorn,advanceAcorn,acornBeat,pullPrizes,offerAcorn} from './worldtree-acorn.js?v=rally393';
 import {CHAIN,planChain,chainAim,chainContact,freeHand,stepReady,seedRange,retreatShot,landingWait} from './worldtree-follow-through.js?v=hold396';
 import {foeInvulnerable} from './worldtree-foe-hurt.js?v=combat201';
+import {bossApproach} from './worldtree-boss-approach.js?v=breath398';
 import {DODGE,dodgeState,dodgeContact,counterReady,confirmCounter} from './worldtree-dodge.js?v=tempo385';
 import {fieldNote,clockNote} from './worldtree-field-notes.js?v=journal367';
 import {restoreExpedition,equipmentLock,wheelBarrier,briars,behindThicket,fireflower,bloom} from './worldtree-expedition.js?v=grove367';
@@ -1108,11 +1109,16 @@ function pursuitTargets(s,face,late=false){
 }
 // At rest the two curls of the dodge icon gather at the planted feet.
 // Leave a small margin for the tick that commits a wind-up into a strike.
-export function dodgeTell(s,step=dodgeState(s)){
- if(!step.enabled||s.motion||s.watch||s.turn||s.clock<s.immuneUntil||!s.foes.length&&!s.pulses.length)return;
- const lead=.325,now=DODGE.window-.06;
- const left=fieldApproach(s,s.p,lead,p=>chainSolid(s,p),p=>projectileBlocked(s,p))-s.clock;
- if(left>=0&&left<=lead)return {now:left<=now,phase:Math.min(1,(lead-left)/(lead-now))};
+export function dodgeTell(s,step=dodgeState(s),frame=1/60){
+ if(!step.enabled||s.motion||s.watch||s.turn)return;
+ frame=Math.min(.1,Math.max(1/144,frame));
+ const boss=s.relicBoss?.hp||s.uros?.hp||s.compositor;
+ const lead=.325,now=DODGE.window-(boss?Math.max(.06,frame):.06);
+ const field=s.clock>=s.immuneUntil&&(s.foes.length||s.pulses.length);
+ if(!boss&&!field||s.clock+lead<s.immuneUntil)return;
+ const left=Math.min(boss?bossApproach(s,SCENES[s.scene],s.p,lead,frame):Infinity,
+  field?fieldApproach(s,s.p,lead,p=>chainSolid(s,p),p=>projectileBlocked(s,p)):Infinity)-s.clock;
+ if(left>=0&&left<=lead&&s.clock+left>=s.immuneUntil)return {now:left<=now+1e-8,phase:Math.min(1,(lead-left)/(lead-now))};
 }
 function chainSolid(s,p){
  return blocked(s,p)||!!doorAt(SCENES[s.scene],p);

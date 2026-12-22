@@ -155,8 +155,11 @@ function impact(s,hero,notify,harm){
  e.rest=i>=0?i:null;phase(s,i>=0?'open':'ground',i>=0?3.1:.62);
  if(i>=0){tag(s,'bookSnag',q,{life:1.3});notify(s,'놋쇠 걸쇠에 표지가 걸렸다. 벌어진 책등 사이로 붉은 끈이 드러났다.',2.4);}
 }
+export const FAN_DURATION=1.45;
+export const pageEdge=(s,u)=>s.archive.clasps===1?5+14*u:19-14*u;
+export const inPageRow=(e,hero)=>hero.y>=PAGE_SWEEP.low&&hero.y<PAGE_SWEEP.high&&Math.abs(hero.y-e.gap)>PAGE_SWEEP.opening;
 export function fanX(s){
- const e=s.compositor,t=clamp((s.clock-e.since)/(e.until-e.since),0,1);return s.archive.clasps===1?5+14*t:19-14*t;
+ const e=s.compositor,t=clamp((s.clock-e.since)/(e.until-e.since),0,1);return pageEdge(s,t);
 }
 export function archiveTime(s,map,hero,notify,harm){
  if(s.ferryTrip&&s.clock>=s.ferryTrip.since+FERRY.time){
@@ -165,7 +168,7 @@ export function archiveTime(s,map,hero,notify,harm){
   s.ferryTrip=null;s.revision++;tag(s,'shelfMoor',{x:11,y:f.to});
  }
  const e=s.compositor;if(!e)return;
- if(e.phase==='fan'&&!e.swept&&hero.y>=PAGE_SWEEP.low&&hero.y<PAGE_SWEEP.high&&Math.abs(hero.y-e.gap)>PAGE_SWEEP.opening){
+ if(e.phase==='fan'&&!e.swept&&inPageRow(e,hero)){
   const edge=fanX(s);
   if(Math.abs(hero.x-edge)<PAGE_SWEEP.reach){
    e.swept=true;
@@ -193,7 +196,7 @@ export function archiveTime(s,map,hero,notify,harm){
    if(e.book&&s.archive.clasps){e.gap=s.archive.clasps===1?9:7;e.swept=false;phase(s,'ruffle',.96);}
    else phase(s,'idle',1.15);
    break;
-  case 'ruffle':phase(s,'fan',1.45);tag(s,'pageFan',e.at);break;
+  case 'ruffle':phase(s,'fan',FAN_DURATION);tag(s,'pageFan',e.at);break;
   case 'fan':phase(s,'idle',.7);break;
  }
 }
