@@ -87,9 +87,22 @@ export function meleeBeat(s){
  return next-s.clock;
 }
 export function cancelMeleeFollow(s){if(s.lastMelee){s.lastMelee.follow=null;s.lastMelee.after=null;}}
+export function rushPartner(e,r,face,time){
+ return r.cause==='bow'&&!r.tied&&r.face===face&&ordinary(e)&&time<e.hurtUntil&&
+  e.hurtAt!=null&&r.touched.get(e.id)===e.hurtAt;
+}
 export function allowsMeleeFollow(s,e,weapon){
  const swing=s.melee;
- if(swing?.weapon!==weapon||!swing.linkTargets?.has(e.id))return false;
+ if(swing?.weapon!==weapon||!swing.linkTargets)return false;
+ if(!swing.linkTargets.has(e.id)){
+  // A thrown body can strike its neighbour *after* the weapon was
+  // raised. The same landing swing may hit that neighbour at ordinary
+  // reach. A guard, a different injury or a later swing cannot inherit it.
+  if(s.dungeons&&swing.pursuit)
+   for(const r of swing.pursuit.values())
+    if(rushPartner(e,r,swing.face,s.clock))return true;
+  return false;
+ }
  if(!swing.pursuit?.has(e.id))return ordinary(e);
  // A floor impact has already spent its own hit. Only its surviving, stunned
  // owner is eligible. A second throw or a different attacker cannot inherit it.

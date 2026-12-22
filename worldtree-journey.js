@@ -13,7 +13,7 @@ import {resumeRelay} from './worldtree-relic-relay.js?v=var330';
 import {packCargo,shearBriar,restoreCargo,cargoAt,cargoSolid,cargoPrompt,cargoHint,resetBox,pushBox,pouch,paired,west,east,mill,millApple} from './worldtree-cargo.js?v=lane336';
 import {restoreOrchard,packOrchard,fruitTrees,shakeTree,eatApple} from './worldtree-orchard.js?v=lane336';
 import {refinements,refined,dashRecovery,staffScale,cloakPace,shroudAmbushTargets} from './worldtree-treasure-growth.js?v=weave339';
-import {beginMeleeSequence,requestMeleeFollow,takeMeleeFollow,cancelMeleeFollow,meleeBeat,paceDuel,meleeReady,repeatReady} from './worldtree-melee-links.js?v=duel390';
+import {beginMeleeSequence,rushPartner,requestMeleeFollow,takeMeleeFollow,cancelMeleeFollow,meleeBeat,paceDuel,meleeReady,repeatReady} from './worldtree-melee-links.js?v=duel390';
 import {queueContext,contextMatches,forgetContext,deferContext} from './worldtree-context-action.js?v=context238';
 import {bendDash} from './worldtree-bow-steer.js?v=weave339';
 import {ropeLootPrompt,useRopeLoot,advanceRopeLoot,cancelRopeLoot} from './worldtree-rope-loot.js?v=gather341';
@@ -1161,7 +1161,11 @@ function pursuitTargets(s,face,late=false){
  const [dx,dy]=DIRECTIONS[face];
  for(const e of s.foes){
   const shove=s.dashTargets.get(e.id);
-  if(!shove||shove!==e.shove||!e.hp||e.phase!=='tumble'&&e.phase!=='stun')continue;
+  if(!shove)continue;
+  // The launcher can drop out on impact just before the tap. Keep the
+  // same short landing window for its actual surviving contact.
+  if(!e.hp&&s.dungeons&&late&&s.clock-e.hurtAt<.20&&s.foes.some(o=>rushPartner(o,shove,face,s.clock)))targets.set(e.id,shove);
+  if(shove!==e.shove||!e.hp||e.phase!=='tumble'&&e.phase!=='stun')continue;
   const adjacent=!late&&shove.end.x===s.p.x+dx&&shove.end.y===s.p.y+dy;
   if(shove.tied?tiedReach(s,shove,face):adjacent||windOpening(s,e,face))targets.set(e.id,shove);
  }

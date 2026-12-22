@@ -51,6 +51,41 @@ test('one landing strike per overlapping body, never a protection bypass on a di
  s.foes.push(other);pass(s,.26);assert.deepEqual(s.foes.map(e=>e.hp),[0,0,2]);
  assert.equal(hits(s).filter(e=>e.linked).length,2);assert.equal(s.purse.drops.size,2);
 });
+function mine(sword=false){
+ const owned=sword?['staff','bow','sword']:['staff','bow'];
+ const s=field({scene:'gallery',p:{x:15,y:8},latches:['practice'],owned,dungeons:{cleared:['bow']}});
+ pass(s,.1);assert.ok(quickBow(s));return s;
+}
+test('one tap before or just after the mine wall impact can finish the struck neighbour, including on long frames',()=>{
+ for(const dt of intervals)for(const sword of [false,true])for(const delay of [.075,.435]){
+  const s=mine(sword),ready=s.dashReady;
+  pass(s,delay,dt);assert.ok(attack(s));pass(s,delay>.4?.2:.4,dt);
+  const [bump,wall,finish]=hits(s);
+  assert.deepEqual(hits(s).map(e=>[e.id,e.cause]),[
+   ['ore-pebble','collision'],['ore-runner','collision'],['ore-pebble',sword?'sword':'staff']
+  ]);
+  assert.ok(bump.t<wall.t&&wall.t<finish.t&&finish.linked);
+  assert.equal(winds(s).length,1);assert.equal(s.dashReady,ready);
+  assert.ok(s.trails.oreChute);assert.equal(s.cleared.has('ore-pebble'),true);
+ }
+});
+test('the mine follow requires the tap, the lane, the exact wound and ordinary physical reach',()=>{
+ for(const mode of ['no tap','turn','protected','other injury','out of reach','reload']){
+  const s=mine(),other=s.foes.find(e=>e.id==='ore-pebble');
+  if(mode==='protected')Object.assign(other,{hurtAt:s.clock,hurtUntil:1});
+  pass(s,.075);
+  if(mode!=='no tap')attack(s);
+  if(mode==='turn')pressDirection(s,'up',1);
+  pass(s,.23);
+  assert.equal(other.hp,mode==='protected'?3:1);
+  if(mode==='other injury')Object.assign(other,{hurtAt:s.clock,hurtUntil:s.clock+.42});
+  if(mode==='out of reach')other.p={x:17,y:8};
+  const end=mode==='reload'?game(progress(s)):s;
+  pass(end,.4);
+  assert.ok(!end.cleared.has('ore-pebble'));
+  assert.equal(hits(end).filter(e=>e.linked).length,0);
+ }
+});
 test('a walking dash request keeps a quick swipe to Attack until the final ground joint',()=>{
  const s=field({scene:'works',p:{x:12,y:8}});
  pressDirection(s,'right',1);pass(s,.03);quickBow(s);attack(s);assert.equal(s.buffer.follow,'staff');

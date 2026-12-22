@@ -65,7 +65,7 @@ export function launchFoe(s,e,face,at,solid,cause,{distance=cause==='weight'?2:4
  // A recoil at point-blank range still has a short, readable impact pose.
  // Recover where the impact left the creature. Its regular navigation can
  // then walk around bodies and obstacles instead of sliding back through them.
- e.shove={from:{...at},end,home:{...end},face,wall,bank,cause,peers,touched:new Set()};
+ e.shove={from:{...at},end,home:{...end},face,wall,bank,cause,peers,touched:new Map()};
  e.phase='tumble';e.since=s.clock;e.until=s.clock+.12+.069*Math.hypot(end.x-at.x,end.y-at.y);
  e.tip=null;e.targets=[];e.connected=true;e.hitAt=s.clock;e.hitFace=face;
  s.events.push({type:'rebound',at:{...at},face,cause,t:s.clock,...(strong?{gust:true}:{}),...(tied?{tied:true}:{})});
@@ -91,7 +91,10 @@ export function advanceShove(s,e,before,loc,hurt,down){
   const from=loc(e,before),to=loc(e,s.clock);
   for(const other of s.foes){
    if(other===e||!other.hp||shove.peers?.has(other.id)||shove.touched.has(other.id)||other.shove||!bodyContact(from,to,loc(other,before),loc(other,s.clock)))continue;
-   shove.touched.add(other.id);hurt(s,other,2,shove.face,'collision');
+   // A protected contact still counts as a physical collision. Only a
+   // real wound belongs to a follow-up from this particular launch.
+   const hp=other.hp;hurt(s,other,2,shove.face,'collision');
+   shove.touched.set(other.id,other.hp<hp?s.clock:null);
    if(!other.hp)down?.(other);
    s.events.push({type:'bodyImpact',at:loc(other,s.clock),face:shove.face,t:s.clock});
   }
