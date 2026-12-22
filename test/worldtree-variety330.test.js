@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {SCENES} from '../worldtree-journey-world.js';
 import {attack,blocked,game,interact,nearby,progress,quickBow,tick,walk} from '../worldtree-journey.js';
 import {cutGrass,grassReward,pickGold,regrowGrass,GRASS_DROP_CHANCE} from '../worldtree-journey-forage.js';
-import {BOW_TIME,energy,mirrorAngles,rayPath,receiver} from '../worldtree-relic-trials.js';
+import {BOW_TIME,energy,mirrorAngles,rayPath,receiver,wisps} from '../worldtree-relic-trials.js';
+import {relicUnder} from '../worldtree-relic-dungeon-art.js';
 
 const owned=['staff','bow','sword','rope','shroud','crown'];
 function play(scene,x,y,extra={}){
@@ -80,6 +81,26 @@ test('only one optical path reaches the receiver and all three mirrors can be tu
   const save=progress(s);assert.deepEqual(progress(game(save)),save);
  }
  assert.ok(s.dungeons.seals.has('crown-east'));
+});
+test('a missed wisp still shines in its own tile after reloading on top of it',t=>{
+ const prior=globalThis.Path2D;
+ globalThis.Path2D=class{};
+ t.after(()=>{if(prior)globalThis.Path2D=prior;else delete globalThis.Path2D;});
+ const points=[],c=new Proxy({globalAlpha:1,translate:(x,y)=>points.push([x,y]),
+  createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??noop});
+ for(const [i,p] of wisps.entries())for(const quiet of [true,false]){
+  const s=game(progress(play('relic-shroud-east',p.x,p.y,{equipped:'shroud',dungeons:{trials:{shroud:7^(1<<i)}}})),{campaign:true});
+  const map=SCENES[s.scene],before=progress(s);
+  const over=relicUnder(c,s,map,quiet,{},s.p);
+  points.length=0;over();
+  const [x,y]=points[0];
+  assert.equal(Math.floor(x/32),p.x);assert.equal(Math.floor(y/32),p.y);
+  assert.ok(x>(p.x+.75)*32,'clear of the centre of the dress');
+  assert.deepEqual(progress(s),before);
+  assert.equal(relicUnder(c,s,map,quiet,{}, {x:p.x+1,y:p.y}),undefined);
+  s.dungeons.trials.shroud=1<<i;
+  assert.equal(relicUnder(c,s,map,quiet,{},s.p),undefined);
+ }
 });
 
 test('a pre-change save north of the timed jump can recharge, cross, and leave',()=>{

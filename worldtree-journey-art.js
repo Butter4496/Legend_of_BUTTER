@@ -632,7 +632,7 @@ export function renderer(canvas,art){
   }
   if(options.exit?.road)vergeJoin(c,options.exit,p,left,top,viewW,viewH,art);
   fruitStand(c,s,art,m,scenery,quiet);
-  relicUnder(c,s,m,quiet,art,p);
+  const peekWisp=relicUnder(c,s,m,quiet,art,p);
   if(m.returnMark)craft(c,art,'trackInlay',(m.returnMark.x+.5)*T,(m.returnMark.y+.73)*T,.92);
   for(const e of m.exits){if(e.trail==='oreChute')continue;const locked=exitLocked(s,e);if(!relicDoor(c,m,e,locked,art)&&!secretDoor(c,s,e,locked,art,treasureAt)&&!sentryDoor(c,s,e,locked)&&!netiDoor(c,s,e,locked,quiet)&&!archiveDoor(c,s,e,locked,quiet,art)&&!passDoor(c,s,art,e,locked)&&!pharmacyDoor(c,s,art,e,locked)&&!yardDoor(c,s,e,locked)&&!cavernDoor(c,s,art,e,locked)&&!foundryDoor(c,s,art,e,locked)&&!trailDoor(c,s,art,e,locked)&&!villageDoor(c,s,art,e)&&!rootDoor(c,s,art,e,locked)&&!courtDoor(c,s,art,e,locked)&&!shroudDoor(c,s,art,e,locked)&&!witchDoor(c,s,art,e,locked)&&!riverDoor(c,s,art,e,locked,quiet))threshold(c,m,e,locked);}
   passUnder(c,s,art,quiet);yardUnder(c,s,quiet);cavernUnder(c,s,art,quiet);trailUnder(c,s,art);witchUnder(c,s,art,quiet);riverUnder(c,s,art,quiet);shroudUnder(c,s,art);courtUnder(c,s);rootUnder(c,s,quiet);
@@ -759,6 +759,7 @@ export function renderer(canvas,art){
    if(s.melee?.face==='down')stack.push({y:p.y+1.42,paint:()=>toolLayer?.()});
   }
   stack.sort((a,b)=>a.y-b.y);for(const actor of stack)actor.paint();
+  peekWisp?.();
   if(!options.hidePlayer&&art.conversation)conversationDetail(c,s,art,props,p,quiet);
   if(s.relicBoss)relicDuelAir(c,s,m.relicDungeon,quiet,art);
   // Keep the actionable dash-finish cue above bodies, without an HP display.

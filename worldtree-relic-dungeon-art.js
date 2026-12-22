@@ -250,6 +250,9 @@ function hallLights(c,s,map,quiet){
  }
  routeLights(c,path.route,s.clock,quiet);
 }
+function shroudWisp(c,x,y){
+ jewel(c,x,y,'#69f3df',9);shine(c,x-1,y-3,3.6,mint);
+}
 function trialArt(c,s,map,quiet,hero){
  const room=map.relicDungeon,id=room.id,done=trialDone(s,id);
  if(room.lanes.length){
@@ -294,13 +297,21 @@ function trialArt(c,s,map,quiet,hero){
    }
    device(c,eye,'shroud',false);
   }
+  let peekWisp;
   for(const [i,q] of wisps.entries()){
    const lit=s.dungeons.trials.shroud&(1<<i);
    jewel(c,16*T+5+i*11,6*T+5,lit?'#69f3df':'#513c59',5);
    if(lit){sealResponse(c,'shroud',...center(q),activationAge(s,q),quiet);continue;}
    const [x,y]=center(q),dy=quiet?0:Math.round(2*Math.sin(s.clock*3+i));
-   jewel(c,x,y+dy,'#69f3df',9);shine(c,x-1,y+dy-3,3.6,mint);
+   // Reaching the tile bare doesn't collect the light. Keep it
+   // visible by the hem without drawing over the face one row below.
+   const h=hero.y-q.y;
+   const peek=unit((.88-Math.abs(hero.x-q.x))/.56)*unit((h+.45)/.45)*unit((1.8-h)/.55);
+   const liftX=x+Math.round(14*peek),liftY=y+dy+Math.round(6*peek);
+   if(peek>0&&h<.4)peekWisp=()=>shroudWisp(c,liftX,liftY);
+   else shroudWisp(c,liftX,liftY);
   }
+  return peekWisp;
  }
  if(id==='crown'){
   const bits=done?3:mirrorAngles(s.dungeons.trials.crown),ray=rayPath(map,bits);
@@ -367,7 +378,7 @@ export function relicUnder(c,s,map,quiet,art,hero=s.p){
   return;
  }
  if(room.trial&&s.dungeons){
-  trialArt(c,s,map,quiet,hero);
+  const peekWisp=trialArt(c,s,map,quiet,hero);
   const e=!s.expedition&&s.events.findLast(e=>e.type==='sealPath');
   if(e){
    if(!sealPaths.has(e)){
@@ -377,7 +388,7 @@ export function relicUnder(c,s,map,quiet,art,hero=s.p){
    c.save();c.globalAlpha=Math.min(1,(e.life-s.clock+e.t)*2);
    routeLights(c,sealPaths.get(e),s.clock-e.t,quiet);c.restore();
   }
-  return;
+  return peekWisp;
  }
  if(dev){
   const lit=relicDeviceCleared(s,room),wire=relicConduit(map);
