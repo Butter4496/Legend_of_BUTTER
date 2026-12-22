@@ -315,6 +315,22 @@ function paperWave(c,s,u,quiet){
  c.restore();
 }
 const clampEcho=age=>Math.max(0,Math.min(.9,age*5,(2.2-age)*2));
+// The binding can break directly beneath Butter. The closing cover
+// stays on the floor behind her while the loose ends fly past her boots.
+function closeBook(c,s,quiet){
+ const e=s.events.findLast(e=>e.type==='bookShut');
+ if(!e)return;
+ const age=s.clock-e.t;if(age<0||age>=1.1)return;
+ const [x,y]=pnt(e.at);
+ const u=age/1.1,dy=quiet?0:Math.sin(Math.min(1,age/.7)*Math.PI)*9;
+ c.save();c.globalAlpha*=unit((1-u)*5);
+ codex(c,x,y-dy,Math.max(0,1-age*2),0,3);
+ if(!quiet)for(const side of [-1,1]){
+  const f=out(u);
+  sheet(c,x+side*(16+f*17),y-7-18*Math.sin(Math.PI*u),side*4*u,'#f2dbb1');
+ }
+ c.restore();
+}
 export function archiveUnder(c,s,quiet,map){
  const t=quiet?0:s.clock;
  const lane=pageLane(s);
@@ -370,7 +386,7 @@ export function archiveUnder(c,s,quiet,map){
   const cord=[[ring.x,ring.y],[ring.x,ring.y+.8],[door.x+.4,door.y-.65]].map(a=>px(...a));
   stroke(c,cord,ink,4);stroke(c,cord,s.archive.stair?'#cba58b':'#9b7d73',1.5);
   for(const [i,q] of CLASPS.entries()){const [x,y]=pnt(q);die(c,x,y,!!(s.archive.clasps&(1<<i)),true);}
-  if(s.archive.clasps===3){const [x,y]=px(12,6);for(let i=0;i<5;i++)sheet(c,x-25+i*12,y+(i%2?5:-2),i%3,'#d7c8ab');}
+  if(s.archive.clasps===3){closeBook(c,s,quiet);const [x,y]=px(12,6);for(let i=0;i<5;i++)sheet(c,x-25+i*12,y+(i%2?5:-2),i%3,'#d7c8ab');}
  }
  const e=s.compositor;
  if(e){
@@ -490,19 +506,12 @@ export function archiveEffects(c,s,quiet){
   else if(e.type==='shelfUnroll')lockClick(c,x,y-9,age-STAIR_UNROLL_SECONDS,quiet);
   else if(e.type==='bookSnag'||e.type==='unspool')lockClick(c,x,y+8,age,quiet,true,e.type==='unspool'?17:23);
   else if(e.type==='cutBinding'&&age<.32){
-   const u=age/.32,dx=quiet?6:out(u)*11;
+   const u=age/.32,answer=s.dodge?.answer;
+   const underfoot=answer?.t===e.t&&answer.at.x===e.at.x&&answer.at.y===e.at.y;
+   const dx=underfoot?(quiet?16:9+out(u)*13):quiet?6:out(u)*11;
    c.save();c.globalAlpha*=unit((1-u)*2);
    for(const d of [-1,1])flick(c,x+dx*d,y+2,-4*d,-10,2.58,rose[1],rose[0],.78);
-   glint(c,x,y-4,4*(1-u),honey);c.restore();
-  }else if(e.type==='bookShut'&&age<1.1){
-   const u=age/1.1,dy=quiet?0:Math.sin(Math.min(1,age/.7)*Math.PI)*9;
-   c.save();c.globalAlpha*=unit((1-u)*5);
-   codex(c,x,y-dy,Math.max(0,1-age*2),0,3);
-   if(!quiet)for(const side of [-1,1]){
-    const f=out(u);
-    sheet(c,x+side*(16+f*17),y-7-18*Math.sin(Math.PI*u),side*4*u,'#f2dbb1');
-   }
-   c.restore();
+   glint(c,x,y+(underfoot?6:-4),4*(1-u),honey);c.restore();
   }
  }
 }

@@ -3,7 +3,7 @@ import {canInterrupt,canWindBat,canBat,markReturnTap,prepareBat,batAcorn,answerP
 import {CHAIN,planChain,chainAim,chainContact,freeHand,stepReady,seedRange,retreatShot,landingWait} from './worldtree-follow-through.js?v=hold396';
 import {foeInvulnerable} from './worldtree-foe-hurt.js?v=combat201';
 import {bossApproach} from './worldtree-boss-approach.js?v=breath398';
-import {DODGE,dodgeState,dodgeContact,counterReady,confirmCounter} from './worldtree-dodge.js?v=tempo385';
+import {DODGE,dodgeState,dodgeContact,counterReady,pendingCounter,confirmCounter} from './worldtree-dodge.js?v=tempo385';
 import {fieldNote,clockNote} from './worldtree-field-notes.js?v=journal367';
 import {restoreExpedition,equipmentLock,wheelBarrier,briars,behindThicket,fireflower,bloom} from './worldtree-expedition.js?v=grove367';
 import {readPair,swapTarget,rememberMember} from './worldtree-quick-pair.js?v=swap391';
@@ -1513,6 +1513,16 @@ function beginFollow(s,follow){
  s.melee.continued=continued;
  if(follow.next)s.lastMelee.follow=follow.next;
 }
+function cutAtBlade(s,at){
+ const book=s.compositor;
+ // A timely sidestep in place lands on top of the open binding. Only
+ // the riposte to this exact impact can cut at the hilt as well as ahead.
+ const answer=book?.book&&book.phase==='open'&&pendingCounter(s)&&s.dodge.hit===book.since;
+ const planted=answer&&!s.motion&&same(s.p,book.at);
+ if(!cutArchive(s,planted?book.at:at,cue))return false;
+ if(answer){rewardCounter(s);confirmCounter(s,book.at);}
+ return true;
+}
 function swordContact(s,face){
  const at=shift(s.p,...DIRECTIONS[face]);event(s,'swing',{at,face,wide:refined(s,'sword'),life:STAFF.duration});
  if(shearBriar(s,at,cue)||relicAction(s,SCENES[s.scene],'sword',face,cue)||secretSealUse(s,'sword',SCENES[s.scene],cue)||pushSecretBlock(s,face,SCENES[s.scene],cue)||pushSecretPrism(s,face,cue))return;
@@ -1534,7 +1544,7 @@ function swordContact(s,face){
  if(rollCrag(s,cue))return;
  if(breakBarrier(s,at,'sword',face)){cue(s,barriers[s.scene].opened);return;}
  if(s.scene==='highpass'&&same(at,SCREE)&&openScree(s,'sword')){cue(s,'검으로 돌허리를 밀었다. 흰 금을 따라 바위가 갈라지며 옛 발자국이 드러난다.');return;}
- if(!cutArchive(s,at,cue)&&!strikeArchive(s,position(s),face,p=>blocked(s,p),'sword')&&!pushPrism(s,cue)&&!pushStone(s,cue)&&!tipShelf(s,cue)&&!leverRoot(s,cue)&&(s.dungeons||!cutGrass(s,SCENES[s.scene],cue))&&!strikeUros(s,2,at,cue,'sword')&&!refined(s,'sword'))swordStrike(s,at,s.dungeons?face:s.face,p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p));
+ if(!cutAtBlade(s,at)&&!strikeArchive(s,position(s),face,p=>blocked(s,p),'sword')&&!pushPrism(s,cue)&&!pushStone(s,cue)&&!tipShelf(s,cue)&&!leverRoot(s,cue)&&(s.dungeons||!cutGrass(s,SCENES[s.scene],cue))&&!strikeUros(s,2,at,cue,'sword')&&!refined(s,'sword'))swordStrike(s,at,s.dungeons?face:s.face,p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p));
 }
 export function lightAim(s,mark=s.gleam,face=s.face){
  return lightTarget(s,mark,position(s),face,p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p),foePosition);
