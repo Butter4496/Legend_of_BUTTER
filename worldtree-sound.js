@@ -73,6 +73,20 @@ export function foeSound(kind){
   if(pitch)tone(pitch,pitch*.53,.067,.085,kind===7||kind===10?'triangle':'sine');
  }
 }
+// Keep the regular sword and acorn transients. The response is a quiet
+// second voice, shaped around the sound of the material.
+export function spiritSound(action){
+ if(!canPlay())return;
+ if(action==='heal'){
+  tone(620,988,.056,.14,'sine',.035);tone(988,1319,.047,.21,'sine',.14);
+ }else if(action==='burn'){
+  brush(3200,620,.075,.15);tone(148,86,.055,.09,'triangle');
+ }else if(action==='block'){
+  brush(1630,375,.14,.105);tone(305,107,.112,.16,'triangle');tone(852,790,.04,.23,'sine',.022);
+ }else if(action==='guard'){
+  tone(392,392,.053,.074,'triangle',.026);tone(587,587,.052,.14,'sine',.072);
+ }
+}
 export function chainSound(beat){
  if(!canPlay())return;
  // A low wooden tap and a rising fifth. The second note resolves on

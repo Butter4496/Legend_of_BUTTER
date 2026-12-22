@@ -174,13 +174,12 @@ function waiting(c,s,r,hero,quiet,look,evade){
  if(crisp)glint(c,x-7.5,y-7,5.4,honey,-.14);
  c.restore();
 }
-export function acornAir(c,s,p,quiet,marks,look=0,drill=false){
+export function acornAir(c,s,p,quiet,marks,look=0,holdOff=false){
  const r=s.acorn;
  if(r?.scene===s.scene){
   if(r.flight)outbound(c,r.flight,s.clock,r.beat,quiet,r.crisp,look);
   else{
-   const evade=drill&&r.beat===1;
-   if(!evade&&r.target&&canBat(s)){
+   if(!holdOff&&r.target&&canBat(s)){
     const body=marks.find(m=>m.e.id===r.target);
     if(body){
      const [x,y]=point(body.where);
@@ -188,7 +187,7 @@ export function acornAir(c,s,p,quiet,marks,look=0,drill=false){
      leaf(c,x+5,y+14,-1.82,.77,colors[r.beat]);
     }
    }
-   waiting(c,s,r,p,quiet,look,evade);
+   waiting(c,s,r,p,quiet,look,holdOff);
   }
  }
  for(const ev of s.events){

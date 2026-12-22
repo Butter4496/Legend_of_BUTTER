@@ -83,3 +83,79 @@
  #cast .castStory{overflow-wrap:anywhere;word-break:normal}
  #book #castMemory{line-height:1.32}
 }
+
+/* The ribbon sits outside the scroll strip. Only known elementals appear. */
+#cast [data-spirit=naia]{--ink:#315f72;--wash:#bef0e5;--trim:#75b7b9}
+#cast [data-spirit=gabia]{--ink:#695334;--wash:#f7d99b;--trim:#d19d5e}
+#cast [data-spirit=ifrit]{--ink:#943e3e;--wash:#ffc1a0;--trim:#e18365}
+#book #cast .castRow>#cheerOpen,#book #cheerBack{
+ color:var(--ink);font:16px/1.1 pop,sans-serif;display:flex;align-items:center;justify-content:center;
+ gap:6px;background:linear-gradient(#fff8dc,var(--wash));padding:0 10px;flex:0 0 auto;
+ border:1px solid var(--trim,#ca9159);border-radius:15px 7px;min-height:44px;white-space:nowrap
+}
+#cheerOpen::before,#cheerList [aria-pressed=true] strong::after{
+ content:"";display:inline-block;width:10px;height:10px;background:var(--trim,#db8753);
+ border:1px solid var(--ink);transform:rotate(45deg);box-shadow:inset 2px 2px #fff3d2;border-radius:6px 2px
+}
+#book #castNames button[data-cheering]{box-shadow:0 0 0 2px #eca951,inset 0 0 0 3px #fff2aa}
+#book #castNames button[data-cheering][aria-pressed=true]{box-shadow:0 0 0 2px var(--ink),inset 0 0 0 4px #eda654}
+#cast .cheerHead{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:3px 0 9px}
+#book #cheerBack{--wash:#f4debb;--ink:#744d3a;flex:none}
+#cheerStatus{font:16px/1.3 pop,sans-serif;color:var(--page-ink);word-break:keep-all;text-wrap:balance;text-align:right}
+#cheerList{display:grid;gap:9px}
+#book #cheerList button{
+ display:grid;grid-template-columns:auto 1fr;gap:5px 13px;align-items:center;
+ border:1px solid #cfb88e;border-radius:17px 10px 17px 10px;background:linear-gradient(105deg,#fffdf0,#fff3d9);
+ padding:10px 15px;box-shadow:0 2px #d5af7c54;text-align:left;color:var(--page-ink);
+ font:15px/1.36 pop,sans-serif;word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty
+}
+#book #cheerList button:focus-visible,#book #cheerOpen:focus-visible{outline:2px dashed var(--ink);outline-offset:2px}
+#book #cheerList button[aria-pressed=true]{background:linear-gradient(105deg,#fff7e8,var(--wash));border-color:var(--ink);box-shadow:inset 0 0 0 2px #fffdeb,0 2px var(--trim)}
+#cheerList .cheerFace{display:grid;place-items:center;grid-row:1/3;width:62px;aspect-ratio:1;overflow:hidden;border-radius:50%;
+ background:radial-gradient(ellipse at 40% 38%,#fffaee,var(--wash) 67%,#fff2cf 68%);box-shadow:0 0 0 1px var(--trim)}
+#cheerList strong{font:19px/1.2 pop,sans-serif;color:var(--ink);display:flex;align-items:center;gap:9px}
+#cheerList strong span{font-size:13px;border-left:1px solid var(--trim);padding-left:9px}
+#cheerList [aria-pressed=true] strong::after{margin-left:auto;flex:none}
+#book #cheers p{font:14px/1.5 pop,sans-serif;word-break:keep-all;color:#755149;text-wrap:pretty;margin:11px 1px 2px}
+@container(max-width:365px){
+ #book #cheerList button{font-size:14px;gap:4px 9px;padding:9px}
+ #cheerList .cheerFace{width:49px}
+ #cheerList strong{font-size:17px;gap:6px}
+ #cheerList strong span{font-size:12px;padding-left:6px}
+ #cheerStatus{font-size:14px}
+ #book #cheers p{font-size:13px;line-height:1.35;margin-top:7px}
+ #cheerList{gap:7px}
+ #book #cast .castRow>#cheerOpen{font-size:14px;gap:4px;padding-inline:6px}
+}
+@media(max-height:540px){
+ #cast .cheerHead{margin:0 0 5px}
+ #book #cheers p{margin:6px 1px 0;font-size:13px;line-height:1.25}
+ @container(min-width:405px){
+  #cheerList{grid-auto-columns:1fr;grid-auto-flow:column;gap:7px}
+  #book #cheerList button{position:relative;grid-template-columns:auto 1fr;align-items:center;
+    align-content:start;font-size:13px;line-height:1.26;gap:6px 8px;padding:7px 8px}
+  #cheerList .cheerFace{grid-row:1;width:41px}
+  #cheerList strong{display:block;font-size:16px}
+  #cheerList strong span{display:block;border:0;padding:1px 0 0;font-size:12px}
+  #cheerList button>span:last-child{grid-column:1/-1}
+  #cheerList [aria-pressed=true] strong::after{position:absolute;right:7px;top:7px;width:7px;height:7px}
+ }
+}
+
+/* A transient response below START never steals a field touch. */
+#spiritNote{
+ position:absolute;z-index:3;top:calc(var(--top) + 56px);right:var(--right);pointer-events:none;
+ display:flex;align-items:center;gap:5px;padding:2px 7px 2px 3px;
+ border:1px solid #82634e;border-radius:20px 12px 12px 20px;background:#fff1ce;
+ color:#664832;font:13px/1.1 pop,sans-serif;box-shadow:0 2px #35223932;white-space:nowrap
+}
+#spiritNote[data-spirit=naia]{background:#dcfff0;color:#285c69;border-color:#4e807e}
+#spiritNote[data-spirit=ifrit]{background:#ffddc4;color:#8a3d3b;border-color:#a85b4b}
+#spiritFace{width:25px;height:25px;border-radius:50%;box-shadow:0 0 0 1px #72524054}
+main[aria-busy=true] #spiritNote{visibility:hidden}
+@media(max-height:345px){#spiritNote{top:calc(var(--top) + 54px);font-size:12px}#spiritFace{width:22px;height:22px}}
+#book [aria-controls=cast][data-help]::after{content:" · 응원";font-size:.86em}
+@media (max-width:515px){
+ #book [aria-controls=cast][data-help]::after{content:"";display:inline-block;width:6px;height:6px;
+  border-radius:3px 1px;transform:rotate(45deg);background:#eea250;border:1px solid #955342;vertical-align:super}
+}

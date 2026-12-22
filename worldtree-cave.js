@@ -137,7 +137,8 @@ export function rockConversation(s,obj,notify){
  }
  if(obj.kind!=='gabia')return false;
  s.earth.met=true;s.revision++;
- notify(s,s.owned.includes('sword')?'가비아　“[검이 뜨거워? 여기에 내려놔. 돌은 뜨거워도 괜찮아.]”':'가비아　“[이프리트는 안쪽에 있어. 돌판에 올라서 봐. 멈출 자리에 조약돌을 놓아 줄게.]”',5.2);
+ if(s.spirit==='gabia')notify(s,'가비아　“[그 돌멩이, 겁이 많은데… 버터 앞에선 용감해지나 봐.]”',5.2);
+ else notify(s,s.owned.includes('sword')?'가비아　“[검이 뜨거워? 여기에 내려놔. 돌은 뜨거워도 괜찮아.]”':'가비아　“[이프리트는 안쪽에 있어. 돌판에 올라서 봐. 멈출 자리에 조약돌을 놓아 줄게.]”',5.2);
  return true;
 }
 export function caveLead(s){

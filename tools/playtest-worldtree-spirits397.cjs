@@ -1,0 +1,124 @@
+// Disposable browser profiles. Practice and the same real marsh encounter
+// must reach the same effects without sharing their health or rewards.
+const assert=require('node:assert/strict');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const home=require('../test/fixtures/worldtree-home390.json');
+const {check}=require('./playtest-worldtree-g385.cjs');
+const {fromBackpack}=require('./playtest-worldtree-rally393.cjs');
+
+const ids=['ifrit','naia','gabia'];
+const results={ifrit:'피해 +1',naia:'체력 +1',gabia:'막았다!'};
+const tab='[aria-controls="cast"]';
+const sample={...home,earth:{met:true},scene:'reedgate',p:{x:4,y:11},face:'right',hp:6,equipped:'sword'};
+
+async function practice(browser,device){
+ await fromBackpack(browser,device,async({page,read,mobile,pad,action,board,pass,wait,tap,snapshot,url})=>{
+  const cdp=mobile&&await page.context().newCDPSession(page);
+  async function hold(down){
+   if(pad)return page.evaluate(v=>{navigator.getGamepads()[0].buttons[0].pressed=v;},down);
+   if(!mobile)return down?page.keyboard.down('z'):page.keyboard.up('z');
+   const r=await action.boundingBox();
+   assert.ok(r&&r.height>=44&&r.width>=44);
+   await cdp.send('Input.dispatchTouchEvent',{type:down?'touchStart':'touchEnd',
+    touchPoints:down?[{x:r.x+r.width/2,y:r.y+r.height/2,id:1}]:[]});
+  }
+  await tap('[data-lesson=chain-help-ifrit]');await wait();
+  for(const id of ids){
+   assert.equal(await board.getAttribute('data-link'),'chain-help-'+id);
+   assert.equal(await board.getAttribute('data-started'),'false');
+   assert.equal(await page.locator('#hp').getAttribute('aria-valuenow'),'6');
+   await hold(true);await pass(1160);
+   if(id==='gabia'){
+    assert.equal(await board.locator('#linkName').innerText(),'이제 손 떼기');
+    await pass(2120);
+    assert.equal(await board.locator('#linkName').innerText(),'이제 손 떼기');
+    await hold(false);await pass(375);
+    assert.equal(await action.getAttribute('data-volley'),'');
+    assert.equal(await board.locator('#linkName').innerText(),'돌진을 기다려');
+    await pass(3560);
+   }else{
+    await pass(1690);await hold(false);
+   }
+   assert.equal(await board.getAttribute('data-won'),'true');
+   assert.equal(await board.getAttribute('data-settled'),'true');
+   assert.equal(await page.locator('#hp').getAttribute('aria-valuenow'),id==='naia'?'7':'6');
+   assert.equal(await page.locator('#spiritResult').textContent(),results[id]);
+   assert.deepEqual(await read(),snapshot);
+   if(id!=='gabia'){await tap('#linkNext');await wait();}
+  }
+  await tap('#linkBack');await wait();
+  assert.equal(page.url(),url);assert.ok(await board.isHidden());
+  assert.deepEqual(await read(),snapshot);
+ },{save:{...sample,spirit:'naia'},tool:'sword'});
+}
+
+async function select(browser,device){
+ await check(browser,device,sample,async({page,read})=>{
+  const tap=async selector=>{
+   const el=page.locator(selector);await el.scrollIntoViewIfNeeded();
+   if(device==='short'||device==='phone')await el.tap();else await el.click();
+   await page.clock.fastForward(40);
+  };
+  const choose=id=>tap('#cheerList [data-spirit='+id+']');
+  const origin=await read();
+  await tap('#journal');await tap(tab);await tap('#cheerOpen');
+  assert.equal(await page.locator('#cheerList button').count(),3);
+  for(const id of [...ids,'gabia','ifrit']){
+   const before=await read();
+   if(device==='keyboard'){
+    await page.locator('#cheerList [data-spirit='+id+']').focus();
+    await page.keyboard.press('Enter');
+   }else await choose(id);
+   const expected={...origin};
+   if(id!==before.spirit)expected.spirit=id;
+   assert.deepEqual(await read(),expected);
+   assert.equal(await page.locator('#cheerList [aria-pressed=true]').count(),expected.spirit?1:0);
+   for(const el of await page.locator('#cheerList button').all()){
+    const box=await el.boundingBox();
+    assert.ok(box.width>=44&&box.height>=44&&box.y>=0&&box.y+box.height<=page.viewportSize().height);
+   }
+  }
+  await tap('#cheerBack');assert.equal(await page.locator('#castName').innerText(),'이프리트');
+  await page.reload();await page.locator('main[aria-busy=false]').waitFor({state:'attached'});
+  await page.clock.fastForward(80);
+  assert.deepEqual(await read(),{...origin,spirit:'ifrit'});
+  await tap('#journal');await tap(tab);await tap('#cheerOpen');
+  assert.equal(await page.locator('#cheerList [aria-pressed=true]').getAttribute('data-spirit'),'ifrit');
+ });
+}
+async function real(browser,device,id,checkpoint){
+ const save={...(checkpoint??sample),scene:sample.scene,p:sample.p,face:sample.face,hp:6,equipped:'sword',spirit:id};
+ await check(browser,device,save,async({page,read,press,until})=>{
+  const atStart=await read();
+  assert.equal(atStart.spirit,id);assert.ok(atStart.earth.met);
+  await press(0,'attack');
+  if(id==='gabia')await press(540,'attack','End');
+  await until(845);
+  const note=page.locator('#spiritNote');
+  if(id==='naia')assert.ok(await note.isHidden());
+  else assert.equal(await note.innerText(),id==='gabia'?'방패':results[id]);
+  if(id!=='gabia')await press(1875,'attack','End');
+  await until(id==='gabia'?4090:2040);
+  if(id!=='ifrit')assert.equal(await note.innerText(),results[id]);
+  await until(id==='gabia'?5150:3250);
+  assert.ok(await note.isHidden());
+  const end=await read();
+  assert.equal(end.hp,id==='naia'?7:6);
+  assert.equal(end.purse.gold-atStart.purse.gold,id==='gabia'?1:3);
+  assert.deepEqual(end.patrolDown.filter(x=>!atStart.patrolDown.includes(x)),id==='gabia'?['alder-drop']:['alder-drop','alder-axe']);
+  assert.ok(!('stoneWard' in end));assert.equal(end.spirit,id);
+  await page.reload();await page.locator('main[aria-busy=false]').waitFor({state:'attached'});
+  await page.clock.fastForward(80);assert.deepEqual(await read(),end);
+ });
+}
+(async()=>{
+ const checkpoints=process.argv[3]&&Object.fromEntries(JSON.parse(require('node:fs').readFileSync(process.argv[3],'utf8')));
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});
+ try{
+  for(const device of (process.env.G397_DEVICES||'short,keyboard,phone,pad').split(',')){
+   await select(browser,device);await practice(browser,device);
+   for(const id of ids)await real(browser,device,id,checkpoints?.reed);
+   console.log(device,'choose, release, reload, practice, three live encounters, rewards and resume');
+  }
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

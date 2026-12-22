@@ -22,6 +22,7 @@ import {secretFloor,secretDoor,secretProp,secretUnder,secretActors,secretOver} f
 import {stallGoods,shelterWeather} from './worldtree-return-art.js?v=bloom337';
 import {ropeLootPosition} from './worldtree-rope-loot.js?v=gather341';
 import {petalRush} from './worldtree-rally-flower.js?v=cup394';
+import {spiritEffects} from './worldtree-spirit-art.js?v=spirits397';
 import {acornAir,homeRun} from './worldtree-acorn-art.js?v=rally393';
 import {linkTrial} from './worldtree-link-practice.js?v=links391';
 import {practiceView} from './worldtree-practice-view.js?v=chain395';
@@ -722,7 +723,11 @@ export function renderer(canvas,art){
   if(s.aimFace)sightLine(c,slingSight(s,s.aimFace));
   lighting(c,s,m,p,quiet);
   if(!options.hidePlayer&&art.chainCue)chainMark(c,s,p,art.chainCue,foeMarks,quiet);
-  if(!options.hidePlayer)acornAir(c,s,p,quiet,foeMarks,art.rallyLook,trial==='link-parry-cross');
+  if(!options.hidePlayer){
+   const holdOff=trial==='link-parry-cross'&&s.acorn?.beat===1||trial==='link-chain-help-gabia'&&s.stoneWard;
+   acornAir(c,s,p,quiet,foeMarks,art.rallyLook,holdOff);
+  }
+  if(!options.hidePlayer&&s.spirit)spiritEffects(c,s,p,quiet);
   if(avoided&&!options.hidePlayer)dodgeSlip(c,avoided,s.clock-avoided.t,p,quiet,{tile,offsetX,offsetY,frame:frameSpace});
   c.setTransform(1,0,0,1,0,0);
   if(s.clock<s.recoveryUntil){

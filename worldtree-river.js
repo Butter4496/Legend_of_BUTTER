@@ -120,7 +120,9 @@ export function visitSpirit(s,who,receive,notify){
   const first=!s.water.spring;
   if(first||!s.owned.includes('sword'))partMist(s);
   if(first)notify(s,'나이아　“두 손 모아 봐. 한 모금은 버터 거, 나머지는 안개 걷을 거야! 이프리트는 저 바위굴의 가비아한테 물어봐.” 체력이 찼다.');
+  else if(s.spirit==='naia')notify(s,'나이아　“내가 보낸 물방울 마셔 봤어? 헤헤, 버터 거는 살짝 달게 해 봤어.” 체력이 찼다.');
   else notify(s,s.owned.includes('sword')?'나이아　“검까지 데워 왔네? 발부터 담가 봐. 간질간질하지?” 시원한 호숫물로 체력을 회복했다.':'나이아　“물방울 따라가 봐. 가비아가 있는 바위굴까지 통통, 통!” 시원한 호숫물로 체력을 회복했다.');
  }else if(!s.owned.includes('sword'))receive(s,'sword');
+ else if(s.spirit==='ifrit')notify(s,'이프리트　“도토리 굽는 냄새 좋지? 어이, 그거 쏠 거잖아! 먹지 마!”');
  else notify(s,'이프리트　“어이, 검끝에 아직 불씨가 살아 있네! 한 판 더… 어어, 머리카락 탄다!”');
 }

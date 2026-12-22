@@ -4,6 +4,7 @@ import {delivered} from './worldtree-relief.js?v=dungeons293';
 import {activeProp} from './worldtree-journey.js?v=shed342';
 import {speakerCell,paintSpeaker} from './worldtree-speaker-portrait.js?v=cast382';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
+import {spirits,metSpirit,chooseSpirit,wardUp} from './worldtree-spirits.js?v=spirits397';
 
 // Memories are local writing for this adventure, never dialogue or skills
 // imported from the database. Revisiting the page reads the current world.
@@ -33,11 +34,11 @@ export function castEntry(s,id,hold=true){
   s.court.inside?'오후인데도 어두워서 간식이 잘 안 보인단다. 에르핀은 빛도 간식처럼 나눠 먹고 싶은 모양이다.':
   '빈손으로 갔더니 내 뒤를 빼꼼 내다봤다. 다음엔 볼에 생크림을 묻히고 가 봐야지.';
  case 'neti':return '내가 움직일 때마다 커다란 꼬리가 장비 앞을 막는다. 다리에 힘을 주고 달려들 때 선로도 같이 울린다.';
- case 'naia':return s.water.spring?'한 모금 마셨더니 기운이 다 돌아왔다. 남은 물은 꼬리에 튀었다. 일부러 그런 것 같은데…':
+ case 'naia':return s.spirit==='naia'?'도토리로 마지막 한 방을 맞히면 샘물이 내 쪽으로 톡 튄다. 이번엔 입을 벌리고 기다려 봤다. 달다!':s.water.spring?'한 모금 마셨더니 기운이 다 돌아왔다. 남은 물은 꼬리에 튀었다. 일부러 그런 것 같은데…':
   '물안개 사이에서 손을 흔든다. 물이 한 방울씩 손바닥으로 모이는데, 마셔도 괜찮을까?';
- case 'gabia':return s.earth.met?'돌판 위에서 몸을 돌릴 때마다 작은 돌탑도 자리를 옮긴다. 쭉 미끄러져도 꼭 거기서 멈춘다.':
+ case 'gabia':return s.spirit==='gabia'?'돌멩이가 내 뒤를 졸졸 따라오더니, 머리보다 큰 도끼를 대신 맞았다. 고맙다고 할 틈도 없이 또르르 굴러갔다.':s.earth.met?'돌판 위에서 몸을 돌릴 때마다 작은 돌탑도 자리를 옮긴다. 쭉 미끄러져도 꼭 거기서 멈춘다.':
   '모래밭 한가운데 작은 돌을 가만히 쌓고 있다. 어디에 놓을지 가비아한테 물어봐야겠다.';
- case 'ifrit':return duel('sword')?'가까이 오자 검끝에 붙은 불이 확 번졌다. 불길을 다 쏟고 나면 커다란 검을 한참 들어 올린다.':
+ case 'ifrit':return s.spirit==='ifrit'?'내가 도토리를 날리면 이프리트가 끝에 불을 붙여 준다. 돌아올 때마다 고소한 냄새가 난다. 하나쯤은 먹어도 될까?':duel('sword')?'가까이 오자 검끝에 붙은 불이 확 번졌다. 불길을 다 쏟고 나면 커다란 검을 한참 들어 올린다.':
   '검을 자랑하려고 바짝 다가왔다. 손등이 따끈따끈하다. 조금만 더 오면 내 귀도 구워지겠는데?';
  case 'posher':return s.relief.flask?s.relief.flask==='full'?'약병에 라즈베리 냄새가 밴다. 쓰러질 때 한 번, 체력 두 칸을 돌려 준다.':'남은 건 빈 병뿐. 약방 증류기에서 한 번 더 채워 준다고 했지.':
   s.witch.medicine?'수레에서 달그락 소리가 날 때마다 포셔가 약병을 다시 센다. 뒤에서 밀어 주면 덜 흔들릴까?':
@@ -88,6 +89,7 @@ export function castRoster(s,practice=false){
   if(s.court.met||s.court.inside)seen.add('erpin');
   if(s.water.spring)seen.add('naia');
   if(s.earth.met)seen.add('gabia');
+  if(metSpirit(s,'ifrit'))seen.add('ifrit');
   if(s.witch.medicine||s.relief.at>=0)seen.add('posher');
   if(s.veil.stitches||s.veil.hemmed)for(const id of tailors)seen.add(id);
   for(const key of s.dungeons?.cleared??[])if(duelCast[key])seen.add(duelCast[key]);
@@ -113,8 +115,10 @@ function drawFace(canvas,id,s,art){
  const cell=speakerCell(id,{...s,clock:.45},view,'menu');
  return paintSpeaker(canvas,cell);
 }
-export function castBook($,art){
+export function castBook($,art,onChange){
  const row=$('castNames'),page=$('cast');
+ const open=$('cheerOpen'),sheet=$('cheers'),cards=$('cheerList');
+ const spiritIds=Object.keys(spirits);
  let active,ids,run,hold;
  const face=(el,id)=>{
   const canvas=document.createElement('canvas');canvas.width=canvas.height=144;
@@ -128,6 +132,47 @@ export function castBook($,art){
   if(art[key])paint();
   else art.ensurePortrait(key).then(ok=>{if(ok)paint();});
  };
+ function markCompanion(){
+  const id=run.spirit;
+  for(const b of row.children)b.toggleAttribute('data-cheering',b.dataset.actor===id);
+  open.textContent=id?spirits[id].name:'응원';
+  open.dataset.spirit=id??'';
+  open.setAttribute('aria-label',id?spirits[id].name+' 응원 중 · 정령 바꾸기':'정령에게 응원 부탁하기');
+  $('cheerStatus').textContent=id?spirits[id].name+' 응원 중 · 다시 누르면 해제':'한 명에게 응원을 부탁해요';
+  for(const b of cards.children)b.setAttribute('aria-pressed',String(id===b.dataset.spirit));
+ }
+ function flip(show){
+  $('castRow').hidden=$('castPaper').hidden=show;
+  sheet.hidden=!show;
+  page.scrollTop=0;
+ }
+ open.onclick=()=>{
+  if(open.hidden||page.hidden)return;
+  flip(true);
+  const target=cards.querySelector('[aria-pressed=true]')??cards.querySelector('[data-spirit="'+active+'"]');
+  (target??cards.firstElementChild)?.focus({preventScroll:true});
+ };
+ $('cheerBack').onclick=()=>{
+  flip(false);select(run.spirit??active);open.focus({preventScroll:true});
+ };
+ function helpers(practice){
+  const ids=practice?[]:spiritIds.filter(id=>metSpirit(run,id));
+  open.hidden=!ids.length;
+  cards.replaceChildren(...ids.map(id=>{
+   const b=document.createElement('button'),icon=document.createElement('span');
+   const label=document.createElement('strong'),skill=document.createElement('span'),effect=document.createElement('span');
+   b.dataset.spirit=id;icon.className='cheerFace';icon.setAttribute('aria-hidden','true');
+   label.textContent=name(id);skill.textContent=spirits[id].skill;effect.textContent=spirits[id].effect;
+   label.append(skill);b.append(icon,label,effect);
+   b.onclick=()=>{
+    if(sheet.hidden||page.hidden||!b.isConnected||!chooseSpirit(run,run.spirit===id?null:id))return;
+    markCompanion();onChange(run.spirit);
+   };
+   return b;
+  }));
+  for(const b of cards.children)face(b.firstChild,b.dataset.spirit);
+  markCompanion();
+ }
  function select(id,focus=false){
   active=id;
   const a=apostles[id];
@@ -151,16 +196,50 @@ export function castBook($,art){
  }
  function turn(delta,focus=true){
   if(page.hidden||!ids?.length)return false;
+  if(!sheet.hidden){
+   const buttons=[...cards.children],i=buttons.indexOf(document.activeElement);
+   buttons[i<0?0:(i+delta+buttons.length)%buttons.length]?.focus();return true;
+  }
   select(ids[(ids.indexOf(active)+delta+ids.length)%ids.length],focus);return true;
  }
  $('castPrev').onclick=()=>turn(-1,false);
  $('castNext').onclick=()=>turn(1,false);
+ cards.onkeydown=e=>{
+  if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+  e.stopPropagation();e.preventDefault();turn(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1);
+ };
  row.onkeydown=e=>{
   const n={ArrowLeft:-1,ArrowRight:1,Home:0,End:0}[e.key];if(n==null)return;
   e.stopPropagation();e.preventDefault();
   if(n)turn(n);else select(e.key==='Home'?ids[0]:ids.at(-1),true);
  };
- return {turn,show(s,canHold,practice){
+ const note=$('spiritNote'),portrait=$('spiritFace');
+ const result={burn:'피해 +1',heal:'체력 +1',guard:'방패',block:'막았다!'};
+ let shown='';
+ function field(s){
+  if(!s.spirit&&!shown)return;
+  const event=s.spirit&&s.events.findLast(e=>e.type==='spirit'&&e.scene===s.scene&&e.id===s.spirit);
+  const action=wardUp(s)?'guard':event?.action==='guard'?'':event?.action??'';
+  if(shown===action)return;
+  shown=action;note.hidden=!shown;
+  if(!shown)return;
+  const id=s.spirit;
+  note.dataset.spirit=id;
+  note.setAttribute('aria-label',name(id)+' · '+result[action]);
+  $('spiritResult').textContent=result[action];
+  const paint=()=>{
+   if(note.hidden||note.dataset.spirit!==id)return;
+   portrait.hidden=!paintSpeaker(portrait,speakerCell(id,s,{...art,conversation:{id,at:s.clock}}));
+  };
+  paint();
+  if(portrait.hidden)art.ensurePortrait('npcs').then(ok=>{if(ok)paint();});
+ }
+ return {turn,field,bookmark(s,practice){
+  const tab=document.querySelector('[aria-controls=cast]');
+  const available=!practice&&spiritIds.some(id=>metSpirit(s,id));
+  tab.toggleAttribute('data-help',available);
+  tab.setAttribute('aria-label',available?'인물과 정령의 응원':'인물');
+ },show(s,canHold,practice){
   run=s;hold=canHold;
   const roster=castRoster(s,practice);ids=roster.ids;
   row.replaceChildren(...ids.map(id=>{
@@ -170,6 +249,7 @@ export function castBook($,art){
    return b;
   }));
   for(const b of row.children)face(b.firstChild,b.dataset.actor);
+  flip(false);helpers(practice);
   $('castPrev').disabled=$('castNext').disabled=ids.length<2;
   select(roster.focus);
   page.scrollTop=0;

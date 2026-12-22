@@ -60,18 +60,25 @@ export const chains=[
  {id:'chain-bat',chain:true,bat:true,title:'늪의 광전사',tool:'sword',scene:'reedgate',x:4,y:11,face:'right',keys:'ZZZZ',delay:4.6,
   hint:'루파루를 벤 뒤에도 공격을 계속 누르면 광전사에게 도토리를 되받아쳐요.'}
 ];
-export const linkTrial=id=>chains.find(l=>'link-'+l.id===id)??parries.find(l=>'link-'+l.id===id)??links.find(l=>'link-'+l.id===id)??rallies.find(l=>'link-'+l.id===id)??cup.find(l=>'link-'+l.id===id);
+export const spiritTrials=[
+ {spirit:'ifrit',hint:'공격을 꾹 누르면 첫 도토리에 이프리트의 불씨가 붙어요.'},
+ {spirit:'naia',hint:'끝까지 공격을 꾹! 나이아가 샘물을 보내 줘요.'},
+ {spirit:'gabia',hint:'공격을 꾹 누르다가 돌방패가 보이면 손을 떼세요.'}
+].map(a=>({...chains[2],...a,id:'chain-help-'+a.spirit,title:'정령의 응원',delay:.8}));
+export const linkTrial=id=>spiritTrials.find(l=>'link-'+l.id===id)??chains.find(l=>'link-'+l.id===id)??parries.find(l=>'link-'+l.id===id)??links.find(l=>'link-'+l.id===id)??rallies.find(l=>'link-'+l.id===id)??cup.find(l=>'link-'+l.id===id);
 export const linkFor=tool=>({staff:'parry',rope:'drive',shroud:'shade',crown:'light'})[tool]??'wind';
 export function linkRun(l){
  const owned=TREASURES.slice(0,TREASURES.findIndex(t=>t.id===l.tool)+1).map(t=>t.id);
  const s=game({v:1,intro:3,scene:l.scene,p:{x:l.x,y:l.y},face:l.face,owned,equipped:l.tool,previous:l.previous,
   dungeons:{cleared:owned,earned:owned,master:owned},lanternOn:true,returned:true,
   water:{spring:true,hearth:1,lake:3,rubble:true,letter:true},
+  ...(l.spirit?{spirit:l.spirit,earth:{met:true}}:{}),
   witch:{shelf:'right',ties:['bell','reeds','rootspan'],ring:true},
   veil:{stitches:3,hemmed:true,reached:true,latch:true},court:{met:true,inside:true,glass:true,procession:true},
   root:{altar:true,shown:true,valve:'north',cooled:true,crossed:true},latches:['main','practice']
  },{campaign:true});
  if(l.pitch)s.cupPitches=l.pitch;
+ if(l.spirit)s.hp-=2;
  for(const e of s.foes){
   e.until=s.clock+(l.interrupt&&e.id!==l.interrupt&&e.id!==l.cross?6:l.delay??6);
   // A frozen start has no idle tick. Let the patrol see Butter before a

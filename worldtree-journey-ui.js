@@ -63,7 +63,7 @@ import {bossContactPosture} from './worldtree-contact-feedback.js?v=weave339';
 import {urosBossView} from './worldtree-uros.js?v=gather341';
 import {bossWhisperId,bossWhispers} from './worldtree-boss-whispers.js?v=weave339';
 import {fieldCues} from './worldtree-field-cues.js?v=polish373';
-import {duelRelease,bossSound,deviceSound,linkSound,acornSound,chainSound} from './worldtree-sound.js?v=weave339';
+import {duelRelease,bossSound,deviceSound,linkSound,acornSound,chainSound,spiritSound} from './worldtree-sound.js?v=weave339';
 import {bowMovesSlab} from './worldtree-cave.js?v=dungeons293';
 const $=id=>document.getElementById(id),cv=$('field'),book=$('book'),intro=$('intro');
 const dashCaption=$('thumbDash').querySelector('span');
@@ -233,9 +233,10 @@ function trialRun(chapter){
  return run;
 }
 const demo=restartPractice?.dataset.launch;
-const comboDemo=demo==='chain'||demo==='combo'||demo==='rally'||demo==='cup'||demo==='parry';
+const comboDemo=demo==='spirit'||demo==='chain'||demo==='combo'||demo==='rally'||demo==='cup'||demo==='parry';
 const trialQuery=$('toTitle')?restartPractice?.dataset.trial??null:new URLSearchParams(location.search).get('trial');
-const chapter=comboDemo?({chain:linkTrial(trialQuery)?.chain?trialQuery:'link-chain',rally:'link-rally',cup:'link-rally-cup',
+const chapter=comboDemo?({spirit:linkTrial(trialQuery)?.spirit?trialQuery:'link-chain-help-ifrit',
+ chain:linkTrial(trialQuery)?.chain&&!linkTrial(trialQuery).spirit?trialQuery:'link-chain',rally:'link-rally',cup:'link-rally-cup',
  parry:linkTrial(trialQuery)?.interrupt?trialQuery:'link-parry',combo:'link-silk'})[demo]:trialQuery;
 // A deep link or reload always enters the first lane of an unbroken run.
 const trialParam=linkTrial(chapter)?.pitch?'link-rally-cup':chapter;
@@ -522,15 +523,16 @@ function refresh(){
  const nextHit=combo||(s.worn&&s.dungeons&&!s.relicBoss&&!s.uros?'기습 ×2':
   answering?'반격':groundRush(s)?'연계':s.melee?.pursuit&&!s.melee.hit?'추격':'');
  const result=practiceLinks.followup;
+ const shieldLesson=practiceLinks.lesson?.spirit==='gabia'&&s.stoneWard;
  // A held button still auto-attacks. Keep the lift prompt stable while
  // that swing recovers, without advertising a second hit during a volley.
  const lift=!sustained&&firing.size&&s.acorn?.chimed&&s.acorn.press==null&&!s.acorn.flight&&
   (s.melee?.returnTap==null||s.melee.hit)&&s.buffer?.returnTap==null;
  const evadeLesson=practiceLinks.lesson?.cross&&s.acorn?.beat===1;
- const volley=result||(!nextHit&&!queuedHit&&(lift||!evadeLesson&&canBat(s))?
+ const volley=result||(!shieldLesson&&!nextHit&&!queuedHit&&(lift||!evadeLesson&&canBat(s))?
   lift?'떼기':!s.acorn.target?'줍기':s.acorn.beat===LAST_RETURN-1?'홈런':'튕겨':'');
  const paw=chain?(shownAttackHold&&!sustained?'떼기':chain.beat===1?sustained?'연사':'잇기':'끝타'):'';
- const chase=volley||paw||(queuedHit&&!sliding?'예약':nextHit);
+ const chase=volley||paw||(shieldLesson&&shownAttackHold?'떼기':queuedHit&&!sliding?'예약':nextHit);
  const label=(volley||paw||combo||(answering?'반격':weapon==='sword'?'이프리트의 검 내려찍기':'지팡이 휘두르기'))+' · Z';
  set('thumbAttackHint',chase);
  for(const id of ['attack','thumbAttack']){
@@ -627,7 +629,7 @@ function refresh(){
    exchange.setAttribute('aria-label',name+' 교체'+(fingerSwap?' · 아래 보물 버튼까지 밀면 즉시 사용':''));
   }
  }
- shop.field(s);
+ shop.field(s);cast.field(s);
  const gold=String(s.purse.gold);
  if($('fieldGold').dataset.amount!==gold){
   $('fieldGold').dataset.amount=gold;$('fieldGold').setAttribute('aria-label','보유 골드 '+gold);
@@ -698,7 +700,10 @@ function refresh(){
  notices.show(s,fighting?'':text,paused||!!fighting||returning?.after<.11);
  speech.say(s,fighting?dialogue:text,paused,fighting&&!spoken&&voice?voice:{});
 }
-const cast=castBook($,art);
+const cast=castBook($,art,id=>{
+ save();
+ if(sound)combatSound(id?'coin':'foliage');
+});
 const showControls=controlGuide($('keys'));
 function selectTab(i,focus=false){
  tabIndex=(i+tabs.length)%tabs.length;
@@ -803,6 +808,7 @@ function journal(){
  $('hint').hidden=!has(s,'staff');$('answer').hidden=true;
  $('readOpening').hidden=s.intro<PROLOGUE.length;hintDepth=0;$('hint').disabled=false;set('hint','겨우살이에게 전음하기');
  set('equipped',s.owned.length+' / '+TREASURES.length+' 소지');
+ cast.bookmark(s,!!trial||!!restartPractice);
  inventory();supplies();shop.page();letter.page(trial);watch.notebook(!trial&&has(s,'staff'));league.notebook(!trial);rehearsals.begin(SCENES[s.scene].region,trial,s.root.home);
  if(comboDemo)$('practicePages').hidden=true;
  lastHomecoming=s.events.findLast(e=>e.type==='homecoming');
@@ -956,6 +962,7 @@ $('journal').onclick=journal;$('closeBook').onclick=()=>book.close();
 function assistHere(){return !held.size&&(meleeAssist||!!practiceLinks.lesson?.chain);}
 function holdHere(){
  const lesson=practiceLinks.lesson;
+ if(lesson?.spirit)return true; // Guided hold, without changing the player's saved preference.
  return holdLinks&&(meleeAssist||!!lesson?.chain)&&!!s.dungeons&&!s.watch&&!s.gauntlet&&!s.relicBoss?.hp&&!s.uros?.hp&&
   (!lesson||lesson.chain||lesson.interrupt&&!lesson.cross);
 }
@@ -1231,7 +1238,9 @@ function loop(now){
     else if(e.type==='catchReady')slingSound('ready');
     else if(e.type==='rebound'&&!e.tied)slingSound('rebound');
     else if(e.cause==='acorn')continue;
+    else if(e.type==='spirit')spiritSound(e.action);
     else if(e.type==='chainHit')chainSound(e.beat);
+    else if(e.type==='acornReady'&&practiceLinks.lesson?.spirit==='gabia')continue;
     else if(e.type==='acornBank'||e.type==='acornBat'||e.type==='acornReady'||e.type==='acornHit')acornSound(e.type,e.beat,e.crisp,e.cross);
     else if(e.type==='lightStrike'&&e.boss&&returnedHit(s.events,e))linkSound('prism');
     else if(e.type==='ropeDrive')ropeSound('knot');
@@ -1357,6 +1366,7 @@ function warmDoor(from){
  }
 }
 function showField(){
+ if(s.spirit&&!art.npcs)art.ensurePortrait('npcs');
  if(s.scene==='loomhouse'||has(s,'shroud'))prepareHood(art,s.face);
  reflect(fieldStage.dataset,'arena',String(isArena(SCENES[s.scene])));
  clearTimeout(arrivalTimer);arrival.hidden=true;failed=false;ready=true;last=0;fieldSize='';

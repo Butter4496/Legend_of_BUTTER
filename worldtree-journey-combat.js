@@ -1,3 +1,4 @@
+import {aidLink,wardContact} from './worldtree-spirits.js?v=spirits397';
 import {offerAcorn,offerInterrupt,LAST_RETURN} from './worldtree-acorn.js?v=rally393';
 import {dodgeContact} from './worldtree-dodge.js?v=tempo385';
 import {charmStrike,countSweet,rewardCounter} from './worldtree-charms.js?v=bag390';
@@ -124,6 +125,7 @@ export function enterField(s,solid=()=>false){
  s.pellet=null;s.pulses=[];s.beads=[];
  if(s.acorn)s.acorn=null;
  if(s.acornPull)s.acornPull=null;
+ if(s.stoneWard)s.stoneWard=null;
  const weight=WEIGHT_RAILS[s.scene]?.groove[s.water[s.scene]],reserved=new Set([s.p,s.motion?.from,s.motion?.to,weight].filter(Boolean).map(p=>p.x+','+p.y));
  s.foes=(s.scene==='gallery'&&!s.latches.has('practice')||s.scene.startsWith('relic-')&&!s.dungeons?[]:patrols[s.scene]||[]).filter(([id])=>!absent(s,id)&&(id!==MIST_WARDEN||wardenPending(s))).map(([id,kind,route])=>{
   const ends=route.map(([x,y])=>({x,y}));
@@ -347,6 +349,9 @@ export function hurtFoe(s,e,power,face=s.face,cause='sword',source=s.p){
  if(ambush){power*=SHROUD_AMBUSH.power;delete s.melee.ambush;}
  const knot=charmStrike(s,e,cause);
  if(knot)power++;
+ const heavySeed=cause==='acorn'&&power===2;
+ if(s.spirit&&(cause==='acorn'||melee&&(combo||knot||s.melee?.chain||s.melee?.sequence?.counter)))
+  power+=aidLink(s,e,at,power);
  e.hp=Math.max(0,e.hp-power);e.hitAt=s.clock;e.hitFace=face;markFoeHurt(e,s.clock);
  if(melee)rewardCounter(s);
  recordMeleeContact(s,e,cause);
@@ -395,7 +400,7 @@ export function hurtFoe(s,e,power,face=s.face,cause='sword',source=s.p){
  // The last bat can catch a foe at the player's feet and send the
  // acorn further. Give both actual hits a stagger. A shield, a missed
  // swing or a charge that's already in motion still has its usual rules.
- else if((melee&&s.melee?.bat===LAST_RETURN||cause==='acorn'&&power===2)&&
+ else if((melee&&s.melee?.bat===LAST_RETURN||heavySeed)&&
          !e.sentry&&!e.guardian&&!e.warden&&!e.shove&&!e.hook&&!e.finishAt&&e.phase!=='strike'){
   if(e.phase==='step')e.brake={from:at,start:s.clock};
   e.tip=null;e.targets=[];phase(e,'stun',s.clock,1.05);
@@ -497,8 +502,8 @@ function brakeRush(s,e,rush,from,obstacle){
  e.brake={from:{...from},start:s.clock};e.p=p;e.tip=null;e.targets=[];
  phase(e,'resting',s.clock,.68);
 }
-function fieldHit(s,hero,fall,kind,from){
- if(s.clock<s.immuneUntil)return false;
+function fieldHit(s,hero,fall,kind,from,enemy,volley){
+ if(s.clock<s.immuneUntil||wardContact(s,enemy,hero,from,volley))return false;
  interruptFinisher(s,'hurt');
  s.hp--;s.revision++;s.immuneUntil=s.clock+1.35;s.events.push({type:'hurt',at:{...hero},kind,attacker:species[kind].name,from:{...from},t:s.clock});
  if(s.hp)return false;fall();return true;
@@ -617,10 +622,11 @@ export function advanceField(s,t0,hero,solid,fall,fromHero=hero,obstacle=solid,{
    if(contact)brakeRush(s,e,rush,contact.foe,obstacle);
    continue;
   }
-  if(fieldHit(s,at,fall,e.kind,contact?.foe??e.p))return;
+  if(fieldHit(s,at,fall,e.kind,contact?.foe??e.p,e))return;
  }
  advancePulses(s,t0,fromHero,hero,projectile,(at,shot)=>
-  !dodgeContact(s,at,'drone',shot.from)&&fieldHit(s,at,fall,'drone',shot.from),fieldPulseActions);
+  !dodgeContact(s,at,'drone',shot.from)&&fieldHit(s,at,fall,'drone',shot.from,
+   s.stoneWard&&s.foes.find(e=>e.id===shot.owner),shot.volley),fieldPulseActions);
  flyBeads(s,t0,fromHero,hero,solid,foePosition);
 }
 function returnedPulseHit(s,at,shot,time,solid){
