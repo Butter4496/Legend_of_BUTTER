@@ -91,3 +91,30 @@ test('landing, tying and retrieving keep both prongs behind an adjacent face',()
   assert.deepEqual(pin.at,{x:12,y:10});
  }
 });
+
+test('a quick attack-to-rope stroke can still meet a descending thorn without also striking',()=>{
+ for(const dt of [1/120,1/30,.05,.1])for(const gap of [.02,.076,.11])for(const lead of [.14,.008]){
+  const s=flight(dt,lead+gap),b=s.uros,land=b.until;
+  assert.ok(pressAttack(s));
+  const ready=s.attackReady;
+  advance(s,s.clock+gap,dt);
+  assert.ok(use(s));
+  assert.equal(s.buffer.fork,b.pin);
+  assert.equal(s.attackReady,ready);
+  assert.ok(!s.melee&&!b.pin.hooked);
+  advance(s,land+.13,dt);
+  assert.ok(b.pin.hooked);assert.ok(!b.duel.bound);
+  assert.equal(s.events.filter(e=>e.type==='forkCatch').length,1);
+  assert.ok(!s.events.some(e=>e.type==='staffSwing'));
+ }
+ for(const face of ['left','right']){
+  const s=flight(.025,face==='right'?.14:.24);
+  s.face=face;
+  assert.ok(pressAttack(s));
+  advance(s,s.clock+.05,.025);use(s);
+  assert.ok(s.melee&&!s.buffer?.fork);
+  advance(s,s.uros.until+.1,.025);
+  assert.ok(!s.uros.pin.hooked);
+  assert.ok(s.events.some(e=>e.type==='staffSwing'));
+ }
+});

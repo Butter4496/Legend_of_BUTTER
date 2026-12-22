@@ -944,10 +944,14 @@ export function use(s,press){
   return false;
  }
  if(tool==='rope'){
-  const lined=linedCord(s);
-  if(!s.melee||s.melee.hit){
+  const lined=linedCord(s),raised=s.melee&&!s.melee.hit;
+  // A quick slide to a boss hook can reach it before the staff comes
+  // down. Resolve the throw at this exact aim and time. Only a real
+  // tool action can take the swing, and its recovery is still owed.
+  if(!raised||s.relicBoss?.id==='rope'||s.uros?.pin){
    alignTrial(s,'rope');
    if(relicAction(s,SCENES[s.scene],'rope',s.face,cue)||secretSealUse(s,'rope',SCENES[s.scene],cue)||pullRootStair(s,cue)||lowerArchiveStair(s,cue)||forkUse(s,SCENES[s.scene],cue)){
+    if(raised)cancelMeleeFollow(s);
     s.castAt=s.clock;s.melee=null;s.lining=null;cancelRopeLoot(s);return true;
    }
   }

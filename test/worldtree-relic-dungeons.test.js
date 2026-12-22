@@ -417,3 +417,27 @@ test('a saved encounter retains its damage and broken equipment, and a cleared r
  const cleared=game(whole),hp=cleared.hp;
  wait(cleared,4);assert.equal(cleared.hp,hp);assert.equal(cleared.relicBoss,null);
 });
+
+test('a fast rope stroke on a real hook takes the raised hand without a free staff hit',()=>{
+ for(const delay of [.015,.05,.11])for(const face of ['left','right']){
+  const s=local('relic-rope-boss',ids,{p:{x:10,y:10},face,equipped:'rope'}),b=s.relicBoss;
+  assert.ok(attack(s));const ready=s.attackReady;
+  wait(s,delay);
+  assert.ok(attack(s));assert.ok(s.lastMelee.follow);
+  if(face==='left'){
+   assert.ok(use(s));assert.equal(b.tied,0);
+   assert.ok(!s.melee&&!s.lastMelee.follow);
+   assert.equal(s.attackReady,ready);
+   wait(s,.17);
+   assert.ok(!s.events.some(e=>e.type==='staffSwing'));
+   assert.equal(s.events.filter(e=>e.type==='relicTied').length,1);
+   wait(s,.39);
+   assert.ok(!s.events.some(e=>e.type==='staffSwing'));
+   assert.equal(b.broken,0);assert.equal(b.hp,5);
+  }else{
+   assert.ok(!use(s));assert.ok(s.melee);
+   wait(s,.22);assert.ok(s.events.some(e=>e.type==='staffSwing'));
+   assert.equal(b.tied,null);
+  }
+ }
+});
