@@ -1444,6 +1444,12 @@ function advanceStaff(s){
 function advanceBat(s){
  const m=s.melee;
  advanceStaff(s);
+ // hurtFoe records a kill before the drop is placed. Collect after all
+ // contacts of this beat, using the same path and payment as a batted nut.
+ if(m?.counterDrops){
+  pullPrizes(s,{receipts:m.counterDrops},position(s),p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p));
+  delete m.counterDrops;
+ }
  if(m?.hit&&(m.caught||m.bat&&s.acorn?.wind===m.start&&!s.acorn.flight)){
   batAcorn(s,position(s),p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p),foePosition);
  }

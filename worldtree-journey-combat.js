@@ -1,6 +1,6 @@
 import {aidLink,wardContact} from './worldtree-spirits.js?v=spirits397';
 import {offerAcorn,offerInterrupt,LAST_RETURN} from './worldtree-acorn.js?v=rally393';
-import {dodgeContact} from './worldtree-dodge.js?v=tempo385';
+import {dodgeContact,confirmCounter} from './worldtree-dodge.js?v=tempo385';
 import {charmStrike,countSweet,rewardCounter} from './worldtree-charms.js?v=bag390';
 import {driveCatch,passBehind,lightReturn,windDistance} from './worldtree-treasure-links.js?v=links391';
 import {hookedPosition} from './worldtree-rope-combat.js?v=gather341';
@@ -353,7 +353,7 @@ export function hurtFoe(s,e,power,face=s.face,cause='sword',source=s.p){
  if(s.spirit&&(cause==='acorn'||melee&&(combo||knot||s.melee?.chain||s.melee?.sequence?.counter)))
   power+=aidLink(s,e,at,power);
  e.hp=Math.max(0,e.hp-power);e.hitAt=s.clock;e.hitFace=face;markFoeHurt(e,s.clock);
- if(melee)rewardCounter(s);
+ if(melee){rewardCounter(s);confirmCounter(s,at);}
  recordMeleeContact(s,e,cause);
  if(linked)s.melee.linkTargets.delete(e.id);
  if((e.guardian||e.warden)&&e.hp>0)s.revision++;

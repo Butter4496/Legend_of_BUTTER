@@ -31,6 +31,9 @@ function toss(s,at,foe,receipts,beat=0){
 
 export function offerAcorn(s,e,at,hit){
  if(!active(s)||!ordinary(e))return;
+ // Only the actual counter KOs come back with the weapon. A cross
+ // volley already in the air can still have its own separate receipts.
+ if(!e.hp&&s.melee?.sequence?.counter)(s.melee.counterDrops??=[]).push(e.id);
  const r=s.acorn;
  if(r&&r.start===s.clock){
   if(!e.hp)r.receipts.add(e.id);
@@ -232,7 +235,8 @@ export function advanceAcorn(s,hero,solid,loc,hurt,collect,landSeed){
    r.target=choose(s,r,hero,solid,loc)?.id;r.face=s.face;
    // A bell, a preceding sweep or the player can reach the last coin
    // first. Don't call for an empty swing if nothing remains.
-   if(!r.target&&s.clock>=r.opens&&![...r.receipts].some(id=>availableDrop(s,id,hero,solid))){
+   const returning=s.clock===r.start&&s.acornPull&&[...r.receipts].every(id=>s.acornPull.has(id));
+   if(!r.target&&(s.clock>=r.opens||returning)&&![...r.receipts].some(id=>availableDrop(s,id,hero,solid))){
     s.acorn=null;return;
    }
   }

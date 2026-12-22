@@ -735,7 +735,8 @@ export function renderer(canvas,art){
    acornAir(c,s,p,quiet,foeMarks,art.rallyLook,holdOff);
   }
   if(!options.hidePlayer&&s.spirit)spiritEffects(c,s,p,quiet);
-  if(avoided&&!options.hidePlayer)dodgeSlip(c,avoided,s.clock-avoided.t,p,quiet,{tile,offsetX,offsetY,frame:frameSpace});
+  const reply=s.dodge?.answer??avoided;
+  if(reply&&!options.hidePlayer)dodgeSlip(c,reply,s.clock-reply.t,p,quiet,{tile,offsetX,offsetY,frame:frameSpace});
   c.setTransform(1,0,0,1,0,0);
   if(s.clock<s.recoveryUntil){
    c.save();c.globalAlpha=.48*Math.min(1,(s.recoveryUntil-s.clock)/.65);

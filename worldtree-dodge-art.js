@@ -1,6 +1,6 @@
 import {DODGE} from './worldtree-dodge.js?v=tempo385';
 import {STAFF} from './worldtree-strikes.js?v=gale327';
-import {wash,unit} from './worldtree-effect-ink.js?v=ink368';
+import {wash,unit,honey} from './worldtree-effect-ink.js?v=ink368';
 
 const cool=['#425875','#8ac6de','#eeffff'];
 const ease=u=>u*u*(3-2*u);
@@ -46,7 +46,7 @@ export function dodgeSlip(c,event,age,p,quiet,{tile,offsetX,offsetY,frame}){
  const u=age/event.life,scale=tile/32;
  const x=(p.x+.5)*tile+offsetX,y=(p.y+.88)*tile+offsetY;
  const size=Math.max(13,Math.min(16,Math.round(tile*.31)));
- const rise=quiet?0:4*ease(unit(u/.52));
+ const rise=quiet?0:event.counter?4:4*ease(unit(u/.52));
  const above=y-52*scale-size*.82,wide=size*1.65;
  const clear=(cx,cy)=>cx>wide&&cy>size&&cx<frame.viewport.width-wide&&cy<frame.viewport.height-size&&
   Object.values(frame.controls).every(r=>!r||cx+wide<r.left||cx-wide>r.right||cy+size<r.top||cy-size>r.bottom);
@@ -66,17 +66,23 @@ export function dodgeSlip(c,event,age,p,quiet,{tile,offsetX,offsetY,frame}){
  c.save();c.translate((Math.round(cx)-offsetX)/scale,(Math.round(cy-rise)-offsetY)/scale);
  c.scale(1/scale,1/scale);
  c.globalAlpha*=1-ease(unit((u-.62)/.38));
- slipMark(c,size);
+ slipMark(c,size,event.counter);
  c.restore();
 }
 
-export function slipMark(c,size){
+export function slipMark(c,size,counter=false){
  c.save();
- c.lineJoin='round';c.lineWidth=3.4;c.strokeStyle='#334868';c.fillStyle='#d5faff';
+ const label=counter?'반격':'회피';
+ c.lineJoin='round';c.lineWidth=3.4;c.strokeStyle=counter?'#723e3c':'#334868';c.fillStyle=counter?honey[2]:'#d5faff';
  c.textAlign='center';c.textBaseline='middle';c.font=size+'px pop, sans-serif';
- c.strokeText('회피',3,1);c.fillText('회피',3,1);
+ c.strokeText(label,3,1);c.fillText(label,3,1);
  // The two trailing edges echo the blue button, clear of the weapon.
  c.translate(2-size,0);c.scale(size/16,size/16);
+ if(counter){
+  c.beginPath();c.moveTo(-5,-7);c.lineTo(-3,-2.5);c.lineTo(1,-1);
+  c.lineTo(-3,1);c.lineTo(-5,6);c.lineTo(-7,1);c.lineTo(-11,-1);c.lineTo(-7,-2.5);
+  c.closePath();wash(c,honey[1],honey[0],1.15);c.restore();return;
+ }
  c.beginPath();c.moveTo(-1,-5);c.quadraticCurveTo(-7,-5,-12,-1);
  c.quadraticCurveTo(-5,-3,-2,-1);c.closePath();wash(c,'#c4f5ff',cool[0],1.1);
  c.beginPath();c.moveTo(-2,1);c.quadraticCurveTo(-6,1,-9,5);
