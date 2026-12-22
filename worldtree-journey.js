@@ -53,7 +53,7 @@ import {waterworks,freeWater,drained,rubbleNote,sluiceLift,fordGap,fordJump,wate
 import {fieldApproach,hurtFoe,pelletContact,pelletTime,interruptLane,clearedFoes,patrolDefeats,renewPatrol,foePosition,walkBodyInWay,enterField,advanceField,settleDashLanding,swordStrike,swordCleave,staffStrike} from './worldtree-journey-combat.js?v=gather341';
 import {returnLanding,finishLanding} from './worldtree-touchdown.js?v=return262';
 import {WARDEN_HP,wardenPending,retainOldPassage} from './worldtree-mist-warden.js?v=hop244';
-import {STAFF,SLING_RECOVERY,SLING_POSE_DURATION,staffReach,staffObstacle} from './worldtree-strikes.js?v=gale327';
+import {STAFF,SLING_RECOVERY,SLING_POSE_DURATION,staffReach,staffObstacle,meetsBossEdge} from './worldtree-strikes.js?v=gale327';
 import {finisherPosition,finisherBeat,finisherDuration,interruptFinisher} from './worldtree-finisher.js?v=weave339';
 import {crownGuardPrompt} from './worldtree-crown-guard.js?v=gather341';
 import {motionPoint} from './worldtree-boss-path.js?v=body307';
@@ -67,7 +67,7 @@ import {onReedBellCord,ringReedBell,rigging,packRigging,witchSolid,tipShelf,shel
 import {SEAMSTRESSES,seamstressHome,tailoring,finishedSeams,restoreThread,yarnPrompt,layYarn,warpSnag,trailYarn,prepareWatch,wardAt,flipShroud,breakShroud,observe,escapedGaze,shroudInteract,shroudLead} from './worldtree-shroud.js?v=hop244';
 import {audience,resetCourt,steadyCrown,turnFacet,palaceTime,courtInteract,crownLead} from './worldtree-crown.js?v=dungeons293';
 import {roots,rootEntry,rootGap,THROAT,ashNote,ashSettled,ashPrompt,rootJump,rootsSolid,rootStep,leverRoot,rootsTime,rootsInteract,rootsLead,retreatOpening,pullRootStair,RETURN_RING} from './worldtree-roots.js?v=cycles308';
-import {enterUros,strikeUros,urosTime,urosPosition,packUros} from './worldtree-uros.js?v=gather341';
+import {enterUros,strikeUros,urosTime,urosPosition,packUros,urosOpening} from './worldtree-uros.js?v=gather341';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {bossWhisper,bossWhisperId} from './worldtree-boss-whispers.js?v=weave339';
 import {restSite,recordRest} from './worldtree-rest.js?v=gather341';
@@ -1525,7 +1525,9 @@ function advanceStaff(s){
   brushGrass(s,map,origin,swing.face,solid,swing.brushContacts??=new Set(),staffScale(s));
   const archiveHit=!swing.archiveContact&&strikeArchive(s,origin,swing.face,solid);
   if(archiveHit)swing.archiveContact=true;
-  const boss=!swing.bossContact&&s.uros?.hp&&urosPosition(s),bossHit=boss&&(swing.lit==='uros'||staffReach(origin,boss,swing.face,solid,staffScale(s)))&&strikeUros(s,1,boss,cue,'staff',origin);
+  const boss=!swing.bossContact&&s.uros?.hp&&urosPosition(s);
+  const bossHit=boss&&(swing.lit==='uros'||staffReach(origin,boss,swing.face,solid,staffScale(s))||
+   urosOpening(s)&&meetsBossEdge(s,origin,boss,swing.face,solid))&&strikeUros(s,1,boss,cue,'staff',origin);
   if(bossHit)swing.bossContact=true;
   const surface=!swing.surfaceContact&&staffObstacle(origin,swing.face,solid),object=surface&&(propAt(map,surface.cell)??(cargoSolid(s,surface.cell)?{...surface.cell,kind:'railCrate'}:null));
   const obstacleHit=yieldsToImpact(object)&&strikeLooseObstacle(s,object,'staff',swing.face);

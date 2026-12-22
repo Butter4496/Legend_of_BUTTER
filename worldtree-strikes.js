@@ -1,4 +1,5 @@
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
+import {BOSS_BODY_RADIUS} from './worldtree-boss-path.js?v=body307';
 import {firstCover} from './worldtree-patrol.js?v=volley252';
 import {catchesRush,facesRush} from './worldtree-rebound.js?v=gale327';
 
@@ -29,6 +30,16 @@ export function staffReach(from,to,face,solid,scale=1){
  const forward=x*dx+y*dy,side=x*dy-y*dx;
  const distance=Math.hypot(x,y);
  return (forward>=.08||distance<.48)&&forward<=1.36*scale&&Math.abs(side)<=1.02&&distance<=STAFF.reach*scale&&!firstCover(from,to,solid);
+}
+
+// A stopped lunge may leave a fractional centre just outside a normal
+// swing while the body itself occupies the next tile. During an opening
+// the planted staff can reach that edge. Never reach across a free step.
+export function meetsBossEdge(s,from,to,face,solid){
+ if(s.motion||!Number.isInteger(from.x)||!Number.isInteger(from.y))return false;
+ const [dx,dy]=DIRECTIONS[face],step={x:from.x+dx,y:from.y+dy};
+ const x=to.x-step.x,y=to.y-step.y;
+ return x*x+y*y<BOSS_BODY_RADIUS**2-1e-8&&!solid(step)&&!firstCover(from,to,solid);
 }
 
 // A cosmetic tap uses the first real obstruction on the held facing. Unknown

@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {game,position,pressAttack,tick,quickBow,progress,loadCampaign} from '../worldtree-journey.js';
+import {game,position,pressAttack,tick,quickBow,progress,loadCampaign,walk} from '../worldtree-journey.js';
 import {DIRECTIONS} from '../worldtree-world.js';
-import {bossOpen} from '../worldtree-boss-cycles.js';
+import {bossOpen,openBossDuel} from '../worldtree-boss-cycles.js';
+import {meetsBossEdge,staffReach} from '../worldtree-strikes.js';
 import {bossBody} from '../worldtree-boss-contact.js';
 import {BOSS_BODY_RADIUS as R} from '../worldtree-boss-path.js';
 
@@ -44,4 +45,31 @@ test('a dash from the previous lunge contact keeps the same tile, pays recoil on
    assert.equal(b.hp,4);
   }
  }
+});
+
+test('a staggered boss occupying the next tile has a reachable edge even when the centre is out of reach',()=>{
+ for(const id of [...owned.slice(1),'uros'])for(const face of Object.keys(DIRECTIONS)){
+  const {s,b}=setup(id,face,1.61,.20),hp=b.hp;
+  openBossDuel(s,b);
+  assert.ok(!staffReach(s.p,b.p,face,()=>false));
+  assert.ok(!walk(s,face),id+' already occupies the forward step');
+  assert.ok(pressAttack(s));pass(s,.115);
+  assert.equal(b.hp,hp);
+  pass(s,.065);
+  assert.equal(b.hp,hp-1,id+' '+face);
+ }
+});
+
+test('no extension through a gap, a wall, an active step, the wrong direction or a closed guard',()=>{
+ const {s,b}=setup('bow','right',1.61,.20);
+ const empty=()=>false,front={x:s.p.x+1,y:s.p.y};
+ assert.equal(meetsBossEdge(s,s.p,b.p,s.face,empty),true);
+ assert.equal(meetsBossEdge(s,s.p,b.p,s.face,q=>q.x===front.x&&q.y===front.y),false);
+ assert.equal(meetsBossEdge(s,s.p,b.p,'left',empty),false);
+ assert.equal(meetsBossEdge({...s,motion:{to:front}},s.p,b.p,s.face,empty),false);
+ assert.equal(meetsBossEdge(s,s.p,{...front,x:front.x+R},s.face,empty),false);
+ assert.equal(meetsBossEdge(s,s.p,{...front,x:front.x+1},s.face,empty),false);
+ assert.ok(pressAttack(s));pass(s,.2);
+ assert.equal(b.hp,5);
+ assert.equal(b.duel.quarters,0);
 });

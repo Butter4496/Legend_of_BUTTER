@@ -1,7 +1,7 @@
 import {duelApostle} from './worldtree-apostles.js?v=cast396';
 import {DIRECTIONS,same,shift} from './worldtree-world.js?v=relic23';
 import {towards} from './worldtree-facing.js?v=turn11';
-import {staffReach} from './worldtree-strikes.js?v=gale327';
+import {staffReach,meetsBossEdge} from './worldtree-strikes.js?v=gale327';
 import {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
 import {foeInvulnerable,markFoeHurt} from './worldtree-foe-hurt.js?v=combat201';
 import {finishReflection} from './worldtree-glass.js?v=reflect247';
@@ -158,7 +158,9 @@ export function relicBossAction(s,map,action,face,notify,origin=s.p){
  if(b.duel.openUntil>0&&!bossOpen(b,s.clock))return false;
  if(b.id==='sword'&&b.phase==='leap'&&melee)return false;
  if(bossOpen(b,s.clock)){
-  if(!melee||s.melee?.lit!==b.id&&!staffReach(origin,at,face,p=>!floor(map,p)))return false;
+  const solid=p=>!floor(map,p);
+  if(!melee||s.melee?.lit!==b.id&&!staffReach(origin,at,face,solid)&&
+      !(action==='staff'&&meetsBossEdge(s,origin,at,face,solid)))return false;
   if(action==='staff')return hit(s,b,1,at,notify,face);
   deflect(s,b,at);return true;
  }
