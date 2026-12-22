@@ -4,8 +4,8 @@ import {game,progress,tick,dodgeTell} from '../worldtree-journey.js';
 import {dodge,DODGE} from '../worldtree-dodge.js';
 import {SCENES} from '../worldtree-journey-world.js';
 import {bossApproach} from '../worldtree-boss-approach.js';
-import {relicShot} from '../worldtree-relic-attack-plan.js';
-import {WAVE_SPEED,urosArrow} from '../worldtree-uros.js';
+import {relicShot,SHOT_RADIUS,SHOT_STEP} from '../worldtree-relic-attack-plan.js';
+import {WAVE_SPEED,urosArrow,ARROW_RADIUS} from '../worldtree-uros.js';
 
 // Combat fixtures, not save unlocks. No player input is synthesized by
 // the cue. The same playthrough with no response must still take damage.
@@ -100,4 +100,36 @@ test('a gap in the page, a stump and the far side of a wave stay safe',()=>{
  b.shots=[];b.phase='forkAir';b.pin={at:hero};b.until=s.clock+.2;assert.ok(dodgeTell(s));
  b.phase='forkGround';assert.equal(dodgeTell(s),undefined);
  b.marks=[{...hero,fire:s.clock+.3}];assert.ok(dodgeTell(s));b.marks[0].fell=true;assert.equal(dodgeTell(s),undefined);
+});
+
+test('a slow frame crossing the end of hurt protection samples each shot at entry',()=>{
+ for(const index of [0,4,5])for(const dt of [.025,.05,.08,.1,.12])for(const later of [false,true]){
+  const s=room(cases[index]),b=s.relicBoss||s.uros,hp=s.hp,arrow=index===5;
+  const origin={x:s.p.x,y:s.p.y-2},r=arrow?ARROW_RADIUS:SHOT_RADIUS;
+  const make=fraction=>{
+   const shot=arrow?urosArrow(origin,s.p):relicShot(origin,s.p);
+   shot.y=s.p.y-r-fraction*shot.vy*(arrow?dt:Math.min(dt,SHOT_STEP));
+   return shot;
+  };
+  s.immuneUntil=dt*.50;
+  b.shots=[make(.25)];
+  if(later)b.shots.push(make(.75));
+  assert.equal(!!dodgeTell(s,undefined,dt),later);
+  tick(s,dt);
+  assert.equal(b.shots.length,0);
+  assert.equal(s.hp,hp-Number(later));
+ }
+});
+
+test('a blocked pulse at the end of Neti’s rail cannot inflict a second invisible hit',()=>{
+ const s=room(['bow',17,7]),seen=new Set();
+ const times=[];
+ for(let i=0;i<55;i++){
+  const tell=dodgeTell(s,undefined,.1);
+  tick(s,.1);
+  for(const e of s.events)if(e.type==='hurt'&&!seen.has(e)){
+   assert.ok(tell?.now);seen.add(e);times.push(Math.round(e.t*1000));
+  }
+ }
+ assert.deepEqual(times,[2500,5300]);
 });

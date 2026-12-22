@@ -7,7 +7,7 @@ import {nearestPoint} from './worldtree-journey-combat.js?v=gather341';
 import {foeInvulnerable,markFoeHurt} from './worldtree-foe-hurt.js?v=combat201';
 import {recoveringContact} from './worldtree-contact-feedback.js?v=weave339';
 import {finishReflection} from './worldtree-glass.js?v=reflect247';
-import {bodyPathsBlocked,heroBodyAt} from './worldtree-boss-path.js?v=body307';
+import {bodyPathsBlocked,heroBodyAt,shieldedEntry} from './worldtree-boss-path.js?v=body307';
 import {remainingBossHealth,BOSS_HP,bossLevel,bossFloor,chipBoss,bossOpen,bossTool,restoreBossDuel,packBossDuel,openBossDuel,reformBossDuel} from './worldtree-boss-cycles.js?v=weave339';
 
 export const UROS_HP=BOSS_HP.uros;
@@ -144,7 +144,7 @@ function travelArrows(s,map,hero,dt,notify,injure){
     shot.vx=dir.x*7.15;shot.vy=dir.y*7.15;shot.x=hero.x+dir.x*.53;shot.y=hero.y+dir.y*.53;shot.turned=true;shot.origin={...hero};shot.span=length(hero,at);
     event(s,'returnLight',hero,{face:s.face});continue;
    }
-   if(!s.motion?.dash)injure(s,hero,'금빛 탄환이 스쳤다. 시위가 팽팽해지는 순간을 보고 옆으로 피할 수 있다.','arrow',shot.origin);
+   if(!s.motion?.dash&&!shieldedEntry(s,hero,a,z,ARROW_RADIUS,s.clock-dt))injure(s,hero,'금빛 탄환이 스쳤다. 시위가 팽팽해지는 순간을 보고 옆으로 피할 수 있다.','arrow',shot.origin);
    if(s.uros!==b)return;shot.gone=true;continue;
   }
   shot.x=z.x;shot.y=z.y;if(shot.age>5.3)shot.gone=true;

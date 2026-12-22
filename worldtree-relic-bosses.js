@@ -5,7 +5,7 @@ import {staffReach,meetsBossEdge} from './worldtree-strikes.js?v=gale327';
 import {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
 import {foeInvulnerable,markFoeHurt} from './worldtree-foe-hurt.js?v=combat201';
 import {finishReflection} from './worldtree-glass.js?v=reflect247';
-import {bodyPathsBlocked,bodyMix,heroBodyAt} from './worldtree-boss-path.js?v=body307';
+import {bodyPathsBlocked,bodyMix,heroBodyAt,shieldedEntry} from './worldtree-boss-path.js?v=body307';
 import {bossLevel,bossFloor,chipBoss,bossOpen,restoreBossDuel,packBossDuel,openBossDuel,reformBossDuel,
  opalNodes,netiNodes,ropeNodes,supportTied,devicesBroken,nextOpalNode} from './worldtree-boss-cycles.js?v=weave339';
 import {RELIC_BOSS_HP,RELIC_BOSS_HOME,OPAL_GEMS,NETI_COILS,BELITA_HOOKS,RELIC_ARENA as arena,
@@ -325,7 +325,7 @@ function finishTravel(s,map,b,movement,hero){
   b.nextCast=Math.max(b.nextCast,s.clock+(b.id==='sword'?.7:.9));b.walkAt=s.clock+.36;
  }
 }
-function travelShots(s,map,b,hero,dt,notify,harm){
+function travelShots(s,map,b,hero,start,dt,notify,harm){
  for(const pulse of b.shots){
   const from={x:pulse.x,y:pulse.y};
   if(pulse.turned){
@@ -346,7 +346,7 @@ function travelShots(s,map,b,hero,dt,notify,harm){
     pulse.turned=true;pulse.x=hero.x+direction.x*.55;pulse.y=hero.y+direction.y*.55;
     event(s,'relicReflect',hero,{id:b.id,life:.28});continue;
    }
-   if(!s.motion?.dash)harm(s,hero,'마력에 맞았다.','relic',pulse.origin);
+   if(!s.motion?.dash&&!shieldedEntry(s,hero,from,to,SHOT_RADIUS,start))harm(s,hero,'마력에 맞았다.','relic',pulse.origin);
    if(s.relicBoss!==b)return;pulse.gone=true;
   }
   pulse.x=to.x;pulse.y=to.y;
@@ -378,7 +378,7 @@ function resolveHazards(s,b,hero,notify,harm){
 }
 export function advanceRelicBoss(s,map,hero,notify,harm){
  const b=s.relicBoss;if(!b?.hp)return;
- const dt=Math.min(SHOT_STEP,Math.max(0,s.clock-b.updatedAt));b.updatedAt=s.clock;
+ const start=b.updatedAt,dt=Math.min(SHOT_STEP,Math.max(0,s.clock-start));b.updatedAt=s.clock;
  b.duel.saved=true;
  if(b.legacyReady){b.legacyReady=false;expose(s,b);return;}
  if(b.duel.openUntil>0){
@@ -391,7 +391,7 @@ export function advanceRelicBoss(s,map,hero,notify,harm){
  }
  if(b.id==='shroud'&&(!s.worn||!b.lastSeen))b.lastSeen={...hero};
  moveBoss(s,map,b,hero,harm);if(s.relicBoss!==b||!b.hp)return;
- travelShots(s,map,b,hero,dt,notify,harm);if(s.relicBoss!==b||!b.hp)return;
+ travelShots(s,map,b,hero,start,dt,notify,harm);if(s.relicBoss!==b||!b.hp)return;
  resolveHazards(s,b,hero,notify,harm);if(s.relicBoss!==b||!b.hp)return;
  if(b.followShot&&s.clock>=b.followShot.at){
   shot(s,b,relicBossPosition(s),b.followShot.target,{gold:false,speed:4.6});b.followShot=null;

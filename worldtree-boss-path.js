@@ -1,3 +1,4 @@
+import {movingContact} from './worldtree-contact-motion.js?v=contact208';
 import {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
 
 export const BOSS_BODY_RADIUS=.72;
@@ -8,6 +9,15 @@ export function motionPoint(m,time){
  return bodyMix(m.from,m.to,t);
 }
 export const heroBodyAt=(s,hero,time)=>s.motion?motionPoint(s.motion,time):hero;
+
+// A projectile can enter the protected body and leave it in one long
+// frame. Test the entry against the same instant used by the dodge cue.
+// Only the frame that crosses the end of protection needs a second test.
+export function shieldedEntry(s,hero,from,to,radius,start){
+ if(!(start<s.immuneUntil&&s.immuneUntil<=s.clock))return false;
+ const hit=movingContact(heroBodyAt(s,hero,start),hero,from,to,radius,true);
+ return !!hit&&start+(s.clock-start)*hit.u<s.immuneUntil-1e-8;
+}
 
 // Compare both paths at the same clock, not two unrelated destination tests.
 // Splits also cover Uros' eased flight and the end of a player's shorter step.
