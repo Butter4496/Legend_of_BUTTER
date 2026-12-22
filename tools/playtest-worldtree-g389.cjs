@@ -4,6 +4,8 @@ const assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {check}=require('./playtest-worldtree-g385.cjs');
 const {first,ifrit}=require('../test/fixtures/worldtree-g367-effects.json');
+const original=process.argv.includes('--v389');
+const beforeReply=original||process.argv.includes('--v397');
 
 async function watch(page,mobile){
  await page.evaluate(mobile=>{
@@ -87,7 +89,11 @@ async function run(browser){
      drawn,button:panel.querySelector('li span').textContent,
      fits:keys.scrollWidth<=keys.clientWidth+1&&panel.scrollWidth<=panel.clientWidth+1};
    });
-   assert.deepEqual(await signals('#battleSignals'),{open:true,count:8,drawn:Array(7).fill(true),button:'반격',fits:true});
+   // G395 added two paw markers. Verify both still render at phone size.
+   const count=original?8:10;
+   assert.deepEqual(await signals('#battleSignals'),{open:true,count,drawn:Array(count-1).fill(true),button:'반격',fits:true});
+   if(!original)assert.deepEqual(await page.locator('#battleSignals [data-signal]').evaluateAll(list=>
+    list.map(c=>c.dataset.signal)),['notice','rush','wake','slip','paw','last','opening','hit','block']);
    assert.deepEqual(await signals('#acornSignals'),{open:true,count:4,drawn:Array(3).fill(true),button:'끊기',fits:true});
    for(const [name,button] of [['gamepad','RT'],['keyboard','Space'],['touch','새총 숫자']]){
     await page.locator('#keys [data-device='+name+']').evaluate(b=>b.click());
@@ -155,8 +161,8 @@ async function run(browser){
    assert.equal((await read()).hp,first.hp-1);
   });
   console.log(device,'early miss, successful slip, offer and consumed counter OK');
-  // One quarter on the guard, followed by a fully blocked riposte.
-  // Moving the first blow earlier lets the second connect as well.
+  // Previously the earlier chip could eat the riposte. Both closely
+  // spaced input sequences now earn a heart on the guard.
   if(device!=='pad')for(const start of [1850,1825]){
    await check(browser,device,ifrit,async({page,tap,counter,until,read})=>{
     checkLoss(await meter(page,true),8,8,8);
@@ -164,12 +170,12 @@ async function run(browser){
     await tap(1200,'down');await tap(1350,'right');await tap(start,'attack',50);
     await until(2025);checkLoss(await meter(page,true),8,7.75,8);
     await counter(2075);await until(2425);
-    const end=start===1850?7.75:7.5;
+    const end=beforeReply?(start===1850?7.75:7.5):6.75;
     checkLoss(await meter(page,true),7.75,end,8);
     await until(2875);checkLoss(await meter(page,true),end,end,8);
     assert.equal((await read()).hp,ifrit.hp);
    });
-   console.log(device,start===1850?'Ifrit blocked':'Ifrit chip');
+   console.log(device,'Ifrit',start,beforeReply?'legacy guard':'reply');
   }
  }
 }

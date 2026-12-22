@@ -38,11 +38,14 @@ async function orchard(browser,device){
   console.log(device,'southwall',paid.purse.gold,paid.purse.stones);
  });
 }
+async function approach(tap){
+ await tap(0,'up',500);await tap(600,'left',200);await tap(900,'up',200);
+ await tap(1200,'down');await tap(1350,'right');
+}
 async function forge(browser,device,at){
  await check(browser,device,ifrit,async({page,tap,counter,read,until})=>{
   const words=await labels(page);
-  await tap(0,'up',500);await tap(600,'left',200);await tap(900,'up',200);
-  await tap(1200,'down');await tap(1350,'right');await tap(at,'attack',70);
+  await approach(tap);await tap(at,'attack',70);
   await counter(2070);await until(2730);
   const state=await read(),b=state.relicBossState;
   const remaining=b.hp-(b.duel.quarters||0)/4;
@@ -54,10 +57,50 @@ async function forge(browser,device,at){
   else assert.equal(remaining,6.75);
  });
 }
+// Keep the same physical thumb down. A 43 CSS-pixel stroke goes only
+// halfway between the two centres. Each return is a deliberate input.
+async function stroke(browser,device,back){
+ await check(browser,device,ifrit,async({page,tap,read,until})=>{
+  const words=await labels(page);
+  await approach(tap);
+  const cdp=await page.context().newCDPSession(page);
+  const r=await page.locator('#thumbAttack').boundingBox();
+  async function finger(t,f,type='Move'){
+   await until(t);
+   const at={id:1,x:r.x+r.width/2-23*f,y:r.y+r.height/2-36*f};
+   await cdp.send('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints:type==='End'?[]:[at]});
+  }
+  async function turn(t){
+   for(let i=1;i<=4;i++)await finger(t-80+20*i,i/4);
+   if(back)for(let i=1;i<=8;i++)await finger(t+20*i,1-i/8);
+  }
+  await finger(1925,0,'Start');
+  await turn(2070);
+  if(!back)await finger(2130,1,'End');
+  await until(2510);
+  const state=await read(),b=state.relicBossState;
+  assert.equal(state.hp,ifrit.hp-(prior?1:0));
+  assert.equal(b.hp-(b.duel.quarters||0)/4,back&&!prior?6.75:7.75);
+  assert.deepEqual(await words(),prior?[]:back?['회피','반격']:['회피']);
+  if(back){
+   const dodge=page.locator('#thumbDodge');
+   for(const t of [3400,4820]){
+    await until(t-130);assert.ok(await dodge.isEnabled());
+    await turn(t);await until(t+220);
+    assert.equal(await dodge.isDisabled(),!prior);
+   }
+   await finger(5200,0,'End');await until(5300);
+  }
+  assert.equal(await page.locator('.thumb button[data-held=true]').count(),0);
+  assert.ok(await page.locator('#quickGear').isHidden());
+  console.log(device,'single thumb',back?'return and repeat':'slip only',state.hp);
+ });
+}
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined});
  try{
   for(const device of ['phone','short','keyboard','pad']){
+   if(device==='phone'||device==='short')for(const back of [true,false])await stroke(browser,device,back);
    await orchard(browser,device);
    for(const at of [1840,1925])await forge(browser,device,at);
   }

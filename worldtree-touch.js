@@ -96,13 +96,25 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
  }
  function change(id,button,point){
   const contact=actions.get(id),old=contact.button;
-  if(old===button)return;
+  if(old===button){
+   // Track both ends of a back-and-forth stroke. The next reversal
+   // starts at the closest approach to the button, even if we caught
+   // that button several pointer samples before the thumb came to rest.
+   if(contact.reversing&&(command(old)==='dodge'||command(old)==='attack')){
+    const aim=contact.layout.targets.find(t=>t.button===old);
+    if(Math.hypot(point.clientX-aim.x,point.clientY-aim.y)<Math.hypot(contact.x-aim.x,contact.y-aim.y)){
+     contact.x=point.clientX;contact.y=point.clientY;
+    }
+   }
+   return;
+  }
   const next=command(button),swipe=pendingTools.has(id)&&(next==='attack'||next==='dash');
   cancelTool(id);
   if(swipe)chainTool(next);
   if(old)release(id,true);
   contact.button=button;contact.x=point.clientX;contact.y=point.clientY;
   if(next==='dash')contact.dashed=true;
+  if(next==='dodge'&&command(contact.origin)==='attack')contact.reversing=true;
   paint();
   const cmd=next;
   if(cmd==='previous'){
@@ -135,7 +147,7 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
   const b=thumbTarget(layout,e.clientX,e.clientY,e.pointerType==='mouse'?0:10);
   if(!b||!command(b))return;
   e.preventDefault();thumb.setPointerCapture(e.pointerId);capture(e.pointerId);
-  actions.set(e.pointerId,{layout,button:null});
+  actions.set(e.pointerId,{layout,origin:b,button:null});
   change(e.pointerId,b,e);
  });
  // A low-rate screen may report just the start and end of a downward
@@ -166,6 +178,7 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
    if(pending.timer!==null&&(!b||b===pending.button)&&lift>14){showTools(e.pointerId,true);return;}
    if(lift<=-10&&Math.hypot(e.clientX-contact.x,lift)>=14)sweepTool(pending);
   }
+  contact.lastX=e.clientX;contact.lastY=e.clientY;
   change(e.pointerId,b,e);
  });
  for(const el of new Set([padTrack,thumbTrack])){
@@ -174,11 +187,13 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
    const here=actions.get(e.pointerId);
    if(here?.swapped)throughUse(e,here);
    const pending=pendingTools.get(e.pointerId);
-   if(here&&actions.has(e.pointerId)&&(pending||here.used||['dodge','dash'].includes(command(here.button)))){
-    const last=slideTarget(here,e.clientX,e.clientY);
+   const outbound=here&&here.origin===here.button&&command(here.button)==='attack';
+   if(here&&actions.has(e.pointerId)&&(pending||outbound||here.used||['dodge','dash'].includes(command(here.button)))){
+    const last=slideTarget(here,e.clientX,e.clientY,true);
     // A busy screen may deliver the landing point only on release.
     // Never repeat a dash that already opened the stroke.
-    if(command(last)==='attack'||pending&&!here.dashed&&command(last)==='dash')change(e.pointerId,last,e);
+    if(command(last)==='attack'||outbound&&command(last)==='dodge'||pending&&!here.dashed&&command(last)==='dash')
+     change(e.pointerId,last,e);
    }
    end(e.pointerId);
   });
