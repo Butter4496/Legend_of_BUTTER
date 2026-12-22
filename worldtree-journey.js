@@ -2,7 +2,7 @@ import {metSpirit,packSpirit} from './worldtree-spirits.js?v=spirits397';
 import {canInterrupt,canWindBat,canBat,markReturnTap,prepareBat,batAcorn,advanceAcorn,acornBeat,pullPrizes,offerAcorn} from './worldtree-acorn.js?v=rally393';
 import {CHAIN,planChain,chainAim,chainContact,freeHand,stepReady,seedRange,retreatShot} from './worldtree-follow-through.js?v=hold396';
 import {foeInvulnerable} from './worldtree-foe-hurt.js?v=combat201';
-import {DODGE,dodgeContact,counterReady} from './worldtree-dodge.js?v=tempo385';
+import {DODGE,dodgeContact,counterReady,confirmCounter} from './worldtree-dodge.js?v=tempo385';
 import {fieldNote,clockNote} from './worldtree-field-notes.js?v=journal367';
 import {restoreExpedition,equipmentLock,wheelBarrier,briars,behindThicket,fireflower,bloom} from './worldtree-expedition.js?v=grove367';
 import {readPair,swapTarget,rememberMember} from './worldtree-quick-pair.js?v=swap391';
@@ -1498,7 +1498,8 @@ function advanceClock(s,dt){
  interceptArchive(s,shot,before,archive);
  advanceHook(s,p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p),foePosition);
  advanceBat(s);
- if((s.relicBoss??s.uros)?.hitAt===s.clock)rewardCounter(s);
+ const struck=s.relicBoss??s.uros;
+ if(struck?.hitAt===s.clock){rewardCounter(s);confirmCounter(s,struck.p);}
  advanceRelicRoom(s,SCENES[s.scene],position(s),cue,harm);
  settleBossContact(s,SCENES[s.scene],fromHero,beforeBoss,position(s),cue,harm,p=>blocked(s,p)||!!doorAt(SCENES[s.scene],p));
  if(shot&&s.relicBoss?.hp)blockRelicShot(s,shot,before,beforeBoss);

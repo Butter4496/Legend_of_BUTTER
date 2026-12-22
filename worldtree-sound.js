@@ -231,6 +231,10 @@ export function bossSound(kind){
   brush(720,2150,.10,.14);tone(175,257,.069,.24,'triangle');
   tone(349,466,.044,.22,'sine',.077);return;
  }
+ if(kind==='reply'){
+  brush(2540,520,.105,.083);tone(207,67,.135,.12,'triangle');
+  tone(1396,1046,.045,.106,'sine',.008);return;
+ }
  if(kind==='chip'){
   brush(2350,730,.09,.06);tone(235,92,.085,.085,'triangle');
   tone(1100,860,.048,.09,'sine',.008);return;

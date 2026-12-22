@@ -62,7 +62,7 @@ export function bossImpact(c,e,age,quiet=false,answered=false,tile=32){
  }
  if(kind==='chip'){
   splitGuard(c,x,y,dx,dy,age/.21,quiet);
-  strike(c,x,y,dx,dy,age/.21,quiet,honey);
+  strike(c,x,y,dx,dy,age/.21,quiet,honey,!!e.counter);
   return;
  }
  const strong=kind==='segment'||kind==='down'||e.power>1;

@@ -47,10 +47,13 @@ export function counterReady(s){
 // The reply is committed at the start of a swing, but it can still whiff,
 // hit armour or be cancelled. Only the damage resolver confirms it. A sweep
 // across several bodies has one mark at the first contact.
-export function confirmCounter(s,from){
+export function pendingCounter(s){
  const d=s.dodge;
- if(!d?.spent||d.hit==null||!s.melee?.sequence?.counter||d.answer)return;
- d.answer={t:s.clock,life:.38,at:{...s.p},from:{...from},counter:true};
+ return !!(d?.spent&&d.hit!=null&&!d.answer&&s.melee?.sequence?.counter);
+}
+export function confirmCounter(s,from){
+ if(!pendingCounter(s))return;
+ s.dodge.answer={t:s.clock,life:.38,at:{...s.p},from:{...from},counter:true};
 }
 
 export function dodgeContact(s,hero,kind,from,attacker){

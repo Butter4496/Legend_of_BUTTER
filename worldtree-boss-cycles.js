@@ -1,3 +1,4 @@
+import {confirmCounter,pendingCounter} from './worldtree-dodge.js?v=tempo385';
 import {lightReturn} from './worldtree-treasure-links.js?v=links391';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 // Seven encounters share three seals. The last quarter of each seal is
@@ -10,19 +11,23 @@ export const bossFloor=b=>Math.floor(BOSS_HP[id(b)]*(3-bossLevel(b))/3);
 export const bossOpen=(b,time)=>!!b?.hp&&b.duel?.level===bossLevel(b)&&time<b.duel.openUntil;
 export const remainingBossHealth=b=>b.hp-(b.duel?.quarters??0)/4;
 export function chipBoss(s,b,origin,at,face){
+ // A genuine slip releases a new strike. Do not eat that hit in the
+ // *previous* weapon's chip cooldown. Boss protection and seals still win.
+ const counter=pendingCounter(s);
  if(!b.hp||b.phase==='reform'||b.phase==='leap'||b.phase==='rise'||bossOpen(b,s.clock)||
-    s.clock<(b.duel.chipUntil??0)||s.clock<b.hurtUntil)return false;
+    !counter&&s.clock<(b.duel.chipUntil??0)||s.clock<b.hurtUntil)return false;
  const [dx,dy]=DIRECTIONS[b.face]??DIRECTIONS.down,x=origin.x-at.x,y=origin.y-at.y;
  const flank=x*dx+y*dy<Math.hypot(x,y)*.45;
  const room=(b.hp-bossFloor(b))*4-b.duel.quarters-1;
  if(room<=0)return false;
- const amount=Math.min(room,flank?2:1);
+ const amount=Math.min(room,counter?4:flank?2:1);
+ if(counter)confirmCounter(s,at);
  b.duel.quarters+=amount;
  if(b.duel.quarters>=4){b.duel.quarters-=4;b.hp--;}
  // Never cancel a cast or put a newly opened weak spot on cooldown.
  b.duel.saved=true;b.duel.chipUntil=s.clock+.32;s.revision++;
  if(b.id==='uros'&&b.hp<=4)s.root.marks=1;
- s.events.push({type:'guardHit',id:id(b),at:{...at},face,t:s.clock,life:.25,power:amount/4,flank,seal:amount===room});
+ s.events.push({type:'guardHit',id:id(b),at:{...at},face,t:s.clock,life:.25,power:amount/4,flank,seal:amount===room,...(counter?{counter}:{})});
  return true;
 }
 export function restoreBossDuel(b,raw,clock){
