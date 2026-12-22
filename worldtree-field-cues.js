@@ -9,6 +9,14 @@ function mechanism(room,at){
  }
  return room.trial?room.id:null;
 }
+// Only the body under the gold reply mark resolves the sound of the
+// preceding slip. A miss, a second body and a later hit keep their own cues.
+export function blowCue(s,e){
+ const mark=s.dodge?.answer,down=e.type==='foeDown';
+ if((e.cause==='staff'||e.cause==='sword')&&mark&&mark.t===e.t&&
+    mark.from.x===e.at.x&&mark.from.y===e.at.y)return down?'replyDown':'replyHit';
+ return down?e.cause==='finisher'?'finish':'defeat':'hit';
+}
 export function fieldCues({combat,boss,device}){
  const heard=new WeakSet();
  return (s,room,enabled)=>{

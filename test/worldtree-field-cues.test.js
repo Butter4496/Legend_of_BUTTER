@@ -1,8 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {fieldCues,dodgeBreath} from '../worldtree-field-cues.js';
+import {fieldCues,dodgeBreath,blowCue} from '../worldtree-field-cues.js';
 import {scoreFor} from '../worldtree-score.js';
 import {SCENES} from '../worldtree-journey-world.js';
+
+test('the resolving note follows only the contact under the gold mark',()=>{
+ const e={type:'foeHit',cause:'sword',at:{x:11,y:6},t:1.65};
+ const s={dodge:{hit:1.5,spent:true}};
+ assert.equal(blowCue(s,e),'hit');
+ s.dodge.answer={t:e.t,from:{...e.at}};
+ assert.equal(blowCue(s,e),'replyHit');
+ assert.equal(blowCue(s,{...e,cause:'staff',type:'foeDown'}),'replyDown');
+ assert.equal(blowCue(s,{...e,at:{x:11,y:7}}),'hit');
+ assert.equal(blowCue(s,{...e,t:1.68,type:'foeDown'}),'defeat');
+ assert.equal(blowCue(s,{...e,cause:'collision'}),'hit');
+ assert.equal(blowCue(s,{...e,cause:'finisher',type:'foeDown'}),'finish');
+});
 
 test('only one soft lead per volley, no late alert after a mute, a pause or a missed wind-up',()=>{
  const notes=[],cue=dodgeBreath(kind=>notes.push(kind)),s={scene:'works',clock:5};

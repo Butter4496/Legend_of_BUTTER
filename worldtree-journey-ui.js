@@ -63,7 +63,7 @@ import {foePosition} from './worldtree-journey-combat.js?v=gather341';
 import {bossContactPosture} from './worldtree-contact-feedback.js?v=weave339';
 import {urosBossView} from './worldtree-uros.js?v=gather341';
 import {bossWhisperId,bossWhispers} from './worldtree-boss-whispers.js?v=weave339';
-import {fieldCues,dodgeBreath} from './worldtree-field-cues.js?v=polish373';
+import {fieldCues,dodgeBreath,blowCue} from './worldtree-field-cues.js?v=polish373';
 import {duelRelease,bossSound,deviceSound,linkSound,acornSound,chainSound,spiritSound} from './worldtree-sound.js?v=weave339';
 import {bowMovesSlab} from './worldtree-cave.js?v=dungeons293';
 const $=id=>document.getElementById(id),cv=$('field'),book=$('book'),intro=$('intro');
@@ -909,7 +909,7 @@ function swordSound(time,immediate){
  else if(impact?.type==='foeHit'||impact?.type==='foeDown'){
   // Immediate uses precede the frame's event cursor. Queued uses arrive inside
   // tick and the real foe event below owns their single contact/defeat cue.
-  if(immediate)combatSound(impact.type==='foeDown'?'defeat':'hit');
+  if(immediate)combatSound(blowCue(s,impact));
  }
  else combatSound(impact?.type==='snip'?'grass':impact?'hit':'swing');
 }
@@ -1386,8 +1386,7 @@ function loop(now){
     }
     else if(e.type==='foeDown'&&e.surface==='water')slingSound('water');
     else if((e.type==='foeDown'||e.type==='foeHit')&&s.events.some(h=>h.type==='chainHit'&&h.id===e.id&&h.t===e.t))continue;
-    else if(e.type==='foeDown')combatSound(e.cause==='finisher'?'finish':'defeat');
-    else if(e.type==='foeHit'&&e.cause!=='sling')combatSound('hit');
+    else if(e.type==='foeDown'||e.type==='foeHit'&&e.cause!=='sling')combatSound(blowCue(s,e));
     else if(e.type==='recoverContact')combatSound('recover');
     else if(e.type==='slingImpact'&&!e.boss){slingSound(e.surface);if(e.counter)patrolSound('block');}
     else if(e.type==='droneLock')patrolSound('lock');
