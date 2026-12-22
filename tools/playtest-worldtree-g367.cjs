@@ -1,5 +1,6 @@
 // Run after npm start. Requires Playwright and Chromium, outside the unit suite.
 // Set G367_TOUCH=1 (portrait) or G367_TOUCH=landscape to use the on-screen controls.
+// G397_SPIRITS=1 visits the three elementals and swaps them through the journal.
 // G367_OFFLINE=1 targets the packaged launcher, installs its cache, then
 // disconnects before pressing New game. Supply its loopback server as argv[2].
 // Only browser inputs and the clock drive the game. The save is read-only here.
@@ -12,6 +13,12 @@ const route=fs.readFileSync(path.join(__dirname,'worldtree-g367.keys'),'utf8').t
 // Optional comparison artifacts come from this disposable browser only.
 const record=process.env.G367_PROGRESS,shots=process.env.G367_SHOTS;
 const offline=process.env.G367_OFFLINE==='1';
+const companions=process.env.G397_SPIRITS==='1'?new Map([
+ ['naia','naia'],['slab','gabia'],['sLearn','ifrit'],['reed','naia'],['ward2','gabia']
+]):null;
+// Gabia absorbs the hit at the crown entrance. At full HP and 24 stones
+// Butter leaves the optional supplies untouched before facing Erpin.
+const shielded=new Set(['cKey','prism','cWest','crown','cLearn','cWall','cLight','cEast','cBack']);
 const url=new URL(offline?'worldtree.html':'worldtree.html?butter=G',process.argv[2]||'http://127.0.0.1:4173/');
 const keymap={l:'ArrowLeft',d:'ArrowDown',r:'ArrowRight',u:'ArrowUp',sp:'Space',en:'Enter'};
 const gear=['staff','bow','sword','rope','shroud','crown'];
@@ -112,6 +119,25 @@ async function play(browser){
   await advance(Number(duration));
   for(const key of keys)await page.keyboard.up(key);
  }
+ let companion,crownSeals;
+ async function askForHelp(label,id){
+  const tap=selector=>phone?page.locator(selector).tap():page.locator(selector).click();
+  if(label==='naia'){
+   assert.equal(await page.locator('#cheerInvite').getAttribute('data-spirit'),id);
+   await tap('#cheerInvite');
+  }else{
+   await tap('#journal');await tap('[aria-controls=cast]');await tap('#cheerOpen');
+  }
+  const card='#cheerList [data-spirit='+id+']';
+  await tap(card);
+  assert.equal(await page.locator(card).getAttribute('aria-pressed'),'true');
+  await tap('#closeBook');
+  // A native dialog's queued close can arrive after the tap resolves.
+  // Wait for resume() to hand focus back, then prime its zero-time frame.
+  await page.locator('#field:focus').waitFor({state:'attached'});
+  await advance(50);
+  companion=id;
+ }
  for(const line of route){
   if(!line||line.startsWith('#'))continue;
   const [commands,expected]=line.split('@'),[label,scene,...values]=expected.split(' ');
@@ -122,8 +148,29 @@ async function play(browser){
   if(label==='fireDown'&&s.scene===scene&&s.p.y===7&&s.dungeons.cleared.includes('sword')){
    await input('u:50');await advance(100);s=await save();
   }
+  if(companions?.has(label)){
+   await askForHelp(label,companions.get(label));s=await save();
+   console.log(label,'spirit',s.spirit);
+  }
+  const expectedValues=values.map(Number);
+  if(companions){
+   assert.equal(s.spirit,companion,label+' companion');
+   if(label==='cKey')assert.equal(await page.locator('#spiritResult').textContent(),'막았다!');
+   if(shielded.has(label))expectedValues[2]=10;
+   if(label==='cBack'){
+    assert.equal(s.purse.stones,24);
+    assert.deepEqual(s.dungeons.seals.filter(t=>t.startsWith('crown-')),
+     ['crown-west','crown-practice','crown-passage','crown-east']);
+    crownSeals=s.dungeons.seals;
+   }
+   if(crownSeals&&label!=='cBack'){
+    assert.ok(s.dungeons.master.includes('crown'),label+' master key');
+    assert.deepEqual(s.dungeons.seals,crownSeals,label+' unused supplies');
+    expectedValues[4]--;
+   }
+  }
   const stamp=[s.scene,s.p.x,s.p.y,s.hp,s.owned.length,s.dungeons.seals.length,s.dungeons.cleared.length];
-  assert.deepEqual(stamp,[scene,...values.map(Number)],'save mismatch at '+label+' after '+elapsed+' ms: '+stamp.join(' '));
+  assert.deepEqual(stamp,[scene,...expectedValues],'save mismatch at '+label+' after '+elapsed+' ms: '+stamp.join(' '));
   assert.deepEqual(s.owned,gear.slice(0,s.owned.length),label);
   if(checks[label])assert.ok(checks[label](s),'mechanism mismatch at '+label);
   if(record)progress.push([label,s]);
