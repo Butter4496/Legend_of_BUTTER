@@ -90,8 +90,12 @@ export function relicAttackPlan(map,b){
   for(const angle of low?[-.44,-.22,0,.22,.44]:[-.22,0,.22])shot(at,target,{angle,speed:4.2});
  }else if(b.attack==='gold'){
   shot(at,target,{gold:true,speed:4.5});
-  if(low)shot(at,target,{angle:.30,speed:3.9});
-  if(bossLevel(b)===3)shot(at,target,{angle:-.30,speed:3.9});
+  // Leave the centre of a locked gold shot clear even at sword range.
+  // The pink flanks still hit a sidestep. The delayed aimed shot and
+  // the fan are separate attacks and still need their own avoidance.
+  const angle=Math.max(.30,Math.asin(Math.min(.9,(SHOT_RADIUS+.10)/hyp(at,target))));
+  if(low)shot(at,target,{angle,speed:3.9});
+  if(bossLevel(b)===3)shot(at,target,{angle:-angle,speed:3.9});
   if(low)plan.followDelay=bossLevel(b)===3?.48:.62;
  }else if(b.attack==='fan'){
   const heading=Math.atan2(target.y-at.y,target.x-at.x);

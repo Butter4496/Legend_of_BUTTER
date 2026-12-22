@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game,progress,tick,walk} from '../worldtree-journey.js';
 import {SCENES,TREASURES} from '../worldtree-journey-world.js';
-import {relicAttackPlan,relicWarningBounds,RELIC_BOSS_HP} from '../worldtree-relic-attack-plan.js';
+import {relicAttackPlan,relicWarningBounds,RELIC_BOSS_HP,SHOT_RADIUS} from '../worldtree-relic-attack-plan.js';
 import {roomComposition,fitComposition,unobstructedFrame} from '../worldtree-framing.js';
 import {duelClear} from '../worldtree-duel-view.js';
 
@@ -15,6 +15,24 @@ function until(s,condition,seconds=5){
 }
 function wait(s,seconds){const end=s.clock+seconds;while(s.clock<end)tick(s,Math.min(.01,end-s.clock));}
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-7,a+' != '+b);
+
+test('the golden lane is distinct at melee range, with both pink flanks and the aimed follow-up still live',()=>{
+ const s=local('crown'),map=SCENES[s.scene],p={x:12,y:8};
+ for(const hp of [2,5])for(const d of [.72,.76,.94,1,1.4,1.6,2,2.5,4])for(let n=0;n<24;n++){
+  const a=n*Math.PI/12,attackAt={x:p.x+Math.cos(a)*d,y:p.y+Math.sin(a)*d};
+  const {shots,followDelay}=relicAttackPlan(map,{id:'crown',attack:'gold',attackAt,p,hp});
+  assert.equal(shots.length,hp===2?3:2);
+  assert.equal(followDelay,hp===2?.48:.62);
+  const [gold,...flanks]=shots;
+  assert.ok(gold.gold);close(gold.vx,4.5*Math.cos(a));close(gold.vy,4.5*Math.sin(a));
+  for(const [i,q] of flanks.entries()){
+   close(Math.hypot(q.vx,q.vy),3.9);assert.equal(q.gold,false);
+   const side=((attackAt.x-p.x)*q.vy-(attackAt.y-p.y)*q.vx)/3.9;
+   assert.ok(side*(i?-1:1)>SHOT_RADIUS);
+   if(d>=2.5)close(Math.abs(side),d*Math.sin(.30));
+  }
+ }
+});
 
 test('all six bosses commit their warning before release, retain its aim when Butter moves, and execute that same plan',()=>{
  for(const id of ids){
