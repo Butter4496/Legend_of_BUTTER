@@ -37,6 +37,27 @@ test('the first encounter waits on the actual star and the actual dodge, then le
  assert.ok(r.pass(.05).won);assert.ok(r.s.dodge.answer);
  assert.ok(r.pass(1).settled);assert.ok(r.s.cleared.has('orchard-lookout'));
 });
+test('the first gold cue survives a delayed launch immediately after leaving the guided pause',()=>{
+ // A 60 ms step can finish just shy of the release. The next update
+ // can commit it a full display frame late. The blue lead must stay put.
+ for(const steps of [[.060,.100,.060],[.040,.025,.095],[.032,.016,.099]]){
+  const r=lesson(replies[0],.025),{s}=r;
+  const lead=r.pass(3,()=>!!dodgeTell(s));
+  assert.equal(lead.danger,false);
+  assert.ok(Math.abs(s.clock-1.3)<1e-8);
+  assert.equal(r.pass(2,sign=>sign.danger).waiting,'evade');
+  r.evade();
+  for(let i=0;i<8;i++){
+   tick(s,steps[i%steps.length]);
+   if(r.read().waiting)break;
+  }
+  assert.equal(r.read().waiting,'attack');
+  assert.ok(s.dodge.hit-s.dodge.start<=DODGE.window+1e-8);
+  assert.equal(s.events.some(e=>e.type==='hurt'),false);
+  r.strike();assert.ok(r.pass(1).won);
+ }
+});
+
 test('three real rooms accept a short swipe at the sign across display rates and sustain the optional return',()=>{
  for(const dt of [1/144,1/60,.025,.04,.05,.1])for(const l of replies)for(const hold of [true,false]){
   assert.equal(linkTrial('link-'+l.id),l);

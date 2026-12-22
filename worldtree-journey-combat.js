@@ -461,23 +461,23 @@ function approachTime(e,t,hero,end,obstacle){
 // This is the position a stationary player would actually have to dodge
 // from. Never show a signal based on a patrol merely facing that direction.
 export function fieldApproach(s,hero,seconds,obstacle,projectile){
- let time=Infinity;
+ let time=Infinity,wind=false;
  for(const e of s.foes){
   const hit=approachTime(e,s.clock,hero,s.clock+seconds,obstacle);
-  if(hit<time){
-   // A moving strike cannot start until a tick has committed the wind.
-   // Allow one short frame for that transition in the cue alone.
-   const release=e.phase==='wind'&&hit>e.until ? .02 : 0;
-   time=Math.min(time,hit+release);
-  }
+  if(hit==null||hit>=time)continue;
+  // Keep the first breath on the expected beat. A moving attack may
+  // actually leave on a later frame, even after the rehearsal pauses.
+  const waiting=e.phase==='wind'&&hit>e.until;
+  const at=hit+(waiting ? .02 : 0);
+  if(at<time){time=at;wind=waiting;}
  }
  for(const shot of s.pulses){
   const at=shot.start+shot.duration;
   if(at>=time||at<s.clock||at>s.clock+seconds||shot.returned||shot.volley?.guardedAt!=null||
      slippedPulse(shot)||shot.volley?.stoneBlocked||!shot.fired&&!canFire(s,shot)||!pulseTouches(hero,shot))continue;
-  if(!firstCover(pulsePoint(shot,s.clock),shot.to,projectile))time=at;
+  if(!firstCover(pulsePoint(shot,s.clock),shot.to,projectile)){time=at;wind=false;}
  }
- return time;
+ return {time,wind};
 }
 // In the yard exercise use the same swept contact as the real charge.
 // This reads one possible dodge from the current footing. No AI is paused.

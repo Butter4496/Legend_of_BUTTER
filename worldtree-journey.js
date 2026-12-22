@@ -1216,8 +1216,8 @@ export function dodgeTell(s,step=dodgeState(s),sample){
  const lead=Math.max(.325,.25+frame+1e-8);
  const field=s.clock>=s.immuneUntil&&(s.foes.length||s.pulses.length);
  if(!boss&&!field||s.clock+lead<s.immuneUntil)return;
- const at=Math.min(boss?bossApproach(s,SCENES[s.scene],s.p,lead,frame):Infinity,
-  field?fieldApproach(s,s.p,lead,p=>chainSolid(s,p),p=>projectileBlocked(s,p)):Infinity);
+ const patrol=field?fieldApproach(s,s.p,lead,p=>chainSolid(s,p),p=>projectileBlocked(s,p)):null;
+ const at=Math.min(boss?bossApproach(s,SCENES[s.scene],s.p,lead,frame):Infinity,patrol?.time??Infinity);
  const left=at-s.clock;
  if(left<0||left>lead||at<s.immuneUntil)return;
  // A locked drop and a launched pulse have a fixed impact time. The tick
@@ -1227,8 +1227,12 @@ export function dodgeTell(s,step=dodgeState(s),sample){
   s.pulses.some(p=>p.fired&&p.start+p.duration===at);
  // Round down to a whole number of measured frames. With no frame
  // sample, keep the conservative field margin used for moving targets.
- const now=fixed&&measured?Math.floor(DODGE.window/frame+1e-8)*frame-1e-6:
-  DODGE.window-(boss?Math.max(.06,frame):.06);
+ // A wind-up projected with a 20 ms release may commit as late as
+ // the next 100 ms update. Reserve that difference for the gold tips
+ // only. Once the body moves there is no launch delay left to pay.
+ const launching=patrol?.wind&&patrol.time===at;
+ const margin=Math.max(.06,boss?frame:0,launching ? .08 : 0);
+ const now=fixed&&measured?Math.floor(DODGE.window/frame+1e-8)*frame-1e-6:DODGE.window-margin;
  return {now:left<=now+1e-8,phase:Math.min(1,(lead-left)/(lead-now))};
 }
 function chainSolid(s,p){

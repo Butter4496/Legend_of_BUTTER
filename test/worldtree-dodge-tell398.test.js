@@ -87,10 +87,10 @@ test('no invitation to dodge while walking, locked, protected, behind cover, or 
  const shot=s.pulses[0],landing=shot.start+shot.duration;
  shot.fired=true;s.clock=landing-.12;
  const clear=()=>false,wall=p=>p.x===13;
- assert.equal(fieldApproach(s,hero,.32,clear,clear),landing);
- assert.equal(fieldApproach(s,{x:13,y:8},.32,clear,clear),Infinity);
+ assert.equal(fieldApproach(s,hero,.32,clear,clear).time,landing);
+ assert.equal(fieldApproach(s,{x:13,y:8},.32,clear,clear).time,Infinity);
  s.clock=landing-.30;
- assert.equal(fieldApproach(s,hero,.32,clear,wall),Infinity);
+ assert.equal(fieldApproach(s,hero,.32,clear,wall).time,Infinity);
  assert.ok(dodgeTell(s));
  for(const change of [{motion:{}},{turn:{}},{immuneUntil:1},{owned:[]},{hook:{}},{worn:true},{dodge:{start:0}}]){
   assert.equal(dodgeTell({...s,...change}),undefined);
