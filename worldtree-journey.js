@@ -958,7 +958,10 @@ export function use(s,press){
  }
  if(tool==='shroud'&&s.melee&&!s.melee.hit)return false;
  s.melee=null;
- if(tool==='crown'){s.castAt=s.clock;return relicAction(s,SCENES[s.scene],'crown',s.face,cue)||secretSealUse(s,'crown',SCENES[s.scene],cue)||steadyCrown(s,cue);}
+ if(tool==='crown'){
+  s.castAt=s.clock;cancelMeleeFollow(s);
+  return relicAction(s,SCENES[s.scene],'crown',s.face,cue)||secretSealUse(s,'crown',SCENES[s.scene],cue)||steadyCrown(s,cue);
+ }
  if(tool==='shroud'){s.castAt=s.clock;return secretSealUse(s,'shroud',SCENES[s.scene],cue)||flipShroud(s,cue);}
  if(tool==='sword'){
   s.castAt=s.clock;startMelee(s,'sword',s.face);return true;
@@ -1735,7 +1738,9 @@ function combatInput(s,repeat,sustain,held){
  }
  // Repeat on the same simulation beat at 30 and 60 Hz. Never overwrite a
  // deliberate turn, tool, dash, hook or landing follow with an extra swing.
- if(repeat&&s.clock>=s.recoveryUntil&&!s.buffer&&!s.finisher&&!s.hook&&!s.glide&&!s.motion?.dash&&!s.motion?.exit&&
+ // Raising the crown takes over from a held attack. A fresh press can
+ // still lower it. On a real opening finishReflection resumes the hold.
+ if(repeat&&!s.focus&&s.clock>=s.recoveryUntil&&!s.buffer&&!s.finisher&&!s.hook&&!s.glide&&!s.motion?.dash&&!s.motion?.exit&&
     !s.motion?.rushStop&&!s.dashLeft&&!s.leap&&s.clock+1e-8>=repeatReady(s)){
   if(sustain&&!held&&!s.motion&&!s.turn){
    const seed=chainTarget(s,true)??(!ridingShelf(s)&&!SCENES[s.scene].secret&&s.clock>=s.secretCaughtUntil&&

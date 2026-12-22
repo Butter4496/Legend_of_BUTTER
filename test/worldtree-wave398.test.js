@@ -82,3 +82,53 @@ test('waiting, an ordinary hit, an early stage, a distant reply or facing away c
   assert.ok(!bossOpen(b,s.clock));
  }
 });
+
+function nocked(face,dt){
+ const s=duel(face,1,3),b=s.uros;
+ Object.assign(b,{phase:'aim',until:.9,aim:{...s.p},wave:null});
+ assert.ok(pressAttack(s));
+ advance(s,.16,dt,true);
+ assert.ok(pressAttack(s)); // Already queued when the player switches to reflecting.
+ assert.ok(s.lastMelee.follow);
+ advance(s,.22,dt,true);
+ assert.ok(use(s));
+ assert.ok(s.focus);
+ assert.ok(!s.lastMelee.follow);
+ return s;
+}
+test('raising the crown takes priority over old attack taps and a hold resumes on the real opening',()=>{
+ for(const face of Object.keys(DIRECTIONS))for(const dt of [1/120,1/60,1/30,.05,.1,.12]){
+  const s=nocked(face,dt);
+  const before=s.lastMelee;
+  advance(s,.89,dt,true);
+  assert.equal(s.lastMelee,before);
+  assert.ok(s.focus);
+  const log=new Set();
+  while(s.clock<1.66){
+   tick(s,dt,null,true);
+   for(const e of s.events)log.add(e);
+  }
+  const time=type=>[...log].find(e=>e.type===type)?.t;
+  assert.ok(time('returnLight')<=time('bossOpen'));
+  assert.equal(time('bossOpen'),time('crownRest'));
+  assert.ok(time('staffWind')>=time('bossOpen'));
+  assert.ok(time('urosDown')>time('bossOpen'));
+  assert.ok(s.root.defeated);
+  assert.equal(time('hurt'),undefined);
+ }
+});
+test('release, a fresh attack, lowering or missing the return stays in the player’s hands',()=>{
+ for(const mode of ['release','tap','early','lower','wrong']){
+  const s=nocked('up',.025),hp=s.hp;
+  if(mode==='early')assert.ok(pressAttack(s));
+  advance(s,.53,.025,mode!=='release');
+  if(mode==='tap')assert.ok(pressAttack(s));
+  if(mode==='lower')assert.ok(use(s));
+  if(mode==='wrong')s.face='down';
+  advance(s,1.65,.025,mode!=='release');
+  assert.equal(s.uros.hp,1);
+  assert.equal(s.uros.duel.returns,mode==='release'?2:1);
+  assert.equal(s.hp,mode==='release'||mode==='wrong'?hp:hp-1);
+  assert.equal(s.focus,mode==='wrong');
+ }
+});
