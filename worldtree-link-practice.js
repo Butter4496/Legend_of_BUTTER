@@ -65,11 +65,18 @@ export const spiritTrials=[
  {spirit:'naia',hint:'끝까지 공격을 꾹! 나이아가 샘물을 보내 줘요.'},
  {spirit:'gabia',hint:'공격을 꾹 누르다가 돌방패가 보이면 손을 떼세요.'}
 ].map(a=>({...chains[2],...a,id:'chain-help-'+a.spirit,title:'정령의 응원',delay:.8}));
-export const linkTrial=id=>spiritTrials.find(l=>'link-'+l.id===id)??chains.find(l=>'link-'+l.id===id)??parries.find(l=>'link-'+l.id===id)??links.find(l=>'link-'+l.id===id)??rallies.find(l=>'link-'+l.id===id)??cup.find(l=>'link-'+l.id===id);
+// The spring and the stone hall precede the sword. Practice there should
+// use the familiar orchard, the player's staff and the slingshot only.
+export const orchardTrials=[
+ {spirit:'naia',hint:'공격을 계속 누르면 두 적에게서 샘물을 한 모금씩 받아요.'},
+ {spirit:'gabia',hint:'돌방패가 생기면 손을 떼고 동석의 공격을 기다려 보세요.'}
+].map(a=>({...orchard,...a,tool:'bow',carry:'staff',id:'chain-orchard-'+a.spirit,title:'성벽길 응원',delay:.8}));
+const byTrial=new Map([...orchardTrials,...spiritTrials,...chains,...parries,...links,...rallies,...cup].map(l=>['link-'+l.id,l]));
+export const linkTrial=id=>byTrial.get(id);
 export const linkFor=tool=>({staff:'parry',rope:'drive',shroud:'shade',crown:'light'})[tool]??'wind';
 export function linkRun(l){
  const owned=TREASURES.slice(0,TREASURES.findIndex(t=>t.id===l.tool)+1).map(t=>t.id);
- const s=game({v:1,intro:3,scene:l.scene,p:{x:l.x,y:l.y},face:l.face,owned,equipped:l.tool,previous:l.previous,
+ const s=game({v:1,intro:3,scene:l.scene,p:{x:l.x,y:l.y},face:l.face,owned,equipped:l.carry??l.tool,previous:l.previous,
   dungeons:{cleared:owned,earned:owned,master:owned},lanternOn:true,returned:true,
   water:{spring:true,hearth:1,lake:3,rubble:true,letter:true},
   ...(l.spirit?{spirit:l.spirit,earth:{met:true}}:{}),

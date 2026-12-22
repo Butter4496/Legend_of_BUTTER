@@ -30,6 +30,20 @@ const sequence=(s,stop,end,dt=.02)=>{
 };
 const actions=events=>events.filter(e=>e.type==='spirit').map(e=>e.action);
 const axe=s=>s.foes.find(e=>e.id==='alder-axe');
+test('before the sword, both helpers work with the ordinary orchard patrol and the two owned tools',()=>{
+ for(const dt of [.008,.025,.06,.1,.12]){
+  for(const id of ['naia','gabia']){
+   const s=linkRun(linkTrial('link-chain-orchard-'+id)),start=s.hp;
+   assert.deepEqual(s.owned,['staff','bow']);
+   assert.equal(s.equipped,'staff');
+   assert.equal(s.scene,'southwall');assert.equal(s.spirit,id);
+   const log=sequence(s,id==='gabia'?1.2:2,5.5,dt);
+   assert.deepEqual(actions(log),id==='naia'?['heal','heal']:['guard','block']);
+   assert.equal(s.hp,id==='naia'?start+2:start);
+   assert.equal(s.purse.gold,id==='naia'?4:2);
+  }
+ }
+});
 test('three known elemental companions use the same unmodified marsh, patrol, payout and controls',()=>{
  for(const dt of [.008,.016,.04,.084,.12]){
   let usual;

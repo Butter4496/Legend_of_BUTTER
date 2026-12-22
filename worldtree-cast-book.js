@@ -5,6 +5,7 @@ import {activeProp} from './worldtree-journey.js?v=shed342';
 import {speakerCell,paintSpeaker} from './worldtree-speaker-portrait.js?v=cast382';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {spirits,metSpirit,chooseSpirit,wardUp} from './worldtree-spirits.js?v=spirits397';
+import {spiritTrials,orchardTrials} from './worldtree-link-practice.js?v=links391';
 
 // Memories are local writing for this adventure, never dialogue or skills
 // imported from the database. Revisiting the page reads the current world.
@@ -115,9 +116,9 @@ function drawFace(canvas,id,s,art){
  const cell=speakerCell(id,{...s,clock:.45},view,'menu');
  return paintSpeaker(canvas,cell);
 }
-export function castBook($,art,onChange){
+export function castBook($,art,onChange,beginLesson){
  const row=$('castNames'),page=$('cast');
- const open=$('cheerOpen'),sheet=$('cheers'),cards=$('cheerList');
+ const open=$('cheerOpen'),sheet=$('cheers'),cards=$('cheerList'),practiceButton=$('cheerTry');
  const spiritIds=Object.keys(spirits);
  let active,ids,run,hold;
  const face=(el,id)=>{
@@ -132,13 +133,32 @@ export function castBook($,art,onChange){
   if(art[key])paint();
   else art.ensurePortrait(key).then(ok=>{if(ok)paint();});
  };
+ // Try a known helper before choosing. The sword unlocks the marsh
+ // encounter, so a first meeting never reveals the later location.
+ function lesson(){
+  if(open.hidden||run.watch||run.gauntlet)return;
+  const group=run.owned.includes('sword')?spiritTrials:orchardTrials;
+  return group.find(l=>(!run.spirit||run.spirit===l.spirit)&&run.owned.includes(l.tool)&&metSpirit(run,l.spirit));
+ }
+ practiceButton.onclick=()=>{
+  if(page.hidden||sheet.hidden||practiceButton.hidden)return;
+  const chosen=lesson();
+  if(chosen)beginLesson('link-'+chosen.id);
+ };
  function markCompanion(){
   const id=run.spirit;
   for(const b of row.children)b.toggleAttribute('data-cheering',b.dataset.actor===id);
   open.textContent=id?spirits[id].name:'응원';
   open.dataset.spirit=id??'';
   open.setAttribute('aria-label',id?spirits[id].name+' 응원 중 · 정령 바꾸기':'정령에게 응원 부탁하기');
-  $('cheerStatus').textContent=id?spirits[id].name+' 응원 중 · 다시 누르면 해제':'한 명에게 응원을 부탁해요';
+  const status=$('cheerStatus'),trial=lesson();
+  status.textContent=id?spirits[id].name+' 응원 중':'한 명에게 응원을 부탁해요';
+  if(id){
+   const hint=document.createElement('span');
+   hint.textContent='다시 누르면 해제';status.append(hint);
+  }
+  practiceButton.hidden=!trial;
+  if(trial)practiceButton.setAttribute('aria-label',spirits[trial.spirit].name+' 응원 연습');
   for(const b of cards.children)b.setAttribute('aria-pressed',String(id===b.dataset.spirit));
  }
  function flip(show){
@@ -156,7 +176,7 @@ export function castBook($,art,onChange){
   flip(false);select(run.spirit??active);open.focus({preventScroll:true});
  };
  function helpers(practice){
-  const ids=practice?[]:spiritIds.filter(id=>metSpirit(run,id));
+  const ids=practice||run.watch||run.gauntlet?[]:spiritIds.filter(id=>metSpirit(run,id));
   open.hidden=!ids.length;
   cards.replaceChildren(...ids.map(id=>{
    const b=document.createElement('button'),icon=document.createElement('span');
@@ -236,7 +256,7 @@ export function castBook($,art,onChange){
  }
  return {turn,field,bookmark(s,practice){
   const tab=document.querySelector('[aria-controls=cast]');
-  const available=!practice&&spiritIds.some(id=>metSpirit(s,id));
+  const available=!practice&&!s.watch&&!s.gauntlet&&spiritIds.some(id=>metSpirit(s,id));
   tab.toggleAttribute('data-help',available);
   tab.setAttribute('aria-label',available?'인물과 정령의 응원':'인물');
  },show(s,canHold,practice){

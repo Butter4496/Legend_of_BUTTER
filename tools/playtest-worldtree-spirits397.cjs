@@ -86,6 +86,55 @@ async function select(browser,device){
   assert.deepEqual(await read(),{...origin,spirit:'ifrit'});
   await tap('#journal');await tap(tab);await tap('#cheerOpen');
   assert.equal(await page.locator('#cheerList [aria-pressed=true]').getAttribute('data-spirit'),'ifrit');
+  await choose('gabia');
+  const direct=page.locator('#cheerTry'),saved=await read(),url=page.url();
+  assert.equal(await direct.getAttribute('aria-label'),'가비아 응원 연습');
+  const rect=await direct.boundingBox();
+  assert.ok(rect.width>=44&&rect.height>=44&&rect.x+rect.width<=page.viewportSize().width);
+  await tap('#cheerTry');
+  await page.locator('main[aria-busy=false]').waitFor({state:'attached'});
+  await page.clock.fastForward(120);
+  assert.equal(await page.locator('#linkDrill').getAttribute('data-link'),'chain-help-gabia');
+  assert.equal(page.url(),url);
+  await tap('#linkNext');
+  await page.locator('main[aria-busy=false]').waitFor({state:'attached'});
+  await page.clock.fastForward(120);
+  await tap('#linkBack');
+  await page.locator('main[aria-busy=false]').waitFor({state:'attached'});
+  await page.clock.fastForward(120);
+  assert.ok(await page.locator('#linkDrill').isHidden());
+  assert.deepEqual(await read(),saved,'sampling a different spirit must not equip it');
+  assert.equal(page.url(),url);
+ });
+}
+async function orchard(browser,device,save){
+ await check(browser,device,save,async({page,read,press,until})=>{
+  const snapshot=await read(),url=page.url(),board=page.locator('#linkDrill');
+  const tap=async selector=>{
+   const el=page.locator(selector);await el.scrollIntoViewIfNeeded();
+   if(device==='short'||device==='phone')await el.tap();else await el.click();
+   await page.locator('main[aria-busy=false]').waitFor({state:'attached'});
+   await page.clock.fastForward(80);
+  };
+  await tap('#journal');await tap(tab);await tap('#cheerOpen');
+  assert.deepEqual(snapshot.owned,['staff','bow']);
+  assert.equal(await page.locator('#cheerList button').count(),2);
+  assert.equal(await page.locator('#cheerList [data-spirit=ifrit]').count(),0);
+  await tap('#cheerTry');
+  assert.equal(await board.getAttribute('data-link'),'chain-orchard-naia');
+  await press(0,'attack');await press(2300,'attack','End');await until(2600);
+  assert.equal(await board.getAttribute('data-won'),'true');
+  assert.equal(await page.locator('#hp').getAttribute('aria-valuenow'),'7');
+  await tap('#linkNext');
+  assert.equal(await board.getAttribute('data-link'),'chain-orchard-gabia');
+  await press(2600,'attack');await until(4400);
+  assert.equal(await page.locator('#linkName').innerText(),'이제 손 떼기');
+  await press(4400,'attack','End');await until(8200);
+  assert.equal(await board.getAttribute('data-won'),'true');
+  assert.equal(await page.locator('#hp').getAttribute('aria-valuenow'),'5');
+  await tap('#linkBack');
+  assert.equal(page.url(),url);
+  assert.deepEqual(await read(),snapshot,'trying before choosing leaves the journey untouched');
  });
 }
 async function real(browser,device,id,checkpoint){
@@ -118,6 +167,7 @@ async function real(browser,device,id,checkpoint){
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});
  try{
   for(const device of (process.env.G397_DEVICES||'short,keyboard,phone,pad').split(',')){
+   if(checkpoints?.basalt)await orchard(browser,device,checkpoints.basalt);
    await select(browser,device);await practice(browser,device);
    for(const id of ids)await real(browser,device,id,checkpoints?.reed);
    console.log(device,'choose, release, reload, practice, three live encounters, rewards and resume');

@@ -724,7 +724,7 @@ export function renderer(canvas,art){
   lighting(c,s,m,p,quiet);
   if(!options.hidePlayer&&art.chainCue)chainMark(c,s,p,art.chainCue,foeMarks,quiet);
   if(!options.hidePlayer){
-   const holdOff=trial==='link-parry-cross'&&s.acorn?.beat===1||trial==='link-chain-help-gabia'&&s.stoneWard;
+   const holdOff=trial==='link-parry-cross'&&s.acorn?.beat===1||s.stoneWard&&linkTrial(trial)?.spirit==='gabia';
    acornAir(c,s,p,quiet,foeMarks,art.rallyLook,holdOff);
   }
   if(!options.hidePlayer&&s.spirit)spiritEffects(c,s,p,quiet);

@@ -1,10 +1,10 @@
 import {rallyBoard,acornPin} from './worldtree-rally.js?v=rally393';
 import {rallyCard,countClean,looks} from './worldtree-rally-card.js?v=cup394';
-import {spiritBoard} from './worldtree-spirit-lesson.js?v=spirits397';
+import {spiritBoard} from './worldtree-spirit-lesson.js?v=orchard397';
 import {metSpirit} from './worldtree-spirits.js?v=spirits397';
 import {chainBoard} from './worldtree-chain-lesson.js?v=hold396';
 import {parryBoard} from './worldtree-parry.js?v=cup394';
-import {links,rallies,parries,chains,spiritTrials,cup,linkTrial,linkFor} from './worldtree-link-practice.js?v=links391';
+import {links,rallies,parries,chains,spiritTrials,orchardTrials,cup,linkTrial,linkFor} from './worldtree-link-practice.js?v=links391';
 import {windOpening} from './worldtree-treasure-links.js?v=links391';
 import {canReel} from './worldtree-rope-combat.js?v=gather341';
 
@@ -68,7 +68,8 @@ export function linkPanel($,launch,labels,preview=false,art={}){
   delete box.dataset.guide;delete box.dataset.combined;delete box.dataset.evade;
   drill=null;
   if(!l){preview=false;mastered.clear();return;}
-  choices=(l.spirit?spiritTrials:l.chain?chains:l.interrupt?parries:l.pitch?cup:l.move?rallies:links)
+  const group=l.spirit?(l.bat?spiritTrials:orchardTrials):l.chain?chains:l.interrupt?parries:l.pitch?cup:l.move?rallies:links;
+  choices=group
    .filter(a=>preview||campaign.owned.includes(a.tool)&&(!a.previous||campaign.owned.includes(a.previous))&&
     (!a.spirit||metSpirit(campaign,a.spirit)));
   $('linkNext').hidden=choices.length<2;

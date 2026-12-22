@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="worldtree-letter.css?v=letter390">
 <link rel="stylesheet" href="worldtree-watch.css?v=watch390">
 <link rel="stylesheet" href="worldtree-gauntlet.css?v=duels390">
-<link rel="stylesheet" href="worldtree-cast-book.css?v=ward397">
+<link rel="stylesheet" href="worldtree-cast-book.css?v=try397">
 <script type="importmap">
 {"imports":{
  "./worldtree-acorn.js?v=rally393":"./worldtree-acorn.js?v=cast396",
@@ -28,8 +28,8 @@
  "./worldtree-chain-lesson.js?v=hold396":"./worldtree-chain-lesson.js?v=return397",
  "./worldtree-follow-through.js?v=chain395":"./worldtree-follow-through.js?v=hold396",
  "./worldtree-parry.js?v=cup394":"./worldtree-parry.js?v=cast396",
- "./worldtree-link-practice.js?v=links391":"./worldtree-link-practice.js?v=spirits397",
- "./worldtree-link-panel.js?v=links391":"./worldtree-link-panel.js?v=spirits397",
+ "./worldtree-link-practice.js?v=links391":"./worldtree-link-practice.js?v=orchard397",
+ "./worldtree-link-panel.js?v=links391":"./worldtree-link-panel.js?v=orchard397",
  "./worldtree-action-motion.js?v=foot386":"./worldtree-action-motion.js?v=synergy392",
  "./worldtree-butter-equipment.js?v=bow343":"./worldtree-butter-equipment.js?v=synergy392",
  "./worldtree-quick-pair.js?v=swap391":"./worldtree-quick-pair.js?v=links391",
@@ -142,7 +142,7 @@
  "./worldtree-journey-trails.js?v=gather341":"./worldtree-journey-trails.js?v=silt367",
  "./worldtree-waymark-art.js?v=vault360":"./worldtree-waymark-art.js?v=journal367",
  "./worldtree-mine.js?v=gather341":"./worldtree-mine.js?v=ink368",
- "./worldtree-journey-art.js?v=vault360":"./worldtree-journey-art.js?v=spirits397",
+ "./worldtree-journey-art.js?v=vault360":"./worldtree-journey-art.js?v=orchard397",
  "./worldtree-foe-hurt.js?v=combat201":"./worldtree-foe-hurt.js?v=ink368",
  "./worldtree-impact-art.js?v=weave339":"./worldtree-impact-art.js?v=synergy392",
  "./worldtree-river-art.js?v=bounce356":"./worldtree-river-art.js?v=field387",
@@ -157,7 +157,7 @@
  "./worldtree-relic-dungeons.js?v=vault360":"./worldtree-relic-dungeons.js?v=cast396",
  "./worldtree-landmark-art.js?v=gather341":"./worldtree-landmark-art.js?v=ink368",
  "./worldtree-art-library.js?v=carry358":"./worldtree-art-library.js?v=faces396",
- "./worldtree-cast-book.js?v=cast396":"./worldtree-cast-book.js?v=spirits397",
+ "./worldtree-cast-book.js?v=cast396":"./worldtree-cast-book.js?v=orchard397",
  "./worldtree-journey-scenery.js?v=gather341":"./worldtree-journey-scenery.js?v=cast383",
  "./worldtree-roots-art.js?v=bounce356":"./worldtree-roots-art.js?v=cast396",
  "./worldtree-trail-art.js?v=gather341":"./worldtree-trail-art.js?v=polish373",
@@ -184,7 +184,7 @@
  "./worldtree-cave.js?v=dungeons293":"./worldtree-cave.js?v=spirits397"
 }}
 </script>
-<script type="module" src="worldtree-journey-ui.js?v=paint397"></script>
+<script type="module" src="worldtree-journey-ui.js?v=try397"></script>
 </head>
 <body>
 <main aria-label="버터와 여섯 보물" aria-busy="true">
@@ -340,7 +340,11 @@
    <div class="castStory"><h3 id="castTopic"></h3><p id="castMemory"></p></div>
   </article>
   <section id="cheers" aria-label="정령의 응원" hidden>
-   <div class="cheerHead"><button id="cheerBack">‹ 인물</button><strong id="cheerStatus" role="status"></strong></div>
+   <div class="cheerHead">
+    <button id="cheerBack">‹ 인물</button>
+    <strong id="cheerStatus" role="status"></strong>
+    <button id="cheerTry" hidden>연습 ›</button>
+   </div>
    <div id="cheerList" role="group" aria-label="함께할 정령 한 명 선택"></div>
    <p>보물 연계·반격·이어치기·도토리가 맞으면 일반 적 한 마리당 한 번 도와줘요.</p>
   </section>

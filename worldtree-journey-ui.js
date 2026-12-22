@@ -709,7 +709,7 @@ function refresh(){
 const cast=castBook($,art,id=>{
  save();
  if(sound)combatSound(id?'coin':'foliage');
-});
+},rehearse);
 const showControls=controlGuide($('keys'));
 function selectTab(i,focus=false){
  tabIndex=(i+tabs.length)%tabs.length;
