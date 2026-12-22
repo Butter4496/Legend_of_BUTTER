@@ -697,7 +697,13 @@ function refresh(){
  const dialogue=spoken?text:voice?.text??'';
  // The saved tile is already the refuge while the sprite is in the air.
  const returning=eyeReturnTiming(s);
- notices.show(s,fighting?'':text,paused||!!fighting||returning?.after<.11);
+ // Timed drills own the feedback line. Skip measuring and placing a second
+ // notice behind the score. A pitch selection still has its field hints.
+ const score=practiceLinks.lesson&&$('linkDrill').dataset.rally;
+ if(score&&score!=='pitch'){
+  const note=$('fieldNotice');
+  if(!note.hidden)note.hidden=true;
+ }else notices.show(s,fighting?'':text,paused||!!fighting||returning?.after<.11);
  speech.say(s,fighting?dialogue:text,paused,fighting&&!spoken&&voice?voice:{});
 }
 const cast=castBook($,art,id=>{
@@ -1345,7 +1351,9 @@ function loop(now){
  if(!document.hidden){
   if(intro.open&&document.hasFocus()){readingTime+=elapsed;paintStory();}
   const size=cv.clientWidth+'×'+cv.clientHeight+'@'+screenDensity(cv.clientWidth,cv.clientHeight,devicePixelRatio||1);
-  const still=practiceLinks.waiting&&!!(practiceLinks.lesson?.move||practiceLinks.lesson?.interrupt||practiceLinks.lesson?.chain)&&!aim.active;
+  // All paused rehearsals share a frozen simulation. Input, asset loads,
+  // motion settings, resize and context restoration still invalidate it.
+  const still=practiceLinks.waiting&&!aim.active;
   const paint=(!still||!rallyPainted)&&document.hasFocus()&&!book.open&&!intro.open&&!quick.isOpen()&&!pantry.isOpen();
   if(!travel.active&&(size!==fieldSize||paint)){
    fieldSize=size;

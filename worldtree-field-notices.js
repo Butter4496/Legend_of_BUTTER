@@ -162,7 +162,8 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
    '피격으로 내려찍기가 끊겼다.':rebound.reason==='occupied'?
    '착지할 자리가 막혀 원래 둑으로 돌아왔다.':rebound.reason==='interrupted'?
    '내려찍기가 끊겨 원래 둑으로 돌아왔다.':'원래 둑으로 돌아왔다.'};
-  element.hidden=!note||paused;
+  const hide=!note||!!paused;
+  if(element.hidden!==hide)element.hidden=hide;
   if(!note)return;
   if(field&&!element.hidden){
    const current=blockerKey(blockers);
@@ -208,7 +209,8 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
    return layout.sizes.get(limit);
   }});
   if(at&&element.style.maxWidth!==at.limit+'px')element.style.maxWidth=at.limit+'px';
-  element.dataset.fit=String(!!at);element.dataset.placed='true';
+  if(element.dataset.fit!==String(!!at))element.dataset.fit=String(!!at);
+  if(element.dataset.placed!=='true')element.dataset.placed='true';
   if(at){
    if(!previous||at.x!==previous.x||at.y!==previous.y)element.style.transform=`translate(${at.x}px,${at.y}px)`;
    previous=at;

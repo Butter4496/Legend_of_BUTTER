@@ -422,10 +422,14 @@ main .hud :is(#previousGear,#use)[data-lined=ready],main .touch #thumbUse[data-l
  #linkDrill[data-link^=chain] .linkRead {width:108px}
  #linkDrill[data-link^=chain] #linkNext {padding-inline:1px;font-size:12px}
 }
+@media (any-pointer:coarse) and (max-width:510px) and (max-height:480px) {
+ /* The second toolbar would cover the first swing in the short practice lane. */
+ main:has(#linkDrill:not([hidden])[data-link^=chain]) :is(#swap,#lanternToggle) {visibility:hidden}
+}
 @media (any-pointer:coarse) and (max-width:510px) and (max-height:380px) {
  /* A split screen can be shorter than the two control clusters. This
     drill needs one action. Leave movement and Attack at full size. */
- main:has(#linkDrill:not([hidden])[data-link^=chain]) :is(.thumb button:not(#thumbAttack),#previousGear,#swap,#lanternToggle) {visibility:hidden}
+ main:has(#linkDrill:not([hidden])[data-link^=chain]) :is(.thumb button:not(#thumbAttack),#previousGear) {visibility:hidden}
  main:has(#linkDrill:not([hidden])[data-link^=chain]) .touch .pad {grid-template:repeat(3,44px)/repeat(3,44px)}
 }
 main :is(#attack,#thumbAttack)[data-volley="떼기"] {
@@ -454,8 +458,6 @@ main :is(#attack,#thumbAttack)[data-volley="떼기"] {
  main:has(#linkDrill:not([hidden])[data-link^=rally3]) #thumbDash {display:none}
 }
 
-/* Keep the training score and the action in view on small displays. */
-main:has(#linkDrill:is([data-rally=live],[data-rally=won],[data-rally=miss])) #fieldNotice {visibility:hidden}
 main:has(#linkDrill[data-settled=true]) :is(.pad,.thumb button:not(#thumbAttack),#previousGear,.hud button:not(#attack)) {
  opacity:.32;pointer-events:none;
 }

@@ -252,7 +252,9 @@ export function speechBubbles(element,field,blockers,art){
    element.style.visibility='hidden';
    name.textContent=line?.name??'';body.textContent=line?.body??'';dirty=true;resetWidth=true;
   }
-  record=next;element.hidden=!line||paused||record.waiting||record.scene!==s.scene;
+  record=next;
+  const hide=!line||!!paused||!!record.waiting||record.scene!==s.scene;
+  if(element.hidden!==hide)element.hidden=hide;
   if(portrait(s,element.hidden?null:line))dirty=resetWidth=true;
   if(!element.hidden){
    const mask=blockerKey(blockers);

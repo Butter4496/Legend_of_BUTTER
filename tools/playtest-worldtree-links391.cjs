@@ -142,9 +142,31 @@ async function play(browser,device){
    const record=await read(),url=page.url();
    await choose('[data-lesson="drive"]');await wait();
    const drill=page.locator('#linkDrill');
+   await step(1200);
+   await page.evaluate(()=>{
+    const c=document.querySelector('#field').getContext('2d'),draw=c.drawImage;
+    window.paintTimes=new Set();
+    c.drawImage=function(...args){
+     window.paintTimes.add(performance.now());
+     return draw.apply(this,args);
+    };
+   });
+   const paints=()=>page.evaluate(()=>{
+    const n=window.paintTimes.size;window.paintTimes.clear();return n;
+   });
    for(const [id,keys] of Object.entries(lessons)){
     assert.equal(await drill.getAttribute('data-link'),id);
     assert.equal(await drill.getAttribute('data-started'),'false');
+    await step(200);await paints();await step(480);
+    assert.equal(await paints(),0,device+' '+id+' repainted while waiting');
+    if(device==='phone'&&id==='drive'){
+     const before=page.viewportSize();
+     await page.setViewportSize({width:before.height,height:before.width});await step(160);
+     assert.ok(await paints()>0,'rotate while reading the opener');
+     assert.ok(await page.locator('#field').evaluate(c=>c.width>c.height));
+     await page.setViewportSize(before);await step(160);
+     assert.ok(await paints()>0,'rotate back');
+    }
     await capture(page,device+'-'+id+'-start');
     assert.equal(await drill.getAttribute('data-won'),'false');
     if(id==='drive'){
@@ -167,6 +189,7 @@ async function play(browser,device){
       }
      }
      await step(1180);
+     assert.ok(await paints()>0,device+' '+id+' failed to resume drawing');
      assert.equal(await drill.getAttribute('data-won'),'true',device+' '+id+' '+(slide?'slide':'tap'));
      assert.deepEqual(await read(),record,'no practice writes to campaign');
      console.log(device,id,slide?'slide':'tap',await page.locator('#linkCount').textContent());

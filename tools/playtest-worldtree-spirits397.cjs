@@ -25,6 +25,7 @@ async function practice(browser,device){
   await tap('[data-lesson=chain-help-ifrit]');await wait();
   for(const id of ids){
    assert.equal(await board.getAttribute('data-link'),'chain-help-'+id);
+   assert.ok(await page.locator('#fieldNotice').evaluate(e=>e.hidden),'no second notice beneath the lesson');
    assert.equal(await board.getAttribute('data-started'),'false');
    assert.equal(await page.locator('#hp').getAttribute('aria-valuenow'),'6');
    await hold(true);await pass(1160);
@@ -41,6 +42,7 @@ async function practice(browser,device){
    }
    assert.equal(await board.getAttribute('data-won'),'true');
    assert.equal(await board.getAttribute('data-settled'),'true');
+   assert.ok(await page.locator('#fieldNotice').evaluate(e=>e.hidden));
    assert.equal(await page.locator('#hp').getAttribute('aria-valuenow'),id==='naia'?'7':'6');
    assert.equal(await page.locator('#spiritResult').textContent(),results[id]);
    assert.deepEqual(await read(),snapshot);
