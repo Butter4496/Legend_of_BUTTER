@@ -24,12 +24,42 @@ async function bend(browser,device){
   assert.deepEqual(end.p,start.p);
   assert.equal(end.hp,canal.hp-(prior?1:0));
   assert.equal(end.cleared.includes('ticket-thief'),!prior);
+  assert.equal(end.purse.gold,prior?0:1);
+ });
+}
+
+const orchard={...first,p:{x:6,y:10},face:'right',hp:4};
+async function bank(browser,device,hold){
+ await check(browser,device,orchard,async({press,tap,until,read})=>{
+  await press(1210,'attack','Start');
+  if(!hold)await press(1280,'attack','End');
+  await until(1770);
+  const before=await read();
+  assert.equal(before.purse.gold,0);
+  assert.deepEqual(before.cleared,['orchard-run']);
+  if(!hold)await tap(1890,'attack',90);
+  if(hold)await press(3490,'attack','End');
+  await until(3860);
+  const s=await read();
+  console.log(device,hold?'return':'pursue',s.p,s.hp,s.purse.gold,s.cleared);
+  const held=prior?['orchard-run','fruit-fork','fruit-pit']:['orchard-run','fruit-pit','fruit-fork'];
+  const taps=prior?['orchard-run']:['orchard-run','fruit-pit'];
+  assert.deepEqual(s.cleared,hold?held:taps);
+  assert.deepEqual(s.p,hold||prior?orchard.p:{x:7,y:10});
+  if(!prior||hold)assert.equal(s.hp,prior?3:5);
+  const gold=prior?(hold?3:0):(hold?4:3);
+  assert.equal(s.purse.gold,gold);
+  assert.equal(s.purse.stones,orchard.purse.stones+2*s.purse.paid.length);
+  assert.equal(s.purse.drops.length,prior?1:0);
  });
 }
 
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined});
  try{
-  for(const device of ['phone','short','keyboard','pad'])await bend(browser,device);
+  for(const device of ['phone','short','keyboard','pad']){
+   await bend(browser,device);
+   await bank(browser,device,true);await bank(browser,device,false);
+  }
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

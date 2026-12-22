@@ -1,5 +1,5 @@
 import {aidLink,wardContact} from './worldtree-spirits.js?v=spirits397';
-import {offerAcorn,offerInterrupt,LAST_RETURN} from './worldtree-acorn.js?v=rally393';
+import {offerAcorn,offerInterrupt,reboundPrize,LAST_RETURN} from './worldtree-acorn.js?v=rally393';
 import {dodgeContact,confirmCounter} from './worldtree-dodge.js?v=tempo385';
 import {charmStrike,countSweet,rewardCounter} from './worldtree-charms.js?v=bag390';
 import {driveCatch,passBehind,lightReturn,windDistance} from './worldtree-treasure-links.js?v=links391';
@@ -574,7 +574,18 @@ export function advanceField(s,t0,hero,solid,fall,fromHero=hero,obstacle=solid,{
  // Resolve the already flying body's swept collision before a charge meets
  // its now-wounded ground target in this same tick. Otherwise a long mobile
  // frame can reverse those contacts and make the combo depend on frame rate.
- for(const e of s.foes)if(e.hp&&e.shove&&!e.finishAt)advanceShove(s,e,t0,foePosition,hurtFoe);
+ for(const e of s.foes)if(e.hp&&e.shove&&!e.finishAt){
+  const {cause,stroke}=e.shove;
+  const collect=cause==='staff'?target=>reboundPrize(s,target,hero,obstacle):null;
+  advanceShove(s,e,t0,foePosition,hurtFoe,collect);
+  // Link only the thrown patrol's actual knockout back to its own swing.
+  // A later tap, turn, hit or weapon change owns the player's next move.
+  const m=s.lastMelee;
+  if(!e.hp&&stroke!=null&&m?.start===stroke&&m.launched&&!m.down&&m.face===s.face&&
+     !s.motion&&!s.turn&&!s.acorn&&s.walkEnded<=stroke&&same(m.origin,s.p)&&
+     !s.events.some(v=>v.type==='hurt'&&v.t>=stroke))
+   m.down={t:s.clock,origin:{...s.p},beat:0,ids:[e.id],rebound:true};
+ }
  const contact=firstDashContact(s,fromHero,hero,foePosition,obstacle,t0);
  if(contact)hero=resolveDashContact(s,contact,fromHero,hero,obstacle,t0,surface);
  for(const e of s.foes){
@@ -687,6 +698,10 @@ export function staffStrike(s,origin,face,solid,contacts=null){
   if(foeInvulnerable(e,s.clock)&&!allowsMeleeFollow(s,e,'staff')){recoveringContact(s,e,at,face);continue;}
   if(!e.shove&&staffCounterContact(e,face,s.clock)){
    launchFoe(s,e,face,at,solid,'staff');
+   const m=swing?.sequence;
+   if(s.dungeons&&m&&m===s.lastMelee&&!m.linked&&!m.counter&&!swing.bat&&!s.acorn&&!e.guardian&&!e.warden&&!e.sentry){
+    e.shove.stroke=m.start;m.launched=true;
+   }
    if(ambush?.has(e.id))delete swing.ambush;
   }else{
    hurtFoe(s,e,meleeOpening(e)?2:1,face,'staff',origin);

@@ -147,6 +147,11 @@ function availableDrop(s,id,hero,solid){
  return at&&!s.acornPull?.has(id)&&s.bellPull?.id!==id&&s.lootRope?.id!==id&&
   dist(hero,at)<=reach+.6&&clear(hero,at,solid);
 }
+// Only a real knockout on the counter's flight or landing can return
+// a prize. Do not sweep up unrelated drops along the path.
+export function reboundPrize(s,e,hero,solid){
+ if(ordinary(e)&&active(s))pullPrizes(s,{receipts:[e.id]},hero,solid);
+}
 export function pullPrizes(s,r,hero,solid){
  for(const id of r.receipts){
   if(!availableDrop(s,id,hero,solid))continue;

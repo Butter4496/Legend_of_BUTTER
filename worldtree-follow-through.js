@@ -1,6 +1,7 @@
 // A second tap after a knockout can carry the weapon to the next patrol.
 // A plan is a straight run on walkable ground, never a bow crossing.
 import {DIRECTIONS,shift,same} from './worldtree-world.js?v=relic23';
+import {landingPower} from './worldtree-rebound.js?v=gale327';
 import {STAFF,staffReach} from './worldtree-strikes.js?v=gale327';
 import {foePosition,walkBodyInWay,pelletContact} from './worldtree-journey-combat.js?v=gather341';
 import {shieldFaces,firstCover} from './worldtree-patrol.js?v=volley252';
@@ -96,6 +97,25 @@ export function retreatShot(s,solid){
   if(lane?.face===s.face&&(!target||target.score>lane.score))target=lane;
  }
  return target&&{...target,chase:true,beat:1,start:m.contactAt,receipts:[]};
+}
+
+// The normal repeat can fall just before a thrown runner hits a wall.
+// Hold only an empty repeat for that landing, never an aimed input. Wait
+// for the ordinary invitation and re-check the actual lane before firing.
+export function landingWait(s,solid){
+ const m=s.lastMelee;
+ if(!m?.launched||m.face!==s.face||s.walkEnded>m.start||!same(m.origin,s.p)||
+    m.down&&!m.down.rebound||!freeHand(s,m.start))return;
+ let landing=m.down?.t,nearby=false;
+ for(const e of s.foes){
+  if(e.hp&&e.shove?.stroke===m.start&&e.phase==='tumble'&&landingPower(e)>=e.hp)
+   landing=Math.min(landing??Infinity,e.until);
+  if(!available(e))continue;
+  const p=foePosition(e,s.clock+STAFF.wind);
+  if(staffReach(s.p,p,s.face,solid,staffScale(s)))return;
+  if(Math.hypot(p.x-s.p.x,p.y-s.p.y)<=seedRange&&!firstCover(s.p,p,solid))nearby=true;
+ }
+ if(nearby&&landing!=null&&s.clock+1e-8<landing+CHAIN.opens)return landing+CHAIN.opens;
 }
 
 export function planChain(s,solid,floor,ranged=false){

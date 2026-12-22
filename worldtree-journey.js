@@ -1,6 +1,6 @@
 import {metSpirit,packSpirit} from './worldtree-spirits.js?v=spirits397';
 import {canInterrupt,canWindBat,canBat,markReturnTap,prepareBat,batAcorn,advanceAcorn,acornBeat,pullPrizes,offerAcorn} from './worldtree-acorn.js?v=rally393';
-import {CHAIN,planChain,chainAim,chainContact,freeHand,stepReady,seedRange,retreatShot} from './worldtree-follow-through.js?v=hold396';
+import {CHAIN,planChain,chainAim,chainContact,freeHand,stepReady,seedRange,retreatShot,landingWait} from './worldtree-follow-through.js?v=hold396';
 import {foeInvulnerable} from './worldtree-foe-hurt.js?v=combat201';
 import {DODGE,dodgeContact,counterReady,confirmCounter} from './worldtree-dodge.js?v=tempo385';
 import {fieldNote,clockNote} from './worldtree-field-notes.js?v=journal367';
@@ -1580,6 +1580,8 @@ function combatInput(s,repeat,sustain,held){
     retreatShot(s,p=>chainSolid(s,p)));
    if(seed?.readAt){s.lastMelee.repeatAt=seed.readAt;return;}
    if(seed){fireSeed(s,seed);return;}
+   const landing=landingWait(s,p=>chainSolid(s,p));
+   if(landing){s.lastMelee.repeatAt=landing;return;}
   }
   // A shot needs a planted stance. Once a nut is on its way back,
   // walking must not spend the next swing in empty air. Let a pending

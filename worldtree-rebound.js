@@ -76,13 +76,23 @@ function bodyContact(a,b,p,q){
  const length=dx*dx+dy*dy,u=length?clamp(-(x*dx+y*dy)/length):0;
  return (x+dx*u)**2+(y+dy*u)**2<.73**2;
 }
-export function advanceShove(s,e,before,loc,hurt){
+// Use only the wall and collisions already reached by this flight. Another
+// patrol can still enter its path before it touches down.
+export function landingPower(e){
+ const q=e.shove;
+ const base=q.touched.size||q.cause==='weight'?2:1;
+ if(q.bank)return e.hp;
+ if(!q.wall)return base;
+ return q.cause==='bow'?base+1:2;
+}
+export function advanceShove(s,e,before,loc,hurt,down){
  const shove=e.shove;
  if(e.phase==='tumble'){
   const from=loc(e,before),to=loc(e,s.clock);
   for(const other of s.foes){
    if(other===e||!other.hp||shove.peers?.has(other.id)||shove.touched.has(other.id)||other.shove||!bodyContact(from,to,loc(other,before),loc(other,s.clock)))continue;
    shove.touched.add(other.id);hurt(s,other,2,shove.face,'collision');
+   if(!other.hp)down?.(other);
    s.events.push({type:'bodyImpact',at:loc(other,s.clock),face:shove.face,t:s.clock});
   }
   if(s.clock<e.until)return;
@@ -90,10 +100,8 @@ export function advanceShove(s,e,before,loc,hurt){
   const slam=shove.wall&&shove.cause==='bow';
   if(shove.wall)s.events.push({type:'bodyImpact',at:{...e.p},face:shove.face,t:s.clock,...(slam?{wall:shove.wall}:{})});
   // Settle damage once so the initial hit's immunity cannot eat the bonus.
-  const base=shove.touched.size||shove.cause==='weight'?2:1;
-  const power=shove.bank?e.hp:slam?base+1:shove.wall?2:base;
-  hurt(s,e,power,shove.face,'collision');
-  if(!e.hp){if(shove.touched.size)s.purse.treats.add(e.id);e.shove=null;return;}
+  hurt(s,e,landingPower(e),shove.face,'collision');
+  if(!e.hp){if(shove.touched.size)s.purse.treats.add(e.id);down?.(e);e.shove=null;return;}
   e.phase='stun';e.since=s.clock;e.until=s.clock+(e.guardian&&shove.cause==='weight'?1.8:.85);
  }else if(s.clock>=e.until){
   if(e.phase==='stun'&&!same(shove.end,shove.home)){
