@@ -44,13 +44,17 @@ export function releasePair(s,e,t){
  }
 }
 export function pulsePoint(shot,time){return mix(shot.from,shot.to,unit((time-shot.start)/shot.duration));}
+export const pulseTouches=(at,shot)=>gap(at,shot.to)<.60;
+export function canFire(s,shot){
+ const source=s.foes.find(e=>e.id===shot.owner);
+ return !!source?.hp&&source.phase==='strike';
+}
 export function advancePulses(s,before,fromHero,hero,solid,hit,actions=null){
  if(!s.pulses.length)return;
  const current=s.pulses,remaining=[];
  for(const shot of current){
   if(!shot.fired){
-   const source=s.foes.find(e=>e.id===shot.owner);
-   if(!source?.hp||source.phase!=='strike')continue;
+   if(!canFire(s,shot))continue;
    if(s.clock<shot.start){remaining.push(shot);continue;}
    shot.fired=true;s.events.push({type:'dronePulse',at:shot.from,t:s.clock});
   }
@@ -62,7 +66,7 @@ export function advancePulses(s,before,fromHero,hero,solid,hit,actions=null){
   if(!cover){
    if(shot.returned){actions?.returned?.(s,end,shot,landing,solid);continue;}
    const u=unit((landing-before)/(s.clock-before||1)),at=mix(fromHero,hero,u);
-   if(gap(at,end)<.60){
+   if(pulseTouches(at,shot)){
     const reply=actions?.reflect?.(s,at,shot,landing);
     if(reply){
      impact.deflected=true; // Its contact belongs on the facet, not on the floor.

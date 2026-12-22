@@ -2,7 +2,7 @@ import {metSpirit,packSpirit} from './worldtree-spirits.js?v=spirits397';
 import {canInterrupt,canWindBat,canBat,markReturnTap,prepareBat,batAcorn,advanceAcorn,acornBeat,pullPrizes,offerAcorn} from './worldtree-acorn.js?v=rally393';
 import {CHAIN,planChain,chainAim,chainContact,freeHand,stepReady,seedRange,retreatShot,landingWait} from './worldtree-follow-through.js?v=hold396';
 import {foeInvulnerable} from './worldtree-foe-hurt.js?v=combat201';
-import {DODGE,dodgeContact,counterReady,confirmCounter} from './worldtree-dodge.js?v=tempo385';
+import {DODGE,dodgeState,dodgeContact,counterReady,confirmCounter} from './worldtree-dodge.js?v=tempo385';
 import {fieldNote,clockNote} from './worldtree-field-notes.js?v=journal367';
 import {restoreExpedition,equipmentLock,wheelBarrier,briars,behindThicket,fireflower,bloom} from './worldtree-expedition.js?v=grove367';
 import {readPair,swapTarget,rememberMember} from './worldtree-quick-pair.js?v=swap391';
@@ -49,7 +49,7 @@ import {WALK_SECONDS,DIRECTIONS,dist,same,shift} from './worldtree-world.js?v=re
 import {alongPassage,roadVergeAt} from './worldtree-passages.js?v=lane336';
 import {SCENES,START,PROLOGUE,TREASURES,TRANSMISSIONS,SLUICES,lakeFloodCell,FORD,WINCH,YARD,CONNECTIONS,SPAN,gapAt,roadKey} from './worldtree-journey-world.js?v=gather341';
 import {waterworks,freeWater,drained,rubbleNote,sluiceLift,fordGap,fordJump,waterSolid,pushStone,weightPrompt,weightHint,weightLead,visitSpirit,mistPrompt,inspectMist} from './worldtree-river.js?v=gather341';
-import {hurtFoe,pelletContact,pelletTime,interruptLane,clearedFoes,patrolDefeats,renewPatrol,foePosition,walkBodyInWay,enterField,advanceField,settleDashLanding,swordStrike,swordCleave,staffStrike} from './worldtree-journey-combat.js?v=gather341';
+import {fieldApproach,hurtFoe,pelletContact,pelletTime,interruptLane,clearedFoes,patrolDefeats,renewPatrol,foePosition,walkBodyInWay,enterField,advanceField,settleDashLanding,swordStrike,swordCleave,staffStrike} from './worldtree-journey-combat.js?v=gather341';
 import {returnLanding,finishLanding} from './worldtree-touchdown.js?v=return262';
 import {WARDEN_HP,wardenPending,retainOldPassage} from './worldtree-mist-warden.js?v=hop244';
 import {STAFF,SLING_RECOVERY,SLING_POSE_DURATION,staffReach,staffObstacle} from './worldtree-strikes.js?v=gale327';
@@ -1105,6 +1105,14 @@ function pursuitTargets(s,face,late=false){
   if(shove.tied?tiedReach(s,shove,face):adjacent||windOpening(s,e,face))targets.set(e.id,shove);
  }
  return targets;
+}
+// At rest the two curls of the dodge icon gather at the planted feet.
+// Leave a small margin for the tick that commits a wind-up into a strike.
+export function dodgeTell(s,step=dodgeState(s)){
+ if(!step.enabled||s.motion||s.watch||s.turn||s.clock<s.immuneUntil||!s.foes.length&&!s.pulses.length)return;
+ const lead=.325,now=DODGE.window-.06;
+ const left=fieldApproach(s,s.p,lead,p=>chainSolid(s,p),p=>projectileBlocked(s,p))-s.clock;
+ if(left>=0&&left<=lead)return {now:left<=now,phase:Math.min(1,(lead-left)/(lead-now))};
 }
 function chainSolid(s,p){
  return blocked(s,p)||!!doorAt(SCENES[s.scene],p);

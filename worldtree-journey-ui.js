@@ -48,7 +48,7 @@ import {journalEntry} from './worldtree-itinerary.js?v=bounce356';
 import {practiceIndex,chapterIllustration} from './worldtree-notebook.js?v=vault360';
 import {mapBook} from './worldtree-map-book.js?v=vault360';
 import {supplyPlaces} from './worldtree-resupply.js?v=bounce356';
-import {SAVE,game,loadCampaign,lightAim,veilLane,progress,takeOuting,position,pressDirection,tick,use,groundRush,quickBowState,quickBow,interact,nearby,chainTarget,pressAttack,primaryWeapon,toggleLantern,pressSling,slingInput,slingOpeningNow,canAim,aimedShot,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=vault360';
+import {SAVE,game,loadCampaign,lightAim,veilLane,progress,takeOuting,position,dodgeTell,pressDirection,tick,use,groundRush,quickBowState,quickBow,interact,nearby,chainTarget,pressAttack,primaryWeapon,toggleLantern,pressSling,slingInput,slingOpeningNow,canAim,aimedShot,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=vault360';
 import {bindAim} from './worldtree-aim.js?v=aim390';
 import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-world.js?v=gather341';
 import {prepareHood} from './worldtree-hood.js?v=bounce356';
@@ -494,8 +494,11 @@ function refresh(){
  reflect(lamp,'hidden',!s.dungeons||noStaff);
  if(lamp.getAttribute('aria-pressed')!==String(s.lanternOn))lamp.setAttribute('aria-pressed',String(s.lanternOn));
  const dash=quickBowState(s),step=dodgeState(s),slipped=dodgeSuccess(s);
+ const arrival=art.dodgeTell=dodgeTell(s,step);
  for(const id of ['dodge','thumbDodge']){
-  const b=$(id);reflect(b,'hidden',noStaff);reflect(b,'disabled',!step.enabled);
+  const b=$(id);
+  reflect(b.dataset,'approach',arrival?arrival.now?'now':'near':'');
+  reflect(b,'hidden',noStaff);reflect(b,'disabled',!step.enabled);
   recoveryRim(b,step.remaining,DODGE.cooldown);
   reflect(b.dataset,'feather',s.dodge?.returnedAt!=null&&s.clock-s.dodge.returnedAt<.5?'true':'');
   reflect(b.dataset,'state',slipped?'counter':step.remaining>DODGE.cooldown-DODGE.window?'active':'');

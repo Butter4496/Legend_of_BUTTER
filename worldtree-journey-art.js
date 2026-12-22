@@ -2,7 +2,7 @@ import {conversationDetail} from './worldtree-apostle-art.js?v=cast396';
 import {picnic} from './worldtree-watch-art.js?v=watch390';
 import {sidestep,actionStroke} from './worldtree-action-motion.js?v=foot386';
 import {chainMark,chainWake,chainFlick} from './worldtree-chain-art.js?v=chain395';
-import {dodgePose,dodgeWake,dodgeSlip} from './worldtree-dodge-art.js?v=tempo385';
+import {dodgePose,dodgeWake,dodgeSlip,dodgeFooting} from './worldtree-dodge-art.js?v=tempo385';
 import {staffCue} from './worldtree-gear-light.js?v=ink368';
 import {groundResponse,swordContact} from './worldtree-device-art.js?v=ink368';
 import {dropPose,receipt,provision,chestPrize,grassLeaves} from './worldtree-reward-art.js?v=ink368';
@@ -785,6 +785,7 @@ export function renderer(canvas,art){
   }
   if(!options.hidePlayer&&s.spirit)spiritEffects(c,s,p,quiet);
   const reply=s.dodge?.answer??avoided;
+  if(art.dodgeTell&&!options.hidePlayer)dodgeFooting(c,p,art.dodgeTell,quiet);
   if(reply&&!options.hidePlayer)dodgeSlip(c,reply,s.clock-reply.t,p,quiet,{tile,offsetX,offsetY,frame:frameSpace});
   c.setTransform(1,0,0,1,0,0);
   if(s.clock<s.recoveryUntil){

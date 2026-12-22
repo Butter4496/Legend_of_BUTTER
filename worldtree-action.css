@@ -69,3 +69,11 @@
   font-size:13px;padding:3px 6px;line-height:1.27;
  }
 }
+
+.hud #dodge[data-approach=near],.touch #thumbDodge[data-approach=near]{
+ box-shadow:inset 0 0 0 2px #f5fdff,0 0 0 2px #5894ae;
+}
+.hud #dodge[data-approach=now],.touch #thumbDodge[data-approach=now]{
+ background-color:#9be2f3;box-shadow:inset 0 0 0 2px #fff8dd,0 0 0 2px #58bddd,0 0 0 3.5px #333253;
+ color:#312e48
+}

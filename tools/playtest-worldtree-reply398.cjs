@@ -57,6 +57,33 @@ async function twinBarrels(browser,device){
   console.log(device,'twin barrels',after.hp);
  });
 }
+async function raider(browser,device){
+ const save={...first,scene:'relic-rope-guard',p:{x:8,y:12},checkpoint:{x:8,y:12},face:'up',
+  equipped:'sword',owned:['staff','bow','sword'],dungeons:{cleared:['bow','sword'],
+   keys:['bow','sword','rope'],master:['bow','sword'],earned:['bow','sword'],seals:['rope-west']}};
+ await check(browser,device,save,async({page,tap,press,until,read})=>{
+  const words=await labels(page);
+  const b=page.locator(device==='phone'||device==='short'?'#thumbDodge':'#dodge');
+  const signal=async t=>{await until(t);return await b.getAttribute('data-approach')||'';};
+  await tap(0,'right',200);await tap(300,'up',200);
+  await press(600,'attack');
+  // Staff interception is possible earlier. Do not spend the short dodge
+  // on that tell. The raider is still planted for part of its strike.
+  assert.equal(await signal(1400),'');
+  assert.equal(await signal(1625),prior?'':'near');
+  await press(1650,'attack','End');
+  assert.equal(await signal(1750),prior?'':'now');
+  await tap(1775,'evade');
+  assert.equal(await signal(1825),'');
+  await tap(1850,'attack',875);await until(3080);
+  const state=await read();
+  assert.equal(state.hp,first.hp);
+  assert.deepEqual(state.p,{x:10,y:10});
+  assert.deepEqual(await words(),prior?['회피']:['회피','반격']);
+  if(!prior)assert.equal(state.purse.gold,first.purse.gold+2);
+  console.log(device,'raider',state.hp,state.purse.gold);
+ });
+}
 async function approach(tap){
  await tap(0,'up',500);await tap(600,'left',200);await tap(900,'up',200);
  await tap(1200,'down');await tap(1350,'right');
@@ -124,6 +151,7 @@ async function stroke(browser,device,back){
  try{
   for(const device of ['phone','short','keyboard','pad']){
    if(device==='phone'||device==='short')for(const back of [true,false])await stroke(browser,device,back);
+   await raider(browser,device);
    await orchard(browser,device);
    await twinBarrels(browser,device);
    for(const at of [1840,1925])await forge(browser,device,at);

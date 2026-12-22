@@ -12,7 +12,7 @@ import {allowsMeleeFollow,recordMeleeContact} from './worldtree-melee-links.js?v
 import {impactGroup} from './worldtree-contact-group.js?v=volley252';
 import {rushPlan,rushPosition,rushBreaks,rushWall,helpAlly,breakWeave,flyBeads,openScree} from './worldtree-highpass.js?v=dungeons293';
 import {movingContact} from './worldtree-contact-motion.js?v=contact208';
-import {LOCK_TIME,clearAim,firstCover,aimAt,releasePair,advancePulses,shieldFaces} from './worldtree-patrol.js?v=volley252';
+import {LOCK_TIME,clearAim,firstCover,pulsePoint,pulseTouches,canFire,aimAt,releasePair,advancePulses,shieldFaces} from './worldtree-patrol.js?v=volley252';
 import {screenAlong,CLOTH_LINE} from './worldtree-drying.js?v=amberglass44';
 import {WIDTH,HEIGHT,DIRECTIONS,dist,same,shift} from './worldtree-world.js?v=relic23';
 import {towards} from './worldtree-facing.js?v=turn11';
@@ -421,9 +421,58 @@ function rushContact(e,before,now,fromHero,hero,immuneUntil){
  const player=t=>mix(fromHero,hero,unit((t-before)/(now-before||1)));
  for(let i=1;i<times.length;i++){
   const a=times[i-1],b=times[i],hit=movingContact(player(a),player(b),foePosition(e,a),foePosition(e,b),.61,true);
-  if(hit)return hit;
+  if(hit)return {...hit,time:a+hit.u*(b-a)};
  }
  return null;
+}
+const hopStart=i=>i ? .90 : .42,hopEnd=i=>i?1:.53;
+const sweepBeat=(e,i)=>e.kind==='fork' ? .73 : (i+.5)/e.targets.length;
+const sweepHalf=.075;
+const onMark=(at,q)=>Math.hypot(q.x-at.x,q.y-at.y)<.63;
+const inSquare=(at,q)=>Math.abs(q.x-at.x)<.65&&Math.abs(q.y-at.y)<.65;
+const slippedPulse=shot=>shot.volley?.evaded&&same(shot.volley.evaded,shot.to);
+function approachTime(e,t,hero,end,obstacle){
+ const wind=e.phase==='wind';
+ if(!e.hp||e.connected||e.hook||e.shove||e.finishAt||e.finishReturn||e.kind==='drone'||
+    !wind&&e.phase!=='strike'||wind&&(e.until>end||e.warden&&!e.locked))return;
+ const leg=wind?{...e,phase:'strike',since:e.until,until:e.until+e.spec.attack}:e;
+ // Both the wind-up and live run refer to the first physical overlap.
+ // A raider has a planted lead-in before its feet start moving.
+ if(e.kind==='raider'||e.kind==='raccoon'){
+  const hit=rushContact(leg,t,end,hero,hero);
+  if(hit&&!firstCover(hit.foe,hero,obstacle))return hit.time;
+  return;
+ }
+ const hop=e.kind==='pumpkin',sweep=e.kind==='fork'||e.kind==='bear';
+ for(const [i,q] of e.targets.entries()){
+  if(!(hop||sweep?onMark(hero,q):inSquare(hero,q)))continue;
+  const beat=sweep?sweepBeat(e,i):0;
+  const first=hop?hopStart(i):sweep?beat-sweepHalf:0,last=hop?hopEnd(i):sweep?beat+sweepHalf:1;
+  if(t>leg.since+last*e.spec.attack)continue;
+  const at=Math.max(t,leg.since+first*e.spec.attack);
+  if(at<=end&&!firstCover(foePosition(leg,at),hero,obstacle))return at;
+ }
+}
+// This is the position a stationary player would actually have to dodge
+// from. Never show a signal based on a patrol merely facing that direction.
+export function fieldApproach(s,hero,seconds,obstacle,projectile){
+ let time=Infinity;
+ for(const e of s.foes){
+  const hit=approachTime(e,s.clock,hero,s.clock+seconds,obstacle);
+  if(hit<time){
+   // A moving strike cannot start until a tick has committed the wind.
+   // Allow one short frame for that transition in the cue alone.
+   const release=e.phase==='wind'&&hit>e.until ? .02 : 0;
+   time=Math.min(time,hit+release);
+  }
+ }
+ for(const shot of s.pulses){
+  const at=shot.start+shot.duration;
+  if(at>=time||at<s.clock||at>s.clock+seconds||shot.returned||shot.volley?.guardedAt!=null||
+     slippedPulse(shot)||shot.volley?.stoneBlocked||!shot.fired&&!canFire(s,shot)||!pulseTouches(hero,shot))continue;
+  if(!firstCover(pulsePoint(shot,s.clock),shot.to,projectile))time=at;
+ }
+ return time;
 }
 // In the yard exercise use the same swept contact as the real charge.
 // This reads one possible dodge from the current footing. No AI is paused.
@@ -600,8 +649,8 @@ export function advanceField(s,t0,hero,solid,fall,fromHero=hero,obstacle=solid,{
   if(e.kind==='fork'||e.kind==='bear'){
    const a=(t0-e.strikeAt)/e.spec.attack,b=(s.clock-e.strikeAt)/e.spec.attack;
    hit=e.targets.some((q,i)=>{
-    const contact=e.kind==='fork'?.73:(i+.5)/e.targets.length;
-    return b>=contact-.075&&a<=contact+.075&&Math.hypot(q.x-hero.x,q.y-hero.y)<.63;
+    const contact=sweepBeat(e,i);
+    return b>=contact-sweepHalf&&a<=contact+sweepHalf&&onMark(hero,q);
    });
   }else if(e.kind==='raccoon'||e.kind==='raider'){
    // Compare both bodies at the SAME times. The old swept trail against
@@ -614,12 +663,12 @@ export function advanceField(s,t0,hero,solid,fall,fromHero=hero,obstacle=solid,{
    const start=was==='strike'?e.strikeAt:s.clock,duration=e.spec.attack;
    const a=(t0-start)/duration,b=(s.clock-start)/duration;
    hit=e.warden?e.targets.some((q,i)=>{
-    const first=Math.max(t0,e.strikeAt+duration*(i?.90:.42)),last=Math.min(s.clock,e.strikeAt+duration*(i?1:.53));
+    const first=Math.max(t0,e.strikeAt+duration*hopStart(i)),last=Math.min(s.clock,e.strikeAt+duration*hopEnd(i));
     if(first>last)return false;
     const elapsed=s.clock-t0,at=t=>mix(fromHero,hero,elapsed?unit((t-t0)/elapsed):1);
-    const near=nearestPoint(at(first),at(last),q);return Math.hypot(near.x-q.x,near.y-q.y)<.63;
-   }):e.targets.some((q,i)=>b>=(i?.90:.42)&&a<=(i?1:.53)&&Math.hypot(q.x-hero.x,q.y-hero.y)<.63);
-  }else hit=e.targets.some(q=>Math.abs(q.x-hero.x)<.65&&Math.abs(q.y-hero.y)<.65);
+    return onMark(nearestPoint(at(first),at(last),q),q);
+   }):e.targets.some((q,i)=>b>=hopStart(i)&&a<=hopEnd(i)&&onMark(hero,q));
+  }else hit=e.targets.some(q=>inSquare(hero,q));
   if(!hit)continue;
   const at=contact?.hero??hero,source=contact?.foe??foePosition(e,s.clock);
   const cover=firstCover(source,at,obstacle);
@@ -640,7 +689,7 @@ export function advanceField(s,t0,hero,solid,fall,fromHero=hero,obstacle=solid,{
   // including the delayed pellet after the dodge itself has expired.
   // A sentry's other lanes and even the same drone's next pair stay live.
   const volley=shot.volley;
-  if(volley?.evaded&&same(volley.evaded,shot.to))return false;
+  if(slippedPulse(shot))return false;
   if(dodgeContact(s,at,'drone',shot.from)){
    if(volley)volley.evaded=shot.to;
    return false;

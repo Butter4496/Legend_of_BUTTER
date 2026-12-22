@@ -89,3 +89,31 @@ export function slipMark(c,size,counter=false){
  c.quadraticCurveTo(-5,3,-2,4);c.closePath();wash(c,'#8bd3ed',cool[0],1.1);
  c.restore();
 }
+
+export function dodgeFooting(c,p,arrival,quiet){
+ const u=arrival.phase,ready=arrival.now;
+ c.save();c.translate((p.x+.5)*32,(p.y+.88)*32);
+ const spread=quiet?16:20-4*ease(u);
+ c.globalAlpha*=ready?1:.6+.32*ease(u);
+ for(const sign of [-1,1]){
+  c.save();c.scale(sign,1);
+  c.translate(spread,-2);
+  if(!quiet)c.rotate(-.36*(1-u));
+  c.beginPath();c.moveTo(-6,2);
+  c.bezierCurveTo(-1,1,2,-5,8,-8);
+  c.quadraticCurveTo(5,-5,5,-2);
+  c.quadraticCurveTo(1,2,-6,2);
+  c.closePath();wash(c,ready?'#a7ebff':cool[1],cool[0],1.05);
+  c.beginPath();c.moveTo(-3,4);c.quadraticCurveTo(5,3,8,0);
+  c.quadraticCurveTo(6,5,-3,4);
+  c.closePath();wash(c,ready?honey[2]:cool[2],cool[0],.88);
+  if(ready&&sign===1){
+   c.translate(6,-6);
+   c.beginPath();c.moveTo(0,-4);c.lineTo(1.2,-1);c.lineTo(4,0);c.lineTo(1.2,1);
+   c.lineTo(0,4);c.lineTo(-1.2,1);c.lineTo(-4,0);c.lineTo(-1.2,-1);
+   c.closePath();wash(c,honey[2],honey[0],.94);
+  }
+  c.restore();
+ }
+ c.restore();
+}
