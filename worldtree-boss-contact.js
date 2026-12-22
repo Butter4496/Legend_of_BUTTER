@@ -30,7 +30,10 @@ function clearHome(s,body,hero,solid){
  const start={...s.p},queue=[start],seen=new Set([start.x+','+start.y]);
  for(let i=0;i<queue.length;i++){
   const p=queue[i];
-  if(!solid(p)&&distance(p,body)>=R+1e-6){
+  // movingContact stops an incoming lunge at R - 1e-7. That planted
+  // tile is tangential, not buried. A second contact (e.g. a dash)
+  // must not kick the player a whole tile sideways or backwards.
+  if(!solid(p)&&distance(p,body)>=R-1e-6){
    const foot=distance(hero,body)>=R-1e-6?hero:bodyMix(body,p,R/distance(p,body));
    if(!bodyPathsBlocked(t=>bodyMix(foot,p,t),()=>body,0,1,R-2e-6)&&
     !firstCover(foot,p,solid))return {home:p,foot};
@@ -76,7 +79,9 @@ export function settleBossContact(s,map,fromHero,before,hero,notify,harm,solid){
   if(bossBody(s)?.actor!==b)return;
  }
  const body=bossBody(s).at;
- if(!m&&distance(hero,body)>=R-1e-6)return;
+ // A stationary recoil on the rim still owes the original recovery.
+ // Don't restart that recovery every tick on sub-pixel roundoff.
+ if((!m||m.impact&&m.recoil&&distance(m.to,body)>=R-1e-6)&&distance(hero,body)>=R-1e-6)return;
  const landing=clearHome(s,body,contact.hero,solid);
  if(!landing){
   if(distance(before.home,hero)>=R)stopBody(s,map,after,before.home,hero);
