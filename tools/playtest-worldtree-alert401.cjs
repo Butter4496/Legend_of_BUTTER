@@ -10,16 +10,17 @@ async function frame(page,mobile){
  return page.evaluate(touch=>{
   const field=document.getElementById('field'),{width:w,height:h}=field;
   const data=field.getContext('2d').getImageData(0,0,w,h).data;
-  let red=0,gold=0,left=w,right=0;
+  let red=0,gold=0,left=w,right=0,last=0;
   for(let i=0;i<data.length;i+=4){
    if(data[i]===244&&data[i+1]===72&&data[i+2]===63){
     const x=i/4%w;
-    left=Math.min(left,x);right=Math.max(right,x);red++;
+    left=Math.min(left,x);right=Math.max(right,x);red++;last=i;
    }else if(data[i]===255&&data[i+1]===191&&data[i+2]===57)gold++;
   }
   const button=document.getElementById(touch?'thumbRanged':'ranged');
   const scale=field.clientWidth/w;
   return {warn:red>8,cut:gold>4,open:button.dataset.cut==='open',
+   bottom:field.getBoundingClientRect().top+(1+Math.floor(last/4/w))*field.clientHeight/h,
    width:(right-left)*scale,x:(left+right)*scale/2};
  },mobile);
 }
@@ -69,6 +70,31 @@ async function patrol(browser,device,stones){
  });
 }
 
+async function chest(browser){
+ const save={...first,scene:'relic-bow-entry',checkpoint:{x:12,y:13},p:{x:16,y:6},face:'down'};
+ await check(browser,'short',save,async({page,until,read})=>{
+  const button=page.locator('#inspect');
+  await until(300);
+  const box=await button.boundingBox();
+  assert.ok(box?.height>=44);
+  for(const ms of [700,875,1350,1600]){
+   await until(ms);
+   const f=await frame(page,true);
+   assert.ok(f.warn);
+   assert.equal(f.cut,ms<1600);assert.equal(f.open,f.cut);
+   assert.ok(f.bottom<box.y,'a canvas warning must also clear the DOM button');
+   assert.deepEqual(await button.boundingBox(),box);
+  }
+  await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+  await until(1650);
+  // Both keepers are alive. A tap should explain the lock and leave
+  // the remaining wind-up visible, without granting the dungeon key.
+  assert.match(await page.locator('#fieldNotice').textContent(),/문지기/);
+  assert.ok((await frame(page,true)).warn);
+  assert.ok(!(await read()).dungeons.keys.includes('bow'));
+ });
+}
+
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});
  try{
@@ -78,5 +104,7 @@ async function patrol(browser,device,stones){
    await patrol(browser,device,0);
    console.log(device,'continuous tell, release, staff window, interruption, empty pouch, original campaign');
   }
+  await chest(browser);
+  console.log('short','bow keeper and fixed, tappable chest prompt');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

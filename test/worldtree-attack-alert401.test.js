@@ -129,3 +129,45 @@ test('a hovering antenna cannot flip the warning between shoulders under the dri
  }
  assert.equal(centers.size,1);
 });
+
+test('a partly cropped sentry or raider retains an in-frame warning four tiles north',()=>{
+ const tile=568/15,frame={viewport:{width:568,height:320},controls:{}};
+ for(const [kind,x,y,top,offsetX,offsetY]of [['drone',17,7,193,-385,-256],['raider',8,8,230,-44,-294]]){
+  const v={tile,frame,offsetX,offsetY},hero={x,y:y+4};
+  const foe={where:{x,y},e:{...wind,kind},top};
+  const pos=alertPosition(foe,hero,v),center=(x+.5)*tile+offsetX;
+  assert.ok(pos.top>=2&&pos.bottom<=(y+.88)*tile+offsetY);
+  assert.ok(pos.left>center+20&&pos.left<center+35);
+  assert.equal(alertPosition(foe,hero,{...v,offsetY:offsetY-75}),undefined);
+ }
+});
+
+test('the bow keeper can charge behind a chest prompt without losing its warning',()=>{
+ const frame={viewport:{width:568,height:320},controls:{
+  pad:{left:16,right:160,top:162,bottom:306},thumb:{left:396,right:552,top:174,bottom:306}
+ }};
+ const v={tile:568/15,offsetX:-347,offsetY:-71,frame};
+ const prompt={left:196,right:371,top:258,bottom:306},hero={x:16,y:6};
+ const foe={where:{x:16,y:10},top:289,e:wind};
+ const free=alertPosition(foe,hero,v);
+ assert.ok(free.top>=prompt.top&&free.bottom<=prompt.bottom);
+ for(const top of [287,289,291]){
+  const pos=alertPosition({...foe,top},hero,{...v,prompt});
+  assert.ok(pos.bottom<prompt.top&&pos.top>195);
+  assert.equal(pos.cx,16.5*v.tile+v.offsetX);
+ }
+ assert.deepEqual(alertPosition(foe,hero,v),free);
+});
+
+test('keep the warning over the guard helmet and clear of the raised antenna in either facing',()=>{
+ const tile=568/15,frame={viewport:{width:568,height:320},controls:{}};
+ const guard={where:{x:6,y:10},top:297,e:{...wind,kind:'guard'}};
+ const near=alertPosition(guard,{x:7,y:10},{tile,frame,offsetX:-6,offsetY:-218});
+ assert.ok(Math.abs(near.cx-(6.5*tile-6))<tile*.5);
+ assert.ok(near.right<7.5*tile-6-26*tile/32);
+ for(const side of [-1,1]){
+  const drone={where:{x:17,y:7},top:193,e:{...wind,face:side===1?'right':'left'}};
+  const pos=alertPosition(drone,{x:17+4*side,y:7},{tile,frame,offsetX:-385,offsetY:-105});
+  assert.ok((pos.cx-(17.5*tile-385))*side>0);
+ }
+});

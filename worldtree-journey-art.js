@@ -480,8 +480,13 @@ export function bossPainter(){
   c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(layer.canvas,left,top);c.restore();
  };
 }
+function fieldRect(element,origin){
+ const r=element?.getBoundingClientRect();
+ return r&&r.width&&r.height?{left:r.left-origin.left,right:r.right-origin.left,top:r.top-origin.top,bottom:r.bottom-origin.top,width:r.width}:null;
+}
 export function renderer(canvas,art){
  const paintBoss=bossPainter();
+ const inspect=canvas.ownerDocument?.getElementById('inspect');
  const roomBackground=roomBackdrop();
  const c=canvas.getContext('2d',{alpha:false}),cache=new Map(),motionPreference=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'),lighting=lanternLighting();
  let cacheBytes=0,currentMap,ground,viewClock=0,routeState,routeRevision=-1,phase,lead,frameSize='',frameSpace;
@@ -566,10 +571,7 @@ export function renderer(canvas,art){
   const course=lesson?.scene===s.scene&&(lesson.interrupt||touch&&(lesson.chain||lesson.move||lesson.id==='light'));
   const size=w+','+h+','+touch+','+isArena(m)+','+(lesson?trial:'');
   if(size!==frameSize){
-   const origin=canvas.getBoundingClientRect(),rect=selector=>{
-    const r=document.querySelector(selector)?.getBoundingClientRect();
-    return r&&r.width&&r.height?{left:r.left-origin.left,right:r.right-origin.left,top:r.top-origin.top,bottom:r.bottom-origin.top,width:r.width}:null;
-   };
+   const origin=canvas.getBoundingClientRect(),rect=selector=>fieldRect(document.querySelector(selector),origin);
    const hud=rect('.hud'),start=rect('.start');
    // A transient reading layout can move the controls to the left thumb.
    // Rotating while reading must still frame the room from the resting HUD.
@@ -579,9 +581,7 @@ export function renderer(canvas,art){
    }
    frameSpace=unobstructedFrame(w,h,{hud,start,pad:rect('.pad'),thumb:rect('.thumb')});
    if(lesson)frameSpace.score=rect('#linkDrill');
-   if(course){
-    frameSpace.swap=rect('#previousGear');
-   }
+   if(touch)frameSpace.swap=rect('#previousGear');
    frameSize=size;
   }
   const frameDt=clamp(s.clock-viewClock,0,.1);viewClock=s.clock;
@@ -854,7 +854,12 @@ export function renderer(canvas,art){
   if(!options.hidePlayer){
    const holdOff=trial==='link-parry-cross'&&s.acorn?.beat===1||s.stoneWard&&linkTrial(trial)?.spirit==='gabia';
    const keyed=art.action&&art.butterLayout.design==='G';
-   attackAlerts(c,foeMarks,p,s.clock,art.slingTarget,quiet,{tile,offsetX,offsetY,frame:frameSpace});
+   // The interaction label can change between tiles without a resize.
+   // Keep it out of the camera calculation and leave its touch target fixed.
+   if(foeMarks.some(({e})=>windingUp(e,s.clock))){
+    const prompt=inspect&&!inspect.hidden?fieldRect(inspect,canvas.getBoundingClientRect()):null;
+    attackAlerts(c,foeMarks,p,s.clock,art.slingTarget,quiet,{tile,offsetX,offsetY,frame:frameSpace,prompt});
+   }
    acornAir(c,s,p,quiet,foeMarks,art.rallyLook,holdOff,keyed,tile);
   }
   if(!options.hidePlayer&&(s.relicBoss||s.uros))bossOpening(c,s.relicBoss??s.uros,s.clock,groundPixel(p),quiet,tile);

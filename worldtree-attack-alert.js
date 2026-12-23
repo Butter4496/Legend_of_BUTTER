@@ -1,5 +1,6 @@
 import {wash,unit} from './worldtree-effect-ink.js?v=ink368';
 import {staffCounterCue} from './worldtree-strikes.js?v=gale327';
+import {rushes} from './worldtree-rebound.js?v=gale327';
 import {BUTTER_WORLD_SIZE} from './worldtree-actor-density.js?v=focus187';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
 import {droneFrame} from './worldtree-patrol-geometry.js?v=volley252';
@@ -56,9 +57,11 @@ export function attackMark(c,cut=false,rush=false,age=0,quiet=true){
  c.restore();
 }
 
+// Distance from the transparent cell edge to the painted ear or headgear.
+const headInset={drone:21,raccoon:16,wizard:8};
 // CSS pixels. Reserve the complete stamped shape even while the opening
 // changes, so the warning does not jump when the shot goes out of range.
-export function alertPosition({where,e,top},hero,{tile,offsetX,offsetY,frame},occupied=[]){
+export function alertPosition({where,e,top},hero,{tile,offsetX,offsetY,frame,prompt},occupied=[]){
  const {width,height}=frame.viewport,scale=tile/32;
  // Select the pocket against the resting silhouette. Otherwise a one-pixel
  // rise under the lesson strip can flip the mark to the opposite rotor.
@@ -67,13 +70,14 @@ export function alertPosition({where,e,top},hero,{tile,offsetX,offsetY,frame},oc
  const bob=(top-rest)*scale;
  const x=(where.x+.5)*tile+offsetX,y=rest*scale+offsetY;
  const feet=(where.y+.88)*tile+offsetY;
- if(x<0||x>width||feet<0||y>height)return;
+ const radius=(drone?28:21)*scale;
+ if(x+radius<0||x-radius>width||(drone?y+44*scale:feet)<0||y>height)return;
  const hx=(hero.x+.5)*tile+offsetX,hy=(hero.y+.88)*tile+offsetY;
  const half=BUTTER_WORLD_SIZE*scale/2;
- const blocks=[...Object.values(frame.controls),frame.score,frame.swap,...occupied,
+ const blocks=[...Object.values(frame.controls),frame.score,frame.swap,prompt,...occupied,
   {left:hx-half,right:hx+half,top:hy-2*half,bottom:hy+3}];
  const size=Math.max(.92,Math.min(1.5,.96*scale**.64));
- const wide=Math.ceil((drone?20:25)*size),high=Math.ceil(16*size);
+ const wide=Math.ceil((rushes(e)&&!e.warden?25:20)*size),high=Math.ceil(16*size);
  const side=x<hx?-1:1;
  const place=(cx,cy,slack=0)=>{
   const left=cx-wide,right=cx+wide;
@@ -88,23 +92,39 @@ export function alertPosition({where,e,top},hero,{tile,offsetX,offsetY,frame},oc
   cy=Math.max(lo,Math.min(hi,cy+bob));
   return {cx,cy,size,left,right,top:cy-high,bottom:cy+high};
  };
- // The aerial and muzzle both have their own animations. Use the little
- // pocket over the left rotor instead of covering the nose or the lesson.
- const crown=y+(drone?21:e.kind==='raccoon'?16:11)*scale-high;
+ // The aerial changes sides when the drone faces right. Use the opposite
+ // rotor, keeping the centre clear for its muzzle lights and manual aim.
+ const crown=y+(headInset[e.kind]??11)*scale-high;
  if(drone){
-  const rotor=place(x-5*scale-wide,crown,3*scale);
+  const rotor=place(x+(e.face==='right'?1:-1)*(5*scale+wide),crown,3*scale);
   if(rotor)return rotor;
  }else{
   const above=place(x,crown,3*scale);
   if(above)return above;
+  // Adjacent actors can touch at the edge of Butter's hair. Slide just
+  // enough to clear her before resorting to a full shoulder offset.
+  const shift=half+wide+3-Math.abs(x-hx);
+  if(shift>0&&shift<=21*scale){
+   const ear=place(x+side*shift,crown,3*scale);
+   if(ear)return ear;
+  }
  }
- // In vertical melee the whole hero is wider than the charging creature.
- const gap=Math.max((drone?28:21)*scale,half+3-Math.abs(x-hx));
  for(const lift of [3,16,32]){
+  // At the top of a four-tile approach the head can be cropped. Stay
+  // beside its visible body, clearing the wider hero only in close melee.
+  const cy=Math.max(high+3,y+lift*scale);
+  const near=cy+high>=hy-2*half-2&&cy-high<=hy+5;
+  const gap=near?Math.max(radius,half+3-Math.abs(x-hx)):radius;
   for(const sign of [side,-side]){
-   const shoulder=place(x+sign*(gap+wide),y+lift*scale);
+   const shoulder=place(x+sign*(gap+wide),cy);
    if(shoulder)return shoulder;
   }
+ }
+ // A wide "open chest" button can cover both shoulders on a short screen.
+ // Keep the mark aligned with the visible enemy, just above the button.
+ if(prompt&&x+wide>prompt.left&&x-wide<prompt.right&&Math.abs(crown-prompt.top)<tile*1.5){
+  const clear=place(x,prompt.top-high-4);
+  if(clear)return clear;
  }
  return place(x,y-high);
 }
