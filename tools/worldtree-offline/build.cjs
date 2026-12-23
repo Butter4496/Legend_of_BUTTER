@@ -12,7 +12,7 @@ const hash=data=>crypto.createHash('sha256').update(data).digest();
 const tag=data=>hash(data).toString('hex').slice(0,16);
 const inline=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const encoded=(type,data)=>'data:'+type+';base64,'+data.toString('base64');
-const release='400',mobileFile='Butter-G-'+release+'-Mobile.html';
+const release='401',mobileFile='Butter-G-'+release+'-Mobile.html';
 
 async function bundle(){
  const r=await esbuild.build({

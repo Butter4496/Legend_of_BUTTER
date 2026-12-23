@@ -19,8 +19,8 @@ async function stop(server){
 }
 const ready=async page=>{
  await page.locator('#offlineState[data-ready=true]').waitFor();
- assert.match(await page.title(),/G V400$/);
- assert.match(await page.locator('#menuG .volume').textContent(),/V400$/);
+ assert.match(await page.title(),/G V401$/);
+ assert.match(await page.locator('#menuG .volume').textContent(),/V401$/);
 };
 const play=page=>page.locator('main[aria-busy=false]').waitFor({state:'attached'});
 const store=page=>page.evaluate(k=>JSON.parse(window.g369store.getItem(k)),save);
@@ -338,7 +338,7 @@ async function restart(){
   // A saved V391 practice link must still reach the active build, even
   // while the installed worker owns the canonical campaign URL.
   const legacy=new URL('Butter-G-391.html?scene=combo',location);
-  const link=new URL('Butter-G-400.html?scene=combo',location);
+  const link=new URL('Butter-G-401.html?scene=combo',location);
   const prior=new URL('Butter-G-392.html?scene=combo',location);
   // The simulated 503 server takes over this port below. Do not reuse
   // sockets belonging to the previous listener across that handoff.
@@ -351,10 +351,11 @@ async function restart(){
   assert.equal(await html(new URL('Butter-G-397.html?scene=spirit',location)),active);
   assert.equal(await html(new URL('Butter-G-398.html?scene=parry',location)),active);
   assert.equal(await html(new URL('Butter-G-399.html?scene=parry',location)),active);
-  for(const previous of [398,399]){
+  assert.equal(await html(new URL('Butter-G-400.html?scene=parry',location)),active);
+  for(const previous of [398,399,400]){
    const priorDownload=await request(new URL('Butter-G-'+previous+'-Mobile.html',location));
    assert.equal(priorDownload.status,200);
-   assert.match(priorDownload.headers.get('content-disposition'),/Butter-G-400-Mobile\.html/);
+   assert.match(priorDownload.headers.get('content-disposition'),/Butter-G-401-Mobile\.html/);
    await priorDownload.body.cancel();
   }
   assert.equal(await html(new URL('Butter-G-396.html?scene=chain',location)),active);
@@ -368,13 +369,13 @@ async function restart(){
   await page.locator('#linkDrill[data-link=silk][data-started=false]').waitFor();
   assert.equal(page.url(),location);
   assert.deepEqual(await stored(page),campaign);
-  await page.goto(new URL('Butter-G-400.html?scene=reply&trial=link-reply-book',location).href);await play(page);
+  await page.goto(new URL('Butter-G-401.html?scene=reply&trial=link-reply-book',location).href);await play(page);
   await page.locator('#linkDrill[data-link=reply-book]').waitFor();
   assert.equal(page.url(),location);
-  await page.goto(new URL('Butter-G-400.html?scene=spirit&trial=link-chain-help-gabia',location).href);await play(page);
+  await page.goto(new URL('Butter-G-401.html?scene=spirit&trial=link-chain-help-gabia',location).href);await play(page);
   await page.locator('#linkDrill[data-link=chain-help-gabia][data-started=false]').waitFor();
   assert.equal(page.url(),location);
-  await page.goto(new URL('Butter-G-400.html?scene=talk-veroo&book=cast',location).href);await play(page);
+  await page.goto(new URL('Butter-G-401.html?scene=talk-veroo&book=cast',location).href);await play(page);
   await page.locator('#castPortrait canvas').waitFor();
   assert.equal(await page.locator('#castName').textContent(),'베루');
   assert.equal(await page.locator('#castNames button').count(),4);
@@ -389,7 +390,7 @@ async function restart(){
    res.writeHead(302,{Location:'/sign-in'}).end();
   }),port);
   context=await persistent(profile);page=watch(context.pages()[0]);
-  await page.goto(new URL('Butter-G-400.html?scene=spirit',location).href);
+  await page.goto(new URL('Butter-G-401.html?scene=spirit',location).href);
   assert.equal(new URL(page.url()).pathname,'/sign-in');
   await fromCache(page,location+'?scene=spirit');await play(page);
   await page.locator('#linkDrill[data-link=chain-help-ifrit]').waitFor();
@@ -515,7 +516,7 @@ async function interrupted(){
 }
 async function compareEditions(compact){
  const sharp=require('sharp');
- const regular=fs.readFileSync(path.join(folder,'Butter-G-400-Mobile.html'),'utf8');
+ const regular=fs.readFileSync(path.join(folder,'Butter-G-401-Mobile.html'),'utf8');
  assert.ok(Buffer.byteLength(compact)<5000000,'Keep the small attachment under 5 MB');
  // Only image payloads may differ. This also checks the embedded engine,
  // menu, records, character data, font and all practice starts byte for byte.
@@ -564,7 +565,7 @@ async function file(name){
 }
 (async()=>{
  if(!folder)throw Error('Supply the packaged game directory');
- if(process.argv.includes('--compact'))await file('Butter-G-400-Play.html');
- else{await interrupted();await restart();await file('Butter-G-400-Mobile.html');}
+ if(process.argv.includes('--compact'))await file('Butter-G-401-Play.html');
+ else{await interrupted();await restart();await file('Butter-G-401-Mobile.html');}
  assert.deepEqual(errors,[]);
 })().catch(e=>{console.error(e.stack.slice(0,1200),e.cause??'',errors.slice(0,3));process.exitCode=1;});
