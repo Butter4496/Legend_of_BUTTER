@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {linkRun,parries} from '../worldtree-link-practice.js';
 import {pressSling,slingOpeningNow,slingOpeningTarget,tick} from '../worldtree-journey.js';
 import {acornAir} from '../worldtree-acorn-art.js';
-import {slingBrackets} from '../worldtree-sling-art.js';
-import {droneImpactPoint} from '../worldtree-patrol-geometry.js';
+import {alertPosition} from '../worldtree-attack-alert.js';
+import {droneFrame} from '../worldtree-patrol-geometry.js';
+import {groundPixel} from '../worldtree-patrol.js';
 
 test('gold points to the interruptible body in front, never through a screen',()=>{
  const s=linkRun(parries[1]);
@@ -59,17 +60,22 @@ function paint(){
  return {c,at,colors};
 }
 
-test('two marks follow the hovering hull and leave the near shoulder open at point blank',()=>{
+test('the warning follows the hovering hull and keeps the near shoulder free at point blank',()=>{
  const where={x:7,y:5},e={kind:'drone',face:'left'};
  for(const quiet of [false,true])for(const tile of [23,32,64]){
-  const {c,at}=paint(),{x,y}=droneImpactPoint(where,1.23,quiet);
-  slingBrackets(c,{where,e},{x:4,y:5},1.23,quiet,tile);
-  assert.equal(at.length,2);
-  assert.equal(at[0][1],y);assert.equal(at[1][1],y);
-  assert.ok(at[0][0]<x-20&&at[1][0]>x+20);
-  at.length=0;
-  slingBrackets(c,{where,e},{x:6,y:5},1.23,quiet,tile);
-  assert.equal(at.length,1);assert.ok(at[0][0]>x);
+  const view={tile,offsetX:0,offsetY:0,frame:{viewport:{width:780,height:480},controls:{}}};
+  const marks=[];
+  for(const t of [.33,.96]){
+   const {y}=droneFrame(groundPixel(where),t,quiet);
+   const body={where,e,top:y};
+   const free=alertPosition(body,{x:4,y:5},view);
+   assert.ok(free.right<(where.x+.5)*tile);
+   assert.ok(free.bottom<(y+23)*tile/32);
+   marks.push(free.cy);
+   const close=alertPosition(body,{x:6,y:5},view);
+   assert.ok(close.left>(6.5+26/32)*tile);
+  }
+  assert.equal(marks[0]===marks[1],quiet);
  }
 });
 

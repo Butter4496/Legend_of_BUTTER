@@ -6,6 +6,7 @@ const {check}=require('./playtest-worldtree-g385.cjs');
 const {first,ifrit}=require('../test/fixtures/worldtree-g367-effects.json');
 const original=process.argv.includes('--v389');
 const beforeReply=original||process.argv.includes('--v397');
+const beforeAlert=beforeReply||process.argv.includes('--v400');
 
 async function watch(page,mobile){
  await page.evaluate(mobile=>{
@@ -86,17 +87,18 @@ async function run(browser){
      return !!c.getAttribute('aria-label')&&data.some((v,i)=>i%4===3&&v>0);
     });
     return {open:panel.open&&panel.clientHeight>0,count:panel.querySelectorAll('li').length,
-     drawn,button:panel.querySelector('li span').textContent,
+     drawn,button:panel.querySelector('li span')?.textContent??null,
      fits:keys.scrollWidth<=keys.clientWidth+1&&panel.scrollWidth<=panel.clientWidth+1};
    });
    // V398 separates the warning, live step, confirmed counter and boss opening.
-   const count=original?8:beforeReply?10:14;
+   const count=original?8:beforeReply?10:beforeAlert?14:15;
    assert.deepEqual(await signals('#battleSignals'),{open:true,count,drawn:Array(count-1).fill(true),button:'반격',fits:true});
    if(!original)assert.deepEqual(await page.locator('#battleSignals [data-signal]').evaluateAll(list=>
     list.map(c=>c.dataset.signal)),beforeReply?
      ['notice','rush','wake','slip','paw','last','opening','hit','block']:
-     ['warm','evade','wake','slip','answer','notice','rush','paw','last','opening','crest','hit','block']);
-   assert.deepEqual(await signals('#acornSignals'),{open:true,count:4,drawn:Array(3).fill(true),button:'끊기',fits:true});
+     ['warm','evade','wake','slip','answer','notice',...(beforeAlert?[]:['attack']),'rush','paw','last','opening','crest','hit','block']);
+   assert.deepEqual(await signals('#acornSignals'),{open:true,count:4,drawn:Array(beforeAlert?3:4).fill(true),button:beforeAlert?'끊기':null,fits:true});
+   if(!beforeAlert)assert.deepEqual(await page.locator('#acornSignals [data-signal]').evaluateAll(list=>list.map(c=>c.dataset.signal)),['cut','pitch','sweet','turn']);
    for(const [name,button] of [['gamepad','RT'],['keyboard','Space'],['touch','새총 숫자']]){
     await page.locator('#keys [data-device='+name+']').evaluate(b=>b.click());
     assert.ok((await page.locator('#acornKeys').innerText()).includes(button));

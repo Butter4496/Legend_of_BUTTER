@@ -3,7 +3,8 @@
 const bound=(v,low,high)=>Math.max(low,Math.min(v,high));
 export function practiceView(view,l,p,space){
  const {pad,thumb}=space.controls;
- if(!pad?.width||!thumb||!space.score)return view;
+ const desktop=!pad?.width||!thumb;
+ if(!space.score||desktop&&(!l.interrupt||l.cross))return view;
  const {width:w,height:h}=space.viewport,wide=w>h*1.25;
  let {tile,left,top}=view;
  const drone=l.interrupt,compact=w<=510&&h<=480;
@@ -38,11 +39,15 @@ export function practiceView(view,l,p,space){
  }else if(drone||l.move==='silk'){
   // Allow for the raider's helmet on the pass or the drone's
   // antenna in the yard. Keep Butter's feet clear of the stick.
-  const ceiling=space.score.bottom+8,bottom=wide||h<566?h-7:pad.top-5;
+  // The keyboard strip moves to the bottom in a narrow window. Frame
+  // both the rotor warning and Butter on the free side of that strip.
+  const below=desktop&&space.score.top>h/2;
+  const ceiling=below?6:space.score.bottom+8;
+  const bottom=below?space.score.top-6:desktop||wide||h<566?h-7:pad.top-5;
   const high=drone?5.84:6.49;
   const size=Math.min(tile,Math.max(tile*.75,(bottom-ceiling)/(drone?5.32:6.67)));
   const centre=(p.x+.5-left)*tile;
-  const x=!wide&&h<566?Math.max(centre,pad.right+size*.65):centre;
+  const x=!desktop&&!wide&&h<566?Math.max(centre,pad.right+size*.65):centre;
   left=p.x+.5-x/size;
   top=Math.max(p.y+1.16-bottom/size,Math.min(top,high-ceiling/size));
   tile=size;

@@ -43,7 +43,7 @@ export const cup=rallies.map((l,i)=>({...l,id:l.id+'-cup',pitch:pitches[i],
 export const parries=[true,false].map(guided=>({
  id:guided?'parry':'parry-fast',title:guided?'새총 반격':'새총 반격 실전',
  tool:'staff',scene:'works',x:17,y:10,face:'up',interrupt:'yard-drone',guided,
- delay:.62,keys:'SZZ',hint:'드론이 조준할 때 새총으로 끊고, 돌아온 도토리를 두 번 받아쳐요.'
+ delay:.62,keys:'SZZ',hint:'느낌표 옆에 금빛이 보이면 새총을 쏘고, 돌아온 도토리를 두 번 받아쳐요.'
 }));
 // In the final yard drill the second patrol is free to rush in from
 // behind. It uses its ordinary route and can hurt Butter.

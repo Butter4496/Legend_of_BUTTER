@@ -39,7 +39,7 @@ import {scoreFor} from './worldtree-score.js?v=audio232';
 import {chapterMemory,winterReply} from './worldtree-return.js?v=voices189';
 import {notebookSeal} from './worldtree-waymark-art.js?v=vault360';
 import {quickGear} from './worldtree-quick-gear.js?v=touch388';
-import {controlGuide} from './worldtree-control-guide.js?v=sight400';
+import {controlGuide} from './worldtree-control-guide.js?v=alert401';
 import {bindTouchControls} from './worldtree-touch.js?v=sling399';
 import {pantryShop} from './worldtree-pantry.js?v=gather341';
 import {breadHealing,breadCount,breadCapacity} from './worldtree-journey-forage.js?v=gather341';
@@ -159,7 +159,7 @@ function trialRun(chapter){
  }
  if(chapter==='orchard'){
   const run=game({v:1,scene:'southwall',p:{x:5,y:10},checkpoint:{x:5,y:10},hp:4,face:'right',owned:['staff'],equipped:'staff'});
-  run.message='널다리 말뚝의 금 간 부분을 밀어 보자. 라쿤아치 옆에 빨간 느낌표가 뜰 때 지팡이로 받아쳐 보자!';run.messageUntil=4.7;return run;
+  run.message='널다리 말뚝의 금 간 부분을 밀어 보자. 라쿤아치에게 빨간 느낌표 두 개가 뜰 때 지팡이로 받아쳐 보자!';run.messageUntil=4.7;return run;
  }
  if(chapter==='crag'){
   return game({v:1,scene:'highpass',p:{x:6,y:8},face:'right',owned:['staff','bow','sword'],equipped:'staff',hp:5,water:{spring:true,hearth:1,lake:3},latches:['main','practice'],seen:['foot','highpass','basaltRun'],heard:['lake','foot']});

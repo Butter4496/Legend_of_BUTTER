@@ -100,7 +100,7 @@ export function parryBoard($,l,art={}){
    $('linkCount').textContent=hits.length+' / 2';
    $('linkTip').textContent=settled?won?l.guided?'이번엔 멈춤 없이! 실전을 눌러 보세요.':
     l.cross?'반격 한 번으로 적 둘을 잡았어요!':canHold&&clean===0?'협공은 한 번 튕긴 뒤 회피하고 반격해요.':'정타 '+clean+' / 2 · 협공에선 한 번 튕긴 뒤 회피하고 반격해요.':
-    retryHold?'금빛일 때 '+keys[0]+' 꾹! '+(l.cross?'한 번 받아친 뒤 회피해요.':'두 번 다 받아칠 때까지 눌러요.'):faults[reason][1]:'';
+    retryHold?'느낌표 옆에 금빛이 보이면 '+keys[0]+' 꾹! '+(l.cross?'한 번 받아친 뒤 회피해요.':'두 번 다 받아칠 때까지 눌러요.'):faults[reason][1]:'';
    const sequence=compact?[keys[0]+' 꾹',...(l.cross?keys.slice(2):[])]:keys;
    const current=compact?(ended&&won?sequence.length:l.cross&&step>=2?step-1:0):step;
    pips.replaceChildren(...sequence.map((key,i)=>{

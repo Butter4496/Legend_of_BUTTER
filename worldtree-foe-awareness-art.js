@@ -1,15 +1,21 @@
 // Field punctuation belongs to the actor, never to an NPC speech bubble.
 import {BUTTER_WORLD_SIZE} from './worldtree-actor-density.js?v=focus187';
-// Rounded ink with a separate dot. The signal stays above the painted hat,
-// antenna or petals even when the body bobs up from its ground position.
+// A look is not yet an attack. Reserve the exclamation mark for a wind-up.
 const question=[[-3,2],[-2,.6],[0,0],[2,.45],[3,1.9],[2.6,3.6],[.5,5],[0,6.4]];
-const notice=[[-.25,0],[.18,6.2]];
+const eye=[[-6.6,5],[-3,1.7],[0,1],[3,1.7],[6.6,5],[3,8.3],[0,9],[-3,8.3]];
 export function signal(c,x,y,search){
- const glyph=search?question:notice;
  c.save();c.lineJoin='round';c.lineCap='round';
- for(const [color,width]of [['#60394d',4.2],[search?'#fff2d5':'#ffcf72',2.36]]){
+ if(!search){
+  c.beginPath();for(const [dx,dy]of eye)c.lineTo(x+dx,y+dy);
+  c.closePath();c.fillStyle='#fff5d7';c.fill();
+  c.strokeStyle='#60394d';c.lineWidth=1.3;c.stroke();
+  c.lineWidth=4.7;c.beginPath();c.moveTo(x,y+4.6);c.lineTo(x,y+5.4);c.stroke();
+  c.lineWidth=1.45;c.strokeStyle='#fff';c.beginPath();c.moveTo(x-.8,y+4);c.lineTo(x-.8,y+4.1);c.stroke();
+  c.restore();return;
+ }
+ for(const [color,width]of [['#60394d',4.2],['#fff2d5',2.36]]){
   c.strokeStyle=color;c.lineWidth=width;c.beginPath();
-  for(const [i,[dx,dy]]of glyph.entries()){
+  for(const [i,[dx,dy]]of question.entries()){
    if(i)c.lineTo(x+dx,y+dy);else c.moveTo(x+dx,y+dy);
   }
   c.moveTo(x,y+10.8);c.lineTo(x,y+11);c.stroke();

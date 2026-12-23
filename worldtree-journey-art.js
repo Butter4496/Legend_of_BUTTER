@@ -25,7 +25,7 @@ import {petalRush} from './worldtree-rally-flower.js?v=cup394';
 import {spiritEffects} from './worldtree-spirit-art.js?v=spirits397';
 import {acornAir,homeRun} from './worldtree-acorn-art.js?v=rally393';
 import {linkTrial} from './worldtree-link-practice.js?v=links391';
-import {practiceView} from './worldtree-practice-view.js?v=chain395';
+import {practiceView} from './worldtree-practice-view.js?v=alert401';
 import {prizeArc} from './worldtree-acorn.js?v=rally393';
 import {bellPosition} from './worldtree-bell.js?v=bag390';
 import {knotSignal} from './worldtree-charm-art.js?v=bag390';
@@ -36,7 +36,8 @@ import {roadMarks,leadingRoad,roadPhase} from './worldtree-waymarks.js?v=bounce3
 import {drawSignpost,destinationMemory} from './worldtree-waymark-art.js?v=vault360';
 import {localBearings,nearbyToolMark,toolRubbing,lampFootsteps} from './worldtree-landmark-art.js?v=gather341';
 import {lanternLighting,lanternFixtures} from './worldtree-lantern-art.js?v=weave339';
-import {staffCounterCue,SLING_POSE_DURATION} from './worldtree-strikes.js?v=gale327';
+import {attackAlerts,windingUp} from './worldtree-attack-alert.js?v=alert401';
+import {SLING_POSE_DURATION} from './worldtree-strikes.js?v=gale327';
 import {foeInvulnerable,contactLift} from './worldtree-foe-hurt.js?v=combat201';
 import {foeImpact,rushWake,hitRays} from './worldtree-impact-art.js?v=weave339';
 import {returnedHit} from './worldtree-link-response.js?v=synergy392';
@@ -45,7 +46,7 @@ import {bossImpact,bossPoint} from './worldtree-boss-impact-art.js?v=weave339';
 import {bossCameraKick,bossContact} from './worldtree-boss-feedback.js?v=weave339';
 import {isArena,createRoomCamera,unobstructedFrame,reflectedLight} from './worldtree-camera.js?v=lane336';
 import {warmWrap} from './worldtree-pantry-art.js?v=crag76';
-import {tiedBarrier,crossingFloor,wrappedCandy,catchMark,tumblePose,splinters,sinkPose,splash,wallBurst} from './worldtree-rebound-art.js?v=bloom337';
+import {tiedBarrier,crossingFloor,wrappedCandy,tumblePose,splinters,sinkPose,splash,wallBurst} from './worldtree-rebound-art.js?v=bloom337';
 import {WINDOWS} from './worldtree-crown.js?v=dungeons293';
 import {passFloor,passDoor,passProp,passUnder,packEffects,cragActor} from './worldtree-highpass-art.js?v=bounce356';
 import {pharmacyDoor,pharmacyFloor,pharmacyProp,reliefCart,pharmacyEffects} from './worldtree-apothecary-art.js?v=bloom337';
@@ -62,7 +63,7 @@ import {cavernFloor,cavernDoor,cavernUnder,cavernProp} from './worldtree-cave-ar
 import {knownRegion} from './worldtree-atlas.js?v=vault360';
 import {foundryDoor,pressureGate} from './worldtree-foundry-art.js?v=gather341';
 import {acquiredTreasure} from './worldtree-relic-art.js?v=gather341';
-import {slingRecoil,firingSling,slingFlight,slingImpact,sightLine,slingBrackets,openingGlint,incomingHit} from './worldtree-sling-art.js?v=grip352';
+import {slingRecoil,firingSling,slingFlight,slingImpact,sightLine,openingGlint,incomingHit} from './worldtree-sling-art.js?v=grip352';
 import {trailFloor,trailBeyond,trailDoor,trailProp,trailUnder} from './worldtree-trail-art.js?v=gather341';
 import {TRAILS} from './worldtree-journey-trails.js?v=gather341';
 import {bakeryFloor,villageDoor,bakeryProp,streetFront} from './worldtree-village-art.js?v=bloom337';
@@ -561,9 +562,9 @@ export function renderer(canvas,art){
   const quiet=!!motionPreference?.matches,live=position(s),touch=!!coarse?.matches;
   const flight=eyeReturn(s,live,quiet),p=flight?.point??live;
   art.actorClock=s.clock;art.actorQuiet=quiet;
-  const lesson=touch&&trial?linkTrial(trial):null;
-  const course=lesson?.scene===s.scene&&(lesson.chain||lesson.move||lesson.interrupt||lesson.id==='light');
-  const size=w+','+h+','+touch+','+isArena(m)+','+(course?trial:'');
+  const lesson=trial?linkTrial(trial):null;
+  const course=lesson?.scene===s.scene&&(lesson.interrupt||touch&&(lesson.chain||lesson.move||lesson.id==='light'));
+  const size=w+','+h+','+touch+','+isArena(m)+','+(lesson?trial:'');
   if(size!==frameSize){
    const origin=canvas.getBoundingClientRect(),rect=selector=>{
     const r=document.querySelector(selector)?.getBoundingClientRect();
@@ -577,8 +578,8 @@ export function renderer(canvas,art){
     if(height>0){hud.top=start.top;hud.bottom=start.top+height;}
    }
    frameSpace=unobstructedFrame(w,h,{hud,start,pad:rect('.pad'),thumb:rect('.thumb')});
+   if(lesson)frameSpace.score=rect('#linkDrill');
    if(course){
-    frameSpace.score=rect('#linkDrill');
     frameSpace.swap=rect('#previousGear');
    }
    frameSize=size;
@@ -761,8 +762,7 @@ export function renderer(canvas,art){
     }
     if(flying)c.restore();else top=head;
     if(e.hp&&Number.isFinite(top))foeMarks.push({e,where,top});
-    if(Number.isFinite(top)&&staffCounterCue(e,s.clock))catchMark(c,where,top,p);
-    else awarenessMark(c,s,e,where,top,quiet,p);
+    if(!windingUp(e,s.clock))awarenessMark(c,s,e,where,top,quiet,p);
     if(slingOpening(e)&&!foeInvulnerable(e,s.clock)&&e.phase!=='stun'){
      openingGlint(c,groundPixel(where),groundPixel(p),(s.clock-e.since)/(e.until-e.since),quiet);
     }
@@ -854,10 +854,7 @@ export function renderer(canvas,art){
   if(!options.hidePlayer){
    const holdOff=trial==='link-parry-cross'&&s.acorn?.beat===1||s.stoneWard&&linkTrial(trial)?.spirit==='gabia';
    const keyed=art.action&&art.butterLayout.design==='G';
-   if(keyed&&art.slingTarget){
-    const target=foeMarks.find(body=>body.e===art.slingTarget);
-    if(target)slingBrackets(c,target,p,s.clock,quiet,tile);
-   }
+   attackAlerts(c,foeMarks,p,s.clock,art.slingTarget,quiet,{tile,offsetX,offsetY,frame:frameSpace});
    acornAir(c,s,p,quiet,foeMarks,art.rallyLook,holdOff,keyed,tile);
   }
   if(!options.hidePlayer&&(s.relicBoss||s.uros))bossOpening(c,s.relicBoss??s.uros,s.clock,groundPixel(p),quiet,tile);

@@ -11,7 +11,7 @@ const sizes={
  keyboard:'568x320 640x480 800x600 915x490 921x500 952x652 1024x720 1280x800 1512x982'
 };
 
-function inspect({mobile,phase}){
+function inspect({mobile,phase,before}){
  const q=id=>document.querySelector(id),rect=id=>q(id).getBoundingClientRect();
  const visible=id=>q(id)&&rect(id).width&&getComputedStyle(q(id)).visibility==='visible';
  const overlaps=(a,b)=>a.left<b.right-.2&&a.right>b.left+.2&&a.top<b.bottom-.2&&a.bottom>b.top+.2;
@@ -32,14 +32,25 @@ function inspect({mobile,phase}){
  if(phase==='shoot'){
   const screen=q('#field'),r=rect('#field'),{width:w,height:h}=screen;
   const rgba=screen.getContext('2d').getImageData(0,0,w,h).data,xs=[],ys=[];
-  // Locate the actual #ffbf39 bracket interiors in the composited canvas.
-  // A lit button alone cannot pass, nor can a mark hidden behind the HUD.
+  // V401 puts the two gold accents around a red stem and separate dot.
+  // Inspect the final canvas, not just the button or a renderer flag.
+  const stem=[],rows=new Set();
   for(let i=0;i<rgba.length;i+=4){
-   if(rgba[i]!==255||rgba[i+1]!==191||rgba[i+2]!==57)continue;
-   xs.push(r.x+(i/4%w)*r.width/w);ys.push(r.y+Math.floor(i/4/w)*r.height/h);
+   const gold=rgba[i]===255&&rgba[i+1]===191&&rgba[i+2]===57;
+   const red=!before&&rgba[i]===244&&rgba[i+1]===72&&rgba[i+2]===63;
+   if(!gold&&!red)continue;
+   const x=r.x+(i/4%w)*r.width/w,row=Math.floor(i/4/w);
+   (gold?xs:stem).push(x);ys.push(r.y+row*r.height/h);
+   if(red)rows.add(row);
   }
-  const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys)-5,bottom=Math.max(...ys)+5;
-  if(!xs.length||right-left<36)issues.push('missing pair of brackets');
+  const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys)-4,bottom=Math.max(...ys)+4;
+  if(before){
+   if(!xs.length||right-left<36)issues.push('missing pair of brackets');
+  }else{
+   const groups=[...rows].filter(y=>!rows.has(y-1)).length;
+   if(groups!==2||rows.size*r.height/h<10||Math.max(...stem)-Math.min(...stem)>16)issues.push('missing or doubled !');
+   if(!xs.length||left+6>=Math.min(...stem)||right-6<=Math.max(...stem)||right-left>55)issues.push('gold must flank the warning');
+  }
   for(const id of ['#linkDrill',...blocks]){
    if(overlaps({left,right,top,bottom},rect(id)))issues.push('covered by '+id);
   }
@@ -53,7 +64,7 @@ async function play(browser,device){
    for(const size of sizes[device].split(' ')){
     const [width,height]=size.split('x').map(Number);
     await page.setViewportSize({width,height});await pass(180);
-    assert.deepEqual(await page.evaluate(inspect,{mobile,phase}),[],device+' '+phase+' '+size);
+    assert.deepEqual(await page.evaluate(inspect,{mobile,phase,before:process.argv.includes('--v400')}),[],device+' '+phase+' '+size);
    }
   }
   await tap('[data-lesson=parry]');await wait();await pass(1500);

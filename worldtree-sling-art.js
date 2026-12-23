@@ -52,28 +52,6 @@ export function sightLine(c,ray){
  }
  c.restore();
 }
-// A pair of inward-facing gold fletchings. Keep the drone's antenna,
-// muzzle lights and the centre of the manual sight completely open.
-export function slingBrackets(c,body,p,time,quiet,tile){
- const {e,where}=body,drone=e.kind==='drone',side=e.face==='left'||e.face==='right';
- const {x,y}=drone?droneImpactPoint(where,time,quiet):{x:(where.x+.5)*T,y:(where.y+.88)*T-18};
- const radius=drone?(side?21:28):22;
- const size=Math.max(.78,Math.min(1.55,39/tile));
- const px=(p.x+.5)*T,py=(p.y+.88)*T;
- for(const sign of [-1,1]){
-  const at=x+sign*(radius+size*2);
-  // A point-blank shot can leave one edge inside the player's head.
-  if(Math.abs(at+sign*5*size-px)<22+size*5&&y>py-54-size*8&&y<py+size*8)continue;
-  c.save();c.translate(at,y);c.scale(sign*size,size);
-  c.beginPath();c.moveTo(0,0);
-  c.quadraticCurveTo(3,-5,9,-8);
-  c.quadraticCurveTo(10,-8,9,-5.5);c.lineTo(6.8,0);c.lineTo(9,5.5);
-  c.quadraticCurveTo(10,8,9,8);c.quadraticCurveTo(3,5,0,0);
-  c.closePath();wash(c,'#ffbf39','#5a3441',1.4);
-  c.beginPath();c.moveTo(5.4,3.1);c.lineTo(2.1,0);c.lineTo(7,-4.9);
-  wash(c,null,'#fffbd4',1.65);c.restore();
- }
-}
 export function slingFlight(c,shot,age,quiet=false){
  if(age<0||age>=shot.flight)return;
  const height=endHeight(shot.surface),from=slingOrigin(shot,height),u=unit(age/shot.flight);

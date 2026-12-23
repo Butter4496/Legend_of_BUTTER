@@ -59,27 +59,6 @@ export function wrappedCandy(c,x,y){
  polygon(c,[[-5,-2],[-2,-5],[3,-4],[5,-1],[4,3],[0,5],[-4,3]],'#df997d','#9a685c');
  stroke(c,[[-3,1],[-1,-2],[2,-3]],'#ffe9af',2);c.restore();
 }
-// The two warm strokes belong to a charging enemy. Keep them next to
-// its ear when Butter is directly above it, even on the first bridge.
-export function catchMark(c,at,top,hero){
- const x=(at.x+.5)*32,dx=(at.x-hero.x)*32,feet=(hero.y+.88)*32;
- const side=dx<0?-1:1,beside=Math.abs(dx)<26&&top+8>feet-52&&top-8<feet;
- rushMark(c,x+side*(beside?23:8),top+(beside?24:4),side);
-}
-export function rushMark(c,x,y,side=1){
- c.save();c.translate(x,y);c.scale(side,1);
- for(const i of [0,1]){
-  c.save();c.translate(i?3:-2.6,i?1:0);c.rotate(i?.36:.09);
-  c.beginPath();c.moveTo(-1.25,1.4);c.lineTo(-2.2,-5.8);
-  c.quadraticCurveTo(-2.25,-8.3,0,-8.3);c.quadraticCurveTo(2.28,-8.3,2.15,-5.8);
-  c.lineTo(1.25,1.4);c.quadraticCurveTo(0,2.6,-1.25,1.4);c.closePath();
-  wash(c,'#ff7151','#733347',1.05);
-  c.beginPath();c.moveTo(-.73,-6.3);c.lineTo(-.55,-3.8);wash(c,null,'#ffefd1',.92);
-  oval(c,0,5,1.54,1.54,'#ffe7ab','#733347',1);
-  c.restore();
- }
- c.restore();
-}
 export function tumblePose(c,e,at,t,quiet){
  if(e.phase!=='tumble'||quiet)return;
  const u=Math.min(1,Math.max(0,(t-e.since)/(e.until-e.since))),arc=Math.sin(Math.PI*u),[dx,dy]=DIRECTIONS[e.shove.face];

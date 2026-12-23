@@ -152,7 +152,7 @@ export function linkPanel($,launch,labels,preview=false,art={}){
    hint.textContent=a.hint;play.textContent=a.move?'도전':'연습';
    if(a.interrupt&&holdSling){
     name.textContent=a.title+'　'+steps(a,labels())[0]+' 꾹';
-    hint.textContent='적 양옆에 금빛 표식이 뜨면 도토리를 두 번 받아칠 때까지 새총을 꾹 눌러요.';
+    hint.textContent='느낌표 옆에 금빛이 보이면 새총을 꾹 눌러요. 도토리를 두 번 다 받아칠 때까지 놓지 마세요.';
    }
    if(a.chain)name.textContent=a.bat?'이어치기와 도토리':'이어치기';
    if(a.spirit){

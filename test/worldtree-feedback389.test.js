@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {dodgeSlip} from '../worldtree-dodge-art.js';
 import {slingImpact,openingGlint} from '../worldtree-sling-art.js';
-import {catchMark} from '../worldtree-rebound-art.js';
+import {attackAlerts} from '../worldtree-attack-alert.js';
 import {bossContact} from '../worldtree-boss-feedback.js';
 import {bossImpact} from '../worldtree-boss-impact-art.js';
 import {honey} from '../worldtree-effect-ink.js';
@@ -23,7 +23,10 @@ function draw(paint){
 test('a gold opening is distinct from a rush and a pellet interrupt during hurt protection',()=>{
  const at={x:6,y:5},hero={x:6,y:4};
  for(const quiet of [false,true]){
-  const rush=draw(c=>catchMark(c,at,120,hero));
+  const e={kind:'raccoon',hp:2,phase:'wind',since:0,until:.76};
+  const view={tile:32,offsetX:0,offsetY:0,frame:{viewport:{width:420,height:320},controls:{}}};
+  const rush=draw(c=>attackAlerts(c,[{e,where:at,top:120}],hero,.6,null,quiet,view));
+  assert.equal(rush.fills.filter(color=>color==='#f4483f').length,2);
   const open=draw(c=>openingGlint(c,{x:200,y:180},{x:200,y:140},.5,quiet));
   const counter=draw(c=>slingImpact(c,{surface:'foe',face:'down',counter:true,at},.02,quiet));
   assert.ok(open.fills.includes(honey[2]));

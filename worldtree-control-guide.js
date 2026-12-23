@@ -1,7 +1,7 @@
 import {returnSample} from './worldtree-acorn-art.js?v=rally393';
 import {pawBadge} from './worldtree-chain-art.js?v=chain395';
 import {signal} from './worldtree-foe-awareness-art.js?v=field206';
-import {rushMark} from './worldtree-rebound-art.js?v=bloom337';
+import {attackMark} from './worldtree-attack-alert.js?v=alert401';
 import {dodgeWings,dodgeWake,slipMark} from './worldtree-dodge-art.js?v=tempo385';
 import {openingStar} from './worldtree-boss-cycle-art.js?v=break398';
 import {glint,strike,honey} from './worldtree-effect-ink.js?v=ink368';
@@ -41,7 +41,7 @@ const actions=[
 const samples={
  pitch:c=>returnSample(c,'pitch'),sweet:c=>returnSample(c,'sweet'),turn:c=>returnSample(c,'turn'),
  notice:c=>{c.scale(1.6,1.6);signal(c,0,-5.5,false);},
- rush:c=>{c.scale(1.55,1.55);rushMark(c,0,.7);},
+ attack:c=>attackMark(c),rush:c=>attackMark(c,false,true),cut:c=>attackMark(c,true),
  warm:c=>{c.scale(1.26,1.26);dodgeWings(c,false,9,1,-.21);},
  evade:c=>{c.translate(0,5);c.scale(1.26,1.26);dodgeWings(c,true,9);},
  wake:c=>dodgeWake(c,3,6,{age:.08,side:1},true),
