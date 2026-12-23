@@ -30,6 +30,27 @@ test('gold points to the interruptible body in front, never through a screen',()
  assert.equal(slingOpeningTarget(s,true),null);
 });
 
+test('every lit frame of the stationary full-speed drill accepts a single sustained input',()=>{
+ for(const dt of [1/120,1/60,1/30,.025,.065,.1,.12]){
+  const yard=linkRun(parries[1]);
+  let opportunities=0;
+  while(yard.clock<1.87){
+   const target=slingOpeningTarget(yard,true);
+   if(target){
+    opportunities++;
+    const s=structuredClone(yard),grip={id:1,single:false,opening:true};
+    assert.ok(pressSling(s,grip));
+    for(let t=0;t<3.2;t+=dt)tick(s,dt,null,false,false,grip);
+    assert.equal(s.foes.find(e=>e.id===target.id).hp,0,'false cue at '+yard.clock);
+    assert.equal(s.hp,yard.hp);
+    assert.equal(s.purse.gold,2);
+   }
+   tick(yard,dt);
+  }
+  assert.ok(opportunities>0);
+ }
+});
+
 function paint(){
  const at=[],colors=[];
  const c=new Proxy({globalAlpha:1,translate(x,y){at.push([x,y]);},
