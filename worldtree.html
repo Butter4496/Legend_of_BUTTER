@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="worldtree-polish373.css?v=polish373">
 <link rel="stylesheet" href="worldtree-speaker-portrait.css?v=talk397">
 <link rel="stylesheet" href="worldtree-action.css?v=wing398">
-<link rel="stylesheet" href="worldtree-field.css?v=sling399">
+<link rel="stylesheet" href="worldtree-field.css?v=sight400">
 <link rel="stylesheet" href="worldtree-touch.css?v=swipe397">
 <link rel="stylesheet" href="worldtree-charms.css?v=bag390">
 <link rel="stylesheet" href="worldtree-letter.css?v=letter390">
@@ -21,7 +21,11 @@
 <script type="importmap">
 {"imports":{
  "./worldtree-acorn.js?v=rally393":"./worldtree-acorn.js?v=cord398",
- "./worldtree-acorn-art.js?v=rally393":"./worldtree-acorn-art.js?v=leap398",
+ "./worldtree-journey.js?v=sling399":"./worldtree-journey.js?v=sight400",
+ "./worldtree-journey-combat.js?v=sling399":"./worldtree-journey-combat.js?v=sight400",
+ "./worldtree-link-panel.js?v=sling399":"./worldtree-link-panel.js?v=sight400",
+ "./worldtree-parry.js?v=sling399":"./worldtree-parry.js?v=sight400",
+ "./worldtree-acorn-art.js?v=rally393":"./worldtree-acorn-art.js?v=sight400",
  "./worldtree-rally.js?v=rally393":"./worldtree-rally.js?v=cup394",
  "./worldtree-bell.js?v=bag390":"./worldtree-bell.js?v=rally393",
  "./worldtree-chain-art.js?v=chain395":"./worldtree-chain-art.js?v=leap398",
@@ -115,7 +119,7 @@
  "./worldtree-relic-art.js?v=gather341":"./worldtree-relic-art.js?v=ink368",
  "./worldtree-neti-art.js?v=gather341":"./worldtree-neti-art.js?v=floor370",
  "./worldtree-journey-forage.js?v=gather341":"./worldtree-journey-forage.js?v=loot398",
- "./worldtree-sling-art.js?v=grip352":"./worldtree-sling-art.js?v=leap398",
+ "./worldtree-sling-art.js?v=grip352":"./worldtree-sling-art.js?v=sight400",
  "./worldtree-rebound-art.js?v=bloom337":"./worldtree-rebound-art.js?v=synergy392",
  "./worldtree-light-ray.js?v=secrets194b":"./worldtree-light-ray.js?v=facet398",
  "./worldtree-combat-fx.js?v=secrets194b":"./worldtree-combat-fx.js?v=ink368",
@@ -157,7 +161,7 @@
  "./worldtree-journey-trails.js?v=gather341":"./worldtree-journey-trails.js?v=silt367",
  "./worldtree-waymark-art.js?v=vault360":"./worldtree-waymark-art.js?v=journal367",
  "./worldtree-mine.js?v=gather341":"./worldtree-mine.js?v=ink368",
- "./worldtree-journey-art.js?v=vault360":"./worldtree-journey-art.js?v=field398",
+ "./worldtree-journey-art.js?v=vault360":"./worldtree-journey-art.js?v=sight400",
  "./worldtree-foe-hurt.js?v=combat201":"./worldtree-foe-hurt.js?v=push398",
  "./worldtree-impact-art.js?v=weave339":"./worldtree-impact-art.js?v=push398",
  "./worldtree-river-art.js?v=bounce356":"./worldtree-river-art.js?v=leap398",
@@ -199,7 +203,7 @@
  "./worldtree-cave.js?v=dungeons293":"./worldtree-cave.js?v=spirits397"
 }}
 </script>
-<script type="module" src="worldtree-journey-ui.js?v=sling399"></script>
+<script type="module" src="worldtree-journey-ui.js?v=sight400"></script>
 </head>
 <body>
 <main aria-label="버터와 여섯 보물" aria-busy="true">
@@ -408,13 +412,13 @@
   </details>
   <details id="acornSignals"><summary>도토리 받아치기 · 새총과 협공</summary>
    <ul>
-    <li><span>끊기</span>새총이 금빛으로 빛날 때 쏴요.</li>
-    <li><canvas data-signal="pitch" role="img" aria-label="열린 고리로 다가오는 도토리"></canvas>모험에서 공격을 꾹 누르면 돌아온 도토리를 이어 쳐요.</li>
-    <li><canvas data-signal="sweet" role="img" aria-label="도토리가 금빛 원에 닿은 순간"></canvas>금빛 원에 맞춰 직접 누르면 정타예요. 랠리는 직접 받아쳐요.</li>
-    <li><canvas data-signal="turn" role="img" aria-label="도토리를 감싸는 파란 반격 궤적"></canvas>피하고 반격하면 뒤로도 튕겨요.</li>
+    <li><span>끊기</span>적 양옆에 금빛 표식이 뜨면 새총으로 공격을 끊어요.</li>
+    <li><canvas data-signal="pitch" role="img" aria-label="다가오는 도토리의 주황 꼬리와 튕겨 나가는 도토리의 갈라진 민트 꼬리"></canvas>주황 꼬리는 버터 쪽으로, 갈라진 민트 꼬리는 적 쪽으로 날아가요.</li>
+    <li><canvas data-signal="sweet" role="img" aria-label="도토리가 금빛 원에 닿은 순간"></canvas>금빛 원에 맞춰 공격하면 정타예요. 랠리에선 직접 받아쳐요.</li>
+    <li><canvas data-signal="turn" role="img" aria-label="도토리를 감싸는 파란 반격 궤적"></canvas>협공에선 한 번 튕긴 뒤 발밑에 별이 뜨면 피하고 반격해요.</li>
    </ul>
    <p id="acornKeys"></p>
-   <p>방향 보조와 꾹 연사를 켜고 금빛 새총을 꾹 눌러요. 짱돌 한 발로 공격을 끊고 돌아오는 도토리까지 받아쳐요. 협공에선 한 번 받아친 뒤 직접 피하고 반격해요.</p>
+   <p>방향 보조와 꾹 연사를 켜면 새총을 누른 채로 돌아오는 도토리까지 받아쳐요. 모험에선 공격을 꾹 눌러도 이어 칠 수 있어요.</p>
    <p>보물 연계로 띄운 도토리를 세 번 받아치면 홈런! ‘줍기’가 뜨면 한 번 더 쳐서 동전을 당겨요.</p>
    <p>보물에서 지팡이를 고르면 새총 반격을, 활을 고르면 도토리 랠리를 연습할 수 있어요.</p>
   </details>

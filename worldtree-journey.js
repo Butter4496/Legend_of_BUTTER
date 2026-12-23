@@ -50,7 +50,7 @@ import {WALK_SECONDS,DIRECTIONS,dist,same,shift} from './worldtree-world.js?v=re
 import {alongPassage,roadVergeAt} from './worldtree-passages.js?v=lane336';
 import {SCENES,START,PROLOGUE,TREASURES,TRANSMISSIONS,SLUICES,lakeFloodCell,FORD,WINCH,YARD,CONNECTIONS,SPAN,gapAt,roadKey} from './worldtree-journey-world.js?v=gather341';
 import {waterworks,freeWater,drained,rubbleNote,sluiceLift,fordGap,fordJump,waterSolid,pushStone,weightPrompt,weightHint,weightLead,visitSpirit,mistPrompt,inspectMist} from './worldtree-river.js?v=gather341';
-import {fieldApproach,hurtFoe,pelletContact,pelletTime,interruptLane,clearedFoes,patrolDefeats,renewPatrol,foePosition,walkBodyInWay,enterField,advanceField,settleDashLanding,swordStrike,swordCleave,staffStrike} from './worldtree-journey-combat.js?v=sling399';
+import {fieldApproach,hurtFoe,pelletContact,pelletTime,interruptTarget,clearedFoes,patrolDefeats,renewPatrol,foePosition,walkBodyInWay,enterField,advanceField,settleDashLanding,swordStrike,swordCleave,staffStrike} from './worldtree-journey-combat.js?v=sling399';
 import {returnLanding,finishLanding} from './worldtree-touchdown.js?v=return262';
 import {WARDEN_HP,wardenPending,retainOldPassage} from './worldtree-mist-warden.js?v=hop244';
 import {STAFF,SLING_RECOVERY,SLING_POSE_DURATION,staffReach,staffObstacle,meetsBossEdge} from './worldtree-strikes.js?v=gale327';
@@ -1107,10 +1107,13 @@ function slingRay(s,face){
  return ray;
 }
 export function slingOpeningNow(s,assist=false){
+ return !!slingOpeningTarget(s,assist);
+}
+export function slingOpeningTarget(s,assist=false){
  if(!canInterrupt(s)||s.intro<PROLOGUE.length||!s.purse.stones||s.hook||s.finisher||
     s.clock<Math.max(s.shotReady,s.attackReady)||
-    !s.foes.some(e=>e.hp>1&&e.phase==='wind'&&!e.sentry&&!e.warden&&!e.guardian))return false;
- return interruptLane(s,slingRay(s,s.aimFace??s.turn?.face??s.face),assist);
+    !s.foes.some(e=>e.hp>1&&e.phase==='wind'&&!e.sentry&&!e.warden&&!e.guardian))return null;
+ return interruptTarget(s,slingRay(s,s.aimFace??s.turn?.face??s.face),assist);
 }
 export function slingSight(s,face){
  const ray=slingRay(s,face);

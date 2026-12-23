@@ -502,17 +502,22 @@ function interruptible(target,time,drawnAt){
   (target.kind==='drone'?time-target.since>=LOCK_TIME||drawnAt!=null&&drawnAt>=target.since:target.until-time<=.42);
 }
 export function interruptLane(s,ray,assist=false){
+ return !!interruptTarget(s,ray,assist);
+}
+// The signal belongs to the first actual body on this shot, including
+// cases where another enemy or cover screens the one winding up behind it.
+export function interruptTarget(s,ray,assist=false){
  const {first:e,point}=pelletContact(s,ray.from,ray.to);
- if(!e||e.hp<=1||shieldFaces(e,ray.face)||stoneArmoured(e)||foeInvulnerable(e,s.clock))return false;
- if(e.kind==='drone'&&!e.locked&&!assist)return false;
+ if(!e||e.hp<=1||shieldFaces(e,ray.face)||stoneArmoured(e)||foeInvulnerable(e,s.clock))return null;
+ if(e.kind==='drone'&&!e.locked&&!assist)return null;
  // A glancing shot enters the .48 radius later than a centre hit.
  const p=foePosition(e,s.clock),d=Math.hypot(point.x-ray.from.x,point.y-ray.from.y);
  const length=Math.hypot(ray.to.x-ray.from.x,ray.to.y-ray.from.y);
- if(!length)return false;
+ if(!length)return null;
  const offset=Math.hypot(p.x-point.x,p.y-point.y);
  const entry=Math.max(0,d-Math.sqrt(Math.max(0,.48**2-offset**2)));
  const flight=pelletTime(ray.from,ray.to);
- return interruptible(e,s.clock+entry/length*flight,assist?s.clock:undefined)&&s.clock+d/length*flight+.02<e.until;
+ return interruptible(e,s.clock+entry/length*flight,assist?s.clock:undefined)&&s.clock+d/length*flight+.02<e.until?e:null;
 }
 function advancePellet(s,t0,obstacle){
  const shot=s.pellet;if(!shot)return;

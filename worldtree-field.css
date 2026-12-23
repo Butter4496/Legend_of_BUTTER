@@ -168,6 +168,15 @@
  padding:4px 2px;line-height:1.42;font-size:14px;word-break:keep-all;border-bottom:1px solid #d7b98377;
 }
 :is(#battleSignals,#acornSignals) canvas {width:52px;height:34px;display:block;image-rendering:auto;background:#ebd7b9;border-radius:8px}
+#acornSignals li span:first-child {
+ position:relative;border-radius:9px;background:#493346;color:#ffe7ac;
+ font-size:14px;box-shadow:none;border-color:#704254;
+}
+#acornSignals li span::before,#acornSignals li span::after {
+ content:"";position:absolute;left:3px;width:7px;height:14px;background:#ffcf5d;
+ clip-path:polygon(0 0,100% 50%,0 100%,27% 50%);
+}
+#acornSignals li span::after {left:auto;right:3px;transform:scaleX(-1)}
 :is(#battleSignals,#acornSignals) li span {
  display:grid;place-items:center;height:32px;box-sizing:border-box;border:1px solid #b76934;
  background:linear-gradient(#fff6a7,#ffb037);box-shadow:inset 0 0 0 2px #fff2b1;
@@ -557,26 +566,33 @@ main:has(#linkDrill[data-settled=true]) :is(.pad,.thumb button:not(#thumbAttack)
 /* A committed wind-up with a clear shot in the current lane. Keep the
    ammunition count and the actual, unchanged touch target in place. */
 main :is(#ranged,#thumbRanged)[data-cut=open] {
- border-color:#ad553b;background:linear-gradient(#fff7b9,#ffc95c);
- box-shadow:inset 0 0 0 2px #fff3bc,0 0 0 2px #a84d39,0 2px 5px #4c22254d;
+ border-color:#98513c;background:linear-gradient(#fff7b9,#ffc043);
+ box-shadow:inset 0 0 0 2px #fff4bc,0 0 0 2px #ffcd4d,0 0 0 4px #593342;
+ z-index:1;
 }
 main :is(#ranged,#thumbRanged)[data-cut=hold] {
- opacity:1;border-color:#527766;background:linear-gradient(#fff8ce,#aadfb6);color:#305549;
+ opacity:1;border-color:#386251;background:linear-gradient(#eeffdc,#82debb);color:#305549;
+ box-shadow:inset 0 0 0 2px #edffdd,0 0 0 2px #355255;
 }
-main :is(#ranged,#thumbRanged):is([data-cut=open],[data-cut=hold]) canvas {visibility:hidden}
+/* The same Y and ammunition number stay visible during the shot.
+   In the field the short instruction tags the rim. Practice has its
+   own headline above the action, out from under a holding thumb. */
 main .slingReply {display:none}
+main .touch #thumbSlingIcon {width:28px;height:28px;margin-top:-2px}
+main .hud #slingIcon {margin-right:9px}
 main :is(#ranged,#thumbRanged):is([data-cut=open],[data-cut=hold]) .slingReply {
- position:absolute;inset:0 0 13px;display:grid;place-items:center;
- font:15px/1 pop,sans-serif;color:#713236;pointer-events:none;
+ position:absolute;right:-4px;top:-10px;display:block;padding:2px 3px;
+ border-radius:6px;background:#583344;color:#ffe489;border:1px solid #fff1be;
+ font:13px/1 pop,sans-serif;pointer-events:none;
 }
+main .hud #ranged:is([data-cut=open],[data-cut=hold]) .slingReply {top:-8px;font-size:11px;padding:2px 3px}
+main :is(#ranged,#thumbRanged)[data-cut=hold] .slingReply {background:#2c5150;color:#d5ffeb}
+main:has(#linkDrill:not([hidden])[data-link^=parry]) :is(#ranged,#thumbRanged) .slingReply {display:none}
 /* The drill pauses only on a valid shot or a clean return. Keep the
    control in its usual thumb position, including in landscape. */
 #linkDrill[data-link^=parry] #linkTip:empty {display:none}
 #linkDrill[data-link^=parry] .linkRead {min-width:148px}
-main :is(#ranged,#thumbRanged)[data-cut=hold] .slingReply {color:#305549}
-main:has(#linkDrill:not([hidden])[data-link=parry-cross][data-guide=evade]) :is(#thumbDodge,#dodge),
-main:has(#linkDrill:not([hidden])[data-guide=shoot]) :is(#thumbRanged,#ranged),
-main:has(#linkDrill:not([hidden])[data-guide=attack]) :is(#thumbAttack,#attack) {
+main:has(#linkDrill:not([hidden])[data-guide=attack]:not([data-link^=parry])) :is(#thumbAttack,#attack) {
  outline:3px solid #fff6bf;outline-offset:2px;
  box-shadow:0 0 0 7px #b7553fc9,0 4px 12px #87364d66
 }
@@ -598,6 +614,48 @@ main:has(#linkDrill:not([hidden])[data-guide=attack]) :is(#thumbAttack,#attack) 
 #linkDrill[data-link=parry-cross] #linkSteps kbd {min-width:23px;padding-inline:4px}
 #linkDrill[data-link=parry-cross] #linkSteps kbd+kbd {margin-left:10px}
 #linkDrill[data-link=parry-cross] #linkSteps kbd+kbd::before {right:calc(100% + 3px)}
+/* Only the active verb competes with the fight for attention. Keep
+   the controls and score in place when changing from a hold to a tap. */
+#linkDrill[data-link^=parry][data-rally=live] :is(#linkRetry,#linkNext,#linkBack) {
+ background:#564154;border-color:#826574;color:#f9e4cb;
+ box-shadow:inset 0 1px #ffffff14,0 1px #2f2032;
+}
+#linkDrill[data-link^=parry][data-rally=live] button:is(:focus-visible,:active) {
+ background:#87606a;
+}
+#linkDrill[data-link^=parry][data-rally=live] .linkHead {font-size:15px;gap:3px}
+#linkDrill[data-link^=parry][data-rally=live] #linkCount {font-size:13px;color:#ffe8ca}
+#linkDrill[data-link^=parry][data-focus=shoot] #linkName,
+#linkDrill[data-link^=parry][data-focus=counter] #linkName {color:#ffdb73}
+#linkDrill[data-link^=parry][data-focus=hold] #linkName {color:#abf6d6}
+#linkDrill[data-link^=parry][data-focus=evade] #linkName {color:#b6eeff}
+#linkDrill[data-link^=parry][data-returns] #linkSteps {
+ height:9px;gap:4px;
+}
+#linkDrill[data-link^=parry][data-returns] #linkSteps kbd {
+ position:absolute;clip-path:inset(50%);white-space:nowrap;
+}
+#linkDrill[data-link^=parry][data-returns] #linkSteps::before,
+#linkDrill[data-link^=parry][data-returns] #linkSteps::after {
+ content:"";flex:1;height:6px;border-radius:4px;background:#776073;
+}
+#linkDrill[data-link^=parry]:is([data-returns="1"],[data-returns="2"]) #linkSteps::before,
+#linkDrill[data-link^=parry][data-returns="2"] #linkSteps::after {
+ background:#94e5c7;
+}
+@media (any-pointer:coarse) and (max-width:655px) {
+ #linkDrill[data-link^=parry][data-rally=live] .linkHead {font-size:14px;letter-spacing:-.2px}
+ #linkDrill[data-link^=parry][data-rally=live] #linkCount {font-size:12px}
+}
+main:has(#linkDrill:not([hidden])[data-link=parry-cross][data-focus=counter]) :is(#dodge,#thumbDodge) {
+ background:#d8d5c5;box-shadow:none;color:#594854;opacity:.72;
+}
+main:has(#linkDrill:not([hidden])[data-link=parry-cross][data-focus=counter]) #thumbDodge::before {
+ opacity:0;
+}
+main:has(#linkDrill:not([hidden])[data-link^=parry]:is([data-guide=attack],[data-focus=counter])) :is(#thumbAttack,#attack) {
+ box-shadow:inset 0 0 0 2px #fff6d1,0 0 0 2px #ffcd4d,0 0 0 4px #593342;
+}
 /* On a narrow split screen the drone shares its approach with the
    equipment row. This drill always supplies its own loadout. Keep
    the two live buttons on exactly the same centres as in the field. */
@@ -612,8 +670,8 @@ main:has(#linkDrill:not([hidden])[data-guide=attack]) :is(#thumbAttack,#attack) 
 }
 #linkDrill[data-evade=now] #linkSteps [data-step=now] {color:#274159;background:#bde9ff}
 main:has(#linkDrill:not([hidden])[data-evade=now]) :is(#thumbDodge,#dodge) {
- outline:3px solid #dcf6ff;outline-offset:2px;
- box-shadow:0 0 0 7px #38609ecd,0 4px 12px #3b456866
+ background:linear-gradient(#cef8ff,#84d4f1);color:#263c5b;
+ box-shadow:inset 0 0 0 2px #edfdff,0 0 0 2px #9fe7ff,0 0 0 4px #323755;
 }
 @media (any-pointer:coarse) and (max-width:380px) and (max-height:480px) {
  #linkDrill[data-link=parry-cross] #linkSteps kbd {min-width:22px;padding-inline:2px}

@@ -62,7 +62,7 @@ import {cavernFloor,cavernDoor,cavernUnder,cavernProp} from './worldtree-cave-ar
 import {knownRegion} from './worldtree-atlas.js?v=vault360';
 import {foundryDoor,pressureGate} from './worldtree-foundry-art.js?v=gather341';
 import {acquiredTreasure} from './worldtree-relic-art.js?v=gather341';
-import {slingRecoil,firingSling,slingFlight,slingImpact,sightLine,openingGlint,incomingHit} from './worldtree-sling-art.js?v=grip352';
+import {slingRecoil,firingSling,slingFlight,slingImpact,sightLine,slingBrackets,openingGlint,incomingHit} from './worldtree-sling-art.js?v=grip352';
 import {trailFloor,trailBeyond,trailDoor,trailProp,trailUnder} from './worldtree-trail-art.js?v=gather341';
 import {TRAILS} from './worldtree-journey-trails.js?v=gather341';
 import {bakeryFloor,villageDoor,bakeryProp,streetFront} from './worldtree-village-art.js?v=bloom337';
@@ -853,11 +853,18 @@ export function renderer(canvas,art){
   if(!options.hidePlayer&&art.chainCue)chainMark(c,s,p,art.chainCue,foeMarks,quiet);
   if(!options.hidePlayer){
    const holdOff=trial==='link-parry-cross'&&s.acorn?.beat===1||s.stoneWard&&linkTrial(trial)?.spirit==='gabia';
-   acornAir(c,s,p,quiet,foeMarks,art.rallyLook,holdOff,art.action&&art.butterLayout.design==='G');
+   const keyed=art.action&&art.butterLayout.design==='G';
+   if(keyed&&art.slingTarget){
+    const target=foeMarks.find(body=>body.e===art.slingTarget);
+    if(target)slingBrackets(c,target,p,s.clock,quiet,tile);
+   }
+   acornAir(c,s,p,quiet,foeMarks,art.rallyLook,holdOff,keyed,tile);
   }
   if(!options.hidePlayer&&(s.relicBoss||s.uros))bossOpening(c,s.relicBoss??s.uros,s.clock,groundPixel(p),quiet,tile);
   if(!options.hidePlayer&&s.spirit)spiritEffects(c,s,p,quiet);
-  const reply=s.dodge?.answer??avoided;
+  // In the flank drill a successful dodge can freeze on the next
+  // input. Never leave a second "dodge" instruction over the attacker.
+  const reply=s.dodge?.answer??(trial==='link-parry-cross'?null:avoided);
   if(art.dodgeTell&&!options.hidePlayer)dodgeFooting(c,p,art.dodgeTell,quiet,tile);
   if(reply&&!options.hidePlayer)dodgeSlip(c,reply,s.clock-reply.t,p,quiet,{tile,offsetX,offsetY,frame:frameSpace});
   c.setTransform(1,0,0,1,0,0);

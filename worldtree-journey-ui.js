@@ -39,7 +39,7 @@ import {scoreFor} from './worldtree-score.js?v=audio232';
 import {chapterMemory,winterReply} from './worldtree-return.js?v=voices189';
 import {notebookSeal} from './worldtree-waymark-art.js?v=vault360';
 import {quickGear} from './worldtree-quick-gear.js?v=touch388';
-import {controlGuide} from './worldtree-control-guide.js?v=sling399';
+import {controlGuide} from './worldtree-control-guide.js?v=sight400';
 import {bindTouchControls} from './worldtree-touch.js?v=sling399';
 import {pantryShop} from './worldtree-pantry.js?v=gather341';
 import {breadHealing,breadCount,breadCapacity} from './worldtree-journey-forage.js?v=gather341';
@@ -48,7 +48,7 @@ import {journalEntry} from './worldtree-itinerary.js?v=bounce356';
 import {practiceIndex,chapterIllustration} from './worldtree-notebook.js?v=vault360';
 import {mapBook} from './worldtree-map-book.js?v=vault360';
 import {supplyPlaces} from './worldtree-resupply.js?v=bounce356';
-import {SAVE,game,loadCampaign,lightAim,veilLane,progress,takeOuting,position,dodgeTell,pressDirection,tick,use,groundRush,quickBowState,quickBow,interact,nearby,chainTarget,pressAttack,primaryWeapon,toggleLantern,pressSling,slingInput,slingOpeningNow,canAim,aimedShot,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=sling399';
+import {SAVE,game,loadCampaign,lightAim,veilLane,progress,takeOuting,position,dodgeTell,pressDirection,tick,use,groundRush,quickBowState,quickBow,interact,nearby,chainTarget,pressAttack,primaryWeapon,toggleLantern,pressSling,slingInput,slingOpeningNow,slingOpeningTarget,canAim,aimedShot,equip,previousTreasure,nextIntro,has,snack,quickFood,buySupply,exitLocked} from './worldtree-journey.js?v=sling399';
 import {bindAim} from './worldtree-aim.js?v=aim390';
 import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-world.js?v=gather341';
 import {prepareHood} from './worldtree-hood.js?v=bounce356';
@@ -534,7 +534,7 @@ function refresh(frame=1/60){
  const dash=quickBowState(s),slipped=dodgeSuccess(s);
  for(const id of ['dodge','thumbDodge']){
   const b=$(id);
-  reflect(b.dataset,'approach',arrival?arrival.now?'now':'near':'');
+  reflect(b.dataset,'approach',art.dodgeTell?art.dodgeTell.now?'now':'near':'');
   reflect(b,'hidden',noStaff);reflect(b,'disabled',!step.enabled);
   recoveryRim(b,step.remaining,DODGE.cooldown);
   reflect(b.dataset,'feather',s.dodge?.returnedAt!=null&&s.clock-s.dodge.returnedAt<.5?'true':'');
@@ -609,12 +609,13 @@ function refresh(frame=1/60){
  const sling=slingInput(s),reload=sling.wait,reloading=reload>0;
  const limited=!!s.dungeons,stones=s.purse.stones;
  const assist=slingAssist();
- const cut=sling.enabled&&!reloading&&slingOpeningNow(s,assist);
+ const cut=sling.enabled&&!reloading&&!receiving?slingOpeningTarget(s,assist):null;
+ art.slingTarget=cut;
  for(const id of ['ranged','thumbRanged']){
   reflect($(id),'disabled',!sling.enabled);
   recoveryRim($(id),reload,SLING_RECOVERY);
   reflect($(id).dataset,'cut',receiving?'hold':cut?'open':'');
-  const note=$(id).querySelector('.slingReply'),word=receiving?'받기':cut&&assist?'꾹':'끊기';
+  const note=$(id).querySelector('.slingReply'),word=receiving||cut&&assist?'꾹':'톡';
   if(note.textContent!==word)note.textContent=word;
   reflect($(id).dataset,'state',s.aimFace?'aim':sling.queued?'queued':sling.enabled&&reloading?'buffer':'');
  }

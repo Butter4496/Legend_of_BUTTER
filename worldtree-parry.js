@@ -40,7 +40,7 @@ export function parryLesson(l){
  };
 }
 
-export function parryBoard($,l){
+export function parryBoard($,l,art={}){
  const lesson=parryLesson(l),box=$('linkDrill'),pips=$('linkSteps');
  let stamp='',followup='',usedGrip=false;
  box.setAttribute('aria-label',l.title);
@@ -54,6 +54,9 @@ export function parryBoard($,l){
   get finished(){return lesson.round.ended;},
   show(s,keys,down,canHold,receiving=false){
    const {step,cut,ready,release,waiting,settled,evade,answer}=lesson.update(s,down,receiving||canHold&&down,canHold);
+   // The flank drill can freeze on a swept contact slightly ahead of
+   // the conservative field forecast. Its wings and button must agree.
+   if(waiting&&evade)art.dodgeTell={now:true,phase:1};
    const {started,ended,won,reason,hits,clean}=lesson.round;
    const active=ready||cut||evade||answer;
    if(settled)followup=won&&!l.cross?nextLane:'다시';
@@ -64,22 +67,23 @@ export function parryBoard($,l){
    const holding=receiving||canHold&&down&&started;
    const compact=canHold&&(!started||usedGrip);
    const retryHold=canHold&&['late','hold','early','missed','shot'].includes(reason);
-   let title=canHold?'금빛에 꾹!':l.guided?'금빛을 기다려요':l.cross?'양쪽에서 온다!':'실전 · 새총 반격';
+   let title=canHold?'새총 준비':l.guided?'금빛을 기다려요':l.cross?'양쪽에서 온다!':'실전 · 새총 반격';
    if(ended){
     title=!won?faults[reason][0]:l.cross?'양쪽 명중!':clean===2&&!l.guided?'두 번 다 정타!':'반격 성공!';
     if(retryHold)title=reason==='missed'?'발사 전에 꾹!':reason==='shot'?'금빛을 기다려요':'조금 더 길게!';
-   }else if(cut)title=canHold?keys[0]+' 꾹!':'지금 끊기!';
+   }else if(cut)title=canHold?l.cross?'드론 끊기!':keys[0]+' 꾹!':'지금 끊기!';
    else if(evade)title='지금 회피!';
    else if(answer)title='이제 반격!';
    else if(l.cross&&step===2)title='왼쪽을 봐요!';
-   else if(l.cross&&step===3)title='반격!';
+   else if(l.cross&&step===3)title=s.dodge?.spent?'반격 중':s.dodge?.hit!=null?'회피 성공':'회피 중';
    else if(release)title='떼고 다시 톡!';
    else if(holding)title='그대로 꾹!';
    else if(ready)title=canHold?keys[1]+' 꾹!':'지금 받아쳐요!';
    else if(started&&s.acorn&&(s.acorn.flight||s.acorn.press!=null))title=l.cross?'왼쪽을 봐요!':'받아치기!';
    else if(started)title=hits.length?'한 번 더!':'끊기 성공!';
    else if(s.shotAt>=0)title='발사!';
-   const next=[title,step,waiting,active,settled,keys[0],compact,holding].join('/');
+   const focus=ended?'':cut?'shoot':evade?'evade':answer?'counter':holding?'hold':ready?'catch':'';
+   const next=[title,step,waiting,active,settled,keys[0],compact,holding,focus,hits.length].join('/');
    if(stamp===next)return;
    stamp=next;
    box.dataset.rally=ended?won?'won':'miss':'live';
@@ -87,6 +91,11 @@ export function parryBoard($,l){
    box.dataset.won=String(won);box.dataset.settled=String(settled);
    box.dataset.guide=waiting?cut?'shoot':evade?'evade':'attack':'';
    box.dataset.evade=evade?'now':'';
+   box.dataset.focus=focus;
+   // A single held input is already named in the headline. Use the
+   // second line for actual contacts instead of repeating the same key.
+   if(compact&&!l.cross)box.dataset.returns=String(hits.length);
+   else delete box.dataset.returns;
    $('linkName').textContent=title;
    $('linkCount').textContent=hits.length+' / 2';
    $('linkTip').textContent=settled?won?l.guided?'이번엔 멈춤 없이! 실전을 눌러 보세요.':

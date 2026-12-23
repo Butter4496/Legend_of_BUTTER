@@ -24,9 +24,18 @@ function leaf(c,x,y,angle,k=1,pal=mint){
  c.quadraticCurveTo(6.5,2.2,0,0);wash(c,pal[1],pal[0],.86);
  c.beginPath();c.moveTo(1,-.5);c.lineTo(5,-2.4);wash(c,null,pal[2],.86);c.restore();
 }
-export function nut(c,x,y,angle,size=1,beat=0,look=0){
+export function nut(c,x,y,angle,size=1,beat=0,look=0,airborne=false){
  const gold=beat<2,tint=tints[look];
  c.save();c.translate(x,y);c.rotate(angle);c.scale(size,size);
+ if(airborne){
+  // Trace the shell, including the point. A pale edge separates the
+  // incoming seed from hair, wood and sand without a glowing disc.
+  c.beginPath();c.moveTo(0,6.7);
+  c.quadraticCurveTo(-6.3,4,-6.8,-1.3);
+  c.bezierCurveTo(-7,-8.6,6.7,-8.9,6.8,-1.3);
+  c.quadraticCurveTo(6.3,4,0,6.7);
+  wash(c,'#fff9d8','#fff9d8',3.1);
+ }
  c.beginPath();c.moveTo(-5.9,-2.1);
  c.bezierCurveTo(-6.3,3.1,-3.7,5,0,6.7);
  c.bezierCurveTo(4.3,4.6,6.4,2.5,5.9,-2.1);
@@ -54,6 +63,26 @@ function impactPoint(p,hull,t,quiet,lift=0){
  const q=droneImpactPoint(p,t,quiet);return [q.x,q.y];
 }
 const slip=['#445477','#94cde5','#f2ffff'];
+const incoming=['#7c3d4d','#fa7656','#fff0ae'],returning=['#28565b','#51d2c4','#e6fff1'];
+const seedSize=tile=>Math.max(1,Math.min(1.35,39/tile));
+// One tapered tail on the way in, a split mint wake on the way out.
+// The tip never extends past the actual centre. Limit length in world
+// space and shorten it further in reduced motion, even on a long shot.
+function wake(c,x,y,a,b,quiet,back){
+ const distance=Math.hypot(x-a,y-b);
+ if(distance<8)return;
+ const d=Math.min(distance,quiet?22:back?36:29);
+ const pal=back?returning:incoming;
+ c.save();c.translate(x,y);c.rotate(Math.atan2(y-b,x-a));
+ c.beginPath();c.moveTo(0,-5.1);c.quadraticCurveTo(-.6*d,-3.4,-d,back?-4:-1.8);
+ if(back){
+  c.lineTo(-d*.55,0);c.lineTo(-d*.87,3.7);
+ }else c.quadraticCurveTo(-.98*d,1,-.77*d,2);
+ c.quadraticCurveTo(-.55*d,4,0,5.1);c.closePath();
+ wash(c,pal[1],pal[0],1);
+ c.beginPath();c.moveTo(-d*.68,back?-1.9:0);c.lineTo(-3,-1.6);c.lineTo(-3,1.2);
+ wash(c,pal[2]);c.restore();
+}
 function stroke(c,x,y,a,b,r,pal){
  const d=Math.hypot(x-a,y-b);if(d<2)return;
  c.save();c.translate(a,b);c.rotate(Math.atan2(y-b,x-a));
@@ -72,7 +101,7 @@ function batPoint(at,face,weapon,sequence,tool){
 }
 const launched=r=>batPoint(r.at,r.face,r.weapon,r,r.tool);
 const clearFace=(p,x,y)=>Math.hypot(x-(p.x+.5)*32,y-(p.y+.88)*32+29)>20;
-function outbound(c,r,t,quiet,look,keyed,foes){
+function outbound(c,r,t,quiet,look,keyed,foes,tile){
  const {flight:f,beat,crisp}=r;
  let [ax,ay]=f.cross?shoulder(f.origin,f.cross):keyed&&r.release?launched(r.release):point(f.from);
  const body=foes?.find(e=>e.id===f.id);
@@ -92,9 +121,11 @@ function outbound(c,r,t,quiet,look,keyed,foes){
  const h=across?quiet?28:39:quiet?0:Math.min(crisp?3:12,Math.hypot(ax-bx,ay-by)*.15);
  const path=v=>[mix(ax,bx,v),mix(ay,by,v)-h*4*v*(1-v)];
  const [x,y]=path(u),pal=colors[beat-1];
- if(!quiet)stroke(c,x,y,...path(unit(u-(crisp?.57:.32))),2.4+beat*.54,f.cross?slip:pal);
+ if(keyed)wake(c,x,y,...path(unit(u-.4)),quiet,true);
+ else if(!quiet)stroke(c,x,y,...path(unit(u-(crisp?.57:.32))),2.4+beat*.54,f.cross?slip:pal);
  if(crisp)glint(c,x-6,y-5,5,honey,-.24);
- nut(c,x,y,quiet?0:Math.atan2(by-ay,bx-ax)+u*3.9,beat===LAST_RETURN?1.22:.95,beat-1,look);
+ const size=keyed?Math.max(seedSize(tile),beat===LAST_RETURN?1.22:1):beat===LAST_RETURN?1.22:.95;
+ nut(c,x,y,quiet?0:Math.atan2(by-ay,bx-ax)+u*3.9,size,beat-1,look,keyed);
 }
 function catchPoint(hero,face){
  const [x,y]=point(hero),[dx,dy]=DIRECTIONS[face];
@@ -136,18 +167,21 @@ function catchRing(c,x,y,wait,late,crisp,quiet,pal){
 // The notebook shows three stills using the very same marks as a
 // live return. Opening it between two attacks cannot advance the pitch.
 export function returnSample(c,phase){
- const ready=phase==='sweet';
- const x=ready?0:-8;
+ if(phase==='pitch'){
+  wake(c,-11,-6,15,-6,false,false);nut(c,-11,-6,-.17,.86,0,0,true);
+  wake(c,11,7,-15,7,false,true);nut(c,11,7,.24,.86,0,0,true);
+  return;
+ }
  if(phase==='turn'){
   coil(c,0,0,.68,1);
   nut(c,-5,1,-.36,1.04,1);
   return;
  }
- catchRing(c,x,0,.78,0,ready,true,mint);
- nut(c,ready?0:10,ready?0:-1,-.27,1.03);
- if(ready)glint(c,-8,-8,5.4,honey,-.14);
+ catchRing(c,0,0,.78,0,true,true,mint);
+ nut(c,0,0,-.27,1.03,0,0,true);
+ glint(c,-8,-8,5.4,honey,-.14);
 }
-function waiting(c,s,r,hero,quiet,look,evade,keyed){
+function waiting(c,s,r,hero,quiet,look,evade,keyed,tile){
  const age=s.clock-r.start,held=r.wind!=null,primed=r.press!=null;
  const take=held?unit((s.clock-r.wind)/STAFF.wind):0;
  const heightAtHit=contactLift(s.foes,r.last,r.start);
@@ -158,13 +192,16 @@ function waiting(c,s,r,hero,quiet,look,evade,keyed){
  // First drop to the bat, then one small hop before it slips away.
  const span=r.sweet??SWEET,center=catchAt(r),arrival=center-span;
  const t=unit((age-.06)/(arrival-r.start-.06)),j=unit((s.clock-center-span)/(r.until-center-span));
- const k=t*(2-t);
  const height=r.pitch?r.pitch>.65?32:r.pitch<.51?9:20:r.beat?17:20;
- const hop=quiet?0:Math.sin(Math.PI*t)*height+j*(1-j)*18;
  const fall=primed?0:unit((s.clock-r.until+.15)/.15);
  // When thrown from below, a high lob curves around the face.
- const around=!quiet&&r.pitch>.65&&b>v+32?Math.sign(u-(hero.x+.5)*32)*17*Math.sin(Math.PI*t):0;
- let x=mix(mix(a,u,k)+around,x0,take),y=mix(mix(b,v,k)-hop,y0,take)+fall*fall*12;
+ const around=!quiet&&r.pitch>.65&&b>v+32?Math.sign(u-(hero.x+.5)*32)*17:0;
+ const path=z=>{
+  const k=z*(2-z),arc=quiet?0:Math.sin(Math.PI*z);
+  return [mix(a,u,k)+around*arc,mix(b,v,k)-height*arc-(quiet?0:j*(1-j)*18)];
+ };
+ const [px,py]=path(t);
+ let x=mix(px,x0,take),y=mix(py,y0,take)+fall*fall*12;
  const turn=s.melee?.returnTap!=null&&s.melee.returnTap>=r.start&&!s.melee.hit;
  if(turn){
   const w=unit((s.clock-s.melee.start)/.12),[tx,ty]=shoulder(hero,r.side);
@@ -175,6 +212,7 @@ function waiting(c,s,r,hero,quiet,look,evade,keyed){
  c.save();c.globalAlpha*=out((age-.045)/.11)*(1-fall);
  const theta=-.18+(quiet?0:Math.sin(5*t)*.65-.1*Math.sin(j*6));
  const crisp=ready&&sweetSpot(r,s.clock);
+ if(keyed&&!turn&&t<1&&take<.4)wake(c,x,y,...path(unit(t-.25)),quiet,false);
  // Long pitches arc over the open pocket before another tap is legal.
  // A pair of raised leaves also distinguishes them in reduced motion.
  if(r.pitch>.65&&!primed){
@@ -190,14 +228,15 @@ function waiting(c,s,r,hero,quiet,look,evade,keyed){
    leaf(c,x+8,y,-.58,1,ember);leaf(c,x-8,y,-1.77,1,ember);
   }
  }
- nut(c,x,y,theta,1+(.06*r.beat),r.beat,look);
+ const size=1+.06*r.beat;
+ nut(c,x,y,theta,keyed?Math.max(size,seedSize(tile)):size,r.beat,look,keyed);
  if(crisp)glint(c,x-7.5,y-7,5.4,honey,-.14);
  c.restore();
 }
-export function acornAir(c,s,p,quiet,marks,look=0,holdOff=false,keyed=false){
+export function acornAir(c,s,p,quiet,marks,look=0,holdOff=false,keyed=false,tile=32){
  const r=s.acorn;
  if(r?.scene===s.scene){
-  if(r.flight)outbound(c,r,s.clock,quiet,look,keyed,s.foes);
+  if(r.flight)outbound(c,r,s.clock,quiet,look,keyed,s.foes,tile);
   else{
    if(!holdOff&&r.target&&canBat(s)){
     const body=marks.find(m=>m.e.id===r.target);
@@ -209,7 +248,7 @@ export function acornAir(c,s,p,quiet,marks,look=0,holdOff=false,keyed=false){
      }
     }
    }
-   waiting(c,s,r,p,quiet,look,holdOff,keyed);
+   waiting(c,s,r,p,quiet,look,holdOff,keyed,tile);
   }
  }
  for(const ev of s.events){

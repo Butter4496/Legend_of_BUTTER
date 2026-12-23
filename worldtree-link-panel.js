@@ -68,6 +68,7 @@ export function linkPanel($,launch,labels,preview=false,art={}){
   box.hidden=!l;
   if(!course.reset(l)){launch('link-'+cup[0].id);return;}
   delete box.dataset.guide;delete box.dataset.combined;delete box.dataset.evade;
+  delete box.dataset.focus;delete box.dataset.returns;
   drill=null;
   if(!l){preview=false;mastered.clear();return;}
   const group=l.reply?replies:l.spirit?(l.bat?spiritTrials:orchardTrials):l.chain?chains:l.interrupt?parries:l.pitch?cup:l.move?rallies:links;
@@ -86,7 +87,7 @@ export function linkPanel($,launch,labels,preview=false,art={}){
   $('linkTip').textContent=hint(l,labels());
   $('linkNext').title=l.pitch?'일반 랠리로 · N':(choices[(choices.indexOf(l)+1)%choices.length]?.title??'다음')+' · N';
   if(l.reply){waiting=false;drill=replyBoard($,l,choices.indexOf(l),choices.length);}
-  if(l.interrupt){waiting=false;drill=parryBoard($,l);}
+  if(l.interrupt){waiting=false;drill=parryBoard($,l,art);}
   if(l.spirit)drill=spiritBoard($,l,choices.indexOf(l),choices.length);
   else if(l.chain){
    const next=choices[(choices.indexOf(l)+1)%choices.length];
@@ -151,7 +152,7 @@ export function linkPanel($,launch,labels,preview=false,art={}){
    hint.textContent=a.hint;play.textContent=a.move?'도전':'연습';
    if(a.interrupt&&holdSling){
     name.textContent=a.title+'　'+steps(a,labels())[0]+' 꾹';
-    hint.textContent='새총이 금빛일 때부터 도토리를 두 번 받아칠 때까지 누르고 있어요.';
+    hint.textContent='적 양옆에 금빛 표식이 뜨면 도토리를 두 번 받아칠 때까지 새총을 꾹 눌러요.';
    }
    if(a.chain)name.textContent=a.bat?'이어치기와 도토리':'이어치기';
    if(a.spirit){
