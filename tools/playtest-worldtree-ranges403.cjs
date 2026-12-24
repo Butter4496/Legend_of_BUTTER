@@ -74,9 +74,34 @@ async function trial(browser,device){
  });
  console.log(device,'ranges off → on → reload → off → dodge');
 }
+// Press the curtain during the warden's real windup. The note must describe
+// the double hop and leave the combat view clear on a short touch screen.
+async function warden(browser){
+ const start={v:1,scene:'watchmere',intro:3,owned:['staff','bow','sword','rope','shroud'],
+  p:{x:9,y:8},face:'right',equipped:'shroud'};
+ await check(browser,'short',start,async({page,tap,until,read})=>{
+  await tap(45,'right',65);await until(1250);
+  assert.deepEqual((await read()).p,start.p);
+  const note=page.locator('#fieldNotice [data-notice-body]');
+  assert.ok(await note.isVisible());
+  assert.match(await note.innerText(),/두 번/);
+  assert.doesNotMatch(await note.innerText(),/빛난다/);
+  assert.ok(await note.evaluate(el=>{
+   const box=el.closest('#fieldNotice'),r=box.getBoundingClientRect();
+   const lines=new Set([...el.getClientRects()].map(line=>Math.round(line.top)));
+   return lines.size<=2&&box.scrollHeight<=box.clientHeight+1&&
+    r.top>=0&&r.bottom<=innerHeight&&[...document.querySelectorAll('.touch button')].every(button=>{
+     const b=button.getBoundingClientRect();
+     return !b.width||b.right<=r.left||b.left>=r.right||b.bottom<=r.top||b.top>=r.bottom;
+    });
+  }),'keep the note out of the controls and within two lines');
+  if(process.env.G403_SHOTS)await page.screenshot({path:process.env.G403_SHOTS+'/warden.png'});
+ });
+ console.log('short, warden double hop and blocked curtain');
+}
 async function main(){
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});
- try{for(const device of ['short','phone','keyboard'])await trial(browser,device);}
+ try{for(const device of ['short','phone','keyboard'])await trial(browser,device);await warden(browser);}
  finally{await browser.close();}
 }
 main().catch(error=>{console.error(error);process.exitCode=1;});

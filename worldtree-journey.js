@@ -489,7 +489,7 @@ function lockedText(s,p){
  if(door?.bellStair)return '계단에 종 두 개가 걸려 있다. 금빛 줄이 흔들리는 나무판까지 이어진다.';
  if(door?.witch==='ring')return s.expedition&&!s.witch.ties.has('bell')?'작은 종이 한 번 울리고 만다. 마녀 왕궁의 큰 종은 조용하다.':'나무문에서 가는 실이 늘어져 옆에 매달린 작은 종에 닿는다.';
  if(door?.veil==='latch')return s.scene==='hub'?'젖은 나무문 너머로 갈대 냄새가 난다. 빗장은 방죽 쪽에 걸렸다.':'물문은 오른쪽 빗장에 걸렸다.';
- if(wardAt(s,p))return wardenPending(s)?'호바깅의 매듭이 천막을 붙들고 있다. 서쪽 둔덕에서 도약할 곳이 빛난다.':'눈동자들이 일제히 버터를 본다. 바닥에 흰 천 자락만 한 그림자가 남았다.';
+ if(wardAt(s,p))return wardenPending(s)?'천막을 지키는 호바깅은 두 번 뛴 뒤 잠깐 쉰다.':'눈동자들이 일제히 버터를 본다. 바닥에 흰 천 자락만 한 그림자가 남았다.';
  if(door?.water==='spring')return '안개 속으로 낮은 바위턱이 이어진다. 가까이서 길을 살펴볼 수 있다. 건너편 선착장에는 나이아가 있다.';
  if(SLUICES[s.scene]&&same(p,SLUICES[s.scene].groove[s.water[s.scene]]))return weightHint(s);
  if(door?.water==='lake'||s.scene==='lake'&&same(p,SLUICES.lake.gate))return '수문 아래 물살이 거세다. 쇠줄이 호숫가 돌추까지 이어져 있다.';
