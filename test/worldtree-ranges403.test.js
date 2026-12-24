@@ -125,6 +125,24 @@ test('Uros seeds descend in front at both motion settings, with only opt-in grou
  assert.ok(ink(wave(true),'#dd485951'));
 });
 
+test('a vertical volley keeps both tips distinct, and the rear seed passes behind Butter',()=>{
+ const s=arena('uros'),b=s.uros,p=groundPixel(s.p);
+ const first={...s.p,fire:1},next={...s.p,y:s.p.y+1,fire:1.18},rear={...s.p,y:s.p.y-1,fire:1.33};
+ b.phase='rain';b.marks=[first,next,rear];s.clock=.86;
+ const air=quiet=>paint(c=>rootOver(c,s,quiet,s.p,null,17,[]));
+ const tips=quiet=>air(quiet).filter(([op,x])=>op==='translate'&&Math.abs(x-p.x)<24&&x>0);
+ for(const quiet of [false,true]){
+  const pair=tips(quiet);
+  assert.equal(pair.length,2);assert.ok(pair[1][1]-pair[0][1]>20);
+  assert.ok(ink(paint(c=>rootUnder(c,s,quiet,s.p,17)),'#d3404a'));
+  first.fell=true;assert.deepEqual(tips(quiet),[pair[1]]);
+  s.clock=next.fire-.0001;
+  const [,x,y]=tips(quiet)[0];
+  assert.ok(Math.abs(x-p.x)<.01&&Math.abs(y-groundPixel(next).y)<.04);
+  first.fell=false;s.clock=.86;
+ }
+});
+
 test('archive presses announce the lock, while moving sheets preserve their gap without painting lanes',()=>{
  for(const quiet of [false,true])for(const book of [false,true]){
   const p={x:14,y:8},e={book,at:p,aim:p,from:p,phase:'track',since:0,until:1};

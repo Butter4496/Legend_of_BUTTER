@@ -437,6 +437,7 @@ function aiming(c,s,quiet,hero,tile,ranges){
   if(b.phase==='forkAir'&&b.pin)pending.push({at:b.pin.at,radius:FORK_RADIUS,left});
   dangerGround(c,pending,quiet,tile,hero);
  }
+ seedRain(c,s,hero,tile,true);
  for(const shot of b.shots)shotFoot(c,shot,ARROW_RADIUS);
  if(b.wave&&b.phase==='rootWave'){
   c.save();
@@ -577,6 +578,19 @@ function fallingSeed(c,u){
  c.quadraticCurveTo(8,-9,0,0);wash(c,rose[2],rose[0],1.3);
  flick(c,0,-8,0,5,1.6,'#d3404a');
 }
+function seedRain(c,s,hero,tile,behind){
+ const b=s.uros;
+ if(!b?.hp||b.phase!=='rain')return;
+ const feetY=(hero??s.p).y;
+ for(const m of b.marks){
+  if(m.fell||(m.y<feetY-SEED_RADIUS)!==behind)continue;
+  // A later seed one row closer would pass through the first in projection.
+  // Choose both angles from the full volley, even after its first impact.
+  const pair=b.marks.find(n=>n.x===m.x&&Math.abs(n.y-m.y)===1&&(n.y-m.y)*(n.fire-m.fire)>0);
+  const drift=!pair?0:m.y<pair.y?-12:22;
+  fallingContact(c,m,m.fire-s.clock,tile,fallingSeed,drift);
+ }
+}
 export function rootOver(c,s,quiet=false,hero=s.p,palm,tile=T,tells){
  shelteredEmbers(c,s,quiet);
  const b=s.uros;
@@ -584,9 +598,7 @@ export function rootOver(c,s,quiet=false,hero=s.p,palm,tile=T,tells){
   const until=b.phase==='rain'?b.marks.find(m=>!m.fell)?.fire:b.until;
   if(until!=null)chargeBud(c,urosPosition(s),until-s.clock,quiet,true,b,hero,tile,tells);
  }
- if(b?.hp&&b.phase==='rain')for(const m of b.marks){
-  if(!m.fell)fallingContact(c,m,m.fire-s.clock,tile,fallingSeed);
- }
+ seedRain(c,s,hero,tile,false);
  if(b)for(const shot of b.shots){
   const [x,y]=feet(shot),a=Math.atan2(shot.vy,shot.vx);
   const d=Math.hypot(shot.x-shot.origin.x,shot.y-shot.origin.y),u=cap01(d/(shot.span||1)),hand=33*bossScale('uros');
