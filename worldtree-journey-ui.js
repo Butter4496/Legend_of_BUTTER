@@ -39,7 +39,7 @@ import {scoreFor} from './worldtree-score.js?v=audio232';
 import {chapterMemory,winterReply} from './worldtree-return.js?v=voices189';
 import {notebookSeal} from './worldtree-waymark-art.js?v=vault360';
 import {quickGear} from './worldtree-quick-gear.js?v=touch388';
-import {controlGuide} from './worldtree-control-guide.js?v=alert401';
+import {controlGuide} from './worldtree-control-guide.js?v=touch388';
 import {bindTouchControls} from './worldtree-touch.js?v=sling399';
 import {pantryShop} from './worldtree-pantry.js?v=gather341';
 import {breadHealing,breadCount,breadCapacity} from './worldtree-journey-forage.js?v=gather341';
@@ -779,7 +779,11 @@ const cast=castBook($,art,id=>{
  save();
  if(sound)combatSound(id?'coin':'foliage');
 },rehearse);
-const showControls=controlGuide($('keys'));
+const showControls=controlGuide($('keys'),()=>{
+ const lesson=practiceLinks.lesson,boss=!!(s.relicBoss?.hp||s.uros?.hp);
+ return {boss,assist:meleeAssist||!!lesson?.chain,hold:holdHere(),guided:!!lesson?.spirit,
+  sling:!boss&&!s.watch&&!s.gauntlet&&slingSetting(),lesson:!!lesson};
+});
 function selectTab(i,focus=false){
  tabIndex=(i+tabs.length)%tabs.length;
  tabs.forEach((button,n)=>{const active=n===tabIndex;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;$(button.getAttribute('aria-controls')).hidden=!active;});
@@ -1068,10 +1072,13 @@ $('journal').onclick=journal;$('closeBook').onclick=()=>book.close();
 // The optional rehearsal is always playable, without changing the
 // player's campaign control setting.
 function assistHere(){return !held.size&&(meleeAssist||!!practiceLinks.lesson?.chain);}
-function slingAssist(){
+// The notebook describes the selected controls even during a momentary
+// cooldown. Only the live grip also checks readiness on this exact frame.
+function slingSetting(){
  const l=practiceLinks.lesson;
- return holdLinks&&meleeAssist&&(!l||!!l.interrupt)&&canInterrupt(s);
+ return holdLinks&&meleeAssist&&(!l||!!l.interrupt);
 }
+function slingAssist(){return slingSetting()&&canInterrupt(s);}
 function newSlingGrip(id){
  if(!slingAssist())return null;
  return {id,single:!!practiceLinks.lesson?.cross,opening:id!=null&&slingOpeningNow(s,true)};
@@ -1089,8 +1096,7 @@ function showAssist(){
  $('meleeAssist').setAttribute('aria-pressed',String(meleeAssist));
  set('holdLinks',holdLinks?'꾹 연사 켜짐':'꾹 연사 꺼짐');
  $('holdLinks').setAttribute('aria-pressed',String(holdLinks));
- set('holdHelp',!meleeAssist&&!practiceLinks.lesson?.chain?'방향 보조를 켜면 연사도 쓸 수 있어요.':
-  holdLinks?'제자리에서 공격을 꾹 누르면 적을 잡고 도토리를 쏴요. 새총도 금빛일 때 꾹 누르면 받아쳐요.':'꾹 누르면 평타만 나가요. 발바닥이 뜰 때 다시 눌러 파고들어요.');
+ if(!$('keys').hidden)showControls(null,true);
 }
 showAssist();
 $('meleeAssist').onclick=()=>{

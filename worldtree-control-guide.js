@@ -18,12 +18,13 @@ export const treasureActions={
  crown:{short:'빛 반사',action:'세워서 빛 반사하기',detail:'방향을 고르면 빛을 그쪽으로 되비춰요.'}
 };
 
+const volley=['도토리 연사','공격 꾹','Z 꾹','A 꾹'];
 const actions=[
  ['이동','왼쪽 패드 밀기','방향키 · WASD','왼쪽 스틱 · 십자키'],
  ['공격','길게 누르면 연속','Z','A'],
  ['회피','누르거나 공격에서 밀기','Shift','오른쪽 스틱 누르기'],
  ['새총','새총 그림 누르기','Space · 우클릭','RT'],
- ['도토리 연사','공격 꾹','Z 꾹','A 꾹'],
+ volley,
  ['제자리 조준','버터에서 밀고 떼기','F + 방향 · F 떼기','오른쪽 스틱 밀고 놓기'],
  ['돌진','활 획득 후 · 공격에서 왼쪽','V','LT'],
  ['조사','대상이나 조사 버튼','E · 대상 클릭','B'],
@@ -63,7 +64,29 @@ export function paintSignals(panel){
  }
 }
 
-export function controlGuide(root){
+// Keep the saved switch positions visible, but teach the actions that
+// work in the room where the player opened the notebook.
+function instructions({boss,assist,hold,guided,sling,lesson},index){
+ const aim=boss?'보스전에서는 버터가 보는 쪽으로 지팡이를 휘둘러요. 먼저 보스 쪽으로 돌아서요.':
+  !assist?'보는 쪽으로 공격해요. 적을 향해 방향을 잡고 공격하세요.':
+  '방향을 놓으면 가까운 적을 돌아봐요.'+(hold?' 헛치면 옆에서 공격을 준비한 적에게 한 번 돌아서요.':'');
+ const repeat=boss?'꾹 누르면 지팡이를 계속 휘둘러요. 도토리 연사는 일반전에서만 나와요.':
+  guided?'응원 연습에서는 설정과 관계없이 공격을 꾹 누르면 연사가 이어져요.':
+  hold?'제자리에서 공격을 꾹 누르면 적을 잡은 뒤 도토리를 쏴요.'+(sling?' 새총도 금빛일 때 꾹 누르면 받아쳐요.':''):
+  lesson?'이 연습에서는 공격을 꾹 눌러도 도토리가 자동으로 이어지지 않아요.':
+  !assist?'자동으로 도토리를 받으려면 방향 보조와 꾹 연사를 모두 켜세요.':
+  '꾹 누르면 평타만 나가요. 발바닥이 뜰 때 다시 눌러 파고들어요.';
+ const shot=['새총','Space','RT'][index],attack=['공격','Z','A'][index];
+ const reply=['공격으로','Z로','A로'][index];
+ const acorn=(boss?'보스전에서는 도토리가 나오지 않아요. ':'')+
+  (index===0?'새총 숫자는 남은 돌이에요. ':'')+
+  (sling?shot+' 꾹! 짧게 쏘면 '+reply+' 받아쳐요. '+[
+   '협공에선 회피에서 공격으로 쓸어내려요.','협공에선 Shift로 피한 뒤 Z로 반격해요.','협공에선 오른쪽 스틱을 눌러 피한 뒤 A로 반격해요.'
+  ][index]:boss?'일반전에서 적의 공격을 끊을 때는 '+shot+' 버튼을 써요.':
+   shot+' 버튼으로 쏜 뒤 금빛 원에 맞춰 '+attack+' 버튼을 눌러요.');
+ return {aim,repeat,acorn};
+}
+export function controlGuide(root,settings){
  for(const panel of root.querySelectorAll('#battleSignals,#acornSignals')){
   panel.addEventListener('toggle',()=>{
    if(!panel.open)return;
@@ -76,9 +99,15 @@ export function controlGuide(root){
   });
  }
  const devices=[...root.querySelectorAll('[data-device]')],list=root.querySelector('dl');
+ let selected;
  function show(name){
   const index=['touch','keyboard','gamepad'].indexOf(name);
   if(index<0)return;
+  selected=name;
+  const mode=settings(),help=instructions(mode,index);
+  root.querySelector('#meleeHelp').textContent=help.aim;
+  root.querySelector('#holdHelp').textContent=help.repeat;
+  root.querySelector('#acornKeys').textContent=help.acorn;
   devices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.device===name)));
   root.querySelector('#evadeKeys').textContent=[
    '발밑에 별이 뜨면 회피!', '발밑에 별이 뜨면 Shift!', '별이 뜨면 오른쪽 스틱을 눌러요.'
@@ -86,19 +115,19 @@ export function controlGuide(root){
   root.querySelector('#replyKeys').textContent=[
    '회피에서 공격으로 쓸어내려요.', 'Z로 받아쳐요.', 'A로 받아쳐요.'
   ][index];
-  root.querySelector('#acornKeys').textContent=[
-   '새총을 꾹! 새총 숫자는 남은 돌이에요. 짧게 쏘면 공격으로 받아쳐요. 협공에선 회피에서 공격으로 쓸어내려요.',
-   'Space 꾹! 짧게 쏘면 Z로 받아쳐요. 협공에선 Shift로 피한 뒤 Z로 반격해요.',
-   'RT 꾹! 짧게 쏘면 A로 받아쳐요. 협공에선 오른쪽 스틱을 눌러 피한 뒤 A로 반격해요.'
-  ][index];
   list.replaceChildren(...actions.map(row=>{
+   if(row===volley){
+    if(mode.boss)row=['보스 조준','패드로 방향 잡기','방향키 · WASD','왼쪽 스틱 · 십자키'];
+    else if(!mode.hold)row=['도토리 받기','금빛 원에 공격','금빛 원에 Z','금빛 원에 A'];
+   }
    const pair=document.createElement('div'),key=document.createElement('dt'),value=document.createElement('dd');
    key.textContent=row[0];value.textContent=row[index+1];pair.append(key,value);
    return pair;
   }));
  }
  for(const b of devices)b.onclick=()=>show(b.dataset.device);
- return device=>{
+ return (device,refresh=false)=>{
+  if(refresh&&selected){show(selected);return;}
   show(device==='gamepad'||device==='keyboard'?device:matchMedia('(any-pointer:coarse)').matches?'touch':'keyboard');
   root.scrollTop=0;
  };
