@@ -1,6 +1,6 @@
 import {SECRET_RETURNS} from './worldtree-secret-fields.js?v=secrets313';
 import {REFINEMENTS,refined} from './worldtree-treasure-growth.js?v=weave339';
-import {speechLine} from './worldtree-speech.js?v=shed342';
+import {inlineHomecoming,speechLine} from './worldtree-speech.js?v=shed342';
 import {relic} from './worldtree-journey-world.js?v=gather341';
 import {blockerKey,fitNotice,noticeZones} from './worldtree-notice-space.js?v=shed342';
 import {bowTrialStep} from './worldtree-bow-trial.js?v=secrets313';
@@ -75,7 +75,7 @@ function crownPulseNote(s){
 // Only named residents speak. Signs, papers, controls and results have no speaker.
 export function fieldNotice(text,state=null){
  const spoken=speechLine(text),plain=(spoken?spoken.aside:text).trim();
- if(!plain)return null;
+ if(!plain||inlineHomecoming(state,spoken))return null;
  // The cleat and the post action are already visible. A second banner
  // would cover the foot of the bridge on small touch windows.
  if(state?.dungeons&&state.tether&&plain==='발판을 붙잡았다. 밧줄 끝이 발밑의 황동 고리에 닿았다.')return null;
@@ -116,7 +116,7 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
  const title=element.querySelector('[data-notice-title]'),body=element.querySelector('[data-notice-body]'),key=element.querySelector('kbd'),detail=element.querySelector('[data-notice-detail]'),picture=element.querySelector('canvas');
  const compactFeedback=typeof matchMedia==='function'?matchMedia('(any-pointer:coarse) and (max-height:480px) and (min-aspect-ratio:3/2), (any-pointer:coarse) and (max-height:400px) and (orientation:landscape)'):null;
  // A very short touch window only has a two-line strip above the handoff.
- const smallHandoff=typeof matchMedia==='function'?matchMedia('(any-pointer:coarse) and (max-width:469px) and (max-height:400px)'):null;
+ const smallHandoff=typeof matchMedia==='function'?matchMedia('(any-pointer:coarse) and (max-width:469px) and (max-height:400px), (any-pointer:coarse) and (max-width:549px) and (max-height:318px)'):null;
  const pickups=field&&element.querySelector('[data-pickups]');
  let controlsKey,painted=false;
  let state,record,gift,seenGift,last='',pictureId,dirty=true,resetWidth=true,layout,previous=null,retry=0,activeGift=false,rebound=null,lastReturn=-Infinity;

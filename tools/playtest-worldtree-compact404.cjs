@@ -79,6 +79,22 @@ async function treasure(browser,id){
    assert.ok(body.includes('획득'),id+' '+width+'x'+height+' '+body);
    assert.equal(await page.locator('#fieldNotice').getAttribute('data-icon'),id);
   }
+  if(id==='staff'){
+   await resize(page,480,274);
+   await until(2800);
+   assert.match(await card(page),/휘두르기/);
+   assert.ok(await page.locator('#speech').isVisible());
+   const rects=await page.locator('#fieldNotice [data-notice-body]').evaluate(span=>span.getClientRects().length);
+   assert.equal(rects,1,'Keep the staff action on one line beside the attack key');
+   await until(3200);
+   await resize(page,360,304);
+   const speech=page.locator('#speech');
+   assert.ok(await speech.isVisible());
+   assert.match(await speech.innerText(),/지팡이야/);
+   await until(4550);
+   assert.ok(await speech.isVisible());
+   assert.ok((await speech.boundingBox()).height<67,'The handoff must leave Mistletoe’s face clear');
+  }
  });
 }
 async function status(browser){
@@ -104,6 +120,34 @@ async function status(browser){
   }
  });
 }
+async function homecoming(browser){
+ const home={...glass2,scene:'witch',p:{x:11,y:8},checkpoint:{x:22,y:9},
+  face:'up',previous:'shroud',seen:[...glass2.seen,'heartwell','witch'],
+  witch:{...glass2.witch,ties:[...glass2.witch.ties,'rootspan']},
+  court:{...glass2.court,procession:true,east:true,north:true},
+  root:{...glass2.root,altar:true,shown:true,valve:'north',cooled:true,crossed:true,
+   marks:1,bound:true,defeated:true,ending:true,home:false}};
+ await check(browser,'short',home,async({page,until,read})=>{
+  await touch(page,'#inspect');
+  await until(720);
+  assert.equal((await read()).root.home,true);
+  for(const [width,height] of [[568,320],[640,320],[480,274],[360,304],[490,274],[540,300],[667,375],[320,568],[390,844],[568,320]]){
+   await resize(page,width,height);
+   const speech=page.locator('#speech'),aside=speech.locator('[data-aside]');
+   const separate=await card(page);
+   const inline=await aside.isVisible()?await aside.innerText():'';
+   const reason=width+'x'+height;
+   assert.match(await speech.innerText(),/알아봤어/,reason);
+   assert.equal([separate,inline].filter(t=>t.includes('손을 흔들었다')).length,1,reason);
+   const box=await speech.boundingBox();
+   for(const id of ['#inspect','.hud','#journal','.thumb','.pad']){
+    const r=await page.locator(id).boundingBox();
+    assert.ok(r&&box&&(box.x+box.width<=r.x+1||r.x+r.width<=box.x+1||
+     box.y+box.height<=r.y+1||r.y+r.height<=box.y+1),reason+' '+id);
+   }
+  }
+ });
+}
 async function wheel(browser){
  const water={...glass2,scene:'rootCellar',p:{x:12,y:9},checkpoint:{x:12,y:13},
   equipped:'staff',previous:'crown',face:'up',seen:[...glass2.seen,'nave','rootCellar'],
@@ -126,7 +170,8 @@ async function wheel(browser){
   await companion(browser);
   await status(browser);
   await wheel(browser);
+  await homecoming(browser);
   for(const id of glass2.owned)await treasure(browser,id);
-  console.log('Companion selection, boss health, watergate and six treasure cards passed on short touch screens.');
+  console.log('Companion selection, boss health, watergate, homecoming and six treasure cards passed on short touch screens.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

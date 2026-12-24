@@ -18,10 +18,16 @@ export function speechLine(text){
  const name=quote?.[1].trim();
  return speakers[name]?{name,body:quote[2],aside:quote[3].trim()}:null;
 }
+// On a short screen there is room for either the final narration or the
+// speaker beside the controls. Keep the two original lines together there.
+const smallReturn=typeof matchMedia==='function'&&matchMedia('(any-pointer:coarse) and (max-height:345px), (any-pointer:coarse) and (max-width:489px) and (max-height:620px)');
+export function inlineHomecoming(s,line){
+ return !!(smallReturn?.matches&&line?.aside&&line.name==='겨우살이'&&s?.scene==='witch'&&s.root?.home);
+}
 // Show the existing exchange first, then allow the complete original dialogue
 // its original reading duration. Only this presentation record gets a timer;
 // world clocks, input, progress and the message itself remain untouched.
-export function dialogueRecord(s,text,record=null,{notice=s.notice,duration=null}={}){
+export function dialogueRecord(s,text,record=null,{notice=s.notice,duration=null,singlePanel=false}={}){
  const same=record?.state===s&&record.notice===notice&&record.scene===s.scene;
  const holding=same&&!text&&record.gift&&(record.waiting||s.clock<record.until);
  if(!same||!holding&&record.text!==text){
@@ -30,7 +36,12 @@ export function dialogueRecord(s,text,record=null,{notice=s.notice,duration=null
   const reading=duration??(Number.isFinite(s.messageUntil)?Math.max(0,s.messageUntil-s.clock):0);
   record={state:s,notice,scene:s.scene,text,line,gift,waiting:!!gift,duration:reading,until:duration===null?s.messageUntil:s.clock+reading};
  }
- if(record.waiting&&(record.gift.stowed||s.clock-record.gift.t>=2))record={...record,waiting:false,until:s.clock+record.duration};
+ // On a tiny split screen the first controls and the speaker must share
+ // one space. Give the controls one extra second only while standing still.
+ if(record.waiting){
+  const delay=singlePanel&&record.gift.id==='staff'&&!s.motion?3:2;
+  if(record.gift.stowed||s.clock-record.gift.t>=delay)record={...record,waiting:false,until:s.clock+record.duration};
+ }
  return record;
 }
 // Telepathy can arrive while a small field has no room beside a live tell.
@@ -235,22 +246,29 @@ export function transmissionPosition(bounds,size,obstacles,previous=null,now=0){
 
 export function speechBubbles(element,field,blockers,art){
  const portrait=speakerPortrait(element.querySelector('[data-portrait]'),art,speakers);
+ const singlePanel=matchMedia('(any-pointer:coarse) and (max-width:449px) and (max-height:380px), (any-pointer:coarse) and (min-width:490px) and (max-width:529px) and (max-height:318px)');
  const layer=element.parentElement,name=element.querySelector('[data-speaker]'),voice=element.querySelector('[data-voice]'),body=element.querySelector('[data-line]');
- let record,line,transmission,caption,visibleControls,dirty=true,resetWidth=true,layout,side,transform='',tail='';
+ let record,line,inline,transmission,caption,visibleControls,dirty=true,resetWidth=true,layout,side,transform='',tail='';
  const observer=new ResizeObserver(entries=>{dirty=true;if(entries.some(e=>e.target!==element))resetWidth=true;});
  for(const target of [element,layer,...blockers])observer.observe(target);
  function say(s,text,paused,presentation={}){
-  const next=dialogueRecord(s,text,record,presentation);
+  const next=dialogueRecord(s,text,record,singlePanel.matches&&s.scene==='witch'?{...presentation,singlePanel:true}:presentation);
   transmission=telepathyRecord(s,next,transmission);
   // The current action card takes precedence over a queued transmission.
   const nextLine=next.line?.name==='겨우살이'||!next.line&&!text?
    transmission?.remaining>0?transmission.line:null:next.line;
-  if(!record||record.state!==next.state||record.scene!==next.scene||line!==nextLine){
-   line=nextLine;side=caption=null;
+  const joined=inlineHomecoming(s,nextLine);
+  if(!record||record.state!==next.state||record.scene!==next.scene||line!==nextLine||inline!==joined){
+   line=nextLine;inline=joined;side=caption=null;
    // Input can update dialogue between frame callbacks. Never expose a
    // fresh line at the default origin or the previous speaker's position.
    element.style.visibility='hidden';
    name.textContent=line?.name??'';body.textContent=line?.body??'';dirty=true;resetWidth=true;
+   element.toggleAttribute('data-staff',next.gift?.id==='staff');
+   if(inline){
+    const note=document.createElement('span');note.dataset.aside='';
+    note.textContent=' ('+line.aside+')';body.append(note);
+   }
   }
   record=next;
   const hide=!line||!!paused||!!record.waiting||record.scene!==s.scene;

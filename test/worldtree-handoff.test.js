@@ -45,6 +45,19 @@ test('exchange protection follows a real partial walking step, is pure and ends 
 const quote='베루　“네 덕분에 다시 한 벌이 됐어. 빌려주는 거다? 꼭 돌아와, 버터.”';
 function voice(){return {clock:10,scene:'loomhouse',notice:1,message:quote,messageUntil:14.4,events:[{type:'acquire',id:'shroud',t:10}]};}
 
+test('a single-panel staff lesson leaves the speaker a full turn and never holds up movement or other gifts',()=>{
+ const s=voice(),single={singlePanel:true};s.scene='witch';s.events.at(-1).id='staff';
+ const r=dialogueRecord(s,quote,null,single);s.clock+=2;
+ assert.equal(dialogueRecord(s,quote,r,single).waiting,true);
+ assert.equal(dialogueRecord(s,quote,r).waiting,false);
+ s.motion={};assert.equal(dialogueRecord(s,quote,r,single).waiting,false);
+ s.motion=null;s.clock++;
+ const shown=dialogueRecord(s,quote,r,single);
+ assert.equal(shown.waiting,false);assert.equal(shown.until,s.clock+r.duration);
+ const other=voice(),ordinary=dialogueRecord(other,quote,null,single);
+ other.clock+=2;assert.equal(dialogueRecord(other,quote,ordinary,single).waiting,false);
+});
+
 test('a treasure is shown first, then its complete original dialogue retains its original reading duration beyond the world toast expiry',()=>{
  const s=voice(),original=JSON.stringify(s);let r=dialogueRecord(s,quote);assert.ok(r.waiting);assert.equal(r.line.body,'네 덕분에 다시 한 벌이 됐어. 빌려주는 거다? 꼭 돌아와, 버터.');assert.equal(JSON.stringify(s),original);
  assert.equal(dialogueRecord(s,quote,r),r,'a paused game clock cannot consume or advance the delay');s.clock=11.99;r=dialogueRecord(s,quote,r);assert.ok(r.waiting);

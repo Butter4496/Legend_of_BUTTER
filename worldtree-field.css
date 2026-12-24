@@ -782,8 +782,9 @@ main:has(#linkDrill:not([hidden])[data-evade=now]) :is(#thumbDodge,#dodge) {
 @media (any-pointer:coarse) and (max-width:469px) and (max-height:400px),
        (any-pointer:coarse) and (max-width:549px) and (max-height:318px){
  #fieldNotice[data-kind=treasure][data-icon]{font-size:14px;line-height:1.15;padding:2px 6px}
- #fieldNotice[data-kind=treasure][data-icon] strong{display:inline;margin-right:8px;font-size:14px;line-height:1.15}
- #fieldNotice[data-kind=treasure][data-icon] p{display:inline}
+ #fieldNotice[data-kind=treasure][data-icon] strong{display:inline;margin-right:8px;font-size:14px;line-height:1.15;white-space:nowrap}
+ #fieldNotice[data-kind=treasure][data-icon] p{display:inline;word-break:keep-all}
+ #fieldNotice[data-kind=treasure][data-icon=staff] p{display:inline-block}
  #fieldNotice[data-kind=treasure][data-icon] small{margin-top:1px;font-size:13px;line-height:1.15;text-align:center}
  #fieldNotice[data-kind=treasure] kbd{line-height:1.2}
 }
@@ -792,6 +793,15 @@ main:has(#linkDrill:not([hidden])[data-evade=now]) :is(#thumbDodge,#dodge) {
  #fieldNotice[data-kind=observation]:not([data-pane=true]){
   padding:4px 6px;font-size:14px;line-height:1.25;word-break:normal;text-wrap:pretty;
  }
+}
+
+/* The final gesture shares the speaker's card only when the two panels
+   cannot fit between the touch controls. Keep the narration distinct. */
+#speech [data-aside]{color:#326359;font-size:.94em}
+#speech:has([data-aside]):not(.battleVoice){word-break:normal;text-wrap:wrap;line-height:1.2}
+@media (any-pointer:coarse) and (max-height:345px) and (max-width:530px){
+ #speech:is(:has([data-aside]),[data-staff]):not(.battleVoice){line-height:1.13;font-size:13px;padding:2px 4px;letter-spacing:-.15px}
+ #speech:is(:has([data-aside]),[data-staff]):not(.battleVoice) [data-portrait]:not([hidden]){width:28px;height:28px}
 }
 
 /* A compact receipt by the purse. Keep the full Korean status for speech. */
