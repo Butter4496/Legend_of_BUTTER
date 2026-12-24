@@ -18,9 +18,15 @@ const shelfArrivals=new Map([
  ['젖은 책들이 떠오른다. 위층 책장과 높이가 맞아 간다.',{high:true,body:'서가가 위층 높이에 맞춰 멎었다.'}],
  ['쇠줄이 풀리며 서가가 아래층으로 내려간다.',{high:false,body:'서가가 아래층 발판에 닿아 멎었다.'}]
 ]);
-// On short touch layouts a three-line result can occupy the entire
-// light shaft. Keep its outcome, without changing dialogue or saved text.
-const smallGlassResults=new Map([
+// Wide captions can hide the light shaft, the travelling water or the
+// stair that just opened. Only shorten observed results on low touch
+// screens. Leave dialogue, puzzle clues and the full saved text intact.
+const compactResults=new Map([
+ ['아래에서 검으로 받치자 돌의 코가 북쪽을 향했다. 그 홈 끝에 그을린 뿌리가 있다.','물길이 북쪽을 향했다.'],
+ ['옆에서 검을 걸자 돌이 낮은 쪽으로 누웠다. 벽감으로 돌아 나가는 골이 이어진다.','물길이 벽감으로 향했다.'],
+ ['샘물이 북쪽 뿌리끝에 떨어졌다. 나무가 돌문을 놓자 뒤편 잔교에서 사슬이 울린다.','북쪽 돌문이 열렸다.'],
+ ['벽감의 마른 잔에 성수가 찼다. 더 높은 홈은 아직 말라 있다.','벽감의 잔에 성수가 찼다.'],
+ ['지렛대처럼 칼을 받치자 잔해가 굴러갔다. 계단 아래서 등불이 흔들린다.','잔해 아래 계단이 드러났다.'],
  ['창에 잎맥이 떠올랐다. 위쪽 빗장이 들리고 안뜰의 물받이에 볕이 흐른다.','안뜰 문이 열렸다.'],
  ['동쪽 씨앗에 볕이 찼다. 남은 한 줄기가 잎 창으로 올라간다.','빛이 갈라졌다.'],
  ['동쪽 씨앗에 볕이 찼다. 갈라진 다른 빛은 작은 잎 창 옆으로 지나갔다.','씨앗만 빛났다.'],
@@ -149,8 +155,8 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
   if(event&&event!==seenGift){seenGift=event;gift={id:event.id,at:event.t,scene:s.scene,notice:s.notice,read:0,last:null};}
   if(gift&&(gift.scene!==s.scene||gift.notice!==s.notice||s.equipped!==gift.id||s.clock-gift.at>=(gift.read<1.4?7:4.2)))gift=null;
   let note=record.scene===s.scene&&!record.outdated?fieldNotice(text,s):null;
-  if(compactFeedback?.matches&&note?.kind==='observation'&&smallGlassResults.has(note.body))
-   note={...note,pane:true,body:smallGlassResults.get(note.body)};
+  if(compactFeedback?.matches&&note?.kind==='observation'&&compactResults.has(note.body))
+   note={...note,pane:true,body:compactResults.get(note.body)};
   const stance=stanceNotes.get(text);
   if(stance&&(s.equipped!==stance[0]||!s[stance[1]]))note=null;
   if(!note&&!text.trim())note=crownPulseNote(s);

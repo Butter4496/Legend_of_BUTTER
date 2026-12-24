@@ -63,6 +63,25 @@
   border:solid #865b71;border-width:0 1px 1px 0;background:#f8e4ef;transform:rotate(45deg);
  }
 }
+/* On very short screens the swap button rises into the status row.
+   Put an elite's name by START. Keep the two boss seals visible next
+   to the swap button without moving the button during an attack. */
+@media (any-pointer:coarse) and (max-height:318px) and (orientation:landscape) {
+ main:has(.thumb #previousGear:not([hidden])) #bossStatus {
+  top:var(--top);right:calc(var(--right) + 84px);
+  max-width:calc(100% - var(--left) - var(--right) - 248px);
+ }
+ main:has(.thumb #previousGear:not([hidden])) #bossStatus:has(.bossHealth:not([hidden])) {
+  top:calc(var(--top) + 54px);right:calc(var(--right) + 58px);
+  max-width:none;
+ }
+ main:has(.thumb #previousGear:not([hidden])) #bossStatus .bossHealth{
+  width:clamp(70px,16vw,124px);
+ }
+}
+@media (any-pointer:coarse) and (max-height:270px) {
+ main .hud,.start{top:max(5px,env(safe-area-inset-top))}
+}
 /* The talk / open action uses the same row as the swap target in
    portrait. Allow long names to wrap to the left of the active thumb.
    Wide landscape keeps its centred prompt between the two controls. */

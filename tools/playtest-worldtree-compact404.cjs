@@ -1,0 +1,124 @@
+// Run with the source server as argv[2]. All inputs hit the rendered controls
+// in temporary Chromium contexts. The saved game is only seeded at page load.
+const assert=require('node:assert/strict');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {check}=require('./playtest-worldtree-g385.cjs');
+const {first,ifrit,glass2}=require('../test/fixtures/worldtree-g367-effects.json');
+
+async function resize(page,width,height){
+ await page.setViewportSize({width,height});
+ for(let i=0;i<3;i++)await page.clock.fastForward(50);
+}
+async function touch(page,selector){
+ const box=await page.locator(selector).boundingBox();
+ assert.ok(box&&box.width>=44&&box.height>=44,selector);
+ const {x,y,width,height}=box;
+ await page.touchscreen.tap(x+width/2,y+height/2);
+ await page.clock.fastForward(50);
+}
+// The wrong button can take the input even when both buttons are "visible".
+async function companion(browser){
+ const lake={...first,scene:'lake',p:{x:19,y:10},checkpoint:{x:22,y:10},
+  owned:['staff','bow'],equipped:'bow',previous:'staff',face:'left',
+  dungeons:{...first.dungeons,earned:['bow'],cleared:['bow']},seen:[...first.seen,'lake']};
+ await check(browser,'short',lake,async({page,read})=>{
+  await resize(page,480,274);
+  await touch(page,'#inspect');
+  for(const [width,height] of [[460,260],[468,270],[360,304],[490,280],[568,320],[844,390],[390,844],[480,274]]){
+   await resize(page,width,height);
+   const errors=await page.evaluate(()=>{
+    const issues=[],boxes=[];
+    for(const selector of ['.hud','#journal','#previousGear','#speech','#cheerInvite','#inspect','.pad','.thumb']){
+     const el=document.querySelector(selector),r=el.getBoundingClientRect();
+     if(!r.width||getComputedStyle(el).visibility!=='visible')issues.push(selector+' missing');
+     if(el.matches('button')&&!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))
+      issues.push(selector+' unreachable');
+     for(const [name,other] of boxes){
+      if(Math.min(r.right,other.right)-Math.max(r.left,other.left)>1&&
+         Math.min(r.bottom,other.bottom)-Math.max(r.top,other.top)>1)issues.push(selector+' overlaps '+name);
+     }
+     boxes.push([selector,r]);
+    }
+    return issues;
+   });
+   assert.deepEqual(errors,[],width+'x'+height+' '+errors);
+  }
+  await touch(page,'#cheerInvite');
+  assert.ok(await page.locator('#cheers').isVisible());
+  await touch(page,'#cheerList [data-spirit=naia]');
+  await touch(page,'#closeBook');
+  assert.equal((await read()).spirit,'naia');
+ });
+}
+async function card(page){
+ return page.locator('#fieldNotice').evaluate(el=>{
+  const r=el.getBoundingClientRect();
+  if(el.hidden||el.dataset.fit!=='true'||getComputedStyle(el).visibility!=='visible'||
+     r.top<0||r.left<0||r.bottom>innerHeight||r.right>innerWidth)return '';
+  return el.innerText;
+ });
+}
+async function treasure(browser,id){
+ const index=glass2.owned.indexOf(id),owned=glass2.owned.slice(0,index);
+ const scene=index?'relic-'+id+'-treasure':'witch';
+ const save={...first,scene,owned,cleared:glass2.cleared.filter(key=>key.startsWith('relic-'+id+'-')),
+  seen:[...first.seen,scene],equipped:owned.at(-1)??null,
+  previous:owned.at(-2)??null,face:'up',intro:3,p:{x:index?12:11,y:8},
+  checkpoint:index?{x:16,y:12}:{x:14,y:9},
+  dungeons:{...first.dungeons,earned:owned.slice(1),cleared:owned.slice(1),
+   keys:glass2.owned.slice(1,index+1),seals:index?[id+'-west']:[]}};
+ await check(browser,'short',save,async({page,read,until})=>{
+  await resize(page,480,274);
+  await touch(page,'#inspect');
+  await until(920);
+  const current=await read();
+  assert.ok(current.owned.includes(id),id);
+  for(const [width,height] of [[480,274],[511,280],[360,304],[568,320]]){
+   await resize(page,width,height);
+   const body=await card(page);
+   assert.ok(body.includes('획득'),id+' '+width+'x'+height+' '+body);
+   assert.equal(await page.locator('#fieldNotice').getAttribute('data-icon'),id);
+  }
+ });
+}
+async function status(browser){
+ const neti={...ifrit,scene:'relic-bow-boss',owned:['staff','bow'],equipped:'bow',previous:'staff',
+  relicBossHp:5,relicBossState:{...ifrit.relicBossState,id:'bow',hp:5},
+  dungeons:{...first.dungeons,keys:['bow'],master:['bow'],earned:['bow']}};
+ await check(browser,'short',neti,async({page})=>{
+  for(const [width,height] of [[480,274],[460,260],[490,280],[568,320],[640,300],[390,844]]){
+   await resize(page,width,height);
+   const box=async selector=>page.locator(selector).boundingBox();
+   const boss=await box('#bossStatus'),bar=await box('.bossHealth'),swap=await box('#previousGear');
+   assert.ok(boss&&bar&&swap,'Neti and the staff swap are both present');
+   assert.ok(bar.width>=64&&bar.x>=boss.x&&bar.x+bar.width<=boss.x+boss.width);
+   assert.ok(boss.y+boss.height<=swap.y||boss.x+boss.width<=swap.x,width+'x'+height);
+  }
+ });
+}
+async function wheel(browser){
+ const water={...glass2,scene:'rootCellar',p:{x:12,y:9},checkpoint:{x:12,y:13},
+  equipped:'staff',previous:'crown',face:'up',seen:[...glass2.seen,'nave','rootCellar'],
+  court:{...glass2.court,procession:true,east:true,north:true},
+  root:{...glass2.root,altar:true,shown:true,valve:'shut',cooled:false}};
+ await check(browser,'short',water,async({page,tap,until,read})=>{
+  await tap(0,'attack');
+  await until(1000);
+  assert.match(await card(page),/물길이 북쪽/);
+  await until(3000);
+  assert.match(await card(page),/돌문이 열렸다/);
+  await resize(page,480,274);
+  assert.match(await card(page),/돌문이 열렸다/);
+  assert.equal((await read()).root.cooled,true);
+ });
+}
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});
+ try{
+  await companion(browser);
+  await status(browser);
+  await wheel(browser);
+  for(const id of glass2.owned)await treasure(browser,id);
+  console.log('Companion selection, boss health, watergate and six treasure cards passed on short touch screens.');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

@@ -731,7 +731,8 @@ main:has(#linkDrill:not([hidden])[data-evade=now]) :is(#thumbDodge,#dodge) {
 
 /* Short touch windows: the upper-left corner becomes the reader during
    a conversation or pickup. Keep every action and the actual health bar. */
-@media (any-pointer:coarse) and (max-width:469px) and (max-height:540px){
+@media (any-pointer:coarse) and (max-width:469px) and (max-height:540px),
+       (any-pointer:coarse) and (max-width:489px) and (max-height:318px){
  /* Reserve both resting rows even before the second treasure arrives.
     Keep the same camera when a phone is rotated during a conversation. */
  main:not([data-arena=true]) .hud{--field-header-height:90px}
@@ -756,7 +757,8 @@ main:has(#linkDrill:not([hidden])[data-evade=now]) :is(#thumbDodge,#dodge) {
  #fieldNotice[data-kind=treasure]{padding:3px 7px;font-size:14px;line-height:1.25}
  #fieldNotice[data-kind=treasure] canvas{display:none}
 }
-@media (any-pointer:coarse) and (max-width:469px) and (max-height:376px){
+@media (any-pointer:coarse) and (max-width:469px) and (max-height:376px),
+       (any-pointer:coarse) and (max-width:489px) and (max-height:318px){
  main:not([data-arena=true]):has(#speech:not([hidden],.battleVoice),#fieldNotice[data-kind=treasure]:not([hidden])){
    & .hud{grid-template-rows:20px 46px;row-gap:2px}
    & .hud:has(#swap[hidden]){grid-template-rows:20px}
@@ -771,15 +773,25 @@ main:has(#linkDrill:not([hidden])[data-evade=now]) :is(#thumbDodge,#dodge) {
  #fieldNotice[data-kind=treasure] small{line-height:1.13;margin-top:1px}
  #fieldNotice[data-kind=treasure] kbd{line-height:1.2}
 }
-@media (any-pointer:coarse) and (max-height:318px) and (min-width:470px){
+@media (any-pointer:coarse) and (max-height:318px) and (min-width:490px){
  main:has(.thumb #previousGear:not([hidden])) #cheerInvite{top:calc(var(--top) + 66px)}
  #speech:not(.battleVoice){font-size:14px;line-height:1.22;word-break:normal;text-wrap:wrap}
 }
-@media (any-pointer:coarse) and (max-width:469px) and (max-height:400px){
- #fieldNotice[data-kind=treasure][data-icon=staff]{line-height:1.12;padding:2px 6px}
- #fieldNotice[data-kind=treasure][data-icon=staff] strong{display:inline;margin-right:8px;line-height:1.12}
- #fieldNotice[data-kind=treasure][data-icon=staff] p{display:inline}
- #fieldNotice[data-kind=treasure][data-icon=staff] small{line-height:1.12;text-align:center}
+/* Fit the title and first action beside one another when the space
+   above the rising treasure is only two or three lines high. */
+@media (any-pointer:coarse) and (max-width:469px) and (max-height:400px),
+       (any-pointer:coarse) and (max-width:549px) and (max-height:318px){
+ #fieldNotice[data-kind=treasure][data-icon]{font-size:14px;line-height:1.15;padding:2px 6px}
+ #fieldNotice[data-kind=treasure][data-icon] strong{display:inline;margin-right:8px;font-size:14px;line-height:1.15}
+ #fieldNotice[data-kind=treasure][data-icon] p{display:inline}
+ #fieldNotice[data-kind=treasure][data-icon] small{margin-top:1px;font-size:13px;line-height:1.15;text-align:center}
+ #fieldNotice[data-kind=treasure] kbd{line-height:1.2}
+}
+
+@media (any-pointer:coarse) and (max-height:318px) and (orientation:landscape){
+ #fieldNotice[data-kind=observation]:not([data-pane=true]){
+  padding:4px 6px;font-size:14px;line-height:1.25;word-break:normal;text-wrap:pretty;
+ }
 }
 
 /* A compact receipt by the purse. Keep the full Korean status for speech. */
