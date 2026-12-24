@@ -56,6 +56,30 @@ async function guide(browser,device,boss){
    }
   }
   assert.deepEqual(await read(),end);
+  if(!boss){
+   async function reopen(){
+    await page.reload();
+    await page.locator('main[aria-busy=false]').waitFor({state:'attached'});
+    await page.clock.fastForward(100);
+    await use('#journal');await use('[aria-controls=keys]');
+   }
+   // Old devices had only a single sound switch. On the first separate
+   // effects change, retain the initial music choice, even after a reload.
+   const legacy=device==='short',explicit=device==='keyboard';
+   if(legacy){
+    await page.evaluate(()=>localStorage.setItem('worldtree-sfx','off'));
+    await reopen();
+   }
+   if(explicit)await use('#music');
+   const pressed=id=>page.locator(id).getAttribute('aria-pressed');
+   assert.equal(await pressed('#music'),String(!legacy&&!explicit));
+   assert.equal(await pressed('#sound'),String(!legacy));
+   await use('#sound');
+   await reopen();
+   assert.equal(await pressed('#sound'),String(legacy));
+   assert.equal(await pressed('#music'),String(!legacy&&!explicit));
+   assert.deepEqual(await read(),end);
+  }
  });
 }
 (async()=>{

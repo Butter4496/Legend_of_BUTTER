@@ -1114,7 +1114,17 @@ $('holdLinks').onclick=()=>{
 $('hint').onclick=()=>{
  if(entry.field&&!bossWhisperId(s)){set('answer',winterReply(s));$('answer').hidden=false;$('hint').disabled=true;return;}
  set('answer','겨우살이　“'+(hintDepth?entry.task.detail:entry.task.observe)+'”');$('answer').hidden=false;hintDepth++;set('hint',hintDepth===1?'조금 더 알려 줘':'전음 끝');$('hint').disabled=hintDepth>=2;};
-$('sound').onclick=()=>{sound=!sound;try{localStorage.setItem('worldtree-sfx',sound?'on':'off');}catch{}if(sound)unlockSound();set('sound',sound?'효과음 켜짐':'효과음 꺼짐');$('sound').setAttribute('aria-pressed',String(sound));};
+$('sound').onclick=()=>{
+ sound=!sound;
+ // Devices that predate the separate music switch inherit the original
+ // effects setting. Keep that choice on the first effects-only change.
+ try{
+  if(localStorage.getItem('worldtree-music')===null)localStorage.setItem('worldtree-music',music?'on':'off');
+ }catch{}
+ try{localStorage.setItem('worldtree-sfx',sound?'on':'off');}catch{}
+ if(sound)unlockSound();
+ set('sound',sound?'효과음 켜짐':'효과음 꺼짐');$('sound').setAttribute('aria-pressed',String(sound));
+};
 $('music').onclick=()=>{music=!music;try{localStorage.setItem('worldtree-music',music?'on':'off');}catch{}
  if(music)unlockSound();else musicFrame(null);set('music',music?'음악 켜짐':'음악 꺼짐');$('music').setAttribute('aria-pressed',String(music));};
 function wakeFieldAudio(){if(music||sound)unlockSound();}
