@@ -166,12 +166,12 @@ async function notch(browser){
   assert.deepEqual((await read()).water,before.water);
  });
 }
-async function reward(browser){
+async function reward(browser,width,height){
  // Two shroud ambushes at the dam. The reward used to be invisible
  // for the first 1.2s after the second hit in a short landscape window.
  const {ward2}=require('./worldtree-offline/scenes.json');
  await check(browser,'short',{...ward2,spirit:'gabia'},async({page,tap,until,read})=>{
-  await page.setViewportSize({width:480,height:274});
+  await page.setViewportSize({width,height});
   await tap(0,'up',350);await tap(450,'tool');
   await tap(3640,'right');await tap(3860,'up');await tap(4010,'attack',1300);
   await tap(5410,'down');await tap(5560,'tool');
@@ -206,7 +206,8 @@ async function wheel(browser){
  try{
   await companion(browser);
   await status(browser);
-  await reward(browser);
+  await reward(browser,480,274);
+  await reward(browser,460,260);
   await wheel(browser);
   await notch(browser);
   await homecoming(browser);

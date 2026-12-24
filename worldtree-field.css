@@ -798,6 +798,14 @@ main:has(#linkDrill:not([hidden])[data-evade=now]) :is(#thumbDodge,#dodge) {
   padding:4px 7px;font-size:14px;line-height:1.22;border-radius:12px;
  }
  #fieldNotice[data-kind=result][data-icon=""] strong{font-size:14px;line-height:1.2;margin-bottom:2px}
+ @media (max-width:479px) and (min-aspect-ratio:3/2){
+  #fieldNotice[data-kind=result][data-icon=""]:not([data-pickup=true]):has(strong:not([hidden])){
+   padding:2px 5px;line-height:1.13;font-size:13px;letter-spacing:-.15px;
+  }
+  #fieldNotice[data-kind=result][data-icon=""] strong:not([hidden]){
+   font-size:13px;line-height:1.13;margin-bottom:1px;
+  }
+ }
 }
 
 /* The final gesture shares the speaker's card only when the two panels
