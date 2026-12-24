@@ -532,13 +532,15 @@ function refresh(frame=1/60){
  reflect(lamp,'hidden',!s.dungeons||noStaff);
  if(lamp.getAttribute('aria-pressed')!==String(s.lanternOn))lamp.setAttribute('aria-pressed',String(s.lanternOn));
  const dash=quickBowState(s),slipped=dodgeSuccess(s);
+ const dodgePhase=slipped?'counter':step.remaining>DODGE.cooldown-DODGE.window?'active':'';
  for(const id of ['dodge','thumbDodge']){
   const b=$(id);
   reflect(b.dataset,'approach',art.dodgeTell?art.dodgeTell.now?'now':'near':'');
   reflect(b,'hidden',noStaff);reflect(b,'disabled',!step.enabled);
+  reflect(b.dataset,'blocked',step.enabled||dodgePhase?'':step.remaining>1e-8?'wait':'lock');
   recoveryRim(b,step.remaining,DODGE.cooldown);
   reflect(b.dataset,'feather',s.dodge?.returnedAt!=null&&s.clock-s.dodge.returnedAt<.5?'true':'');
-  reflect(b.dataset,'state',slipped?'counter':step.remaining>DODGE.cooldown-DODGE.window?'active':'');
+  reflect(b.dataset,'state',dodgePhase);
   describeControl(b,(slipped?'회피 성공':'회피')+' · Shift / R3'+(step.remaining?' · '+(Math.ceil(step.remaining*10)/10).toFixed(1)+'초':''));
  }
  // A slip confirms what just happened. The attack button describes what a
@@ -611,9 +613,14 @@ function refresh(frame=1/60){
  const assist=slingAssist();
  const cut=sling.enabled&&!reloading&&!receiving?slingOpeningTarget(s,assist):null;
  art.slingTarget=cut;
+ // An empty pouch should not promise a shot at the end of a cooldown.
+ // Keep a buffered shot and the assisted hold in their own colours.
+ const empty=limited&&!stones;
+ const blocked=sling.enabled||sling.queued||receiving||s.aimFace?'':empty?'empty':reloading?'wait':'lock';
  for(const id of ['ranged','thumbRanged']){
   reflect($(id),'disabled',!sling.enabled);
-  recoveryRim($(id),reload,SLING_RECOVERY);
+  reflect($(id).dataset,'blocked',blocked);
+  recoveryRim($(id),empty?0:reload,SLING_RECOVERY);
   reflect($(id).dataset,'cut',receiving?'hold':cut?'open':'');
   const note=$(id).querySelector('.slingReply'),word=receiving||cut&&assist?'꾹':'톡';
   if(note.textContent!==word)note.textContent=word;
@@ -726,6 +733,7 @@ function refresh(frame=1/60){
  const toolDescription=dropYarn?'수선 잠시 멈추기':isLamp?'지팡이 · 등불 '+(s.lanternOn?'켜짐':'꺼짐'):tool?relic(tool).name:'';
  describeControl($('use'),toolDescription?toolDescription+' (X)':'보물 사용 (X)');
  for(const id of ['use','thumbUse']){
+  reflect($(id).dataset,'stance',!isLamp&&toggle?'on':'');
   const control=$(id);reflect(control.dataset,'refined',String(s.upgrades.has(tool)));if(toggle===null){if(control.hasAttribute('aria-pressed'))control.removeAttribute('aria-pressed');}
   else if(control.getAttribute('aria-pressed')!==String(toggle))control.setAttribute('aria-pressed',String(toggle));
  }

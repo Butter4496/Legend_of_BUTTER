@@ -16,12 +16,11 @@
 }
 .hud #dodge kbd {background:#425979}
 .hud #dodge::after{background:#477196}
-.hud #dodge:disabled,.touch #thumbDodge:disabled {opacity:.65}
 .hud #dodge[data-state=active],.touch #thumbDodge[data-state=active] {
  opacity:1;background:#a8dcf6;box-shadow:inset 0 0 0 2px #edfaff;
 }
 .hud #dodge[data-state=counter],.touch #thumbDodge[data-state=counter] {
- opacity:.84;background:#d1effb;box-shadow:inset 0 0 0 2px #98cfe4;
+ opacity:1;background:#d1effb;box-shadow:inset 0 0 0 2px #98cfe4;
 }
 @media(any-pointer:coarse){
  .hud #dodge {display:none}
@@ -38,11 +37,43 @@
  .touch #thumbRanged{--ink:#8a6232}
  .touch #thumbRanged[data-state=buffer] {border-color:#a27640}
  .touch :is(#thumbAttack,#thumbDash,#thumbRanged,#thumbDodge)::after {
-  content:"";position:absolute;inset:2px;height:auto;border-radius:50%;pointer-events:none;
+  content:"";position:absolute;inset:1px;height:auto;border-radius:50%;pointer-events:none;
   transform:none;background:conic-gradient(transparent calc((1 - var(--wait,0))*1turn),var(--ink) 0);
-  -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2px),#000 calc(100% - 1px),transparent);
-  mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2px),#000 calc(100% - 1px),transparent);
+  -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px),#000 calc(100% - 1px),transparent);
+  mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px),#000 calc(100% - 1px),transparent);
  }
+}
+
+/* A wait has a shrinking rim. A stance restriction has a clasp. An empty
+   pouch has a zero in red. Keep the terrain out of all three labels. */
+main :is(#ranged,#thumbRanged,#dodge,#thumbDodge)[data-blocked]:not([data-blocked=""]),
+main :is(#dash,#thumbDash):is([data-state=waiting],[data-state=locked]) {
+ opacity:1;background:linear-gradient(#e4deeb,#c4bdcf);color:#493c54;
+ border-color:#67556b;box-shadow:inset 0 0 0 1px #f2e9f4,0 2px #55394e50;
+ --ink:#634469;
+}
+main :is(#ranged,#thumbRanged,#dodge,#thumbDodge)[data-blocked]:not([data-blocked=""]) canvas,
+main :is(#dash,#thumbDash):is([data-state=waiting],[data-state=locked]) canvas {opacity:.72}
+main :is(#ranged,#thumbRanged,#dodge,#thumbDodge)[data-blocked=lock]::after,
+main :is(#dash,#thumbDash)[data-state=locked]::after {
+ content:"";position:absolute;z-index:1;inset:-2px -2px auto auto;
+ transform:none;-webkit-mask:none;mask:none;
+ width:16px;height:16px;pointer-events:none;border:1px solid #ffeed1;border-radius:50%;
+ background:#554059 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5.5 8V6a2.5 2.5 0 0 1 5 0V8' stroke='%23fff0c9' stroke-width='1.6' fill='none'/%3E%3Crect x='3.3' y='7' width='9.4' height='6.5' rx='1.6' fill='%23fff0c9'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+main :is(#ranged,#thumbRanged)[data-blocked=empty] :is(#stoneCount,#thumbStoneCount) {
+ background:#8d334c;color:#fff6dc;border-radius:6px;padding-inline:4px;
+}
+main :is(#dash,#thumbDash)[data-state=active] {
+ opacity:1;background:linear-gradient(#ddffdf,#a3decb);color:#304d4e;
+}
+main :is(#thumbDash,#dash)[data-state=queued] {
+ opacity:1;background:#fae0a8;box-shadow:inset 0 0 0 2px #fff2b1,0 0 0 2px #bd7138;
+}
+main .touch #thumbDash[data-state=waiting] #thumbDashHint {font-size:14px;color:inherit}
+main :is(#use,#thumbUse)[data-stance=on]:not(:active,[data-held=true],[data-tool-hold=pending],[data-tool-hold=slide]) {
+ color:#2e4e42;background:linear-gradient(#f1ffe0,#95e7c1);border-color:#355953;
+ box-shadow:inset 0 0 0 2px #fffee4,inset 0 0 0 3px #428471,0 2px #4530484f;
 }
 
 /* In a landscape duel keep the middle lane clear. The thumb attack is
