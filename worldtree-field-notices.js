@@ -35,6 +35,21 @@ const compactResults=new Map([
  ['보석에 빛이 고였다. 다른 보석의 바닥 홈을 살펴보자.','보석이 빛났다.'],
  ['세 보석이 모두 빛난다. 북쪽 문이 열렸다.','북쪽 문이 열렸다.']
 ]);
+// The strip between the pads on a split screen can be only 138px wide.
+// Preserve the observed side, obstacle state and spent action. These short
+// lines are for display only. Never replace dialogue or the saved notice.
+const smallResults=new Map([
+ ...['왼쪽','오른쪽','위쪽','아래쪽'].map(side=>[
+  '돌추 '+side+' 모서리에 길고 얇은 칼자국이 남았다. 바닥에는 바퀴 너비만 한 홈이 있다.',
+  '돌추 '+side+'엔 칼자국, 바닥엔 바퀴 홈.']),
+ ['종이 먼지가 터졌다. 고정된 낙하 범위 밖으로 몸을 피하자.','책이 떨어져 먼지에 맞았다.'],
+ ['놋쇠 걸쇠에 표지가 걸렸다. 벌어진 책등 사이로 붉은 끈이 드러났다.','책이 걸려 붉은 끈이 드러났다.'],
+ ['끈 하나가 끊어졌다. 책등 반대쪽의 붉은 끈은 아직 팽팽하다.','반대쪽 끈이 남았다.'],
+ ['금빛이 발밑의 빈 보석 홈을 지나친다. 갈라진 황동 줄 한쪽은 아직 어둡다.','금빛이 빈 홈을 지나쳤다.'],
+ ['접시 위로 어른대던 그림자가 걷혔다. 에르핀이 관자놀이에서 금띠를 풀어 든다.','에르핀이 금띠를 푼다.'],
+ ['수의의 그늘에 눈이 감겼다. 재가 가라앉고 양쪽 턱에 금빛 깃이 드러났다.','눈이 감기고 재가 가라앉았다.'],
+ ['재가 갈라진 턱을 건넜다. 동쪽 샘 너머에서 우로스가 활시위를 당긴다.','샘 너머 우로스가 활을 당긴다.']
+]);
 const shortNotes=new Map([
  ['고리가 비껴갔다. 발판이 둑에 닿을 때만 고리에 빛이 돈다.','고리를 놓쳤다.'],
  ['돌추의 북쪽 면을 기둥이 막는다. 옆면에는 설 자리가 남아 있다.','북쪽은 기둥에 막혔다. 옆면에서 돌추를 밀자.'],
@@ -116,7 +131,7 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
  const title=element.querySelector('[data-notice-title]'),body=element.querySelector('[data-notice-body]'),key=element.querySelector('kbd'),detail=element.querySelector('[data-notice-detail]'),picture=element.querySelector('canvas');
  const compactFeedback=typeof matchMedia==='function'?matchMedia('(any-pointer:coarse) and (max-height:480px) and (min-aspect-ratio:3/2), (any-pointer:coarse) and (max-height:400px) and (orientation:landscape)'):null;
  // A very short touch window only has a two-line strip above the handoff.
- const smallHandoff=typeof matchMedia==='function'?matchMedia('(any-pointer:coarse) and (max-width:469px) and (max-height:400px), (any-pointer:coarse) and (max-width:549px) and (max-height:318px)'):null;
+ const splitTouch=typeof matchMedia==='function'?matchMedia('(any-pointer:coarse) and (max-width:469px) and (max-height:400px), (any-pointer:coarse) and (max-width:549px) and (max-height:318px)'):null;
  const pickups=field&&element.querySelector('[data-pickups]');
  let controlsKey,painted=false;
  let state,record,gift,seenGift,last='',pictureId,dirty=true,resetWidth=true,layout,previous=null,retry=0,activeGift=false,rebound=null,lastReturn=-Infinity;
@@ -155,8 +170,11 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
   if(event&&event!==seenGift){seenGift=event;gift={id:event.id,at:event.t,scene:s.scene,notice:s.notice,read:0,last:null};}
   if(gift&&(gift.scene!==s.scene||gift.notice!==s.notice||s.equipped!==gift.id||s.clock-gift.at>=(gift.read<1.4?7:4.2)))gift=null;
   let note=record.scene===s.scene&&!record.outdated?fieldNotice(text,s):null;
-  if(compactFeedback?.matches&&note?.kind==='observation'&&compactResults.has(note.body))
-   note={...note,pane:true,body:compactResults.get(note.body)};
+  if(note?.kind==='observation'){
+   const body=(splitTouch?.matches&&smallResults.get(note.body))||
+    (compactFeedback?.matches&&compactResults.get(note.body));
+   if(body)note={...note,pane:true,body};
+  }
   const stance=stanceNotes.get(text);
   if(stance&&(s.equipped!==stance[0]||!s[stance[1]]))note=null;
   if(!note&&!text.trim())note=crownPulseNote(s);
@@ -165,7 +183,7 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
    const item=relic(gift.id),hint=treasureActions[gift.id];
    const primary=gift.id==='staff'||gift.id==='sword'&&s.dungeons;
    const key=primary?'Z':(gift.id==='bow'&&quickBowHint())||'X';
-   const handoff=gift.id==='staff'&&smallHandoff?.matches;
+   const handoff=gift.id==='staff'&&splitTouch?.matches;
    note={kind:'treasure',icon:gift.id,title:(handoff||compactFeedback?.matches?item.short:item.name)+' 획득',
     key,body:handoff?'휘두르기':hint.action,detail:hint.detail};
    activeGift=true;

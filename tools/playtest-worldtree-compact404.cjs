@@ -148,6 +148,24 @@ async function homecoming(browser){
   }
  });
 }
+async function notch(browser){
+ const hearth={...first,scene:'hearth',p:{x:16,y:10},checkpoint:{x:7,y:14},
+  owned:['staff','bow'],equipped:'bow',previous:'staff',face:'right',
+  dungeons:{...first.dungeons,earned:['bow'],cleared:['bow']},
+  water:{...first.water,spring:true},seen:[...first.seen,'hearth']};
+ await check(browser,'short',hearth,async({page,until,read})=>{
+  await resize(page,480,274);
+  const before=await read();
+  await touch(page,'#inspect');
+  await until(800);
+  assert.match(await card(page),/왼쪽.*칼자국/);
+  await resize(page,844,390);
+  assert.match(await card(page),/모서리에 길고 얇은 칼자국/);
+  await resize(page,480,274);
+  assert.match(await card(page),/바퀴 홈/);
+  assert.deepEqual((await read()).water,before.water);
+ });
+}
 async function wheel(browser){
  const water={...glass2,scene:'rootCellar',p:{x:12,y:9},checkpoint:{x:12,y:13},
   equipped:'staff',previous:'crown',face:'up',seen:[...glass2.seen,'nave','rootCellar'],
@@ -170,8 +188,9 @@ async function wheel(browser){
   await companion(browser);
   await status(browser);
   await wheel(browser);
+  await notch(browser);
   await homecoming(browser);
   for(const id of glass2.owned)await treasure(browser,id);
-  console.log('Companion selection, boss health, watergate, homecoming and six treasure cards passed on short touch screens.');
+  console.log('Companion selection, boss health, watergate, stone clue, homecoming and six treasure cards passed on short touch screens.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
