@@ -6,7 +6,7 @@ const {pathToFileURL}=require('node:url');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {createServer}=require('./serve.cjs');
 const folder=process.argv[2],shots=process.env.G390_SHOTS;
-const fileName=process.argv.includes('--compact')?'Butter-G-403-Play.html':'Butter-G-403-Mobile.html';
+const fileName=process.argv.includes('--compact')?'Butter-G-404-Play.html':'Butter-G-404-Mobile.html';
 const base='playtest.G.369.butter.elias-treasures.v1';
 const {loadCampaign,progress}=require('../../worldtree-journey.js');
 const home=process.env.G390_ROUTE?new Map(require(process.env.G390_ROUTE)).get('home'):require('../../test/fixtures/worldtree-home390.json');
