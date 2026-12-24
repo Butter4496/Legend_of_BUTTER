@@ -147,6 +147,8 @@ export function attackAlerts(c,foes,hero,time,target,quiet,view){
   const pos=alertPosition(body,hero,view,occupied);
   if(!pos)continue;
   occupied.push(pos);
+  if(view.tells)view.tells.push({x:(pos.left-offsetX)/tile,y:(pos.top-offsetY)/tile,
+   w:(pos.right-pos.left)/tile,h:(pos.bottom-pos.top)/tile,gap:3});
   c.save();
   c.translate((pos.cx-offsetX)*32/tile,(pos.cy-offsetY)*32/tile);
   c.scale(pos.size*32/tile,pos.size*32/tile);

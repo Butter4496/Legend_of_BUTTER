@@ -1,3 +1,4 @@
+import {sightEdge} from './worldtree-sight-art.js?v=clear402';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 
 const ink='#4a3048',gold='#e8a34d',sun='#ffe7a7',shade='#28153765';
@@ -134,11 +135,14 @@ export function mirror(c,x,y,slope,lit){
  c.restore();
 }
 export function watchLight(c,x,y,r,t){
- c.save();const b=brush(c),light=c.createRadialGradient(x,y,0,x,y,r);
- light.addColorStop(0,'#ffca79cf');light.addColorStop(.65,'#fb76673d');light.addColorStop(.94,'#e443592b');light.addColorStop(1,'#ff87675e');
- b.oval(x,y,r,r,light,'#ffb384',1.2);
- c.globalAlpha*=.52+.2*Math.sin(t*4);
- b.oval(x,y,r-1,r-1,null,'#fff2b6',1.8);c.restore();
+ c.save();
+ const light=c.createRadialGradient(x,y,0,x,y,r);
+ light.addColorStop(0,'#ffd87bbb');light.addColorStop(.69,'#fd825460');light.addColorStop(1,'#d6365a72');
+ c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fillStyle=light;c.fill();
+ sightEdge(c);
+ // Only the inner glint breathes. The perimeter stays put at eyeRadius.
+ c.globalAlpha*=.52+.14*Math.sin(t*4);
+ brush(c).oval(x,y,r-2.7,r-2.7,null,'#ffe5a0',1.25);c.restore();
 }
 export function rift(c,hazard,id,angle){
  if(!hazard.length)return;

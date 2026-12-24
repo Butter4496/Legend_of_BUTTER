@@ -1,3 +1,4 @@
+import {sightEdge} from './worldtree-sight-art.js?v=clear402';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {veilFold,exposedEye} from './worldtree-gear-light.js?v=ink368';
 import {sluiceCatch,watchingSeal} from './worldtree-expedition-art.js?v=grove367';
@@ -298,20 +299,19 @@ function warp(c,s,art){
 function gaze(c,s){
  for(const {eye,edge,angle,open} of s.watches){
   if(open<=.2)continue;
-  c.save();c.globalAlpha=open;
+  const alert=s.exposedBy===eye&&s.exposure>=.4;
+  c.save();c.globalAlpha*=.64+.36*open;
   const [x,y]=px(eye),floor=[x,(eye.y+.88)*T],pupil=pupilAt(x,y+11,angle,open);
   const outer=edge.map(p=>[(p.x+.5)*T,(p.y+.88)*T]),end=[x+Math.cos(angle)*eye.range*T,floor[1]+Math.sin(angle)*eye.range*T];
   const glow=c.createLinearGradient(...floor,...end);
-  glow.addColorStop(0,'#f9d17b78');glow.addColorStop(.5,'#f9e4a550');glow.addColorStop(1,'#ffedbc08');
+  glow.addColorStop(0,alert?'#ff6952bd':'#ffbb59ad');
+  glow.addColorStop(1,alert?'#d525566b':'#e2545147');
   polygon(c,[floor,...outer],glow);
-  polygon(c,[floor,...outer.slice(5,16)],'#fae3a62b');
+  sightEdge(c,null,alert);
+  polygon(c,[floor,...outer.slice(5,16)],alert?'#f55e3e47':'#ffe5803f');
   const near=outer.map(([a,b])=>[floor[0]+(a-floor[0])*.17,floor[1]+(b-floor[1])*.17]);
   polygon(c,[pupil,...near],'#f6d9a438');
-  for(const i of [5,10,15]){
-   const [ex,ey]=outer[i],u=.55+.14*Math.sin(s.clock*1.4+i);
-   const bx=floor[0]+(ex-floor[0])*u,by=floor[1]+(ey-floor[1])*u;
-   rect(c,bx,by,2,1,'#ece0ac');
-  }c.restore();
+  c.restore();
  }
  if(s.scene==='watchmere'&&!s.veil.latch){
   const x=10*32+15,top=7*32,bottom=11*32-2;
@@ -410,9 +410,13 @@ export function shroudOver(c,s,p,quiet=false,flight=null){
   // closing as it clears. Keep the symbol above the unchanged hair silhouette.
   c.save();c.translate(x,y-41);c.lineWidth=1.4;c.lineJoin='round';
   c.beginPath();c.moveTo(-10,0);c.quadraticCurveTo(0,-h*2,10,0);c.quadraticCurveTo(0,h*2,-10,0);c.closePath();
-  c.fillStyle=lid;c.fill();c.strokeStyle=bark;c.stroke();
+  c.fillStyle=lid;c.fill();c.lineWidth=3.25;c.strokeStyle='#fff2c9';c.stroke();
+  c.lineWidth=1.65;c.strokeStyle=danger>=.4?'#83253f':bark;c.stroke();
   c.save();c.clip();patch(c,0,0,2.1+danger*2.2,2.1+danger*2.2,warn);patch(c,0,0,1+danger,1+danger,bark);c.restore();
-  if(danger>=.4)for(const side of [-1,1])stroke(c,[[side*7,-h-2],[side*9,-h-5]],warn,1.5);
+  if(danger>=.4)for(const side of [-1,1]){
+   const ray=[[side*7,-h-1.5],[side*9,-h-5]];
+   stroke(c,ray,bark,3);stroke(c,ray,'#ffbd61',1.55);
+  }
   c.restore();
  }
  const event=s.events.findLast(e=>e.type==='veil'||e.type==='spotted');

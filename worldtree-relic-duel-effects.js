@@ -84,7 +84,7 @@ export function relicDeviceGround(c,s,device,lit,quiet){
   if(lit)cord(c,[x,y+5],[tx,ty+5],'#e2c28d',2);
  }else if(tool==='crown'){
   ellipse(c,x,y+2,13,8,'#746774','#cbb693');ellipse(c,x,y+1,8,4,null,'#baab8c');
-  line(c,[x,y],[tx,ty],3,'#3d3442');line(c,[x,y],[tx,ty],1,lit?'#cfdbab':'#a38b79');
+  line(c,[x,y],[tx,ty],lit?4:3,'#3d3442');line(c,[x,y],[tx,ty],lit?2.1:1,lit?'#95f3d3':'#a38b79');
   const pulse=relicCrownPulse(s.clock,device),[ox,oy]=center(pulse.origin);
   polygon(c,[[ox-9,oy+7],[ox-8,oy-9],[ox,oy-14],[ox+8,oy-9],[ox+9,oy+7]],'#ad947b',ink);
   diamond(c,ox,oy-3,5,'#f1d69d',ink);
@@ -258,16 +258,16 @@ function burst(c,e,age,quiet){
  for(const side of [-1,1])glint(c,x+side*(d+(quiet?0:6*u)),y-(reflect?12:broken?6:30)-(quiet?0:u*10),r,colors,side*.15);
  c.restore();
 }
-export function relicDuelAir(c,s,room,quiet,art,hero=s.p,tile=32){
+export function relicDuelAir(c,s,room,quiet,art,hero=s.p,tile=32,tells){
  const b=s.relicBoss;if(!b)return;
- if(b.hp&&b.phase==='wind')chargeBud(c,b.p,b.until-s.clock,quiet,false,b,hero,tile);
+ if(b.hp&&b.phase==='wind')chargeBud(c,b.p,b.until-s.clock,quiet,false,b,hero,tile,tells);
  else if(b.hp&&b.followShot){
   // Gold takes priority until it turns. On the last return the pending
   // shot can still be cancelled, so do not flash a false second warning.
   const last=b.duel.returns+1>=b.duel.level;
   if(!b.shots.some(q=>q.gold&&!q.gone&&(!q.turned||last))){
    const pink={id:b.id,face:b.face,attack:'fan'};
-   chargeBud(c,relicBossPosition(s),b.followShot.at-s.clock,quiet,false,pink,hero,tile);
+   chargeBud(c,relicBossPosition(s),b.followShot.at-s.clock,quiet,false,pink,hero,tile,tells);
   }
  }
  relicChargeAir(c,s,b,quiet);

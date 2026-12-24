@@ -227,7 +227,7 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
    layout={maximum,ideal,bounds,controls,anchor,sizes:new Map()};
    if(resetWidth){previous=null;resetWidth=false;}dirty=false;
   }
-  const zones=noticeZones(s).map(r=>r.ring?{...r,cx:r.cx*view.tile+view.offsetX,cy:r.cy*view.tile+view.offsetY,radius:r.radius*view.tile,thickness:r.thickness*view.tile}:{x:r.x*view.tile+view.offsetX,y:r.y*view.tile+view.offsetY,w:r.w*view.tile,h:r.h*view.tile,gap:r.gap??8});
+  const zones=noticeZones(s,view).map(r=>r.ring?{...r,cx:r.cx*view.tile+view.offsetX,cy:r.cy*view.tile+view.offsetY,radius:r.radius*view.tile,thickness:r.thickness*view.tile}:{x:r.x*view.tile+view.offsetX,y:r.y*view.tile+view.offsetY,w:r.w*view.tile,h:r.h*view.tile,gap:r.gap??8});
   if(speechBox)zones.push({...speechBox,fixed:false});
   const at=fitNotice({maxWidth:layout.maximum,preferredWidth:layout.ideal,bounds:layout.bounds,obstacles:[...layout.controls,...zones],anchor:layout.anchor,previous,measure:limit=>{
    if(!layout.sizes.has(limit)){

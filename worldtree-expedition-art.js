@@ -139,12 +139,12 @@ export function facetInlay(c,x,y,lit,pulse=false){
 export function watchingSeal(c,x,y,shut){
  c.save();c.translate(x,y);
  const b=brush(c);
- b.oval(0,1,9.5,7.2,shut?'#7ba993':'#9f7364',line,.95);
- b.oval(0,0,8.7,6.2,shut?'#c4e4bc':'#ffdea2','#735061',.86);
- if(shut)b.path('M-6 -1Q0 5 6 -1',null,'#48565c',1.6);
+ b.oval(0,1,10,7.6,shut?'#428582':'#af594c',line,1.15);
+ b.oval(0,0,9.2,6.5,shut?'#a2f0cf':'#ffbb68',line,.96);
+ if(shut)b.path('M-6 -1Q0 5 6 -1M-3 1L-4 3M3 1L4 3',null,'#364957',1.55);
  else{
   b.path('M-7 0Q0 -8 7 0Q0 8 -7 0Z','#fff3cb',line,.9);
-  b.oval(0,0,2,3.85,'#934465');b.oval(-.5,-1,1,1,'#fff');
+  b.oval(0,0,2.4,3.85,'#992f4b');b.oval(-.5,-1,1,1,'#fff');
  }
  c.restore();
 }

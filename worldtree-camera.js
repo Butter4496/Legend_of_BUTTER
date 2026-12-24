@@ -101,6 +101,12 @@ export function createRoomCamera(){
    const fit=Math.min(scale,(space.right-space.left)/(bounds.right-bounds.left),(space.bottom-space.top)/(bounds.bottom-bounds.top));
    const small=bounds.right-bounds.left<=15&&bounds.bottom-bounds.top<=10.5&&fit>=scale*.75;
    if(small||isArena(map))scale=fit;
+   // In the shortest practice rooms both ends of a four-step device need
+   // to fit between thumbs. Establish the scale once, before any input.
+   const lesson=map.relicDungeon?.device;
+   if(map.relicDungeon?.part==='practice'&&space.controls.pad?.width&&w>h*1.25&&
+      lesson&&lesson.from.y===lesson.target.y&&Math.abs(lesson.target.x-lesson.from.x)===4)
+    scale=Math.min(scale,Math.max(scale*.68,width/5.55));
    roadMargins(map,bounds,width/scale,height/scale);
   }
   const vw=width/scale,vh=height/scale;
@@ -114,7 +120,10 @@ export function createRoomCamera(){
    const reach=clamp(1-Math.max(0,Math.abs(p.x-12)-.5)/2,0,1)*clamp((p.y-8)/2,0,1);
    x+=(clamp(x,17.35-vw,11.2)-x)*reach;
   }
-  const lane=room?.lanes?.[0]??(room?.passage?.tool==='bow'?room.passage:null)??(room?.device?.tool==='bow'?room.device:null);
+  // Frame the physical span at rest, independent of the held tool or seal.
+  // In particular the crown receiver used to sit behind the sling button.
+  const lesson=room?.part==='practice'?room.device:null;
+  const lane=room?.lanes?.[0]??(room?.passage?.tool==='bow'?room.passage:null)??lesson??(room?.device?.tool==='bow'?room.device:null);
   if(lane&&vw>=5.4&&vw<10&&lane.from.y===lane.target.y){
    const a=Math.min(lane.from.x,lane.target.x),b=Math.max(lane.from.x,lane.target.x);
    const weight=clamp(1-Math.max(Math.abs(p.y-lane.from.y),a-p.x,p.x-b,0)/2,0,1);

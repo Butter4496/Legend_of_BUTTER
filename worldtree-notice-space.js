@@ -3,6 +3,8 @@ import {SCENES,SLUICES} from './worldtree-journey-world.js?v=gather341';
 import {freeWater} from './worldtree-river.js?v=gather341';
 import {foePosition} from './worldtree-journey-combat.js?v=gather341';
 import {urosPosition,SEED_RADIUS,WAVE_PAD} from './worldtree-uros.js?v=gather341';
+import {relicCrownPulse} from './worldtree-relic-layout.js?v=stairs361';
+import {relicDeviceCleared} from './worldtree-relic-dungeons.js?v=weave339';
 import {relicDanger,warningBox} from './worldtree-danger-zones.js?v=ink368';
 import {pressPosition,PRESS_IMPACT_RADIUS} from './worldtree-archive.js?v=dungeons293';
 import {archiveBody} from './worldtree-archive-body.js?v=dungeons293';
@@ -174,19 +176,19 @@ function secretReturnZones(s,p){
 }
 // World rectangles follow the same interpolated feet as the field. They only
 // reserve space for the UI; they never move, reveal or change a game actor.
-export function noticeZones(s){
+export function noticeZones(s,view){
  const p=position(s),zones=[{x:p.x-.45,y:p.y-.75,w:1.9,h:2.0,gap:10}];
  const body=(at,w=1.9,h=2.05)=>zones.push({x:at.x+.5-w/2,y:at.y+1-h,w,h});
  if(s.melee){const [dx,dy]=DIRECTIONS[s.melee.face];body({x:p.x+dx*.8,y:p.y+dy*.8},2,2.1);}
  const exchange=treasureExchangeZone(s,p);if(exchange)zones.push(exchange);
  zones.push(...endingLandmarks(s));
  for(const o of SCENES[s.scene].props)if(residents.has(o.kind)&&activeProp(s,o))body(o);
- zones.push(...actionNoticeZones(s));
+ zones.push(...actionNoticeZones(s,view));
  return zones;
 }
 // Dialogue and result cards share the live action footprints. A transmission
 // must not hide the catch window, an approaching foe or its committed tell.
-export function actionNoticeZones(s){
+export function actionNoticeZones(s,view){
  const p=position(s),zones=[...loomNoticeZones(s),...pageNoticeZones(s),...ropeNoticeZones(s),...swordNoticeZones(s),...bankNoticeZones(s,p),...waterExitZones(s),...latchedGateZones(s,p),...secretReturnZones(s,p)];
  const body=(at,w=1.9,h=2.05)=>zones.push({x:at.x+.5-w/2,y:at.y+1-h,w,h});
  const ground=at=>{if(at)zones.push({x:at.x-.2,y:at.y+.35,w:1.4,h:1.05});};
@@ -204,7 +206,22 @@ export function actionNoticeZones(s){
  }
  for(const shot of s.pulses)if(shot.fired)body(pulsePoint(shot,s.clock),1.6,2.1);
  for(const bead of s.beads)body(bead.p,1.4,1.7);
+ // Use the bounds stamped by this frame, including the side transfer
+ // when Butter overlaps a warning. Never keep a cancelled tell alive.
+ if(view?.tells)zones.push(...view.tells);
  zones.push(...reflectionNoticeZones(s,p));
+ const room=SCENES[s.scene].relicDungeon;
+ const mirror=room?.part==='practice'?room.device:s.expedition&&room?.passage;
+ if(mirror?.tool==='crown'&&Math.hypot(p.x-mirror.from.x,p.y-mirror.from.y)<2){
+  // The raised-crown notice can otherwise settle on the light source.
+  // Protect the actual incoming shaft, then leave the lit crystal clear.
+  if(!relicDeviceCleared(s,room)){
+   const {origin}=relicCrownPulse(s.clock,mirror),{from}=mirror;
+   zones.push({x:Math.min(from.x,origin.x),y:Math.min(from.y,origin.y),
+    w:Math.abs(from.x-origin.x)+1,h:Math.abs(from.y-origin.y)+1,gap:4});
+  }
+  body(mirror.target,1.1,1.2);
+ }
  zones.push(...sumpNoticeZones(s,p));
  zones.push(...freightNoticeZones(s));
  if(s.scene==='emberway'&&s.root.crossed){

@@ -4,7 +4,11 @@ import {recordingCanvas} from '../tools/worldtree-vigor-fixtures.mjs';
 import {SCENES} from '../worldtree-journey-world.js';
 import {arenaSpace,unobstructedFrame,createRoomCamera,isArena} from '../worldtree-camera.js';
 import {butterBounds} from '../worldtree-actor-density.js';
-import {alertPosition} from '../worldtree-attack-alert.js';
+import {alertPosition,attackAlerts} from '../worldtree-attack-alert.js';
+import {game,progress,nearby} from '../worldtree-journey.js';
+import {noticeZones} from '../worldtree-notice-space.js';
+import {watchLight} from '../worldtree-vault-details.js';
+import {inspectCorners} from '../worldtree-landmark-art.js';
 import {inWarning} from '../worldtree-danger-zones.js';
 import {dangerGround} from '../worldtree-danger-art.js';
 import {fieldRound,crownFlight} from '../worldtree-projectile-art.js';
@@ -95,4 +99,71 @@ test('the widened landscape stage keeps the full actor at every floor edge witho
    }
   }
  }
+});
+test('an attack protects exactly its painted position from notices until cancelled',()=>{
+ const s=game({v:1,scene:'southwall',p:{x:12,y:4},owned:['staff']});
+ const before=progress(s);
+ const foe={e:{phase:'wind',kind:'raccoon',hp:1,since:0,until:.8},where:{x:12,y:5},top:123};
+ const v={offsetX:-195,offsetY:-32,tile:38,tells:[],frame:{viewport:{width:568,height:320},controls:{}}};
+ for(const live of [true,false]){
+  foe.e.phase=live?'wind':'stun';
+  v.tells=[];
+  trace(c=>attackAlerts(c,[foe],s.p,.3,null,false,v));
+  assert.equal(v.tells.length,Number(live));
+  const zones=noticeZones(s,v),pos=alertPosition(foe,s.p,v);
+  assert.equal(zones.length,noticeZones(s).length+Number(live));
+  if(live){
+   const box=v.tells[0];
+   assert.ok(zones.includes(box));
+   for(const [n,val] of [['x',pos.left],['y',pos.top]])assert.ok(Math.abs(box[n]*v.tile+(n==='x'?v.offsetX:v.offsetY)-val)<1e-6);
+  }
+ }
+ assert.deepEqual(progress(s),before);
+});
+
+test('an active sign or resident gets a pair of corners, never a path or an aim assist',()=>{
+ for(const [scene,x,y] of [['cache',19,13],['witch',11,8]]){
+  const s=game({v:1,intro:3,scene,p:{x,y},face:'up',owned:['staff']});
+  const o=nearby(s),before=progress(s);assert.ok(o);
+  const draw=(state,target)=>trace(c=>inspectCorners(c,state,target));
+  assert.equal(draw(s,o).filter(([op])=>op==='stroke').length,4);
+  for(const patch of [{motion:{}},{glide:{}},{dashLeft:1},{aimFace:'up'},{finisher:{}},{melee:{}}])
+   assert.deepEqual(draw({...s,...patch},o),[]);
+  for(const away of [null,{x,y},{...o,x:x+2}])assert.deepEqual(draw(s,away),[]);
+  assert.deepEqual(progress(s),before);
+ }
+});
+
+test('the stitched eye rim does not pulse in or out or resize a watch radius',()=>{
+ const rim=t=>trace(c=>watchLight(c,22,105,1.22*32,t));
+ for(const t of [0,.45,1.2,3.1]){
+  const ops=rim(t);
+  assert.deepEqual(ops.find(([k])=>k==='arc').slice(1,4),[22,105,1.22*32]);
+  assert.ok(ops.some(([k])=>k==='setLineDash'));
+  assert.equal(colors(ops).includes('#ffe59c'),true);
+ }
+});
+
+test('the actual emitter and receiver in the crown lesson stay between thumbs and outside the raising notice',()=>{
+ const room=SCENES['relic-crown-practice'],{from,target}=room.relicDungeon.device;
+ for(const [w,h] of [[480,274],[568,320],[640,360],[844,390],[390,844],[320,568]]){
+  const area=unobstructedFrame(w,h,{
+   pad:{width:144,right:160,top:h-158},thumb:{left:w-172},hud:{right:172,bottom:108},start:{left:w-91,bottom:64}
+  });
+  const camera=createRoomCamera(),{left,tile}=camera.read(room,from,w,h,area,0);
+  const x=(target.x+.5-left)*tile;
+  assert.ok(x+tile*.43<=(w>h?area.controls.thumb.left:w),w+' '+x);
+  const hX=(from.x+.5-left)*tile;
+  assert.ok(hX-tile*.56>=(w>h?area.controls.pad.right:0),w+' '+hX);
+  assert.equal(camera.read(room,target,w,h,area,.1).tile,tile);
+ }
+ const s=game({v:1,intro:3,scene:room.id,p:from,face:'right',expedition:{bloom:true},
+  owned:['staff','bow','sword','rope','shroud','crown'],equipped:'crown',dungeons:{seals:[]}});
+ const covers=(x,y)=>noticeZones(s).some(q=>x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h);
+ assert.ok(s.dungeons);
+ assert.equal(covers(from.x+.5,from.y-2.5),true);
+ assert.equal(covers(target.x+.5,target.y+.5),true);
+ s.dungeons.seals.add('crown-practice');
+ assert.equal(covers(from.x+.5,from.y-2.5),false);
+ assert.equal(covers(target.x+.5,target.y+.5),true);
 });

@@ -291,7 +291,7 @@ export function speechBubbles(element,field,blockers,art){
   if(away){element.style.visibility='hidden';return;}
   const hero=position(s),heroHead=project(hero.x+.5,hero.y-.52);
   const obstacles=[...layout.obstacles,{x:heroHead.x-view.tile*.57,y:heroHead.y,w:view.tile*1.14,h:view.tile*1.4,weight:4}];
-  for(const box of [...endingLandmarks(s),...actionNoticeZones(s)]){
+  for(const box of [...endingLandmarks(s),...actionNoticeZones(s,view)]){
    if(box.ring)continue;
    const top=project(box.x,box.y);
    obstacles.push({x:top.x,y:top.y,w:box.w*view.tile,h:box.h*view.tile,weight:12});

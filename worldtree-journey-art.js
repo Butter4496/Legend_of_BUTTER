@@ -34,7 +34,7 @@ import {archiveFloor,archiveDoor,archiveProp,archiveUnder,archiveActor,archiveEf
 import {expeditionFloor} from './worldtree-expedition-art.js?v=grove367';
 import {roadMarks,leadingRoad,roadPhase} from './worldtree-waymarks.js?v=bounce356';
 import {drawSignpost,destinationMemory} from './worldtree-waymark-art.js?v=vault360';
-import {localBearings,nearbyToolMark,toolRubbing,lampFootsteps} from './worldtree-landmark-art.js?v=gather341';
+import {localBearings,nearbyToolMark,toolRubbing,lampFootsteps,inspectCorners} from './worldtree-landmark-art.js?v=gather341';
 import {lanternLighting,lanternFixtures} from './worldtree-lantern-art.js?v=weave339';
 import {attackAlerts,windingUp} from './worldtree-attack-alert.js?v=alert401';
 import {SLING_POSE_DURATION} from './worldtree-strikes.js?v=gale327';
@@ -682,6 +682,9 @@ export function renderer(canvas,art){
   if(slip)veilUnder(c,slip,p,s.clock-slip.t,quiet);
   const behind=s.veilRush?shadowTarget(s)?.id:!s.melee?.hit&&s.melee?.behind;
   const props=m.props.filter(o=>activeProp(s,o)&&!(s.watch&&o.kind==='coinChest'));
+  const target=art.inspectTarget;
+  if(!options.hidePlayer&&target&&inspect&&!inspect.hidden&&props.some(o=>same(o,target)))
+   inspectCorners(c,s,target,inspect.dataset.direct==='true');
   const stack=props.map(o=>({y:o.y,paint:()=>{object(c,s,art,o,quiet,s.expedition?null:lead,p);restMarker(c,s,o);}}));
   if(s.watch){
    picnic(c,s.p);
@@ -731,7 +734,7 @@ export function renderer(canvas,art){
    }});
   }
   const stone=stonePosition(s);if(stone)stack.push({y:stone.y,paint:()=>stoneArt(c,s,art,stone,quiet)});
-  const foeMarks=[],brace=art.butterLayout.design==='G'&&art.action?braceCel(s):null;
+  const foeMarks=[],tells=[],brace=art.butterLayout.design==='G'&&art.action?braceCel(s):null;
   if(!options.hidePlayer)for(const e of s.events)if(e.type==='chainStep')chainWake(c,e,s.clock-e.t,quiet);
   for(const e of s.foes){
    const where=foePosition(e,s.clock),bound=bindingFor(s,e);
@@ -789,7 +792,7 @@ export function renderer(canvas,art){
   stack.sort((a,b)=>a.y-b.y);for(const actor of stack)actor.paint();
   peekWisp?.();
   if(!options.hidePlayer&&art.conversation)conversationDetail(c,s,art,props,p,quiet);
-  if(s.relicBoss)relicDuelAir(c,s,m.relicDungeon,quiet,art,p,tile);
+  if(s.relicBoss)relicDuelAir(c,s,m.relicDungeon,quiet,art,p,tile,tells);
   // Keep the actionable dash-finish cue above bodies, without an HP display.
   for(const body of foeMarks){
    const {e,where,top}=body;
@@ -802,7 +805,7 @@ export function renderer(canvas,art){
   if(archiveRooms.has(s.scene)||s.scene==='refuge'&&s.events.some(e=>e.type==='shelfUnroll'))archiveEffects(c,s,quiet);
   secretOver(c,s,quiet,art,treasureAt,flight);courtLight(c,s,p,quiet);pharmacyEffects(c,s,art,p,quiet);
   overhangingLeaves(c,art,ground,p);
-  packEffects(c,s,quiet);patrolEffects(c,s,quiet,tile);lineInHand(c,s,p,quiet,art.butterLayout.design,ropePalm);shroudOver(c,s,p,quiet,flight);facetLight(c,s,p,quiet);if(rootScene(s.scene))rootOver(c,s,quiet,p,ropePalm,tile);
+  packEffects(c,s,quiet);patrolEffects(c,s,quiet,tile);lineInHand(c,s,p,quiet,art.butterLayout.design,ropePalm);shroudOver(c,s,p,quiet,flight);facetLight(c,s,p,quiet);if(rootScene(s.scene))rootOver(c,s,quiet,p,ropePalm,tile,tells);
   const gleam=s.gleam??(!s.melee?.hit&&s.melee?.light),aim=s.melee?.face??s.face;
   if(gleam&&!s.motion?.dash&&lightAim(s,gleam,aim))carriedLight(c,p,aim,s.clock-gleam.start,gleam.until-s.clock,quiet,tile);
   const picked=s.events.findLast(e=>e.type==='coin'||e.type==='supplyPickup'||e.type==='weigh');
@@ -859,7 +862,7 @@ export function renderer(canvas,art){
    // Keep it out of the camera calculation and leave its touch target fixed.
    if(foeMarks.some(({e})=>windingUp(e,s.clock))){
     const prompt=inspect&&!inspect.hidden?fieldRect(inspect,canvas.getBoundingClientRect()):null;
-    attackAlerts(c,foeMarks,p,s.clock,art.slingTarget,quiet,{tile,offsetX,offsetY,frame:frameSpace,prompt});
+    attackAlerts(c,foeMarks,p,s.clock,art.slingTarget,quiet,{tile,offsetX,offsetY,frame:frameSpace,prompt,tells});
    }
    acornAir(c,s,p,quiet,foeMarks,art.rallyLook,holdOff,keyed,tile);
   }
@@ -876,7 +879,7 @@ export function renderer(canvas,art){
    c.fillStyle='#51434e';c.fillRect(0,0,canvas.width,canvas.height);c.restore();
   }
   // DOM speech uses this same rounded camera transform, in CSS pixels.
-  draw.view={tile,offsetX,offsetY};return draw.view;
+  draw.view={tile,offsetX,offsetY,tells};return draw.view;
  };
  // Two different sessions can use the same room. A new practice position
  // must already be touchable in its final place on the first frame.

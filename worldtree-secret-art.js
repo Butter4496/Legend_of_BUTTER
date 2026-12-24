@@ -1,3 +1,4 @@
+import {sightEdge} from './worldtree-sight-art.js?v=clear402';
 import {corona} from './worldtree-reward-art.js?v=ink368';
 import {sealResponse,lockClick} from './worldtree-device-art.js?v=ink368';
 import {veilFold} from './worldtree-gear-light.js?v=ink368';
@@ -56,7 +57,10 @@ function eyeLight(c,s,map){
  if(s.upgrades.has('shroud'))return;
  for(const eye of SECRET_EYES){
   const {floor,fan}=sightPaths(map,eye,eyeFacing(s,eye));c.save();c.clip(floor);
-  c.fillStyle='rgba(194,119,111,.21)';c.fill(fan);c.strokeStyle='rgba(139,87,103,.48)';c.lineWidth=1;c.stroke(fan);
+  const [dx,dy]=DIRECTIONS[eyeFacing(s,eye)],[x,y]=xy(eye),length=EYE_SIGHT.reach*T;
+  const light=c.createLinearGradient(x,y,x+dx*length,y+dy*length);
+  light.addColorStop(0,'#ffcf61a3');light.addColorStop(.54,'#fd895674');light.addColorStop(1,'#cd365f59');
+  c.fillStyle=light;c.fill(fan);sightEdge(c,fan);
   c.restore();
  }
 }

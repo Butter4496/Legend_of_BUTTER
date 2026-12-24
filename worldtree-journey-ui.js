@@ -748,6 +748,9 @@ function refresh(frame=1/60){
  const paused=book.open||intro.open||quick.isOpen()||pantry.isOpen()||!ready;
  const fighting=bossWhisperId(s),voice=practiceLinks.lesson?null:whispers(s,paused),spoken=speechLine(text);
  const dialogue=spoken?text:voice?.text??'';
+ // Keep the painted selection and the actual Inspect button on the same
+ // nearby() result. Release it while reading, travelling or in a drill.
+ art.inspectTarget=paused||trial||inspect.hidden||dialogue||s.motion?null:o;
  cast.greeting(s,spoken,!!trial||!!restartPractice);
  // The saved tile is already the refuge while the sprite is in the air.
  const returning=eyeReturnTiming(s);

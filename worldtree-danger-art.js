@@ -149,7 +149,7 @@ function chargingCrest(c,a,attack,ready,fold){
   c.restore();
  }
 }
-export function chargeBud(c,at,left,quiet=false,high=false,b=null,hero=null,tile=T){
+export function chargeBud(c,at,left,quiet=false,high=false,b=null,hero=null,tile=T,tells){
  if(left<0)return;
  const p=groundPixel(at),size=Math.max(1,Math.min(1.66,29/tile));
  const x=p.x,y=p.y-(high?112:90)-(size-1)*8;
@@ -161,6 +161,7 @@ export function chargeBud(c,at,left,quiet=false,high=false,b=null,hero=null,tile
   player.y-47-cy-8*size,cy-player.y-2-16*size)/8):1;
  const paint=(cx,cy,alpha)=>{
   if(alpha<=0)return;
+  if(alpha>.05)tells?.push({x:(cx-20*size)/T,y:(cy-18*size)/T,w:40*size/T,h:28*size/T,gap:3});
   c.save();c.globalAlpha*=alpha;c.translate(cx,cy);c.scale(size,size);
   warning(c,b,high?b?.phase:b?.attack,left,quiet);c.restore();
  };

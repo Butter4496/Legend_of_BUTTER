@@ -1,3 +1,4 @@
+import {apostles,residentId} from './worldtree-apostles.js?v=cast396';
 import {onSlab} from './worldtree-cave.js?v=dungeons293';
 import {returnLineTaut} from './worldtree-mine.js?v=gather341';
 import {THROAT} from './worldtree-roots.js?v=cycles308';
@@ -10,6 +11,31 @@ import {glint,oval,honey,wash,out,unit} from './worldtree-effect-ink.js?v=ink368
 
 const xy=(x,y)=>[(x+.5)*32,(y+.5)*32];
 const warm='#f4d39b',dark='#585b55';
+
+// Echo the Inspect key's dark green on the active neighbour, post or
+// chest. These open corners live below the object and player silhouettes.
+// Never search along a ray or mark a destination or an empty floor tile.
+export function inspectCorners(c,s,o,pressed=false){
+ if(!o||s.motion||s.dashLeft||s.finisher||s.glide||s.melee||s.aimFace)return;
+ const distance=Math.hypot(s.p.x-o.x,s.p.y-o.y);
+ if(!(distance>.5&&distance<=1))return;
+ const [x,y]=xy(o.x,o.y),post=o.kind==='roadSign',person=o.kind==='mistletoe'||!!apostles[residentId(o.kind)];
+ // Keep a post's accents on the boards, above the hair of a reader
+ // standing on the tile below. A chest's hinge is much lower.
+ const lift=post?19+7*(o.arms.length-1):person?22:10;
+ const radius=post?18:person?20:16;
+ c.save();c.translate(x,y+12-lift);
+ for(const side of [-1,1]){
+  c.save();c.scale(side,1);c.translate(radius-(pressed?1.6:0),0);
+  c.beginPath();c.moveTo(-1.5,-7);
+  c.quadraticCurveTo(2,-6,2,-2);c.lineTo(2,2);
+  c.quadraticCurveTo(2,6,-1.5,7);
+  wash(c,null,'#294f47',3.35);
+  wash(c,null,pressed?'#ffcf64':'#fff6cc',1.55);
+  c.restore();
+ }
+ c.restore();
+}
 function ferrule(c,x,y){
  oval(c,x,y,3.3,2.9,'#be9970','#665044',.96);
  oval(c,x-.6,y-.65,1.35,1.1,'#fbe3a4');

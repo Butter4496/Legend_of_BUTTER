@@ -12,7 +12,7 @@ export function facetPoint(p,face){
 function glass(c,x,y,colors,r){
  const [edge,mid,light]=colors;
  c.beginPath();c.moveTo(x-r*.78,y);c.lineTo(x,y-r);c.lineTo(x+r*.78,y);c.lineTo(x,y+r);
- c.closePath();wash(c,mid,edge,1);
+ c.closePath();wash(c,null,'#fff4d8',3.25);wash(c,mid,edge,1.6);
  c.beginPath();c.moveTo(x-r*.55,y);c.lineTo(x,y-r*.75);c.lineTo(x+r*.4,y);c.lineTo(x,y+r*.38);c.closePath();
  wash(c,light);
 }
@@ -53,9 +53,9 @@ export function ribbon(c,x,y,dx,dy,length,colors=honey,quiet=false){
  c.save();c.translate(x,y);c.rotate(Math.atan2(dy,dx));
  const [edge,mid,light]=colors;
  c.globalAlpha*=quiet?.74:.92;
- const width=Math.min(1,length/11)*(quiet?1.72:2.36);
+ const width=Math.min(1,length/11)*(quiet?2.25:2.65);
  c.beginPath();c.moveTo(0,-width);c.quadraticCurveTo(-length*.48,-width*.64,-length,0);
- c.quadraticCurveTo(-length*.48,width*.64,0,width);wash(c,mid,edge,.76);
+ c.quadraticCurveTo(-length*.48,width*.64,0,width);wash(c,mid,edge,1.35);
  c.beginPath();c.moveTo(0,0);c.lineTo(-length*.85,0);wash(c,null,light,1.08);
  c.restore();
 }
@@ -138,7 +138,7 @@ export function devicePulse(c,pulse,quiet){
   const [x,y]=center(pulse.at),[a,b]=center(pulse.origin);
   const dx=x-a,dy=y-b,d=Math.hypot(dx,dy);
   if(d)ribbon(c,x,y-3,dx/d,dy/d,Math.min(34,d),honey,quiet);
-  glass(c,x,y-3,honey,6.7);
+  glass(c,x,y-3,honey,7.45);
  }else if(pulse.arrived){
   const [x,y]=center(pulse.at);
   for(const side of [-1,1])glint(c,x+side*13,y+2,4,honey);
@@ -149,9 +149,9 @@ export function receiverLight(c,from,target,age,quiet){
  const [x,y]=center(from),[a,b]=center(target),u=age/.62;
  c.save();c.globalAlpha*=unit((1-u)*1.8);
  c.beginPath();c.moveTo(x,y);c.lineTo(a,b);
- wash(c,null,honey[0],3.8);wash(c,null,honey[1],2.63);wash(c,null,honey[2],1.2);
+ wash(c,null,'#3a444f',5);wash(c,null,mint[1],3.3);wash(c,null,mint[2],1.65);
  const t=quiet?1:out(u*1.45);
- glint(c,x+(a-x)*t,y+(b-y)*t,5.9,honey);
+ glint(c,x+(a-x)*t,y+(b-y)*t,7.5,mint);
  c.restore();
 }
 export function mirrorBeam(c,ray,time,quiet){
