@@ -30,7 +30,7 @@ export function blockerKey(elements){
  let key='';
  for(const el of elements){
   key+=el.hidden?'0':'1';
-  if(!el.hidden&&(el.id==='inspect'||el.id==='bossStatus'))key+=el.textContent;
+  if(!el.hidden&&(el.id==='inspect'||el.id==='bossStatus'||el.id==='spiritNote'))key+=el.textContent;
   if(el.dataset?.layout)key+=el.dataset.layout;
  }
  return key;

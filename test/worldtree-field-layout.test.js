@@ -14,6 +14,18 @@ test('field text invalidates the cached layout on the frame a prompt appears, ch
  hud.dataset.layout='sword';assert.notEqual(blockerKey(controls),empty);
 });
 
+test('a companion earning and spending a shield leaves room for the simultaneous chest result',()=>{
+ const spirit={id:'spiritNote',hidden:true,textContent:'방패'};
+ const empty=blockerKey([spirit]);
+ spirit.hidden=false;
+ const ready=blockerKey([spirit]);
+ assert.notEqual(ready,empty);
+ spirit.textContent='막았다!';
+ assert.notEqual(blockerKey([spirit]),ready);
+ spirit.hidden=true;
+ assert.equal(blockerKey([spirit]),empty);
+});
+
 test('the first speaker stays attached to the caption when a sign and the HUD occupy the nearby corners',()=>{
  const actor={x:252,top:55,bottom:125,half:27};
  const obstacles=[

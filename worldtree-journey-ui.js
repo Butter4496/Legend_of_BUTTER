@@ -254,13 +254,14 @@ const art=createArtLibrary(new URLSearchParams(location.search).get('butter')??'
 // The optional range overlay belongs to this device, never to a save slot.
 art.attackRanges=false;
 try{art.attackRanges=localStorage.getItem('worldtree-attack-ranges')==='on';}catch{}
-const speech=speechBubbles($('speech'),cv,[...document.querySelectorAll('.hud,.start,.pad,.thumb,#previousGear,#inspect,#bossStatus,#cheerInvite')],art);
+const fieldBlockers=[...document.querySelectorAll('.hud,.start,.pad,.thumb,#previousGear,#inspect,#bossStatus,#cheerInvite,#spiritNote')];
+const speech=speechBubbles($('speech'),cv,fieldBlockers,art);
 const toolNames={staff:'등불',bow:'활',sword:'검',rope:'밧줄',shroud:'수의',crown:'왕관'};
 const hud=document.querySelector('.hud');
 const controlLabels=()=>document.body.dataset.inputDevice==='gamepad'?{Z:'A',X:'X',V:'LT',E:'B'}:document.body.dataset.inputDevice==='keyboard'?null:coarseInput.matches?{Z:'공격',X:toolNames[relicUseTool(s)]??'도구',V:bowMovesSlab(s)?'돌판 밀기':'돌진',E:'조사'}:null;
 const practiceLinks=linkPanel($,rehearse,controlLabels,!!linkTrial(requestedTrial),art);
 practiceLinks.select(trial,campaign);
-const notices=fieldNotices($('fieldNotice'),(canvas,id)=>icon(canvas,art,id),cv,[...document.querySelectorAll('.hud,.start,.pad,.thumb,#previousGear,#inspect,#bossStatus,#cheerInvite')],$('speechLayer'),()=>controlLabels()?.V??'V',controlLabels);
+const notices=fieldNotices($('fieldNotice'),(canvas,id)=>icon(canvas,art,id),cv,fieldBlockers,$('speechLayer'),()=>controlLabels()?.V??'V',controlLabels);
 let requestId=0,failed=false,arrivalTimer,restoreNotebook=false;
 let draw,last=0,saved=-1,savedClock=0,equipment,lastGear,tabIndex=0,ready=false,padIndex=null,padId='',nextPadProbe=0,buttons=[],padFace=null,neutral=true;
 const motionSetting=matchMedia('(prefers-reduced-motion: reduce)');
