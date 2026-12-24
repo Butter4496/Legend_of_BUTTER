@@ -60,6 +60,31 @@ async function stance(browser,device){
   assert.deepEqual(free.center,released.center);
  });
 }
+async function glass(browser){
+ const porch={...glass2,scene:'sunPorch',face:'right',p:{x:13,y:8},checkpoint:{x:4,y:11},court:{...glass2.court,glass:false,carriage:19}};
+ for(const [width,height] of [[480,274],[568,320]]){
+  for(const [save,face,at,flag,label] of [[porch,'up',3300,'glass','안뜰'],[glass2,'right',2850,'procession','옆문']]){
+   await check(browser,'short',save,async({page,tap,read,until})=>{
+    await page.setViewportSize({width,height});
+    await tap(0,'tool');await tap(350,face);
+    const card=page.locator('#fieldNotice');
+    let firstBox;
+    for(const offset of [0,300,500,825,1025]){
+     await until(at+offset);
+     assert.equal((await read()).court[flag],true);
+     assert.ok((await card.innerText()).includes(label));
+     assert.equal(await card.getAttribute('data-fit'),'true',width+' '+flag+' '+offset);
+     const box=await card.boundingBox();
+     assert.ok(box&&box.height<=34&&box.x>150&&box.x+box.width<width-161);
+     if(flag==='glass'){
+      firstBox??=box;
+      assert.deepEqual(box,firstBox,'pane result jumped while the camera settled');
+     }
+    }
+   });
+  }
+ }
+}
 async function dash(browser,device){
  await check(browser,device,ifrit,async({page,tap,until})=>{
   const start=await action(page,device,'dash');
@@ -115,6 +140,8 @@ async function rotate(browser){
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined});
  try{
+  await glass(browser);
+  console.log('Both window results stay legible through the return pan OK');
   await rotate(browser);
   console.log('Compact arena health, food and touch targets after rotation OK');
   for(const device of ['short','phone','keyboard']){

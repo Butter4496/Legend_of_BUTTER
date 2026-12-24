@@ -1,7 +1,20 @@
 import {roadVergeAt} from './worldtree-passages.js?v=lane336';
 import {butterBounds} from './worldtree-actor-density.js?v=focus187';
+import {WINDOWS} from './worldtree-crown.js?v=dungeons293';
+import {CROWN_TRIAL} from './worldtree-secret-fields.js?v=secrets313';
+import {spans} from './worldtree-relic-trials.js?v=flow331';
 
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+// The garden and the alcove can send light further than a normal dash.
+// Reserve room to follow a real reflection without telegraphing a solution.
+const glassReach={
+ palaceGarden:Math.abs(WINDOWS.palaceGarden.socket.x-WINDOWS.palaceGarden.inlay.x),
+ secretCrown:Math.max(...CROWN_TRIAL.sockets.map(p=>Math.abs(p.x-CROWN_TRIAL.inlay.x)))
+};
+function roomSpan(room){
+ if(room?.trial==='rope')return spans[0];
+ return room?.lanes?.[0]??room?.passage??(room?.trial?null:room?.device);
+}
 // Four original pixels per 60 Hz frame, with sixteen pixels per map tile.
 // Ordinary walking follows immediately; a discontinuous target has a speed cap.
 export const CAMERA_SPEED=15;
@@ -70,6 +83,24 @@ export function reflectedLight(s){
  }
  return lights;
 }
+// A reflection can settle behind a thumb or push the receipt out of
+// its gap during the return pan. Hold only the pane that actually lit,
+// while standing on the inlay and reading that same result.
+export function createLightFrame(){
+ let held=null;
+ return (s,p)=>{
+  const lights=reflectedLight(s);
+  const inlay=s.scene==='secretCrown'?CROWN_TRIAL.inlay:WINDOWS[s.scene]?.inlay;
+  if(!inlay||p.x!==inlay.x||p.y!==inlay.y||s.clock>=s.messageUntil||lights.some(r=>r.turned)){
+   held=null;return lights;
+  }
+  if(held&&(held.state!==s||held.scene!==s.scene||held.notice!==s.notice))held=null;
+  const hit=lights.find(q=>s.scene==='sunPorch'||q.y===inlay.y&&q.x!==inlay.x);
+  if(hit&&!held)held={state:s,scene:s.scene,notice:s.notice,hit};
+  if(held&&!lights.includes(held.hit))lights.push(held.hit);
+  return lights;
+ };
+}
 export function frameLight(lights,x,y,vw,vh){
  let dx=0,dy=0;
  for(const q of lights){
@@ -87,6 +118,7 @@ export function createRoomCamera(){
  let key='',bounds,scale,prior=null,driftX=0,driftY=0;
  return {read(map,p,w,h,space,dt,lights=null){
   const width=Math.max(1,space.right-space.left),height=Math.max(1,space.bottom-space.top);
+  const room=map.relicDungeon;
   const next=map.id+','+w+','+h+','+width+','+height;
   if(key!==next){
    key=next;bounds=cameraBounds(map);scale=explorationScale(w,h);prior=null;driftX=driftY=0;
@@ -101,12 +133,17 @@ export function createRoomCamera(){
    const fit=Math.min(scale,(space.right-space.left)/(bounds.right-bounds.left),(space.bottom-space.top)/(bounds.bottom-bounds.top));
    const small=bounds.right-bounds.left<=15&&bounds.bottom-bounds.top<=10.5&&fit>=scale*.75;
    if(small||isArena(map))scale=fit;
-   // In the shortest practice rooms both ends of a four-step device need
-   // to fit between thumbs. Establish the scale once, before any input.
-   const lesson=map.relicDungeon?.device;
-   if(map.relicDungeon?.part==='practice'&&space.controls.pad?.width&&w>h*1.25&&
-      lesson&&lesson.from.y===lesson.target.y&&Math.abs(lesson.target.x-lesson.from.x)===4)
-    scale=Math.min(scale,Math.max(scale*.68,width/5.55));
+   // Size for the longest device in this room once, including repeat
+   // crossings after the tutorial. Never zoom on input or a change of seal.
+   if(space.controls.pad?.width){
+    const span=roomSpan(room),end=span&&(span.target??span.hook);
+    const length=span&&span.from.y===end.y?Math.abs(end.x-span.from.x):0;
+    const reach=glassReach[map.id];
+    if(length>4||w>h*1.25&&(reach||length>=3)){
+     const fit=width/(reach?reach+1.9:length+(length>4?1.95:1.55));
+     scale=Math.min(scale,Math.max(scale*(reach||length>4 ? .55 : .68),fit));
+    }
+   }
    roadMargins(map,bounds,width/scale,height/scale);
   }
   const vw=width/scale,vh=height/scale;
@@ -114,7 +151,6 @@ export function createRoomCamera(){
   // A narrow portrait shot can crop the landing even on the launch tile.
   // Slide the fixed-scale window along this gap, never ahead of ordinary
   // walking. The offset fades over the two tiles behind each bank.
-  const room=map.relicDungeon;
   if(room?.passage&&vw<12){
    // Both the first landing and the threshold should fit a portrait view.
    const reach=clamp(1-Math.max(0,Math.abs(p.x-12)-.5)/2,0,1)*clamp((p.y-8)/2,0,1);
@@ -122,10 +158,11 @@ export function createRoomCamera(){
   }
   // Frame the physical span at rest, independent of the held tool or seal.
   // In particular the crown receiver used to sit behind the sling button.
-  const lesson=room?.part==='practice'?room.device:null;
-  const lane=room?.lanes?.[0]??(room?.passage?.tool==='bow'?room.passage:null)??lesson??(room?.device?.tool==='bow'?room.device:null);
-  if(lane&&vw>=5.4&&vw<10&&lane.from.y===lane.target.y){
-   const a=Math.min(lane.from.x,lane.target.x),b=Math.max(lane.from.x,lane.target.x);
+  const lane=room?.trial==='rope'&&p.y<8?spans[2]:roomSpan(room);
+  const end=lane&&(lane.target??lane.hook);
+  const span=lane&&lane.from.y===end.y?Math.abs(lane.from.x-end.x):0;
+  if(span&&vw>=Math.max(4.35,span+1.35)&&vw<Math.max(10,2*span+1.4)){
+   const a=Math.min(lane.from.x,end.x),b=Math.max(lane.from.x,end.x);
    const weight=clamp(1-Math.max(Math.abs(p.y-lane.from.y),a-p.x,p.x-b,0)/2,0,1);
    x+=(clamp(x,b+1.2-vw,a-.2)-x)*weight;
   }

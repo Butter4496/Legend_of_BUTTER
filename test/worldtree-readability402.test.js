@@ -7,6 +7,8 @@ import {butterBounds} from '../worldtree-actor-density.js';
 import {alertPosition,attackAlerts} from '../worldtree-attack-alert.js';
 import {game,progress,nearby} from '../worldtree-journey.js';
 import {noticeZones} from '../worldtree-notice-space.js';
+import {spans} from '../worldtree-relic-trials.js';
+import {WINDOWS} from '../worldtree-crown.js';
 import {watchLight} from '../worldtree-vault-details.js';
 import {sightStitches} from '../worldtree-sight-art.js';
 import {secretOver} from '../worldtree-secret-art.js';
@@ -162,6 +164,46 @@ test('the preview has no fill and the closed eye belongs only to protected footi
    assert.equal(closed(patch),false);
  }
  assert.deepEqual(progress(s),before);
+});
+
+test('repeat lamps, jumps and both horizontal rope crossings show both ends before input',()=>{
+ const sizes=[[480,274],[568,320],[640,360],[667,375],[720,360],[740,360],[844,390],[915,412],
+  [960,420],[1024,602],[1280,720],[320,568],[360,730],[390,844],[430,932]];
+ for(const [w,h] of sizes){
+  const pad=w<700?153:171,thumb=w-(w<700?165:176);
+  const space=unobstructedFrame(w,h,{pad:{right:pad,width:144,top:h-166},thumb:{left:thumb},
+   hud:{right:165,bottom:104},start:{left:w-86,bottom:60}});
+  for(const [id,map] of Object.entries(SCENES)){
+   const r=map.relicDungeon;
+   if(!r)continue;
+   for(const lane of r.trial==='rope'?spans:[r.lanes?.[0]??r.passage??r.device]){
+    if(!lane)continue;
+    const p=lane.from,end=lane.target??lane.hook;
+    if(p.y!==end.y||Math.abs(p.x-end.x)<3)continue;
+    const camera=createRoomCamera(),view=camera.read(map,p,w,h,space,0);
+    for(const [q,radius] of [[p,.60],[end,.52]]){
+     const x=(q.x+.5-view.left)*view.tile;
+     assert.ok(x-radius*view.tile>=(w>h?pad:0)&&x+radius*view.tile<=(w>h?thumb:w),[w,id,x]);
+    }
+    assert.equal(camera.read(map,end,w,h,space,.1).tile,view.tile);
+   }
+  }
+ }
+});
+
+test('ending a reflection keeps only the filled windows clear of their result',()=>{
+ for(const [scene,{inlay,socket}] of Object.entries(WINDOWS)){
+  const s=game({v:1,intro:3,scene,p:inlay,owned:['staff','bow','sword','rope','shroud','crown'],
+   equipped:'crown',court:{inside:true,glass:true,east:true,north:true,carriage:20}});
+  assert.equal(s.scene,scene);
+  const before=progress(s);
+  assert.ok(!s.focus&&!s.ray&&!s.leafRay);
+  const z=noticeZones(s);
+  const point=(x,y)=>z.some(q=>x>q.x&&x<q.x+q.w&&y>q.y&&y<q.y+q.h);
+  assert.ok(point(socket.x+.5,socket.y+.4));
+  if(scene==='palaceGarden')assert.ok(point(20.5,8));
+  assert.deepEqual(progress(s),before);
+ }
 });
 
 test('the actual emitter and receiver in the crown lesson stay between thumbs and outside the raising notice',()=>{

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createRoomCamera,unobstructedFrame,reflectedLight} from '../worldtree-camera.js';
+import {createRoomCamera,unobstructedFrame,createLightFrame,reflectedLight} from '../worldtree-camera.js';
 import {SCENES} from '../worldtree-journey-world.js';
 import {butterBounds} from '../worldtree-actor-density.js';
 import {WINDOWS} from '../worldtree-crown.js';
@@ -46,8 +46,29 @@ test('only a real outgoing ray or a just-lit pane can influence the view',()=>{
  s.scene='heartwell';s.clock=3;assert.equal(reflectedLight(s),null);
 });
 
+test('a filled side pane remains in frame for its receipt only',()=>{
+ const {inlay,socket}=WINDOWS.palaceGarden;
+ for(const end of ['walking','another notice','timeout','load','new ray']){
+  const read=createLightFrame();
+  const s={scene:'palaceGarden',events:[],clock:1,messageUntil:4,notice:1};
+  assert.deepEqual(read(s,inlay),[]);
+  s.events.push({type:'leafGlow',at:socket,t:1});
+  assert.deepEqual(read(s,inlay),[socket]);
+  s.events=[];s.clock=2;
+  assert.deepEqual(read(s,inlay),[socket]);
+  if(end==='walking')assert.deepEqual(read(s,{...inlay,x:inlay.x+.02}),[]);
+  if(end==='another notice')s.notice++;
+  if(end==='timeout')s.clock=4;
+  if(end==='load')assert.deepEqual(read({...s},inlay),[]);
+  if(end==='new ray'){
+   s.ray={x:18,y:10,turned:true};
+   assert.deepEqual(read(s,inlay),[s.ray]);s.ray=null;
+  }
+  assert.deepEqual(read(s,inlay),[]);
+ }
+});
 test('the rim follows both branches and holds the lit receiver without zooming or cropping Butter',()=>{
- for(const [w,h] of [[390,844],[360,800],[844,390],[952,652]]){
+ for(const [w,h] of [[390,844],[360,800],[480,274],[568,320],[667,375],[844,390],[952,652]]){
   const landscape=w>h;
   const area=unobstructedFrame(w,h,w===952?{}:{
    pad:{width:150,right:158,top:h-162},thumb:{left:w-162},hud:{bottom:landscape?105:118},start:{left:w-86,bottom:62}
@@ -72,6 +93,11 @@ test('the rim follows both branches and holds the lit receiver without zooming o
    assert.deepEqual(read(null,0),last);
    const gx=(goal.x+.5-last.left)*last.tile,gy=(goal.y+.5-last.top)*last.tile;
    assert.ok(gx>14&&gx<w-14&&gy>39&&gy<h-16,[scene,w,h,gx,gy]);
+   if(landscape&&area.controls.pad){
+    assert.ok(gx-last.tile*.65>=area.controls.pad.right&&gx+last.tile*.65<=area.controls.thumb.left,[scene,w,gx,last.tile]);
+    assert.ok((b.left-last.left)*last.tile>=area.controls.pad.right-1e-8);
+    assert.ok((b.right-last.left)*last.tile<=area.controls.thumb.left+1e-8);
+   }
    for(let i=0;i<180;i++)last=read();
    assert.ok(Math.abs(last.left-start.left)+Math.abs(last.top-start.top)<1e-8);
   }

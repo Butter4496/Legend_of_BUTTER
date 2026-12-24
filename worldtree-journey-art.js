@@ -44,7 +44,7 @@ import {returnedHit} from './worldtree-link-response.js?v=synergy392';
 import {bossOpening} from './worldtree-boss-cycle-art.js?v=break398';
 import {bossImpact,bossPoint} from './worldtree-boss-impact-art.js?v=weave339';
 import {bossCameraKick,bossContact} from './worldtree-boss-feedback.js?v=weave339';
-import {isArena,arenaSpace,createRoomCamera,unobstructedFrame,reflectedLight} from './worldtree-camera.js?v=lane336';
+import {isArena,arenaSpace,createRoomCamera,unobstructedFrame,createLightFrame} from './worldtree-camera.js?v=lane336';
 import {warmWrap} from './worldtree-pantry-art.js?v=crag76';
 import {tiedBarrier,crossingFloor,wrappedCandy,tumblePose,splinters,sinkPose,splash,wallBurst} from './worldtree-rebound-art.js?v=bloom337';
 import {WINDOWS} from './worldtree-crown.js?v=dungeons293';
@@ -180,6 +180,11 @@ function backdrop(map,art,alive){
 // Centring a road can expose the strip beyond a cached outdoor room.
 // Surface and trail maps already extend their own scenery and paths.
 function fieldBeyond(c,map,left,top,width,height,art){
+ // The split light can carry the right edge past the garden's cached
+ // painting. Continue the same grass at the same world coordinates.
+ if(map.id==='palaceGarden')return outsideRoom(c,map,left,top,width,height,({x,y,w,h})=>{
+  materialFill(c,art,'grass',x,y,w,h);
+ });
  if(!map.exits.some(e=>e.road))return;
  const id=map.id,yard=yardScene(id),pass=id==='highpass',river=riverScene(id);
  if(id==='lake'||id==='falls')lakeBeyond(c,left,top,width,height);
@@ -490,7 +495,7 @@ export function renderer(canvas,art){
  const roomBackground=roomBackdrop();
  const c=canvas.getContext('2d',{alpha:false}),cache=new Map(),motionPreference=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'),lighting=lanternLighting();
  let cacheBytes=0,currentMap,ground,viewClock=0,routeState,routeRevision=-1,phase,lead,frameSize='',frameSpace;
- const camera=createRoomCamera(),coarse=globalThis.matchMedia?.('(any-pointer:coarse)');
+ const camera=createRoomCamera(),readLight=createLightFrame(),coarse=globalThis.matchMedia?.('(any-pointer:coarse)');
  // Keep a single native-resolution view of the *static* floor, sharing
  // the existing room budget. Start on the second frame of a room.
  let still,lastView,paintedView,strip,walk;
@@ -586,7 +591,7 @@ export function renderer(canvas,art){
    frameSize=size;
   }
   const frameDt=clamp(s.clock-viewClock,0,.1);viewClock=s.clock;
-  const light=options.view?null:reflectedLight(s);
+  const light=options.view?null:readLight(s,p);
   const view=options.view??camera.read(m,p,w,h,frameSpace,frameDt,light);
   const {tile,left,top}=course&&!options.view?practiceView(view,lesson,p,frameSpace):view;
   const viewW=w/tile,viewH=h/tile,window=WINDOWS[s.scene];

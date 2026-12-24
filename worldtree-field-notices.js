@@ -18,6 +18,17 @@ const shelfArrivals=new Map([
  ['젖은 책들이 떠오른다. 위층 책장과 높이가 맞아 간다.',{high:true,body:'서가가 위층 높이에 맞춰 멎었다.'}],
  ['쇠줄이 풀리며 서가가 아래층으로 내려간다.',{high:false,body:'서가가 아래층 발판에 닿아 멎었다.'}]
 ]);
+// On short touch layouts a three-line result can occupy the entire
+// light shaft. Keep its outcome, without changing dialogue or saved text.
+const smallGlassResults=new Map([
+ ['창에 잎맥이 떠올랐다. 위쪽 빗장이 들리고 안뜰의 물받이에 볕이 흐른다.','안뜰 문이 열렸다.'],
+ ['동쪽 씨앗에 볕이 찼다. 남은 한 줄기가 잎 창으로 올라간다.','빛이 갈라졌다.'],
+ ['동쪽 씨앗에 볕이 찼다. 갈라진 다른 빛은 작은 잎 창 옆으로 지나갔다.','씨앗만 빛났다.'],
+ ['작은 잎과 큰 씨앗이 함께 빛난다. 담장 너머에서 교단 옆문의 빗장이 풀렸다.','교단 옆문 열림'],
+ ['동쪽 보석에 빛이 찼다. 겹유리에서 갈라진 볕을 북쪽 보석의 홈에 맞춰 보자.','동쪽 보석 점등'],
+ ['보석에 빛이 고였다. 다른 보석의 바닥 홈을 살펴보자.','보석이 빛났다.'],
+ ['세 보석이 모두 빛난다. 북쪽 문이 열렸다.','북쪽 문이 열렸다.']
+]);
 const shortNotes=new Map([
  ['고리가 비껴갔다. 발판이 둑에 닿을 때만 고리에 빛이 돈다.','고리를 놓쳤다.'],
  ['돌추의 북쪽 면을 기둥이 막는다. 옆면에는 설 자리가 남아 있다.','북쪽은 기둥에 막혔다. 옆면에서 돌추를 밀자.'],
@@ -138,6 +149,8 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
   if(event&&event!==seenGift){seenGift=event;gift={id:event.id,at:event.t,scene:s.scene,notice:s.notice,read:0,last:null};}
   if(gift&&(gift.scene!==s.scene||gift.notice!==s.notice||s.equipped!==gift.id||s.clock-gift.at>=(gift.read<1.4?7:4.2)))gift=null;
   let note=record.scene===s.scene&&!record.outdated?fieldNotice(text,s):null;
+  if(compactFeedback?.matches&&note?.kind==='observation'&&smallGlassResults.has(note.body))
+   note={...note,pane:true,body:smallGlassResults.get(note.body)};
   const stance=stanceNotes.get(text);
   if(stance&&(s.equipped!==stance[0]||!s[stance[1]]))note=null;
   if(!note&&!text.trim())note=crownPulseNote(s);
@@ -186,7 +199,7 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
   const signature=JSON.stringify(note);
   if(signature!==last){
    if(field)element.dataset.fit='false';
-   last=signature;dirty=true;previous=null;element.dataset.kind=note.kind;element.dataset.icon=note.icon??'';
+   last=signature;dirty=true;previous=null;element.dataset.kind=note.kind;element.dataset.pane=String(!!note.pane);element.dataset.icon=note.icon??'';
    title.textContent=note.title??'';title.hidden=!note.title;body.textContent=note.body;
    key.textContent=note.key??'';key.hidden=!note.key;detail.textContent=note.detail??'';detail.hidden=!note.detail;
    if(pickups){
@@ -224,6 +237,9 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
    const hud=pickups&&!pickups.hidden&&blockers.find(el=>el.classList.contains('hud'));
    const hp=hud&&rect(hud);
    const anchor=hp?.h?{x:hp.x+Math.min(78,hp.w/2),y:hp.y+hp.h+40}:{x:(left+right)/2,y:bottom};
+   // Leave room for both ends of the short return pan after the
+   // upper window lights, so the caption needn't hop over Butter.
+   if(element.dataset.pane==='true'&&s.scene==='sunPorch')anchor.y=area.height*.44;
    layout={maximum,ideal,bounds,controls,anchor,sizes:new Map()};
    if(resetWidth){previous=null;resetWidth=false;}dirty=false;
   }

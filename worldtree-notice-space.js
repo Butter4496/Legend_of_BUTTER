@@ -10,7 +10,7 @@ import {pressPosition,PRESS_IMPACT_RADIUS} from './worldtree-archive.js?v=dungeo
 import {archiveBody} from './worldtree-archive-body.js?v=dungeons293';
 import {pulsePoint} from './worldtree-patrol.js?v=volley252';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
-import {reflectionNoticeZones} from './worldtree-reflection-view.js?v=weave339';
+import {reflectionLandmarks,reflectionNoticeZones} from './worldtree-reflection-view.js?v=weave339';
 import {sumpNoticeZones} from './worldtree-sump-view.js?v=cycles308';
 import {RETURN_RING,VENTS,ventStage} from './worldtree-roots.js?v=cycles308';
 import {freightNoticeZones} from './worldtree-freight-status.js?v=gather341';
@@ -209,7 +209,16 @@ export function actionNoticeZones(s,view){
  // Use the bounds stamped by this frame, including the side transfer
  // when Butter overlaps a warning. Never keep a cancelled tell alive.
  if(view?.tells)zones.push(...view.tells);
- zones.push(...reflectionNoticeZones(s,p));
+ const reflect=reflectionNoticeZones(s,p);
+ zones.push(...reflect);
+ // The crown drops on success. Keep the newly filled pane clear for the
+ // whole result, after the flash and the moving beam have both ended.
+ if(!reflect.length&&(s.scene==='sunPorch'&&s.court?.glass||s.scene==='palaceGarden'&&(s.court?.east||s.court?.north))){
+  for(const b of reflectionLandmarks(s,p)){
+   if(b.id==='socket'||b.id==='seed'&&s.court.east||b.id==='leaf'&&s.court.north)
+    zones.push({x:b.left,y:b.top,w:b.right-b.left,h:b.bottom-b.top,gap:5});
+  }
+ }
  const room=SCENES[s.scene].relicDungeon;
  const mirror=room?.part==='practice'?room.device:s.expedition&&room?.passage;
  if(mirror?.tool==='crown'&&Math.hypot(p.x-mirror.from.x,p.y-mirror.from.y)<2){
