@@ -793,6 +793,11 @@ main:has(#linkDrill:not([hidden])[data-evade=now]) :is(#thumbDodge,#dodge) {
  #fieldNotice[data-kind=observation]:not([data-pane=true]){
   padding:4px 6px;font-size:14px;line-height:1.25;word-break:normal;text-wrap:pretty;
  }
+ /* Fit the full health reward above the path when the warden falls. */
+ #fieldNotice[data-kind=result][data-icon=""]:not([data-pickup=true]){
+  padding:4px 7px;font-size:14px;line-height:1.22;border-radius:12px;
+ }
+ #fieldNotice[data-kind=result][data-icon=""] strong{font-size:14px;line-height:1.2;margin-bottom:2px}
 }
 
 /* The final gesture shares the speaker's card only when the two panels

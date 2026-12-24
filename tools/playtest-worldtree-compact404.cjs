@@ -166,6 +166,25 @@ async function notch(browser){
   assert.deepEqual((await read()).water,before.water);
  });
 }
+async function reward(browser){
+ // Two shroud ambushes at the dam. The reward used to be invisible
+ // for the first 1.2s after the second hit in a short landscape window.
+ const {ward2}=require('./worldtree-offline/scenes.json');
+ await check(browser,'short',{...ward2,spirit:'gabia'},async({page,tap,until,read})=>{
+  await page.setViewportSize({width:480,height:274});
+  await tap(0,'up',350);await tap(450,'tool');
+  await tap(3640,'right');await tap(3860,'up');await tap(4010,'attack',1300);
+  await tap(5410,'down');await tap(5560,'tool');
+  await tap(8540,'right');await tap(8760,'up');await tap(8910,'attack',1510);
+  assert.equal((await read()).hp,10);
+  for(const time of [10420,11800]){
+   await until(time);
+   const text=await card(page);
+   assert.match(text,/최대 체력 \+1/);
+   assert.match(text,/물문은 아직 잠겨 있다/);
+  }
+ });
+}
 async function wheel(browser){
  const water={...glass2,scene:'rootCellar',p:{x:12,y:9},checkpoint:{x:12,y:13},
   equipped:'staff',previous:'crown',face:'up',seen:[...glass2.seen,'nave','rootCellar'],
@@ -187,10 +206,11 @@ async function wheel(browser){
  try{
   await companion(browser);
   await status(browser);
+  await reward(browser);
   await wheel(browser);
   await notch(browser);
   await homecoming(browser);
   for(const id of glass2.owned)await treasure(browser,id);
-  console.log('Companion selection, boss health, watergate, stone clue, homecoming and six treasure cards passed on short touch screens.');
+  console.log('Companion selection, boss health, dam reward, watergate, stone clue, homecoming and six treasure cards passed on short touch screens.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
