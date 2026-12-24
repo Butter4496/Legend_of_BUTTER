@@ -198,7 +198,7 @@ function bellHead(c,weight,quiet){
  pen.path('M0 6 L3 10 L0 12 L-3 10 Z','#ffefe0');
  c.restore();
 }
-export function relicDuelGround(c,s,map,quiet,art){
+export function relicDuelGround(c,s,map,quiet,art,hero=s.p,tile=T){
  const room=map.relicDungeon;
  if(room.part!=='boss')return;
  const b=s.relicBoss??{
@@ -233,7 +233,7 @@ export function relicDuelGround(c,s,map,quiet,art){
  c.save();c.beginPath();
  for(const [yy,row] of map.tiles.entries())for(const [xx,tile] of row.entries())if(tile==='.')c.rect(xx*T,yy*T,T,T);
  c.clip();
- dangerGround(c,relicDanger(b,s.clock,at),quiet);
+ dangerGround(c,relicDanger(b,s.clock,at),quiet,tile,b.hp?hero:null);
  if(b.hp&&b.phase==='wind')for(const shot of b.plan?.shots??[])
   shotCharge(c,shot,shot.vx,shot.vy,b.until-s.clock,shot.gold);
  if(b.followShot){
@@ -282,5 +282,5 @@ export function relicDuelAir(c,s,room,quiet,art,hero=s.p,tile=32){
 
  }
  // A travelling shot must remain visible through the release and reward.
- for(const shot of b.shots)relicProjectile(c,shot,b.id);
+ for(const shot of b.shots)relicProjectile(c,shot,b.id,tile);
 }

@@ -24,6 +24,17 @@ export function unobstructedFrame(w,h,{hud,start,pad,thumb,boss,inspect}={}){
  if(touch&&w>h*1.25)return {...measured,left:pad.right+12,right:Math.min(start?.left??w,thumb?.left??w)-12,top:24,bottom:h-14,header:hud};
  return {...measured,left:12,right:w-12,top:Math.max(hud?.bottom??0,start?.bottom??0)+12,bottom:touch?pad.top-12:h-30};
 }
+// The whole arena has to stay in view, including the northernmost head.
+// Reclaim the empty strips either side of the fight once, at room entry.
+// Never chase a particular attack or move a control under a held thumb.
+export function arenaSpace(space){
+ const {controls:{pad,thumb,hud,start},viewport:{width:w,height:h}}=space;
+ if(!pad?.width||!thumb||w<=h*1.25||w<480)return space;
+ const left=Math.max(pad.right,hud?.right??0)+4;
+ const right=Math.min(thumb.left,start?.left??w)-4;
+ if(right<=left)return space;
+ return {...space,left,right,top:Math.max(14,start?.top??0),bottom:h-8};
+}
 function axis(target,min,max,span){
  return max-min<=span?(min+max-span)/2:clamp(target-span/2,min,max-span);
 }

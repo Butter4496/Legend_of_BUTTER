@@ -1,15 +1,16 @@
 import {duelApostle} from './worldtree-apostles.js?v=cast396';
-import {exposedArcs} from './worldtree-danger-zones.js?v=ink368';
+import {exposedArcs,inWarning} from './worldtree-danger-zones.js?v=ink368';
 import {unit,flick,oval,wash,rose,honey,mint} from './worldtree-effect-ink.js?v=ink368';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
 const T=32,tau=Math.PI*2;
-const edge='#562740',tip='#fff0be';
+const edge='#50233a',tip='#fff4cf';
+const weight=tile=>Math.max(.88,Math.min(2.05,30/tile));
 const heat=left=>unit(1-left/.81);
-function rim(c,active){
- wash(c,null,edge,active?3.1:2.95);
- wash(c,null,active?'#ffb154':'#ff9293',active?1.62:1.25);
+function rim(c,active,pen){
+ wash(c,null,edge,pen*(active?3.75:3.4));
+ wash(c,null,active?'#ffe278':'#ff796e',pen*(active?2.15:1.8));
 }
-function discs(c,items,active,quiet){
+function discs(c,items,active,quiet,pen){
  if(!items.length)return;
  const arcs=items.map((_,i)=>exposedArcs(items,i));
  c.beginPath();
@@ -17,7 +18,7 @@ function discs(c,items,active,quiet){
   const {x,y}=groundPixel(at),r=radius*T;
   c.moveTo(x+r,y);c.arc(x,y,r,0,tau);
  }
- wash(c,active?'#ff782a61':'#8d154d70');
+ wash(c,active?'#ff812c83':'#a40f487e');
  if(!active){
   // One continuous pattern across the union. Low contrast against the
   // ground, but still identifiable in a desaturated or red-lit arena.
@@ -27,10 +28,11 @@ function discs(c,items,active,quiet){
    const {x,y}=groundPixel(at),r=radius*T;
    x0=Math.min(x0,x-r);y0=Math.min(y0,y-r);x1=Math.max(x1,x+r);y1=Math.max(y1,y+r);
   }
-  for(let x=Math.floor((x0+y0)/11)*11;x<x1+y1;x+=11){
+  const spacing=9+3*pen;
+  for(let x=Math.floor((x0+y0)/spacing)*spacing;x<x1+y1;x+=spacing){
    c.moveTo(x-y0,y0);c.lineTo(x-y1,y1);
   }
-  wash(c,null,'#ffddb835',1.85);c.restore();
+  wash(c,null,'#ffd7ae59',1.75*pen);c.restore();
  }
  // The dark, thin outer lip stays fixed. The pale inlay closes along it as
  // the release approaches, independent of decorative motion preferences.
@@ -41,7 +43,7 @@ function discs(c,items,active,quiet){
    c.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);c.arc(x,y,r,a,b);
   }
  }
- rim(c,active);
+ rim(c,active,pen);
  for(const [i,item] of items.entries()){
   const {x,y}=groundPixel(item.at),r=item.radius*T;
   const u=active?1:heat(item.left),gap=active?.025:.035+(1-u)*.80;
@@ -51,38 +53,56 @@ function discs(c,items,active,quiet){
    const count=Math.max(1,Math.round((b-a)*2/Math.PI)),step=(b-a)/count;
    for(let n=0;n<count;n++){
     const p=a+(n+.5)*step,dx=Math.cos(p),dy=Math.sin(p),v=(1-gap)*step/2;
-    c.beginPath();c.arc(x,y,r-2.25,p-v,p+v);
-    wash(c,null,active?'#fff4ad':tip,active?1.5:1+u*.72);
-    if(step*r>11){
-     const d=r-2.2,length=active?6:quiet?5:3.8+u*4;
-     flick(c,x+dx*d,y+dy*d,-dx*length,-dy*length,2.45,active||u>.74?tip:'#ffac90',edge,.88);
+    const d=Math.max(.1,r-2.35*pen);
+    c.beginPath();c.arc(x,y,d,p-v,p+v);
+    wash(c,null,active?'#fff4ad':tip,pen*(active?1.6:1+u*.72));
+    if(step*r>10*pen){
+     const length=Math.min(d*.58,(active?6:quiet?5:3.8+u*4)*pen);
+     flick(c,x+dx*d,y+dy*d,-dx*length,-dy*length,2.45*pen,active||u>.74?tip:'#ffb398',edge,.88*pen);
     }
    }
   }
  }
 }
-function lane(c,{at,to,radius,active,left}){
+function lane(c,{at,to,radius,active,left},pen){
  const {x,y}=groundPixel(at),dx=to.x-at.x,dy=to.y-at.y,l=Math.hypot(dx,dy)*T,r=radius*T;
  c.save();c.translate(x,y);c.rotate(Math.atan2(dy,dx));
  c.beginPath();c.arc(0,0,r,Math.PI/2,Math.PI*1.5);
  c.arc(l,0,r,-Math.PI/2,Math.PI/2);c.closePath();
- wash(c,active?'#ff7b354b':'#931b514d');rim(c,active);
+ wash(c,active?'#ff7b356f':'#a40f487e');rim(c,active,pen);
  const fraction=active?1:.16+.84*heat(left);
  for(const side of [-1,1]){
-  c.beginPath();c.moveTo(0,side*(r-2));c.lineTo(l*fraction,side*(r-2));wash(c,null,tip,1.55);
-  flick(c,l*fraction,side*(r-2),-5,-side*5,2.1,tip,edge,.8);
+  const y=side*(r-2.4*pen);
+  c.beginPath();c.moveTo(0,y);c.lineTo(l*fraction,y);wash(c,null,tip,1.55*pen);
+  flick(c,l*fraction,y,-5*pen,-side*5*pen,2.1*pen,tip,edge,.8*pen);
  }
  c.restore();
 }
-export function dangerGround(c,zones,quiet=false){
- if(!zones.length)return;
+// Leave the raised sprite untouched. The open centre follows Butter's feet,
+// with inward teeth only while those feet are inside a painted warning.
+function footing(c,hero,zones,pen){
+ const {x,y}=groundPixel(hero),inside=inWarning(hero,zones);
+ const rx=11+pen*1.5,ry=4+pen;
+ c.beginPath();c.ellipse(x,y,rx,ry,0,0,tau);
+ wash(c,null,'#42233cce',pen*3.25);
+ wash(c,null,inside?'#ff6a58':'#fff7d0',pen*1.65);
+ if(inside)for(const side of [-1,1]){
+  const a=x+side*rx,b=a+side*6*pen;
+  c.beginPath();c.moveTo(a,y);c.lineTo(b,y-3.4*pen);c.lineTo(b,y+3.4*pen);c.closePath();
+  wash(c,tip,edge,1.1*pen);
+ }
+}
+export function dangerGround(c,zones,quiet=false,tile=T,hero=null){
+ if(!zones.length&&!hero)return;
+ const pen=weight(tile);
  c.save();
  const active=[],pending=[];
  for(const z of zones){
-  if(z.to)lane(c,z);
+  if(z.to)lane(c,z,pen);
   else (z.active?active:pending).push(z);
  }
- discs(c,pending,false,quiet);discs(c,active,true,quiet);
+ discs(c,pending,false,quiet,pen);discs(c,active,true,quiet,pen);
+ if(hero)footing(c,hero,zones,pen);
  c.restore();
 }
 // A coral bud closing over the caster's shoulder signals a boss attack even
@@ -131,7 +151,7 @@ function chargingCrest(c,a,attack,ready,fold){
 }
 export function chargeBud(c,at,left,quiet=false,high=false,b=null,hero=null,tile=T){
  if(left<0)return;
- const p=groundPixel(at),size=Math.max(1,Math.min(1.25,24/tile));
+ const p=groundPixel(at),size=Math.max(1,Math.min(1.66,29/tile));
  const x=p.x,y=p.y-(high?112:90)-(size-1)*8;
  const player=hero&&groundPixel(hero);
  // Two steps behind the caster, the warning and Butter's face line up.
@@ -160,21 +180,23 @@ function warning(c,b,attack,left,quiet){
   // A cut stone echoes the facet on Butter's crown. Keep the point and
   // the dot distinct from the four-point star of a successful opening.
   c.beginPath();c.moveTo(0,-16);c.lineTo(8,-7);c.lineTo(0,2);
-  c.lineTo(-8,-7);c.closePath();wash(c,ready?honey[2]:'#ffcc4c',edge,1.52);
+  c.lineTo(-8,-7);c.closePath();wash(c,null,tip,3.35);wash(c,ready?honey[2]:'#ffcc4c',edge,1.52);
   c.beginPath();c.moveTo(0,-15);c.lineTo(6.8,-7);c.lineTo(0,1);
   c.closePath();wash(c,ready?'#ffd664':'#e68332');
   c.beginPath();c.moveTo(0,-12);c.lineTo(3.6,-7);c.lineTo(0,-2);c.lineTo(-3.6,-7);
   c.closePath();wash(c,ready?honey[0]:honey[2]);
  }else{
-  c.beginPath();c.moveTo(0,2);c.bezierCurveTo(-4,1,-10,-12,0,-14);
-  c.bezierCurveTo(10,-12,4,1,0,2);wash(c,ready?tip:'#de4557',edge,1.2);
-  c.beginPath();c.moveTo(0,-.8);c.quadraticCurveTo(-4,-10,0,-11);
-  c.quadraticCurveTo(4,-10,0,-.8);wash(c,ready?'#b82349':tip);
+  c.beginPath();c.moveTo(-2.1,0);c.lineTo(-4,-10);
+  c.bezierCurveTo(-4.9,-16.4,4.9,-16.4,4,-10);c.lineTo(2.1,0);
+  c.quadraticCurveTo(0,1.2,-2.1,0);c.closePath();
+  wash(c,null,tip,3.6);wash(c,ready?'#ff6950':'#eb3541',edge,1.5);
+  c.beginPath();c.moveTo(-1.65,-11);c.lineTo(-1.2,-7);wash(c,null,tip,1.25);
  }
- oval(c,0,5,2.45,2.45,tip,edge,1);
+ oval(c,0,5,2.65,2.65,edge,tip,3);
+ oval(c,0,5,2.65,2.65,attack==='gold'||attack==='aim'?'#ffc646':'#ff5746',edge,1.4);
 }
 // A short taper leaves the actual emitter at the shot angle. No long sight
-// lines. The star on a returnable shot and the hooked tail on a return are
+// lines. The facet on a returnable shot and the forked tail on a return are
 // also legible without relying on the palette.
 export function shotCharge(c,from,vx,vy,left,gold=false){
  if(left<0||left>.63||!(vx||vy))return;

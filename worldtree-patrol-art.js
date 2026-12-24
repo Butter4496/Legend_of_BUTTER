@@ -1,5 +1,6 @@
 import {facetPoint} from './worldtree-crown-fx.js?v=ink368';
-import {parry,flick,mint,honey,steel,glint,settle,oval as pill} from './worldtree-effect-ink.js?v=ink368';
+import {fieldRound} from './worldtree-projectile-art.js?v=clear402';
+import {parry,flick,mint,rose,steel,glint,settle} from './worldtree-effect-ink.js?v=ink368';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {MONSTER_SCALE} from './worldtree-monster-style.js?v=actors183';
 import {sentryArmoured} from './worldtree-sentry.js?v=foundry68';
@@ -62,23 +63,19 @@ export function patrolBody(c,s,art,e,quiet){
  if(e.sentry&&e.hp)sentryPlates(c,frame.x+size/2,frame.y+size/2,sentryArmoured(e),u,quiet);
  c.restore();return top+recoil.y;
 }
-export function patrolEffects(c,s,quiet){
+export function patrolEffects(c,s,quiet,tile=32){
  // Only rounds that have actually fired and contact particles belong here.
  for(const shot of s.pulses??[]){
   if(!shot.fired)continue;
-  const u=clamp((s.clock-shot.start)/shot.duration),tone=shot.returned?honey:mint;
+  const u=clamp((s.clock-shot.start)/shot.duration);
   // A reflected round starts on the same facet that just flashed. It travels
   // to the original firing cell even when the drone has since moved away.
   const gun=shot.returned?null:muzzle(shot.base,shot.face,shot.barrel,shot.start,quiet);
   const [x,y]=shot.returned?facetPoint(shot.from,shot.face):[gun.x,gun.y];
   const to=shot.returned?droneImpactPoint(shot.to,s.clock,quiet):groundPixel(shot.to);
-  const dx=to.x-x,dy=to.y-y,len=Math.hypot(dx,dy);
+  const dx=to.x-x,dy=to.y-y;
   const px=x+dx*u,py=y+dy*u-(quiet?0:3*Math.sin(u*Math.PI));
-  const trail=Math.min(u,(quiet?6:13)/(len||1));
-  c.save();
-  if(len*trail>2)flick(c,px,py,-dx*trail,-dy*trail,1.65,tone[1],tone[0],.78);
-  pill(c,px,py,3.6,2.65,tone[1],tone[0],.87,Math.atan2(dy,dx));
-  pill(c,px,py-.38,1.65,1.35,tone[2]);c.restore();
+  fieldRound(c,px,py,dx,dy,u,shot.returned,quiet,tile);
  }
  for(const e of s.events){
   const age=s.clock-e.t;
@@ -90,11 +87,11 @@ export function patrolEffects(c,s,quiet){
    if(e.returned&&!e.cover){
     if(!s.events.some(v=>(v.type==='foeHit'||v.type==='foeDown')&&v.cause==='crown'&&v.t===e.t)){
      const p=droneImpactPoint(e.at,e.t,quiet);
-     glint(c,p.x,p.y,4*(1-u),honey,.18);
+     glint(c,p.x,p.y,4*(1-u),mint,.18);
     }
    }else if(!e.deflected){
     const p=groundPixel(e.at);
-    settle(c,p.x,p.y,u,quiet,8,e.cover?steel:mint);
+    settle(c,p.x,p.y,u,quiet,8,e.cover?steel:rose);
    }
   }else if((e.type==='guardBlock'||e.type==='guardBreak')&&age<.27){
    const guard=s.foes.find(f=>f.id===e.id),[dx,dy]=DIRECTIONS[guard?.face??'down'];

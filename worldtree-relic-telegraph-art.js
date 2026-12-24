@@ -2,7 +2,8 @@
 const jewel={down:[39,40],left:[53,41],right:[107,41],up:[118,40]};
 const palms={down:[64,83],left:[36,83],right:[92,83],up:[91,94]};
 const gloves={down:[64,94],left:[61,94],right:[67,94],up:[91,94]};
-import {unit,out,settle,glint,mint,wash,flick} from './worldtree-effect-ink.js?v=ink368';
+import {crownFlight,flightTail,shotSize} from './worldtree-projectile-art.js?v=clear402';
+import {unit,out,settle,glint,wash,flick} from './worldtree-effect-ink.js?v=ink368';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
 import {relicHazardRadius,GROUND_PAD} from './worldtree-relic-attack-plan.js?v=weave339';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
@@ -139,22 +140,23 @@ export function relicChargeAir(c,s,b,quiet){
   for(const side of [-1,1])ember(c,x+side*15,y+6,2+u,.5);
  }
 }
-export function relicProjectile(c,pulse,id){
+export function relicProjectile(c,pulse,id,tile=T){
  const {x,y}=groundPixel(pulse),angle=Math.atan2(pulse.vy,pulse.vx),gold=pulse.gold||pulse.turned;
- const colors=pulse.turned?mint:gold?RELIC_FX_COLORS.crown:id==='crown'?['#854966','#ed96bf','#ffe0e1']:RELIC_FX_COLORS[id];
  c.save();c.translate(x,y-19);c.rotate(angle);
- flick(c,-3,0,-14,0,2.6,colors[1],ink,.88);
+ if(gold){crownFlight(c,pulse.turned,tile);c.restore();return;}
+ const colors=id==='crown'?['#854966','#ed96bf','#ffe0e1']:RELIC_FX_COLORS[id];
+ const scale=shotSize(tile);c.scale(scale,scale);
+ flightTail(c,false);
  if(id==='bow'){
   const bolt=[[-9,0],[-2,-3],[1,1],[8,-2]];
-  stroke(c,bolt,ink,3.3);stroke(c,bolt,colors[2],1.65);
+  stroke(c,bolt,cream,6.2);stroke(c,bolt,ink,4.3);stroke(c,bolt,colors[2],2.15);
  }else if(id==='rope'){
   for(const dx of [-5,1,7]){
    c.beginPath();c.ellipse(dx,0,3.9,2.7,dx===1?-.48:.2,0,tau);
-   wash(c,null,ink,2.7);wash(c,null,colors[2],1.22);
+   wash(c,null,cream,4.5);wash(c,null,ink,3.2);wash(c,null,colors[2],1.45);
   }
  }else{
-  star(c,0,0,gold?8:6,colors[1]);star(c,0,0,gold?4:3,colors[2],null);
-  if(pulse.turned)for(const sign of [-1,1])flick(c,-6,0,-5,sign*5,1.15,colors[2],colors[0],.8);
+  star(c,0,0,9,cream,cream);star(c,0,0,7.7,colors[1]);star(c,0,0,4,colors[2],null);
  }
  c.restore();
 }

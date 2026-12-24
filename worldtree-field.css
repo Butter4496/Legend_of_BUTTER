@@ -796,3 +796,35 @@ main:has(#linkDrill:not([hidden])[data-evade=now]) :is(#thumbDodge,#dodge) {
 #inspect[data-ring=lit]:not([data-direct=true]){background:#fff0ae;border-color:#91532d}
 #inspect[data-ring=lit] kbd{background:#80502f;color:#fff7cd}
 #thumbUse[data-ring=lit]{background:#ffefad;box-shadow:inset 0 0 0 3px #f7c569,0 2px #4a314556}
+
+/* Keep the wallet, health and their current values separate. The existing
+   meter supplies the number, including on hurt, healing and slot changes. */
+.hud .condition #hp::before {
+ content:attr(aria-valuenow);order:1;flex:none;min-width:1.25em;
+ text-align:center;font:14px/1 pop,sans-serif;color:#843944;
+}
+.hud .condition #hp .meter {order:2}
+.hud .condition #hp {gap:3px}
+.hud .condition:has(#hp:is([aria-valuenow="1"],[aria-valuenow="2"])) {
+ background:linear-gradient(#fff0d7,#ffd8bd);border-color:#a63646;
+ box-shadow:inset 0 0 0 2px #ef806c,0 2px 0 #48283b66;
+}
+.hud .condition #hp:is([aria-valuenow="1"],[aria-valuenow="2"])::before {color:#a02333}
+.hud #hp .meter {background-color:#573746;border-color:#713243}
+.hud #hp #hpFill {background:linear-gradient(#ffc0a0,#fb7764 35%,#e84b57 95%)}
+
+/* Compact landscape fights. Keep all five action buttons full size and
+   all four movement targets at least 44px, including in the book trials. */
+@media(any-pointer:coarse) and (min-width:480px) and (max-width:700px) and (min-aspect-ratio:5/4) {
+ main[data-arena=true] {
+  --left:max(9px,env(safe-area-inset-left));--right:max(9px,env(safe-area-inset-right));
+ }
+ main[data-arena=true] .touch .pad {grid-template:repeat(3,44px)/repeat(3,44px)}
+ main[data-arena=true] .touch .pad::after {left:43px;top:43px}
+ main[data-arena=true] .hud,main[data-arena=true] .hud:has(#snack:not([hidden])) {
+  gap:4px;grid-template-columns:repeat(3,44px);width:140px;
+ }
+ main[data-arena=true] .hud .condition {padding-inline:5px;gap:4px}
+ main[data-arena=true] .hud :is(#snack,#lanternToggle) {width:44px}
+ main[data-arena=true] .hud button#swap {width:92px}
+}

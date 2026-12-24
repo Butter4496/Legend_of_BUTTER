@@ -109,6 +109,16 @@ export function alertPosition({where,e,top},hero,{tile,offsetX,offsetY,frame,pro
    if(ear)return ear;
   }
  }
+ // If Butter is directly above a grounded foe, the normal brow position
+ // belongs to her silhouette. Tuck the warning down at the foe's cheek.
+ // A tiny point on its inner edge associates the warning with this foe.
+ if(!drone&&feet>hy+tile*.65&&feet-hy<tile*2&&Math.abs(x-hx)<tile*.8){
+  const cy=Math.max(feet-19*scale,hy+high+6);
+  if(cy<feet-5*scale)for(const sign of [side,-side]){
+   const cheek=place(x+sign*(Math.max(27,18*scale)+wide),cy);
+   if(cheek)return {...cheek,cheek:sign};
+  }
+ }
  for(const lift of [3,16,32]){
   // At the top of a four-tile approach the head can be cropped. Stay
   // beside its visible body, clearing the wider hero only in close melee.
@@ -140,7 +150,16 @@ export function attackAlerts(c,foes,hero,time,target,quiet,view){
   c.save();
   c.translate((pos.cx-offsetX)*32/tile,(pos.cy-offsetY)*32/tile);
   c.scale(pos.size*32/tile,pos.size*32/tile);
-  attackMark(c,e===target,staffCounterCue(e,time),time-e.since,quiet);
+  const cut=e===target,rush=staffCounterCue(e,time);
+  if(pos.cheek){
+   const lip=cut?(rush?20:16):rush?12:7;
+   c.save();c.scale(pos.cheek,1);
+   c.beginPath();c.moveTo(-lip,4);c.quadraticCurveTo(-lip-6,4,-lip-11,2);
+   c.quadraticCurveTo(-lip-8,7,-lip+1,10);c.closePath();
+   wash(c,null,paper,2.9);wash(c,cut?'#ffb538':'#fa5947',ink,1.3);
+   c.restore();
+  }
+  attackMark(c,cut,rush,time-e.since,quiet);
   c.restore();
  }
 }

@@ -44,7 +44,7 @@ import {returnedHit} from './worldtree-link-response.js?v=synergy392';
 import {bossOpening} from './worldtree-boss-cycle-art.js?v=break398';
 import {bossImpact,bossPoint} from './worldtree-boss-impact-art.js?v=weave339';
 import {bossCameraKick,bossContact} from './worldtree-boss-feedback.js?v=weave339';
-import {isArena,createRoomCamera,unobstructedFrame,reflectedLight} from './worldtree-camera.js?v=lane336';
+import {isArena,arenaSpace,createRoomCamera,unobstructedFrame,reflectedLight} from './worldtree-camera.js?v=lane336';
 import {warmWrap} from './worldtree-pantry-art.js?v=crag76';
 import {tiedBarrier,crossingFloor,wrappedCandy,tumblePose,splinters,sinkPose,splash,wallBurst} from './worldtree-rebound-art.js?v=bloom337';
 import {WINDOWS} from './worldtree-crown.js?v=dungeons293';
@@ -580,6 +580,7 @@ export function renderer(canvas,art){
     if(height>0){hud.top=start.top;hud.bottom=start.top+height;}
    }
    frameSpace=unobstructedFrame(w,h,{hud,start,pad:rect('.pad'),thumb:rect('.thumb')});
+   if(touch&&isArena(m))frameSpace=arenaSpace(frameSpace);
    if(lesson)frameSpace.score=rect('#linkDrill');
    if(touch)frameSpace.swap=rect('#previousGear');
    frameSize=size;
@@ -660,10 +661,10 @@ export function renderer(canvas,art){
   }
   if(options.exit?.road)vergeJoin(c,options.exit,p,left,top,viewW,viewH,art);
   fruitStand(c,s,art,m,scenery,quiet);
-  const peekWisp=relicUnder(c,s,m,quiet,art,p);
+  const peekWisp=relicUnder(c,s,m,quiet,art,options.hidePlayer&&isArena(m)?null:p,tile);
   if(m.returnMark)craft(c,art,'trackInlay',(m.returnMark.x+.5)*T,(m.returnMark.y+.73)*T,.92);
   for(const e of m.exits){if(e.trail==='oreChute')continue;const locked=exitLocked(s,e);if(!relicDoor(c,m,e,locked,art)&&!secretDoor(c,s,e,locked,art,treasureAt)&&!sentryDoor(c,s,e,locked)&&!netiDoor(c,s,e,locked,quiet)&&!archiveDoor(c,s,e,locked,quiet,art)&&!passDoor(c,s,art,e,locked)&&!pharmacyDoor(c,s,art,e,locked)&&!yardDoor(c,s,e,locked)&&!cavernDoor(c,s,art,e,locked)&&!foundryDoor(c,s,art,e,locked)&&!trailDoor(c,s,art,e,locked)&&!villageDoor(c,s,art,e)&&!rootDoor(c,s,art,e,locked)&&!courtDoor(c,s,art,e,locked)&&!shroudDoor(c,s,art,e,locked)&&!witchDoor(c,s,art,e,locked)&&!riverDoor(c,s,art,e,locked,quiet))threshold(c,m,e,locked);}
-  passUnder(c,s,art,quiet);yardUnder(c,s,quiet);cavernUnder(c,s,art,quiet);trailUnder(c,s,art);witchUnder(c,s,art,quiet);riverUnder(c,s,art,quiet);shroudUnder(c,s,art);courtUnder(c,s);rootUnder(c,s,quiet);
+  passUnder(c,s,art,quiet);yardUnder(c,s,quiet);cavernUnder(c,s,art,quiet);trailUnder(c,s,art);witchUnder(c,s,art,quiet);riverUnder(c,s,art,quiet);shroudUnder(c,s,art);courtUnder(c,s);rootUnder(c,s,quiet,options.hidePlayer?null:p,tile);
   if(archiveRooms.has(s.scene))archiveUnder(c,s,quiet,m);
   mineUnderlay(c,s,art,quiet);sentryUnder(c,s);
   crossingFloor(c,s);secretUnder(c,s,m,quiet);mechanism(c,s,m,art);localBearings(c,s,quiet);
@@ -801,7 +802,7 @@ export function renderer(canvas,art){
   if(archiveRooms.has(s.scene)||s.scene==='refuge'&&s.events.some(e=>e.type==='shelfUnroll'))archiveEffects(c,s,quiet);
   secretOver(c,s,quiet,art,treasureAt,flight);courtLight(c,s,p,quiet);pharmacyEffects(c,s,art,p,quiet);
   overhangingLeaves(c,art,ground,p);
-  packEffects(c,s,quiet);patrolEffects(c,s,quiet);lineInHand(c,s,p,quiet,art.butterLayout.design,ropePalm);shroudOver(c,s,p,quiet,flight);facetLight(c,s,p,quiet);if(rootScene(s.scene))rootOver(c,s,quiet,p,ropePalm,tile);
+  packEffects(c,s,quiet);patrolEffects(c,s,quiet,tile);lineInHand(c,s,p,quiet,art.butterLayout.design,ropePalm);shroudOver(c,s,p,quiet,flight);facetLight(c,s,p,quiet);if(rootScene(s.scene))rootOver(c,s,quiet,p,ropePalm,tile);
   const gleam=s.gleam??(!s.melee?.hit&&s.melee?.light),aim=s.melee?.face??s.face;
   if(gleam&&!s.motion?.dash&&lightAim(s,gleam,aim))carriedLight(c,p,aim,s.clock-gleam.start,gleam.until-s.clock,quiet,tile);
   const picked=s.events.findLast(e=>e.type==='coin'||e.type==='supplyPickup'||e.type==='weigh');

@@ -12,6 +12,7 @@ import {movingSpan} from './worldtree-witch-art.js?v=bounce356';
 import {DECKS} from './worldtree-witch.js?v=gather341';
 import {SUMP,THROAT,VENTS,ventStage,rootGap,RETURN_RING,retreatOpening,emberContact} from './worldtree-roots.js?v=cycles308';
 import {SCENES} from './worldtree-journey-world.js?v=gather341';
+import {crownFlight} from './worldtree-projectile-art.js?v=clear402';
 import {dangerGround,shotFoot,shotCharge,chargeBud} from './worldtree-danger-art.js?v=ink368';
 import {glint,wash,settle,mint,honey,rose,steel,flick} from './worldtree-effect-ink.js?v=ink368';
 import {urosPosition,coverBetween,SEED_RADIUS,ARROW_RADIUS,WAVE_PAD} from './worldtree-uros.js?v=gather341';
@@ -413,7 +414,7 @@ function waveFront(c,wave,map){
  }
  c.restore();
 }
-function aiming(c,s,quiet){
+function aiming(c,s,quiet,hero,tile){
  const b=s.uros;if(!b?.hp)return;
  const at=urosPosition(s),left=b.until-s.clock;
  if(b.phase==='aim'&&b.aim)shotCharge(c,at,b.aim.x-at.x,b.aim.y-at.y,left,true);
@@ -421,7 +422,7 @@ function aiming(c,s,quiet){
  for(const m of b.marks)if(!m.fell&&m.fire-s.clock<=.81)
   pending.push({at:m,radius:SEED_RADIUS,left:m.fire-s.clock});
  if(b.phase==='forkAir'&&b.pin)pending.push({at:b.pin.at,radius:FORK_RADIUS,left});
- dangerGround(c,pending,quiet);
+ dangerGround(c,pending,quiet,tile,hero);
  for(const shot of b.shots)shotFoot(c,shot,ARROW_RADIUS);
  for(const m of b.marks){
   const [x,y]=feet(m),left=m.fire-s.clock;
@@ -447,7 +448,7 @@ function aiming(c,s,quiet){
   }
  }
 }
-export function rootUnder(c,s,quiet=false){
+export function rootUnder(c,s,quiet=false,hero=s.p,tile=T){
  if(s.scene==='rootCellar')sumpFlow(c,s);
  else if(s.scene==='rootLift')movingSpan(c,s,DECKS.rootspan,quiet);
  else if(s.scene==='emberway'){
@@ -462,7 +463,7 @@ export function rootUnder(c,s,quiet=false){
    }
   }
  }
- else if(s.scene==='heartwell'){aiming(c,s,quiet);forkUnder(c,s,SCENES.heartwell,quiet);}
+ else if(s.scene==='heartwell'){aiming(c,s,quiet,hero,tile);forkUnder(c,s,SCENES.heartwell,quiet);}
 }
 export function rootProp(c,s,art,o,x,y){
  if(o.kind==='retreatRing'){
@@ -566,13 +567,11 @@ export function rootOver(c,s,quiet=false,hero=s.p,palm,tile=T){
   if(until!=null)chargeBud(c,urosPosition(s),until-s.clock,quiet,true,b,hero,tile);
  }
  if(b)for(const shot of b.shots){
-  const [x,y]=feet(shot),a=Math.atan2(shot.vy,shot.vx),colors=shot.turned?mint:honey;
+  const [x,y]=feet(shot),a=Math.atan2(shot.vy,shot.vx);
   const d=Math.hypot(shot.x-shot.origin.x,shot.y-shot.origin.y),u=cap01(d/(shot.span||1)),hand=33*bossScale('uros');
   const lift=shot.turned?30+u*(hand-30):hand-u*(hand-(s.focus?30:10));
   c.save();c.translate(x,y-lift);c.rotate(a);
-  flick(c,-2,0,-15,0,2.3,colors[1],colors[0],.83);
-  if(shot.turned)for(const side of [-1,1])flick(c,-5,0,-7,side*5,1.5,mint[2],mint[0],.85);
-  glint(c,0,0,8,colors);c.restore();
+  crownFlight(c,shot.turned,tile);c.restore();
  }
  forkBursts(c,s,quiet,hero,palm);
  const bursts={urosStagger:mint,urosCrack:rose,urosDown:honey,urosThorn:rose,arrowBark:steel,

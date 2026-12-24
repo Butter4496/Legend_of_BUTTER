@@ -359,7 +359,7 @@ function hallMechanism(c,s,room,quiet){
   pass.path('M'+(x-8)+' '+y+'l-27 -13v26Z',s.worn?'#b9f0c6':'#f18d8c');c.restore();
  }
 }
-export function relicUnder(c,s,map,quiet,art,hero=s.p){
+export function relicUnder(c,s,map,quiet,art,hero=s.p,tile=T){
  const room=map.relicDungeon;if(!room)return;
  const color=RELIC_DUNGEONS[room.id].color,dev=activeDevice(s,room);
  if(room.part==='entry'||room.part==='guard')wardLights(c,s,map,quiet);
@@ -413,7 +413,7 @@ export function relicUnder(c,s,map,quiet,art,hero=s.p){
   device(c,dev.target,dev.tool,lit);
   return;
  }
- relicDuelGround(c,s,map,quiet,art);
+ relicDuelGround(c,s,map,quiet,art,hero,tile);
 }
 function opalParasol(c,x,feet,open,wind){
  // Opal runs this trial through a jewel-lit parasol mechanism.

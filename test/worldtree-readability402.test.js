@@ -1,0 +1,98 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {recordingCanvas} from '../tools/worldtree-vigor-fixtures.mjs';
+import {SCENES} from '../worldtree-journey-world.js';
+import {arenaSpace,unobstructedFrame,createRoomCamera,isArena} from '../worldtree-camera.js';
+import {butterBounds} from '../worldtree-actor-density.js';
+import {alertPosition} from '../worldtree-attack-alert.js';
+import {inWarning} from '../worldtree-danger-zones.js';
+import {dangerGround} from '../worldtree-danger-art.js';
+import {fieldRound,crownFlight} from '../worldtree-projectile-art.js';
+import {relicProjectile} from '../worldtree-relic-telegraph-art.js';
+
+function trace(draw){
+ const {context,calls}=recordingCanvas();
+ draw(context);
+ assert.equal(context.globalAlpha,1);
+ assert.equal(calls.filter(([k])=>k==='save').length,calls.filter(([k])=>k==='restore').length);
+ assert.ok(calls.flat().every(v=>typeof v!=='number'||Number.isFinite(v)));
+ return calls;
+}
+const shape=calls=>calls.filter(([k])=>['lineTo','moveTo','ellipse'].includes(k));
+const colors=calls=>calls.filter(([k])=>k==='set').map(([,name,value])=>value);
+
+test('a single field cue stays beside the cheek when Butter overlaps the brow',()=>{
+ for(const tile of [32,568/15,50,64]){
+  const frame={viewport:{width:680,height:480},controls:{}};
+  const where={x:5,y:5},hero={x:5,y:4};
+  const body={where,e:{kind:'raccoon'},top:(where.y-.52)*32};
+  const view={tile,frame,offsetX:0,offsetY:0};
+  const pos=alertPosition(body,hero,view);
+  assert.equal(pos.cheek,1);
+  assert.ok(pos.top>(hero.y+.88)*tile+3);
+  assert.ok(pos.cy<(where.y+.88)*tile);
+  assert.ok(pos.cx-(where.x+.5)*tile<tile*1.7);
+  assert.equal(alertPosition(body,hero,view,[pos]).cheek,-1);
+  assert.equal(alertPosition(body,hero,{...view,prompt:pos}).cheek,-1);
+ }
+});
+
+test('discs and diagonal lanes only change the foot marker at the painted footprint',()=>{
+ const q={at:{x:2,y:2},radius:1,left:.4};
+ const l={at:{x:4,y:4},to:{x:7,y:8},radius:.5,left:0,active:true};
+ const zones=[q,l];
+ for(const [x,y,inside] of [[2,2,true],[2,3,true],[2,3.01,false],[3.6,3.69,false],[3.7,3.7,true],
+  [5.5,6,true],[5.88,5.71,true],[5.91,5.69,false],[7,8.49,true],[7,8.51,false]]){
+  const p={x,y};
+  assert.equal(inWarning(p,zones),inside);
+  for(const quiet of [false,true]){
+   const calls=trace(c=>dangerGround(c,zones,quiet,14,p));
+   assert.equal(colors(calls).includes('#ff6a58'),inside);
+   assert.ok(calls.some(([op,a,b])=>op==='ellipse'&&a===(x+.5)*32&&b===(y+.88)*32));
+  }
+ }
+ assert.ok(inWarning(q.at,[{...q,to:q.at}]));
+ assert.ok(!inWarning(q.at,[]));
+ assert.deepEqual(trace(c=>dangerGround(c,[],false,16,null)),[]);
+});
+
+test('return and incoming shots differ in silhouette at every zoom, including quiet mode',()=>{
+ for(const tile of [10,16,32,64])for(const quiet of [false,true]){
+  const field=back=>trace(c=>fieldRound(c,37,18,-18,-65,.72,back,quiet,tile));
+  const diamond=back=>trace(c=>crownFlight(c,back,tile));
+  assert.notDeepEqual(shape(field(false)),shape(field(true)));
+  assert.notDeepEqual(shape(diamond(false)),shape(diamond(true)));
+  const pulse={x:5,y:7,vx:-7,vy:4,gold:true};
+  for(const turned of [false,true]){
+   const shot={...pulse,turned},before=structuredClone(shot);
+   const crown=trace(c=>relicProjectile(c,shot,'crown',tile));
+   assert.deepEqual(shape(crown),shape(diamond(turned)));
+   assert.deepEqual(shot,before);
+  }
+  const heads=['bow','rope','crown'].map(id=>JSON.stringify(shape(trace(c=>relicProjectile(c,{...pulse,gold:false},id,tile)))));
+  assert.equal(new Set(heads).size,3);
+ }
+});
+
+test('the widened landscape stage keeps the full actor at every floor edge without following attacks',()=>{
+ for(const [w,h] of [[480,274],[568,320],[667,375],[844,390],[915,412],[390,844],[320,568]]){
+  const compact=w<=700&&w>h,margin=compact?9:16;
+  const initial=unobstructedFrame(w,h,{
+   pad:{width:compact?132:144,right:margin+(compact?132:144),top:h-158},
+   thumb:{left:w-margin-156},hud:{right:margin+(compact?140:156),bottom:112},
+   start:{left:w-margin-76,top:16,bottom:64}
+  });
+  const area=arenaSpace(initial);
+  if(w<h)assert.equal(area,initial);
+  if(w===568)assert.equal(area.right-area.left,246);
+  for(const room of Object.values(SCENES).filter(isArena)){
+   const cam=createRoomCamera(),first=cam.read(room,{x:12,y:13},w,h,area,0);
+   for(const [y,row] of room.tiles.entries())for(let x=0;x<row.length;x++)if(row[x]==='.'){
+    const p={x,y},b=butterBounds(p),v=cam.read(room,p,w,h,area,.1);
+    for(const k of ['left','top','tile'])assert.ok(Math.abs(v[k]-first[k])<1e-8,room.id+' '+k+' '+w);
+    assert.ok((b.left-v.left)*v.tile>=area.left&&(b.right-v.left)*v.tile<=area.right);
+    assert.ok((b.top-v.top)*v.tile>=area.top&&(b.bottom-v.top)*v.tile<=area.bottom);
+   }
+  }
+ }
+});

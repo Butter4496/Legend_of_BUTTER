@@ -1,6 +1,7 @@
 // Read only the plan committed by the caster or the live collision objects.
 // Coordinates stay in tiles until the ground painter and notice layout use them.
 import {relicHazardRadius,GROUND_PAD} from './worldtree-relic-attack-plan.js?v=weave339';
+import {nearestPoint} from './worldtree-contact-geometry.js?v=encounters301';
 const lead=.81;
 export function relicDanger(b,clock,position=b.p){
  const zones=[];
@@ -35,6 +36,15 @@ export function relicDanger(b,clock,position=b.p){
 export function warningBox({at,to=at,radius}){
  return {x:Math.min(at.x,to.x)+.5-radius,y:Math.min(at.y,to.y)+.88-radius,
   w:Math.abs(at.x-to.x)+radius*2,h:Math.abs(at.y-to.y)+radius*2,gap:5};
+}
+
+// Use the union of the drawn discs and capsules, including the rounded
+// ends of a short or diagonal charge. Damage and invulnerability stay separate.
+export function inWarning(p,zones){
+ return zones.some(({at,to,radius})=>{
+  const near=to?nearestPoint(at,to,p):at;
+  return (near.x-p.x)**2+(near.y-p.y)**2<=radius*radius;
+ });
 }
 
 // A wide cleave is six overlapping hit circles. Trim every covered interval
