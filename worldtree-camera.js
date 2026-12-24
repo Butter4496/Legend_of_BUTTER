@@ -42,7 +42,16 @@ export function unobstructedFrame(w,h,{hud,start,pad,thumb,boss,inspect}={}){
 // Never chase a particular attack or move a control under a held thumb.
 export function arenaSpace(space){
  const {controls:{pad,thumb,hud,start},viewport:{width:w,height:h}}=space;
- if(!pad?.width||!thumb||w<=h*1.25||w<480)return space;
+ if(!pad?.width||!thumb)return space;
+ if(w<480&&h<=420&&w<=h*1.5){
+  // Near-square touch windows can have virtually no space between the
+  // default top and bottom rows. Use the measured compact controls.
+  const top=Math.max(hud?.bottom??0,start?.bottom??0)+8;
+  const bottom=Math.min(pad.top,thumb.top??h)-4;
+  if(bottom>top&&(w<=h*1.25||bottom-top>space.right-space.left))
+   return {...space,left:12,right:w-12,top,bottom};
+ }
+ if(w<=h*1.25||w<480)return space;
  const left=Math.max(pad.right,hud?.right??0)+4;
  const right=Math.min(thumb.left,start?.left??w)-4;
  if(right<=left)return space;

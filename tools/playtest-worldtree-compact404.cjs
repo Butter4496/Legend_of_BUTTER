@@ -86,11 +86,19 @@ async function status(browser){
   relicBossHp:5,relicBossState:{...ifrit.relicBossState,id:'bow',hp:5},
   dungeons:{...first.dungeons,keys:['bow'],master:['bow'],earned:['bow']}};
  await check(browser,'short',neti,async({page})=>{
-  for(const [width,height] of [[480,274],[460,260],[490,280],[568,320],[640,300],[390,844]]){
+  for(const [width,height] of [[480,274],[460,260],[490,280],[568,320],[640,300],[360,304],[390,320],[412,350],[390,844]]){
    await resize(page,width,height);
    const box=async selector=>page.locator(selector).boundingBox();
    const boss=await box('#bossStatus'),bar=await box('.bossHealth'),swap=await box('#previousGear');
    assert.ok(boss&&bar&&swap,'Neti and the staff swap are both present');
+   if(width<480&&height<=420&&width<=height*1.5){
+    const hud=await box('.hud'),pad=await box('.pad');
+    assert.ok(pad.y-hud.y-hud.height>=80,'arena collapsed behind touch controls');
+    for(const selector of ['#swap','#lanternToggle','[data-face=up]','#thumbAttack','#previousGear']){
+     const target=await box(selector);
+     assert.ok(target.width>=44&&target.height>=44,selector);
+    }
+   }
    assert.ok(bar.width>=64&&bar.x>=boss.x&&bar.x+bar.width<=boss.x+boss.width);
    assert.ok(boss.y+boss.height<=swap.y||boss.x+boss.width<=swap.x,width+'x'+height);
   }
