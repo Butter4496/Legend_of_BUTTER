@@ -1,5 +1,6 @@
 // Run after npm start. Requires Playwright and Chromium, outside the unit suite.
-// Set G367_TOUCH=1 (portrait) or G367_TOUCH=landscape to use the on-screen controls.
+// G367_TOUCH=1 (portrait), landscape, short or compact uses on-screen controls.
+// Use compact with G397_SPIRITS=1 to catch a talk button covering Naia's invitation.
 // G397_SPIRITS=1 visits the three elementals and swaps them through the journal.
 // G367_OFFLINE=1 targets the packaged launcher, installs its cache, then
 // disconnects before pressing New game. Supply its loopback server as argv[2].
@@ -62,8 +63,9 @@ const checks={
 
 async function play(browser){
  const reference={width:952,height:652};
- const phone=process.env.G367_TOUCH==='landscape'?{width:844,height:390}:
-  process.env.G367_TOUCH==='1'?{width:390,height:844}:null;
+ const mode=process.env.G367_TOUCH;
+ const phone=mode==='compact'?{width:480,height:274}:mode==='short'?{width:568,height:320}:
+  mode==='landscape'?{width:844,height:390}:mode==='1'?{width:390,height:844}:null;
  const page=await browser.newPage(phone?{viewport:phone,isMobile:true,hasTouch:true}:{viewport:reference});
  const errors=[],sheets=new Set(),packedSheets=new Set();
  page.on('pageerror',error=>errors.push(error.message));
