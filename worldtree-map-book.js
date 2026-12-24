@@ -25,7 +25,12 @@ export function mapBook(panel,drawWorld,stamp){
  function focusChart(control=null){
   const chart=canvas.getBoundingClientRect(),viewport=panel.getBoundingClientRect();
   const description=el('routeDetail'),detail=description.getBoundingClientRect(),bottom=Math.max(chart.bottom,detail.bottom),top=Math.min(chart.top,detail.top);
-  if(!description.hidden&&bottom-top<=viewport.height){
+  // The short landscape notebook pins the map alongside the exit list.
+  // The chart stays visible while we bring the selected exit's note into view.
+  if(!description.hidden&&getComputedStyle(canvas.parentElement).position==='sticky'){
+   if(detail.height>viewport.height||detail.top<viewport.top)panel.scrollTop+=detail.top-viewport.top;
+   else if(detail.bottom>viewport.bottom)panel.scrollTop+=detail.bottom-viewport.bottom;
+  }else if(!description.hidden&&bottom-top<=viewport.height){
    if(bottom>viewport.bottom)panel.scrollTop+=bottom-viewport.bottom;
    else if(top<viewport.top)panel.scrollTop-=viewport.top-top;
   }else if(chart.top<viewport.top||chart.bottom>viewport.bottom)panel.scrollTop+=chart.top-viewport.top;
@@ -56,6 +61,12 @@ export function mapBook(panel,drawWorld,stamp){
   supplyId=id;suppliesOpen=true;place=state.scene;view='local';selected=0;pinned=null;draw();
   if(focus){focusChart();canvas.focus({preventScroll:true});}
  }
+ // A rotation changes the size of the paper, not the room or selection.
+ // Redraw just the ink, leaving focused buttons and the list scroll intact.
+ let repaint,paintedWidth=0;
+ if(typeof ResizeObserver==='function')new ResizeObserver(()=>{
+  if(canvas.clientWidth&&canvas.clientWidth!==paintedWidth)repaint?.();
+ }).observe(canvas);
  function drawPlace(){
   badge(local.querySelector('label[for=mapRoom]'),place);
   select.value=place;el('returnToButter').hidden=place===state.scene;
@@ -85,7 +96,11 @@ export function mapBook(panel,drawWorld,stamp){
   const trip=explore||guide||slide?null:pinned?pencilTrip(state,place,pinned):
    !walking&&chosen&&!chosen.locked&&!chosen.sluice?pencilTrip(state,place,chosen.door,false):null;
   const route=guide?guide.path:slide?[slide.from,...slide.cells]:trip?.path??walking,crossing=guide?.crossing??trip?.crossing;
-  marks=drawLocalMap(canvas,state,place,exits,selected,route,art,pinned,!!slide,crossing);
+  repaint=()=>{
+   paintedWidth=canvas.clientWidth;
+   marks=drawLocalMap(canvas,state,place,exits,selected,route,art,pinned,!!slide,crossing);
+  };
+  repaint();
   el('localLegend').textContent=place===state.scene?'붉은 화살은 버터 · 번호를 누르면 출입구까지의 길이 보인다.':'번호는 이곳의 출입구 · 가 본 곳의 지도를 이어서 펼 수 있다.';
   if(explore)el('localLegend').textContent='번호는 출입구 · 붉은 화살은 지금 버터가 있는 곳';
   if(pinned)el('localLegend').textContent=pinned.rest?'하트는 선택한 회복 자리 · 붉은 화살은 버터':'깃발은 '+(pinned.side?'곁에서 할 일':'이번 목적지')+' · 붉은 화살은 버터';
@@ -157,7 +172,11 @@ export function mapBook(panel,drawWorld,stamp){
  suppliers.onchange=()=>chooseSupply(suppliers.value);
  canvas.onclick=e=>{
   const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)*canvas.width/rect.width,y=(e.clientY-rect.top)*canvas.height/rect.height;
-  const mark=marks.reduce((near,v)=>{const d=Math.hypot(x-v.x,y-v.y);return d<near.d?{...v,d}:near;},{d:15});
+  // Use a finger-sized radius even when the paper is scaled down.
+  // In a crowded room the closest centre still wins.
+  const touch=e.pointerType==='touch'||(!e.pointerType&&matchMedia('(any-pointer:coarse)').matches);
+  const radius=touch?Math.max(15,22*canvas.width/rect.width):15;
+  const mark=marks.reduce((near,v)=>{const d=Math.hypot(x-v.x,y-v.y);return d<near.d?{...v,d}:near;},{d:radius});
   if(mark.id)choose(mark.id);
   else if(mark.rest)chooseRest(mark.rest);
  };

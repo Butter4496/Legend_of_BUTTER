@@ -326,8 +326,8 @@ function landmarks(c,map,g,s,art){
  }
  c.restore();
 }
-function butterMark(c,center,face){
- const [x,y]=center;c.save();c.translate(x,y);c.rotate({up:0,right:Math.PI/2,down:Math.PI,left:-Math.PI/2}[face]);
+function butterMark(c,center,face,scale){
+ const [x,y]=center;c.save();c.translate(x,y);c.scale(scale,scale);c.rotate({up:0,right:Math.PI/2,down:Math.PI,left:-Math.PI/2}[face]);
  dot(c,0,0,6.5,'#f9edca','#a96854');
  c.beginPath();c.moveTo(0,-8);c.lineTo(4.5,4);c.lineTo(0,2);c.lineTo(-4.5,4);c.closePath();
  c.fillStyle='#b86f59';c.fill();c.strokeStyle='#875444';c.lineWidth=.8;c.stroke();c.restore();
@@ -350,18 +350,21 @@ export function drawLocalMap(canvas,s,id,exits,selected,route,art,pinned=null,sl
   const angle=Math.atan2(b[1]-mid[1],b[0]-mid[0]);
   c.translate(...b);c.rotate(angle);c.beginPath();c.moveTo(0,0);c.lineTo(-6,-3);c.lineTo(-6,3);c.closePath();c.fillStyle='#9a6c30';c.fill();c.restore();
  }
+ // Scale only the ink, keeping the exit centres in map coordinates.
+ const zoom=Math.max(1,Math.min(1.6,canvas.width/(canvas.clientWidth||canvas.width)));
  const marks=[];
  for(const place of restPlaces(s,id)){
-  const [x,y]=g.cell(place);restEmblem(c,x,y,.7,place.ready);marks.push({rest:place.key,x,y});
+  const [x,y]=g.cell(place);restEmblem(c,x,y,.7*zoom,place.ready);marks.push({rest:place.key,x,y});
  }
  c.textAlign='center';c.textBaseline='middle';c.font='bold 10px pop,system-ui,sans-serif';
  for(const exit of exits){
   const [x,y]=g.cell(exit.door),active=exit.id===selected;
+  c.save();c.translate(x,y);c.scale(zoom,zoom);c.translate(-x,-y);
   if(active)dot(c,x,y,10,'#ead097','#b99465');
   const fill=exit.locked?'#856d68':exit.known?'#698771':'#a17e58';
   dot(c,x,y,6.7,fill,'#fbebc7');c.fillStyle='#fff5d9';c.fillText(String(exit.id),x,y+.7);
   if(exit.locked)line(c,[[x-3,y-6],[x-3,y-8],[x-1,y-10],[x+1,y-10],[x+3,y-8],[x+3,y-6]],'#856d68',1.5);
-  marks.push({id:exit.id,x,y});
+  c.restore();marks.push({id:exit.id,x,y});
  }
  if(pinned?.rest){
   const [x,y]=g.cell(pinned);dot(c,x,y,9,'#e6d8ab','#9aa177');restEmblem(c,x,y,1,pinned.ready);
@@ -372,6 +375,6 @@ export function drawLocalMap(canvas,s,id,exits,selected,route,art,pinned=null,sl
   c.beginPath();pts.forEach(([a,b],i)=>i?c.lineTo(a,b):c.moveTo(a,b));c.closePath();c.fillStyle=fill;c.fill();c.strokeStyle=col;c.lineWidth=1;c.stroke();
   dot(c,x,y+1,2.2,'#fff0cb',col);
  }
- if(id===s.scene)butterMark(c,g.cell(position(s)),s.face);
+ if(id===s.scene)butterMark(c,g.cell(position(s)),s.face,zoom);
  compass(c,canvas.width);return marks;
 }
