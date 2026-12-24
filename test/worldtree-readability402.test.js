@@ -8,6 +8,8 @@ import {alertPosition,attackAlerts} from '../worldtree-attack-alert.js';
 import {game,progress,nearby} from '../worldtree-journey.js';
 import {noticeZones} from '../worldtree-notice-space.js';
 import {watchLight} from '../worldtree-vault-details.js';
+import {sightStitches} from '../worldtree-sight-art.js';
+import {secretOver} from '../worldtree-secret-art.js';
 import {inspectCorners} from '../worldtree-landmark-art.js';
 import {inWarning} from '../worldtree-danger-zones.js';
 import {dangerGround} from '../worldtree-danger-art.js';
@@ -142,6 +144,24 @@ test('the stitched eye rim does not pulse in or out or resize a watch radius',()
   assert.ok(ops.some(([k])=>k==='setLineDash'));
   assert.equal(colors(ops).includes('#ffe59c'),true);
  }
+});
+
+test('the preview has no fill and the closed eye belongs only to protected footing',()=>{
+ const path={};
+ const ops=trace(c=>sightStitches(c,path));
+ assert.equal(ops.filter(([k])=>k==='stroke').length,2);
+ assert.ok(ops.some(([k])=>k==='setLineDash'));
+ assert.ok(!ops.some(([k])=>k==='fill'));
+ const s=game({v:1,scene:'secretShroud',p:{x:10,y:10},owned:['staff','bow','sword','rope','shroud'],equipped:'shroud',worn:true});
+ s.secretCharge=.25;
+ const before=progress(s);
+ for(const quiet of [false,true]){
+  const closed=patch=>colors(trace(c=>secretOver(c,{...s,...patch},quiet))).includes('#86efc8');
+  for(const secretCharge of [.02,.69,.7,2])assert.ok(closed({secretCharge}));
+  for(const patch of [{secretCharge:0},{motion:{}},{worn:false},{upgrades:new Set(['shroud'])}])
+   assert.equal(closed(patch),false);
+ }
+ assert.deepEqual(progress(s),before);
 });
 
 test('the actual emitter and receiver in the crown lesson stay between thumbs and outside the raising notice',()=>{
