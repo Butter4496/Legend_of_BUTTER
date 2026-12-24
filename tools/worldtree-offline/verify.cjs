@@ -557,7 +557,24 @@ async function file(name){
   page.on('request',r=>{if(r.url().startsWith('http'))requests.add(r.url());});
   await page.route(location,r=>r.fulfill({path:attachment,contentType:'text/html; charset=utf-8'}));
   await page.goto(location);await ready(page);
+  // Drop one decode in the actual embedded game. Retrying a blob with a
+  // cache-busting query string creates a different, nonexistent object.
+  await page.evaluate(()=>{
+   const decode=HTMLImageElement.prototype.decode;
+   let dropped;
+   window.imageRecovered=false;
+   HTMLImageElement.prototype.decode=async function(){
+    const url=this.src;
+    if(!dropped&&url.startsWith('blob:')){
+     dropped=url;
+     throw new DOMException('Test decode interruption','EncodingError');
+    }
+    await decode.call(this);
+    if(url===dropped&&this.naturalWidth>0)window.imageRecovered=true;
+   };
+  });
   const campaign=await checkStory(page);
+  assert.ok(await page.evaluate(()=>window.imageRecovered),'embedded sheet recovered after one decode failure');
   await page.goto(location);await reward(page);await retryPractice(page,campaign);
   const sceneCount=await scenes(page,location,false);
   await page.goto(location);await input(page,'story');await play(page);

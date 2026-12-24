@@ -75,7 +75,9 @@ export function sceneSheets(s,scene=s.scene,opening=false){
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function imageAt(path,attempt,priority){
  const url=new URL(path,import.meta.url);
- if(attempt)url.searchParams.set('retry',String(attempt));
+ // Embedded images have immutable URLs. A query suffix invalidates the
+ // object URL, so give the next Image the same bytes after a decode error.
+ if(attempt&&url.protocol!=='blob:'&&url.protocol!=='data:')url.searchParams.set('retry',String(attempt));
  const img=new Image();img.fetchPriority=priority;img.decoding='async';img.src=url.href;
  let timer;
  const connection=globalThis.navigator?.connection?.effectiveType;
