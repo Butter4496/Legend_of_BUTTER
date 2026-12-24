@@ -74,6 +74,7 @@ function installSessionControls(button){
 function gameStore(id){
  const state=new Map(),story=id==='story';
  const slot=records.key(),storageKey=key=>key===save?slot:prefix+key;
+ const shared=key=>key===rallyInfo.RALLY_KEY||key==='worldtree-attack-ranges';
  let prior=null;
  if(!story)state.set(save,JSON.stringify(scenes[id]));
  else{
@@ -82,12 +83,12 @@ function gameStore(id){
  }
  return {
   getItem(key){
-   if(key===rallyInfo.RALLY_KEY)return localStorage.getItem(storageKey(key));
+   if(shared(key))return localStorage.getItem(storageKey(key));
    if(state.has(key))return state.get(key);
    try{return story?localStorage.getItem(storageKey(key)):null;}catch{return null;}
   },
   setItem(key,value){
-   if(key===rallyInfo.RALLY_KEY){localStorage.setItem(storageKey(key),value);return;}
+   if(shared(key)){localStorage.setItem(storageKey(key),value);return;}
    state.set(key,value);
    if(!story)return;
    // Keep the playable copy in memory, even on storage denial or when

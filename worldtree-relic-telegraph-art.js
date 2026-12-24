@@ -5,6 +5,7 @@ const gloves={down:[64,94],left:[61,94],right:[67,94],up:[91,94]};
 import {crownFlight,flightTail,shotSize} from './worldtree-projectile-art.js?v=clear402';
 import {unit,out,settle,glint,wash,flick} from './worldtree-effect-ink.js?v=ink368';
 import {groundPixel} from './worldtree-patrol.js?v=volley252';
+import {fallingContact} from './worldtree-danger-art.js?v=ink368';
 import {relicHazardRadius,GROUND_PAD} from './worldtree-relic-attack-plan.js?v=weave339';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {bossScale,bossFlinch} from './worldtree-boss-feedback.js?v=weave339';
@@ -48,52 +49,60 @@ function dust(c,x,y,r,alpha=.35){
 }
 function ember(c,x,y,r,alpha=1){
  c.save();c.globalAlpha*=alpha;
- c.beginPath();c.moveTo(x-r,y+2);c.quadraticCurveTo(x-r*1.3,y-r,x,y-r*2.5);
- c.quadraticCurveTo(x-r*.1,y-r*.4,x+r*.6,y-r*1.4);c.quadraticCurveTo(x+r*1.5,y+r,x-r,y+2);
- c.fillStyle='#d88c58';c.fill();
- c.beginPath();c.moveTo(x-r*.5,y+1);c.quadraticCurveTo(x-r*.5,y-r*.8,x+r*.1,y-r*1.4);
- c.quadraticCurveTo(x+r*.7,y-r*.2,x+r*.5,y+1);c.fillStyle='#ffe0a0';c.fill();c.restore();
+ c.translate(x,y);c.scale(r,r);
+ c.beginPath();c.moveTo(-.8,-1.35);
+ c.quadraticCurveTo(-.73,-.94,-.44,-.89);
+ c.bezierCurveTo(-.59,-1.7,.09,-1.89,.06,-2.55);
+ c.quadraticCurveTo(.77,-2,.44,-1);
+ c.quadraticCurveTo(.79,-1.12,.82,-1.58);
+ c.bezierCurveTo(2,.83,-1.88,.9,-.8,-1.35);c.closePath();
+ wash(c,'#fa7344','#893a37',1.25/r);
+ c.beginPath();c.moveTo(.03,-1.28);
+ c.bezierCurveTo(.13,-.83,.59,-.66,.42,-.16);
+ c.bezierCurveTo(.18,.39,-.75,.08,-.39,-.63);
+ c.closePath();wash(c,'#fff2a7');c.restore();
 }
-function arc(c,x,y,r,start,length,color,width){
- c.beginPath();c.arc(x,y,r,start,start+length);c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.stroke();
+// Uneven tufts, including the centre. A burned patch can deal damage
+// twice and must remain legible against the orange floor between hits.
+const flames=[[-.36,-.6,6.4],[.53,-.42,7],[-.77,.08,7.7],[.07,.1,6.3],[.76,.26,6.6],[-.28,.69,6]];
+function burning(c,x,y,r,t,quiet){
+ for(const [i,[dx,dy,size]] of flames.entries()){
+  const xx=x+dx*r,yy=y+dy*r;
+  oval(c,xx,yy+1,size+1,2.9,'#7e343785');
+  ember(c,xx,yy,size+(quiet?0:Math.sin(t*11+2*i)*.8));
+ }
 }
-// The pose layer stays at the caster. The shared ground pass handles the
-// union of impending contacts, separately from particles and flying debris.
+// The cast stays at the source even with the optional range overlay off.
 export function relicAttackWarning(c,s,map,b,quiet){
  if(!b.hp||b.phase!=='wind')return;
  const [x,y]=point(b.p);dust(c,x,y+5,4+warningProgress(s,b)*2,.15);
 }
-export function relicHazardGround(c,s,b,h){
- const {x,y}=groundPixel(h.at),waiting=s.clock<h.start||h.flashed===false;
- const u=waiting?clamp((s.clock-(h.created??h.start-.7))/Math.max(.001,h.start-(h.created??h.start-.7))):clamp((s.clock-h.start)/(h.end-h.start));
+export function relicHazardGround(c,s,b,h,quiet=false,ranges=false){
+ if(s.clock<h.start||h.flashed===false||s.clock>=h.end)return;
+ const {x,y}=groundPixel(h.at);
+ const u=clamp((s.clock-h.start)/(h.end-h.start));
  c.save();
- if(waiting){
-  if(h.kind==='rain'&&h.start-s.clock<=.22)oval(c,x,y,5,2,'#392f3938');
- }else{
-  c.globalAlpha=1-u;
-  if(b.id==='sword'){
-   if(h.kind==='scorch'){
-    c.globalAlpha=Math.min(1,(h.end-s.clock)*4);
-    // Fire lingers through the contact cooldown. Keep its boundary in
-    // charcoal until the warning for a possible repeat starts closing.
-    if(h.hit&&(h.nextHit>h.end||h.nextHit-s.clock>.81)){
-     c.beginPath();c.arc(x,y,(h.radius+GROUND_PAD)*T,0,tau);
-     wash(c,'#99424b26','#764253b0',1.22);
-    }
-    for(let i=0;i<4;i++){
-     const a=(i+.5)*tau/4,px=x+Math.cos(a)*h.radius*T*.74,py=y+Math.sin(a)*h.radius*T*.74;
-     ember(c,px,py,4+Math.sin(s.clock*9+i)*.4,.85);
-    }
-   }else if(h.kind==='campfire'){
-    const r=(relicHazardRadius(h,s.clock)+GROUND_PAD)*T;
-    for(let i=0;i<6;i++)ember(c,x+Math.cos(i*tau/6)*r*.8,y+Math.sin(i*tau/6)*r*.8,3.5,.8);
+ c.globalAlpha*=h.kind==='scorch'?Math.min(1,(h.end-s.clock)*4):1-u;
+ if(b.id==='sword'){
+  if(h.kind==='scorch'){
+   // Retain the cooldown boundary only for the optional range overlay.
+   if(ranges&&h.hit&&(h.nextHit>h.end||h.nextHit-s.clock>.81)){
+    c.beginPath();c.arc(x,y,(h.radius+GROUND_PAD)*T,0,tau);
+    wash(c,'#99424b26','#764253b0',1.22);
    }
-   else if(h.kind!=='cleave')ember(c,x,y,2.5,1-u);
-  }else if(b.id==='shroud'){
-   for(let i=0;i<3;i++)arc(c,x,y,(h.radius*T)*(.65+u*.35),i*tau/3,.8,'#c5a8cf',3*(1-u)+1);
-  }else if(b.id==='staff')stroke(c,[[x-8,y+1],[x,y-2],[x+9,y+2]],'#e3b0c8',2);
-  else dust(c,x,y,8+u*6,.5);
- }
+   burning(c,x,y,h.radius*T,s.clock,quiet);
+  }else if(h.kind==='campfire'){
+   const r=(relicHazardRadius(h,s.clock)+GROUND_PAD)*T;
+   for(let i=0;i<6;i++)ember(c,x+Math.cos(i*tau/6)*r*.8,y+Math.sin(i*tau/6)*r*.8,3.5,.8);
+  }
+  else if(h.kind!=='cleave')ember(c,x,y,2.5,1-u);
+ }else if(b.id==='shroud'){
+  for(const side of [-1,1]){
+   const dx=side*h.radius*T*(quiet?.5:.3+.4*u);
+   flick(c,x+dx,y,side*9,-6,3,'#c5a8cf','#604468',1.1);
+  }
+ }else if(b.id==='staff')stroke(c,[[x-8,y+1],[x,y-2],[x+9,y+2]],'#e3b0c8',2);
+ else dust(c,x,y,8+u*6,.5);
  c.restore();
 }
 // The front and rear poses hold the staff on opposite sides. Measure the
@@ -110,8 +119,23 @@ function chargeAt(c,s,b,x,y,quiet){
  c.translate(x+shift.x+dx*scale,y+11+shift.y+dy*scale);
  return cx<center?-1:1;
 }
-export function relicChargeAir(c,s,b,quiet){
- if(!b.hp||b.phase!=='wind')return;
+function fireDrop(c){ember(c,0,-2,6.6);}
+function rainDrop(c){
+ shard(c,0,-6,10,ink);shard(c,0,-6,7,'#f5d8cf');
+ shard(c,0,-6,3,'#cd6485');
+}
+function descending(c,h,left,tile){
+ if(h.kind==='rain'||h.kind==='scorch')
+  fallingContact(c,h.at,left,tile,h.kind==='rain'?rainDrop:fireDrop);
+}
+export function relicChargeAir(c,s,b,quiet,tile=T){
+ if(!b.hp)return;
+ // Use live hazards after release, including the final shower after the
+ // short release event expires. An interrupted cast drops no projectile.
+ for(const h of b.hazards??[])if(!h.flashed)descending(c,h,h.start-s.clock,tile);
+ if(b.phase!=='wind')return;
+ if(b.attack==='rain'||b.attack==='scorch')
+  for(const h of b.plan?.hazards??[])descending(c,h,b.until-s.clock+h.wait,tile);
  const u=warningProgress(s,b),[x,y]=point(b.p);
  if(b.attack==='rain'){
   const lift=40*bossScale(b.id);
@@ -179,13 +203,6 @@ export function relicReleaseAir(c,s,e,quiet){
   c.beginPath();c.moveTo(36,-30);c.quadraticCurveTo(80,-4,41,28);
   c.quadraticCurveTo(72,-4,36,-30);wash(c,cream);
   c.restore();return;
- }
- if(e.attack!=='rain')return;
- for(const h of e.plan?.hazards??[]){
-  const left=h.wait-age;
-  if(left<=0||left>.24)continue;
-  const {x,y}=groundPixel(h.at),u=clamp(left/Math.min(h.wait,.24));
-  shard(c,x,y-24*u,7,ink);shard(c,x,y-24*u-1,5,'#f5d8cf');
  }
 }
 export function relicImpactAir(c,s,e,quiet){

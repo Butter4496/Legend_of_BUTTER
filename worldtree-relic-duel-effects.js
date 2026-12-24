@@ -233,7 +233,7 @@ export function relicDuelGround(c,s,map,quiet,art,hero=s.p,tile=T){
  c.save();c.beginPath();
  for(const [yy,row] of map.tiles.entries())for(const [xx,tile] of row.entries())if(tile==='.')c.rect(xx*T,yy*T,T,T);
  c.clip();
- dangerGround(c,relicDanger(b,s.clock,at),quiet,tile,b.hp?hero:null);
+ if(art?.attackRanges)dangerGround(c,relicDanger(b,s.clock,at),quiet,tile,b.hp?hero:null);
  if(b.hp&&b.phase==='wind')for(const shot of b.plan?.shots??[])
   shotCharge(c,shot,shot.vx,shot.vy,b.until-s.clock,shot.gold);
  if(b.followShot){
@@ -242,7 +242,7 @@ export function relicDuelGround(c,s,map,quiet,art,hero=s.p,tile=T){
  }
  for(const shot of b.shots??[])shotFoot(c,shot,SHOT_RADIUS);
  relicAttackWarning(c,s,map,b,quiet);
- for(const h of b.hazards)relicHazardGround(c,s,b,h);
+ for(const h of b.hazards)relicHazardGround(c,s,b,h,quiet,art?.attackRanges);
  c.restore();
  if(weight)bellHead(c,weight,quiet);
 }
@@ -270,7 +270,12 @@ export function relicDuelAir(c,s,room,quiet,art,hero=s.p,tile=32,tells){
    chargeBud(c,relicBossPosition(s),b.followShot.at-s.clock,quiet,false,pink,hero,tile,tells);
   }
  }
- relicChargeAir(c,s,b,quiet);
+ if(b.hp&&b.id==='shroud'&&b.phase!=='wind'){
+  // The last pounce can leave a second impact even after the dash ends.
+  const echo=b.hazards.find(h=>h.kind==='landing'&&!h.flashed);
+  if(echo)chargeBud(c,echo.at,echo.start-s.clock,quiet,false,b,hero,tile,tells);
+ }
+ relicChargeAir(c,s,b,quiet,tile);
  for(const e of s.events){
   const age=s.clock-e.t;
   if(e.type==='relicRelease')relicReleaseAir(c,s,e,quiet);

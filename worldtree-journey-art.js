@@ -669,8 +669,8 @@ export function renderer(canvas,art){
   const peekWisp=relicUnder(c,s,m,quiet,art,options.hidePlayer&&isArena(m)?null:p,tile);
   if(m.returnMark)craft(c,art,'trackInlay',(m.returnMark.x+.5)*T,(m.returnMark.y+.73)*T,.92);
   for(const e of m.exits){if(e.trail==='oreChute')continue;const locked=exitLocked(s,e);if(!relicDoor(c,m,e,locked,art)&&!secretDoor(c,s,e,locked,art,treasureAt)&&!sentryDoor(c,s,e,locked)&&!netiDoor(c,s,e,locked,quiet)&&!archiveDoor(c,s,e,locked,quiet,art)&&!passDoor(c,s,art,e,locked)&&!pharmacyDoor(c,s,art,e,locked)&&!yardDoor(c,s,e,locked)&&!cavernDoor(c,s,art,e,locked)&&!foundryDoor(c,s,art,e,locked)&&!trailDoor(c,s,art,e,locked)&&!villageDoor(c,s,art,e)&&!rootDoor(c,s,art,e,locked)&&!courtDoor(c,s,art,e,locked)&&!shroudDoor(c,s,art,e,locked)&&!witchDoor(c,s,art,e,locked)&&!riverDoor(c,s,art,e,locked,quiet))threshold(c,m,e,locked);}
-  passUnder(c,s,art,quiet);yardUnder(c,s,quiet);cavernUnder(c,s,art,quiet);trailUnder(c,s,art);witchUnder(c,s,art,quiet);riverUnder(c,s,art,quiet);shroudUnder(c,s,art);courtUnder(c,s);rootUnder(c,s,quiet,options.hidePlayer?null:p,tile);
-  if(archiveRooms.has(s.scene))archiveUnder(c,s,quiet,m);
+  passUnder(c,s,art,quiet);yardUnder(c,s,quiet);cavernUnder(c,s,art,quiet);trailUnder(c,s,art);witchUnder(c,s,art,quiet);riverUnder(c,s,art,quiet);shroudUnder(c,s,art);courtUnder(c,s);rootUnder(c,s,quiet,options.hidePlayer?null:p,tile,art.attackRanges);
+  if(archiveRooms.has(s.scene))archiveUnder(c,s,quiet,m,art.attackRanges);
   mineUnderlay(c,s,art,quiet);sentryUnder(c,s);
   crossingFloor(c,s);secretUnder(c,s,m,quiet);mechanism(c,s,m,art);localBearings(c,s,quiet);
   const liftingGate=s.scene==='lake'&&s.events.some(e=>e.type==='push'&&e.seated);
@@ -807,7 +807,7 @@ export function renderer(canvas,art){
    if(e.knotUntil)knotSignal(c,s,body,p,quiet);
   }
   shelterWeather(c,s,quiet);
-  if(archiveRooms.has(s.scene)||s.scene==='refuge'&&s.events.some(e=>e.type==='shelfUnroll'))archiveEffects(c,s,quiet);
+  if(archiveRooms.has(s.scene)||s.scene==='refuge'&&s.events.some(e=>e.type==='shelfUnroll'))archiveEffects(c,s,quiet,options.hidePlayer?null:p,tile,tells);
   secretOver(c,s,quiet,art,treasureAt,flight);courtLight(c,s,p,quiet);pharmacyEffects(c,s,art,p,quiet);
   overhangingLeaves(c,art,ground,p);
   packEffects(c,s,quiet);patrolEffects(c,s,quiet,tile);lineInHand(c,s,p,quiet,art.butterLayout.design,ropePalm);shroudOver(c,s,p,quiet,flight);facetLight(c,s,p,quiet);if(rootScene(s.scene))rootOver(c,s,quiet,p,ropePalm,tile,tells);

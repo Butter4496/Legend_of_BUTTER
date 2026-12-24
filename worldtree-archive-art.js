@@ -1,4 +1,4 @@
-import {dangerGround} from './worldtree-danger-art.js?v=ink368';
+import {dangerGround,chargeBud} from './worldtree-danger-art.js?v=ink368';
 import {unit,out,wash,glint,flick,parry,settle,mint,steel,rose,honey} from './worldtree-effect-ink.js?v=ink368';
 import {lockClick} from './worldtree-device-art.js?v=ink368';
 import {chime} from './worldtree-tether-art.js?v=ink368';
@@ -269,11 +269,19 @@ function sight(c,q,locked,u,left,quiet){
  }
  if(locked)glint(c,x,y,3.6,honey);
 }
-function sheet(c,x,y,tilt,shade){
- c.save();c.translate(x,y);c.rotate(-.15+tilt*.12);
+function sheet(c,x,y,tilt,shade,flight=0){
+ c.save();c.translate(x,y);
+ if(flight)c.scale(flight*1.14,1.33);
+ c.rotate(-.15+tilt*.12);
  c.beginPath();c.moveTo(-8,1);c.quadraticCurveTo(-3,-4,6,-3);c.lineTo(8,1);
  c.quadraticCurveTo(3,6,-5,4);c.closePath();wash(c,shade,ink,.85);
  c.beginPath();c.moveTo(-5,1);c.quadraticCurveTo(1,-1,4,-1);wash(c,null,'#ae8068',.85);
+ if(flight){
+  // Only the loose, damaging sheets have a red folded leading edge.
+  c.beginPath();c.moveTo(1,-2.6);c.lineTo(6,-3);c.lineTo(8,1);
+  c.quadraticCurveTo(5,3,2,3.6);c.lineTo(4,.5);c.closePath();
+  wash(c,rose[1],rose[0],.95);
+ }
  c.beginPath();c.moveTo(4,-2);c.lineTo(5,1);c.lineTo(7,1);wash(c,cream);
  c.restore();
 }
@@ -289,11 +297,11 @@ export function pageStrips(s){
   left:x-reach,right:x+reach,top:a+.88,bottom:b+.88
  }));
 }
-function paperWave(c,s,u,quiet){
+function paperWave(c,s,u,quiet,ranges){
  const e=s.compositor,live=e.phase==='fan',side=s.archive.clasps===1?1:-1;
  const x=(sweepX(s)+.5)*T;
  c.save();
- for(const band of pageStrips(s)){
+ if(ranges)for(const band of pageStrips(s)){
   const left=band.left*T,right=band.right*T,y=band.top*T,bottom=band.bottom*T;
   const a=side===1?right:left;
   c.beginPath();c.rect(left,y,right-left,bottom-y);
@@ -310,7 +318,7 @@ function paperWave(c,s,u,quiet){
   if(row===e.gap)continue;
   const y=(row+.88)*T;
   if(!quiet)flick(c,x-side*6,y,-side*(live?13:7*u),2,1.5,cream,'#99586b',.7);
-  sheet(c,x,y,quiet?0:Math.sin(s.clock*6+row)*2,'#ffe6b5');
+  sheet(c,x,y,quiet?0:Math.sin(s.clock*6+row)*2,'#ffe6b5',e.swept?0:side);
  }
  c.restore();
 }
@@ -331,9 +339,9 @@ function closeBook(c,s,quiet){
  }
  c.restore();
 }
-export function archiveUnder(c,s,quiet,map){
+export function archiveUnder(c,s,quiet,map,ranges=false){
  const t=quiet?0:s.clock;
- const lane=pageLane(s);
+ const lane=ranges&&pageLane(s);
  if(lane){
   // Paper dust reveals the existing empty row before the sweep. The narrow
   // light sits inside the real safe width, at Butter's rendered foot height.
@@ -392,8 +400,8 @@ export function archiveUnder(c,s,quiet,map){
  if(e){
   const loc=pressPosition(s),[x,y]=pnt(loc);oval(c,x,y+3,e.book?20:16,7,'#796672');
   const u=Math.min(1,(s.clock-e.since)/(e.until-e.since));
-  if(['track','poise'].includes(e.phase))sight(c,e.aim,e.phase==='poise',u,e.until-s.clock,quiet);
-  if(['ruffle','fan'].includes(e.phase))paperWave(c,s,u,quiet);
+  if(ranges&&['track','poise'].includes(e.phase))sight(c,e.aim,e.phase==='poise',u,e.until-s.clock,quiet);
+  if(['ruffle','fan'].includes(e.phase))paperWave(c,s,u,quiet,ranges);
  }
 }
 export function archiveActor(s,hero=null,quiet=false){
@@ -491,7 +499,11 @@ function spill(c,x,y,t,quiet){
  }
  c.restore();
 }
-export function archiveEffects(c,s,quiet){
+export function archiveEffects(c,s,quiet,hero=s.p,tile=T,tells){
+ // Once the press stops tracking, signal the drop on the suspended object.
+ // Its position stays locked even when Butter walks away to lure it.
+ const press=s.compositor;
+ if(press?.phase==='poise')chargeBud(c,press.at,press.until-s.clock,quiet,false,null,hero,tile,tells);
  for(const e of s.events){
   const age=s.clock-e.t;
   if(age<0||!e.at)continue;

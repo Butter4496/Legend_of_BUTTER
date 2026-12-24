@@ -251,6 +251,9 @@ let s=trial?trialRun(trial):campaign;
 let shownPrimary;
 let selectedItem,hintDepth=0,hpShown=-1,maxShown=-1,lastWound=null,flaskShown,chargeShown=-1,lastRecovery=null,lastCrownRest=null;
 const art=createArtLibrary(new URLSearchParams(location.search).get('butter')??'G'),fieldStage=cv.parentElement,arrival=$('arrival');
+// The optional range overlay belongs to this device, never to a save slot.
+art.attackRanges=false;
+try{art.attackRanges=localStorage.getItem('worldtree-attack-ranges')==='on';}catch{}
 const speech=speechBubbles($('speech'),cv,[...document.querySelectorAll('.hud,.start,.pad,.thumb,#previousGear,#inspect,#bossStatus,#cheerInvite')],art);
 const toolNames={staff:'등불',bow:'활',sword:'검',rope:'밧줄',shroud:'수의',crown:'왕관'};
 const hud=document.querySelector('.hud');
@@ -1079,6 +1082,8 @@ function holdHere(){
   (!lesson||lesson.chain||lesson.reply==='pulse'||lesson.interrupt);
 }
 function showAssist(){
+ set('attackRanges',art.attackRanges?'공격 범위 켜짐':'공격 범위 꺼짐');
+ $('attackRanges').setAttribute('aria-pressed',String(art.attackRanges));
  set('meleeAssist',meleeAssist?'방향 보조 켜짐':'방향 보조 꺼짐');
  $('meleeAssist').setAttribute('aria-pressed',String(meleeAssist));
  set('holdLinks',holdLinks?'꾹 연사 켜짐':'꾹 연사 꺼짐');
@@ -1090,6 +1095,10 @@ showAssist();
 $('meleeAssist').onclick=()=>{
  meleeAssist=!meleeAssist;showAssist();
  try{localStorage.setItem('worldtree-melee-assist',meleeAssist?'on':'off');}catch{}
+};
+$('attackRanges').onclick=()=>{
+ art.attackRanges=!art.attackRanges;showAssist();invalidateRally();
+ try{localStorage.setItem('worldtree-attack-ranges',art.attackRanges?'on':'off');}catch{}
 };
 $('holdLinks').onclick=()=>{
  holdLinks=!holdLinks;showAssist();

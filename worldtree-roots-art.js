@@ -13,7 +13,7 @@ import {DECKS} from './worldtree-witch.js?v=gather341';
 import {SUMP,THROAT,VENTS,ventStage,rootGap,RETURN_RING,retreatOpening,emberContact} from './worldtree-roots.js?v=cycles308';
 import {SCENES} from './worldtree-journey-world.js?v=gather341';
 import {crownFlight} from './worldtree-projectile-art.js?v=clear402';
-import {dangerGround,shotFoot,shotCharge,chargeBud} from './worldtree-danger-art.js?v=ink368';
+import {dangerGround,shotFoot,shotCharge,chargeBud,fallingContact} from './worldtree-danger-art.js?v=ink368';
 import {glint,wash,settle,mint,honey,rose,steel,flick} from './worldtree-effect-ink.js?v=ink368';
 import {urosPosition,coverBetween,SEED_RADIUS,ARROW_RADIUS,WAVE_PAD} from './worldtree-uros.js?v=gather341';
 import {bossWalkFrame} from './worldtree-boss-walk.js?v=walk306';
@@ -269,9 +269,12 @@ function channel(c,points){
   }
  }
 }
+// Reuse the room's rounded bank silhouette for the travelling fire.
+const waveClips=new WeakMap();
 export function rootFloor(c,map,art,alive){
  c.canvas.rootAlive=alive;
  const land=grotto(c,map,alive,art),frame=banks(c,map,land,{dark:'#524a55',rock:'#77656d',lip:'#aa998c'},map.id==='rootCellar'?4:11);
+ if(map.id==='heartwell')waveClips.set(map,frame.clip);
  floorSkin(c,map,frame.clip,alive,art);bankRim(c,frame,alive?'#c2b99d':'#bdab9a');
  wallsAndLandings(c,map,alive);
  if(map.id==='rootCellar'){
@@ -395,11 +398,14 @@ function sumpFlow(c,s){
 }
 // Trace just the live band, with the same cover query as the damage pass.
 // Batch the arcs into a single stroke so the ends don't flash through cover.
-function waveFront(c,wave,map){
+function waveFront(c,wave,map,tile,ranges){
  const [x,y]=feet(wave.origin),r=wave.radius*T;
  if(!(r>0))return;
  const count=Math.max(40,Math.ceil(r*tau/8)),step=tau/count;
- c.save();c.lineCap='butt';c.beginPath();
+ c.save();
+ const clip=waveClips.get(map);
+ if(clip)c.clip(clip);
+ c.lineCap='butt';c.beginPath();
  let drawing=false;
  for(let i=0;i<count;i++){
   const a=i*step,ux=Math.cos(a+step/2),uy=Math.sin(a+step/2);
@@ -409,38 +415,37 @@ function waveFront(c,wave,map){
   drawing=true;c.arc(x,y,r,a,a+step);
  }
  if(wave.hit){c.strokeStyle='#c5a38770';c.lineWidth=2;c.stroke();}
- else for(const [width,ink] of [[2*T*WAVE_PAD,'#dd485951'],[3,'#773a52'],[1.42,'#ffcf90']]){
-  c.strokeStyle=ink;c.lineWidth=width;c.stroke();
+ else{
+  // The moving flame is the attack itself. Show the full collision width
+  // only on request and keep the hot core visible at phone zoom.
+  if(ranges){c.strokeStyle='#dd485951';c.lineWidth=2*T*WAVE_PAD;c.stroke();}
+  const pen=Math.max(1,Math.min(1.55,25/tile));
+  for(const [width,ink] of [[5.6,'#80364a'],[3.5,'#ff854e'],[1.65,'#fff2b5']]){
+   c.strokeStyle=ink;c.lineWidth=width*pen;c.stroke();
+  }
  }
  c.restore();
 }
-function aiming(c,s,quiet,hero,tile){
+function aiming(c,s,quiet,hero,tile,ranges){
  const b=s.uros;if(!b?.hp)return;
  const at=urosPosition(s),left=b.until-s.clock;
  if(b.phase==='aim'&&b.aim)shotCharge(c,at,b.aim.x-at.x,b.aim.y-at.y,left,true);
- const pending=[];
- for(const m of b.marks)if(!m.fell&&m.fire-s.clock<=.81)
-  pending.push({at:m,radius:SEED_RADIUS,left:m.fire-s.clock});
- if(b.phase==='forkAir'&&b.pin)pending.push({at:b.pin.at,radius:FORK_RADIUS,left});
- dangerGround(c,pending,quiet,tile,hero);
- for(const shot of b.shots)shotFoot(c,shot,ARROW_RADIUS);
- for(const m of b.marks){
-  const [x,y]=feet(m),left=m.fire-s.clock;
-  if(!m.fell&&left<.35){
-   oval(c,x,y,5,2,'#44303d38');
-   const yy=y-4-Math.max(0,left)*90;
-   flick(c,x,yy-3,0,10,3.3,rose[1],rose[0],.92);
-   flick(c,x,yy-3,0,6,1.2,rose[2]);
-  }
+ if(ranges){
+  const pending=[];
+  for(const m of b.marks)if(!m.fell&&m.fire-s.clock<=.81)
+   pending.push({at:m,radius:SEED_RADIUS,left:m.fire-s.clock});
+  if(b.phase==='forkAir'&&b.pin)pending.push({at:b.pin.at,radius:FORK_RADIUS,left});
+  dangerGround(c,pending,quiet,tile,hero);
  }
+ for(const shot of b.shots)shotFoot(c,shot,ARROW_RADIUS);
  if(b.wave&&b.phase==='rootWave'){
   c.save();
   // Only a spent wave can be met by a counter. Let its thin rim
   // dissolve into the short recovery before the next gold shot.
   if(b.wave.answered)c.globalAlpha*=cap01(left/.36);
-  waveFront(c,b.wave,SCENES[s.scene]);c.restore();
+  waveFront(c,b.wave,SCENES[s.scene],tile,ranges);c.restore();
  }
- if(b.phase==='rootWind'){
+ if(ranges&&b.phase==='rootWind'){
   const [x,y]=feet(at),r=23+Math.max(0,left)*13;
   for(let i=0;i<6;i++){
    const a=tau*i/6;
@@ -448,7 +453,7 @@ function aiming(c,s,quiet,hero,tile){
   }
  }
 }
-export function rootUnder(c,s,quiet=false,hero=s.p,tile=T){
+export function rootUnder(c,s,quiet=false,hero=s.p,tile=T,ranges=false){
  if(s.scene==='rootCellar')sumpFlow(c,s);
  else if(s.scene==='rootLift')movingSpan(c,s,DECKS.rootspan,quiet);
  else if(s.scene==='emberway'){
@@ -463,7 +468,7 @@ export function rootUnder(c,s,quiet=false,hero=s.p,tile=T){
    }
   }
  }
- else if(s.scene==='heartwell'){aiming(c,s,quiet,hero,tile);forkUnder(c,s,SCENES.heartwell,quiet);}
+ else if(s.scene==='heartwell'){aiming(c,s,quiet,hero,tile,ranges);forkUnder(c,s,SCENES.heartwell,quiet);}
 }
 export function rootProp(c,s,art,o,x,y){
  if(o.kind==='retreatRing'){
@@ -559,12 +564,28 @@ function shelteredEmbers(c,s,quiet){
  }
  c.restore();
 }
+function fallingSeed(c,u){
+ // Close two red petals around the pale thorn as it descends.
+ const spread=9-5*u;
+ for(const side of [-1,1]){
+  c.beginPath();c.moveTo(0,-2);
+  c.quadraticCurveTo(side*(spread+1),-5,side*spread,-15);
+  c.quadraticCurveTo(side*2,-12,0,-9);c.closePath();
+  wash(c,rose[1],rose[0],1.2);
+ }
+ c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(-8,-9,0,-13);
+ c.quadraticCurveTo(8,-9,0,0);wash(c,rose[2],rose[0],1.3);
+ flick(c,0,-8,0,5,1.6,'#d3404a');
+}
 export function rootOver(c,s,quiet=false,hero=s.p,palm,tile=T,tells){
  shelteredEmbers(c,s,quiet);
  const b=s.uros;
  if(b?.hp&&['aim','forkWind','rain','rootWind'].includes(b.phase)){
   const until=b.phase==='rain'?b.marks.find(m=>!m.fell)?.fire:b.until;
   if(until!=null)chargeBud(c,urosPosition(s),until-s.clock,quiet,true,b,hero,tile,tells);
+ }
+ if(b?.hp&&b.phase==='rain')for(const m of b.marks){
+  if(!m.fell)fallingContact(c,m,m.fire-s.clock,tile,fallingSeed);
  }
  if(b)for(const shot of b.shots){
   const [x,y]=feet(shot),a=Math.atan2(shot.vy,shot.vx);

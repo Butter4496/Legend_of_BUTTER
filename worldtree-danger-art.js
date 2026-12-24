@@ -174,6 +174,16 @@ export function chargeBud(c,at,left,quiet=false,high=false,b=null,hero=null,tile
   paint(x-offset,lower,(1-centre)*(1-side));
  }
 }
+// Pin the leading tip to the committed impact point. The last half second
+// is visible above the actors even when a small screen hides their feet.
+export function fallingContact(c,at,left,tile,paint){
+ if(left<0||left>=.55)return;
+ const p=groundPixel(at),u=1-left/.55,size=Math.max(1,Math.min(1.44,26/tile));
+ c.save();c.globalAlpha*=unit(u*7);
+ c.translate(p.x,p.y-82*(1-u*u));c.scale(size,size);
+ paint(c,u);
+ c.restore();
+}
 function warning(c,b,attack,left,quiet){
  const u=heat(left),ready=left<=.205;
  chargingCrest(c,duelApostle(b?.id),attack,ready,quiet?.5:u*u);
