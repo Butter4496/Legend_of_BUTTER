@@ -1,6 +1,7 @@
 // The prior Cloud preview saved the campaign under this prefix. Scene
 // rehearsals stay in memory and never read or write that campaign.
-// The rally card is separate and shared by the three adventure slots.
+// Explicit device settings and the rally card follow players into practice.
+// Scene progress, equipment and other keys stay bound to their session.
 const save='butter.elias-treasures.v1',prefix='playtest.G.369.';
 const menu=document.getElementById('menuG'),main=document.querySelector('main');
 const start=menu.querySelector('[data-start=story] strong'),statusLine=document.getElementById('launchStatus');
@@ -71,10 +72,11 @@ function installSessionControls(button){
   notes.querySelector('.bookTail').append(backup,leave);
  }
 }
+const deviceKeys=new Set([rallyInfo.RALLY_KEY,'worldtree-attack-ranges',
+ 'worldtree-sfx','worldtree-music','worldtree-melee-assist','worldtree-hold-links']);
 function gameStore(id){
  const state=new Map(),story=id==='story';
  const slot=records.key(),storageKey=key=>key===save?slot:prefix+key;
- const shared=key=>key===rallyInfo.RALLY_KEY||key==='worldtree-attack-ranges';
  let prior=null;
  if(!story)state.set(save,JSON.stringify(scenes[id]));
  else{
@@ -83,12 +85,12 @@ function gameStore(id){
  }
  return {
   getItem(key){
-   if(shared(key))return localStorage.getItem(storageKey(key));
+   if(deviceKeys.has(key))return localStorage.getItem(storageKey(key));
    if(state.has(key))return state.get(key);
    try{return story?localStorage.getItem(storageKey(key)):null;}catch{return null;}
   },
   setItem(key,value){
-   if(shared(key)){localStorage.setItem(storageKey(key),value);return;}
+   if(deviceKeys.has(key)){localStorage.setItem(storageKey(key),value);return;}
    state.set(key,value);
    if(!story)return;
    // Keep the playable copy in memory, even on storage denial or when

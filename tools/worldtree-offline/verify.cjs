@@ -132,16 +132,19 @@ async function scenes(page,location,offline){
   await input(page,id);await play(page);
   const state=await store(page);assert.equal(state.scene,scene);
   if(id==='ifrit'||id==='uros'){
-   // A visual preference follows the player between practice rooms.
-   // The rehearsal and the campaign must stay separate.
-   const next=id==='ifrit',toggle=page.locator('#attackRanges');
+   // Mute and opt out of assisted attacks in one room. The other room
+   // should keep all explicit settings, with neither writing a save slot.
+   const first=id==='ifrit';
    await page.locator('#journal').tap();
    await page.locator('[aria-controls=keys]').tap();
    await page.locator('#battleSignals summary').tap();
-   assert.equal(await toggle.getAttribute('aria-pressed'),String(!next));
    const before=await store(page);
-   await toggle.tap();
-   assert.equal(await toggle.getAttribute('aria-pressed'),String(next));
+   for(const key of ['music','sound','meleeAssist','holdLinks','attackRanges']){
+    const wasOn=key==='attackRanges'?!first:first,button=page.locator('#'+key);
+    assert.equal(await button.getAttribute('aria-pressed'),String(wasOn),id+' starts with '+key);
+    await button.tap();
+    assert.equal(await button.getAttribute('aria-pressed'),String(!wasOn),id+' changed '+key);
+   }
    assert.deepEqual(await store(page),before);
    await page.locator('#closeBook').tap();
   }
