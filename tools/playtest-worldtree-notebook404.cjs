@@ -86,6 +86,20 @@ async function notebook(browser){
    assert.ok(world.visible>=world.height-1&&world.overflow<2,width+' world '+JSON.stringify(world));
    console.log(width+'×'+height,'local',local.visible+'/'+local.height,'world',world.visible+'/'+world.height);
   }
+  // A rotated phone can reserve space at only one edge. Subtracting
+  // both insets from the width alone would still center on the full screen.
+  const cdp=await page.context().newCDPSession(page);
+  await page.setViewportSize({width:844,height:390});
+  for(const [left,right] of [[59,0],[0,59],[47,47]]){
+   await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets:{left,right,top:0,bottom:21}});
+   await frame();
+   const box=await page.locator('#book').boundingBox();
+   assert.ok(box.x>=left&&box.x+box.width<=844-right&&box.y>=0&&box.y+box.height<=390-21,
+    'notebook outside safe edges '+JSON.stringify({left,right,box}));
+   await use('#localView');
+   const chart=await measure('#localChart');
+   assert.ok(chart.visible>=chart.height-1&&chart.overflow<2,'local chart under notch');
+  }
   await use('#closeBook');
   assert.deepEqual(await read(),original);
  });
