@@ -232,6 +232,7 @@ public final class MainActivity extends Activity {
                         if (view == game) {
                             surface.removeCallbacks(slowStart);
                             cover.setVisibility(View.GONE);
+                            enterFullScreen();
                         }
                     }
                 });
@@ -383,6 +384,15 @@ public final class MainActivity extends Activity {
     @Override public void onWindowFocusChanged(boolean focused) {
         super.onWindowFocusChanged(focused);
         if (!focused) return;
+        scheduleGame();
+        enterFullScreen();
+    }
+
+    private void enterFullScreen() {
+        // The first immersive request can open Android's own confirmation
+        // window. Do not take focus away while the cold WebView constructor
+        // is blocking input dispatch. Wait for the title's visual callback.
+        if (game == null || cover.getVisibility() != View.GONE || !hasWindowFocus()) return;
         if (Build.VERSION.SDK_INT >= 30) {
             WindowInsetsController bars = getWindow().getInsetsController();
             if (bars != null) {
@@ -393,7 +403,6 @@ public final class MainActivity extends Activity {
             getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                     | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION);
         }
-        scheduleGame();
     }
 
     @Override protected void onPause() {
