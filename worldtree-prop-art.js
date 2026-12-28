@@ -388,7 +388,7 @@ register('cleatIdle cleatLit eyeIdle eyeLit prismIdle prismLit',({box,oval,path,
   if(active)for(const y of [25,28,31])box(9,y,22,2.8,gold);
  }
 });
-register('staffCover staffPassage swordCover swordPassage ropeCover ropePassage crownCover crownPassage shroudCover shroudPassage archOpen archLocked',({box,oval,path,stroke,gem,wash},id)=>{
+register('staffCover staffPassage swordCover swordPassage ropeCover ropePassage crownCover crownPassage shroudCover shroudPassage archOpen archLocked',({c,box,oval,path,stroke,gem,wash},id,pull=0)=>{
  const trim=id.startsWith('sword')?red:id.startsWith('shroud')?green:id.startsWith('rope')?violet:id.startsWith('crown')?gold:iron;
  path('M2 37V18C2 -4 38 -4 38 18V37Z',wash(1,36,stone));
  path('M7 35V18C7 3 33 3 33 18V35Z',wash(6,28,[dark,'#584261']));
@@ -401,16 +401,25 @@ register('staffCover staffPassage swordCover swordPassage ropeCover ropePassage 
  if(id==='ropeCover'){
   for(const x of [9,17,25])box(x,11,7,22,wood);
   box(8,21,24,4,iron);
+  c.save();c.translate(20,10);c.rotate(pull*.27);c.translate(-20,-10);
   stroke('M20 10V21',edge,3.4);stroke('M20 10V21',light,1.7);
-  oval(20,24,6,5.6,gold);oval(20,24,3.8,3.4,dark);
+  oval(20,24,6,5.6,gold);oval(20,24,3.8,3.4,dark);c.restore();
  }else if(id==='shroudCover'){
+  c.save();c.translate(20,11);if(pull)c.transform(1,0,pull*.14,1-pull*.12,0,0);c.translate(-20,-11);
   path('M8 12Q20 7 32 12V33Q28 33 24 30Q20 34 16 30L8 33Z',wash(12,21,violet));
   stroke('M11 13V28M19 11V29M28 13V28','#fadaaeb5',1.3);
+  c.restore();
   for(const x of [7,33])for(const y of [15,21,27])oval(x+y%4-2,y,2.4,2,green);
  }else if(id==='crownCover'){
   box(8,11,24,22,gold);
   for(const x of [10,21])for(const y of [13,23]){
    box(x,y,9,8,water);stroke('M'+(x+2)+' '+(y+4)+'l3 -2');
+  }
+  if(pull){
+   c.save();c.globalAlpha*=pull*.94;
+   stroke('M11 18L17 13 M23 28L29 23','#fff7be',2.2);
+   stroke('M16 28L25 16','#ffffffae',.9);
+   c.restore();
   }
  }else if(id.endsWith('Cover')){
   for(let i=0;i<4;i++)box(8,13+i*5,24,5,trim,1);
@@ -419,24 +428,36 @@ register('staffCover staffPassage swordCover swordPassage ropeCover ropePassage 
   stroke(crack,dark,2.3);
   if(id==='staffCover')stroke(crack,'#ffed99',1.15);
   else stroke('M18 19L12 16M20 27L27 24',dark,1.4);
+  if(pull){
+   c.save();c.globalAlpha*=pull;
+   stroke(crack,id==='staffCover'?'#fff09b75':'#fa996366',4);
+   stroke(crack,'#fff6c9',1.25);
+   if(id==='swordCover')stroke('M18 19L12 16M20 27L27 24','#ffd38b',1);
+   c.restore();
+  }
  }else if(id==='archLocked'){
   for(const x of [11,17,23,29])box(x-1.4,11,2.8,20,iron);
   box(7,18,26,5,gold);
  }else if(id==='archOpen')stroke('M15 20L20 15L25 20',light,1.6);
  gem(20,7,5.5,gold);
 });
-register('grateOpen grateShut cellarShut cellarOpen',({box,stroke,path,gem,wash},id)=>{
+register('grateOpen grateShut cellarShut cellarOpen',({c,box,oval,stroke,path,gem,wash},id,pull=0)=>{
  const cellar=id.startsWith('cellar');
  box(1,4,38,32,cellar?wood:iron,5);
  box(5,8,30,24,dark,3);
  if(id.endsWith('Open')){
   for(let i=0;i<4;i++)box(6+i,26-5*i,28-2*i,4,stone,1);
  }else if(cellar){
+  // The bent strap and latch stay on the loose boards as the wind lifts them.
+  c.save();c.translate(6,8);c.rotate(-.085*pull);c.translate(-6,-8);
   for(let i=0;i<5;i++)box(5+i*6,8,6,24,wood,1);
   stroke('M7 29L32 12',edge,4);
   stroke('M7 29L32 12',wood[0],2);
   path('M3 19Q0 9 8 6Q12 1 17 4Q12 11 6 10Z',wash(4,13,green));
   gem(21,21,6,gold);
+  c.save();c.translate(31,11);c.rotate(-.26-.35*pull);
+  box(-2,-6,4,10,iron,1);oval(0,1,1,.95,gold);
+  box(-3,-4,6,2.7,gold,1);c.restore();c.restore();
  }else{
   for(let x=10;x<=30;x+=5)box(x-1.5,8,3,24,iron);
   box(4,17,32,5,gold);
@@ -473,6 +494,14 @@ const bounds={
  eyeIdle:[0,3,16,15],eyeLit:[0,3,16,15]
 };
 export const illustratedProps=Object.freeze([...catalog.keys()]);
+// Animate only the loose part. Use the exact origin and density of the
+// cached prop so a responsive hinge cannot move its collision cell.
+export function movingCover(c,name,cell,x,feet,pull){
+ const [,,w,h,px,py]=cell;
+ c.save();c.translate(x-2*px,feet-2*py);c.scale(w/20,h/20);
+ catalog.get(name)(kit(c,w/h),name,pull);
+ c.restore();
+}
 export function propStamp(name,w,h){
  const paint=catalog.get(name);
  if(!paint||typeof document==='undefined')return null;

@@ -5,6 +5,8 @@ import {veilFold} from './worldtree-gear-light.js?v=ink368';
 import {glint,flick,settle,mint as jade,rose} from './worldtree-effect-ink.js?v=ink368';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {lanternLit,lanternRadius} from './worldtree-lantern.js?v=weave339';
+import {movingCover} from './worldtree-prop-art.js?v=props362';
+import {ELIAS_CELLS} from './worldtree-elias-cells.js?v=soft332';
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
 import {craft,polygon,stroke,rect} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {vaultDepth} from './worldtree-room-backdrop.js?v=vault360';
@@ -127,9 +129,6 @@ function orchardHatch(c,x,y,opened){
 }
 function secretCover(c,s,art,id,x,y){
  if(environmentProp(c,art,id==='bow'?'cellarShut':id+'Cover',x,y)){
-  if(id==='crown'&&(art.actorQuiet||s.clock%4<.55)){
-   rect(c,x+6,y-28,2,6,'#fffdd8');rect(c,x+4,y-26,6,2,'#fffdd8');
-  }
   return;
  }
  if(id==='bow'){
@@ -210,6 +209,9 @@ export function glintVisible(s,map,seal){
  if(!seal||!lanternLit(s)||!s.owned.includes(seal.secret)||s.secrets.found.has(seal.secret))return false;
  const dx=seal.x-s.p.x,dy=seal.y-s.p.y,[fx,fy]=DIRECTIONS[s.face];
  if(dx*fx+dy*fy<=0||Math.hypot(dx,dy)>lanternRadius(s))return false;
+ return clearToSeal(s,map,seal);
+}
+function clearToSeal(s,map,seal){
  return !firstCover(s.p,seal,p=>map.tiles[p.y]?.[p.x]!=='.'||map.props.some(o=>
   !o.ground&&o.kind!=='grass'&&o.kind!=='secretSeal'&&p.x===o.x&&p.y===o.y));
 }
@@ -218,10 +220,29 @@ function pollen(c,s,x,y,step,quiet){
  c.save();c.globalAlpha*=.48+shine*.52;
  glint(c,x,y,2.5+shine*3,undefined,.08);c.restore();
 }
-function groundTrace(c,o,x,y){
+// A breeze rolls from the outer grass to the hinge. This is visual only:
+// no discovery flag, change to the map, or automatic gear selection.
+export function sealResponseAt(s,map,seal,quiet=false){
+ if(!seal||seal.kind!=='secretSeal'||map.id!==s.scene||!s.owned.includes(seal.secret)||s.secrets.found.has(seal.secret))return 0;
+ const d=Math.hypot(seal.x-s.p.x,seal.y-s.p.y);
+ if(d>=5||!clearToSeal(s,map,seal))return 0;
+ return Math.min(1,5-d)*(quiet?.76:1);
+}
+export function ripple(clock,strength,quiet,trace=0){
+ if(!strength||quiet)return strength;
+ const t=(clock+trace*.16)%2.65;
+ return t<1.14?strength*Math.sin(t*Math.PI/1.14)**2:0;
+}
+function groundTrace(c,o,x,y,pull=0){
  const x0=x+(o.trace===1?-6:5),id=o.secret;
  c.save();c.translate(x0,y);const b=brush(c);
  if(id==='bow'||id==='shroud'){
+  if(id==='bow'&&pull){
+   // Bend up the path, towards the boards. Keep the roots planted.
+   c.scale(1,1+.55*pull);c.transform(1,0,.92*pull,1,0,0);
+   b.path('M-6 0Q-11 -3 -9 -8Q-8 -4 -4 -4Q-3 -8 0 -9Q-2 -5 1 -1Z','#9abb66','#57784f',.64);
+   b.path('M-6 -2Q-7 -4 -9 -7',null,'#f2efad',.8);
+  }
   b.path('M-6 0Q-3 0 -3 -4Q-1 -2 -2 0Q0 -4 5 -5Q2 -3 2 -1L7 -2Q2 3 -6 0Z',id==='shroud'?'#719979':'#82a460','#55795f',.63);
   b.path('M-3 0L-3 -2M0 0L3 -3',null,'#c1d18e',.83);
  }else if(id==='rope'){
@@ -240,7 +261,10 @@ export function secretProp(c,s,art,o,x,y,treasure){
  const id=secretId(s.scene),on=id==='staff'?!!(s.secrets.lamps&(1<<o.index)):id==='crown'?!!(s.secrets.gems&(1<<o.index)):false;
  if(o.kind==='secretTrace'){groundTrace(c,o,x,y);return true;}
  if(o.kind==='secretSeal'){
-  secretMouth(c,s,art,o,x,y,treasure,false);
+  const strength=sealResponseAt(s,SCENES[s.scene],o,art.actorQuiet);
+  const pull=ripple(s.clock,strength,art.actorQuiet),name=o.secret==='bow'?'cellarShut':o.secret+'Cover';
+  if(pull&&art.eliasAtlas?.naturalWidth)movingCover(c,name,ELIAS_CELLS[name],x,y,pull);
+  else secretMouth(c,s,art,o,x,y,treasure,false);
   if(glintVisible(s,SCENES[s.scene],o))pollen(c,s,x-3,y-10,0,art.actorQuiet);
   return true;
  }
@@ -270,10 +294,17 @@ export function secretProp(c,s,art,o,x,y,treasure){
  return true;
 }
 export function secretUnder(c,s,map,quiet=false){
- const glint=glintVisible(s,map,map.props.find(o=>o.kind==='secretSeal'));
+ const seal=map.props.find(o=>o.kind==='secretSeal'),glint=glintVisible(s,map,seal);
+ const strength=sealResponseAt(s,map,seal,quiet);
  for(const o of map.props)if(o.kind==='secretTrace'){
   const x=(o.x+.5)*T,y=Math.round((o.y+.84)*T);
-  groundTrace(c,o,x,y);
+  const pull=ripple(s.clock,strength,quiet,o.trace);
+  groundTrace(c,o,x,y,pull);
+  if(o.secret==='bow'&&pull){
+   c.save();c.translate(x+(o.trace===1?5:-6),y-4-10*pull);c.globalAlpha*=pull*.82;
+   const b=brush(c);b.path('M0 0Q-4 -8 1 -12T3 -20',null,'#fff9ce',1.25);
+   b.path('M5 -5Q8 -13 5 -15',null,'#defac8',.85);c.restore();
+  }
   if(glint)pollen(c,s,x+(o.trace===1?-6:5),y-3,o.trace,quiet);
  }
  const id=secretId(s.scene);if(!id)return;
