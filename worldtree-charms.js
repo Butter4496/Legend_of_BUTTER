@@ -66,3 +66,27 @@ export function rewardCounter(s){
  if(d?.feather&&d.spent&&s.melee?.sequence?.counter&&wearing(s,'feather')&&d.returnedAt==null)
   d.returnedAt=s.clock;
 }
+
+// Receipts, combat and dialogue own the field. The first quiet stretch
+// after an empty purse fills can show a comparison once, on game time.
+// A loaded purse has no new pickup, even if the player spent the money.
+export function firstGoldPreview(s){
+ const p=s.purse;
+ let eligible=!!s.charms&&!s.charms.owned.size&&p?.gold===0&&!p.paid?.size&&!p.caches?.size&&!p.wrap&&!s.rig?.freight&&!p.huntGold;
+ let earned=null,began=null;
+ return (occupied,paused)=>{
+  if(!eligible)return false;
+  if(s.charms.owned.size){eligible=false;return false;}
+  if(s.purse.gold<1)return false;
+  earned??=s.clock;
+  if(s.clock-earned>30||began!==null&&s.clock-began>4.6){eligible=false;return false;}
+  if(paused)return false;
+  if(occupied||s.motion?.exit||s.hook||s.dashLeft||s.finisher||s.relicBoss?.hp||s.uros?.hp||s.watch||
+     s.pulses?.length||s.foes?.some(e=>e.hp&&(['wind','strike'].includes(e.phase)||Math.hypot(e.p.x-s.p.x,e.p.y-s.p.y)<3.15))){
+   if(began!==null)eligible=false;
+   return false;
+  }
+  began??=s.clock;
+  return true;
+ };
+}

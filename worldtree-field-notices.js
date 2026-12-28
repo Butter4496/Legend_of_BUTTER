@@ -1,3 +1,5 @@
+import {charm,firstGoldPreview} from './worldtree-charms.js?v=bag390';
+import {drawCharm} from './worldtree-charm-art.js?v=bag390';
 import {SECRET_RETURNS} from './worldtree-secret-fields.js?v=secrets313';
 import {REFINEMENTS,refined} from './worldtree-treasure-growth.js?v=weave339';
 import {inlineHomecoming,speechLine} from './worldtree-speech.js?v=shed342';
@@ -133,7 +135,9 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
  // A very short touch window only has a two-line strip above the handoff.
  const splitTouch=typeof matchMedia==='function'?matchMedia('(any-pointer:coarse) and (max-width:469px) and (max-height:400px), (any-pointer:coarse) and (max-width:549px) and (max-height:318px)'):null;
  const pickups=field&&element.querySelector('[data-pickups]');
- let controlsKey,painted=false;
+ const comparison=field&&element.querySelector('[data-first-gold]');
+ const rows=[['bell','전리품 자동 줍기'],['knot','새총 뒤 근접 +1']].map(([id,brief])=>({...charm(id),brief}));
+ let preview,controlsKey,painted=false;
  let state,record,gift,seenGift,last='',pictureId,dirty=true,resetWidth=true,layout,previous=null,retry=0,activeGift=false,rebound=null,lastReturn=-Infinity;
  if(field){
   const observer=new ResizeObserver(entries=>{dirty=true;if(entries.some(e=>e.target!==element))resetWidth=true;});
@@ -141,7 +145,7 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
   element.dataset.fit='false';
  }
  function show(s,text,paused){
-  if(state!==s){state=s;record=null;gift=null;seenGift=null;previous=null;dirty=true;rebound=null;lastReturn=-Infinity;}
+  if(state!==s){state=s;preview=firstGoldPreview(s);record=null;gift=null;seenGift=null;previous=null;dirty=true;rebound=null;lastReturn=-Infinity;}
   const returned=s.events.findLast(e=>e.type==='landingReturn'||e.type==='finishInterrupted');
   if(returned&&returned.t>lastReturn){
    lastReturn=returned.t;rebound={t:returned.t,scene:s.scene,notice:s.notice,type:returned.type,reason:returned.reason};
@@ -200,8 +204,6 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
   const receipt=s.lastPickup;
   if(receipt&&receipt.notice===s.notice&&receipt.scene===s.scene&&receipt.body===text&&note?.body===text)
    note={kind:'result',body:text,pickups:receipt};
-  else if(note?.kind==='result'&&/^골드 \+/.test(note.body)&&s.charms&&!s.charms.owned.size&&s.purse.gold===1)
-   note.detail='START에서 가방 장식을 살 수 있어요.';
   note=noticeControlLabels(note,controlLabels());
   const growth=s.events.findLast(e=>e.type==='vigor'&&s.clock-e.t<3);
   if(growth){
@@ -212,6 +214,8 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
    '피격으로 내려찍기가 끊겼다.':rebound.reason==='occupied'?
    '착지할 자리가 막혀 원래 둑으로 돌아왔다.':rebound.reason==='interrupted'?
    '내려찍기가 끊겨 원래 둑으로 돌아왔다.':'원래 둑으로 돌아왔다.'};
+  if(preview(!!note||!!text.trim(),paused))note={kind:'charms',title:'START · 가방 장식',
+   body:rows.map(r=>r.name+' '+r.price+'골드 · '+r.brief).join('\n')};
   const hide=!note||!!paused;
   if(element.hidden!==hide)element.hidden=hide;
   if(!note)return;
@@ -228,6 +232,15 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
    last=signature;dirty=true;previous=null;element.dataset.kind=note.kind;element.dataset.location=String(!!note.location);element.dataset.pane=String(!!note.pane);element.dataset.icon=note.icon??'';
    title.textContent=note.title??'';title.hidden=!note.title;body.textContent=note.body;
    key.textContent=note.key??'';key.hidden=!note.key;detail.textContent=note.detail??'';detail.hidden=!note.detail;
+   if(comparison){
+    comparison.hidden=note.kind!=='charms';
+    if(!comparison.hidden&&!comparison.childElementCount)for(const r of rows){
+     const c=document.createElement('canvas');c.width=c.height=60;drawCharm(c,r.id);
+     const tag=document.createElement('b'),brief=document.createElement('span');
+     tag.textContent=r.price+'골드';brief.textContent=r.name+' · '+r.brief;
+     comparison.append(c,tag,brief);
+    }
+   }
    if(pickups){
     pickups.hidden=!note.pickups;
     element.dataset.pickup=String(!!note.pickups);
@@ -263,11 +276,14 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
    const hud=pickups&&!pickups.hidden&&blockers.find(el=>el.classList.contains('hud'));
    const hp=hud&&rect(hud);
    const anchor=hp?.h?{x:hp.x+Math.min(78,hp.w/2),y:hp.y+hp.h+40}:{x:(left+right)/2,y:bottom};
+   if(element.dataset.kind==='charms'){
+    anchor.x=area.width*.58;anchor.y=bounds.y+85;
+   }
    if(element.dataset.location==='true')anchor.y=bounds.y+44;
    // Leave room for both ends of the short return pan after the
    // upper window lights, so the caption needn't hop over Butter.
    if(element.dataset.pane==='true'&&s.scene==='sunPorch')anchor.y=area.height*.44;
-   layout={maximum,ideal,bounds,controls,anchor,sizes:new Map()};
+   layout={maximum,ideal:element.dataset.kind==='charms'?Math.min(maximum,Math.max(ideal,244)):ideal,bounds,controls,anchor,sizes:new Map()};
    if(resetWidth){previous=null;resetWidth=false;}dirty=false;
   }
   const zones=noticeZones(s,view).map(r=>r.ring?{...r,cx:r.cx*view.tile+view.offsetX,cy:r.cy*view.tile+view.offsetY,radius:r.radius*view.tile,thickness:r.thickness*view.tile}:{x:r.x*view.tile+view.offsetX,y:r.y*view.tile+view.offsetY,w:r.w*view.tile,h:r.h*view.tile,gap:r.gap??8});
