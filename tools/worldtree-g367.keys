@@ -176,7 +176,9 @@ d:50 180 d:50 180 d:50 180 100 d:50 180 r:50 180 r:50 180 d:50 165 @shSecond rel
 u:50 180 u:50 180 u:50 180 r:50 180 r:50 180 r:50 180 r:50 180 50 r:50 165 @shThird relic-shroud-east 17 9 7 5 21 3
 x:50 300 u:350 100 l:50 100 u:50 100 1350 u:350 100 l:650 100 u:650 100 1350 u:500 100 l:350 100 e:50 250 u:200 100 r:800 100 e:50 250 u:50 100 l:50 100 u:50 100 l:200 100 u:50 100 1350 @shade relic-shroud-boss 12 13 8 5 22 3
 u:350 100 100 100 x:50 100 r:300 300 950 l:50 180 z:2140 1100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 x:50 100 u:300 300 950 d:50 180 z:2210 @shadewin relic-shroud-boss 13 9 7 5 22 3
-3100 x:50 65 r:335 1110 l:50 125 z:1820 780 @shadeWin2 relic-shroud-boss 14 9 7 5 22 4
+# Hold through the landing stagger for two cloaked steps. Still release
+# before the third step and turn back on the same final pounce.
+3100 x:50 65 r:385 1060 l:50 125 z:1820 780 @shadeWin2 relic-shroud-boss 14 9 7 5 22 4
 u:500 100 l:200 100 u:50 100 1300 @house2 loomhouse 18 8 7 5 22 4
 d:500 100 l:1850 100 d:50 100 1400 l:200 100 u:50 100 l:50 100 u:50 100 l:1400 100 u:200 100 l:200 100 u:50 100 1400 @ward2 watchmere 5 13 7 5 22 4
 u:350 100 x:50 300 750 1690 @warden watchmere 5 10 7 5 22 4

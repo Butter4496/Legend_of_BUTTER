@@ -50,14 +50,16 @@ async function trial(browser,device){
    });
   }
   const count=()=>page.evaluate(()=>window.warningCount);
-  await observe();await until(1760);
+  // A fresh attempt waits for the player. Swing out of reach at the
+  // entrance on each visit so the same real attack is pending on both.
+  await observe();await tap(0,'attack');await until(1760);
   assert.equal(await saved(),null);assert.equal(await count(),0);
   await choose(true);await until(1835);
   assert.equal(await saved(),'on');assert.ok(await count()>0,'resume shows the same pending strike');
   await page.reload();
   await page.locator('main[aria-busy=false]').waitFor({state:'attached'});
   await page.evaluate(()=>document.fonts.ready);
-  await observe();await until(3835);
+  await observe();await until(1885);await tap(1885,'attack');await until(3835);
   assert.equal(await setting.getAttribute('aria-pressed'),'true');
   assert.ok(await count()>0,'preference restored on the next visit');
   await choose(false);
