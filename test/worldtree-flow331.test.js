@@ -2,9 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {game,tick,walk,quickBow,use,interact,nearby,attack,shoot,progress,blocked,bowCrossing} from '../worldtree-journey.js';
 import {SCENES} from '../worldtree-journey-world.js';
-import {relicPatrols,relicHint} from '../worldtree-relic-dungeons.js';
+import {relicPatrols,relicHint,hallRoute} from '../worldtree-relic-dungeons.js';
 import {nextPuzzle,puzzleNames} from '../worldtree-relic-trials.js';
-import {relicFloorPath} from '../worldtree-relic-layout.js';
 
 const puzzles=Object.keys(puzzleNames),owned=['staff',...puzzles];
 const wait=(s,frames=15)=>{for(let i=0;i<frames;i++)tick(s,1/60);};
@@ -66,7 +65,9 @@ test('hall glints always have a route to the indicated branch, avoiding unrelate
   const s=game({v:1,intro:3,scene,owned:owned.slice(0,owned.indexOf(id)+(step>=2||id==='staff'?1:0)),
    dungeons:{keys:step?[id]:[],seals:[id+'-west',id+'-east'].slice(0,Math.max(0,step-1))}},{campaign:true});
   const [,,,x,y]=relicHint(s,m);
-  const path=relicFloorPath(m,{x:12,y:10},{x,y},p=>m.exits.some(d=>p.x===d.x&&p.y===d.y&&(p.x!==x||p.y!==y)));
+  const path=hallRoute(s,m,x,y);
+  assert.deepEqual(path.at(-1),{x,y},scene+' '+step);
+  assert.ok(!path.slice(0,-1).some(p=>m.exits.some(d=>d.x===p.x&&d.y===p.y)));
   assert.ok(path.length>1,scene);assert.ok(path.every(p=>!blocked(s,p)),scene+' '+step);
  }
 });

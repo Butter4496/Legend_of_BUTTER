@@ -45,7 +45,7 @@ const floors={
  },
  crown:{
   entry:[[10,11,14,14],[6,5,10,9],[8,8,18,12],[15,5,18,9],[8,5,16,7],[11,4,13,6]],
-  hall:[[9,11,15,14],[6,7,18,11],[4,8,6,10],[18,8,20,10],[11,4,13,8],[7,5,10,8],[14,5,17,8]],
+  hall:[[11,11,14,14],[9,6,15,12],[9,5,10,7],[11,4,13,7],[14,5,15,7],[4,8,7,10],[8,9,16,9],[17,8,20,10],[9,13,9,13]],
   boss:[[9,11,15,14],[7,5,17,12],[10,4,14,6],[6,6,7,9],[17,6,18,9],[10,12,14,13]],
   guard:[[6,10,10,13],[6,7,17,11],[9,5,13,8],[14,4,18,8]],
   treasure:[[14,10,18,13],[9,6,17,10],[10,5,14,8],[17,7,20,9]],
@@ -54,6 +54,7 @@ const floors={
  }
 };
 export const RELIC_ROOM_SLOTS={
+ crown:[['entry',50,91],['hall',50,64],['guard',17,38],['treasure',17,13],['practice',50,13],['west',17,64],['east',83,64],['ante',83,38],['boss',83,13]],
  shroud:[['entry',50,91],['hall',50,66],['guard',17,66],['west',17,39],['treasure',17,13],['practice',50,13],['east',83,66],['ante',83,39],['boss',83,13]],
  rope:[['entry',50,90],['hall',50,64],['practice',17,38],['west',50,38],['guard',50,12],['treasure',17,12],['east',83,64],['ante',83,38],['boss',83,12]],
  staff:[['entry',50,88],['hall',50,65],['west',18,56],['east',82,56],['ante',50,35],['boss',50,12]],
@@ -68,6 +69,10 @@ export const RELIC_PRACTICE={
 // the entire spine, so even the side aisles lead to the same obstacle.
 // The device uses the same geometry and timing as its safe counterpart.
 function hallPassage(tool){
+ if(tool==='crown'){
+  const west={x:9,y:9},target={x:15,y:9};
+  return {tool,from:{x:12,y:9},target,west,frame:{from:west,target},hazard:[]};
+ }
  const from={x:tool==='shroud'?10:['sword','rope'].includes(tool)?15:14,y:9};
  const target={x:tool==='bow'?18:tool==='rope'?17:16,y:9};
  const hazard=[];
@@ -150,6 +155,25 @@ export function authorRelicLayout({id,data,scenes,scene,door,source,returnPoint}
   west.exits.push(door(17,8,practice.id,[6,12],'up','종탑 아래층'));
   west.tiles[8][17]='.';
   west.props.find(p=>p.kind==='relicSign').x=18;
+  return;
+ }
+ if(id==='crown'){
+  // The guarded central gallery leads to the gift. Both side collectors
+  // are now independent return trips from the working mirror.
+  hall.name=data.title+' · 쌍거울 홀';
+  hall.exits=hall.exits.filter(e=>e.to!==west.id);
+  hall.exits.find(e=>e.to===east.id&&!e.relicShortcut).collector='east';
+  hall.exits.push(
+   door(9,5,guard.id,[8,12],'up','거울 파수실',{relicKey:true}),
+   door(9,13,practice.id,[16,6],'down','왕관의 채광실',{relicPractice:true,needs:id}),
+   door(4,9,west.id,[18,10],'left','서쪽 채광기',{relicKey:true,needs:id,collector:'west'}),
+   door(6,13,west.id,[8,6],'down','서쪽 채광기 샛길',{relicWing:'west',needs:id})
+  );
+  landing(6);
+  Object.assign(guard.exits[0],{to:hall.id,arrive:{x:9,y:6},label:'쌍거울 홀'});
+  Object.assign(west.exits.find(e=>e.relicWing),{to:hall.id,arrive:{x:6,y:12},label:'쌍거울 홀 샛길'});
+  practice.name=data.title+' · 왕관의 채광실';
+  Object.assign(practice.exits.find(e=>e.relicPractice),{arrive:{x:9,y:12},label:'쌍거울 홀'});
   return;
  }
  hall.exits.push(door(7,13,key('practice'),[16,6],'down','보물방 뒤 귀환로',{relicPractice:true,needs:id}));

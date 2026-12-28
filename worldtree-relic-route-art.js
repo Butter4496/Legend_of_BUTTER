@@ -1,6 +1,61 @@
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
-import {watchingSeal} from './worldtree-expedition-art.js?v=grove367';
+import {watchingSeal,facetInlay} from './worldtree-expedition-art.js?v=grove367';
 import {activationAge,lockClick} from './worldtree-device-art.js?v=ink368';
+import {devicePulse,receiverLight} from './worldtree-crown-fx.js?v=ink368';
+import {relicCrownPulse} from './worldtree-relic-layout.js?v=flow331';
+import {collectorOpen} from './worldtree-relic-dungeons.js?v=weave339';
+import {facet} from './worldtree-vault-details.js?v=vault360';
+
+// The two channels share one incident pulse. Use the same arrival interval
+// and the same physical receivers as the simulation, even with motion reduced.
+export function splitMirror(c,s,dev,quiet){
+ const {from}=dev,x=from.x*32+16,y=from.y*32+16;
+ const pulse=relicCrownPulse(s.clock,dev),oy=pulse.origin.y*32+16;
+ const focus=s.focus&&s.p.x===from.x&&s.p.y===from.y;
+ const finished=collectorOpen(s,'east')&&collectorOpen(s,'west');
+ const rim='#654755';
+ c.save();
+ const b=brush(c);
+ b.box(x-1.3,oy,2.6,y-oy,1,'#f1ce8d',rim,.84);
+ b.oval(x,oy,11,7,'#996673',rim,1);
+ b.oval(x,oy-2,10,6,'#ddab76',rim,.86);
+ facet(c,x,oy-3,'#ffeb9f',6);
+ for(const west of [true,false]){
+  const q=west?dev.west:dev.target,side=west?-1:1;
+  const open=collectorOpen(s,west?'west':'east'),age=activationAge(s,q);
+  const aim=focus&&s.face===(west?'left':'right'),rx=q.x*32+16;
+  const t=!open?0:quiet?1:Math.min(1,age/.32),lift=1-(1-t)**3;
+  const tint=open?'#a3ebcd':aim?'#ffe591':'#baa184';
+  b.box(Math.min(x,rx),y-1.5,Math.abs(x-rx),3,1.45,tint,rim,.9);
+  if(aim&&!open)b.oval(rx,y,14,11,null,'#fff1b9',1.5);
+  receiverLight(c,from,q,age,quiet);
+  // Glass leaves feed the doors. Keep their shape distinct from the
+  // upright crystals behind them that record finished wings.
+  c.save();c.translate(rx,y);c.scale(side,1);
+  b.oval(0,3,13,4.6,'#5d405041');
+  b.path('M-11 3Q-12 -9 6 -11L12 -12Q14 6 -3 6Z',open?'#579884':'#76678a',rim,1.1);
+  b.path('M-10 2Q-10 -9 11 -11Q1 -1 -10 2Z',open?'#b6ffdf':'#c5d1e9');
+  b.path('M-9 3Q3 1 10 -9L7 0L0 4Z',tint);
+  b.path('M-13 4Q1 2 10 -9M-4 1L-4 -4M1 -2L6 -2',null,'#fff0be',1);
+  c.restore();
+  c.save();c.translate(rx+side*32,y);
+  for(const sign of [-1,1]){
+   c.save();c.scale(1,sign);
+   b.box(-3.4,lift*12,6.8,16-lift*12,2,'#966378',rim,.94);
+   b.box(-1.5,lift*12+.5,3,14.5-lift*12,1.4,tint);
+   b.box(-6,12,12,5,1.5,'#d39562',rim,.86);
+   b.box(-5,13,10,1.35,.5,'#ffe19e');
+   c.restore();
+  }
+  if(lift<1)facet(c,0,0,tint,5*(1-lift));
+  c.restore();
+ }
+ b.oval(x,y+1,20,10,'#ae7c6c',rim,1);
+ b.oval(x,y,18,8,'#866878','#ffdc93',1.4);
+ facetInlay(c,x,y,focus||finished,!finished&&pulse.arrived);
+ if(!finished)devicePulse(c,pulse,quiet);
+ c.restore();
+}
 
 export function watchGallery(c,s,dev,open,quiet){
  const age=activationAge(s,dev.target),shut=open||s.worn;

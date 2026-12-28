@@ -129,7 +129,7 @@ for(const [index,id] of ids.entries())test(id+' dungeon has a guarded gift, safe
   assert.ok(blocked(s,{x:9,y:10}));assert.ok(!s.foes.length);
  }
  function westWing(){through('west');assert.ok(s.foes.length);solve();}
- if(id!=='shroud')westWing();
+ if(id!=='shroud'&&id!=='crown')westWing();
  if(index){
   const guarded=id==='shroud'?'west':'treasure';
   through('guard');assert.equal(s.foes.length,2);assert.ok(exitLocked(s,findDoor(guarded)));
@@ -153,6 +153,14 @@ for(const [index,id] of ids.entries())test(id+' dungeon has a guarded gift, safe
   const east=findDoor('east');
   assert.ok(exitLocked(s,east),'holding a treasure and using it in practice do not clear the hall');
   const dev=SCENES[hall].relicDungeon.passage;
+  if(id==='crown'){
+   assert.ok(exitLocked(s,findDoor('west')));
+   operate(s,{...dev,target:dev.west});
+   assert.ok(exitLocked(s,east));assert.ok(s.dungeons.westBeam);
+   wait(s,.4);assert.ok(use(s));westWing();
+   assert.ok(s.dungeons.seals.has('crown-west'));
+   through('hall');
+  }
   operate(s,dev);
   assert.ok(s.dungeons.seals.has(id+'-passage'),id+' hall obstacle');
   if(s.focus||s.worn){wait(s,.4);assert.ok(use(s));}

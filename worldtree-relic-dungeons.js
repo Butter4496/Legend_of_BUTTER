@@ -1,7 +1,7 @@
 import {duelApostle} from './worldtree-apostles.js?v=cast396';
 import {advanceTrial,restoreTrials,shapeTrial,trialAction,trialHint,trialJump,trialPrompt,trialSolid} from './worldtree-relic-trials.js?v=flow331';
 import {activeDevice,bars,relayDevice,relayOpen} from './worldtree-relic-relay.js?v=var330';
-import {authorRelicLayout,relicCrownPulse} from './worldtree-relic-layout.js?v=stairs361';
+import {authorRelicLayout,relicCrownPulse,relicFloorPath} from './worldtree-relic-layout.js?v=stairs361';
 import {DIRECTIONS, same, shift} from './worldtree-world.js?v=relic23';
 import {remainingBossHealth,bossTool} from './worldtree-boss-cycles.js?v=weave339';
 import {BOSS_WHISPERS} from './worldtree-boss-whispers.js?v=weave339';
@@ -160,16 +160,27 @@ export function addRelicDungeons(scenes, scene, exit) {
 export function restoreDungeonProgress(raw) {
  const keys=Object.keys(RELIC_DUNGEONS);
  const valid=(values,allowed)=>new Set(Array.isArray(values)?values.filter(id=>allowed.includes(id)):[]);
- return {trials:restoreTrials(raw?.trials),cleared:valid(raw?.cleared,keys), keys:valid(raw?.keys,keys), master:valid(raw?.master,keys), earned:valid(raw?.earned,keys), seals:valid(raw?.seals,keys.flatMap(id=>['west','east','practice','passage','supplies','relay'].map(part=>`${id}-${part}`)))};
+ const seals=valid(raw?.seals,keys.flatMap(id=>['west','east','practice','passage','supplies','relay'].map(part=>`${id}-${part}`)));
+ const westBeam=raw?.westBeam===true&&seals.has('crown-practice')&&seals.has('crown-passage');
+ return {trials:restoreTrials(raw?.trials),cleared:valid(raw?.cleared,keys),keys:valid(raw?.keys,keys),master:valid(raw?.master,keys),earned:valid(raw?.earned,keys),seals,westBeam};
 }
-export const packDungeons = d => ({...(Object.values(d.trials).some(Boolean)?{trials:{...d.trials}}:{}),cleared:[...d.cleared],keys:[...d.keys],master:[...d.master],earned:[...d.earned],seals:[...d.seals]});
-export const relicGiftReady=(s,room)=>room.id==='staff'||s.dungeons.seals.has(room.id+'-west')&&relicGuardsClear(s,room.id);
+export const packDungeons = d => ({...(d.westBeam?{westBeam:true}:{}),...(Object.values(d.trials).some(Boolean)?{trials:{...d.trials}}:{}),cleared:[...d.cleared],keys:[...d.keys],master:[...d.master],earned:[...d.earned],seals:[...d.seals]});
+export const relicGiftReady=(s,room)=>room.id==='staff'||relicGuardsClear(s,room.id)&&
+ (room.id==='crown'?s.dungeons.keys.has(room.id):s.dungeons.seals.has(room.id+'-west'));
 export const relicPracticeReady=(s,room)=>s.dungeons?.seals.has(room.id+'-practice')||s.dungeons?.cleared.has(room.id);
 const sealId=room=>room.id+'-'+(room.passage?'passage':room.part);
 // A previously completed wing is proof of passage for older campaigns.
 // Never synthesize practice, small keys, health, supplies or a boss kill.
-export const passageOpen=(s,room)=>!s.expedition||s.dungeons.cleared.has(room.id)||
- s.dungeons.seals.has(room.id+'-east')||s.dungeons.seals.has(room.id+'-passage');
+// The beam can hold one unsolved shutter at a time. Finishing a wing
+// leaves its own catch raised. A V404 passage always meant the east one.
+export function collectorOpen(s,side){
+ if(!s.expedition)return true;
+ const d=s.dungeons;
+ return s.owned.includes('crown')&&(d.cleared.has('crown')||d.seals.has('crown-'+side)||
+  d.seals.has('crown-passage')&&!!d.westBeam===(side==='west'));
+}
+export const passageOpen=(s,room)=>room.id==='crown'?collectorOpen(s,'east'):
+ !s.expedition||s.dungeons.cleared.has(room.id)||s.dungeons.seals.has(room.id+'-east')||s.dungeons.seals.has(room.id+'-passage');
 const passageReady=(s,room)=>!room.passage||s.owned.includes(room.id)&&relicPracticeReady(s,room);
 export function restorePassage(s,room,legacy){
  if(!s.expedition||!room||room.id==='staff'||passageOpen(s,room))return;
@@ -178,7 +189,9 @@ export function restorePassage(s,room,legacy){
  }
 }
 export function hallBarrier(s,room,p){
- if(!room?.passage||passageOpen(s,room)||p.y!==9)return false;
+ if(!room?.passage||p.y!==9)return false;
+ if(room.passage.west&&p.x===8)return !collectorOpen(s,'west');
+ if(passageOpen(s,room))return false;
  return room.id==='bow'?p.x>=15&&p.x<=17:room.id==='shroud'?p.x>room.passage.from.x&&p.x<=room.passage.target.x:p.x===16;
 }
 export function passageNote(s,room){
@@ -187,13 +200,14 @@ export function passageNote(s,room){
 }
 export const relicSealed=(s,room)=>!!s.dungeons&&!['west','east'].every(part=>s.dungeons.seals.has(`${room.id}-${part}`));
 export const relicRoomCleared=(s,room)=>!s.dungeons||s.dungeons.cleared.has(room.id);
-export const relicDeviceCleared=(s,room)=>room.passage?passageOpen(s,room):!s.dungeons||
+export const relicDeviceCleared=(s,room)=>room.passage?passageOpen(s,room)&&(!room.passage.west||collectorOpen(s,'west')):!s.dungeons||
  (room.part==='practice'?relicPracticeReady(s,room):s.dungeons.seals.has(sealId(room)));
 // An old return-room checkpoint may be on the far side of the new shaft.
 // Only its lower ledge is safe until the counterweight really caught.
 export function unsafeRelicLanding(s,room,p){
  if(!s.dungeons)return false;
  if(room?.device?.lift&&p.x>=10)return !s.owned.includes('rope')||!relicPracticeReady(s,room);
+ if(room?.passage?.west&&p.x<=8)return !collectorOpen(s,'west');
  if(room?.passage&&room.id==='shroud'&&p.y<9&&p.x>=10&&!passageOpen(s,room))return true;
  return room?.passage&&p.x>=16&&!passageOpen(s,room);
 }
@@ -233,12 +247,13 @@ export function relicHint(s, map) {
   return ['문지기를 쓰러뜨리고 작은 열쇠 찾기','문지기들이 상자의 자물쇠를 지키고 있다.','양옆 통로로 돌아가 문지기부터 한 마리씩 상대하자.',chest.x,chest.y];
  }
  if(room.part==='hall'){
-  if(room.id==='shroud'&&!s.owned.includes('shroud'))return ['눈길 회랑','눈이 닿지 않는 그늘에 갈대가 흔들린다.','빗장은 회랑 끝에서 걸려 있다.',5,8];
-  if(room.id==='rope'&&!s.owned.includes('rope'))return ['종탑 아래층','위층 발판이 보이지 않는다. 아래쪽에서 쇳소리가 들린다.','종탑의 두 문은 높이가 다르다.',4,9];
   if(room.id==='staff'&&!s.owned.includes('staff'))return ['받침대의 지팡이 받기','겨우살이가 남긴 지팡이에서 희미한 빛이 새어 나온다.','가까이 가서 지팡이를 받자.',12,8];
   if(!s.dungeons.keys.has(room.id))return ['남쪽 문지기 방에서 작은 열쇠 찾기','남쪽 방에 열쇠 상자가 있다.','문지기와 상자의 자물쇠가 같은 빛을 낸다.',12,14];
+  if(room.id==='crown'&&!s.owned.includes('crown'))return ['쌍거울 홀','채광실의 빛이 텅 빈 홈으로 떨어진다.','홀 안쪽의 파수실에도 같은 문양이 있다.',9,5];
+  if(room.id==='shroud'&&!s.owned.includes('shroud'))return ['눈길 회랑','눈이 닿지 않는 그늘에 갈대가 흔들린다.','빗장은 회랑 끝에서 걸려 있다.',5,8];
+  if(room.id==='rope'&&!s.owned.includes('rope'))return ['종탑 아래층','위층 발판이 보이지 않는다. 아래쪽에서 쇳소리가 들린다.','종탑의 두 문은 높이가 다르다.',4,9];
   if(!s.owned.includes(room.id))return ['서쪽 회랑 너머 보물방 찾기','서쪽 장치 뒤에 안쪽으로 이어지는 문이 있다.',toolHints[predecessor[room.id]],4,9];
-  if(room.passage&&!passageOpen(s,room)){
+  if(room.passage&&!relicDeviceCleared(s,room)){
    const {x,y}=room.passage.from,note=passageNote(s,room);
    return ['갈림방의 문턱',note,note,x,y];
   }
@@ -260,6 +275,14 @@ export function relicHint(s, map) {
  const dev=activeDevice(s,room),stand=['bow','crown','shroud'].includes(dev.tool)?dev.from:dev.target;
  const clue=room.id==='staff'&&dev===room.device&&room.relay?'불을 켠 지팡이로 두 번째 등잔을 두드린다.':toolHints[dev.tool];
  return [dev.relay?'빗장에 이어진 장치 살피기':'방 안의 장치 살피기',clue,dev.relay?'바닥의 홈이 가운데 철문으로 이어진다.':'바닥의 홈 끝에 있는 문을 살피자.',stand.x,stand.y];
+}
+
+// Only legacy practice maps render these glints. Floor alone is not
+// evidence that a shutter or the middle of a watched crossing is passable.
+export function hallRoute(s,map,x,y){
+ const goal={x,y:map.relicDungeon.id==='staff'&&y===8?9:y};
+ return relicFloorPath(map,{x:12,y:10},goal,p=>relicBlocks(s,map,p,false)||
+  map.exits.some(d=>same(p,d)&&!same(p,goal)));
 }
 
 const bossPoint=RELIC_BOSS_HOME;
@@ -370,7 +393,7 @@ export function relicPrompt(s,map){
  if(dev&&s.owned.includes(dev.tool)){
   const {tool,from,target}=dev;
   if(tool==='shroud'&&!s.worn&&same(s.p,from))return {...from,kind:'relicVeil',useTool:tool,label:'수의 여미기'};
-  if(tool==='crown'&&!s.focus&&same(s.p,from))return {...from,kind:'relicMirror',useTool:tool,label:'왕관 세우기'};
+  if(tool==='crown'&&!s.focus&&same(s.p,from))return {...from,kind:'relicMirror',useTool:tool,label:dev.west?'왕관으로 빛 돌리기':'왕관 세우기'};
   if(distance(s.p,target)===1&&toward(s.p,target)===s.face){
    if(tool==='staff'&&s.expedition&&room.id==='bow')return {...target,kind:'relicLamp',useTool:'staff',label:'등잔에 불빛 건네기'};
    if(tool==='staff'&&!s.lanternOn)return {...target,kind:'lantern',label:'지팡이 등불 켜기'};
@@ -384,6 +407,22 @@ export function relicPrompt(s,map){
  return {...target,kind:'relicRope',label:dev?.lift?'밧줄로 종추 고정':'고리에 밧줄 걸기'};
 }
 const onMark=(p,at)=>Math.abs(at.x-p.x)<.55&&Math.abs(at.y-p.y)<.55;
+function splitLight(s,room,notify){
+ const dev=room.passage;
+ if(!s.focus||s.equipped!=='crown'||!same(s.p,dev.from)||s.clock<s.settingFacetUntil||
+    !['left','right'].includes(s.face)||!relicCrownPulse(s.clock,dev).arrived)return;
+ const west=s.face==='left',at=west?dev.west:dev.target;
+ if(collectorOpen(s,west?'west':'east')||s.clock<(s.splitAt??0))return;
+ // A single packet cannot light both doors if the thumb changes direction
+ // in the middle of the .20 s contact.
+ s.splitAt=s.clock+.21;
+ s.dungeons.seals.add('crown-passage');s.dungeons.westBeam=west;s.revision++;
+ // Retargeting can close the only way out of the last arrival bay.
+ // Repair that checkpoint now, before saving or ever respawning there.
+ if(s.checkpoint&&unsafeRelicLanding(s,room,s.checkpoint))s.checkpoint={...dev.from};
+ s.events.push({type:'relicSpark',at,t:s.clock,life:.85},{type:'passageOpen',at,t:s.clock,life:.85,tool:'crown'});
+ notify(s,west?'서쪽 유리잎에 빛이 맺혔다.':'동쪽 유리잎에 빛이 맺혔다.',2.1);
+}
 export function advanceRelicRoom(s,map,p,notify,harm){
  const room=map.relicDungeon;
  if(!room||!s.dungeons)return;
@@ -393,6 +432,7 @@ export function advanceRelicRoom(s,map,p,notify,harm){
   const {from,target,hazard,tool}=dev;
   if(!passageReady(s,room))return;
   if(relicDeviceCleared(s,room)||!s.owned.includes(tool))return;
+  if(dev.west)return splitLight(s,room,notify);
   if(tool==='crown'&&s.focus&&same(s.p,from)&&toward(from,target)===s.face&&relicCrownPulse(s.clock,dev).arrived)lightSeal(s,room,target,notify);
   if(tool==='staff'&&!(s.expedition&&room.id==='bow')&&(!room.relay||dev.relay)&&s.lanternOn&&distance(s.p,target)<=1)lightSeal(s,room,target,notify);
   if(tool==='shroud'&&!room.passage&&room.part!=='practice'&&!s.worn&&[...hazard,target].some(at=>onMark(p,at)))harm(s,p,'감시 문양이 버터를 발견했다. 수의를 여며 보자.','relic');

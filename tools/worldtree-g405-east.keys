@@ -1,0 +1,8 @@
+# G405_EAST_FIRST=1 reverses the two wings after the same crown lesson.
+x:50 300 r:50 100 2100 @cLight relic-crown-hall 12 9 9 6 24 4
+x:50 300 r:1100 100 1350 @cEast relic-crown-east 6 10 9 6 24 4
+u:50 100 r:350 100 d:50 100 r:50 100 r:50 100 x:50 300 u:200 100 r:50 100 u:50 100 x:50 300 r:50 100 u:50 100 r:500 100 r:50 100 x:50 300 u:200 100 1300 @cEastBack relic-crown-hall 17 12 9 6 25 4
+u:350 100 l:650 100 x:50 300 l:50 100 2100 @cLeft relic-crown-hall 12 9 9 6 25 4
+x:50 300 l:1100 100 1300 @cWest relic-crown-west 18 10 9 6 25 4
+5:50 100 x:50 300 u:50 180 l:50 180 l:50 180 l:50 180 l:50 180 l:50 180 l:50 180 l:50 180 l:50 180 l:50 180 u:50 180 u:50 180 l:50 180 l:50 180 l:50 180 x:50 300 r:50 100 u:50 100 r:50 100 u:50 100 1400 @cBack relic-crown-hall 6 12 9 6 26 4
+u:350 100 r:800 100 6:50 100 @cReturn relic-crown-hall 12 9 9 6 26 4

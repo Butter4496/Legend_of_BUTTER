@@ -1,5 +1,5 @@
 import {nativeName} from './worldtree-native-cast.js?v=cast382';
-import {bellLift,watchGallery} from './worldtree-relic-route-art.js?v=routes405';
+import {bellLift,watchGallery,splitMirror} from './worldtree-relic-route-art.js?v=routes405';
 import {activationAge,wirePoint,sealResponse,slideContact,lockClick} from './worldtree-device-art.js?v=ink368';
 import {glint as shine,flick,unit,mint,honey} from './worldtree-effect-ink.js?v=ink368';
 import {mirrorBeam} from './worldtree-crown-fx.js?v=ink368';
@@ -21,7 +21,7 @@ import {bossWalkFrame} from './worldtree-boss-walk.js?v=walk306';
 import {npcFrame,residentPose,residentShadow} from './worldtree-npc-art.js?v=duels295';
 import {drawActorFrame} from './worldtree-actor-ink.js?v=ground205';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
-import {RELIC_DUNGEONS,relicHint,relicGiftReady,relicDeviceCleared,relicBossPosition,relicLampLifts} from './worldtree-relic-dungeons.js?v=weave339';
+import {RELIC_DUNGEONS,relicHint,hallRoute,relicGiftReady,relicDeviceCleared,relicBossPosition,relicLampLifts} from './worldtree-relic-dungeons.js?v=weave339';
 import {relicDuelGround,relicDeviceGround} from './worldtree-relic-duel-effects.js?v=vault360';
 import {bossOpen} from './worldtree-boss-cycles.js?v=weave339';
 import {bossPose} from './worldtree-boss-feedback.js?v=weave339';
@@ -244,9 +244,7 @@ function hallLights(c,s,map,quiet){
  const [,,,x,y]=relicHint(s,map);
  let path=hallPaths.get(map);
  if(!path||path.x!==x||path.y!==y){
-  // A pedestal is solid until claimed. Lead up to it, never through it.
-  const start={x:12,y:10},goal={x,y:y===8?9:y};
-  path={x,y,route:relicFloorPath(map,start,goal,p=>map.exits.some(d=>p.x===d.x&&p.y===d.y&&(p.x!==x||p.y!==y)))};
+  path={x,y,route:hallRoute(s,map,x,y)};
   hallPaths.set(map,path);
  }
  routeLights(c,path.route,s.clock,quiet);
@@ -330,10 +328,10 @@ function trialArt(c,s,map,quiet,hero){
 }
 function hallMechanism(c,s,room,quiet){
  const dev=room.passage,{tool,target}=dev,open=relicDeviceCleared(s,room);
+ if(dev.west)return splitMirror(c,s,dev,quiet);
  const [x,y]=center(target);
  const event=s.events.findLast(e=>e.type==='passageOpen');
  const age=event?s.clock-event.t:1,u=quiet?1:Math.min(1,age/.36);
- const pass=brush(c);
  // The two little collars actually feed the side door, independent of
  // the long pair of inlays coming from the wings to the guardian's door.
  conduit(c,[[x,y-7],[19*T+17,y-7],[20*T+10,y]],open,quiet,activationAge(s,target));
@@ -348,12 +346,6 @@ function hallMechanism(c,s,room,quiet){
    counterweight(c,x,y);c.restore();
   }
   c.restore();
- }
- if(tool==='crown'&&!open){
-  for(const side of [-1,1]){
-   pass.box(x+side*8-2,y-15,4,30,2,'#77536a','#553950',.8);
-   pass.box(x+side*8-1.4,y-14,1.6,27,1,'#e8ab75');
-  }
  }
 }
 export function relicUnder(c,s,map,quiet,art,hero=s.p,tile=T){

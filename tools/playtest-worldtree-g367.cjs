@@ -14,6 +14,12 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 
 const route=fs.readFileSync(path.join(__dirname,'worldtree-g367.keys'),'utf8').trim().split(/\r?\n/);
 // Optional comparison artifacts come from this disposable browser only.
+const eastFirst=process.env.G405_EAST_FIRST==='1';
+if(eastFirst){
+ const start=route.findIndex(row=>row.includes(' @cLeft ')),end=route.findIndex(row=>row.includes(' @cReturn '));
+ assert.ok(start>0&&end>start);
+ route.splice(start,end-start+1,...fs.readFileSync(path.join(__dirname,'worldtree-g405-east.keys'),'utf8').trim().split('\n'));
+}
 const record=process.env.G367_PROGRESS,shots=process.env.G367_SHOTS;
 const attachment=process.env.G398_ATTACHMENT;
 const offline=!!attachment||process.env.G367_OFFLINE==='1';
@@ -22,7 +28,7 @@ const companions=process.env.G397_SPIRITS==='1'?new Map([
 ]):null;
 // Gabia absorbs the hit at the crown entrance. At full HP and 24 stones
 // Butter leaves the optional supplies untouched before facing Erpin.
-const shielded=new Set(['cKey','prism','cWest','crown','cLearn','cWall','cLight','cEast','cBack']);
+const shielded=new Set(['cKey','prism','cGuard','crown','cLearn','cWall','cLeft','cWest','cWestBack','cLight','cEast','cEastBack','cBack','cReturn']);
 const url=new URL(offline?'worldtree.html':'worldtree.html?butter=G',process.argv[2]||'http://127.0.0.1:4173/');
 const keymap={l:'ArrowLeft',d:'ArrowDown',r:'ArrowRight',u:'ArrowUp',sp:'Space',en:'Enter'};
 const gear=['staff','bow','sword','rope','shroud','crown'];
@@ -40,10 +46,17 @@ const checks={
  rOne:s=>s.cleared.includes('relic-rope-keeper-1')&&!s.cleared.includes('relic-rope-keeper-0'),
  rFace:s=>s.face==='up'&&!s.dungeons.keys.includes('rope'),
  rClear:s=>s.face==='right'&&s.cleared.includes('relic-rope-keeper-0')&&!s.dungeons.keys.includes('rope'),
+ cWall:s=>!s.dungeons.seals.includes('crown-passage'),
+ cLeft:s=>s.dungeons.westBeam&&s.dungeons.seals.includes('crown-passage'),
+ cLight:s=>!s.dungeons.westBeam&&s.dungeons.seals.includes('crown-passage'),
+ cBack:s=>['east','west'].every(side=>s.dungeons.seals.includes('crown-'+side)),
  rKey:s=>s.dungeons.keys.includes('rope'),
  rLower:s=>!s.owned.includes('rope')&&!s.dungeons.seals.includes('rope-practice'),
  rUpper:s=>s.dungeons.seals.includes('rope-practice')&&!s.dungeons.seals.includes('rope-passage'),
  shCross:s=>s.worn&&!s.dungeons.seals.includes('shroud-passage'),
+ shFirst:s=>s.worn&&s.dungeons.trials.shroud===1,
+ shSecond:s=>s.worn&&s.dungeons.trials.shroud===3,
+ shThird:s=>s.worn&&s.dungeons.seals.includes('shroud-east'),
  shOpen:s=>s.worn&&s.dungeons.seals.includes('shroud-passage'),
  tied:s=>s.witch.ties.length===1&&!s.witch.ring,
  echo:s=>s.witch.ties.length===2&&!s.witch.ring,
@@ -208,10 +221,10 @@ async function play(browser){
    if(label==='cBack'){
     assert.equal(s.purse.stones,24);
     assert.deepEqual(s.dungeons.seals.filter(t=>t.startsWith('crown-')),
-     ['crown-west','crown-practice','crown-passage','crown-east']);
+     ['crown-practice','crown-passage',...(eastFirst?['crown-east','crown-west']:['crown-west','crown-east'])]);
     crownSeals=s.dungeons.seals;
    }
-   if(crownSeals&&label!=='cBack'){
+   if(crownSeals&&label!=='cBack'&&label!=='cReturn'){
     assert.ok(s.dungeons.master.includes('crown'),label+' master key');
     assert.deepEqual(s.dungeons.seals,crownSeals,label+' unused supplies');
     expectedValues[4]--;

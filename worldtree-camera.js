@@ -13,6 +13,7 @@ const glassReach={
 };
 function roomSpan(room){
  if(room?.trial==='rope')return spans[0];
+ if(room?.passage?.frame)return room.passage.frame;
  return room?.lanes?.[0]??room?.passage??(room?.trial?null:room?.device);
 }
 // Four original pixels per 60 Hz frame, with sixteen pixels per map tile.

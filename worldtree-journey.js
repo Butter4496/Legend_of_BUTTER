@@ -77,7 +77,7 @@ import {SLUICE_STONE,SLUICE_HP} from './worldtree-sluice.js?v=sluice82';
 import {SENTRY,sentryGateOpen} from './worldtree-sentry.js?v=foundry68';
 
 import {trialAim} from './worldtree-relic-trials.js?v=flow331';
-import {RELIC_DUNGEONS,restoreDungeonProgress,passageOpen,restorePassage,unsafeRelicLanding,hallBarrier,passageNote,packDungeons,packRelicBoss,relicEntry,relicReplay,relicHint,relicGiftReady,claimRelicKey,relicUseTool,relicSealed,relicRoomCleared,relicGuardsClear,relicPracticeReady,relicJump,relicBlocks,relicPrompt,relicAction,enterRelicRoom,advanceRelicRoom} from './worldtree-relic-dungeons.js?v=vault360';
+import {RELIC_DUNGEONS,restoreDungeonProgress,collectorOpen,passageOpen,restorePassage,unsafeRelicLanding,hallBarrier,passageNote,packDungeons,packRelicBoss,relicEntry,relicReplay,relicHint,relicGiftReady,claimRelicKey,relicUseTool,relicSealed,relicRoomCleared,relicGuardsClear,relicPracticeReady,relicJump,relicBlocks,relicPrompt,relicAction,enterRelicRoom,advanceRelicRoom} from './worldtree-relic-dungeons.js?v=vault360';
 
 export const SAVE='butter.elias-treasures.v1';
 // Allow aiming with a walking step before the first bow dash. Two walking
@@ -171,6 +171,10 @@ export function game(raw,{campaign=false}={}){
  const rig=rigState(data,owned.includes('bow'));
  if(!latches.has('main'))rig.freight=false;
  let scene=(owned.length||dungeons&&SCENES[data.scene]?.relicDungeon?.id==='staff')&&Object.hasOwn(SCENES,data.scene)?data.scene:START.scene;
+ // The old western approach to the throne's guard now sits beyond a
+ // crown shutter. Bring pre-gift visitors back inside the hall, retaining
+ // their visited rooms, actual seals and defeated patrols.
+ if(expedition&&scene==='relic-crown-west'&&!owned.includes('crown'))scene='relic-crown-hall';
  if(scene==='netiStore'&&!rig.compass)scene='netiHut';
  if((scene==='netiCave'||scene==='netiHut')&&!rig.docked)scene='cache';
  if((scene==='serviceHall'||scene==='gallery'&&!expedition)&&!owned.includes('bow'))scene='cache';
@@ -343,7 +347,9 @@ export function exitLocked(s,door){
  const room=SCENES[s.scene].relicDungeon;
  if(room?.part==='boss'&&s.relicBoss?.hp&&s.relicBoss.round>0&&!door.relicVictory)return true;
  if(s.expedition&&room){
-  if(room.passage&&door.relicKey&&door.needs&&!passageOpen(s,room))return true;
+  if(door.collector){
+   if(!collectorOpen(s,door.collector))return true;
+  }else if(room.passage&&door.relicKey&&door.needs&&!passageOpen(s,room))return true;
   if(door.relicBack&&s.dungeons.earned.has(room.id)&&!relicPracticeReady(s,room)&&!passageOpen(s,room))return true;
  }
  if(door.relicShortcut&&s.dungeons&&!s.dungeons.seals.has(room.id+'-east'))return true;
@@ -454,6 +460,7 @@ function lockedText(s,p){
  if(s.scene==='gallery'&&door?.to==='netiStore')return '나무문 너머에 커다란 살림살이가 보인다. 빗장은 집 안쪽에 있다.';
  if(door?.secretReturn)return '계단의 빗장이 안쪽 보물 받침대와 이어져 있다.';
  if(door?.relicBack)return '받침대가 올라오며 계단이 접혔다. 옆방에서 바람이 불어온다.';
+ if(door?.collector)return '유리잎 뒤로 빛이 지나는 홈이 있다.';
  if(door?.relicKey&&door.needs&&!has(s,door.needs)&&s.dungeons?.keys.has(door.needs))return '서쪽 회랑 너머에 있는 보물이 이 문과 짝을 이룬다.';
  if(door?.relicKey)return '상자에 든 작은 열쇠로 여는 문이다.';
  if(door?.relicWing)return '장치에서 이어진 선이 이 문의 자물쇠까지 닿는다.';
@@ -2079,6 +2086,7 @@ function inspectObject(s,obj){
  if(obj?.kind==='relicPedestal'){
   const room=SCENES[s.scene].relicDungeon;
   if(relicGiftReady(s,room))receive(s,room.id);
+  else if(room.id==='crown')cue(s,'받침대에 작은 열쇠와 두 파수꾼의 문양이 새겨져 있다.');
   else cue(s,'받침대의 서쪽 문양이 꺼져 있다. 서쪽 방을 먼저 살피자.');
   return;
  }

@@ -65,7 +65,9 @@ for(const id of items.slice(1)){
    assert.ok(s.p.x<16&&s.checkpoint.x<16);
    assert.ok(exitLocked(s,east)&&exitLocked(s,shortcut));
    const area=walkable(s);
-   assert.ok(area.has('5,9')&&area.has(device.from.x+',9'),'both the west puzzle and the near bank are accessible');
+   const wayToGift=id==='crown'?'9,6':'5,9';
+   assert.ok(area.has(wayToGift)&&area.has(device.from.x+',9'),'both the approach to the treasure and the near bank are accessible');
+   if(id==='crown'&&!data.owned.includes(id))assert.ok(!area.has('5,9'));
    assert.ok(!area.has('19,9')&&!area.has('17,12'));
    for(let y=0;y<17;y++)assert.ok(blocked(s,{x:16,y},s.clock,true),'a ground dash cannot slide around the device');
    assert.deepEqual(progress(resume(s)),progress(s));

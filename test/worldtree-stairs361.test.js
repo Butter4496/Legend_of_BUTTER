@@ -20,7 +20,7 @@ for(const id of owned.slice(1))test(id+' hall keeps the axis clear and both stai
   assert.equal(hall.tiles[y][12],'.');
   assert.ok(!hall.exits.some(d=>d.x===12&&d.y===y));
  }
- for(const [part,x] of [['practice',7],['east',17]]){
+ for(const [part,x] of [['practice',id==='crown'?9:7],['east',17]]){
   const d=hall.exits.find(e=>part==='east'?e.relicShortcut:e.relicPractice);
   const upper=id==='rope'&&part==='practice';
   assert.deepEqual([d.x,d.y,d.face],upper?[7,5,'left']:[x,13,'down']);

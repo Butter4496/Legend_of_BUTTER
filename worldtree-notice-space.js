@@ -238,6 +238,7 @@ export function actionNoticeZones(s,view){
     w:Math.abs(from.x-origin.x)+1,h:Math.abs(from.y-origin.y)+1,gap:4});
   }
   body(mirror.target,1.1,1.2);
+  if(mirror.west)body(mirror.west,1.1,1.2);
  }
  zones.push(...sumpNoticeZones(s,p));
  zones.push(...freightNoticeZones(s));
