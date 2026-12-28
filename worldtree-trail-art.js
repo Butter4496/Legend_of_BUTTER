@@ -89,13 +89,13 @@ function trailInk(c,id,pal,kind){
 function water(c,id,pal,beyond,art,map){
  const view=beyond??{x:0,y:0,w:800,h:544};
  const forest=id==='millRace'&&environmentGrove(c,art);
- rect(c,view.x,view.y,view.w,view.h,forest||pal.far);
- if(!forest)for(let y=Math.floor(view.y/20)*20+3;y<view.y+view.h;y+=20)for(let x=Math.floor((view.x+15)/32)*32-15;x<view.x+view.w;x+=32){
+ if(id==='freightCut')strata(c,art,map,'clay',beyond);
+ else rect(c,view.x,view.y,view.w,view.h,forest||pal.far);
+ if(!forest&&id!=='freightCut')for(let y=Math.floor(view.y/20)*20+3;y<view.y+view.h;y+=20)for(let x=Math.floor((view.x+15)/32)*32-15;x<view.x+view.w;x+=32){
   const n=sample(x,y),a=x+n%17,b=y+(n>>>5)%13;
   if(n%4!==2)continue;
   polygon(c,[[a-10,b+3],[a-5,b-2],[a+1,b-3],[a+9,b-2],[a+14,b],[a+11,b+2],[a,b+3]],pal.shadow);
  }
- if(!beyond&&id==='freightCut')strata(c,art,map,'clay');
  const waterInk=materialPattern(c,art,id==='fenroad'?'mire':'water')??trailInk(c,id,pal,'water');
  if(id==='fenroad'){c.save();c.imageSmoothingEnabled=false;rect(c,view.x,view.y,view.w,view.h,waterInk);c.restore();}
  else{
@@ -170,6 +170,7 @@ function grassEdge(c,map,shore,pal){
    continue;
   }
   if(streamDistance(map.id,x/T-.5,y/T-.5)<2)continue;
+  if(map.id==='freightCut'&&inRoadMouth(map,x/T-.5,y/T-.5))continue;
   // Dry boundaries merge into the neighbouring meadow. Individual hummocks
   // break up the collision grid where there is no vertical bank or waterline.
   const nx=[0,1,0,-1][side],ny=[-1,0,1,0][side],a=x+nx*5,b=y+ny*6;
@@ -307,6 +308,23 @@ export function trailBeyond(c,map,left,top,width,height,art){
   if(map.openField&&art?.eliasAtlas)return orchardBeyond(c,art,map,view);
   water(c,map.id,pal,view,art,map);
   const exits=roadExtensions(map,Math.ceil(Math.max(width,height))+2).map(([,line])=>[24,line]);
+  if(map.id==='freightCut'){
+   // The west road fills three walkable lanes. The two southern cuts are one
+   // tile wide, even where the wider yard path curves towards the canal.
+   const haul=materialPattern(c,art,'haul')??trailInk(c,map.id,pal,'path');
+   for(const [,line] of exits){
+    if(line[1][0]<0){
+     path(c,line,3*T,materialPattern(c,art,'foundry')??pal.meadow);
+     const width=routes.freightCut[0][0];
+     if(!terrainEdge(c,art,'haul',(q,tone,d)=>path(q,line,width+d,tone)))path(c,line,width,haul);
+    }else{
+     path(c,line,T+2,pal.side);
+     path(c,line,T,pal.rim);
+     path(c,line,T-3,haul);
+    }
+   }
+   return;
+  }
   if(map.id==='fenroad')marshPaths(c,art,exits.map(([w,line])=>[w,line.map(xy)]),{details:false});
   else paintFootpaths(c,map.id,pal,[...routes[map.id],...exits]);
  });

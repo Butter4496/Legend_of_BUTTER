@@ -5,6 +5,25 @@ import {createRoomCamera,unobstructedFrame} from '../worldtree-camera.js';
 import {actionNoticeZones} from '../worldtree-notice-space.js';
 import {game} from '../worldtree-journey.js';
 import {butterBounds} from '../worldtree-actor-density.js';
+import {banks} from '../worldtree-fieldcraft-art.js';
+import {roadVergeAt} from '../worldtree-passages.js';
+
+test('the canal leaves all walkable west lanes and exactly two southern cuts open in the bank',t=>{
+ const saved=globalThis.Path2D;
+ t.after(()=>{if(saved)globalThis.Path2D=saved;else delete globalThis.Path2D;});
+ globalThis.Path2D=class {rect(){} moveTo(){} lineTo(){} quadraticCurveTo(){} closePath(){}};
+ const c={save(){},restore(){},translate(){},fill(){},beginPath(){},moveTo(){},lineTo(){},stroke(){}};
+ const map=SCENES.freightCut,roads=map.exits.filter(e=>e.road);
+ const {edges}=banks(c,map,(x,y)=>map.tiles[y]?.[x]==='.',{},6,roads);
+ const west=roads.find(e=>e.face==='left');
+ for(const y of [west.y-1,west.y,west.y+1]){
+  if(y!==west.y)assert.equal(roadVergeAt(map,{x:0,y}),west);
+  assert.ok(!edges.some(e=>e.side===3&&e.pts[0][0]===0&&Math.floor(e.pts[2][1]/32)===y));
+ }
+ const last=map.tiles.length-1;
+ const vertical=edges.filter(e=>e.side%2&&Math.floor(e.pts[2][1]/32)===last);
+ assert.deepEqual(vertical.map(e=>Math.round(e.pts[2][0]/32)).sort((a,b)=>a-b),[4,5,12,13]);
+});
 for(const [w,h] of [[480,274],[568,320]])test('counter and ore impacts clear the sling, without tracking a foe at '+w,()=>{
  const area=unobstructedFrame(w,h,{
   hud:{bottom:105,right:171},start:{bottom:64,left:w-92},

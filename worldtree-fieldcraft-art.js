@@ -4,7 +4,7 @@ import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
 import {materialFill} from './worldtree-environment-tiles.js?v=petal334';
 import {environmentProp,environmentFurniture,environmentRegional} from './worldtree-environment-art.js?v=petal334';
 import {drawWorldObject,OBJECT_EDGE} from './worldtree-object-ink.js?v=round333';
-import {alongPassage,distanceToEdge} from './worldtree-passages.js?v=lane336';
+import {alongPassage,distanceToEdge,roadVergeAt} from './worldtree-passages.js?v=lane336';
 // All field objects share Butter's top-left light and a pivot on the collision cell.
 const T=32, CELL=64, PIVOT=58;
 const pieces='grass0 grass1 grass2 stubble daisy ashBloom bulrush lilies campCot nightdesk stove bookbay witchBanner sconce gearbox winchSpool oreCrate mineLamp sluiceWeight mooring breadCart bun coinFace coinSide witchGate fallenLintel singedBooks royalFinger orchardTag fordGauge ridgeCairn workDocket appleTrug freightCase turnoutBody trackInlay letterOpen breadServed ferryShade ferryGlow letterFold docketPaid gateMass'.split(' ');
@@ -97,6 +97,12 @@ export function banks(c,map,solidGround,col,depth,passages=[]){
   const length=e.road?distanceToEdge(map,e):4;
   for(let i=1;i<=length;i++){
    const p=alongPassage(e,i);extensions.add(p.x+','+p.y);
+   // A walkable shoulder continues across the seam too. Keep the rocky lip
+   // on the sides of a wide road, out of all three crossing lanes.
+   if(e.road&&length===1)for(const side of [-1,1]){
+    const dx=(p.y-e.y)*side,dy=(p.x-e.x)*side;
+    if(roadVergeAt(map,{x:e.x+dx,y:e.y+dy})===e)extensions.add((p.x+dx)+','+(p.y+dy));
+   }
   }
  }
  const land=(x,y)=>solidGround(x,y)||extensions.has(x+','+y);
