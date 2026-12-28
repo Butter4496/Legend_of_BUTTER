@@ -4,6 +4,17 @@
 설치 후에는 앱 목록의 **버터와 여섯 보물**을 누른다. 첫 실행부터 인터넷, 로그인,
 압축 해제, 별도 에셋 설치가 필요 없다. Android 8 이상과 최신 Android 시스템 WebView가 필요하다.
 
+## 화면이 열리지 않을 때
+
+앱 아이콘을 길게 누르고 **브라우저판 저장**을 고르면 게임 화면을 열지 않고도
+오프라인 HTML 파일을 만들 수 있다. 저장 위치를 고른 뒤 파일을 브라우저에서 연다.
+게임 그림과 글꼴은 APK에 든 원본을 쓴다.
+앱에 저장한 진행 기록은 HTML에 포함되지 않는다.
+
+앱에서 웹 화면이 종료되면 한 번 자동으로 다시 연다. 웹 화면 로딩이 20초를 넘기면
+계속 기다리면서 **다시 열기**와 **브라우저판 저장**을 표시한다. 같은 문제가
+반복되면 Android 시스템 WebView를 최신 버전으로 업데이트한다.
+
 ## 모험 이어하기
 
 - 앱은 기기 안에 세 칸의 모험 기록을 자동 저장한다. 같은 서명의 새 버전은 기존 앱 위에 설치한다.
@@ -21,7 +32,7 @@ Node.js 22.12 이상, esbuild, sharp, JDK 21, zip, Android SDK 플랫폼 36과 B
 ~~~sh
 export ANDROID_HOME="$HOME/Android/Sdk"
 export BUTTER_SIGNING_DIR="$HOME/.butter-signing/android"
-node tools/worldtree-android/build.cjs build/Butter-G.apk 1
+node tools/worldtree-android/build.cjs build/Butter-G.apk 6
 node tools/worldtree-android/verify.cjs build/Butter-G.apk --full
 ~~~
 
@@ -39,5 +50,7 @@ WebView의 로컬 주소다. 요청은 APK 안의 게임 파일로만 연결되�
 빌드 도구에서 서명, 정렬과 요청 권한을 확인한다. 검증 스크립트는 APK 안의 파일을 직접 읽어
 해시와 참조를 검사하고 오프라인 브라우저에서 기기 연동 함수를 대체해 플레이한다.
 --full 옵션은 같은 APK에서 첫 전투 보상, 재시작과 전체 연습 장면까지 확인한다.
+이어서 앱의 파일 생성 코드를 별도 JVM에서 실행해 저장한 HTML의 자료가 APK와
+일치하는지 대조하고, 네트워크가 없는 새 프로필에서 시작과 이어하기를 검사한다.
 실제 설치, 비행기 모드로 첫 실행, 화면 회전, 시스템 뒤로 가기와 문서 선택, 같은 서명으로
 업데이트한 뒤 이어하기는 안드로이드 시험 기기에서 별도로 확인한다.

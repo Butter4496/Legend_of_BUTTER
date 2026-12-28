@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="browser_copy">브라우저판 저장</string>
     <color name="forest">#215344</color>
     <color name="honey">#ffe2a0</color>
     <style name="Game" parent="@android:style/Theme.Material.NoActionBar">

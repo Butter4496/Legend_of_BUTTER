@@ -34,25 +34,29 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.Collections;
-import java.util.regex.Pattern;
 
 /** A single offline origin keeps the game's existing storage across APK updates. */
 public final class MainActivity extends Activity {
     private static final String ROOT = "https://appassets.androidplatform.net/";
     private static final String PAGE = ROOT + "worldtree.html";
-    private static final Pattern RESOURCE = Pattern.compile("g/[0-9a-f]{16}\\.(js|png|svg|webp|woff2)");
+    private static final String SAVE_BROWSER = "io.github.butter4496.legendofbutter.SAVE_BROWSER";
     private static final String POLICY = "default-src 'none'; script-src 'self' 'unsafe-inline'; "
             + "style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; "
             + "connect-src 'self'; frame-src 'none'; base-uri 'none'; form-action 'none'";
-    private static final int OPEN = 1, WRITE = 2, MAX_RECORD = 256 * 1024;
+    private static final int OPEN = 1, WRITE = 2, BROWSER = 3, MAX_RECORD = 256 * 1024;
     private FrameLayout surface;
-    private LinearLayout cover;
+    private LinearLayout cover, actions;
     private TextView status;
-    private Button retry;
+    private Button retry, browser;
     private boolean recovered;
     private WebView game;
     private ValueCallback<Uri[]> choosing;
     private byte[] exporting;
+    private final Runnable slowStart = () -> {
+        if (game == null || cover.getVisibility() != View.VISIBLE) return;
+        status.setText("게임 화면을 기다리고 있어요.\n계속 기다리거나 브라우저판을 저장할 수 있어요.");
+        actions.setVisibility(View.VISIBLE);
+    };
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -91,18 +95,42 @@ public final class MainActivity extends Activity {
         status.setCompoundDrawablePadding(size / 6);
         retry = new Button(this);
         retry.setText("다시 열기");
-        retry.setOnClickListener(button -> loadGame(false));
+        retry.setOnClickListener(button -> { disposeGame(); loadGame(false); });
+        browser = new Button(this);
+        browser.setText("브라우저판 저장");
+        browser.setOnClickListener(button -> saveBrowserCopy());
+        actions = new LinearLayout(this);
+        actions.setGravity(Gravity.CENTER);
+        actions.addView(retry);
+        actions.addView(browser);
         cover.addView(status);
-        cover.addView(retry);
+        cover.addView(actions);
         surface.addView(cover);
-        loadGame(false);
+        // A launcher shortcut must also work with an absent or broken
+        // WebView. It never accepts a destination from the caller.
+        if (SAVE_BROWSER.equals(getIntent().getAction())) {
+            status.setText("브라우저용 게임 파일을 저장해요.\n앱의 모험 기록은 포함되지 않아요.");
+            retry.setText("앱에서 시작");
+            if (state == null) saveBrowserCopy();
+        } else loadGame(false);
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (SAVE_BROWSER.equals(intent.getAction())) saveBrowserCopy();
+        else if (Intent.ACTION_MAIN.equals(intent.getAction()) && game == null
+                && SAVE_BROWSER.equals(getIntent().getAction())) {
+            setIntent(intent);
+            loadGame(false);
+        }
     }
 
     private void loadGame(boolean recovering) {
         if (isDestroyed() || isFinishing()) return;
         recovered = recovering;
         cover.setVisibility(View.VISIBLE);
-        retry.setVisibility(View.GONE);
+        actions.setVisibility(View.GONE);
+        retry.setText("다시 열기");
         status.setText(recovering ? "게임 화면을 다시 열고 있어요…" : "모험을 준비하고 있어요…");
         surface.post(() -> openGame());
     }
@@ -130,16 +158,20 @@ public final class MainActivity extends Activity {
         game.addJavascriptInterface(new Backups(), "ButterFiles");
         surface.addView(game, 0);
         game.loadUrl(PAGE);
+        // A slow provider must not keep the user on an inert splash screen.
+        // Keep loading unless the user explicitly asks to retry.
+        surface.postDelayed(slowStart, 20000);
     }
 
     private void showWebViewHelp() {
         disposeGame();
-        status.setText("게임 화면을 열 수 없어요.\nAndroid 시스템 WebView를 확인해 주세요.");
-        retry.setVisibility(View.VISIBLE);
+        status.setText("Android 시스템 WebView를 업데이트해 주세요.\n브라우저판은 인터넷 없이 저장할 수 있어요.");
+        actions.setVisibility(View.VISIBLE);
         cover.setVisibility(View.VISIBLE);
     }
 
     private void disposeGame() {
+        surface.removeCallbacks(slowStart);
         if (game == null) return;
         WebView prior = game;
         game = null;
@@ -156,16 +188,8 @@ public final class MainActivity extends Activity {
             String url = request.getUrl().toString();
             String file = url.startsWith(ROOT) ? url.substring(ROOT.length()) : "";
             if ("GET".equals(request.getMethod()) && ((PAGE.equals(url) && request.isForMainFrame())
-                    || (!request.isForMainFrame() && RESOURCE.matcher(file).matches()))) {
-                String mime;
-                switch (file.substring(file.lastIndexOf('.') + 1)) {
-                    case "html": mime = "text/html"; break;
-                    case "js": mime = "text/javascript"; break;
-                    case "svg": mime = "image/svg+xml"; break;
-                    case "png": mime = "image/png"; break;
-                    case "woff2": mime = "font/woff2"; break;
-                    default: mime = "image/webp"; break;
-                }
+                    || (!request.isForMainFrame() && PortableGame.RESOURCE.matcher(file).matches()))) {
+                String mime = PortableGame.mime(file);
                 try {
                     return new WebResourceResponse(mime, mime.startsWith("text/") ? "UTF-8" : null,
                             200, "OK", Collections.singletonMap("Content-Security-Policy", POLICY),
@@ -184,7 +208,10 @@ public final class MainActivity extends Activity {
                 if (!"true".equals(ok)) { showWebViewHelp(); return; }
                 view.postVisualStateCallback(1, new WebView.VisualStateCallback() {
                     @Override public void onComplete(long requestId) {
-                        if (view == game) cover.setVisibility(View.GONE);
+                        if (view == game) {
+                            surface.removeCallbacks(slowStart);
+                            cover.setVisibility(View.GONE);
+                        }
                     }
                 });
             });
@@ -256,6 +283,17 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private void saveBrowserCopy() {
+        if (choosing != null || exporting != null || !browser.isEnabled()) return;
+        Intent save = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("text/html").putExtra(Intent.EXTRA_TITLE, "Butter-G.html");
+        try {
+            startActivityForResult(save, BROWSER);
+        } catch (ActivityNotFoundException missing) {
+            message("저장 위치를 선택할 수 없어요.");
+        }
+    }
+
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
         Uri uri = result == RESULT_OK && data != null ? data.getData() : null;
@@ -264,24 +302,39 @@ public final class MainActivity extends Activity {
             ValueCallback<Uri[]> callback = choosing;
             choosing = null;
             callback.onReceiveValue(picked ? new Uri[]{uri} : null);
-        } else if (request == WRITE) {
+        } else if (request == WRITE || request == BROWSER) {
+            boolean portable = request == BROWSER;
             byte[] bytes = exporting;
-            exporting = null;
+            if (!portable) exporting = null;
             if (!picked) return;
-            if (bytes == null) {
+            if (!portable && bytes == null) {
                 message("앱이 다시 시작됐어요. 기록을 한 번 더 내보내 주세요.");
                 return;
+            }
+            if (portable) {
+                browser.setEnabled(false);
+                browser.setText("저장 중…");
             }
             new Thread(() -> {
                 try (OutputStream output = getContentResolver().openOutputStream(uri, "wt")) {
                     if (output == null) throw new IOException();
-                    output.write(bytes);
+                    if (portable) PortableGame.write(getAssets()::open, output);
+                    else output.write(bytes);
                 } catch (IOException | RuntimeException failed) {
                     message("파일을 저장하지 못했어요. 저장 위치를 다시 골라 주세요.");
                     return;
+                } finally {
+                    if (portable) runOnUiThread(() -> {
+                        browser.setEnabled(true);
+                        browser.setText("브라우저판 저장");
+                    });
                 }
-                message("모험 기록을 파일로 저장했어요.");
-            }, "RecordWriter").start();
+                if (portable) runOnUiThread(() -> {
+                    status.setText("저장한 HTML을 브라우저에서 열어 주세요.\n앱에 있던 모험 기록은 옮겨지지 않아요.");
+                    message("브라우저판을 저장했어요.");
+                });
+                else message("모험 기록을 파일로 저장했어요.");
+            }, "DocumentWriter").start();
         }
     }
 

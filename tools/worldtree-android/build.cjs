@@ -29,7 +29,7 @@ async function main(){
    '-A','assets','-0','webp','-0','png','-0','woff2','resources.zip');
   run('java','-m','jdk.compiler/com.sun.tools.javac.Main','-encoding','UTF-8','-source','8','-target','8',
    '-Xlint:-options','-bootclasspath',platform+path.delimiter+path.join(tools,'core-lambda-stubs.jar'),
-   '-d','classes',path.join(__dirname,'MainActivity.java'));
+   '-d','classes',path.join(__dirname,'MainActivity.java'),path.join(__dirname,'PortableGame.java'));
   const classes=fs.readdirSync(path.join(tmp,'classes'),{recursive:true}).filter(f=>f.endsWith('.class'));
   sdk('d8','--min-api','26','--lib',platform,'--output','dex',...classes.map(f=>path.join('classes',f)));
   run('zip','-q','-j','base.apk','dex/classes.dex');

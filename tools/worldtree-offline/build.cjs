@@ -159,11 +159,13 @@ async function build(args,device){
   resolve+'\n'+card.outputFiles[0].text+'\n'+template('records.js')+'\n'+template('launcher.js')+'\n})();\n</script></body></html>\n';
  const resolve='function asset(url){return new URL(url,document.baseURI).href;}\n'+
   'function loadEngine(){return new Promise((ok,bad)=>{const s=document.createElement("script");s.src="'+code+'";s.onload=ok;s.onerror=bad;document.head.appendChild(s);});}';
- // Installed apps ship the full-size G assets. They have no web installer,
- // service worker, downloadable HTML or second copy of the game to cache.
+ const offline=(script,loader='')=>header('<link rel="icon" href="data:,">',script,loader)
+  .replace(' download href="./'+mobileFile+'"','');
+ // The Android recovery screen can write a standalone copy without a
+ // WebView. Bundle just the template, sharing all 73 files with the app.
  if(device){
-  files.set('worldtree.html',header('<link rel="icon" href="data:,">',device,resolve)
-   .replace(' download href="./'+mobileFile+'"',''));
+  files.set('worldtree.html',offline(device,resolve));
+  files.set('browser.tpl',offline(template('file.js').replace('ENGINE_BYTES',code)));
   for(const [name,data]of files)fs.writeFileSync(path.join(folder,name),data);
   return {release,icon:await icon(512)};
  }
@@ -191,8 +193,7 @@ async function build(args,device){
  // Keep the download independent of service workers, the cache, and HTTP.
  sharp.concurrency(3);
  const inlineEngine=zlib.gzipSync(engine,{level:9}).toString('base64');
- const standalone=header('<link rel="icon" href="data:,">',template('file.js').replace('ENGINE_BYTES',inlineEngine),'')
-  .replace(' download href="./'+mobileFile+'"','');
+ const standalone=offline(template('file.js').replace('ENGINE_BYTES',inlineEngine));
  async function writeAttachment(filename,small){
   const local={};
   for(const [key,{name,data}]of Object.entries(images)){

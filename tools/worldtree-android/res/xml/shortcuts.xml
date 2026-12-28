@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="browser_copy"
+        android:shortcutShortLabel="@string/browser_copy"
+        android:icon="@mipmap/butter">
+        <intent android:action="io.github.butter4496.legendofbutter.SAVE_BROWSER"
+            android:targetPackage="io.github.butter4496.legendofbutter"
+            android:targetClass="io.github.butter4496.legendofbutter.MainActivity"/>
+    </shortcut>
+</shortcuts>

@@ -3,10 +3,52 @@
 const assert=require('node:assert/strict');
 const {execFileSync}=require('node:child_process');
 const {createHash}=require('node:crypto');
-const fs=require('node:fs'),path=require('node:path');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),zlib=require('node:zlib');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const root='https://appassets.androidplatform.net/',base='playtest.G.369.butter.elias-treasures.v1';
 const types={html:'text/html',js:'text/javascript',woff2:'font/woff2',png:'image/png',webp:'image/webp',svg:'image/svg+xml'};
+
+async function checkRecovery(browser,apk,files){
+ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'butter-recovery-'));
+ const location='http://127.0.0.1:8916/Butter-G.html',errors=[];
+ const page=await browser.newPage({isMobile:true,hasTouch:true,offline:true,viewport:{width:750,height:360}});
+ try{
+  const copy=path.join(tmp,'Butter-G.html');
+  execFileSync('java',['-m','jdk.compiler/com.sun.tools.javac.Main','-d',tmp,
+   path.join(__dirname,'PortableGame.java'),path.join(__dirname,'VerifyPortable.java')]);
+  execFileSync('java',['-Xmx32m','-cp',tmp,'io.github.butter4496.legendofbutter.VerifyPortable',apk,copy]);
+  const html=fs.readFileSync(copy,'utf8');
+  assert.doesNotMatch(html,/\.\/g\/[0-9a-f]{16}|ButterFiles|butterBack|butter-worker\.js/);
+  // Every image and font must survive verbatim. The engine uses file.js's
+  // gzip path, independent of the WebView and the browser's network.
+  const resources=new Set();
+  function found(body){
+   const hash=createHash('sha256').update(body).digest('hex').slice(0,16);
+   resources.add(hash);
+  }
+  for(const match of html.matchAll(/data:[\w.+/-]+;base64,([A-Za-z0-9+/=]+)/g))found(Buffer.from(match[1],'base64'));
+  const engine=html.match(/decodeBytes\('([A-Za-z0-9+/=]+)'\)/);
+  assert.ok(engine,'Missing game engine in recovery export');
+  found(zlib.gunzipSync(Buffer.from(engine[1],'base64')));
+  for(const url of files.keys())if(url.startsWith(root+'g/'))assert.ok(resources.has(url.slice(root.length+2,root.length+18)),url);
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/*',route=>{
+   if(route.request().url()===location)return route.fulfill({path:copy,contentType:'text/html; charset=utf-8'});
+   errors.push(route.request().url());return route.abort();
+  });
+  await page.goto(location);
+  await page.locator('#menuG[data-records-ready] #offlineState[data-ready=true]').waitFor();
+  await page.locator('[data-start=story]').tap();
+  await page.locator('main[aria-busy=false]').waitFor({state:'attached'});
+  await page.locator('#skip').tap();
+  await page.locator('#intro').waitFor({state:'hidden'});
+  assert.equal(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).scene,base),'witch');
+  await page.reload();
+  assert.equal(await page.locator('[data-start=story] strong').innerText(),'모험 이어하기');
+  assert.deepEqual(errors,[]);
+  console.log('Native recovery export, all original assets, offline play and resume OK');
+ }finally{await page.close();fs.rmSync(tmp,{recursive:true,force:true});}
+}
 
 async function check(apk){
  const files=new Map(),errors=[];
@@ -17,7 +59,8 @@ async function check(apk){
  const policy=dex.match(/default-src 'none'; [^\x00]+/)?.[0];
  assert.ok(policy?.includes("connect-src 'self'")&&policy.includes("frame-src 'none'"));
  const headers={'Content-Security-Policy':policy};
- for(const name of names.filter(n=>n.startsWith('assets/'))){
+ assert.ok(names.includes('assets/browser.tpl'),'Missing offline recovery template');
+ for(const name of names.filter(n=>n.startsWith('assets/')&&n!=='assets/browser.tpl')){
   const file=name.slice(7);
   assert.match(file,/^(worldtree\.html|g\/[0-9a-f]{16}\.(js|woff2|webp|png|svg))$/);
   const body=execFileSync('unzip',['-p',apk,name],{maxBuffer:32*1024*1024});
@@ -125,6 +168,7 @@ async function check(apk){
    assert.deepEqual(JSON.parse(await read(1)),campaign);
    assert.deepEqual(errors,[]);
    console.log('Signed APK, first reward, restart and',count,'offline rehearsals, campaign intact');
+   await checkRecovery(browser,apk,files);
   }
  }catch(error){console.error(errors.slice(0,4));throw error;}
  finally{await browser.close();}
