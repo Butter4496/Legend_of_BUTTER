@@ -1,0 +1,113 @@
+// Test the eight short starts with real controls and only the self-contained
+// HTML response. The page cannot fetch art or write a campaign in rehearsal.
+// Usage: node tools/worldtree-offline/verify-returns.cjs OUTPUT [--full]
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const folder=process.argv[2],shots=process.env.G405_SHOTS;
+const attachment='http://127.0.0.1:8975/worldtree.html';
+const data=fs.readFileSync(path.resolve(folder,process.argv.includes('--full')?'Butter-G-405-Mobile.html':'Butter-G-405-Play.html'));
+const starts={
+ rails405:'150 r:200 100 v:50 350 !over d:50 100 r:650 100 u:50 100 v:50 300 550',
+ bell405:'250 x:50 230 !rise 530 r:650 100 1300',
+ veil405:'250 x:50 300 r:50 180 r:50 180 r:50 180 !under r:50 180 r:50 180 r:50 180 r:50 180 r:50 180',
+ mirror405:'250 x:50 300 l:50 100 1250 !left 950 r:50 100 2100',
+ breeze405:'350 !pulse x:50 740',
+ bump405:'2500 reply 250 !hit 1500',
+ ore405:'800 sp:50 350 !down 890',
+ loft405:'200 u:50 250 x:50 100 swap 180 x:50 180 !pull 50 z:2410 120'
+};
+const verified={
+ rails405:s=>s.dungeons.seals.includes('bow-east')&&s.dungeons.seals.includes('bow-relay'),
+ bell405:s=>s.scene==='relic-rope-hall'&&s.p.x===8&&s.p.y===5&&s.dungeons.seals.includes('rope-practice'),
+ veil405:s=>s.worn&&s.p.x===18&&s.dungeons.seals.includes('shroud-passage'),
+ mirror405:s=>s.dungeons.seals.includes('crown-passage')&&!s.dungeons.westBeam,
+ breeze405:s=>s.secrets.found.includes('bow'),
+ bump405:s=>s.hp===5&&s.cleared.includes('fruit-fork')&&s.cleared.includes('orchard-run'),
+ ore405:s=>s.hp===3&&s.purse.stones===9,
+ loft405:s=>s.hp===6&&s.purse.gold===4&&s.cleared.includes('loft-shield')&&s.cleared.includes('loft-scout')
+};
+const controls={r:'ArrowRight',d:'ArrowDown',u:'ArrowUp',l:'ArrowLeft',sp:'Space',x:'x',z:'z',v:'v'};
+async function run(browser,width,height){
+ const mobile=width<900;
+ const page=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile,offline:true,reducedMotion:width===480?'reduce':'no-preference'});
+ await page.route(attachment,r=>r.fulfill({body:data,contentType:'text/html; charset=utf-8'}));
+ const errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('request',r=>{if(/^https?:/.test(r.url())&&r.url()!==attachment)errors.push(r.url().slice(0,100));});
+ const epoch=Date.UTC(2026,11,25);
+ await page.clock.install({time:new Date(epoch)});await page.clock.pauseAt(new Date(epoch+1000));
+ page.setDefaultTimeout(12000);
+ const press=async button=>mobile?button.tap():button.click();
+ const snap=async name=>{if(shots)await page.screenshot({path:path.join(shots,width+'-'+name+'.png')});};
+ const ready=()=>page.locator('main[aria-busy=false]').waitFor({state:'attached'});
+ const touch=mobile&&await require('../worldtree-touch-replay.cjs')(page,{width:952,height:652},[],ready);
+ const cdp=mobile&&await page.context().newCDPSession(page);
+ const advance=async ms=>{
+  while(ms>0){
+   const dt=Math.min(ms,25);
+   if(touch)await touch.step(dt);else await page.clock.fastForward(dt);
+   ms-=dt;
+  }
+ };
+ async function reply(){
+  if(mobile){
+   for(const [selector,kind,time] of [['#thumbDodge','Start',75],['#thumbAttack','Move',100],['#thumbAttack','End',0]]){
+    const r=await page.locator(selector).boundingBox();
+    await cdp.send('Input.dispatchTouchEvent',{type:'touch'+kind,touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2,id:1}]});
+    await advance(time);
+   }
+  }else{
+   await page.keyboard.press('Shift');await advance(75);await page.keyboard.down('z');await advance(100);await page.keyboard.up('z');
+  }
+ }
+ const read=()=>page.evaluate(()=>JSON.parse(window.g369store.getItem('butter.elias-treasures.v1')));
+ const list=Object.entries(starts);
+ for(const [id,steps] of list){
+  await page.goto(attachment);await page.locator('#offlineState[data-ready=true]').waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+  if(id===list[0][0])await snap('title');
+  await press(page.locator('[aria-controls=freshG]'));await page.locator('#freshG').waitFor();
+  if(id===list[0][0]){
+   await snap('practice');
+   const bad=await page.evaluate(()=>[...document.querySelectorAll('[data-group],#freshG button')].filter(el=>{
+    const r=el.getBoundingClientRect();return r.x<0||r.y<0||r.right>innerWidth||r.bottom>innerHeight||r.height<44||el.scrollWidth>el.clientWidth+1||!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+   }).map(el=>el.textContent));
+   assert.deepEqual(bad,[],width+' covered or clipped buttons '+bad);
+   assert.equal(await page.locator('#freshG button').count(),list.length);
+  }
+  await press(page.locator('[data-start='+id+']'));await ready();await page.clock.fastForward(100);
+  await snap(id+'-start');
+  for(const t of steps.split(' ')){
+   if(t.startsWith('!')){
+    if(t==='!left')assert.equal((await read()).dungeons.westBeam,true);
+    if(t==='!pulse')assert.deepEqual((await read()).secrets.found,[]);
+    await snap(id+'-'+t.slice(1));
+   }
+   else if(t==='swap')await press(page.locator('#previousGear'));
+   else if(t==='reply')await reply();
+   else if(t.includes(':')){
+    const [ch,ms]=t.split(':'),key=controls[ch];
+    if(touch)await touch.press([key],+ms,advance);
+    else{await page.keyboard.down(key);await advance(+ms);await page.keyboard.up(key);}
+   }else await advance(+t);
+  }
+  await snap(id+'-finish');
+  const s=await read();
+  assert.ok(verified[id](s),width+' '+id+' '+s.scene+' '+JSON.stringify(s.p)+' HP '+s.hp);
+  if(id==='loft405'){
+   await press(page.locator('#journal'));await press(page.locator('#restartPractice'));await ready();await advance(100);
+   const reboot=await read();
+   assert.deepEqual(reboot.quickPair,['shroud','rope']);
+   assert.equal(reboot.purse.gold,0);assert.equal(reboot.cleared.length,0);
+  }
+  assert.equal(await page.evaluate(()=>localStorage.getItem('playtest.G.369.butter.elias-treasures.v1')),null);
+ }
+ assert.deepEqual(errors,[]);await page.close();
+ console.log(width+' × '+height,list.length,'starts, action outcomes, replay and record isolation OK');
+}
+(async()=>{
+ if(shots)fs.mkdirSync(shots,{recursive:true});
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--mute-audio']});
+ try{for(const d of (process.env.G405_SIZES||'480x274,952x652').split(','))await run(browser,...d.split('x').map(Number));}
+ finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

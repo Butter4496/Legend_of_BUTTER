@@ -66,12 +66,12 @@
  margin:clamp(18px,4dvh,39px) 0 9px;font-size:15px;text-shadow:0 2px 1px #382235;
 }
 #menuG .practiceLabel::before,#menuG .practiceLabel::after {content:"";width:36px;border-top:1px solid #ffefc3ac}
-#menuG .groups {display:flex;justify-content:center;gap:7px;width:min(390px,100%);margin:auto}
+#menuG .groups {display:flex;justify-content:center;gap:7px;width:min(436px,100%);margin:auto}
 #menuG [data-group],#menuG #backTitle {
  background:#392b43ec;border:1px solid #ffeabdbe;border-radius:14px;
  box-shadow:0 2px #231b3099,inset 0 2px #ffecc41f;min-height:46px;
 }
-#menuG [data-group] {flex:1;font-size:clamp(14px,3.9vw,17px)}
+#menuG [data-group] {flex:1;padding-inline:2px;font-size:clamp(13px,3.9vw,17px)}
 #menuG [data-group][aria-pressed=true] {background:#ffdf98;border-color:#ffeace;color:#493344;box-shadow:0 3px #9b6246}
 #menuG .heading {display:none}
 #menuG[data-practice] :is(.cover,.practiceLabel,.tips) {display:none}
@@ -121,6 +121,26 @@
  flex:none;width:clamp(30px,5.4vw,48px);aspect-ratio:1;border-radius:10px;
  background:#f8e5c6 center/cover no-repeat;box-shadow:inset 0 0 0 1px #6e473738;
 }
+/* Shared artwork stays embedded just once in the portable game. */
+#menuG .medal[data-icon=bag] {background-image:url(./g/bag.webp)}
+#menuG .medal[data-icon=belita] {background-image:url(./g/belita.webp)}
+#menuG .medal[data-icon=bud] {background-image:url(./g/bud.webp)}
+#menuG .medal[data-icon=cart] {background-image:url(./g/cart.webp)}
+#menuG .medal[data-icon=codex] {background-image:url(./g/codex.webp)}
+#menuG .medal[data-icon=erpin] {background-image:url(./g/erpin.webp)}
+#menuG .medal[data-icon=first] {background-image:url(./g/first.webp)}
+#menuG .medal[data-icon=gold] {background-image:url(./g/gold.webp)}
+#menuG .medal[data-icon=ifrit] {background-image:url(./g/ifrit.webp)}
+#menuG .medal[data-icon=lining] {background-image:url(./g/lining.webp)}
+#menuG .medal[data-icon=neti] {background-image:url(./g/neti.webp)}
+#menuG .medal[data-icon=pass] {background-image:url(./g/pass.webp)}
+#menuG .medal[data-icon=rope] {background-image:url(./g/rope.webp)}
+#menuG .medal[data-icon=sentry] {background-image:url(./g/sentry.webp)}
+#menuG .medal[data-icon=shady] {background-image:url(./g/shady.webp)}
+#menuG .medal[data-icon=tailors] {background-image:url(./g/tailors.webp)}
+#menuG .medal[data-icon=uros] {background-image:url(./g/uros.webp)}
+#menuG .medal[data-icon=ward2] {background-image:url(./g/ward2.webp)}
+#menuG .medal[data-icon=watch] {background-image:url(./g/watch.webp)}
 #menuG #meetG small {font-size:clamp(10px,2.9vw,13px);white-space:nowrap}
 #menuG .guest {background-image:url(MEETING_FACES);background-size:MEETING_SIZE 100%}
 #menuG #meetG button:nth-child(3n+2) .guest{background-color:#d9efe6}
@@ -271,7 +291,7 @@
 <div id="menuG" role="dialog" aria-modal="true" aria-labelledby="gameName">
  <div class="folio">
   <section class="cover">
-   <div class="volume">버터 G · V404</div>
+   <div class="volume">버터 G · V405</div>
    <h1 id="gameName">버터와 <b>여섯 보물</b></h1>
    <div class="butter" aria-hidden="true"></div>
    <div class="saveRow">
@@ -300,19 +320,30 @@
   </div>
   <div class="practiceLabel">장면 연습</div>
   <div class="groups" role="group" aria-label="장면 연습">
+   <button data-group aria-controls="freshG" aria-pressed="false">새 장면</button>
    <button data-group aria-controls="combatG" aria-pressed="false">전투·탐험</button>
    <button data-group aria-controls="peopleG" aria-pressed="false">보스·호위</button>
    <button data-group aria-controls="meetG" aria-pressed="false">인물 대화</button>
   </div>
+   <div class="chapters" id="freshG" hidden>
+    <button data-start="rails405"><span class="medal" data-icon="pass"></span><span><strong>레일 건너기</strong><small>시계실</small></span></button>
+    <button data-start="bell405"><span class="medal" data-icon="rope"></span><span><strong>종탑 발판</strong><small>매달린 왕궁</small></span></button>
+    <button data-start="veil405"><span class="medal" data-icon="shady"></span><span><strong>눈길 회랑</strong><small>안개 종묘</small></span></button>
+    <button data-start="mirror405"><span class="medal" data-icon="erpin"></span><span><strong>쌍거울 홀</strong><small>빛의 회랑</small></span></button>
+    <button data-start="breeze405"><span class="medal" data-icon="bud"></span><span><strong>숨은 바람</strong><small>남쪽 성벽길</small></span></button>
+    <button data-start="bump405"><span class="medal" data-icon="first"></span><span><strong>일렬 반격</strong><small>과수원 샛길</small></span></button>
+    <button data-start="ore405"><span class="medal" data-icon="sentry"></span><span><strong>광석 걸쇠</strong><small>모나티엄</small></span></button>
+    <button data-start="loft405"><span class="medal" data-icon="lining"></span><span><strong>잔교 초소</strong><small>수의 · 밧줄</small></span></button>
+   </div>
    <div class="chapters" id="peopleG" hidden>
-    <button data-start="erpin"><span class="medal" style="background-image:url(./g/erpin.webp)"></span><span><strong>에르핀</strong><small>왕관 겨루기</small></span></button>
-    <button data-start="neti"><span class="medal" style="background-image:url(./g/neti.webp)"></span><span><strong>네티</strong><small>시계실 전원</small></span></button>
-    <button data-start="ifrit"><span class="medal" style="background-image:url(./g/ifrit.webp)"></span><span><strong>이프리트</strong><small>불씨 제련소</small></span></button>
-    <button data-start="belita"><span class="medal" style="background-image:url(./g/belita.webp)"></span><span><strong>벨리타</strong><small>매달린 왕궁</small></span></button>
-    <button data-start="shady"><span class="medal" style="background-image:url(./g/shady.webp)"></span><span><strong>셰이디</strong><small>안개 종묘</small></span></button>
-    <button data-start="uros"><span class="medal" style="background-image:url(./g/uros.webp)"></span><span><strong>우로스</strong><small>세계수의 방</small></span></button>
-    <button data-start="tailors"><span class="medal" style="background-image:url(./g/tailors.webp)"></span><span><strong>재봉소</strong><small>세 유령</small></span></button>
-    <button data-start="cart"><span class="medal" style="background-image:url(./g/cart.webp)"></span><span><strong>포셔</strong><small>약수레 호위</small></span></button>
+    <button data-start="erpin"><span class="medal" data-icon="erpin"></span><span><strong>에르핀</strong><small>왕관 겨루기</small></span></button>
+    <button data-start="neti"><span class="medal" data-icon="neti"></span><span><strong>네티</strong><small>시계실 전원</small></span></button>
+    <button data-start="ifrit"><span class="medal" data-icon="ifrit"></span><span><strong>이프리트</strong><small>불씨 제련소</small></span></button>
+    <button data-start="belita"><span class="medal" data-icon="belita"></span><span><strong>벨리타</strong><small>매달린 왕궁</small></span></button>
+    <button data-start="shady"><span class="medal" data-icon="shady"></span><span><strong>셰이디</strong><small>안개 종묘</small></span></button>
+    <button data-start="uros"><span class="medal" data-icon="uros"></span><span><strong>우로스</strong><small>세계수의 방</small></span></button>
+    <button data-start="tailors"><span class="medal" data-icon="tailors"></span><span><strong>재봉소</strong><small>세 유령</small></span></button>
+    <button data-start="cart"><span class="medal" data-icon="cart"></span><span><strong>포셔</strong><small>약수레 호위</small></span></button>
    </div>
    <div class="chapters" id="meetG" hidden>MEETING_BUTTONS</div>
    <div class="chapters" id="combatG" hidden>
@@ -390,24 +421,24 @@
      </svg>
      <span><strong>황금 랠리</strong><small>9연타에 도전!</small></span>
     </button>
-    <button data-start="combo"><span class="medal" style="background-image:url(./g/rope.webp)"></span><span><strong>보물 연계</strong><small>여섯 가지 콤보</small></span></button>
-    <button data-start="watch"><span class="medal" style="background-image:url(./g/watch.webp)"></span><span><strong>빵수레 지킴이</strong><small>새총과 반격</small></span></button>
-    <button data-start="bag"><span class="medal" style="background-image:url(./g/bag.webp)"></span><span><strong>가방 장식</strong><small>19골드로 체험</small></span></button>
-    <button data-start="run"><span class="medal" style="background-image:url(./g/uros.webp)"></span><span><strong>여섯 보물 연전</strong><small>보스 여섯 명</small></span></button>
-    <button data-start="first"><span class="medal" style="background-image:url(./g/first.webp)"></span><span><strong>첫 전투</strong><small>회피 후 반격</small></span></button>
-    <button data-start="sentry"><span class="medal" style="background-image:url(./g/sentry.webp)"></span><span><strong>경비 드론</strong><small>지하 정비실</small></span></button>
-    <button data-start="pass"><span class="medal" style="background-image:url(./g/pass.webp)"></span><span><strong>산길 습격</strong><small>무너진 돌길</small></span></button>
-    <button data-start="codex"><span class="medal" style="background-image:url(./g/codex.webp)"></span><span><strong>날뛰는 책</strong><small>금서 열람실</small></span></button>
-    <button data-start="bud"><span class="medal" style="background-image:url(./g/bud.webp)"></span><span><strong>지팡이</strong><small>마녀 왕국</small></span></button>
-    <button data-start="gold"><span class="medal" style="background-image:url(./g/gold.webp)"></span><span><strong>검</strong><small>마녀 왕국</small></span></button>
-    <button data-start="rope"><span class="medal" style="background-image:url(./g/rope.webp)"></span><span><strong>밧줄 다리</strong><small>매달린 왕궁</small></span></button>
-    <button data-start="ward2"><span class="medal" style="background-image:url(./g/ward2.webp)"></span><span><strong>후드 기습</strong><small>안개 방죽</small></span></button>
-    <button data-start="lining"><span class="medal" style="background-image:url(./g/lining.webp)"></span><span><strong>고요한 안감방</strong><small>감시의 눈</small></span></button>
+    <button data-start="combo"><span class="medal" data-icon="rope"></span><span><strong>보물 연계</strong><small>여섯 가지 콤보</small></span></button>
+    <button data-start="watch"><span class="medal" data-icon="watch"></span><span><strong>빵수레 지킴이</strong><small>새총과 반격</small></span></button>
+    <button data-start="bag"><span class="medal" data-icon="bag"></span><span><strong>가방 장식</strong><small>19골드로 체험</small></span></button>
+    <button data-start="run"><span class="medal" data-icon="uros"></span><span><strong>여섯 보물 연전</strong><small>보스 여섯 명</small></span></button>
+    <button data-start="first"><span class="medal" data-icon="first"></span><span><strong>첫 전투</strong><small>회피 후 반격</small></span></button>
+    <button data-start="sentry"><span class="medal" data-icon="sentry"></span><span><strong>경비 드론</strong><small>지하 정비실</small></span></button>
+    <button data-start="pass"><span class="medal" data-icon="pass"></span><span><strong>산길 습격</strong><small>무너진 돌길</small></span></button>
+    <button data-start="codex"><span class="medal" data-icon="codex"></span><span><strong>날뛰는 책</strong><small>금서 열람실</small></span></button>
+    <button data-start="bud"><span class="medal" data-icon="bud"></span><span><strong>지팡이</strong><small>마녀 왕국</small></span></button>
+    <button data-start="gold"><span class="medal" data-icon="gold"></span><span><strong>검</strong><small>마녀 왕국</small></span></button>
+    <button data-start="rope"><span class="medal" data-icon="rope"></span><span><strong>밧줄 다리</strong><small>매달린 왕궁</small></span></button>
+    <button data-start="ward2"><span class="medal" data-icon="ward2"></span><span><strong>후드 기습</strong><small>안개 방죽</small></span></button>
+    <button data-start="lining"><span class="medal" data-icon="lining"></span><span><strong>고요한 안감방</strong><small>감시의 눈</small></span></button>
    </div>
   <div class="device">
    <span id="offlineState" aria-live="polite">오프라인 준비 중</span>
    <button id="installGame" aria-controls="deviceHelp" aria-expanded="false" disabled>홈 화면에 추가</button>
-   <a id="gameFile" download href="./Butter-G-404-Mobile.html" hidden>실행 파일 받기</a>
+   <a id="gameFile" download href="./Butter-G-405-Mobile.html" hidden>실행 파일 받기</a>
   </div>
   <p id="deviceHelp" hidden></p>
   <div class="tips"><span><b>방향키</b> 이동</span><span><b>Z</b> 공격</span><span><b>Shift</b> 회피</span><span><b>E</b> 조사</span></div>
