@@ -1,3 +1,4 @@
+import {arenaReady} from './worldtree-arena-ready.js?v=ready405';
 import {ringPress} from './worldtree-witch.js?v=gather341';
 import {castBook} from './worldtree-cast-book.js?v=cast396';
 import {pairWith,swapTarget} from './worldtree-quick-pair.js?v=swap391';
@@ -248,6 +249,8 @@ const trialParam=linkTrial(chapter)?.pitch?'link-rally-cup':chapter;
 const requestedTrial=trialParam==='neti'?'oldhome':trialParam;
 let trial=linkTrial(requestedTrial)||puzzleId(requestedTrial)||relicTrialId(requestedTrial)||['hook','ambush','sentry','oldhome','chute','library','folio','trailhead','mine','lake','field','witch','marsh','palace','roots','uros','roads','freight','cave','patrol','yard','relief','pass','crag','thorn','glass','orchard','staff','sluice'].includes(requestedTrial)?requestedTrial:null;
 let s=trial?trialRun(trial):campaign;
+const arena=arenaReady();
+const waitingAtGate=()=>!trial&&arena.waiting(s);
 let shownPrimary;
 let selectedItem,hintDepth=0,hpShown=-1,maxShown=-1,lastWound=null,flaskShown,chargeShown=-1,lastRecovery=null,lastCrownRest=null;
 const art=createArtLibrary(new URLSearchParams(location.search).get('butter')??'G'),fieldStage=cv.parentElement,arrival=$('arrival');
@@ -369,7 +372,7 @@ function onLanding(request){
 function playLanding(){
  if(!landingInput||travel.active||returningToBank())return;
  const {step,action}=landingInput;landingInput=null;
- if(step)pressDirection(s,step.face,step.id);
+ if(step){arena.start(s);pressDirection(s,step.face,step.id);}
  if(action&&action.tool===s.equipped)act(action.command,action.press);
 }
 addEventListener('pointerdown',()=>inputDevice('pointer'),true);
@@ -383,6 +386,7 @@ const aim=bindAim(cv,{
   !held.size&&!firing.size&&!s.watch?.result&&!s.gauntlet?.done&&!returningToBank()&&canAim(s),
  fire:face=>{
   practiceLinks.start(s,'shoot');
+  arena.start(s);
   // Releasing an aimed shot shares the gold window but ends the gesture.
   if(aimedShot(s,face,newSlingGrip())){
    slingGrip=null;
@@ -652,7 +656,12 @@ function refresh(frame=1/60){
  }
  if(visible){
   const name=relicBoss?.name??(s.uros?'프론티어 우로스':elite?elite.spec.name:'꺼지지 않는 소환서');
-  if(boss.getAttribute('aria-label')!==name){boss.querySelector('span').textContent=name;boss.setAttribute('aria-label',name);}
+  const waiting=waitingAtGate(),label=waiting?name+' · 조작하면 시작':name;
+  if(boss.getAttribute('aria-label')!==label){
+   boss.querySelector('span').textContent=waiting?'조작하면 시작':name;
+   boss.setAttribute('aria-label',label);
+   boss.toggleAttribute('data-waiting',waiting);
+  }
  }
  const ring=o?.kind==='deckRing'?(o.aligned?'lit':'moving'):o?.kind==='tiePost'?'tie':'';
  const inspect=$('inspect');
@@ -960,6 +969,7 @@ function act(command,press){
  if(!ready||travel.active||book.open||intro.open||quick.isOpen()||pantry.isOpen())return;
  if(practiceLinks.followup){if(command==='attack')practiceLinks.replay();return;}
  if(command!=='dash'&&s.clock<s.recoveryUntil)return;
+ if(['attack','shoot','dodge','use','dash'].includes(command))arena.start(s);
  practiceLinks.start(s,command);
  if(sound||music)unlockSound();
  if(['attack','shoot','dodge','use','dash'].includes(command)&&onLanding({action:{command,press:command==='shoot'?undefined:press,tool:s.equipped}}))return;
@@ -1044,7 +1054,9 @@ function begin(id,face){
  if(s.watch)turnWatch(s,face);
  else if(s.clock>=s.recoveryUntil&&previous!==face){
   if(travel.arriving)landingInput={...landingInput,step:travel.inward(face)?{face,id}:null};
-  else if(!travel.active&&!onLanding({step:{face,id}}))pressDirection(s,face,id);
+  else if(!travel.active&&!onLanding({step:{face,id}})){
+   arena.start(s);pressDirection(s,face,id);
+  }
  }
  refresh();
 }
@@ -1364,7 +1376,8 @@ function loop(now){
  // A release while reading a frozen return changes the prompt, not
  // the clock. Waiting for another tick would leave 떼기 on screen.
  if(fieldActive&&practiceLinks.waiting&&(practiceLinks.lesson?.interrupt||practiceLinks.lesson?.chain)&&shownAttackHold!==!!firing.size)refresh();
- if(!travelWasActive&&fieldActive&&!practiceLinks.waiting){
+ if(!travelWasActive&&fieldActive&&!practiceLinks.waiting&&(held.size||firing.size))arena.start(s);
+ if(!travelWasActive&&fieldActive&&!practiceLinks.waiting&&!waitingAtGate()){
   const scene=s.scene,from=s.p,latches=s.latches.size,clock=s.clock,cart=s.cart,priorEvent=s.events.at(-1);
   const heldTime=Math.min(impactPause,elapsed);impactPause-=heldTime;
   const departure=travel.capture(s,elapsed-heldTime);
@@ -1372,7 +1385,7 @@ function loop(now){
   else if(landingInput)tick(s,elapsed-heldTime);
   else{
    const flank=practiceLinks.lesson?.cross&&s.acorn?.beat===1;
-   tick(s,elapsed-heldTime,[...held.values()].at(-1),firing.size>0&&!practiceLinks.finished&&!flank,holdHere(),
+   tick(s,trial?elapsed-heldTime:arena.time(s,elapsed-heldTime),[...held.values()].at(-1),firing.size>0&&!practiceLinks.finished&&!flank,holdHere(),
     practiceLinks.finished?null:slingGrip);
   }
   impactPause=Math.max(impactPause,contactPause(s.events,pausedContacts));
@@ -1524,7 +1537,7 @@ function loop(now){
   const size=cv.clientWidth+'×'+cv.clientHeight+'@'+screenDensity(cv.clientWidth,cv.clientHeight,devicePixelRatio||1);
   // All paused rehearsals share a frozen simulation. Input, asset loads,
   // motion settings, resize and context restoration still invalidate it.
-  const still=practiceLinks.waiting&&!aim.active;
+  const still=(practiceLinks.waiting||waitingAtGate())&&!aim.active;
   const paint=(!still||!rallyPainted)&&document.hasFocus()&&!book.open&&!intro.open&&!quick.isOpen()&&!pantry.isOpen();
   if(!travel.active&&(size!==fieldSize||paint)){
    // WebKit may deliver ResizeObserver after the first rotated frame.

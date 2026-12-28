@@ -59,6 +59,9 @@ export function bossWhispers(greeting=null){
    seen.add(s.scene);current={scene:s.scene,notice:(line?'arena:':'winter-boss:')+s.scene,
     text:line??'겨우살이　“'+bossWhisper(s)+'”',duration,until:s.clock+duration};
   }
+  // A player who starts fighting has left the reading pause. Clear the
+  // greeting at the first tell, before it can compete with the hit.
+  if(current?.notice.startsWith('arena:')&&s.relicBoss?.phase==='wind')current=null;
   return current?.scene===s.scene&&s.clock<current.until?current:null;
  };
 }
