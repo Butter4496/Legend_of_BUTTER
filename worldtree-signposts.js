@@ -5,7 +5,7 @@ const places={
   [13,8,[['refuge','arch','up','벨리티엔 입구'],['hub','cart','right','에르피엔 광장 · 모나티엄 방면']]]
  ],
  hub:[
-  [11,10,[['palaceGarden','palace','up','요정 왕궁'],['southwall','cart','down','모나티엄 · 남쪽 성벽길']]],
+  [8,7,[['palaceGarden','palace','up','요정 왕궁'],['southwall','cart','down','모나티엄 · 남쪽 성벽길']]],
   [4,7,[['foot','falls','up','정령산 기슭'],['witch','arch','left','마녀 왕국 입구']]],
   [15,9,[['nave','root','up','세계수 교단'],['fenroad','lantern','right','유령 늪 · 등불 나루']]]
  ],

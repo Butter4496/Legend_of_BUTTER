@@ -44,7 +44,7 @@ test('the plaza post marks the palace with its gatehouse and the mine with its c
  const post=SCENES.hub.props.find(o=>o.kind==='roadSign'&&o.arms.some(arm=>arm.door.to==='palaceGarden'));
  assert.deepEqual(post.arms.map(a=>[a.stamp,a.face,a.door.to]),[['palace','up','palaceGarden'],['cart','down','southwall']]);
  for(const n of [1,5,6]){
-  const s=run('hub',n,{p:{x:12,y:10},face:'left'});
+  const s=run('hub',n,{p:{x:post.x+1,y:post.y},face:'left'});
   interact(s);assert.equal(s.message,'↑ 북쪽　요정 왕궁\n↓ 남쪽　모나티엄 · 남쪽 성벽길');
   assert.deepEqual(s.owned,items.slice(0,n));
   assert.ok([7,8,9,10].every(y=>!blocked(s,{x:12,y})));
@@ -61,7 +61,7 @@ test('signs name the indicated entrance even if a region has a second exit, and 
  }
 });
 test('resuming on a newly planted post moves Butter one step and preserves inventory and explored roads',()=>{
- const s=run('hub',6,{p:{x:12,y:10},face:'left',equipped:'crown',purse:{gold:2,cut:['hub/16,5'],gathered:['hub/16,5']},roads:['hub~witch'],seen:['hub','witch','palaceGarden']});
+ const s=run('hub',6,{p:{x:9,y:7},face:'left',equipped:'crown',purse:{gold:2,cut:['hub/16,5'],gathered:['hub/16,5']},roads:['hub~witch'],seen:['hub','witch','palaceGarden']});
  const old=progress(s),post=nearby(s);
  assert.equal(post.kind,'roadSign');assert.equal(old.equipped,'crown');assert.equal(old.purse.gold,2);assert.deepEqual(old.roads,['hub~witch']);
  const restored=game({...old,p:{x:post.x,y:post.y}});

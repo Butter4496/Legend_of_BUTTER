@@ -220,6 +220,14 @@ export function actionNoticeZones(s,view){
   }
  }
  const room=SCENES[s.scene].relicDungeon;
+ // A crossing starts on the approach, while the room title is still up.
+ // Keep both banks visible, including the second leg of a bent railway.
+ for(const lane of room?.lanes??[room?.device??room?.passage]){
+  if(lane?.tool!=='bow')continue;
+  const {from:a,target:b}=lane;
+  zones.push({x:Math.min(a.x,b.x)-.25,y:Math.min(a.y,b.y)-.3,
+   w:Math.abs(a.x-b.x)+1.5,h:Math.abs(a.y-b.y)+1.6,gap:4});
+ }
  const mirror=room?.part==='practice'?room.device:s.expedition&&room?.passage;
  if(mirror?.tool==='crown'&&Math.hypot(p.x-mirror.from.x,p.y-mirror.from.y)<2){
   // The raised-crown notice can otherwise settle on the light source.

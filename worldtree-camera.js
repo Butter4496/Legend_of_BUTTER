@@ -149,7 +149,9 @@ export function createRoomCamera(){
     const length=span&&span.from.y===end.y?Math.abs(end.x-span.from.x):0;
     const reach=glassReach[map.id];
     if(length>4||w>h*1.25&&(reach||length>=3)){
-     const fit=width/(reach?reach+1.9:length+(length>4?1.95:1.55));
+     // The first rail is visible from its doorway two tiles before takeoff.
+     const approach=room?.trial==='bow'?2:0;
+     const fit=width/(reach?reach+1.9:length+(approach?approach+2:length>4?1.95:1.55));
      scale=Math.min(scale,Math.max(scale*(reach||length>4 ? .55 : .68),fit));
     }
    }
@@ -170,7 +172,10 @@ export function createRoomCamera(){
   const lane=room?.trial==='rope'&&p.y<8?spans[2]:roomSpan(room);
   const end=lane&&(lane.target??lane.hook);
   const span=lane&&lane.from.y===end.y?Math.abs(lane.from.x-end.x):0;
-  if(span&&vw>=Math.max(4.35,span+1.35)&&vw<Math.max(10,2*span+1.4)){
+  if(room?.trial==='bow'&&space.header&&span){
+   const reach=clamp(1-Math.abs(p.y-lane.from.y)/2,0,1)*clamp(end.x+1-p.x,0,1);
+   x+=Math.max(0,end.x+1.2-vw-x)*reach;
+  }else if(span&&vw>=Math.max(4.35,span+1.35)&&vw<Math.max(10,2*span+1.4)){
    const a=Math.min(lane.from.x,end.x),b=Math.max(lane.from.x,end.x);
    const weight=clamp(1-Math.max(Math.abs(p.y-lane.from.y),a-p.x,p.x-b,0)/2,0,1);
    x+=(clamp(x,b+1.2-vw,a-.2)-x)*weight;

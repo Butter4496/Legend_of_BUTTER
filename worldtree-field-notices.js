@@ -1,7 +1,7 @@
 import {SECRET_RETURNS} from './worldtree-secret-fields.js?v=secrets313';
 import {REFINEMENTS,refined} from './worldtree-treasure-growth.js?v=weave339';
 import {inlineHomecoming,speechLine} from './worldtree-speech.js?v=shed342';
-import {relic} from './worldtree-journey-world.js?v=gather341';
+import {relic,SCENES} from './worldtree-journey-world.js?v=gather341';
 import {blockerKey,fitNotice,noticeZones} from './worldtree-notice-space.js?v=shed342';
 import {bowTrialStep} from './worldtree-bow-trial.js?v=secrets313';
 import {swordTrialStep} from './worldtree-sword-trial.js?v=secrets313';
@@ -170,6 +170,8 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
   if(event&&event!==seenGift){seenGift=event;gift={id:event.id,at:event.t,scene:s.scene,notice:s.notice,read:0,last:null};}
   if(gift&&(gift.scene!==s.scene||gift.notice!==s.notice||s.equipped!==gift.id||s.clock-gift.at>=(gift.read<1.4?7:4.2)))gift=null;
   let note=record.scene===s.scene&&!record.outdated?fieldNotice(text,s):null;
+  if(note?.kind==='observation'&&text===SCENES[s.scene]?.name&&compactFeedback?.matches)
+   note={...note,body:text.split(' · ').at(-1),location:true};
   if(note?.kind==='observation'){
    const body=(splitTouch?.matches&&smallResults.get(note.body))||
     (compactFeedback?.matches&&compactResults.get(note.body));
@@ -223,7 +225,7 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
   const signature=JSON.stringify(note);
   if(signature!==last){
    if(field)element.dataset.fit='false';
-   last=signature;dirty=true;previous=null;element.dataset.kind=note.kind;element.dataset.pane=String(!!note.pane);element.dataset.icon=note.icon??'';
+   last=signature;dirty=true;previous=null;element.dataset.kind=note.kind;element.dataset.location=String(!!note.location);element.dataset.pane=String(!!note.pane);element.dataset.icon=note.icon??'';
    title.textContent=note.title??'';title.hidden=!note.title;body.textContent=note.body;
    key.textContent=note.key??'';key.hidden=!note.key;detail.textContent=note.detail??'';detail.hidden=!note.detail;
    if(pickups){
@@ -261,6 +263,7 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
    const hud=pickups&&!pickups.hidden&&blockers.find(el=>el.classList.contains('hud'));
    const hp=hud&&rect(hud);
    const anchor=hp?.h?{x:hp.x+Math.min(78,hp.w/2),y:hp.y+hp.h+40}:{x:(left+right)/2,y:bottom};
+   if(element.dataset.location==='true')anchor.y=bounds.y+44;
    // Leave room for both ends of the short return pan after the
    // upper window lights, so the caption needn't hop over Butter.
    if(element.dataset.pane==='true'&&s.scene==='sunPorch')anchor.y=area.height*.44;
