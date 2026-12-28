@@ -4,14 +4,16 @@ export const FIELD_DRESSINGS={
  witch:{kind:'heath',cells:[[17,7],[20,8],[19,11],[9,12],[15,12],[10,13],[14,13]]},
  hub:{kind:'hedge',cells:[[10,4],[22,6],[17,9],[19,9],[10,11]]},
  southwall:{kind:'hedge',cells:[[10,2],[14,2],[10,3],[14,3]]},
- freightCut:{kind:'limestone',cells:[[9,7],[15,9],[14,10],[20,10],[9,13],[18,14]]},
+ // Leave an eastward step out of the old corner tiles in the canal,
+ // foothills and construction site, including when they are checkpoints.
+ freightCut:{kind:'limestone',cells:[[9,7],[14,10],[20,10],[9,13],[18,14]]},
  millRace:{kind:'hedge',cells:[[3,4],[5,4],[18,7],[8,8],[7,9],[4,10],[14,10],[18,12]]},
  fenroad:{kind:'heath',cells:[[17,4],[21,6],[20,7],[19,9],[10,11],[17,12],[3,13]]},
  falls:{kind:'limestone',cells:[[11,4],[16,4],[2,8],[11,8],[15,8],[21,8],[3,9],[9,12],[23,12]]},
  lake:{kind:'hedge',cells:[[5,3],[9,3],[22,8],[17,9],[23,12],[10,14],[16,14]]},
- foot:{kind:'limestone',cells:[[15,4],[14,8],[14,10],[15,11],[22,11],[20,12]]},
+ foot:{kind:'limestone',cells:[[15,4],[14,8],[14,10],[22,11],[20,12]]},
  // Keep the central work apron, sidestep lane and the drone's approach open.
- works:{kind:'limestone',cells:[[10,2],[10,4],[7,5],[9,5],[4,10],[16,10],[21,10],[16,12],[21,12],[17,13]]},
+ works:{kind:'limestone',cells:[[10,2],[10,4],[7,5],[9,5],[4,10],[16,10],[21,10],[16,12],[21,12]]},
  switchyard:{kind:'limestone',cells:[[6,3],[22,6],[3,7],[20,8],[4,9],[11,12],[6,13],[8,13]]}
 };
 export function addFieldDressings(scenes){

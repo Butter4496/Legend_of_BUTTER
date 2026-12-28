@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {loadCampaign,progress,blocked} from '../worldtree-journey.js';
+import {loadCampaign,progress,blocked,walk,tick} from '../worldtree-journey.js';
 import {changedFootprint} from '../tools/worldtree-offline/landings.js';
 
 const tools=['staff','bow','sword','rope','shroud','crown'];
@@ -34,3 +34,18 @@ test('invalid positions still fail the portable save check',()=>{
   record('relic-rope-practice',16,6,3),record('witch',0,0,2)
  ])assert.equal(changedFootprint(raw,progress(loadCampaign(raw))),false);
 });
+for(const [scene,x,y] of [['freightCut',14,9],['foot',14,11],['works',16,13]]){
+ test('an older corner checkpoint leads back to open ground in '+scene,()=>{
+  const raw=record(scene,x,y,1);
+  let s=loadCampaign(raw);
+  assert.deepEqual(s.checkpoint,raw.p);
+  for(let step=1;step<=2;step++){
+   assert.ok(walk(s,'right'));
+   tick(s,.1);tick(s,.1);
+   s=loadCampaign(progress(s));
+   assert.deepEqual(s.p,{x:x+step,y});
+   assert.equal(s.hp,raw.hp);
+   assert.deepEqual(s.checkpoint,raw.p);
+  }
+ });
+}
