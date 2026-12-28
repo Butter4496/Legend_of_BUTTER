@@ -22,14 +22,16 @@ for(const id of owned.slice(1))test(id+' hall keeps the axis clear and both stai
  }
  for(const [part,x] of [['practice',7],['east',17]]){
   const d=hall.exits.find(e=>part==='east'?e.relicShortcut:e.relicPractice);
-  assert.deepEqual([d.x,d.y,d.face],[x,13,'down']);
-  for(const dx of [-1,1])assert.equal(hall.tiles[d.y][x+dx],'#');
-  const raw={v:1,scene,owned,intro:99,p:{x,y:12},face:'down'};
+  const upper=id==='rope'&&part==='practice';
+  assert.deepEqual([d.x,d.y,d.face],upper?[7,5,'left']:[x,13,'down']);
+  if(!upper)for(const dx of [-1,1])assert.equal(hall.tiles[d.y][x+dx],'#');
+  const [dx,dy]=DIRECTIONS[d.face];
+  const raw={v:1,scene,owned,intro:99,p:{x:d.x-dx,y:d.y-dy},face:d.face};
   assert.ok(exitLocked(game(raw,{campaign:true}),d));
   const s=game({...raw,dungeons:{keys:[id],seals:[id+'-'+part]}},{campaign:true});
   const step=face=>{assert.ok(walk(s,face));for(let i=0;i<20;i++)tick(s,1/60);};
-  step('down');assert.equal(s.scene,'relic-'+id+'-'+part);assert.deepEqual(s.p,d.arrive);
-  step('up');assert.equal(s.scene,scene);assert.deepEqual(s.p,raw.p);
+  step(d.face);assert.equal(s.scene,'relic-'+id+'-'+part);assert.deepEqual(s.p,d.arrive);
+  step(upper?'right':'up');assert.equal(s.scene,scene);assert.deepEqual(s.p,raw.p);
   assert.deepEqual(game(progress(s)).p,raw.p);
  }
 });

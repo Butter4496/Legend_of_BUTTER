@@ -1,4 +1,5 @@
 import {nativeName} from './worldtree-native-cast.js?v=cast382';
+import {bellLift} from './worldtree-relic-route-art.js?v=routes405';
 import {activationAge,wirePoint,sealResponse,slideContact,lockClick} from './worldtree-device-art.js?v=ink368';
 import {glint as shine,flick,unit,mint,honey} from './worldtree-effect-ink.js?v=ink368';
 import {mirrorBeam} from './worldtree-crown-fx.js?v=ink368';
@@ -409,6 +410,7 @@ export function relicUnder(c,s,map,quiet,art,hero=s.p,tile=T){
    shutter(c,s,open,quiet);
   }
   if(!dev.relay&&wire.length)conduit(c,wire.map(p=>[p.x*T+16,p.y*T+24]),lit,quiet,activationAge(s,dev.target));
+  if(dev.lift){bellLift(c,s,dev,lit,quiet);return;}
   relicDeviceGround(c,s,dev,lit,quiet);
   device(c,dev.target,dev.tool,lit);
   return;

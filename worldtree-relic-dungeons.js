@@ -187,7 +187,15 @@ export function passageNote(s,room){
 }
 export const relicSealed=(s,room)=>!!s.dungeons&&!['west','east'].every(part=>s.dungeons.seals.has(`${room.id}-${part}`));
 export const relicRoomCleared=(s,room)=>!s.dungeons||s.dungeons.cleared.has(room.id);
-export const relicDeviceCleared=(s,room)=>room.passage?passageOpen(s,room):!s.dungeons||s.dungeons.seals.has(sealId(room));
+export const relicDeviceCleared=(s,room)=>room.passage?passageOpen(s,room):!s.dungeons||
+ (room.part==='practice'?relicPracticeReady(s,room):s.dungeons.seals.has(sealId(room)));
+// An old return-room checkpoint may be on the far side of the new shaft.
+// Only its lower ledge is safe until the counterweight really caught.
+export function unsafeRelicLanding(s,room,p){
+ if(!s.dungeons)return false;
+ if(room?.device?.lift&&p.x>=10)return !s.owned.includes('rope')||!relicPracticeReady(s,room);
+ return room?.passage&&p.x>=16&&!passageOpen(s,room);
+}
 export function relicEntry(id) {
  if(id==='staff')return null;
  const data=RELIC_DUNGEONS[id];
@@ -224,6 +232,7 @@ export function relicHint(s, map) {
   return ['문지기를 쓰러뜨리고 작은 열쇠 찾기','문지기들이 상자의 자물쇠를 지키고 있다.','양옆 통로로 돌아가 문지기부터 한 마리씩 상대하자.',chest.x,chest.y];
  }
  if(room.part==='hall'){
+  if(room.id==='rope'&&!s.owned.includes('rope'))return ['종탑 아래층','위층 발판이 보이지 않는다. 아래쪽에서 쇳소리가 들린다.','종탑의 두 문은 높이가 다르다.',4,9];
   if(room.id==='staff'&&!s.owned.includes('staff'))return ['받침대의 지팡이 받기','겨우살이가 남긴 지팡이에서 희미한 빛이 새어 나온다.','가까이 가서 지팡이를 받자.',12,8];
   if(!s.dungeons.keys.has(room.id))return ['남쪽 문지기 방에서 작은 열쇠 찾기','남쪽 방에 열쇠 상자가 있다.','문지기와 상자의 자물쇠가 같은 빛을 낸다.',12,14];
   if(!s.owned.includes(room.id))return ['서쪽 회랑 너머 보물방 찾기','서쪽 장치 뒤에 안쪽으로 이어지는 문이 있다.',toolHints[predecessor[room.id]],4,9];
@@ -242,6 +251,7 @@ export function relicHint(s, map) {
   return ['파수꾼의 문으로','북쪽 큰 열쇠 문이 열렸다.',stocked?'왼쪽 보급 상자에서 체력과 돌을 채울 수 있다.':'준비는 끝났어. 열린 북쪽 문으로 올라가자.',12,4];
  }
  if(room.part==='boss')return relicRoomCleared(s,room)?['북쪽 샛문으로 귀환','파수꾼 뒤의 문이 열렸다.','북쪽 빛을 따라 나가자.',12,4]:[data.boss+' · '+data.trial,data.hint,'장치와 파수꾼이 움직이는 방향을 살피자.',12,8];
+ if(room.device?.lift&&!s.owned.includes('rope'))return ['종탑 아래층','발판이 아래에 가라앉아 있다.','옆 종루에서 종소리가 들린다.',6,13];
  const forward=map.exits.find(e=>e.relicWing||e.relicPractice||e.relicShortcut)||map.exits[0];
  if(relicDeviceCleared(s,room))return [forward.relicShortcut?'북쪽 샛길로 갈림방 복귀':'열린 문으로 나아가기','장치가 맞물리며 빗장이 올라갔다.','새로 열린 통로를 따라가자.',forward.x,forward.y];
  if(room.trial)return trialHint(s,room);
@@ -320,6 +330,7 @@ function lightSeal(s,room,at,notify) {
   notify(s,text[room.id],2.3);return true;
  }
  if(room.trial&&!s.expedition)s.events.push({type:'sealPath',from:{...s.p},t:s.clock,life:3.6});
+ if(room.device?.lift){notify(s,'종추가 걸리자 위층 발판이 올라왔다.',2.1);return true;}
  if(room.part==='east'&&s.nextPuzzleName){notify(s,'북쪽 샛길 · 다음 방은 '+s.nextPuzzleName,3);return true;}
  notify(s,room.part==='east'?'북쪽 샛길이 열렸다.':room.part==='practice'?'귀환로의 빗장이 올라갔다.':'장치가 맞물렸다. 문 위 자물쇠가 풀린다.',2.4);
  return true;
@@ -360,10 +371,10 @@ export function relicPrompt(s,map){
    if(tool==='sword')return {...target,kind:'relicStone',useTool:tool,label:'검으로 돌 깨기'};
   }
  }
- if((dev?.tool??room.id)!=='rope')return null;
+ if((dev?.tool??room.id)!=='rope'||!s.owned.includes('rope'))return null;
  const target=room.part==='boss'?relicBossRopeTarget(s):dev?.target;
  if(!target||distance(s.p,target)>2||toward(s.p,target)!==s.face)return null;
- return {...target,kind:'relicRope',label:'고리에 밧줄 걸기'};
+ return {...target,kind:'relicRope',label:dev?.lift?'밧줄로 종추 고정':'고리에 밧줄 걸기'};
 }
 const onMark=(p,at)=>Math.abs(at.x-p.x)<.55&&Math.abs(at.y-p.y)<.55;
 export function advanceRelicRoom(s,map,p,notify,harm){

@@ -31,7 +31,7 @@ export const MAP_AREAS=[
   bends:{'emberway~nave':[[94,75],[94,7],[18,7]]}}
 ];
 for(const [id,dungeon] of campaignDungeons){
- const slots=RELIC_ROOM_SLOTS.expanded;
+ const slots=RELIC_ROOM_SLOTS[id]??RELIC_ROOM_SLOTS.expanded;
  MAP_AREAS.push({id:'relic-'+id,name:dungeon.title,rooms:slots.map(([part,x,y])=>{
   const room='relic-'+id+'-'+part;
   return [room,SCENES[room].name.split(' · ')[1],x,y];

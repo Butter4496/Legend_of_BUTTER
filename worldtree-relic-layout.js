@@ -31,7 +31,7 @@ const floors={
   boss:[[9,11,15,14],[7,5,17,12],[10,4,14,6],[6,6,7,8],[17,10,18,12]],
   guard:[[6,10,10,13],[6,6,12,11],[11,6,18,9],[15,4,17,7],[13,9,16,11]],
   treasure:[[14,10,18,13],[9,8,17,11],[10,5,14,9],[15,7,20,9]],
-  practice:[[4,9,8,11],[9,9,9,11],[10,8,18,12],[15,5,17,9]],
+  practice:[[4,9,8,11],[5,8,8,12],[6,13,6,13],[9,12,9,12],[9,10,13,10],[10,8,12,11],[11,11,12,12]],
   ante:[[10,10,14,14],[7,8,18,11],[7,5,11,9],[10,4,14,6],[14,5,18,8]]
  },
  shroud:{
@@ -54,12 +54,13 @@ const floors={
  }
 };
 export const RELIC_ROOM_SLOTS={
+ rope:[['entry',50,90],['hall',50,64],['practice',17,38],['west',50,38],['guard',50,12],['treasure',17,12],['east',83,64],['ante',83,38],['boss',83,12]],
  staff:[['entry',50,88],['hall',50,65],['west',18,56],['east',82,56],['ante',50,35],['boss',50,12]],
  expanded:[['entry',50,90],['hall',50,70],['west',17,70],['guard',17,45],['treasure',17,18],['practice',50,18],['east',83,70],['ante',50,45],['boss',83,18]]
 };
 export const RELIC_PRACTICE={
  bow:{from:[8,10],target:[12,10]},sword:{from:[8,10],target:[9,10]},
- rope:{from:[8,10],target:[10,10],hazard:[[9,9],[9,10],[9,11]]},
+ rope:{from:[8,10],target:[10,10],lift:true},
  shroud:{from:[8,10],target:[12,10]},crown:{from:[8,10],target:[12,10]}
 };
 // The east wing is visible from the first landing. One opening across
@@ -128,7 +129,27 @@ export function authorRelicLayout({id,data,scenes,scene,door,source,returnPoint}
  ],[],[5,10]);
  const spec=RELIC_PRACTICE[id],from={x:spec.from[0],y:spec.from[1]},target={x:spec.target[0],y:spec.target[1]},dx=Math.sign(target.x-from.x),dy=Math.sign(target.y-from.y);
  const hazard=spec.hazard?.map(([x,y])=>({x,y}))??Array.from({length:Math.abs(target.x-from.x)+Math.abs(target.y-from.y)-1},(_,i)=>({x:from.x+dx*(i+1),y:from.y+dy*(i+1)}));
- practice.relicDungeon.device={tool:id,from,target,hazard,...(id==='rope'?{bridge:true}:{})};
+ practice.relicDungeon.device={tool:id,from,target,hazard,...(spec.lift?{lift:true}:{})};
+ if(id==='rope'){
+  // Both levels of the tower share one room. On the way in, the winch
+  // and the upper balcony are visible beyond the gap on the lower bank.
+  practice.name=data.title+' · 종탑 아래층';
+  practice.spawn={x:8,y:12};
+  hall.exits=hall.exits.filter(e=>e.to!==west.id);
+  hall.exits.push(door(4,9,practice.id,[8,12],'left','종탑 아래층',{relicKey:true}),
+   door(7,5,practice.id,[12,10],'left','종탑 위층 발판',{relicPractice:true,needs:id}));
+  practice.exits=[
+   door(9,12,hall.id,[5,9],'right','갈림방 아래층'),
+   door(6,13,west.id,[17,9],'down','옆 종루'),
+   door(4,10,key('treasure'),[19,8],'left','보물방',{needs:id}),
+   door(13,10,hall.id,[8,5],'right','갈림방 위층',{relicPractice:true,needs:id})
+  ];
+  west.exits=west.exits.filter(e=>e.to!==hall.id);
+  west.exits.push(door(17,8,practice.id,[6,12],'up','종탑 아래층'));
+  west.tiles[8][17]='.';
+  west.props.find(p=>p.kind==='relicSign').x=18;
+  return;
+ }
  hall.exits.push(door(7,13,key('practice'),[16,6],'down','보물방 뒤 귀환로',{relicPractice:true,needs:id}));
  landing(7);
 }

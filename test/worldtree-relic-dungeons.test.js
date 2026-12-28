@@ -95,7 +95,8 @@ for(const [index,id] of ids.entries())test(id+' dungeon has a guarded gift, safe
   witch:{ring:true,ties:['reeds']},veil:{hemmed:true,stitches:3,reached:true,latch:true},court:{inside:true}
  };
  let s=local(hall,prefix,{...prerequisites,dungeons:{keys:[id]}});
- const findDoor=part=>SCENES[s.scene].exits.find(e=>e.to.endsWith('-'+part)&&!e.relicShortcut);
+ const findDoor=part=>SCENES[s.scene].exits.find(e=>e.to.endsWith('-'+part)&&!e.relicShortcut&&
+  !(s.scene==='relic-rope-practice'&&part==='hall'&&!e.relicPractice));
  function through(part){
   const e=findDoor(part),[dx,dy]=DIRECTIONS[e.face];assert.equal(exitLocked(s,e),false,s.scene+' → '+part);
   go(s,shift(e,-dx,-dy));step(s,e.face);assert.equal(s.scene,e.to);
@@ -122,6 +123,11 @@ for(const [index,id] of ids.entries())test(id+' dungeon has a guarded gift, safe
  assert.equal(exitLocked(s,findDoor('ante')),true);
  if(!index){go(s,{x:12,y:9});turn(s,'up');interact(s);}
  else assert.equal(SCENES[hall].props.some(o=>o.kind==='relicPedestal'),false);
+ if(id==='rope'){
+  through('practice');assert.deepEqual(s.p,{x:8,y:12});
+  assert.ok(exitLocked(s,findDoor('hall'))&&exitLocked(s,findDoor('treasure')));
+  assert.ok(blocked(s,{x:9,y:10}));assert.ok(!s.foes.length);
+ }
  through('west');assert.ok(s.foes.length);solve();
  if(index){
   through('guard');assert.equal(s.foes.length,2);assert.ok(exitLocked(s,findDoor('treasure')));
@@ -136,6 +142,7 @@ for(const [index,id] of ids.entries())test(id+' dungeon has a guarded gift, safe
   assert.deepEqual(s.owned,prefix);go(s,{x:12,y:8});turn(s,'up');interact(s);
   assert.deepEqual(s.owned,ids.slice(0,index+1));through('practice');
   assert.ok(exitLocked(s,findDoor('hall')));assert.equal(s.foes.length,0,'safe first-use space');solve();through('hall');
+  if(id==='rope')assert.deepEqual(s.p,{x:8,y:5});
  }else through('hall');
  assert.deepEqual(s.owned,ids.slice(0,index+1));
  if(index){

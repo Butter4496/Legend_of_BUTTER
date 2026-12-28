@@ -77,7 +77,7 @@ import {SLUICE_STONE,SLUICE_HP} from './worldtree-sluice.js?v=sluice82';
 import {SENTRY,sentryGateOpen} from './worldtree-sentry.js?v=foundry68';
 
 import {trialAim} from './worldtree-relic-trials.js?v=flow331';
-import {RELIC_DUNGEONS,restoreDungeonProgress,passageOpen,restorePassage,hallBarrier,passageNote,packDungeons,packRelicBoss,relicEntry,relicReplay,relicHint,relicGiftReady,claimRelicKey,relicUseTool,relicSealed,relicRoomCleared,relicGuardsClear,relicPracticeReady,relicJump,relicBlocks,relicPrompt,relicAction,enterRelicRoom,advanceRelicRoom} from './worldtree-relic-dungeons.js?v=vault360';
+import {RELIC_DUNGEONS,restoreDungeonProgress,passageOpen,restorePassage,unsafeRelicLanding,hallBarrier,passageNote,packDungeons,packRelicBoss,relicEntry,relicReplay,relicHint,relicGiftReady,claimRelicKey,relicUseTool,relicSealed,relicRoomCleared,relicGuardsClear,relicPracticeReady,relicJump,relicBlocks,relicPrompt,relicAction,enterRelicRoom,advanceRelicRoom} from './worldtree-relic-dungeons.js?v=vault360';
 
 export const SAVE='butter.elias-treasures.v1';
 // Allow aiming with a walking step before the first bow dash. Two walking
@@ -253,7 +253,7 @@ export function game(raw,{campaign=false}={}){
  // A newly introduced wall must never leave her or her respawn point
  // stranded on the far side of an unopened passage.
  const unsafe=at=>blocked(s,at)||behindThicket(s,at)||
-  map.relicDungeon?.passage&&at.x>=16&&!passageOpen(s,map.relicDungeon)||
+  unsafeRelicLanding(s,map.relicDungeon,at)||
   s.scene==='gallery'&&!has(s,'bow')&&at.x>SPAN.left||
   s.expedition&&s.scene==='belfry'&&!has(s,'rope')&&at.y<=6||
   s.expedition&&s.scene==='rootLift'&&!s.witch.ties.has('rootspan')&&at.x>=15||

@@ -41,6 +41,8 @@ const checks={
  rFace:s=>s.face==='up'&&!s.dungeons.keys.includes('rope'),
  rClear:s=>s.face==='right'&&s.cleared.includes('relic-rope-keeper-0')&&!s.dungeons.keys.includes('rope'),
  rKey:s=>s.dungeons.keys.includes('rope'),
+ rLower:s=>!s.owned.includes('rope')&&!s.dungeons.seals.includes('rope-practice'),
+ rUpper:s=>s.dungeons.seals.includes('rope-practice')&&!s.dungeons.seals.includes('rope-passage'),
  tied:s=>s.witch.ties.length===1&&!s.witch.ring,
  echo:s=>s.witch.ties.length===2&&!s.witch.ring,
  ward:s=>s.witch.ring,

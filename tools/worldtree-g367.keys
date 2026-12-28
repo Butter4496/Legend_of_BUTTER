@@ -130,12 +130,14 @@ u:200 100 l:500 100 z:1750 120 l:200 100 u:50 100 @rFace relic-rope-entry 8 9 6 
 z:1650 100 @rClear relic-rope-entry 8 9 6 3 12 2
 u:350 100 r:1100 100 r:50 100 e:50 250 @rKey relic-rope-entry 16 6 6 3 12 2
 u:50 100 l:500 100 u:50 100 1400 u:500 100 r:500 100 @rBlock2 relic-rope-hall 15 9 6 3 12 2
-l:1700 100 1350 @rWest2 relic-rope-west 18 10 6 3 12 2
-l:1100 100 z:50 400 300 u:500 100 l:200 100 u:50 100 1300 @rGuard relic-rope-guard 8 12 6 3 13 2
+l:1700 100 1350 @rLower relic-rope-practice 8 12 6 3 12 2
+l:200 100 d:50 100 1300 @rWest2 relic-rope-west 17 9 6 3 12 2
+d:50 100 l:950 100 z:50 400 300 u:500 100 l:200 100 u:50 100 1300 @rGuard relic-rope-guard 8 12 6 3 13 2
 # V385: The raider falls on the upward attack. Release left two steps sooner to line up with the gate.
 r:200 100 u:200 100 z:1530 100 u:50 100 z:950 60 d:200 100 z:1470 70 r:650 100 u:50 100 z:1400 60 l:650 100 u:50 100 z:1200 90 l+z:280 390 u:350 100 r:950 100 u:50 100 r:50 100 u:200 100 1300 u:500 100 l:500 100 u:50 100 e:50 250 @rope relic-rope-treasure 12 8 5 4 13 2
 1100 r:1100 100 1350 r:350 100 x:50 300 450 @rLearn relic-rope-practice 8 10 5 4 14 2
-u:50 100 r:200 100 u:50 100 r:650 100 u:200 100 r:50 100 u:50 100 1300 u:350 100 r:1250 100 @rWall relic-rope-hall 15 9 5 4 14 2
+r:650 100 1300 @rUpper relic-rope-hall 8 5 5 4 14 2
+d:500 100 r:950 100 @rWall relic-rope-hall 15 9 5 4 14 2
 x:50 300 600 @rOpen relic-rope-hall 15 9 5 4 15 2
 r:650 100 1450 @rEast relic-rope-east 6 10 5 4 15 2
 r:350 100 x:50 300 550 r:650 100 u:50 100 x:50 300 500 u:500 100 r:50 100 x:50 300 550 r:200 100 u:50 100 1400 @rBack relic-rope-hall 17 12 5 4 16 2
