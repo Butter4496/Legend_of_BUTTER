@@ -40,7 +40,7 @@ import {scoreFor} from './worldtree-score.js?v=audio232';
 import {chapterMemory,winterReply} from './worldtree-return.js?v=voices189';
 import {notebookSeal} from './worldtree-waymark-art.js?v=vault360';
 import {quickGear} from './worldtree-quick-gear.js?v=touch388';
-import {controlGuide} from './worldtree-control-guide.js?v=touch388';
+import {controlGuide,treasureUse} from './worldtree-control-guide.js?v=touch388';
 import {bindTouchControls} from './worldtree-touch.js?v=sling399';
 import {pantryShop} from './worldtree-pantry.js?v=gather341';
 import {breadHealing,breadCount,breadCapacity} from './worldtree-journey-forage.js?v=gather341';
@@ -352,7 +352,11 @@ const describeControl=(element,text)=>{
  if(element.title!==text)element.title=text;
  if(element.getAttribute('aria-label')!==text)element.setAttribute('aria-label',text);
 };
-const inputDevice=kind=>{if(document.body.dataset.inputDevice!==kind)document.body.dataset.inputDevice=kind;};
+function inputDevice(kind){
+ if(document.body.dataset.inputDevice===kind)return;
+ document.body.dataset.inputDevice=kind;
+ if(book.open&&selectedItem&&!$('pack').hidden)itemControls(relic(selectedItem));
+}
 // The save is already on the far bank or through the door while the
 // camera is still travelling. Launch the step and action together at
 // the feet, never from an invisible square.
@@ -791,7 +795,7 @@ const cast=castBook($,art,id=>{
 },rehearse);
 const showControls=controlGuide($('keys'),()=>{
  const lesson=practiceLinks.lesson,boss=!!(s.relicBoss?.hp||s.uros?.hp);
- return {boss,assist:meleeAssist||!!lesson?.chain,hold:holdHere(),guided:!!lesson?.spirit,
+ return {boss,tool:relic(relicUseTool(s)),assist:meleeAssist||!!lesson?.chain,hold:holdHere(),guided:!!lesson?.spirit,
   sling:!boss&&!s.watch&&!s.gauntlet&&slingSetting(),lesson:!!lesson};
 });
 function selectTab(i,focus=false){
@@ -800,7 +804,8 @@ function selectTab(i,focus=false){
  if(tabIndex===1)maps.show();
  if(!$('cast').hidden)cast.show(s,holdLinks&&meleeAssist,!!trial||!!restartPractice);
  if(!$('keys').hidden)showControls(document.body.dataset.inputDevice);
- if(tabs[tabIndex].getAttribute('aria-controls')==='pack'&&!art.studies){
+ if(!$('pack').hidden&&selectedItem)itemControls(relic(selectedItem));
+ if(!$('pack').hidden&&!art.studies){
   art.ensureStudies().then(loaded=>{if(loaded&&book.open&&!$('pack').hidden)illustrateTreasure($('study'),art,selectedItem);});
  }
  if(focus)tabs[tabIndex].focus();
@@ -827,6 +832,12 @@ const origins={
  sword:'정령호수 · 이프리트의 보금자리',rope:'벨리티엔 · 마녀 왕궁',
  shroud:'유령 늪 · 유령들의 베틀',crown:'에르피엔 왕궁 · 에르핀'
 };
+function itemControls(item){
+ const labels=controlLabels(),forced=forcedRelicTool(s);
+ const use=treasureUse(item,{labels,forced,primary:primaryWeapon(s),boss:!!bossWhisperId(s),tool:relic(relicUseTool(s))});
+ set('wear',forced?'전투 후 쓸 보물로 장착':labels?.Z==='공격'?'장착하기':'X에 장착');
+ set('itemUse',use+(s.upgrades.has(item.id)?'\n강화 · '+REFINEMENTS[item.id].effect:''));
+}
 function selectItem(id,focus=false){
  selectedItem=id;
  const item=relic(id),owned=has(s,id),carried=s.equipped===id,remedy=relic(item.remedy);
@@ -836,11 +847,11 @@ function selectItem(id,focus=false){
   if(focus&&chosen)cell.focus({preventScroll:true});
  }
  $('itemPage').dataset.study=id;
- set('wear',controlLabels()?.Z==='공격'?'장착하기':'X에 장착');
+ itemControls(item);
  practiceLinks.describe(id,!trial&&!s.watch&&!s.gauntlet&&!restartPractice,s.owned,holdLinks&&meleeAssist);
- set('itemPlace',origins[id]);set('itemName',item.name);set('itemUse',item.use+(s.upgrades.has(id)?'\n강화 · '+REFINEMENTS[id].effect:''));
+ set('itemPlace',origins[id]);set('itemName',item.name);
  const lore=owned&&item.lore;set('itemLore',lore||'');$('itemLore').hidden=!lore;
- set('itemState',carried?'장착 중':owned?'가방에 소지 중':'아직 찾지 못했다');
+ set('itemState',forcedRelicTool(s)===id?'보스전에서 사용 중':carried?'장착 중':owned?'가방에 소지 중':'아직 찾지 못했다');
  set('balances',item.curse+' · '+(owned&&countered(s.owned,id)?remedy.name+'의 힘으로 상쇄됨':'상쇄할 보물은 '+remedy.name));
  set('remedy',remedy.short+' 살펴보기');$('remedy').setAttribute('aria-label',remedy.name+' 살펴보기');
  $('wear').hidden=!owned||carried;illustrateTreasure($('study'),art,id);icon($('remedyIcon'),art,remedy.id);

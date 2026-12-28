@@ -12,11 +12,39 @@ import {guardShield} from './worldtree-boss-impact-art.js?v=weave339';
 export const treasureActions={
  staff:{short:'불 밝히기',action:'지팡이 휘두르기',detail:'X로 꽃과 등잔 밝히기'},
  bow:{short:'돌진',action:'바라보는 쪽으로 최대 네 칸',detail:'다른 보물을 들어도 돌진할 수 있어요.'},
- sword:{short:'내려찍기',action:'검으로 내려찍기',detail:'기본 무기가 바뀌었어요. 돌추도 밀 수 있어요.'},
+ sword:{short:'내려찍기',action:'일반전 · 검 내려찍기',detail:'보스전에서는 지팡이로 공격해요.'},
  rope:{short:'당기기',action:'적이나 고리 당기기',detail:'당길 때 Z 한 번으로 몰아쳐요.'},
  shroud:{short:'숨기',action:'몸을 감추고 기습하기',detail:'은신 중 첫 근접 공격의 피해가 두 배예요.'},
  crown:{short:'빛 반사',action:'세워서 빛 반사하기',detail:'방향을 고르면 빛을 그쪽으로 되비춰요.'}
 };
+
+// The device describes the hands, the current room decides what they hold.
+// Reading another treasure must not make its name appear on the active button.
+function bossHands(attack,tool,separator='　'){
+ const strike=attack+' · 지팡이';
+ if(!tool)return strike;
+ const name=tool.id==='staff'?'등불':tool.short;
+ const hand=attack==='공격'?name+' 버튼 · ':'X · '+name+' ';
+ return strike+separator+hand+treasureActions[tool.id].short;
+}
+export function treasureUse(item,{labels,primary,tool,boss,forced}){
+ const touch=labels?.Z==='공격',attack=labels?.Z??'Z';
+ if(boss){
+  const controls='보스전　'+bossHands(attack,tool,'\n');
+  const other=forced&&item.id!==forced&&item.id!=='staff'?'다른 보물은 전투가 끝나면 쓸 수 있다. ':'';
+  return controls+'\n'+other+item.use;
+ }
+ const key=touch?item.short+' 버튼':(labels?.X??'X');
+ if(item.id==='sword')return (primary==='sword'?attack+' · 검 내려찍기':'획득 후 일반전에서 검으로 공격한다.')+
+  ' 보스전의 기본 공격은 지팡이다. '+item.use;
+ if(item.id==='staff'){
+  const lamp=touch?'등불 버튼':labels?.Z==='A'?'지팡이 장착 후 X':'X 또는 L';
+  return (primary==='staff'?attack+' · 지팡이 휘두르기':'보스전에서 지팡이로 공격한다.')+
+   '\n'+lamp+' · 등불 켜기 / 끄기. '+item.use;
+ }
+ if(item.id==='bow')return (touch?'돌진 버튼':(labels?.V??'V')+' · 돌진')+'. '+item.use+' 다른 보물을 들어도 쓸 수 있다.';
+ return key+' · '+treasureActions[item.id].short+'. '+item.use;
+}
 
 const volley=['도토리 연사','공격 꾹','Z 꾹','A 꾹'];
 const actions=[
@@ -66,11 +94,12 @@ export function paintSignals(panel){
 
 // Keep the saved switch positions visible, but teach the actions that
 // work in the room where the player opened the notebook.
-function instructions({boss,assist,hold,guided,sling,lesson},index){
+function instructions({boss,assist,hold,guided,sling,lesson,tool},index){
  const aim=boss?'보스전에서는 버터가 보는 쪽으로 지팡이를 휘둘러요. 먼저 보스 쪽으로 돌아서요.':
   !assist?'보는 쪽으로 공격해요. 적을 향해 방향을 잡고 공격하세요.':
   '방향을 놓으면 가까운 적을 돌아봐요.'+(hold?' 헛치면 옆에서 공격을 준비한 적에게 한 번 돌아서요.':'');
- const repeat=boss?'꾹 누르면 지팡이를 계속 휘둘러요. 도토리 연사는 일반전에서만 나와요.':
+ const repeat=boss?bossHands(['공격','Z','A'][index],tool)+'\n'+
+  '꾹 누르면 지팡이를 계속 휘둘러요. 도토리 연사는 일반전에서만 나와요.':
   guided?'응원 연습에서는 설정과 관계없이 공격을 꾹 누르면 연사가 이어져요.':
   hold?'제자리에서 공격을 꾹 누르면 적을 잡은 뒤 도토리를 쏴요.'+(sling?' 새총도 금빛일 때 꾹 누르면 받아쳐요.':''):
   lesson?'이 연습에서는 공격을 꾹 눌러도 도토리가 자동으로 이어지지 않아요.':
