@@ -479,12 +479,13 @@ async function interrupted(){
  let server;
  try{
   const app=createServer(folder);
-  let broken=true,update=false;
+  let broken=true,update=false,requests=[];
   server=await start(http.createServer((req,res)=>{
    if(update&&req.url.startsWith('/butter-worker.js')){
     const script=fs.readFileSync(path.join(folder,'butter-worker.js'),'utf8').replace('const VERSION="','const VERSION="test-');
     return res.writeHead(200,{'Content-Type':'text/javascript'}).end(script);
    }
+   if(req.url.startsWith('/g/'))requests.push(req.url);
    if(broken&&req.url.startsWith('/g/')&&req.url.endsWith('.js')){
     return res.writeHead(200,{'Content-Type':'text/html'}).end('<p>Temporarily unavailable</p>');
    }
@@ -496,11 +497,35 @@ async function interrupted(){
   assert.equal(await page.locator('#offlineState').getAttribute('data-ready'),'false');
   assert.deepEqual(await page.evaluate(()=>caches.keys()),[]);
   console.log('Rejected incomplete image and script set');
-  broken=false;
-  await page.reload();await ready(page);
-  const installed=await page.evaluate(()=>caches.keys());
   const legacy=require('./scenes.json').ward2;
-  await page.evaluate(({story,legacy})=>localStorage.setItem(story,JSON.stringify(legacy)),{story,legacy});
+  await page.evaluate(({story,legacy})=>{
+   window.stillHere=true;localStorage.setItem(story,JSON.stringify(legacy));
+  },{story,legacy});
+  broken=false;
+  await ready(page);
+  assert.equal(await page.evaluate(()=>window.stillHere),true);
+  const installed=await page.evaluate(()=>caches.keys());
+  assert.equal(installed.length,1);
+  // Simulate eviction of just the engine. The first repair gets the
+  // portal's error page. No previously valid object may be discarded.
+  const {size,engine}=await page.evaluate(async bucket=>{
+   const cache=await caches.open(bucket),keys=await cache.keys();
+   const script=keys.find(r=>r.url.endsWith('.js'));
+   await cache.delete(script);
+   return {size:keys.length,engine:new URL(script.url).pathname};
+  },installed[0]);
+  const count=()=>page.evaluate(async bucket=>(await (await caches.open(bucket)).keys()).length,installed[0]);
+  requests=[];broken=true;
+  await page.reload();await page.locator('#gameFile').waitFor();
+  assert.equal(await count(),size-1);
+  await page.context().setOffline(true);
+  await page.waitForFunction(()=>!navigator.onLine);
+  broken=false;
+  await page.context().setOffline(false);await ready(page);
+  assert.equal(await count(),size);
+  assert.deepEqual([...new Set(requests)],[engine]);
+  assert.deepEqual(await stored(page),legacy);
+  console.log('First install retried in place and missing engine alone repaired on reconnect');
   await fromCache(page,location+'?scene=lining');await play(page);
   assert.deepEqual(await stored(page),legacy);
   await fromCache(page,location);await ready(page);

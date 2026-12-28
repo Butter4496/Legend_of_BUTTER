@@ -12,9 +12,8 @@ async function download(url,hash,mime){
  if(btoa(String.fromCharCode(...digest))!==hash)throw Error('Invalid game data');
  return new Response(bytes,{headers:{'Content-Type':mime,'X-Content-Type-Options':'nosniff'}});
 }
-async function install(){
- const cache=await caches.open(bucket);
- let remaining=Array.from(assets),count=0,failed=false;
+async function fill(cache,remaining){
+ let count=assets.size-remaining.length,failed=false;
  async function lane(){
   while(!failed&&remaining.length){
    const [url,[hash,mime]]=remaining.shift();
@@ -29,10 +28,24 @@ async function install(){
   }
  }
  await Promise.all(Array.from({length:4},lane));
- if(failed||count!==assets.size){
+ return !failed&&count===assets.size;
+}
+async function install(){
+ const cache=await caches.open(bucket);
+ if(!await fill(cache,Array.from(assets))){
   await caches.delete(bucket);
   throw Error('Incomplete installation');
  }
+}
+// If a browser has evicted some assets, restore just those entries. Keep
+// every verified file through a failed repair. Multiple tabs share the work.
+let checking;
+async function check(){
+ const cache=await caches.open(bucket);
+ const stored=new Set((await cache.keys()).map(req=>req.url));
+ const missing=Array.from(assets).filter(([url])=>!stored.has(url));
+ if(!missing.length)return true;
+ return navigator.onLine!==false&&await fill(cache,missing);
 }
 self.addEventListener('install',e=>e.waitUntil(install()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
@@ -42,11 +55,8 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{
 self.addEventListener('message',e=>{
  if(e.data==='butter-update'){e.waitUntil(self.skipWaiting());return;}
  if(e.data!=='butter-check'||!e.ports[0])return;
- e.waitUntil((async()=>{
-  const cache=await caches.open(bucket);
-  const ready=new Set((await cache.keys()).map(req=>req.url));
-  e.ports[0].postMessage({ready:[...assets.keys()].every(key=>ready.has(key))});
- })());
+ checking??=check().catch(()=>false).finally(()=>{checking=null;});
+ e.waitUntil(checking.then(ready=>e.ports[0].postMessage({ready})));
 });
 self.addEventListener('fetch',e=>{
  if(e.request.method!=='GET')return;
