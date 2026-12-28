@@ -1499,7 +1499,7 @@ function loop(now){
     else if(e.type==='cargoMove')e.done?combatSound('chest'):e.live?slingSound('metal'):mineSound('rail');
     else if(e.type==='cargoReset')slingSound('wood');
     else if(e.type==='cargoShort')slingSound('metal');
-    else if(e.type==='bodyImpact'&&e.wall)slingSound('stone');
+    else if(e.type==='bodyImpact'&&(e.wall||e.ore))slingSound('stone');
     else if((e.linked||e.ambush||e.hooked||e.knot)&&(e.type==='foeDown'||e.type==='foeHit')){
      if(e.t!==linkedAt)linkSound(linkCue(s.events,e));
      linkedAt=e.t;

@@ -1,3 +1,4 @@
+import {oreTarget,oreSolid,releaseOre} from './worldtree-ore-lift.js?v=ore405';
 import {same,dist} from './worldtree-world.js?v=relic23';
 import {WINCH,YARD,SPAN,gapAt} from './worldtree-journey-world.js?v=gather341';
 
@@ -65,7 +66,7 @@ export function pit(scene,p){
 }
 export function safeBridge(s,p){return s.latches.has('practice')&&p.y===SPAN.lane&&gapAt(p);}
 export function mineBlocked(s,p,jumping=false,airborne=s.leap){
- if(grate(s.scene,p)||s.scene==='entry'&&same(p,WINCH.pin))return true;
+ if(oreSolid(s,p)||grate(s.scene,p)||s.scene==='entry'&&same(p,WINCH.pin))return true;
  if(!pit(s.scene,p))return false;
  return !(s.scene==='gallery'&&(safeBridge(s,p)||jumping&&airborne));
 }
@@ -75,6 +76,7 @@ export function canLeap(s,delta,tiles){
  return (x===SPAN.left&&x+dx*tiles===SPAN.right)||(x===SPAN.right&&x+dx*tiles===SPAN.left);
 }
 export function target(s,p){
+ if(oreTarget(s,p))return 'ore';
  if(s.scene==='entry'&&same(p,WINCH.pin))return 'pin';
  if(s.scene==='cache'&&same(p,YARD.brake))return 'brake';
  return null;
@@ -88,6 +90,7 @@ export function openWinchCover(s,notify){
  notify(s,'덮개가 젖혀진다. 창살 안쪽에 금 간 제동핀이 드러났다.');return true;
 }
 export function hitMachine(s,key,notify){
+ if(key==='ore'){releaseOre(s);return;}
  if(key==='pin'&&!s.rig.open){
   if(!s.rig.exposed){if(!s.events.some(e=>e.type==='rigTug'))s.events.push({type:'rigTug',life:2.3,t:s.clock});notify(s,'돌멩이가 덮개를 스치고 떨어졌다. 옆 권양기에 잡아 열 손잡이가 있다.');return;}
   if(s.pinAt!==null)return;

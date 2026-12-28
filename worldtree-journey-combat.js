@@ -1,3 +1,4 @@
+import {updateOre,stopOreRush} from './worldtree-ore-lift.js?v=ore405';
 import {aidLink,wardContact} from './worldtree-spirits.js?v=spirits397';
 import {offerAcorn,offerInterrupt,reboundPrize,LAST_RETURN} from './worldtree-acorn.js?v=sling399';
 import {dodgeContact,confirmCounter,pendingCounter} from './worldtree-dodge.js?v=tempo385';
@@ -124,7 +125,7 @@ function freeArrival(candidates,reserved,solid){
  return candidates[0];
 }
 export function enterField(s,solid=()=>false){
- s.pellet=null;s.pulses=[];s.beads=[];
+ s.pellet=null;s.pulses=[];s.beads=[];s.oreLift=null;
  if(s.acorn)s.acorn=null;
  if(s.acornPull)s.acornPull=null;
  if(s.stoneWard)s.stoneWard=null;
@@ -658,6 +659,7 @@ export function settleDashLanding(s,at,obstacle,surface){
  return false;
 }
 export function advanceField(s,t0,hero,solid,fall,fromHero=hero,obstacle=solid,{projectile=solid,droneSight=obstacle,surface}={}){
+ if(s.oreLift)updateOre(s,foePosition);
  advanceCrag(s,t0,foePosition,launchFoe,obstacle,openScree);
  advanceWeights(s,t0,foePosition,launchFoe,obstacle);
  if(!s.foes.length){advanceFinisher(s,hurtFoe,foePosition,obstacle);return;}
@@ -686,6 +688,7 @@ export function advanceField(s,t0,hero,solid,fall,fromHero=hero,obstacle=solid,{
   if(!e.hp)continue;
   if(e.finishAt||e.hook)continue;
   if(e.shove)continue;
+  if(s.oreLift&&stopOreRush(s,e,t0,foePosition))continue;
   const was=e.phase;
   const rush=(e.kind==='raccoon'||e.kind==='raider')&&(was==='wind'||was==='strike')?{...e,p:{...e.p}}:null;
   updateFoe(s,e,solid,hero,obstacle,droneSight);

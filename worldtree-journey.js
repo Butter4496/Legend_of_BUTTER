@@ -1,3 +1,4 @@
+import {inYard,oreSolid} from './worldtree-ore-lift.js?v=ore405';
 import {metSpirit,packSpirit} from './worldtree-spirits.js?v=spirits397';
 import {canInterrupt,canWindBat,canBat,markReturnTap,prepareBat,batAcorn,answerPulse,advanceAcorn,acornBeat,pullPrizes,offerAcorn,slingReturn} from './worldtree-acorn.js?v=sling399';
 import {CHAIN,planChain,chainAim,chainContact,freeHand,stepReady,seedRange,retreatShot,landingWait} from './worldtree-follow-through.js?v=hold396';
@@ -1069,7 +1070,7 @@ function slingPath(s,face){
   const p=shift(cell,dx,dy,n);
   const obj=propAt(map,p);
   if(s.scene==='rainStacks'&&same(FERRY.bell,p)){hit='shelfBell';to=p;surface='metal';break;}
-  if(prismSolid(s,p)||secretPrismSolid(s,p)||forkSolid(s,p)){
+  if(oreSolid(s,p)||prismSolid(s,p)||secretPrismSolid(s,p)||forkSolid(s,p)){
    to=shift(from,dx,dy,Math.max(0,(p.x-from.x)*dx+(p.y-from.y)*dy-.38));surface='metal';break;
   }
   if(!floor(map,p)||obj&&activeProp(s,obj)&&obj.kind!=='grass'||doorAt(map,p)||s.scene!=='falls'&&waterSolid(s,p)||map.gate&&same(map.gate.p,p)&&!gateOpen(s)){
@@ -1976,7 +1977,12 @@ export function tick(s,elapsed,held=null,repeat=false,sustain=false,grip=null){
  s.events=s.events.filter(e=>s.clock-e.t<(e.life??(e.type==='acquire'?2:.85)));
 }
 function rangedPrompt(s){
- if(s.motion||s.face!=='up')return null;
+ if(s.motion)return null;
+ if(inYard(s)&&!s.oreLift&&s.purse.stones){
+  const ray=slingSight(s,s.face);
+  if(ray.hit==='ore')return {...ray.to,kind:'rangedTarget',useAttack:'sling',label:'광석 걸쇠 쏘기'};
+ }
+ if(s.face!=='up')return null;
  let point,label;
  if(s.scene==='entry'&&s.rig.exposed&&!s.rig.open&&s.pinAt===null&&s.p.x===WINCH.pin.x&&s.p.y>WINCH.grate.y&&s.p.y<=WINCH.pin.y+5){point=WINCH.pin;label='새총으로 제동핀 맞히기';}
  if(s.scene==='cache'&&!s.rig.docked&&!s.cart&&s.p.x===YARD.brake.x&&s.p.y>=9&&s.p.y<=11){point=YARD.brake;label='새총으로 광차 브레이크 풀기';}

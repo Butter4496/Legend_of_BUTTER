@@ -1,3 +1,4 @@
+import {ORE_PIN,oreDepth,inYard} from './worldtree-ore-lift.js?v=ore405';
 import {lockClick} from './worldtree-device-art.js?v=ink368';
 import {unit,settle,steel} from './worldtree-effect-ink.js?v=ink368';
 import {crank} from './worldtree-prop-art.js?v=props362';
@@ -255,6 +256,7 @@ function bridge(c,s,quiet){
  stroke(c,[[right+1,y+25],[right+8,y+27],[x-10,yy+4]],iron,3);
 }
 export function mineUnderlay(c,s,art,quiet=false){
+ if(inYard(s))oreCradle(c,s,quiet);
  if(s.scene==='entry')winch(c,s,art,quiet);
  if(s.scene==='cache')rack(c,s,art);
  if(s.scene==='gallery')bridge(c,s,quiet);
@@ -285,4 +287,44 @@ export function machineProp(c,s,o,art){
   lamp(c,x-14,y+10,excavationDrive(s).lift===1);return true;
  }
  return false;
+}
+
+// Same split brass pin as the excavation winch. Its centre is the metal
+// endpoint used by sightLine and slingImpact. The frame stays off the lane.
+function oreCradle(c,s,quiet){
+ const d=oreDepth(s),[x,y]=xy(ORE_PIN);
+ c.save();c.translate(x,y+.07*T);
+ const b=brush(c),rim='#684350',steel='#727588';
+ b.oval(0,9,12+d*3,3+d,'#58394c35');
+ b.oval(0,9,8+d*4,2.6,'#57384938');
+ for(const side of [-1,1]){
+  b.box(side*6-1,-51,2.2,28+31*d,.8,'#e0b374',rim,1.2);
+  b.box(side*6-1.1,-51,1,25+31*d,.5,'#ffdeb2');
+ }
+ b.box(-10,-54,20,6,2,steel,rim,1.2);
+ b.box(-9,-54,18,2,1,'#c7b9ac');
+ b.oval(0,-50,5,5,'#9e6755',rim,1);
+ b.oval(0,-50,3.4,3.4,'#e6a45d',rim,.8);
+ c.save();c.translate(0,-24+31*d);
+ b.path('M-13 -4L-11 -13L-5 -18L2 -12L8 -15L13 -8L11 -3Z','#967184',rim,1.1);
+ b.path('M-11 -13L-5 -18L0 -14L-7 -12Z M2 -12L8 -15L11 -10L6 -11Z','#ffdc99');
+ b.path('M-7 -5L-5 -10L1 -13L7 -7L5 -3Z','#d6925f',rim,.9);
+ b.path('M-5 -10L1 -13L3 -10L-3 -8Z','#fff0a4');
+ b.path('M-14 -7H14L11 1H-11Z','#826677',rim,1.3);
+ b.box(-15,-9,30,4,1.6,'#dd995e',rim,1);
+ b.box(-14,-9,28,1.25,.6,'#ffdb94');
+ for(const a of [-8,8])b.box(a-1.6,-8,3.2,9,1,'#bcc0b6',rim,.9);
+ c.restore();
+ if(!s.oreLift){
+  b.path('M0 -22V-5',null,rim,2.7);b.path('M0 -22V-5',null,'#f6ca76',1);
+  b.box(-9,-2,18,4,1.3,'#f0b255',rim,.95);
+  b.oval(0,0,6,6,'#d75a4d',rim,1.1);
+  b.oval(0,0,3.8,3.8,'#ffdb84','#a04647',.72);
+  b.path('M1 -4L-1 0H1L-1 4',null,'#ab5850',1);
+  if(!quiet&&s.clock%2.6<.58){
+   c.globalAlpha*=Math.sin(s.clock%2.6/.58*Math.PI);
+   b.path('M-5 0Q-5 -5 -1 -5',null,'#fff6bf',2);
+  }
+ }
+ c.restore();
 }
