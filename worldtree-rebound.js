@@ -1,3 +1,4 @@
+import {shieldFaces} from './worldtree-patrol.js?v=volley252';
 import {DIRECTIONS,same,shift} from './worldtree-world.js?v=relic23';
 
 // Both the visible tell and the projectile contact use the monster's attack clock.
@@ -81,6 +82,7 @@ function bodyContact(a,b,p,q){
 export function landingPower(e){
  const q=e.shove;
  const base=q.touched.size||q.cause==='weight'?2:1;
+ if(q.cause==='reply')return Math.max(q.power,base);
  if(q.bank)return e.hp;
  if(!q.wall)return base;
  return q.cause==='bow'?base+1:2;
@@ -93,7 +95,17 @@ export function advanceShove(s,e,before,loc,hurt,down){
    if(other===e||!other.hp||shove.peers?.has(other.id)||shove.touched.has(other.id)||other.shove||!bodyContact(from,to,loc(other,before),loc(other,s.clock)))continue;
    // A protected contact still counts as a physical collision. Only a
    // real wound belongs to a follow-up from this particular launch.
-   const hp=other.hp;hurt(s,other,2,shove.face,'collision');
+   const reply=shove.cause==='reply';
+   if(reply&&(other.guardian||other.warden||other.sentry||other.hook||other.finishAt||other.finishReturn||
+      shieldFaces(other,shove.face)))continue;
+   const hp=other.hp,at=loc(other,s.clock);
+   hurt(s,other,2,shove.face,'collision');
+   if(reply&&other.hp&&other.hp<hp){
+    // Cancel an uncommitted swing / charge, never a projectile in flight.
+    other.brake={from:at,start:s.clock};other.p=round(at);
+    other.tip=null;other.targets=[];other.connected=true;
+    other.phase='stun';other.since=s.clock;other.until=s.clock+.78;
+   }
    shove.touched.set(other.id,other.hp<hp?s.clock:null);
    if(!other.hp)down?.(other);
    s.events.push({type:'bodyImpact',at:loc(other,s.clock),face:shove.face,t:s.clock});

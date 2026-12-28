@@ -320,7 +320,23 @@ function updateFoe(s,e,solid,hero,obstacle,droneSight=obstacle){
 }
 export const meleeOpening=e=>e.warden?wardenOpen(e):e.hp>0&&(e.phase==='resting'||e.guardian&&e.phase==='stun');
 export const slingOpening=meleeOpening;
-export function hurtFoe(s,e,power,face=s.face,cause='sword',source=s.p){
+const throwable=e=>e.hp>0&&!e.sentry&&!e.guardian&&!e.warden&&!e.finishAt&&!e.finishReturn&&!e.shove&&!e.hook;
+// Only the attacker that actually missed Butter can carry the reply.
+// Find an open lane, not a target lock. A patrol may still step aside
+// before the flying body reaches it. A solitary reply stays immediate.
+function counterLine(s,e,face,at,solid){
+ if(!s.dungeons||!pendingCounter(s)||s.dodge.attacker!==e.id||!throwable(e)||s.melee.bat)return 0;
+ const [dx,dy]=DIRECTIONS[face];
+ let nearest=Infinity;
+ for(const other of s.foes){
+  if(e===other||!throwable(other)||shieldFaces(other,face)||foeInvulnerable(other,s.clock))continue;
+  const q=foePosition(other,s.clock),x=q.x-at.x,y=q.y-at.y,depth=x*dx+y*dy;
+  if(depth<.9||depth>3.5||Math.abs(x*dy-y*dx)>.7||firstCover(at,q,solid))continue;
+  nearest=Math.min(nearest,depth);
+ }
+ return Number.isFinite(nearest)?Math.min(4,Math.round(nearest)+1):0;
+}
+export function hurtFoe(s,e,power,face=s.face,cause='sword',source=s.p,solid=null){
  if(!e||e.hp<=0)return false;
  const linked=allowsMeleeFollow(s,e,cause);
  if(foeInvulnerable(e,s.clock)&&!linked)return true;
@@ -357,6 +373,15 @@ export function hurtFoe(s,e,power,face=s.face,cause='sword',source=s.p){
  const heavySeed=cause==='acorn'&&power===2;
  if(s.spirit&&(cause==='acorn'||melee&&(combo||knot||s.melee?.chain||s.melee?.sequence?.counter)))
   power+=aidLink(s,e,at,power);
+ const carry=melee&&solid&&counterLine(s,e,face,at,solid);
+ if(carry){
+  // Confirm the contact now, settle this body's wound once on landing
+  // (including lethal hits). Neither the neighbour nor its loot is granted.
+  launchFoe(s,e,face,at,solid,'reply',{distance:carry});
+  e.shove.power=power;
+  rewardCounter(s);confirmCounter(s,at);offerAcorn(s,e,at,{combo,knot});
+  return true;
+ }
  e.hp=Math.max(0,e.hp-power);e.hitAt=s.clock;e.hitFace=face;markFoeHurt(e,s.clock,at,source);
  if(melee){rewardCounter(s);confirmCounter(s,at);}
  recordMeleeContact(s,e,cause);
@@ -638,7 +663,9 @@ export function advanceField(s,t0,hero,solid,fall,fromHero=hero,obstacle=solid,{
  // frame can reverse those contacts and make the combo depend on frame rate.
  for(const e of s.foes)if(e.hp&&e.shove&&!e.finishAt){
   const {cause,stroke}=e.shove;
-  const collect=cause==='staff'?target=>reboundPrize(s,target,hero,obstacle):null;
+  const collect=cause==='staff'||cause==='reply'?target=>{
+   if(cause==='staff'||target===e)reboundPrize(s,target,hero,obstacle);
+  }:null;
   advanceShove(s,e,t0,foePosition,hurtFoe,collect);
   // Link only the thrown patrol's actual knockout back to its own swing.
   // A later tap, turn, hit or weapon change owns the player's next move.
@@ -760,13 +787,13 @@ export function swordStrike(s,front,face=s.face,solid=()=>false){
    reply&&e.id===s.dodge.attacker&&wardenOpen(e)&&same(s.p,at)||
    linkedContact(s,e,s.p,at,solid));
  });
- for(const e of targets)hurtFoe(s,e,2,face,'sword',s.p);
+ for(const e of targets)hurtFoe(s,e,2,face,'sword',s.p,solid);
  return targets.length>0;
 }
 export function swordCleave(s,origin,face,solid){
  for(const e of meleeOrder(s,origin)){
   const at=foePosition(e,s.clock);
-  if(e.hp&&(staffReach(origin,at,face,solid,1.18)||linkedContact(s,e,origin,at,solid)))hurtFoe(s,e,2,face,'sword',origin);
+  if(e.hp&&(staffReach(origin,at,face,solid,1.18)||linkedContact(s,e,origin,at,solid)))hurtFoe(s,e,2,face,'sword',origin,solid);
  }
 }
 export function staffStrike(s,origin,face,solid,contacts=null){
@@ -786,7 +813,7 @@ export function staffStrike(s,origin,face,solid,contacts=null){
    }
    if(ambush?.has(e.id))delete swing.ambush;
   }else{
-   hurtFoe(s,e,meleeOpening(e)?2:1,face,'staff',origin);
+   hurtFoe(s,e,meleeOpening(e)?2:1,face,'staff',origin,solid);
   }
  }
  return hit;
