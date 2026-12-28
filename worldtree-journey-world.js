@@ -218,7 +218,7 @@ export const SCENES={
   [exit(12,14,'nave',[12,4],'down','큰 예배당'),exit(12,3,'rootLift',[4,10],'up','뿌리에 걸린 잔교',{root:'cooled'})],
   [prop('rootValve',12,8,'돌 수로의 돌림목'),prop('rootSpring',5,8,'막힌 벽샘'),prop('cellarCup',6,5,'벽감의 성수'),prop('rootGrip',12,4,'통로를 움켜쥔 뿌리')]),
  rootLift:scene('rootLift','교단 지하 · 뿌리에 걸린 잔교','cellar',
-  [[3,9,8,12],[5,6,9,10],[8,5,10,10],[11,8,14,8],[15,6,20,10],[18,4,21,7],[16,9,19,12]],
+  [[2,2,6,4],[4,5,6,5],[3,9,8,12],[5,6,9,10],[8,5,10,10],[11,8,14,8],[15,6,20,10],[18,4,21,7],[16,9,19,12]],
   [exit(3,10,'rootCellar',[12,4],'left','벽샘 수로'),exit(20,4,'emberway',[4,10],'up','재가 떨어지는 뿌리길',{bridge:'rootspan'})],
   [prop('rootWinch',8,6,'잔교의 감긴 사슬'),prop('rootStump',16,7),prop('rootStump',18,9),prop('coolCup',18,11,'나무 그늘에 고인 물')]),
  emberway:scene('emberway','세계수의 뿌리 · 재가 내리는 길','root',

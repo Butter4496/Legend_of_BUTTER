@@ -119,3 +119,15 @@
   transform:none;max-width:calc(100% - var(--left) - var(--right) - 66px);
  }
 }
+
+#pairAdvice {
+ margin:5px 2px 0;padding:6px 8px;border-radius:8px;
+ background:#f2dfdf;color:#603e51;font:14px/1.36 pop,sans-serif;
+ max-width:25em;word-break:keep-all
+}
+#pairAdvice b {color:#85466c;font-weight:400;white-space:nowrap}
+#quickChoices button[aria-describedby=pairAdvice] {border-color:#955480}
+#quickChoices button[aria-describedby=pairAdvice] small {color:#824064}
+@media (max-height:340px) {
+ #pairAdvice {font-size:13px;margin-top:3px;padding:3px 6px;max-width:31em}
+}

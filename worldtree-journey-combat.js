@@ -76,7 +76,8 @@ const patrols={
  watchmere:[['watch-wick','pumpkin',[[14,9],[15,9]]],[MIST_WARDEN,'pumpkin',[[7,8],[7,8]]]],
  // The west cleat stays safe. Crossing opens the scout's firing lane;
  // the runner can flank the landing cover without locking either exit.
- rootLift:[['root-runner','raccoon',[[17,6],[17,7]]],['root-scout','drone',[[18,8],[18,6]]]]
+ rootLift:[['root-runner','raccoon',[[17,6],[17,7]]],['root-scout','drone',[[18,8],[18,6]]],
+  ['loft-shield','guard',[[5,5],[5,4]]],['loft-scout','drone',[[4,3],[6,3]]]]
 };
 const prizes=new Map();
 for(const [scene,pack] of Object.entries(patrols))for(const [id,kind,[home]] of pack){
@@ -92,7 +93,8 @@ const fixedEncounters=new Set([SENTRY,SLUICE_STONE,MIST_WARDEN,INSPECTOR,...sent
 export const loosePrize=(id,scene)=>prizeFor(id)?.scene===scene&&(sentries.has(id)||!fixedEncounters.has(id));
 export const repeatableFoe=id=>prizes.has(id)&&!fixedEncounters.has(id);
 export const patrolDefeats=(raw,cleared)=>new Set((Array.isArray(raw)?raw:[...cleared]).filter(repeatableFoe));
-const absent=(s,id)=>repeatableFoe(id)?(s.patrolDown??s.cleared).has(id):s.cleared.has(id);
+const loft=id=>id==='loft-shield'||id==='loft-scout';
+const absent=(s,id)=>loft(id)&&!s.dungeons||(repeatableFoe(id)?(s.patrolDown??s.cleared).has(id):s.cleared.has(id));
 export const remainingPatrol=(scene,cleared,sheet='small',s=null)=>(patrols[scene]??[]).some(([id,kind])=>!(s?absent(s,id):cleared.has(id))&&(id!==MIST_WARDEN||s&&wardenPending(s))&&(species[kind].sheet??'small')===sheet);
 export const clearedFoes=values=>new Set(Array.isArray(values)?values.filter(id=>prizes.has(id)):[]);
 export function renewPatrol(s,scene){
@@ -254,6 +256,9 @@ function updateFoe(s,e,solid,hero,obstacle,droneSight=obstacle){
  }
  if(e.warden){advanceWarden(s,e,hero,obstacle);return;}
  const hidden=s.dungeons&&s.worn&&!e.sentry&&!e.guardian;
+ // The upper sentries guard the cache, never the winch or west approach.
+ // Once provoked they follow the ordinary pursuit and return rules.
+ if(loft(e.id)&&!e.awareness&&e.phase==='rest'&&(hidden||s.p.y>6||s.p.x>6))return;
  const navigation=sluicePack(e)?p=>obstacle(p)||outsideSluice(p):obstacle;
  observeFoe(s,e,hero,e.kind==='drone'?droneSight:obstacle,foePosition(e,t));
  if(helpAlly(s,e,hero,obstacle,foePosition))return;

@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="worldtree-speaker-portrait.css?v=talk397">
 <link rel="stylesheet" href="worldtree-action.css?v=clear402">
 <link rel="stylesheet" href="worldtree-field.css?v=field405">
-<link rel="stylesheet" href="worldtree-touch.css?v=frame404">
+<link rel="stylesheet" href="worldtree-touch.css?v=field405">
 <link rel="stylesheet" href="worldtree-charms.css?v=bag390">
 <link rel="stylesheet" href="worldtree-letter.css?v=letter390">
 <link rel="stylesheet" href="worldtree-watch.css?v=watch390">
@@ -45,7 +45,7 @@
  "./worldtree-butter-equipment.js?v=bow343":"./worldtree-butter-equipment.js?v=synergy392",
  "./worldtree-quick-pair.js?v=swap391":"./worldtree-quick-pair.js?v=links391",
  "./worldtree-secondary-press.js?v=touch388":"./worldtree-secondary-press.js?v=links391",
- "./worldtree-quick-gear.js?v=touch388":"./worldtree-quick-gear.js?v=links391",
+ "./worldtree-quick-gear.js?v=touch388":"./worldtree-quick-gear.js?v=field405",
  "./worldtree-tether-art.js?v=ink368":"./worldtree-tether-art.js?v=links391",
  "./worldtree-boss-approach.js?v=breath398":"./worldtree-boss-approach.js?v=stall398",
  "./worldtree-boss-path.js?v=body307":"./worldtree-boss-path.js?v=entry398",
@@ -121,7 +121,7 @@
  "./worldtree-foundry-art.js?v=gather341":"./worldtree-foundry-art.js?v=floor370",
  "./worldtree-relic-art.js?v=gather341":"./worldtree-relic-art.js?v=ink368",
  "./worldtree-neti-art.js?v=gather341":"./worldtree-neti-art.js?v=floor370",
- "./worldtree-journey-forage.js?v=gather341":"./worldtree-journey-forage.js?v=loot398",
+ "./worldtree-journey-forage.js?v=gather341":"./worldtree-journey-forage.js?v=field405",
  "./worldtree-sling-art.js?v=grip352":"./worldtree-sling-art.js?v=alert401",
  "./worldtree-rebound-art.js?v=bloom337":"./worldtree-rebound-art.js?v=alert401",
  "./worldtree-light-ray.js?v=secrets194b":"./worldtree-light-ray.js?v=facet398",
@@ -183,7 +183,7 @@
  "./worldtree-art-library.js?v=carry358":"./worldtree-art-library.js?v=tell403",
  "./worldtree-cast-book.js?v=cast396":"./worldtree-cast-book.js?v=visit397",
  "./worldtree-journey-scenery.js?v=gather341":"./worldtree-journey-scenery.js?v=cast383",
- "./worldtree-roots-art.js?v=bounce356":"./worldtree-roots-art.js?v=tell403",
+ "./worldtree-roots-art.js?v=bounce356":"./worldtree-roots-art.js?v=field405",
  "./worldtree-trail-art.js?v=gather341":"./worldtree-trail-art.js?v=polish373",
  "./worldtree-mire-art.js?v=gather341":"./worldtree-mire-art.js?v=props362",
  "./worldtree-mine-art.js?v=gather341":"./worldtree-mine-art.js?v=floor370",
@@ -253,6 +253,7 @@
 <dialog id="quickGear" aria-labelledby="quickHeading">
  <div class="quickHead"><h2 id="quickHeading">보물 고르기</h2><button id="pairMode" type="button" aria-pressed="false">짝 고정</button><button id="quickClose" type="button" aria-label="보물 선택 닫기">×</button></div>
  <div id="quickChoices"></div>
+ <p id="pairAdvice" hidden><b>그늘 매듭</b> 수의 → 밧줄 · 방패병부터 당겨 기습 피해 2배</p>
 </dialog>
 <dialog id="pantry" aria-labelledby="pantryHeading" aria-describedby="pantryWallet">
  <div class="bookhead"><h2 id="pantryHeading">에슈르의 진열대</h2><button type="button" data-close aria-label="진열대 닫기">닫기 ×</button></div>

@@ -4,6 +4,7 @@ import {TREASURES,relic} from './worldtree-journey-world.js?v=gather341';
 export function quickGear({dialog,trigger,choices,close,icon,state,canOpen,pause,resume,wear,pin}){
  let picked=null,gesture=null,origin=null,columns=3,backdrop=false,pairing=false;
  const pair=dialog.querySelector('#pairMode'),heading=dialog.querySelector('#quickHeading');
+ const advice=dialog.querySelector('#pairAdvice');
  const isOpen=()=>dialog.open;
  const surface=dialog.ownerDocument;
  const buttons=()=>[...choices.querySelectorAll('button')];
@@ -21,8 +22,14 @@ export function quickGear({dialog,trigger,choices,close,icon,state,canOpen,pause
   pair.title=pairing?'교체 짝 선택 취소':bound?'직전 보물로 교체하기':'현재 보물과 번갈아 쓸 보물 선택 · Q / RB';
   heading.textContent=pairing?relic(s.equipped).short+'의 짝 선택':
    bound?bound.map(id=>relic(id).short).join(' ↔ '):'보물 고르기';
+  const silk=['rope','shroud'];
+  const offer=pairing&&silk.includes(s.equipped)&&silk.every(id=>s.owned.includes(id));
+  advice.hidden=!offer&&!silk.every(id=>bound?.includes(id));
   for(const b of buttons()){
-   const id=b.dataset.relic;
+   const id=b.dataset.relic,match=offer&&id!==s.equipped&&silk.includes(id);
+   b.querySelector('small').textContent=match?'그늘 매듭':treasureActions[id].short;
+   if(match)b.setAttribute('aria-describedby',advice.id);
+   else b.removeAttribute('aria-describedby');
    b.dataset.paired=String(!!bound?.includes(id));
    const title=relic(id).name;
    b.setAttribute('aria-label',title+' · '+(pairing?(id===s.equipped?'현재 보물':relic(s.equipped).short+'의 짝으로 고정'):

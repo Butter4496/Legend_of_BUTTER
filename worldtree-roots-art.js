@@ -240,7 +240,7 @@ function wallsAndLandings(c,map,alive){
   eclipse(c,alive);chamberRoots(c,alive);
   stumpBed(c,272,315,1,alive);stumpBed(c,528,315,-1,alive);
  }else if(map.id==='rootLift'){
-  rootMass(c,[[38,81],[88,112],[102,142],[150,151],[188,173],[218,178],[231,191]],16,alive);
+  rootMass(c,[[19,87],[28,128],[43,154],[55,177],[83,187],[111,186],[141,206]],13,alive);
   rootMass(c,[[511,21],[535,54],[533,99],[552,123],[552,154],[568,167],[581,171]],19,alive);
   rootMass(c,[[730,414],[690,411],[656,386],[637,385],[614,373],[606,373]],16,alive);
   for(let i=0;i<=18;i++){

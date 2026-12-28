@@ -65,6 +65,7 @@ export function addGrassPatches(scenes, reserved){
  }
 }
 const caches=[
+ {id:'root-watch',scene:'rootLift',x:3,y:3,gold:3,name:'잔교 초소의 동전함'},
  {id:'orchard-hamper',scene:'southwall',x:19,y:6,gold:3,name:'과수원 수확함'},
  {id:'sluice-bank',scene:'lake',x:9,y:8,gold:4,name:'돌수문의 동전함',requires:SLUICE_STONE},
  {id:'buried-side',scene:'netiCave',x:19,y:7,gold:4,name:'낡은 동전함'},
