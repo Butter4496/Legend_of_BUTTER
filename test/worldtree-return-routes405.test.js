@@ -107,7 +107,10 @@ for(const west of [true,false])test('the split mirror can start '+(west?'west':'
  assert.equal(s.scene,'relic-crown-'+(west?'west':'east'));
  s=again(s);step(s,back);s=again(s);step(s,back,7);
  assert.deepEqual(s.p,{x:12,y:9});
- assert.ok(use(s));tickFor(s,2.15);s=again(s);
+ assert.ok(west?s.checkpoint.x<8:s.checkpoint.x>16);
+ assert.ok(use(s));tickFor(s,2.15);
+ assert.deepEqual(s.checkpoint,{x:12,y:9},'retargeting moves the checkpoint off the closed side');
+ s=again(s);
  assert.deepEqual(shutters(s),{west:!west,east:west});
  assert.deepEqual([...s.dungeons.seals],['crown-practice','crown-passage']);
  assert.ok(exitLocked(s,SCENES[s.scene].exits.find(e=>e.relicAntechamber)));

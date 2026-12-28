@@ -148,13 +148,13 @@ function recordShelf({base,menu,locations,inspect,play}){
       !Number.isInteger(original.hp)||original.hp<1||original.hp>14)throw Error('shape');
    // Use the game's own migration and collision checks. Import its
    // normalized progress, never arbitrary fields from an uploaded file.
-   const normalized=await inspect(original);
-   if(!normalized||normalized.scene!==original.scene||normalized.owned.length!==info.count||
-      normalized.p.x!==original.p.x||normalized.p.y!==original.p.y||normalized.hp!==original.hp)throw Error('room');
+   const {save:normalized,changed}=await inspect(original);
+   const moved=normalized.scene!==original.scene||normalized.p.x!==original.p.x||normalized.p.y!==original.p.y;
+   if((moved&&!changed)||normalized.owned.length!==info.count||normalized.hp!==original.hp)throw Error('room');
    if(!valid())return;
    const card=rallyInfo.portableCard(JSON.stringify(original.rally));
-   const hint=card?' · 랠리는 더 좋은 기록을 남겨요.':'';
-   ask('import',label(at)+'에 불러올까요?　'+info.where+' · 보물 '+info.count+'개'+hint,'불러오기',
+   const hint=(moved?' · 바뀐 지형 근처의 안전한 곳에서 이어져요.':'')+(card?' · 랠리는 더 좋은 기록을 남겨요.':'');
+   ask('import',label(at)+'에 불러올까요?　'+locations[normalized.scene]+' · 보물 '+info.count+'개'+hint,'불러오기',
     {story:JSON.stringify(normalized),card});
   }catch{if(valid())note.textContent='이 파일을 열 수 없어요. 버터 모험 기록(.json)을 골라 주세요.';}
   finally{reading=false;}

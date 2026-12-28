@@ -32,7 +32,8 @@ async function bundle(){
      // mounting a renderer, attaching controls or writing the active save.
      const entry=contents.indexOf('const $=id=>document.getElementById(id),cv=');
      if(entry<0)throw Error('Missing worldtree UI entry point');
-     contents=contents.slice(0,entry)+'if(inspectSave)inspectSave(raw=>progress(loadCampaign(raw)));else{\n'+contents.slice(entry)+'\n}';
+     contents="import {changedFootprint} from './tools/worldtree-offline/landings.js';\n"+
+      contents.slice(0,entry)+'if(inspectSave)inspectSave(raw=>{const save=progress(loadCampaign(raw));return {save,changed:changedFootprint(raw,save)};});else{\n'+contents.slice(entry)+'\n}';
     }
     return {contents};
    });

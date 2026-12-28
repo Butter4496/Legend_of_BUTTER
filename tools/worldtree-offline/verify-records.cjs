@@ -57,6 +57,14 @@ async function run(browser,location,device,portable){
    await page.waitForFunction(()=>document.getElementById('recordNote').textContent.includes('열 수 없어요'));
    assert.equal(await read(2),null);
   }
+  // The west wing used to be open before Butter had a crown. The new
+  // hall is a safe return, but it must still require a deliberate import.
+  const western=process.env.G405_LEGACY?new Map(require(process.env.G405_LEGACY)).get('cWest'):
+   {...require('./scenes.json').ward2,scene:'relic-crown-west',owned:['staff','bow','sword','rope','shroud'],
+    p:{x:18,y:10},equipped:'shroud',hp:5};
+  await choose(Buffer.from(JSON.stringify(western)));await check('#recordYes');
+  assert.match(await page.locator('#recordNote').innerText(),/바뀐 지형/);
+  await snap('migrating');await press('#recordNo');assert.equal(await read(2),null);
   await choose(raw);await check('#recordYes');await snap('preview');
   await press('#recordNo');assert.equal(await read(2),null);
   await choose(raw);await check('#recordYes');await press('#recordYes');
@@ -71,7 +79,14 @@ async function run(browser,location,device,portable){
   await press('#recordArchive');await press('#recordYes');assert.equal(await read(2),null);
   await press('#recordUndo');await press('#recordYes');
   assert.deepEqual(JSON.parse(await read(2)),JSON.parse(old));
-  await press(data(3));await press('#recordPlay');await field();
+  await press(data(3));
+  await choose(Buffer.from(JSON.stringify(western)));await check('#recordYes');await press('#recordYes');
+  const migrated=JSON.parse(await read(3));
+  assert.equal(migrated.scene,'relic-crown-hall');assert.deepEqual(migrated.p,{x:12,y:13});
+  assert.deepEqual(migrated.owned,western.owned);assert.equal(migrated.hp,western.hp);
+  assert.deepEqual(migrated,progress(loadCampaign(western)));
+  await press('#recordArchive');await press('#recordYes');assert.equal(await read(3),null);
+  await press('#recordPlay');await field();
   await press('#skip');await page.locator('#intro').waitFor({state:'hidden'});
   await press('#journal');await press('#toTitle');await title();
   const third=JSON.parse(await read(3));
