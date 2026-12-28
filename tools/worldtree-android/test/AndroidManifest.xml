@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="io.github.butter4496.deviceplayqa">
+    <application android:allowBackup="false" android:testOnly="true" android:label="Offline QA"/>
+    <instrumentation android:name=".PlayCheck"
+        android:targetPackage="io.github.butter4496.legendofbutter" android:label="Offline game checks"/>
+</manifest>
