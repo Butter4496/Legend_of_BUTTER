@@ -11,6 +11,10 @@ const glassReach={
  palaceGarden:Math.abs(WINDOWS.palaceGarden.socket.x-WINDOWS.palaceGarden.inlay.x),
  secretCrown:Math.max(...CROWN_TRIAL.sockets.map(p=>Math.abs(p.x-CROWN_TRIAL.inlay.x)))
 };
+// Fixed meeting points of the two orchard patrols and of the ore and
+// charging lookout. Give them room beside the sling on a small phone.
+// Do not track live targets or pan when the player turns or swaps.
+const sideContacts={southwall:{x:7,y:8},works:{x:10,y:7}};
 function roomSpan(room){
  if(room?.trial==='rope')return spans[0];
  if(room?.passage?.frame)return room.passage.frame;
@@ -160,6 +164,17 @@ export function createRoomCamera(){
   }
   const vw=width/scale,vh=height/scale;
   let x=axis(p.x+.5,bounds.left,bounds.right,vw),y=axis(p.y+.12,bounds.top,bounds.bottom,vh);
+  const contact=space.header&&!space.score&&sideContacts[map.id];
+  let padInset=0;
+  if(contact&&vw<7.5){
+   const distance=contact.x-p.x;
+   const weight=clamp((5-distance)/2,0,1)*clamp(1-Math.abs(contact.y-p.y)/2,0,1);
+   const right=contact.x+1.2;
+   // Spend up to eight pixels of the usual twelve-pixel gap. The pad,
+   // Butter's full footprint and the point of impact remain separate.
+   padInset=weight*Math.max(0,space.left-space.controls.pad.right-4)/scale;
+   x+=Math.max(0,Math.min(right-vw,butterBounds(p).left+padInset)-x)*weight;
+  }
   // A narrow portrait shot can crop the landing even on the launch tile.
   // Slide the fixed-scale window along this gap, never ahead of ordinary
   // walking. The offset fades over the two tiles behind each bank.
@@ -203,7 +218,7 @@ export function createRoomCamera(){
   if(space.controls.pad?.width){
    const outside=isArena(map)&&space.header?.right<=space.left;
    const b=butterBounds(p),ceiling=outside?space.top:Math.max(space.top,(space.header?.bottom??space.top-8)+8);
-   const loX=b.right-width/scale,hiX=b.left,loY=b.bottom-height/scale,hiY=b.top+(space.top-ceiling)/scale;
+   const loX=b.right-width/scale,hiX=b.left+padInset,loY=b.bottom-height/scale,hiY=b.top+(space.top-ceiling)/scale;
    if(loX<=hiX&&(!optical||w>=h))x=clamp(x,loX,hiX);
    if(loY<=hiY)y=clamp(y,loY,hiY);
   }

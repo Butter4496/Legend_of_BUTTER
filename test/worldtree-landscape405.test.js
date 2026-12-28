@@ -4,6 +4,20 @@ import {SCENES} from '../worldtree-journey-world.js';
 import {createRoomCamera,unobstructedFrame} from '../worldtree-camera.js';
 import {actionNoticeZones} from '../worldtree-notice-space.js';
 import {game} from '../worldtree-journey.js';
+import {butterBounds} from '../worldtree-actor-density.js';
+for(const [w,h] of [[480,274],[568,320]])test('counter and ore impacts clear the sling, without tracking a foe at '+w,()=>{
+ const area=unobstructedFrame(w,h,{
+  hud:{bottom:105,right:171},start:{bottom:64,left:w-92},
+  pad:{right:152,top:h-158,width:144},thumb:{left:w-164,top:h-146}
+ });
+ for(const [id,x,y] of [['southwall',4,8],['works',7,7]]){
+  const p={x,y},cam=createRoomCamera(),m=SCENES[id],f=cam.read(m,p,w,h,area,0);
+  assert.ok((butterBounds(p).left-f.left)*f.tile>=area.controls.pad.right+4-1e-7);
+  assert.ok((x+4.05-f.left)*f.tile<=area.controls.thumb.left-4);
+  assert.deepEqual(cam.read(m,p,w,h,area,.05),f);
+  for(let i=1;i<=30;i++)assert.equal(cam.read(m,{x:x+i/10,y},w,h,area,1/60).tile,f.tile);
+ }
+});
 for(const [w,h] of [[568,320],[844,390]]){
  const area=unobstructedFrame(w,h,{
   hud:{bottom:105,right:171},start:{bottom:64,left:w-92},

@@ -360,7 +360,7 @@ function lightSeal(s,room,at,notify) {
   notify(s,text[room.id],2.3);return true;
  }
  if(room.trial&&!s.expedition)s.events.push({type:'sealPath',from:{...s.p},t:s.clock,life:3.6});
- if(room.device?.lift){notify(s,'종추가 걸리자 위층 발판이 올라왔다.',2.1);return true;}
+ if(room.device?.lift){notify(s,'종탑 발판이 올라왔다.',2.1);return true;}
  if(room.part==='east'&&s.nextPuzzleName){notify(s,'북쪽 샛길 · 다음 방은 '+s.nextPuzzleName,3);return true;}
  notify(s,room.part==='east'?'북쪽 샛길이 열렸다.':room.part==='practice'?'귀환로의 빗장이 올라갔다.':'장치가 맞물렸다. 문 위 자물쇠가 풀린다.',2.4);
  return true;
@@ -421,7 +421,7 @@ function splitLight(s,room,notify){
  // Repair that checkpoint now, before saving or ever respawning there.
  if(s.checkpoint&&unsafeRelicLanding(s,room,s.checkpoint))s.checkpoint={...dev.from};
  s.events.push({type:'relicSpark',at,t:s.clock,life:.85},{type:'passageOpen',at,t:s.clock,life:.85,tool:'crown'});
- notify(s,west?'서쪽 유리잎에 빛이 맺혔다.':'동쪽 유리잎에 빛이 맺혔다.',2.1);
+ notify(s,west?'서쪽 유리잎이 빛난다.':'동쪽 유리잎이 빛난다.',2.1);
 }
 export function advanceRelicRoom(s,map,p,notify,harm){
  const room=map.relicDungeon;
