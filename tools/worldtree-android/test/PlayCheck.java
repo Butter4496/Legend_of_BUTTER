@@ -210,18 +210,20 @@ public final class PlayCheck extends Instrumentation {
         Intent intent = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
         app = startActivitySync(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         check(app != null, "Activity missing");
-        title();
+        title(null);
         report("PROVIDER " + WebView.getCurrentWebViewPackage().versionName);
     }
 
-    private void title() throws Exception {
-        until(TITLE);
+    private void title(WebView previous) throws Exception {
+        // terminate() can return before onRenderProcessGone. An evaluation
+        // submitted to the departing renderer may never get a callback.
+        // First wait for the replacement and the native loading cover.
         long end = SystemClock.uptimeMillis() + 60000;
         AtomicBoolean visible = new AtomicBoolean();
         do {
             runOnMainSync(() -> {
                 WebView web = game();
-                if (web == null || !web.hasWindowFocus() || !web.isShown()) return;
+                if (web == null || web == previous || !web.hasWindowFocus() || !web.isShown()) return;
                 ViewGroup root = (ViewGroup)web.getParent();
                 visible.set(root.getChildAt(root.getChildCount() - 1).getVisibility() != View.VISIBLE);
             });
@@ -229,6 +231,7 @@ public final class PlayCheck extends Instrumentation {
             SystemClock.sleep(200);
         } while (SystemClock.uptimeMillis() < end);
         check(visible.get(), "The WebView is covered");
+        until(TITLE);
         report("TITLE " + read("[document.title,innerWidth,innerHeight,"
                 + "document.querySelector('[data-start=story] strong').innerText,"
                 + "matchMedia('(any-pointer:coarse)').matches]"));
@@ -314,15 +317,15 @@ public final class PlayCheck extends Instrumentation {
     private void restartRenderer() throws Exception {
         check(Build.VERSION.SDK_INT >= 29, "Renderer test requires Android 10 or newer");
         String prior = saved();
-        AtomicBoolean stopped = new AtomicBoolean();
+        AtomicReference<WebView> stopped = new AtomicReference<>();
         runOnMainSync(() -> {
-            WebViewRenderProcess process = game().getWebViewRenderProcess();
-            if (process != null) stopped.set(process.terminate());
+            WebView web = game();
+            WebViewRenderProcess process = web.getWebViewRenderProcess();
+            if (process != null && process.terminate()) stopped.set(web);
         });
-        check(stopped.get(), "No separate WebView renderer");
+        check(stopped.get() != null, "No separate WebView renderer");
         report("RENDERER stopped by test");
-        SystemClock.sleep(650);
-        title();
+        title(stopped.get());
         check(saved().equals(prior), "Lost record during renderer recovery");
         enterStory(prior);
         shot("recovered");
