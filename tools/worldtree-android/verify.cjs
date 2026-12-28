@@ -8,7 +8,23 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const root='https://appassets.androidplatform.net/',base='playtest.G.369.butter.elias-treasures.v1';
 const types={html:'text/html',js:'text/javascript',woff2:'font/woff2',png:'image/png',webp:'image/webp',svg:'image/svg+xml'};
 
-async function checkRecovery(browser,apk,files){
+// Android and the desktop JDK can write different gzip headers. Compare
+// the decompressed program and every other byte before opening a device copy.
+function readRecovery(file,reference){
+ const html=fs.readFileSync(file,'utf8');
+ const engine=html.match(/decodeBytes\('([A-Za-z0-9+/=]+)'\)/);
+ assert.ok(engine,'Missing game engine in recovery export');
+ const program=zlib.gunzipSync(Buffer.from(engine[1],'base64'),
+  reference?{maxOutputLength:reference.program.length}:{});
+ const page=html.replace(engine[0],"decodeBytes('ENGINE')");
+ if(reference){
+  assert.ok(program.equals(reference.program),'Device copy has a different game engine');
+  assert.ok(page===reference.page,'Device copy differs from the APK browser template or assets');
+ }
+ return {html,program,page};
+}
+
+async function checkRecovery(browser,apk,files,deviceCopy){
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'butter-recovery-'));
  const location='http://127.0.0.1:8916/Butter-G.html',errors=[];
  const page=await browser.newPage({isMobile:true,hasTouch:true,offline:true,viewport:{width:750,height:360}});
@@ -17,7 +33,8 @@ async function checkRecovery(browser,apk,files){
   execFileSync('java',['-m','jdk.compiler/com.sun.tools.javac.Main','-d',tmp,
    path.join(__dirname,'PortableGame.java'),path.join(__dirname,'VerifyPortable.java')]);
   execFileSync('java',['-Xmx32m','-cp',tmp,'io.github.butter4496.legendofbutter.VerifyPortable',apk,copy]);
-  const html=fs.readFileSync(copy,'utf8');
+  const generated=readRecovery(copy);
+  const {html,program}=deviceCopy?readRecovery(deviceCopy,generated):generated;
   assert.doesNotMatch(html,/\.\/g\/[0-9a-f]{16}|ButterFiles|butterBack|butter-worker\.js/);
   // Every image and font must survive verbatim. The engine uses file.js's
   // gzip path, independent of the WebView and the browser's network.
@@ -27,13 +44,11 @@ async function checkRecovery(browser,apk,files){
    resources.add(hash);
   }
   for(const match of html.matchAll(/data:[\w.+/-]+;base64,([A-Za-z0-9+/=]+)/g))found(Buffer.from(match[1],'base64'));
-  const engine=html.match(/decodeBytes\('([A-Za-z0-9+/=]+)'\)/);
-  assert.ok(engine,'Missing game engine in recovery export');
-  found(zlib.gunzipSync(Buffer.from(engine[1],'base64')));
+  found(program);
   for(const url of files.keys())if(url.startsWith(root+'g/'))assert.ok(resources.has(url.slice(root.length+2,root.length+18)),url);
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',route=>{
-   if(route.request().url()===location)return route.fulfill({path:copy,contentType:'text/html; charset=utf-8'});
+   if(route.request().url()===location)return route.fulfill({body:html,contentType:'text/html; charset=utf-8'});
    errors.push(route.request().url());return route.abort();
   });
   await page.goto(location);
@@ -46,11 +61,15 @@ async function checkRecovery(browser,apk,files){
   await page.reload();
   assert.equal(await page.locator('[data-start=story] strong').innerText(),'모험 이어하기');
   assert.deepEqual(errors,[]);
-  console.log('Native recovery export, all original assets, offline play and resume OK');
+  console.log(deviceCopy?'Android device copy':'Native recovery export',
+   'with all original assets, offline play and resume OK');
  }finally{await page.close();fs.rmSync(tmp,{recursive:true,force:true});}
 }
 
 async function check(apk){
+ const option=process.argv.indexOf('--device-copy');
+ const deviceCopy=option===-1?null:process.argv[option+1];
+ if(option!==-1&&(!deviceCopy||deviceCopy.startsWith('--')))throw Error('Expected --device-copy path/to/Butter-G.html');
  const files=new Map(),errors=[];
  const names=execFileSync('unzip',['-Z1',apk],{encoding:'utf8'}).split('\n');
  // Use the same response policy that the Activity actually ships. Running
@@ -168,8 +187,8 @@ async function check(apk){
    assert.deepEqual(JSON.parse(await read(1)),campaign);
    assert.deepEqual(errors,[]);
    console.log('Signed APK, first reward, restart and',count,'offline rehearsals, campaign intact');
-   await checkRecovery(browser,apk,files);
   }
+  if(deviceCopy||process.argv.includes('--full'))await checkRecovery(browser,apk,files,deviceCopy);
  }catch(error){console.error(errors.slice(0,4));throw error;}
  finally{await browser.close();}
 }
