@@ -48,10 +48,15 @@ public final class MainActivity extends Activity {
     private LinearLayout cover, actions;
     private TextView status;
     private Button retry, browser;
-    private boolean recovered;
+    private boolean recovered, waitingForFocus;
     private WebView game;
     private ValueCallback<Uri[]> choosing;
     private byte[] exporting;
+    private final Runnable startGame = () -> {
+        if (!waitingForFocus || !hasWindowFocus()) return;
+        waitingForFocus = false;
+        openGame();
+    };
     private final Runnable slowStart = () -> {
         if (game == null || cover.getVisibility() != View.VISIBLE) return;
         status.setText("게임 화면을 기다리고 있어요.\n계속 기다리거나 브라우저판을 저장할 수 있어요.");
@@ -132,7 +137,17 @@ public final class MainActivity extends Activity {
         actions.setVisibility(View.GONE);
         retry.setText("다시 열기");
         status.setText(recovering ? "게임 화면을 다시 열고 있어요…" : "모험을 준비하고 있어요…");
-        surface.post(() -> openGame());
+        // Starting a cold provider on the first traversal can block delivery
+        // of the initial focus event. Let Android draw the cover and finish
+        // that event first. Defer background renderer restarts until visible.
+        waitingForFocus = true;
+        scheduleGame();
+    }
+
+    private void scheduleGame() {
+        if (!waitingForFocus || !hasWindowFocus()) return;
+        surface.removeCallbacks(startGame);
+        surface.post(startGame);
     }
 
     private void openGame() {
@@ -145,7 +160,8 @@ public final class MainActivity extends Activity {
         }
         game.setBackgroundColor(0xff215344);
         game.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        if (recovered) game.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+        // Keep WebView's normal compositor after a renderer restart. Forcing
+        // a full software layer here can exhaust Chromium's tile budget.
         WebSettings settings = game.getSettings();
         settings.setBlockNetworkLoads(true);
         settings.setAllowFileAccess(false);
@@ -171,6 +187,8 @@ public final class MainActivity extends Activity {
     }
 
     private void disposeGame() {
+        waitingForFocus = false;
+        surface.removeCallbacks(startGame);
         surface.removeCallbacks(slowStart);
         if (game == null) return;
         WebView prior = game;
@@ -355,6 +373,13 @@ public final class MainActivity extends Activity {
 
     @Override public void onBackPressed() { back(); }
 
+    @Override public void onUserInteraction() {
+        super.onUserInteraction();
+        // A recovered page that the player actually used deserves its own
+        // retry later. Never loop on a renderer that dies during startup.
+        if (game != null && cover.getVisibility() == View.GONE) recovered = false;
+    }
+
     @Override public void onWindowFocusChanged(boolean focused) {
         super.onWindowFocusChanged(focused);
         if (!focused) return;
@@ -368,6 +393,7 @@ public final class MainActivity extends Activity {
             getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
                     | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION);
         }
+        scheduleGame();
     }
 
     @Override protected void onPause() {
