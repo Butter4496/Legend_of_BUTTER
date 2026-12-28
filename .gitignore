@@ -1,3 +1,7 @@
 build/
 assets/models/*.blend[0-9]
 __pycache__/
+.butter-signing/
+butter.p12
+*.apk
+*.apk.idsig

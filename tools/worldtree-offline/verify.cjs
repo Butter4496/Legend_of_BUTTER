@@ -55,22 +55,27 @@ async function checkStory(page){
  await waitSave(page,k=>JSON.parse(g369store.getItem(k)).p.x<14);
  return stored(page);
 }
+// Chromium 101 resets maxTouchPoints to zero on CDP detach, switching the
+// page to keyboard controls after the first hold. Keep one input session
+// per test page. Closing its browser context also closes the session.
+const touchSessions=new WeakMap();
 async function holdUntil(page,condition,control='#thumbAttack'){
  const r=await page.locator(control).boundingBox();
  assert.ok(r&&r.width>=44&&r.height>=44);
- const touch=await page.context().newCDPSession(page);
+ if(!touchSessions.has(page))touchSessions.set(page,page.context().newCDPSession(page));
+ const touch=await touchSessions.get(page);
  try{
   await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r.x+r.width/2,y:r.y+r.height/2,id:1}]});
   await condition();
  }finally{
   await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  await touch.detach();
  }
 }
 async function reward(page){
  await input(page,'first');await play(page);
  // The lookout walks away. Wait for the real defeat on one physical hold.
  await holdUntil(page,()=>waitSave(page,k=>JSON.parse(g369store.getItem(k)).cleared.includes('orchard-lookout')));
+ assert.ok(await page.evaluate(()=>matchMedia('(any-pointer:coarse)').matches),'Lost touch mode after attack');
  const after=await store(page);
  assert.deepEqual(after.cleared,['orchard-lookout']);
  if(!after.purse.gold){
@@ -629,7 +634,8 @@ async function file(name){
   console.log(name,'without network,',sceneCount,'scenes, reward and campaign OK');
  }finally{await browser.close();}
 }
-(async()=>{
+module.exports={scenes,reward,retryPractice};
+if(require.main===module)(async()=>{
  if(!folder)throw Error('Supply the packaged game directory');
  if(process.argv.includes('--compact'))await file('Butter-G-405-Play.html');
  else{await interrupted();await restart();await file('Butter-G-405-Mobile.html');}

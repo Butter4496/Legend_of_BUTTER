@@ -14,6 +14,9 @@ function exportRecord(parent,raw,label){
    data.rally=card;raw=JSON.stringify(data);included=true;
   }
  }catch{}
+ // Android WebView cannot download blob: links. Its launcher provides a
+ // system document picker and saves the exact same portable bytes.
+ if(typeof saveToDevice==='function'){saveToDevice(raw,label);return included;}
  const link=document.createElement('a'),file=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
  link.download='Butter-G-'+label+'-'+new Date().toISOString().slice(0,10)+'.json';
  link.href=file;parent.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(file),60000);

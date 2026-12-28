@@ -82,13 +82,14 @@ function subsetFont(data,cache,text){
  return fs.readFileSync(filename);
 }
 
-async function build(){
- const args=process.argv.slice(2),compact=args.includes('--compact');
+async function build(args,device){
+ const compact=args.includes('--compact');
  const [output,cachePath]=args.filter(arg=>arg!=='--compact');
  if(!output)throw Error('Supply an output directory');
  const folder=path.resolve(output);
  const cache=path.resolve(cachePath||path.join(folder,'../.butter-avif'));
- fs.mkdirSync(path.join(folder,'g'),{recursive:true});fs.mkdirSync(cache,{recursive:true});
+ fs.mkdirSync(path.join(folder,'g'),{recursive:true});
+ if(!device)fs.mkdirSync(cache,{recursive:true});
  const files=new Map(),urls={},images={},rehearsals=require('./scenes.json');
  const {meetings,faces,controls,visits}=require('./meetings.cjs');
  const {disposition}=await import('../../worldtree-apostles.js');
@@ -122,10 +123,13 @@ async function build(){
   urls[key]=url;images[url]={name:key,data};
  }
  const book=read('worldtree.html').toString();
- const css=[...book.matchAll(/<link rel="stylesheet" href="([^"?]+)/g)].map(m=>read(m[1]).toString()).join('\n')
+ const sourceCSS=[...book.matchAll(/<link rel="stylesheet" href="([^"?]+)/g)].map(m=>read(m[1]).toString()).join('\n')
   .replace(/url\(['"]?(assets\/[^'")]+)['"]?\)/g,(_,key)=>{
    const data=read(key),url=resource(data,path.extname(key));images[url]={name:key,data};return 'url('+url+')';
   });
+ // The WebView shipped with Android 13 ignores nested touch rules.
+ const css=esbuild.transformSync(sourceCSS,{loader:'css',supported:{nesting:false},
+  charset:'utf8',minifyWhitespace:true}).code;
  const {strip:portraits,medals}=await faces(),strip=resource(portraits,'.webp');
  // The menu puts all twelve faces on one strip, above the AVIF cutoff.
  // Preserve the same fine eyelids and highlights as the in-game portraits.
@@ -150,9 +154,19 @@ async function build(){
   contents:"export {RALLY_KEY,readCard,portableCard,countClean} from './worldtree-rally-card.js';",resolveDir:root
  },bundle:true,write:false,format:'iife',globalName:'rallyInfo',target:'es2022',minify:true});
  const header=(links,js,resolve)=>head+links+'<style>'+css+'</style></head>\n'+body+'\n'+menu+
-  '<script>\n(()=>{\n'+js+'\nconst scenes='+inline({...rehearsals,bud,first,ifrit,...activities,...meetingsByName})+',locations='+inline(locations)+',images='+inline(urls)+';\n'+
+  '<script>\n(()=>{\n'+template('viewport.js')+'\n'+js+'\nconst scenes='+inline({...rehearsals,bud,first,ifrit,...activities,...meetingsByName})+',locations='+inline(locations)+',images='+inline(urls)+';\n'+
   'function artURL(key){const url=images[key.split("?")[0].replace("./assets/","")];return asset(url);}\n'+
   resolve+'\n'+card.outputFiles[0].text+'\n'+template('records.js')+'\n'+template('launcher.js')+'\n})();\n</script></body></html>\n';
+ const resolve='function asset(url){return new URL(url,document.baseURI).href;}\n'+
+  'function loadEngine(){return new Promise((ok,bad)=>{const s=document.createElement("script");s.src="'+code+'";s.onload=ok;s.onerror=bad;document.head.appendChild(s);});}';
+ // Installed apps ship the full-size G assets. They have no web installer,
+ // service worker, downloadable HTML or second copy of the game to cache.
+ if(device){
+  files.set('worldtree.html',header('<link rel="icon" href="data:,">',device,resolve)
+   .replace(' download href="./'+mobileFile+'"',''));
+  for(const [name,data]of files)fs.writeFileSync(path.join(folder,name),data);
+  return {release,icon:await icon(512)};
+ }
  const icons=[];
  for(const size of [180,192,512]){
   const src=resource(await icon(size),'.png');
@@ -165,9 +179,7 @@ async function build(){
  }));
  const links='<link rel="manifest" href="./butter.webmanifest"><link rel="apple-touch-icon" href="'+icons[0].src+'">'+
   '<link rel="icon" href="'+icons[1].src+'"><meta name="apple-mobile-web-app-capable" content="yes">';
- files.set('worldtree.html',header(links,template('install.js'),
-  'function asset(url){return new URL(url,document.baseURI).href;}\n'+
-  'function loadEngine(){return new Promise((ok,bad)=>{const s=document.createElement("script");s.src="'+code+'";s.onload=ok;s.onerror=bad;document.head.appendChild(s);});}'));
+ files.set('worldtree.html',header(links,template('install.js'),resolve));
  const inventory=[];
  for(const [name,data]of files){
   fs.writeFileSync(path.join(folder,name),data);
@@ -197,4 +209,5 @@ async function build(){
  await writeAttachment(mobileFile,false);
  if(compact)await writeAttachment('Butter-G-'+release+'-Play.html',true);
 }
-build().catch(e=>{console.error(e);process.exitCode=1;});
+module.exports={build};
+if(require.main===module)build(process.argv.slice(2)).catch(e=>{console.error(e);process.exitCode=1;});

@@ -32,7 +32,13 @@
 #menuG h1 {
  margin:.14em 0 .16em;letter-spacing:-.035em;color:#fff9d9;
  font:400 clamp(29px,min(10.4vw,9dvh),79px)/1.18 pop,system-ui,sans-serif;
- white-space:nowrap;-webkit-text-stroke:.135em #553241;paint-order:stroke fill;
+ position:relative;isolation:isolate;white-space:nowrap;
+}
+/* Older WebViews paint strokes over the letters even with paint-order.
+   Give the outline its own layer behind both title colors. */
+#menuG h1::before {
+ content:attr(aria-label);position:absolute;inset:0;z-index:-1;
+ color:#553241;-webkit-text-stroke:.135em #553241;pointer-events:none;
  text-shadow:0 .075em #553241,0 .124em #553241,0 .16em .14em #40223585;
 }
 #menuG h1 b {color:var(--warm)}
@@ -292,7 +298,7 @@
  <div class="folio">
   <section class="cover">
    <div class="volume">버터 G · V405</div>
-   <h1 id="gameName">버터와 <b>여섯 보물</b></h1>
+   <h1 id="gameName" aria-label="버터와 여섯 보물">버터와 <b>여섯 보물</b></h1>
    <div class="butter" aria-hidden="true"></div>
    <div class="saveRow">
     <button data-start="story"><strong>새 모험 시작</strong><small>이 기기에 자동 저장</small></button>
