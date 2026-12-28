@@ -73,6 +73,8 @@ const checks={
  hotCliff:s=>!s.expedition.ash&&!s.root.crossed,
  settled:s=>s.expedition.ash&&!s.root.crossed,
  across:s=>s.root.crossed,
+ gold:s=>s.urosState.duel.level===1&&s.urosState.duel.openLeft===4.8,
+ last:s=>s.urosState.duel.level===3&&s.urosState.duel.openLeft===4.8,
  down:s=>s.root.defeated&&!s.root.ending,
  budEnd:s=>s.root.ending&&!s.root.home,
  home:s=>s.root.home

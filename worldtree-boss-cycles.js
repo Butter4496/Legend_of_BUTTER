@@ -5,10 +5,17 @@ import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 // reserved for an exposed hit. Keep integer checkpoints for older saves.
 export const BOSS_HP={staff:5,bow:5,sword:8,rope:5,shroud:8,crown:8,uros:8};
 export const OPEN_SECONDS=4.8,REFORM_SECONDS=1.1;
+// Subtracting an accumulated scene clock can leave a fresh 4.8 s opening
+// a few ulps to either side of its limit. Only snap the two endpoints.
+const PHASE_EPS=1e-9;
+function phaseLeft(seconds,limit){
+ if(!Number.isFinite(seconds)||seconds<=PHASE_EPS)return 0;
+ return seconds>=limit-PHASE_EPS?limit:seconds;
+}
 const id=b=>b.id??'uros';
 export const bossLevel=b=>b.hp>Math.floor(BOSS_HP[id(b)]*2/3)?1:b.hp>Math.floor(BOSS_HP[id(b)]/3)?2:3;
 export const bossFloor=b=>Math.floor(BOSS_HP[id(b)]*(3-bossLevel(b))/3);
-export const bossOpen=(b,time)=>!!b?.hp&&b.duel?.level===bossLevel(b)&&time<b.duel.openUntil;
+export const bossOpen=(b,time)=>!!b?.hp&&b.duel?.level===bossLevel(b)&&time+PHASE_EPS<b.duel.openUntil;
 export const remainingBossHealth=b=>b.hp-(b.duel?.quarters??0)/4;
 export function chipBoss(s,b,origin,at,face){
  // A genuine slip releases a new strike. Do not eat that hit in the
@@ -32,8 +39,8 @@ export function chipBoss(s,b,origin,at,face){
 }
 export function restoreBossDuel(b,raw,clock){
  const valid=raw?.v===1&&raw.level===bossLevel(b);
- const openLeft=valid&&Number.isFinite(raw.openLeft)?Math.max(0,Math.min(OPEN_SECONDS,raw.openLeft)):0;
- const reformLeft=valid&&Number.isFinite(raw.reformLeft)?Math.max(0,Math.min(REFORM_SECONDS,raw.reformLeft)):0;
+ const openLeft=valid?phaseLeft(raw.openLeft,OPEN_SECONDS):0;
+ const reformLeft=valid?phaseLeft(raw.reformLeft,REFORM_SECONDS):0;
  const quarters=valid&&Number.isInteger(raw.quarters)&&raw.quarters>0&&raw.quarters<4?raw.quarters:0;
  b.duel={quarters,saved:valid,level:bossLevel(b),openUntil:openLeft?clock+openLeft:0,
   returns:valid&&Number.isInteger(raw.returns)?Math.max(0,Math.min(3,raw.returns)):0,
@@ -46,8 +53,8 @@ export function restoreBossDuel(b,raw,clock){
 export function packBossDuel(b,clock){
  if(!b.duel?.saved)return null;
  const hurtLeft=Math.max(0,(b.hurtUntil??0)-clock);
- return {v:1,...(b.duel.quarters?{quarters:b.duel.quarters}:{}),level:bossLevel(b),openLeft:Math.max(0,b.duel.openUntil-clock),returns:b.duel.returns,bound:b.duel.bound,
-  reformLeft:Math.max(0,b.duel.reformUntil-clock),...(hurtLeft>0?{hurtLeft,hurtAge:Math.max(0,clock-(b.hurtAt??clock))}:{})};
+ return {v:1,...(b.duel.quarters?{quarters:b.duel.quarters}:{}),level:bossLevel(b),openLeft:phaseLeft(b.duel.openUntil-clock,OPEN_SECONDS),returns:b.duel.returns,bound:b.duel.bound,
+  reformLeft:phaseLeft(b.duel.reformUntil-clock,REFORM_SECONDS),...(hurtLeft>0?{hurtLeft,hurtAge:Math.max(0,clock-(b.hurtAt??clock))}:{})};
 }
 export function openBossDuel(s,b){
  if(bossOpen(b,s.clock)||b.phase==='reform'||!b.hp)return false;
