@@ -1,4 +1,14 @@
 // Included only in the APK. The assets are already installed.
+// Some WebViews expose only a mouse or stylus even on a touchscreen. Keep
+// CSS and the game's input queries in sync across rotation and mouse changes.
+// Leave the platform matchMedia and non-pointer queries untouched.
+const touchLayout=query=>query.replace(/\((?:any-)?pointer:\s*coarse\)/g,'(min-width:0px)')
+ .replace(/\(any-pointer:\s*fine\)/g,'(max-width:0px)');
+for(const style of document.querySelectorAll('style')){
+ const css=touchLayout(style.textContent);
+ if(css!==style.textContent)style.textContent=css;
+}
+window.butterMedia=query=>window.matchMedia(touchLayout(query));
 for(const id of ['installGame','gameFile','deviceHelp'])document.getElementById(id).remove();
 const badge=document.getElementById('offlineState');
 badge.textContent='오프라인 플레이';badge.dataset.ready='true';

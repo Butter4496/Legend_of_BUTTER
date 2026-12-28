@@ -186,9 +186,12 @@ public final class MainActivity extends Activity {
 
         @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
             String url = request.getUrl().toString();
-            String file = url.startsWith(ROOT) ? url.substring(ROOT.length()) : "";
-            if ("GET".equals(request.getMethod()) && ((PAGE.equals(url) && request.isForMainFrame())
-                    || (!request.isForMainFrame() && PortableGame.RESOURCE.matcher(file).matches()))) {
+            String file = null;
+            if ("GET".equals(request.getMethod()) && url.startsWith(ROOT)) {
+                if (!request.isForMainFrame()) file = PortableGame.resourcePath(url.substring(ROOT.length()));
+                else if (PAGE.equals(url)) file = "worldtree.html";
+            }
+            if (file != null) {
                 String mime = PortableGame.mime(file);
                 try {
                     return new WebResourceResponse(mime, mime.startsWith("text/") ? "UTF-8" : null,

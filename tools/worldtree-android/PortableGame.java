@@ -16,8 +16,17 @@ import java.util.zip.GZIPOutputStream;
 
 /** Both the WebView and offline export read only the packaged G assets. */
 final class PortableGame {
-    static final Pattern RESOURCE = Pattern.compile("g/[0-9a-f]{16}\\.(js|png|svg|webp|woff2)");
+    private static final Pattern RESOURCE = Pattern.compile("g/[0-9a-f]{16}\\.(js|png|svg|webp|woff2)");
+    private static final Pattern RETRY = Pattern.compile("(g/[0-9a-f]{16}\\.(?:png|svg|webp))\\?retry=[1-9][0-9]*");
     private static final Pattern REFERENCE = Pattern.compile("\\./(" + RESOURCE.pattern() + ")");
+
+    // imageAt() changes the URL on a retry. The cache key may differ, but
+    // the local APK entry is immutable. Never forward a query to AssetManager.
+    static String resourcePath(String relative) {
+        if (RESOURCE.matcher(relative).matches()) return relative;
+        Matcher retry = RETRY.matcher(relative);
+        return retry.matches() ? retry.group(1) : null;
+    }
 
     interface Assets {
         InputStream open(String file) throws IOException;

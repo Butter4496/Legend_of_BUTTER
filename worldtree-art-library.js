@@ -81,7 +81,10 @@ async function imageAt(path,attempt,priority){
  const img=new Image();img.fetchPriority=priority;img.decoding='async';img.src=url.href;
  let timer;
  const connection=globalThis.navigator?.connection?.effectiveType;
- const patience=connection==='slow-2g'?45000:connection==='2g'?30000:12000;
+ // Local WebView requests share the decoder queue with the full opening
+ // atlas. A network timeout there can cancel good images before decode.
+ const packaged=url.origin==='https://appassets.androidplatform.net';
+ const patience=packaged?60000:connection==='slow-2g'?45000:connection==='2g'?30000:12000;
  const timeout=new Promise((_,reject)=>{
   timer=setTimeout(()=>{img.removeAttribute('src');reject(Error('Game image timed out'));},patience);
  });

@@ -66,6 +66,55 @@ async function checkRecovery(browser,apk,files,deviceCopy){
  }finally{await page.close();fs.rmSync(tmp,{recursive:true,force:true});}
 }
 
+// A cold WebView may report a mouse even on a touch display. Also force
+// one bad image and a slow first decode, independently of device speed.
+async function checkDegradedLaunch(browser,files){
+ const page=await browser.newPage({isMobile:true,hasTouch:false,offline:true,viewport:{width:384,height:684}});
+ const requests=[],errors=[];
+ try{
+  page.setDefaultTimeout(28000);
+  page.on('pageerror',e=>errors.push(e.message));
+  const html=files.get(root+'worldtree.html').body.toString();
+  const art=name=>new URL(JSON.parse(html.match(/,images=(\{[^\n]*\});/)[1])[name],root).href;
+  const target=art('worldtree-plush/swish357/G.png');
+  const slow=art('worldtree-plush/swish357/steps/G.png');
+  let slowLoads=0;
+  await page.route('**/*',async route=>{
+   const url=route.request().url();
+   if(url===target||url.startsWith(target+'?')){
+    requests.push(url);
+    if(url===target)return route.fulfill({contentType:'image/png',body:Buffer.from('incomplete')});
+    if(url===target+'?retry=1')return route.fulfill(files.get(target));
+   }
+   if(url===slow){
+    slowLoads++;
+    await new Promise(done=>setTimeout(done,13000));
+   }
+   if(!files.has(url)){errors.push(url);return route.abort();}
+   return route.fulfill(files.get(url));
+  });
+  await page.goto(root+'worldtree.html');
+  assert.equal(await page.evaluate(()=>matchMedia('(any-pointer:coarse)').matches),false);
+  await page.locator('#menuG[data-records-ready] [data-start=story]').click();
+  await page.locator('main[aria-busy=false]').waitFor({state:'attached'});
+  assert.deepEqual(requests,[target,target+'?retry=1']);
+  assert.equal(slowLoads,1);
+  await page.locator('#skip').click();
+  await page.locator('#intro').waitFor({state:'hidden'});
+  for(const [width,height] of [[384,684],[684,384]]){
+   await page.setViewportSize({width,height});
+   await page.locator('.thumb #thumbRanged').waitFor();
+   assert.equal(await page.locator('.pad button:visible').count(),4);
+   assert.equal(await page.locator('.thumb #previousGear').count(),1);
+   assert.equal(await page.locator('.hud :is(#attack,#use):visible').count(),0);
+  }
+  await page.locator('[data-face=left]').click();
+  await page.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).p.x===13,base);
+  assert.deepEqual(errors,[]);
+  console.log('Cold image retry, 13s slow image and controls without pointer detection OK');
+ }finally{await page.close();}
+}
+
 async function check(apk){
  const option=process.argv.indexOf('--device-copy');
  const deviceCopy=option===-1?null:process.argv[option+1];
@@ -179,6 +228,7 @@ async function check(apk){
   assert.deepEqual(errors,[]);
   console.log(files.size,'APK assets, CSP, offline touch, rotation, Back, 2 exports, bad JSON, 3 slots, old ending and resume OK');
   if(process.argv.includes('--full')){
+   await checkDegradedLaunch(browser,files);
    const {scenes,reward,retryPractice}=require('../worldtree-offline/verify.cjs');
    const start=root+'worldtree.html',campaign=JSON.parse(await read(1));
    await page.setViewportSize({width:844,height:322});

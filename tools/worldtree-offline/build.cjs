@@ -14,11 +14,15 @@ const inline=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const encoded=(type,data)=>'data:'+type+';base64,'+data.toString('base64');
 const release='405',mobileFile='Butter-G-'+release+'-Mobile.html';
 
-async function bundle(){
+async function bundle(device){
+ // Only the installed WebView supplies a control layout. Its HTML export
+ // uses this same engine with the browser's own input capabilities.
+ const media=device?{matchMedia:'controlMedia','globalThis.matchMedia':'controlMedia'}:{};
+ const controls=device?'const controlMedia=window.butterMedia||window.matchMedia.bind(window);':'';
  const r=await esbuild.build({
   absWorkingDir:root,entryPoints:['worldtree-journey-ui.js'],write:false,bundle:true,format:'iife',minify:true,
-  target:'es2022',charset:'utf8',define:{localStorage:'sessionStore'},
-  banner:{js:'window.startButter=(sessionStore,urlFor,inspectSave)=>{'},footer:{js:'};'},
+  target:'es2022',charset:'utf8',define:{localStorage:'sessionStore',...media},
+  banner:{js:'window.startButter=(sessionStore,urlFor,inspectSave)=>{'+controls},footer:{js:'};'},
   plugins:[{name:'static-game-paths',setup(build){
    // In the game a sheet is relative to the module. For this build it can
    // be a hashed image or an object URL in a fully disconnected document.
@@ -117,7 +121,7 @@ async function build(args,device){
  function resource(data,ext){
   const name='g/'+tag(data)+ext;files.set(name,data);return './'+name;
  }
- const engine=await bundle(),code=resource(engine,'.js');
+ const engine=await bundle(device),code=resource(engine,'.js');
  for(const key of gArtPaths()){
   const data=read('assets/'+key),url=resource(data,path.extname(key));
   urls[key]=url;images[url]={name:key,data};
