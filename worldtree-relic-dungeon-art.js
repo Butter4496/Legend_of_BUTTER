@@ -1,5 +1,5 @@
 import {nativeName} from './worldtree-native-cast.js?v=cast382';
-import {bellLift} from './worldtree-relic-route-art.js?v=routes405';
+import {bellLift,watchGallery} from './worldtree-relic-route-art.js?v=routes405';
 import {activationAge,wirePoint,sealResponse,slideContact,lockClick} from './worldtree-device-art.js?v=ink368';
 import {glint as shine,flick,unit,mint,honey} from './worldtree-effect-ink.js?v=ink368';
 import {mirrorBeam} from './worldtree-crown-fx.js?v=ink368';
@@ -337,7 +337,8 @@ function hallMechanism(c,s,room,quiet){
  // The two little collars actually feed the side door, independent of
  // the long pair of inlays coming from the wings to the guardian's door.
  conduit(c,[[x,y-7],[19*T+17,y-7],[20*T+10,y]],open,quiet,activationAge(s,target));
- relicDeviceGround(c,s,dev,open,quiet);
+ if(tool==='shroud')watchGallery(c,s,dev,open,quiet);
+ else relicDeviceGround(c,s,dev,open,quiet);
  device(c,target,tool,open);
  if(open&&u<1&&tool==='sword'){
   c.save();c.globalAlpha=1-u;
@@ -354,11 +355,6 @@ function hallMechanism(c,s,room,quiet){
    pass.box(x+side*8-1.4,y-14,1.6,27,1,'#e8ab75');
   }
  }
- if(tool==='shroud'&&!open){
-  const opacity=s.worn?.12:quiet?.32:.3+.12*Math.sin(s.clock*4);
-  c.save();c.globalAlpha=opacity;
-  pass.path('M'+(x-8)+' '+y+'l-27 -13v26Z',s.worn?'#b9f0c6':'#f18d8c');c.restore();
- }
 }
 export function relicUnder(c,s,map,quiet,art,hero=s.p,tile=T){
  const room=map.relicDungeon;if(!room)return;
@@ -369,7 +365,7 @@ export function relicUnder(c,s,map,quiet,art,hero=s.p,tile=T){
   for(const [i,side] of ['west','east'].entries()){
    const x=i?(s.expedition&&room.passage?19:17):7,lit=s.dungeons?.seals.has(room.id+'-'+side);
    const px=x*T+16,py=9*T+16;
-   const spread={staff:10,bow:24,sword:32,rope:19,shroud:27,crown:38}[room.id];
+   const spread={staff:10,bow:24,sword:32,rope:19,shroud:7,crown:38}[room.id];
    const rail=12*T+16+(i?spread:-spread);
    conduit(c,[[px,py+6],[rail,py+6],[rail,5*T+14],[400+(i?9:-9),4*T+26]],lit,quiet);
    socket(c,px,py,lit,'#8b789b');

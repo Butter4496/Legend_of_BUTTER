@@ -158,12 +158,15 @@ d:200 100 l:500 100 d:200 100 d:50 100 1450 @dye dyeYard 6 3 7 4 17 3
 d:50 100 r:200 100 d:50 100 r:50 100 d:50 100 r:50 100 d:50 100 r:1550 100 u:50 100 1450 @loom loomhouse 5 12 7 4 17 3
 u:200 100 r:500 100 u:50 100 e:50 250 r:200 100 u:200 100 r:200 100 d:350 100 r:200 100 u:350 100 r:50 100 d:50 100 r:50 100 r:50 100 e:50 250 1450 @shDoor relic-shroud-entry 12 13 7 4 17 3
 u:350 100 r:200 100 x:50 300 z:50 400 450 u:200 100 l:500 100 l:50 100 x:50 300 z:50 400 450 u:50 100 l:50 100 u:50 100 l:50 100 l:50 100 e:50 250 @shKey relic-shroud-entry 8 6 7 4 17 3
-d:50 100 r:350 100 u:200 100 r:50 100 u:50 100 1300 u:500 100 r:500 100 @eye relic-shroud-hall 15 9 7 4 17 3
-l:1700 100 1400 l:1100 100 d:50 100 l:200 100 u:50 100 l:50 100 u:50 100 e:50 250 @shWest relic-shroud-west 7 9 7 4 18 3
-r:50 100 u:350 100 u:50 100 1300 r:200 100 u:50 100 x:50 300 z:50 400 600 u:200 100 r:500 100 d:50 100 r:50 100 u:50 100 x:50 300 z:50 400 650 u:500 100 r:50 100 u:50 100 1300 u:500 100 l:500 100 u:50 100 e:50 250 @shroud relic-shroud-treasure 12 8 7 5 18 3
+d:50 100 r:350 100 u:200 100 r:50 100 u:50 100 1300 u:500 100 @eye relic-shroud-hall 12 10 7 4 17 3
+d:50 100 l:500 100 u:200 100 l:350 100 u:50 100 1300 @shGuard relic-shroud-guard 8 12 7 4 17 3
+r:200 100 u:50 100 x:50 300 z:50 400 600 u:200 100 r:500 100 d:50 100 r:50 100 u:50 100 x:50 300 z:50 400 650 u:500 100 r:50 100 u:50 100 1300 @shReeds relic-shroud-west 16 12 7 4 17 3
+u:200 100 l:800 100 d:50 100 l:200 100 u:50 100 l:50 100 u:50 100 e:50 250 @shWest relic-shroud-west 7 9 7 4 18 3
+r:50 100 u:350 100 u:50 100 1300 u:500 100 l:500 100 u:50 100 e:50 250 @shroud relic-shroud-treasure 12 8 7 5 18 3
 1000 r:1100 100 1350 r:350 100 x:50 300 r:50 180 r:50 180 r:50 180 r:50 180 @shLearn relic-shroud-practice 12 10 7 5 19 3
-x:50 300 u:50 100 r:350 100 u:350 100 r:50 100 u:50 100 1300 u:350 100 r:1250 100 @shWall relic-shroud-hall 15 9 7 5 19 3
-x:50 300 r:50 180 r:50 180 r:50 180 @shOpen relic-shroud-hall 18 9 7 5 20 3
+x:50 300 u:50 100 r:350 100 u:350 100 r:50 100 u:50 100 1300 u:350 100 r:350 100 @shWall relic-shroud-hall 10 9 7 5 19 3
+x:50 300 r:50 180 r:50 180 @shCross relic-shroud-hall 12 9 7 5 19 3
+r:50 180 r:50 180 r:50 180 r:50 180 r:50 180 r:50 180 @shOpen relic-shroud-hall 18 9 7 5 20 3
 x:50 300 r:200 100 1400 @shEast relic-shroud-east 6 10 7 5 20 3
 # The earlier arrival also changes the sweep of the three watch lights.
 # Let the second light pass while standing outside its circle at (10,10).

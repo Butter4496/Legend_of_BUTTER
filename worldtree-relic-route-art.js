@@ -1,5 +1,48 @@
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
+import {watchingSeal} from './worldtree-expedition-art.js?v=grove367';
 import {activationAge,lockClick} from './worldtree-device-art.js?v=ink368';
+
+export function watchGallery(c,s,dev,open,quiet){
+ const age=activationAge(s,dev.target),shut=open||s.worn;
+ const rim='#3e4758',jewel=shut?'#b0f1d8':'#ffbb79';
+ const t=!open?0:quiet?1:Math.max(0,Math.min(1,(age-.08)/.35));
+ const slide=t*t*(3-2*t),y=dev.from.y*32+16;
+ c.save();
+ const b=brush(c);
+ for(const p of dev.hazard){
+  const x=p.x*32+16;
+  if(p.x%2){
+   c.save();c.translate(x,y);
+   b.oval(0,0,13,10,shut?'#416b6b2e':'#ad53683b');
+   watchingSeal(c,0,0,shut);
+   c.restore();
+  }else{
+   c.save();c.translate(x,y);
+   b.path('M-9 0Q0 -6 9 0Q0 6 -9 0Z',null,shut?'#588e80':'#99676a',.9);
+   b.path('M0 -4L4 0L0 4L-4 0Z',jewel,rim,1);
+   c.restore();
+  }
+ }
+ // Twin latches at the crossing, well away from the traversable lane.
+ for(const dy of [-19,15]){
+  c.save();c.translate(12*32+16,y+dy);
+  for(const sign of [-1,1]){
+   c.save();c.scale(sign,1);
+   b.box(.1+slide*11,-1.9,15-slide*11,4.2,1.2,'#d8a464',rim,.86);
+   b.box(.1+slide*11,-1.6,14-slide*11,1.25,.5,'#ffe4a5');
+   b.box(12.4,-4.2,4.8,8.4,1.5,'#928491',rim,1);
+   b.oval(14.7,0,1.1,1.1,open?'#9dffce':'#ffe4ac');
+   c.restore();
+  }
+  if(slide<.92){
+   b.path('M0 -5L4 0L0 5L-4 0Z','#be725d',rim,.9);
+   b.oval(0,0,1.6,1.6,'#ffe1a3');
+  }
+  c.restore();
+ }
+ if(open)lockClick(c,dev.target.x*32+16,y,age,quiet,true,12);
+ c.restore();
+}
 
 // The tray, its fixed guides and the belaying ring share the same anchor
 // as the collision tile. Leave the middle of the bridge clear for feet.

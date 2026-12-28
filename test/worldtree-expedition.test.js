@@ -83,7 +83,7 @@ for(const id of items.slice(1)){
   assert.equal(open(),false);
   // Use the real movement/turn input, then commit the active treasure.
   if(id==='crown'){use(s);assert.equal(walk(s,'right'),false);wait(s,135);}
-  else if(id==='shroud'){use(s);steps(s,'right',2);}
+  else if(id==='shroud'){use(s);steps(s,'right',device.hazard.length+1);}
   else{
    assert.equal(walk(s,'right'),false);
    if(id==='sword')attack(s);else use(s);

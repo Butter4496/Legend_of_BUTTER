@@ -36,7 +36,7 @@ const floors={
  },
  shroud:{
   entry:[[10,10,14,14],[6,5,9,9],[8,7,12,11],[11,6,16,10],[15,8,18,12],[13,5,18,7],[11,4,13,6]],
-  hall:[[9,10,15,14],[4,8,10,10],[8,6,13,11],[12,4,14,10],[13,8,20,10]],
+  hall:[[10,11,14,14],[6,11,12,12],[4,8,8,10],[8,9,20,9],[12,4,12,11],[10,5,14,7],[17,8,20,10]],
   boss:[[9,11,15,14],[7,5,17,12],[10,4,14,6],[6,5,7,7],[17,10,18,11],[8,12,9,13]],
   guard:[[6,10,10,13],[7,7,12,11],[9,6,17,9],[14,4,18,7],[14,8,17,11]],
   treasure:[[14,10,18,13],[11,6,16,11],[9,6,13,8],[15,7,20,9]],
@@ -54,6 +54,7 @@ const floors={
  }
 };
 export const RELIC_ROOM_SLOTS={
+ shroud:[['entry',50,91],['hall',50,66],['guard',17,66],['west',17,39],['treasure',17,13],['practice',50,13],['east',83,66],['ante',83,39],['boss',83,13]],
  rope:[['entry',50,90],['hall',50,64],['practice',17,38],['west',50,38],['guard',50,12],['treasure',17,12],['east',83,64],['ante',83,38],['boss',83,12]],
  staff:[['entry',50,88],['hall',50,65],['west',18,56],['east',82,56],['ante',50,35],['boss',50,12]],
  expanded:[['entry',50,90],['hall',50,70],['west',17,70],['guard',17,45],['treasure',17,18],['practice',50,18],['east',83,70],['ante',50,45],['boss',83,18]]
@@ -67,7 +68,7 @@ export const RELIC_PRACTICE={
 // the entire spine, so even the side aisles lead to the same obstacle.
 // The device uses the same geometry and timing as its safe counterpart.
 function hallPassage(tool){
- const from={x:['sword','rope'].includes(tool)?15:14,y:9};
+ const from={x:tool==='shroud'?10:['sword','rope'].includes(tool)?15:14,y:9};
  const target={x:tool==='bow'?18:tool==='rope'?17:16,y:9};
  const hazard=[];
  for(let x=from.x+1;x<target.x;x++)hazard.push({x,y:9});
@@ -134,6 +135,7 @@ export function authorRelicLayout({id,data,scenes,scene,door,source,returnPoint}
   // Both levels of the tower share one room. On the way in, the winch
   // and the upper balcony are visible beyond the gap on the lower bank.
   practice.name=data.title+' · 종탑 아래층';
+  scenes[key('treasure')].exits.find(e=>e.to===practice.id).needs=id;
   practice.spawn={x:8,y:12};
   hall.exits=hall.exits.filter(e=>e.to!==west.id);
   hall.exits.push(door(4,9,practice.id,[8,12],'left','종탑 아래층',{relicKey:true}),
@@ -152,6 +154,24 @@ export function authorRelicLayout({id,data,scenes,scene,door,source,returnPoint}
  }
  hall.exits.push(door(7,13,key('practice'),[16,6],'down','보물방 뒤 귀환로',{relicPractice:true,needs:id}));
  landing(7);
+ if(id==='shroud'){
+  // The same exposed corridor spans the approach from the south and
+  // the return from the west. Only its far catch releases the crossbars.
+  hall.name=data.title+' · 눈길 회랑';
+  hall.exits=hall.exits.filter(e=>e.to!==west.id);
+  hall.exits.push(door(5,8,guard.id,[8,12],'up','갈대 파수실',{relicKey:true}));
+  guard.exits=[
+   door(8,13,hall.id,[5,9],'down','눈길 회랑'),
+   door(16,4,west.id,[16,12],'up','갈대 감시초소',{relicGuard:true})
+  ];
+  west.exits=[
+   door(16,13,guard.id,[16,5],'down','갈대 파수실'),
+   door(8,5,key('treasure'),[16,12],'up','안쪽 보물방',{relicWing:'west'})
+  ];
+  west.spawn={x:16,y:12};
+  const back=scenes[key('treasure')].exits.find(e=>e.relicBack);
+  Object.assign(back,{to:west.id,arrive:{x:8,y:6},label:'갈대 감시초소'});
+ }
 }
 
 // Shared physical light timing: the renderer shows the same pulse that the

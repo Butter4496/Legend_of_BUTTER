@@ -42,3 +42,28 @@ test('only tying the bell opens the lift and it stays reversible on both levels 
  step(s,'left',4);step(s,'down',2);step(s,'right');
  assert.deepEqual(s.p,{x:5,y:9});assert.equal(s.scene,'relic-rope-hall');
 });
+test('the watch gallery cannot be entered from the middle, even in a cloak',()=>{
+ for(const [owned,seals] of [[false,[]],[true,['west']],[true,['west','practice']]]){
+  const s=room('shroud','hall',12,10,'up',owned,seals);
+  if(owned)assert.ok(use(s));
+  assert.ok(!walk(s,'up'));assert.ok(blocked(s,{x:12,y:9},s.clock,true));
+  const bad={x:12,y:6},r=loadCampaign({...progress(s),p:bad,checkpoint:bad});
+  assert.ok(r.p.y>=10&&r.checkpoint.y>=10);
+  assert.ok(!r.dungeons.seals.has('shroud-passage'));
+ }
+});
+test('the far latch opens only on a cloaked crossing and keeps the central shortcut after reload',()=>{
+ let s=room('shroud','hall',10,9,'right',true,['west','practice']);
+ assert.ok(!walk(s,'right'));assert.ok(use(s));step(s,'right',2);
+ s=again(s);assert.ok(s.worn);assert.equal(s.p.x,12);
+ assert.ok(!walk(s,'up'));
+ assert.ok(use(s));assert.ok(!walk(s,'right'));
+ step(s,'left',2);assert.ok(!s.dungeons.seals.has('shroud-passage'));
+ assert.ok(use(s));step(s,'right',5);s=again(s);
+ assert.ok(!s.dungeons.seals.has('shroud-passage'));
+ step(s,'right');assert.ok(s.dungeons.seals.has('shroud-passage'));
+ assert.equal(s.p.x,16);assert.ok(use(s));
+ s=again(s);step(s,'left',4);step(s,'down',3);step(s,'up',6);
+ assert.deepEqual(s.p,{x:12,y:6});assert.equal(s.worn,false);
+ assert.ok(exitLocked(s,SCENES[s.scene].exits.find(e=>e.relicAntechamber)));
+});

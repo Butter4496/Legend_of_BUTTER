@@ -179,7 +179,7 @@ export function restorePassage(s,room,legacy){
 }
 export function hallBarrier(s,room,p){
  if(!room?.passage||passageOpen(s,room)||p.y!==9)return false;
- return room.id==='bow'?p.x>=15&&p.x<=17:p.x===16;
+ return room.id==='bow'?p.x>=15&&p.x<=17:room.id==='shroud'?p.x>room.passage.from.x&&p.x<=room.passage.target.x:p.x===16;
 }
 export function passageNote(s,room){
  if(s.owned.includes(room.id)&&!passageReady(s,room))return '보물방 뒤의 장치와 한 쌍인 빗장이다.';
@@ -194,6 +194,7 @@ export const relicDeviceCleared=(s,room)=>room.passage?passageOpen(s,room):!s.du
 export function unsafeRelicLanding(s,room,p){
  if(!s.dungeons)return false;
  if(room?.device?.lift&&p.x>=10)return !s.owned.includes('rope')||!relicPracticeReady(s,room);
+ if(room?.passage&&room.id==='shroud'&&p.y<9&&p.x>=10&&!passageOpen(s,room))return true;
  return room?.passage&&p.x>=16&&!passageOpen(s,room);
 }
 export function relicEntry(id) {
@@ -232,6 +233,7 @@ export function relicHint(s, map) {
   return ['문지기를 쓰러뜨리고 작은 열쇠 찾기','문지기들이 상자의 자물쇠를 지키고 있다.','양옆 통로로 돌아가 문지기부터 한 마리씩 상대하자.',chest.x,chest.y];
  }
  if(room.part==='hall'){
+  if(room.id==='shroud'&&!s.owned.includes('shroud'))return ['눈길 회랑','눈이 닿지 않는 그늘에 갈대가 흔들린다.','빗장은 회랑 끝에서 걸려 있다.',5,8];
   if(room.id==='rope'&&!s.owned.includes('rope'))return ['종탑 아래층','위층 발판이 보이지 않는다. 아래쪽에서 쇳소리가 들린다.','종탑의 두 문은 높이가 다르다.',4,9];
   if(room.id==='staff'&&!s.owned.includes('staff'))return ['받침대의 지팡이 받기','겨우살이가 남긴 지팡이에서 희미한 빛이 새어 나온다.','가까이 가서 지팡이를 받자.',12,8];
   if(!s.dungeons.keys.has(room.id))return ['남쪽 문지기 방에서 작은 열쇠 찾기','남쪽 방에 열쇠 상자가 있다.','문지기와 상자의 자물쇠가 같은 빛을 낸다.',12,14];
@@ -243,7 +245,7 @@ export function relicHint(s, map) {
   if(!relicSealed(s,room))return ['북쪽 전실로','두 문양에서 뻗은 빛이 북쪽 문에서 만난다.','파수꾼 앞에서 준비를 마치자.',12,4];
   return ['아직 꺼져 있는 회랑 살피기','양쪽 장치의 선이 북쪽 문으로 이어진다.','새 보물이 반응하는 장치를 찾아보자.',s.dungeons.seals.has(room.id+'-west')?20:4,9];
  }
- if(room.part==='guard')return relicGuardsClear(s,room.id)?['안쪽 보물방으로','문지기와 연결된 자물쇠가 풀렸다.','북쪽 문이 열렸다.',16,4]:['보물방의 문지기','두 문지기가 보물방의 빗장을 지키고 있다.','기둥을 사이에 두고 한 마리씩 상대할 수 있다.',16,4];
+ if(room.part==='guard')return relicGuardsClear(s,room.id)?[room.id==='shroud'?'갈대 감시초소':'안쪽 보물방으로','문지기와 연결된 자물쇠가 풀렸다.','북쪽 문이 열렸다.',16,4]:['보물방의 문지기','두 문지기가 보물방의 빗장을 지키고 있다.','기둥을 사이에 두고 한 마리씩 상대할 수 있다.',16,4];
  if(room.part==='treasure')return s.owned.includes(room.id)?['보물방 뒤 귀환로로','동쪽 문 너머에는 방금 받은 보물과 닮은 장치가 있다.','보물을 직접 써 보고 갈림방으로 돌아가자.',20,8]:[`${names[room.id]} 받기`,'안쪽 받침대의 봉인이 풀렸다.','서쪽 장치와 문지기를 지나 보물에 닿았다.',12,7];
  if(room.part==='ante'){
   const stocked=!s.dungeons.seals.has(room.id+'-supplies');
@@ -294,10 +296,15 @@ export function relicBlocks(s,map,p,dashing,airborne=s.leap) {
  const room=map.relicDungeon;
  if(!room||!s.dungeons)return false;
  if(room.part==='entry')return false;
+ if(room.passage&&room.id==='shroud'&&!passageOpen(s,room)&&p.x===12&&p.y===8)return true;
  if(hallBarrier(s,room,p)){
   if(!passageReady(s,room))return true;
   if(room.id==='bow')return !(dashing&&airborne);
-  if(room.id==='shroud')return !s.worn||dashing;
+  if(room.id==='shroud'){
+   // Block entry from the perpendicular halls. A player who deliberately
+   // drops the cloak halfway can always retrace their steps to the shade.
+   return dashing||s.p.y!==9||!s.worn&&p.x>=s.p.x;
+  }
   return true;
  }
  if(room.part==='hall'||room.part==='treasure')return map.props.some(o=>o.kind==='relicPedestal'&&!s.owned.includes(room.id)&&same(o,p));
@@ -325,7 +332,7 @@ function lightSeal(s,room,at,notify) {
   notify(s,'가운데 철문이 올라갔다.',1.6);return true;
  }
  if(room.passage){
-  const text={bow:'착지판이 내려가고 발밑에서 다리가 펼쳐진다.',sword:'돌이 갈라져 문턱이 드러났다.',rope:'고리가 당겨지며 틈에 판자가 걸렸다.',shroud:'시선이 버터를 놓쳤다. 눈꺼풀이 닫힌다.',crown:'왕관에서 꺾인 빛이 유리잎을 채웠다.'};
+  const text={bow:'착지판이 내려가고 발밑에서 다리가 펼쳐진다.',sword:'돌이 갈라져 문턱이 드러났다.',rope:'고리가 당겨지며 틈에 판자가 걸렸다.',shroud:'눈이 감기고 가운데 빗장이 풀렸다.',crown:'왕관에서 꺾인 빛이 유리잎을 채웠다.'};
   s.events.push({type:'passageOpen',at,t:s.clock,life:.85,tool:room.id});
   notify(s,text[room.id],2.3);return true;
  }

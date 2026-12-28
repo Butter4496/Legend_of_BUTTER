@@ -43,6 +43,8 @@ const checks={
  rKey:s=>s.dungeons.keys.includes('rope'),
  rLower:s=>!s.owned.includes('rope')&&!s.dungeons.seals.includes('rope-practice'),
  rUpper:s=>s.dungeons.seals.includes('rope-practice')&&!s.dungeons.seals.includes('rope-passage'),
+ shCross:s=>s.worn&&!s.dungeons.seals.includes('shroud-passage'),
+ shOpen:s=>s.worn&&s.dungeons.seals.includes('shroud-passage'),
  tied:s=>s.witch.ties.length===1&&!s.witch.ring,
  echo:s=>s.witch.ties.length===2&&!s.witch.ring,
  ward:s=>s.witch.ring,

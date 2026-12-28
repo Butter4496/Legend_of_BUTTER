@@ -128,9 +128,11 @@ for(const [index,id] of ids.entries())test(id+' dungeon has a guarded gift, safe
   assert.ok(exitLocked(s,findDoor('hall'))&&exitLocked(s,findDoor('treasure')));
   assert.ok(blocked(s,{x:9,y:10}));assert.ok(!s.foes.length);
  }
- through('west');assert.ok(s.foes.length);solve();
+ function westWing(){through('west');assert.ok(s.foes.length);solve();}
+ if(id!=='shroud')westWing();
  if(index){
-  through('guard');assert.equal(s.foes.length,2);assert.ok(exitLocked(s,findDoor('treasure')));
+  const guarded=id==='shroud'?'west':'treasure';
+  through('guard');assert.equal(s.foes.length,2);assert.ok(exitLocked(s,findDoor(guarded)));
   // Fix just the approach and enemy recovery to isolate actual Z damage,
   // death persistence and the resulting gate from the pursuit AI.
   for(const foe of s.foes){
@@ -138,7 +140,9 @@ for(const [index,id] of ids.entries())test(id+' dungeon has a guarded gift, safe
    for(let tries=0;tries<6&&foe.hp;tries++){assert.ok(attack(s));wait(s,.5);}
    assert.equal(foe.hp,0);
   }
-  assert.equal(exitLocked(s,findDoor('treasure')),false);through('treasure');
+  assert.equal(exitLocked(s,findDoor(guarded)),false);
+  if(id==='shroud')westWing();
+  through('treasure');
   assert.deepEqual(s.owned,prefix);go(s,{x:12,y:8});turn(s,'up');interact(s);
   assert.deepEqual(s.owned,ids.slice(0,index+1));through('practice');
   assert.ok(exitLocked(s,findDoor('hall')));assert.equal(s.foes.length,0,'safe first-use space');solve();through('hall');
