@@ -506,7 +506,7 @@ export function interruptLane(s,ray,assist=false){
 }
 // The signal belongs to the first actual body on this shot, including
 // cases where another enemy or cover screens the one winding up behind it.
-export function interruptTarget(s,ray,assist=false){
+export function interruptTarget(s,ray,assist=false,lead=0){
  const {first:e,point}=pelletContact(s,ray.from,ray.to);
  if(!e||e.hp<=1||shieldFaces(e,ray.face)||stoneArmoured(e)||foeInvulnerable(e,s.clock))return null;
  if(e.kind==='drone'&&!e.locked&&!assist)return null;
@@ -517,7 +517,8 @@ export function interruptTarget(s,ray,assist=false){
  const offset=Math.hypot(p.x-point.x,p.y-point.y);
  const entry=Math.max(0,d-Math.sqrt(Math.max(0,.48**2-offset**2)));
  const flight=pelletTime(ray.from,ray.to);
- return interruptible(e,s.clock+entry/length*flight,assist?s.clock:undefined)&&s.clock+d/length*flight+.02<e.until?e:null;
+ const launch=s.clock+lead;
+ return interruptible(e,launch+entry/length*flight,assist?s.clock:undefined)&&launch+d/length*flight+.02<e.until?e:null;
 }
 function advancePellet(s,t0,obstacle){
  const shot=s.pellet;if(!shot)return;

@@ -1016,7 +1016,7 @@ function strikeSurface(s,p,o,barrier){
 // single, aimed handoff separate from the E prompt (which checks its tile).
 // Melee hit-stop consumes 32 ms of real thumb time. Allow one extra
 // mobile frame on the put-away, without advancing the actual launch.
-const SHOT_BUFFER=.16,MELEE_SHOT_BUFFER=.20;
+const SHOT_BUFFER=.16,MELEE_SHOT_BUFFER=.20,SLING_DRAW=.10;
 export function slingInput(s){
  const readyAt=Math.max(s.shotReady,s.attackReady),wait=Math.max(0,readyAt-s.clock);
  const queued=s.buffer?.combat==='sling';
@@ -1042,6 +1042,17 @@ export function pressSling(s,grip){
    if(!m.contacts.has(e.id)||!e.hp||e.hurtAt!==m.contactAt||e.hurtUntil<=readyAt)continue;
    const p=foePosition(e,s.clock),x=p.x-origin.x,y=p.y-origin.y;
    if(x*dx+y*dy>0&&Math.abs(x*dy-y*dx)<=.48)readyAt=e.hurtUntil;
+  }
+ }
+ // A thumb already pressing as the gold cue appears may finish drawing
+ // the band. Only a real hold gets this lead, on a committed wind-up in
+ // the current lane. Manual shots and the live gold window stay immediate.
+ if(readyAt<=s.clock&&grip?.id!=null&&!s.buffer&&!s.aimFace&&!s.acorn&&!s.motion&&!s.turn&&
+    canInterrupt(s)&&!slingOpeningNow(s,true)){
+  const target=interruptTarget(s,slingRay(s,face),true,SLING_DRAW);
+  if(target&&target.since<=s.clock&&target.kind!=='drone'){
+   s.buffer={combat:'sling',face,readyAt:s.clock+SLING_DRAW,grip,draw:{id:target.id,since:target.since}};
+   return false;
   }
  }
  if(readyAt<=s.clock)return shoot(s,face,grip);
@@ -1761,11 +1772,18 @@ function nextCombatBeat(s,repeat){
 }
 function combatInput(s,repeat,sustain,held,grip){
  if(s.buffer?.combat){
-  const {combat,face,returnTap,veil,grip:queuedGrip}=s.buffer,readyAt=combatReadyAt(s);
-  if(s.clock+1e-8<readyAt)return;
+  const {combat,face,returnTap,veil,grip:queuedGrip,draw}=s.buffer,readyAt=combatReadyAt(s);
+  // Releasing early sends a normal tap on release. A recycled touch ID
+  // or another body stepping in front cannot inherit the assisted catch.
+  if(s.clock+1e-8<readyAt&&(!draw||grip===queuedGrip))return;
   s.buffer=null;
   if(s.clock>readyAt+.12||s.motion?.dash||s.motion?.exit||s.dashLeft||s.glide||s.hook||s.finisher||s.clock<s.recoveryUntil)return;
-  if(combat==='sling')shoot(s,face,queuedGrip);
+  if(combat==='sling'){
+   const first=draw&&grip===queuedGrip&&interruptTarget(s,slingRay(s,face),true);
+   const assist=!draw||first&&first.id===draw.id&&first.since===draw.since;
+   if(draw&&assist)queuedGrip.opening=true;
+   shoot(s,face,assist?queuedGrip:null);
+  }
   else if(combat==='sword'&&s.motion)s.buffer={attack:combat,face,veil};
   else{
    primarySwing(s,combat,counterFace(s,combat,face));

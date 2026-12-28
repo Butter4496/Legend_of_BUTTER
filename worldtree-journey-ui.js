@@ -517,7 +517,8 @@ function refresh(frame=1/60){
  anticipate(s,arrival,sound&&!document.hidden&&!travel.active&&!book.open&&!intro.open&&!quick.isOpen()&&!pantry.isOpen());
  // Keep the cue steady for the few frames the stone is travelling.
  // Only a confirmed interruption can trigger an actual swing in tick().
- const receiving=slingReturn(s,slingGrip)||!!(slingGrip?.opening&&s.pellet?.grip===slingGrip);
+ const receiving=slingReturn(s,slingGrip)||!!(slingGrip?.opening&&s.pellet?.grip===slingGrip)||
+  !!(s.buffer?.draw&&slingGrip&&s.buffer.grip===slingGrip);
  practiceLinks.render(s,shownAttackHold,canHold,arrival,receiving);
  // Mistletoe has the staff in hand before the player receives it.
  if((s.scene==='witch'||has(s,'staff'))&&!art.studies&&!weaponStudyRequested){
