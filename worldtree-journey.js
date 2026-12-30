@@ -1,3 +1,4 @@
+import {gatherGift} from './worldtree-handoff.js?v=lantern406';
 import {inYard,oreSolid} from './worldtree-ore-lift.js?v=ore405';
 import {metSpirit,packSpirit} from './worldtree-spirits.js?v=spirits397';
 import {canInterrupt,canWindBat,canBat,markReturnTap,prepareBat,batAcorn,answerPulse,advanceAcorn,acornBeat,pullPrizes,offerAcorn,slingReturn} from './worldtree-acorn.js?v=sling399';
@@ -622,7 +623,11 @@ function startStep(s,face,dash=false,dismount=false,chain=false){
  if(!dash)s.dashTargets?.clear();
  s.motion={from:{...s.p},to:next,face,dash,start:s.clock,duration};return true;
 }
-export function walk(s,face){return startStep(s,face);}
+export function walk(s,face){
+ const moved=startStep(s,face);
+ if(moved&&s.clock-s.pickupAt<2)gatherGift(s);
+ return moved;
+}
 export function pressDirection(s,face,source){
  if(!validFace(face)||s.intro<PROLOGUE.length)return false;
  if(s.buffer?.chain||s.buffer?.coil||s.buffer?.planted||s.buffer?.fork)s.buffer=null;

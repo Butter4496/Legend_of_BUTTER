@@ -5,7 +5,8 @@ import {dialogueRecord} from '../worldtree-speech.js';
 import {acquiredTreasure} from '../worldtree-relic-art.js';
 import {treasureBounds} from '../worldtree-art-library.js';
 import {TREASURES} from '../worldtree-journey-world.js';
-import {game,progress,walk,tick,position} from '../worldtree-journey.js';
+import {handoffMotion} from '../worldtree-handoff.js';
+import {game,progress,walk,tick,position,loadCampaign,nextIntro,interact,attack} from '../worldtree-journey.js';
 
 // Geometry fixtures. Earned native acquisition and source-alpha/DOM overlap
 // are checked separately by check-worldtree-handoff.mjs.
@@ -71,4 +72,42 @@ test('stowing the exchange starts its voice immediately; fresh notices, scene ch
  const moved={...s,scene:'dyeYard'};assert.equal(dialogueRecord(moved,'',r).line,null);
  const loaded={...s,events:[],message:'',messageUntil:0};assert.equal(dialogueRecord(loaded,'',r).line,null);
  const plain=dialogueRecord({...s,events:[]},quote);assert.equal(plain.waiting,false);
+});
+
+function advance(s,n){for(let i=0;i<n;i++)tick(s,.01);}
+function receiveStaff(){
+ const s=loadCampaign();nextIntro(s,true);
+ for(const face of ['left','left','left','up']){assert.ok(walk(s,face));advance(s,18);}
+ interact(s);
+ const gift=s.events.findLast(e=>e.type==='acquire');
+ assert.equal(gift.id,'staff');return {s,gift};
+}
+test('a successful step catches the gift once, then gives the hands and notice space back',()=>{
+ const {s,gift}=receiveStaff();advance(s,60);
+ assert.ok(handoffMotion(gift,.6));assert.ok(treasureExchangeZone(s));
+ assert.equal(walk(s,'up'),false);assert.ok(!gift.gather,'blocked direction is not a catch');
+ assert.ok(walk(s,'down'));const trigger=gift.gather;assert.ok(trigger);
+ advance(s,16);const mid=handoffMotion(gift,s.clock-gift.t);
+ assert.ok(mid.t>0&&mid.t<1);assert.ok(treasureExchangeZone(s));
+ assert.ok(walk(s,'right'));assert.equal(gift.gather,trigger);
+ advance(s,14);assert.equal(handoffMotion(gift,s.clock-gift.t),null);
+ assert.equal(treasureExchangeZone(s),null);
+ const save=progress(s);
+ assert.equal(loadCampaign(save).equipped,'staff');
+ assert.equal('events' in save,false);assert.equal('gather' in save,false);
+});
+test('no trip around the hero on an immediate walk, and an attack still takes the hand on its first frame',()=>{
+ const {s,gift}=receiveStaff();
+ assert.ok(walk(s,'down'));advance(s,10);
+ const pose=handoffMotion(gift,s.clock-gift.t);
+ assert.equal(pose.display,0);assert.ok(pose.u<1);
+ assert.ok(attack(s));assert.equal(handoffMotion(gift,s.clock-gift.t),null);
+ assert.ok(s.melee);assert.equal(s.melee.start,s.clock);
+});
+test('standing still keeps the entire two second exchange available, including the last remedy',()=>{
+ for(const {id} of TREASURES){
+  const e={id,t:0};
+  for(const age of [0,.23,.71,1.31,1.71])assert.deepEqual(handoffMotion(e,age),{t:0,u:0,display:age});
+  assert.ok(handoffMotion(e,1.98));assert.equal(handoffMotion(e,2),null);
+ }
 });

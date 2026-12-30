@@ -1,3 +1,4 @@
+import {handoffMotion} from './worldtree-handoff.js?v=lantern406';
 import {conversationDetail} from './worldtree-apostle-art.js?v=cast396';
 import {picnic} from './worldtree-watch-art.js?v=watch390';
 import {sidestep,actionStroke} from './worldtree-action-motion.js?v=foot386';
@@ -820,7 +821,8 @@ export function renderer(canvas,art){
    const front=relicBossPosition(s);
    stack.push({y:front.y,paint:()=>paintBoss(c,front,options.hidePlayer?null:p,layer=>relicBossArt(layer,s,m,art,treasureAt,quiet),s.relicBoss.id)});
   }
-  const offered=s.clock-s.pickupAt<2&&s.events.findLast(e=>e.type==='acquire'&&!e.stowed&&e.id===s.equipped);
+  const gift=s.clock-s.pickupAt<2&&s.events.findLast(e=>e.type==='acquire');
+  const offered=gift&&gift.id===s.equipped&&handoffMotion(gift,s.clock-gift.t)?gift:null;
   let ropePalm,toolLayer;
   if(!options.hidePlayer){
    // A high return crosses the top of the drying line and the low screens.

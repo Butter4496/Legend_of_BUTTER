@@ -1,3 +1,4 @@
+import {handoffMotion} from './worldtree-handoff.js?v=lantern406';
 import {position,activeProp,nearby} from './worldtree-journey.js?v=shed342';
 import {SCENES,SLUICES} from './worldtree-journey-world.js?v=gather341';
 import {freeWater} from './worldtree-river.js?v=gather341';
@@ -122,9 +123,15 @@ export function treasureExchangeZone(s,p=position(s)){
   return {x:(x-half)/32,y:top/32,w:half*2/32,h:(bottom-top)/32,gap:6};
  }
  const gift=s.events.findLast(e=>e.type==='acquire');
- if(!gift||gift.stowed||s.clock<gift.t||s.clock-gift.t>=2)return null;
+ const exchange=gift&&handoffMotion(gift,s.clock-gift.t);
+ if(!exchange)return null;
  let x=p.x-1.75,y=p.y-1.75,right=p.x+2.75,bottom=p.y+1.2;
- if(s.clock-gift.t<.38&&gift.from){
+ if(gift.gather){
+  const {x:gx,y:gy}=gift.gather;
+  x=Math.min(x,gx-1.75);right=Math.max(right,gx+2.75);
+  y=Math.min(y,gy-1.75);bottom=Math.max(bottom,gy+1.2);
+ }
+ if(exchange.display<.38&&gift.from){
   // The giver can also stand below Butter, or she can keep walking away
   // during the handoff. Include that source hand until the transfer finishes.
   x=Math.min(x,gift.from.x-.5);y=Math.min(y,gift.from.y-1.5);
