@@ -1,4 +1,5 @@
 import {propStamp} from './worldtree-prop-art.js?v=props362';
+import {woodland} from './worldtree-woodland.js?v=lantern406';
 import {boulder} from './worldtree-waterside-art.js?v=petal334';
 import {miniature} from './worldtree-field-miniatures.js?v=petal334';
 import {ELIAS_CELLS,ELIAS_DENSITY} from './worldtree-elias-cells.js?v=soft332';
@@ -19,6 +20,7 @@ export function environmentSprite(c,art,collection,name,x,feet,scale=1,bounds=nu
   const [sx,sy,w,h,px,py]=cell;
   const [bw,bh]=bounds??atlas?.frames[name]?.size??[2*w,2*h];
   const k=Math.min(bw/w,bh/h)*scale;
+  if(!bounds&&collection==='forest'&&woodland(c,name,x,feet,w*k,h*k))return true;
   // Snap the endpoints independently, keeping the threshold at the same pixel.
   const smooth=c.imageSmoothingEnabled,stamp=propStamp(name,w,h);
   c.imageSmoothingEnabled=!!stamp||(!bounds&&k!==ELIAS_DENSITY);
@@ -70,8 +72,9 @@ export function environmentGrove(c,art){
      q.beginPath();q.ellipse(dx,dy,17,5,.1,0,Math.PI*2);q.fill();
      q.beginPath();q.ellipse(dx+3,dy-3,9,5,-.2,0,Math.PI*2);q.fill();
     }else{
-     q.fillRect(dx,dy,6,2);q.fillRect(dx+6,dy-2,2,2);q.fillRect(dx-2,dy-2,2,2);
-     if(i%3===0){q.fillStyle='#9cbe64';q.fillRect(dx+2,dy-4,2,4);}
+     q.beginPath();q.ellipse(dx,dy,4.6,1.65,.46,0,Math.PI*2);
+     q.ellipse(dx+6,dy-.5,4,1.63,-.62,0,Math.PI*2);q.fill();
+     if(i%3===0){q.fillStyle='#9cbe64';q.beginPath();q.ellipse(dx+2,dy-3,1.3,3,-.19,0,Math.PI*2);q.fill();}
     }
    }
   }

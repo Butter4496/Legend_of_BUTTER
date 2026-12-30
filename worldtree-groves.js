@@ -5,24 +5,23 @@ export {GROVES,rootedOnLand};
 
 function shade(c,x,y,w,h,ink){
  c.fillStyle=ink;
- for(let dy=-h;dy<h;dy+=2){
-  const span=2*Math.round(w*.5*Math.sqrt(1-((dy+1)/h)**2));
-  c.fillRect(x-span,y+dy,span*2,2);
- }
+ if(!c.ellipse)return;
+ c.beginPath();c.ellipse(x,y,w,h,.014,0,Math.PI*2);c.fill();
 }
 
-// Keep the floor around a group continuous, with little patches of
-// needles, leaf litter and grass on its edges. Only painted on room build.
+// Only painted on room build. Overlapping soft shadows and pairs of
+// pointed leaves carry the colour of the canopy down to the forest floor.
 function litter(c,x,y,burnt){
+ if(!c.ellipse)return;
  const n=(x*37+y*13)%31;
  shade(c,x-9,y-4,34+n%10,12,burnt?'#9260783d':'#39744536');
  shade(c,x+23,y+1,26,10,burnt?'#a0677838':'#39744137');
- for(let i=0;i<6;i++){
-  const a=x+(i%2?1:-1)*(19+(n+i*11)%23),b=y+((n+i*7)%19)-8;
-  c.fillStyle=burnt?'#3c304d':'#366843';c.fillRect(a-2,b,8,2);
-  c.fillStyle=burnt?'#a06176':i%3?'#89b952':'#b4cf56';
-  c.fillRect(a,b-2,4,2);
-  if(i%3===1){c.fillRect(a-2,b-4,2,2);c.fillRect(a+4,b-6,2,4);}
+ for(let i=0;i<4;i++){
+  const a=x+(i%2?1:-1)*(16+(n+i*9)%23),b=y+((n+i*3)%18)-7;
+  shade(c,a,b,5,1.5,burnt?'#39203679':'#193b365d');
+  c.fillStyle=burnt?'#bd6b74':i%3?'#87b967':'#bbc965';
+  c.beginPath();c.ellipse(a-2,b-2,3.8,1.52,.59,0,Math.PI*2);
+  c.ellipse(a+3,b-3,1.55,3.4,.77,0,Math.PI*2);c.fill();
  }
 }
 

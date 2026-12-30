@@ -115,14 +115,22 @@ const woodsmoke=[[2.4,10.25],[4.6,10.3],[5.9,8.9],[6.1,6],[6.05,4.4]].map(([x,y]
 function cartRuts(c,used){
  // A loaded cart once cut south across the main fork. The grooves fade into
  // the dirt at each end, stopping at the raised mosaic.
- const pts=[[6.8,8.13],[9,8.13],[10.6,8.2],[11.45,8.55],[12,9.15],[12,10.5],[12,13.6]].map(([x,y])=>xy(x,y));
- c.save();c.beginPath();c.rect(0,0,800,544);
- c.moveTo(462,272);c.ellipse(400,272,62,33,0,0,Math.PI*2);c.clip('evenodd');
- c.globalAlpha=used ? .38 : .63;
+ c.save();c.lineCap='round';
+ c.beginPath();c.rect(0,0,800,544);c.moveTo(462,272);
+ c.ellipse(400,272,62,33,0,0,Math.PI*2);c.clip('evenodd');
+ // Follow the paved bend. Wheel wear cannot draw a straight shortcut
+ // through the grass, or a hard stop across an otherwise clean tile.
+ c.globalAlpha*=used?.2:.38;
  for(const side of [-4,5]){
-  const groove=pts.map(([x,y],i)=>[x+(i>2?side:0),y-(i<5?side:0)]);
-  stroke(c,groove,'#a99370',2);stroke(c,groove.map(([x,y])=>[x+1,y+1]),'#d8c597',1);
- }c.restore();
+  c.save();c.translate(side*.65,-side);
+  c.setLineDash(side<0?[6,4,19,2,32,6,17,3,2,3]:[3,5,10,3,30,2,7,3,53,6]);
+  c.beginPath();c.moveTo(245,288);
+  c.bezierCurveTo(284,305,307,307,358,302);
+  c.bezierCurveTo(421,295,399,361,401,439);
+  c.strokeStyle='#aa7d58';c.lineWidth=1.63;c.stroke();
+  c.strokeStyle='#fdf1cc';c.lineWidth=.7;c.stroke();c.restore();
+ }
+ c.restore();
 }
 function wedge(c,x,y){
  const [a,b]=xy(x,y);polygon(c,[[a-8,b+6],[a+1,b+1],[a+7,b+1],[a+3,b+5],[a-7,b+9]],'#70695f','#847a66');

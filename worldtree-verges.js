@@ -1,5 +1,6 @@
 // Decorative silhouettes follow collision, never the painted path. Walkable
 // grass remains open. A new road inherits exactly its usable exit lanes.
+import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {roadVergeAt,distanceToEdge} from './worldtree-passages.js?v=lane336';
 import {streamDistance,streamWidth} from './worldtree-journey-trails.js?v=gather341';
@@ -54,16 +55,30 @@ export function vergePlan(map,stand=[]){
 }
 function rail(c,{x,y,a,b}){
  const px=x*32+16+a*12,py=y*32+16+b*10;
- const bar=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h);};
+ const pen=brush(c);
+ const ink='#543c50';
+ c.save();c.translate(px,py);
  if(b){
-  bar(px-16,py-10,32,8,'#383349');bar(px-16,py-8,32,4,'#957580');
-  bar(px-16,py-8,32,2,'#ffe59d');
-  for(let i=-14;i<16;i+=12)bar(px+i,py-8,6,4,'#cb633e');
+  pen.box(-16,-9.5,32,6.5,1,'#854d4f',ink,.96);
+  pen.box(-16,-9,32,4.3,.9,'#f6bc71');
+  for(let i=-13;i<14;i+=12)pen.path('M'+i+' -5l3 -4h5l-3 4Z','#cb6450');
+  pen.path('M-16 -9H16',null,'#ffe4a0',1.22);
  }else{
-  bar(px-4,py-16,8,32,'#383349');bar(px-2,py-16,4,32,'#946572');bar(px-2,py-16,2,32,'#ffe59d');
+  pen.box(-2.6,-17,5.2,34,1.5,'#924f48',ink,.87);
+  pen.box(-2.2,-17,2.6,34,1.1,'#f0ad68');
+  pen.path('M-2 -16V16',null,'#ffe698',.94);
  }
- const u=px-(b?12:0),v=py-(b?0:8);
- bar(u-4,v-14,8,16,'#39314f');bar(u-2,v-12,4,10,'#63678a');bar(u-2,v-12,4,4,'#ffbf45');
+ // A capped iron foot at the joint. The repeated bars have no end cap
+ // across the road, so the original clear shoulder stays easy to spot.
+ c.translate(b?-12:0,b?0:-8);
+ pen.oval(1,.4,6,1.85,'#50364864');
+ pen.box(-4.1,-12,8.2,13.1,1.8,'#656079',ink,1);
+ pen.path('M-2.3 -9V-2M0 -9V-5',null,'#aca2ae',1.15);
+ pen.box(-4.85,-14.7,9.7,5.9,2.15,'#cb804c',ink,.86);
+ pen.box(-4.4,-14,8.8,3.4,1.6,'#ffcb70');
+ pen.path('M-3 -13H1.4',null,'#fff1bc',1.15);
+ pen.box(-4.8,-2,9.6,3.5,1.16,'#ae8190',ink,.75);
+ c.restore();
 }
 export function drawVerges(c,map,art,stand){
  if(!art?.eliasAtlas)return;

@@ -12,13 +12,16 @@ const index=new Map(pieces.map((key,i)=>[key,i]));
 export function craft(c,art,key,x,feet,scale=1){
  if(key==='singedBooks'){
   c.save();c.translate(x,feet);c.scale(scale,scale);const b=brush(c);
-  b.oval(0,0,18,4,'#49263952');
-  for(const [u,v,r] of [[-6,-4,.12],[7,-11,-.22]]){
+  b.oval(0,0,17,3.6,'#49263940');
+  for(const [u,v,r] of [[-5,-4,.19],[6,-11,-.27]]){
    c.save();c.translate(u,v);c.rotate(r);
-   b.box(-11,-6,22,11,2,'#753956','#46273e',1.4);
-   b.box(-8,-2,18,4,1,'#e0ad80');
-   b.box(-10,-7,20,6,1.5,'#aa5562','#603049');
-   b.oval(1,-4,3,1.5,'#edb45b');c.restore();
+   b.path('M-11 -5Q-10 -6 -8 -6H10V5Q10 6 9 6H-9Q-12 6 -12 3Z','#713855','#59304a',.97);
+   b.path('M-9 1L9 .7L9 4L-9 4.5Q-10 3 -9 1','#f4cc94');
+   b.path('M-7 2.7H6',null,'#b56f58',.51);
+   b.path('M-11 2Q-12 0 -10 -6Q-9 -7 -7 -7H10Q11 -7 11 -5L10 .4Q10 1 8 1H-10Z',v===-4?'#835478':'#ac4e5b','#5d3149',.94);
+   b.path('M-8 -6L-9 1M8 -5H-5L-6 -.5M1 -5L4 -3L1 -1L-2 -3Z',null,'#ffd68d',.65);
+   b.path('M-6 3H-3L-2 9L-4 7L-6 9Z',v===-4?'#b94860':'#497f78','#6d4453',.55);
+   b.oval(1,-3,1,.72,'#ffea99');c.restore();
   }
   c.restore();return;
  }

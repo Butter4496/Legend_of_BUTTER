@@ -175,6 +175,22 @@ function backdrop(map,art,alive){
  else if(map.id==='dispensary')pharmacyFloor(c,map,art,alive);
  else if(CAVES[map.id]||map.id==='hearth'){cavernFloor(c,map,art);if(map.id==='hearth')groove(c,SLUICES.hearth);}
  else if(yardScene(map.id))yardFloor(c,map,art);else if(map.trail)trailFloor(c,map,art);else if(map.id==='bakery')bakeryFloor(c,map,art);else if(rootScene(map.id))rootFloor(c,map,art,alive);else if(courtScene(map.id))courtFloor(c,map,art);else if(shroudScene(map.id))shroudFloor(c,map,art);else if(witchScene(map.id))witchFloor(c,map,art);else if(map.region==='dig')mineFloor(c,map,art);else if(riverScene(map.id))riverFloor(c,map,art);else{surfaceFloor(c,map,art);cv.surface=true;}
+ // Low foliage ties a group of cuttable plants to the same bed.
+ // The ground layer stays still and never changes a harvest mask.
+ for(const {x,y,kind} of map.props){
+  if(kind!=='grass')continue;
+  const a=(x+.5)*T,b=(y+.76)*T;
+  c.save();c.translate(a,b);
+  c.fillStyle='#487a4922';c.beginPath();c.ellipse(0,-2,18,8,(x+y)%2?.16:-.14,0,TAU);c.fill();
+  c.fillStyle='#749f4828';c.beginPath();c.ellipse(3,-4,14,7,.23,0,TAU);c.fill();
+  for(const [dx,dy] of [[-12,-6],[13,0],[7,6]]){
+   if((x*3+y+dx)%3===0)continue;
+   c.fillStyle='#638f4ca3';c.beginPath();c.ellipse(dx,dy,3.9,1.5,.58,0,TAU);
+   c.ellipse(dx+4,dy-1,3,1.4,-.91,0,TAU);c.fill();
+   c.fillStyle='#deea81';c.beginPath();c.ellipse(dx-1,dy-1,1.6,.82,.39,0,TAU);c.fill();
+  }
+  c.restore();
+ }
  return cv;
 }
 // Centring a road can expose the strip beyond a cached outdoor room.
@@ -187,7 +203,8 @@ function fieldBeyond(c,map,left,top,width,height,art){
  });
  if(!map.exits.some(e=>e.road))return;
  const id=map.id,yard=yardScene(id),pass=id==='highpass',river=riverScene(id);
- if(id==='lake'||id==='falls')lakeBeyond(c,left,top,width,height);
+ const lakeside=id==='lake'||id==='falls';
+ if(lakeside)lakeBeyond(c,left,top,width,height,id);
  outsideRoom(c,map,left,top,width,height,view=>{
   const {x,y,w,h}=view;
   if(yard)yardPaving(c,view);
@@ -201,10 +218,25 @@ function fieldBeyond(c,map,left,top,width,height,art){
   }
   const ink=materialPattern(c,art,pass?'haul':'dirt')??'#edc370';
   for(const [,line] of routes){
-   const size=yard?60:pass?33:52;
+   const size=yard?60:pass?33:T;
    // Outside the room, the road centre can lie beyond the field while
    // its outer shoulder is still visible. These continuations are axial.
    const [[x,y],[u,v]]=line.map(([a,b])=>[(a+.5)*T,(b+(yard?.68:.5))*T]);
+   if(lakeside&&y===v){
+    // The last bank is one tile wide. Keep the cut soil, grass lip
+    // and reflection continuous under the causeway on either shore.
+    const start=Math.min(x,u),end=Math.max(x,u);
+    c.save();c.lineCap='round';
+    for(const [dy,h,color] of [[8,size,'#493956'],[7,size,id==='lake'?'#86605a':'#966755'],[-.5,size+2,'#efbd77']]){
+     c.fillStyle=color;c.fillRect(start,y-size/2+dy,end-start,h);
+    }
+    c.strokeStyle='#b1e5d8';c.lineWidth=1;
+    for(let i=Math.ceil(start/39);i*39<end;i++){
+     const a=i*39,b=y+size/2+12+i%3;
+     c.beginPath();c.moveTo(a-7,b);c.quadraticCurveTo(a-4,b+1.6,a+6,b);c.stroke();
+    }
+    c.restore();
+   }
    c.fillStyle=ink;
    if(x===u)c.fillRect(x-size/2,y,size,v-y);
    else c.fillRect(x,y-size/2,u-x,size);
@@ -241,7 +273,7 @@ function object(c,s,art,o,quiet,lead,p){
  if(archiveProp(c,s,art,o,x,y,quiet))return;
  if(o.kind==='shoveBarrier'){tiedBarrier(c,s,o,x,y,quiet);return;}
  if(o.kind==='grass'){
-  if(art.eliasAtlas&&(s.scene==='hub'||s.scene==='southwall'))scenery(c,art,'turf',x,y);
+  // The bed remains when cut. The springy leaf tuft belongs to this cell.
   let pressure=0,direction=0;
   const foot=(at,face)=>{
    const amount=clamp(1-Math.hypot(at.x-o.x,at.y-o.y)/.9,0,1);
@@ -261,10 +293,12 @@ function object(c,s,art,o,quiet,lead,p){
   c.save();c.translate(x+footShift,y);c.scale(1,1-.24*pressure);
   if(brush)c.transform(1,0,-DIRECTIONS[contact.face][0]*brush*.26,1,0,0);
   const seed=((o.x*37+o.y*59+o.x*o.y*7)>>>0);
-  c.translate(seed%7-3,(seed>>3)%5-2);
+  c.translate(seed%9-4,(seed>>3)%11-5);
+  const gust=quiet?0:Math.max(0,Math.sin(1.5*s.clock-o.x*.48+o.y*.23))**4;
+  c.rotate(.058*gust*(1-pressure));
   c.scale((seed&4?-1:1)*(.92+seed%5*.043),.87+(seed>>2)%6*.05);
   c.transform(1,0,(seed%9-4)*.04,1,0,0);
-  craft(c,art,'grass'+o.variant,0,0,.85);c.restore();return;
+  craft(c,art,'grass'+o.variant,0,0,.91);c.restore();return;
  }
  if(o.kind==='rubble'){fragments(c,x,y,1.2);return;}
  if(fieldProp(c,s,art,o.kind,x,y)){if(o.kind==='breadCart')stallGoods(c,s,art,x,y,quiet);return;}

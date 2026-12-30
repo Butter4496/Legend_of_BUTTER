@@ -73,17 +73,30 @@ const arrowAngle={right:0,left:Math.PI,down:Math.PI/2,up:-Math.PI/2};
 const postSprites=new WeakMap();
 function signArm(c,arm,y,live,inside){
  const west=arm.face==='left',x=23,l=x-16,r=x+16;
- const pen=brush(c),wood=c.createLinearGradient(0,y-7,0,y+7);
- wood.addColorStop(0,live?'#fff5b5':inside?'#fff5db':'#ffe5b2');
- wood.addColorStop(1,live?'#ffca59':inside?'#eab893':'#e5a268');
- pen.box(l,y-7,32,16,5,inside?'#805979':'#b46a48','#684250',.72);
- pen.box(l+.6,y-6.6,30.8,13.6,4.5,wood);
- pen.path('M11 '+(y-5)+'q5 -1 13 -.45M28 '+(y-5.45)+'h6',null,'#fffae2',.7);
- const emblemX=west?x+5:x-5;
- c.save();c.translate(west?l+6.6:r-6.6,y);c.rotate(arrowAngle[arm.face]);
- pen.path('M-4 0H3.5M.3 -3.2L3.5 0L.3 3.2',null,'#693e4a',1.45);
+ const pen=brush(c),wood=c.createLinearGradient(0,-7,0,7);
+ wood.addColorStop(0,live?'#fff4bb':inside?'#ffe6be':'#ffda96');
+ wood.addColorStop(.6,live?'#ffd679':inside?'#f6c397':'#f1b775');
+ wood.addColorStop(1,live?'#edac62':inside?'#ecab80':'#e49b63');
+ // Taper each plank towards the road. Only the wood mirrors.
+ // The hand-painted emblems face the same way as the notebook.
+ c.save();c.translate(x,y);c.scale(west?-1:1,1);
+ const point=west||arm.face==='right';
+ const shape=point?
+  'M-15 -6Q-13 -7.3 -7 -7L11 -7Q13 -7 14 -5.5L18.5 -.8Q19.5 0 18.5 1L14 6Q13 7 11 7L-9 6.8Q-16 7.4 -16 5L-15 1L-16 -.5Z':
+  'M-16 -5.5Q-15 -7.5 -8 -7L13 -7Q16 -7 16 -5L15.2 -.4L16 1L15.5 5Q15 7 12 7L-11 6.6Q-16 7 -16 5L-15 1L-16 -.5Z';
+ c.translate(0,1.3);
+ pen.path(shape,inside?'#965775':'#a66451','#654351',.95);
+ c.translate(0,-1.6);
+ pen.path(shape,wood,'#764656',.82);
+ pen.path('M-14 -5.4Q-10 -6 -5 -5.8L9 -5.8M-12 5Q-7 4.3 -5 5',null,'#ffedae',.79);
+ pen.path('M-15 1Q-12 -.2 -9 .3M-13 -3Q-10 -4 -7 -3.4M2 4Q7 5.2 11 4',null,'#bb704973',.73);
+ pen.oval(-13.3,2.8,.94,.96,'#925545','#99504d',.35);pen.oval(-13.5,2.5,.5,.42,'#fff0ba');
  c.restore();
- seal(c,arm.stamp,emblemX,y,15);
+ const emblemX=west?x+5:x-4.5;
+ c.save();c.translate(x+(west?-9:point?9:8),y-.1);c.rotate(arrowAngle[arm.face]);
+ pen.path('M-4 -1H.1L-.2 -3.1Q0 -4 1 -3.3L4 .1L.9 3.1Q0 4 -.2 3L0 1H-4Z','#713f43','#784044',.46);
+ c.restore();
+ seal(c,arm.stamp,emblemX,y-.2,15);
  // The ribbon is nailed to the current arm. It never trails across the player's route.
  if(live){
   const pin=west?r-4:l+3;
@@ -108,12 +121,25 @@ function makePost(post,active,style){
   else if(stand)b.path('M9 '+(floor-15)+'l4 -9 10 2 12 -2 4 9 -15 3Z','#ffeac3','#804343',.74);
   else b.oval(23,top-1,4,5,'#8fcad7','#774155',.73);
  }else{
- polygon(c,[[19,50+extra],[21,46+extra],[20,top],[22,top-6],[25,top-7],[27,top-3],[26,46+extra],[29,50+extra],[26,51+extra]],'#be6642','#49304a');
- stroke(c,[[22,46+extra],[23,34+extra],[22,top-2]],'#ffc566',1);
- rect(c,25,37+extra,1,10,'#755749');rect(c,21,46+extra,3,2,'#b88f68');
- stroke(c,[[21,44+extra],[24,45+extra],[26,44+extra]],'#715948');
+  const base=50+extra,b=brush(c);
+  c.save();c.translate(23,base);
+  b.path('M-5 0L-3 -4L-3 '+(top-base)+'L3 '+(top-base)+'L2.5 -4L5 .1Q0 1 -5 0Z','#ac6048','#603c4b',.9);
+  b.path('M-1.5 -10L-1.1 -2M1 -6L1 -3',null,'#f0ac67',1.12);
+  b.path('M-10 -1Q-9 -3 -6 -3L-4 0M4 0Q4 -4 9 -4L7 0Z','#8eb75e','#617347',.72);
+  b.path('M-7 -2Q-11 -3 -11 -7Q-6 -7 -5 -2M6 -2Q6 -7 10 -8Q11 -4 6 -2','#96c865','#4c7051',.71);
+  b.oval(-5.6,-.3,2.7,1.25,'#bb946b','#8d655a',.59);
+  c.translate(0,top-base);
+  b.path('M-3 1Q-4 -2 -2.8 -4L1 -5Q4 -4 3 .8Z','#bc7755','#654052',.92);
+  b.oval(0,-4.2,3.3,1.44,'#ffcb88','#724850',.75);
+  b.path('M-1 -4Q-3 -8 -8 -7Q-7 -3 -1 -4M0 -4Q3 -9 7 -7Q6 -3 0 -4','#8ec05f','#52634d',.73);
+  b.oval(3.8,-6,1.5,.53,'#def593',null,0,-.37);
+  c.restore();
  }
- for(const [i,arm] of post.arms.entries())signArm(c,arm,top+7+i*17,i===active,style);
+ for(const [i,arm] of post.arms.entries()){
+  c.save();c.translate(23,top+7+i*17);
+  if(!style)c.rotate((i%2?1:-1)*.041);
+  c.translate(-23,0);signArm(c,arm,0,i===active,style);c.restore();
+ }
  return cv;
 }
 const indoor={throneHall:'court',sunPorch:'court',nave:'stand',witchCourt:'book',stackroom:'book',firstLeaf:'book',rainStacks:'book',letterpress:'book',archiveHall:'book',netiHut:'book',netiStore:'book',bakery:'stand',refuge:'stand',dispensary:'stand',loomhouse:'stand'};

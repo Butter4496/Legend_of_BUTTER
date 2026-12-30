@@ -97,13 +97,26 @@ function grass(c,i){
   }
   return;
  }
- for(const [x,y,r]of [[-7,-11,-.83],[6,-11,.89],[0,-13,0],[-7,-6,-1.1],[7,-6,1.12],[0,-6,.14]]){
-  const high=y<-9;
-  c.save();c.translate(x,y-(high?((i*5+x+9)%3):0));c.rotate(r+(i-1)*.12);
-  b.path('M0 6 C-5 1 -5 -3 0 -7 C5 -3 5 3 0 6Z',high?'#4da655':'#3a9159','#316451',1);
-  b.path('M0 2Q-5 -2 0 -6 Q4 -2 2 0Z',high?'#91d951':'#76cb54');
-  b.path('M-2 -2L0 -5L1 -3',null,'#daf77d',1.2);c.restore();
- }
+
+ // Three silhouettes for a patch of harvestable grass. Uncut plants
+ // share the same folded tips so they still read apart from solid shrubs.
+ const ink='#396653';
+ b.oval(0,-1.3,13,2.8,'#46784e36');
+ const tufts=[
+  'M-10 -3Q-11 -8 -15 -12Q-9 -13 -5 -9Q-7 -15 -5 -20Q0 -18 1 -12Q4 -19 11 -20Q10 -13 8 -10Q12 -12 14 -11Q14 -4 7 -2Q-1 1 -10 -3Z',
+  'M-9 -2Q-14 -5 -14 -14Q-8 -12 -6 -9Q-7 -14 -10 -18Q-4 -19 0 -13Q1 -21 6 -23Q8 -17 6 -10Q10 -15 14 -15Q15 -7 8 -3Q-1 0 -9 -2Z',
+  'M-11 -3Q-14 -5 -14 -10Q-12 -12 -8 -9Q-12 -14 -11 -18Q-5 -17 -3 -13Q-3 -20 0 -21Q6 -18 5 -11Q7 -16 14 -16Q15 -9 10 -4Q5 0 -11 -3Z'
+ ];
+ b.path(tufts[i],i===1?'#468e5b':'#509959',ink,.94);
+ b.path([
+  'M-12 -11Q-7 -10 -5 -6L-9 -7ZM-4 -18Q1 -14 -1 -8Q-6 -12 -4 -18ZM2 -9Q3 -15 9 -18Q8 -10 2 -9',
+  'M-13 -12Q-7 -10 -7 -6Q-12 -7 -13 -12ZM-8 -17Q0 -16 0 -9Q-4 -10 -8 -17ZM2 -10Q1 -17 5 -21Q7 -14 2 -10ZM7 -7Q8 -12 13 -13Q12 -8 7 -7',
+  'M-10 -16Q-4 -14 -4 -8Q-8 -9 -10 -16ZM-2 -13Q-1 -17 0 -19Q4 -15 3 -10ZM6 -7Q7 -13 13 -14Q12 -8 6 -7'
+ ][i],i===0?'#a9dc65':'#92d267');
+ b.path(i===1?'M-12 -4Q-8 -8 -4 -6Q-4 -11 -1 -12Q4 -10 4 -6Q8 -10 13 -8Q10 0 0 -1Q-10 0 -12 -4Z':
+  'M-13 -6Q-9 -9 -3 -6Q-4 -10 0 -13Q5 -10 5 -6Q7 -9 13 -8Q10 1 0 -1Q-11 0 -13 -6Z','#66ad57',ink,.77);
+ b.path('M-11 -6Q-6 -7 -4 -4Q-9 -3 -11 -6ZM-2 -6Q-2 -9 0 -10Q4 -6 1 -4ZM5 -4Q6 -7 10 -7Q9 -4 5 -4','#b9e36c');
+ b.path(['M-4 -17l1 2M6 -15l2 -1.5','M4 -17l1 -2M-7 -16l2 1','M-8 -14l2 1M0 -18l1 2'][i],null,'#f0f7a3',1.35);
 }
 // Only a fixed set of shapes may enter this cache. No per-frame or per-map keys.
 const drawings={
@@ -133,13 +146,15 @@ export function miniature(c,name,x,feet,scale=1){
 function shrub(c,n,p){
  const b=brush(c);
  b.oval(0,-2,15,3,'#42513f4d');
- for(const [x,y,r] of [[-8,-8,7],[8,-8,7],[4-n*3,-13-n,8],[-2,-7,7]]){
-  b.oval(x,y,r+.55,r*.89,p[0],leafInk,.95);
-  b.oval(x,y-1.9,r-.3,r*.73,p[1]);
-  for(const [a,h]of [[-4,-2],[0,-4],[3,-3]])b.oval(x+a,y+h,3.4,2.4,p[2]);
-  b.oval(x-2,y-5,2.1,.97,p[3],null,0,-.39);
-  b.oval(x+1,y-3.3,1,.9,p[3]);
- }
+ c.save();
+ if(n===1)c.scale(-1,1);
+ b.path('M-15 -6Q-15 -13 -9 -14Q-10 -18 -5 -20Q-1 -25 5 -21Q10 -21 11 -13Q16 -11 14 -6Q15 0 8 -2Q4 1 -2 -2Q-10 1 -11 -4Q-14 -2 -15 -6Z',p[0],p===shades.briar?'#4c324b':leafInk,.86);
+ b.path('M-14 -7Q-14 -12 -8 -13Q-9 -20 -2 -20Q6 -25 10 -14Q15 -10 12 -6Q7 -3 4 -7Q1 -4 -4 -7Q-10 -4 -14 -7Z',p[1]);
+ b.path('M-8 -14Q-7 -20 -3 -19Q3 -24 8 -16Q9 -11 6 -12Q3 -9 -1 -12Q-4 -10 -8 -14Z M-12 -10Q-8 -13 -6 -9Q-10 -7 -12 -10 M2 -6Q-1 -5 -2 -9Q1 -10 2 -6',p[2]);
+ b.path('M-6 -15Q-4 -18 -2 -17 M1 -19L4 -18',null,p[3],1.85);
+ b.oval(10,-10.4,2.2,1.1,p[2],null,0,.67);
+ if(n!==0)b.path('M-5 -21Q-9 -21 -10 -25Q-5 -25 -5 -21M-5 -21Q-4 -27 1 -26Q0 -23 -5 -21',p[2],p[0],.68);
+ c.restore();
  if(n===2&&p===shades.boxwood)blossom(b,-6,-14,3,true);
  if(p===shades.briar)b.path('M-8 -2Q-10 -7 -8 -14L-12 -17 M-9 -9L-3 -14',null,'#633752',1.6);
 }
@@ -149,3 +164,20 @@ const shades={
  briar:['#633352','#964468','#bf6490','#f69c99']
 };
 for(const [name,p]of Object.entries(shades))for(let i=0;i<3;i++)drawings[name+i]=c=>shrub(c,i,p);
+
+function shale(c,n,warm){
+ const b=brush(c);
+ b.oval(0,-1.2,15,2.6,'#2f254853');
+ const [rim,floor,face,light]=warm?['#50354f','#6b3e61','#98567a','#cf8593']:['#635269','#917378','#bd9d86','#efd19b'];
+ c.save();c.scale(n===1?-1:1,n===0?.87:1);
+ b.path('M-14 -4L-11 -11Q-9 -12 -6 -13L-2 -20Q1 -23 7 -21L11 -17L12 -10L15 -5Q14 -2 11 -2L2 -.8L-5 -2Q-13 0 -14 -4Z',floor,rim,1.1);
+ b.path('M-11 -10L-5 -12L-1 -19Q1 -22 6 -20L9 -17L8 -10L4 -6L0 -9L-3 -6L-11 -5Z',face);
+ b.path('M-1 -18Q1 -22 5 -20L8 -17L3 -17L0 -14L-3 -15ZM-10 -10L-5 -12L-4 -9L-9 -8Z',light);
+ b.path('M-6 -12L-1 -10L1 -4M8 -13L10 -15',null,floor,.93);
+ b.oval(-10,-2,4,2.4,face,rim,.83);b.oval(-11,-3,1.78,.7,light);
+ c.restore();
+}
+for(let n=0;n<3;n++){
+ drawings['slag'+n]=c=>shale(c,n,true);
+ drawings['scree'+n]=c=>shale(c,n,false);
+}

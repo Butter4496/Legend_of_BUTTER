@@ -18,9 +18,9 @@ export function lakePiece(c,art,i,x,y,size=1){
  drawWorldObject(c,art.lakeside,i%4*96,Math.floor(i/4)*96,96,96,Math.round(x-size*48),Math.round(y-size*82),w,w);
 }
 function ribbon(c,pts,col,width){c.save();c.lineCap='round';c.lineJoin='round';stroke(c,pts,col,width);c.restore();}
-export function lakeDepth(c,id){
+export function lakeDepth(c,id,view={x:0,y:0,w:800,h:544}){
  const lake=id==='lake',shore=lake?'#54bccc':'#48afd5',water=lake?'#3ea4cf':'#3e9bce',deep=lake?'#378ac0':'#417bbe';
- rect(c,0,0,800,544,shore);
+ rect(c,view.x,view.y,view.w,view.h,shore);
  const bands=lake?[
   [[-40,86],[74,124],[179,131],[238,113],[307,137],[396,157],[522,174],[599,192],[687,181],[842,150]],
   [[-52,333],[62,313],[144,300],[223,315],[292,340],[363,345],[468,321],[572,300],[679,340],[835,326]],
@@ -32,7 +32,10 @@ export function lakeDepth(c,id){
  ];
  // Bend the depth contours between samples. A narrow intermediate band
  // joins each pair of flat water tones without touching the shoreline.
- for(const pts of bands){
+ for(const band of bands){
+  // Let the same curves run beneath both shores and across the room
+  // boundary. The camera can see well past the last walkable square.
+  const pts=[[-480,band[0][1]],...band,[1280,band.at(-1)[1]]];
   c.save();c.lineCap='round';c.beginPath();c.moveTo(...pts[0]);
   for(let i=1;i<pts.length-1;i++){
    const [x,y]=pts[i],[a,b]=pts[i+1];
@@ -48,7 +51,9 @@ export function lakeDepth(c,id){
  if(lake)for(const [x,y,w]of [[375,118,42],[419,122,23],[455,139,37],[470,145,16],[488,133,24],[568,113,41]]){
   ribbon(c,[[x-w*.45,y],[x-4,y-1],[x+w*.4,y]],'#95dcd86b',2);
  }
- for(let y=4;y<544;y+=16)for(let x=-8;x<816;x+=38){
+ const firstX=Math.floor((view.x-28+8)/38)*38-8,firstY=Math.floor((view.y-12-4)/16)*16+4;
+ for(let y=firstY;y<view.y+view.h+4;y+=16)for(let x=firstX;x<view.x+view.w+4;x+=38){
+  if(view.outside&&x>=0&&x<760&&y>2&&y<532)continue;
   const n=sample(x+4,y);if(n%4===0)continue;
   const a=x+n%21,b=y+(n>>>8)%8;
   ribbon(c,[[a,b],[a+3,b-.5],[a+7,b]],n%5===0?'#cefff9':n%2?'#88d8eb':'#3b9dc9',1.05);
@@ -56,17 +61,11 @@ export function lakeDepth(c,id){
   if(n%7===0)ribbon(c,[[a+13,b-1],[a+16,b-1]],'#caeee5',.87);
  }
 }
-export function lakeBeyond(c,left,top,width,height){
+export function lakeBeyond(c,left,top,width,height,id='lake'){
  const x=Math.floor(left*T)-2,y=Math.floor(top*T)-2,w=Math.ceil(width*T)+4,h=Math.ceil(height*T)+4;
  if(x>=0&&y>=0&&x+w<=800&&y+h<=544)return;
  c.save();c.beginPath();c.rect(x,y,w,h);c.rect(0,0,800,544);c.clip('evenodd');
- rect(c,x,y,w,h,'#54bccc');
- for(let yy=Math.floor(y/16)*16;yy<y+h;yy+=16)for(let xx=Math.floor(x/38)*38;xx<x+w;xx+=38){
-  if(xx>=0&&xx<800&&yy>=0&&yy<544)continue;
-  const n=sample(xx+4,yy);if(n%4===0)continue;
-  const a=xx+n%21,b=yy+(n>>>8)%8;
-  stroke(c,[[a-5,b+1],[a,b],[a+5,b],[a+10,b-1]],n%5===0?'#d3fffc':n%2?'#88d8eb':'#3ea4cf');
- }
+ lakeDepth(c,id,{x,y,w,h,outside:true});
  c.restore();
 }
 export function lakeBotanics(c,map,art){

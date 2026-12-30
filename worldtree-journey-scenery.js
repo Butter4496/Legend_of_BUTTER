@@ -137,7 +137,7 @@ export const tracks={
  hub:[
   [44,[[-1,8],[4.5,8],[6.6,8.7],[8.2,9.05],[10,8.85],[12,8],[15,7.8],[17.7,7],[18,5.65],[18.12,5.15],[19.2,5.03],[20.4,4.4],[21,4],[22,4]]],
   [53,[[12,16.6],[12,13],[12.3,10.6],[12,8.1],[12,5.7],[12,1.8]]],
-  [31,[[12.3,6.6],[14.7,6.5],[16.4,6.1],[17,5.6],[17,4]]],
+  [32,[[12.3,6.88],[14.7,6.82],[16.4,6.39],[17,5.6],[17,4]]],
   [25,[[6.2,8],[5.8,6.6],[5,5],[1,5],[-1,5]]],
   [23,[[20.1,4.7],[19.4,4.4],[19,4],[19,3]]],
   [32,[[11.2,8.2],[9.55,8.1],[9.05,7.4],[8.96,6.36],[8.4,5.7],[8,5.2]]]
@@ -298,11 +298,53 @@ function villagePaving(c){
   b.path('M-6 -.3Q-6 -2 -3 -2H2',null,'#fff1c0',.89);c.restore();
  }
 }
+// The ruined library carries the same leaf-and-page emblem as its windows.
+// This is flat stonework. Keep its contrast well beneath the lit buds.
+function readingCourt(c,b,x,y,k){
+ c.save();c.translate(x,y);c.scale(k,k*.76);
+ b.oval(0,0,49,49,'#ac718829','#8d506847',1.3);
+ b.oval(0,-1,46,46,'#d4939b52','#f5b59184',1.4);
+ b.oval(0,-1,40,40,null,'#94536e69',1.4);
+ b.oval(0,0,38,38,null,'#efb7a550',.9);
+ for(let i=0;i<8;i++){
+  c.rotate(Math.PI/4);
+  b.path('M-4 -43Q-.5 -45 0 -49Q1 -45 4 -43Q1 -42 0 -38Q-1 -42 -4 -43','#dfa097','#9e567077',1);
+ }
+ b.path('M-27 -7Q-12 -10 0 1Q12 -10 27 -7L23 11Q10 9 0 17Q-10 9 -23 11Z','#94577643','#884c6b69',1.4);
+ b.path('M-25 -10Q-12 -13 0 -1Q12 -13 25 -10L21 7Q10 6 0 14Q-10 6 -21 7Z','#d99599','#efb99b99',1.6);
+ b.path('M0 0V12M-18 -3Q-10 -3 -5 2M-17 1Q-11 1 -5 6M5 2Q12 -4 18 -3M5 6Q12 1 17 1',null,'#91506c68',1.25);
+ b.path('M-7 -18Q0 -24 0 -30Q1 -24 7 -18L0 -10Z','#eda98b8c','#94536e85',1.12);
+ b.path('M-24 41L-18 31L-21 28L-14 17M-18 31L-11 30L-5 24M34 -23L27 -18L28 -10',null,'#804d674d',1.5);
+ c.restore();
+}
 function witchPaving(c){
- // Shallow scars remain in the walkway even after the obstruction is removed.
  c.save();const b=brush(c);
+ readingCourt(c,b,263,267,.95);
+ readingCourt(c,b,461,158,.71);
+ // One diagonal of light across the broken entrance and wider patches of
+ // cool ash along the edges keep the usable clearing legible at a glance.
+ const light=c.createLinearGradient(258,130,519,280);
+ light.addColorStop(0,'#48235129');light.addColorStop(.48,'#ffdfba23');light.addColorStop(.94,'#9d4a6918');light.addColorStop(1,'#9d4a6900');
+ c.fillStyle=light;c.fillRect(0,0,800,544);
  for(const [a,d,r] of [[333,125,7],[357,133,5],[382,117,6],[345,149,4],[369,152,6]]){
   b.oval(a,d,r,2,'#75406952',null,0,-.12);b.oval(a-1,d+2,r*.7,.75,'#ebaaaa');
+ }
+ // Pages near the collapsed entrance, leading into the books at her feet.
+ for(const [x,y,a,k]of [[322,158,-.33,.8],[311,161,.34,1],[417,187,.24,.76],[438,197,.46,.65],[273,318,-.55,.82],[284,319,-.25,.7]]){
+  c.save();c.translate(x,y);c.rotate(a);c.scale(k,k);
+  b.path('M-6 -4Q0 -6 6 -5L6 5L-3 6L-6 3Z','#88496466');
+  b.path('M-6 -6L6 -6Q5 -1 7 4L-4 5L-7 2Q-5 -2 -6 -6Z','#f7c59b','#a96a72',.71);
+  b.path('M-7 2L-4 1L-4 5Z','#cf8875');
+  b.path('M-2 -3H3M-2 -1H2M-2 1H4',null,'#b77872',.76);
+  c.restore();
+ }
+ for(const [x,y,n]of [[226,181,7],[325,186,6],[462,241,6],[207,328,7],[399,374,5],[546,367,8],[597,260,3],[475,395,7],[385,189,4],[505,240,3],[344,244,4]]){
+  for(let i=0;i<n;i++){
+   const seed=sample(x,i,y),a=x+seed%32-16,d=y+(seed>>8)%15;
+   c.save();c.translate(a,d);c.rotate((seed%31-13)*.08);
+   b.path('M-4 0Q-1 -3 4 0Q0 3 -4 0Z',i%3?'#8d4d688c':'#ffb887cf');
+   b.path('M-3 0L1 0',null,'#ffce937b',.8);c.restore();
+  }
  }
  c.restore();
 }
@@ -360,7 +402,7 @@ function roadBrush(c,map,pal){
 }
 export function roadExtensions(map,extra=0){
  return roadRuns(map).map(([from,to])=>{
-  const width=map.id==='hub'?(to[1]>=17?53:to[0]<0&&to[1]===8?44:to[0]>=25?31:25):25;
+  const width=map.id==='hub'?(to[1]>=17?53:to[0]<0&&to[1]===8?31:to[0]>=25?31:25):map.id==='witch'?31:25;
   return [width,[from,[to[0]+Math.sign(to[0]-from[0])*extra,to[1]+Math.sign(to[1]-from[1])*extra]]];
  });
 }
@@ -407,14 +449,16 @@ export function surfaceFloor(c,map,art){
  const {width:w,height:h}=worldSize(c),pal=themes[map.id];
  outside(c,map,pal,w,h,undefined,art);
  if(map.id==='witch'){
-  // Cinders and shallow cracks under the burnt grove, behind the actual bank.
-  for(let i=0;i<110;i++){
-   const a=sample(i,7,4),x=a%396*2,y=(a>>>10)%270*2;
-   for(let b=0;b<6;b++){
-    const u=x+b*4,v=y+((a>>>(b+3))%3)*2;
-    bx(c,u,v,6,2,'#57294f');bx(c,u,v+2,6,2,'#2d1c3f');
+  const b=brush(c);
+  for(let i=0;i<78;i++){
+   const a=sample(i,7,4),x=a%792,y=(a>>>10)%540;
+   c.save();c.translate(x,y);
+   b.path('M-8 0L-3 -1L3 1L9 0',null,'#552e516e',1.44);
+   if(i%3===0){
+    b.oval(-2,-2,2.35,1.1,'#cc5d55',null,0,-.56);
+    b.oval(-2,-2,1.47,.77,'#ffa967',null,0,-.56);
    }
-   if(i%3===0){bx(c,x+4,y,4,2,'#d55859');bx(c,x+6,y-2,2,2,'#ffa151');}
+   c.restore();
   }
  }
  backgroundLandmarks(c,map,art);
@@ -463,6 +507,21 @@ export function surfaceBeyond(c,map,left,top,width,height,art={}){
  outsideRoom(c,map,left,top,width,height,(view,w,h)=>{
   outside(c,map,pal,w,h,view,art);
   const routes=roadExtensions(map,Math.ceil(Math.max(width,height))+2);
+  if(map.id==='witch'){
+   // Carry the lip and the hollow underneath it past the last room tile.
+   const edge=map.exits.find(e=>e.road);
+   if(edge){
+    const y=edge.y*T;
+    bx(c,799,y+3,view.w,T+6,'#685065');
+    bx(c,799,y+1,view.w,T+6,'#946475');
+    bx(c,799,y+1,view.w,T+1,'#e9b49d');
+    for(let i=0;i<Math.ceil((view.x+view.w-800)/36);i++){
+     const x=815+i*36;
+     line(c,[[x-3,y+39],[x,y+36],[x-1,y+33]],'#684c68',.88);
+     line(c,[[x+4,y+34],[x+13,y+34]],'#e4a393',.81);
+    }
+   }
+  }
   if(map.id==='hub'){
    const grass=materialPattern(c,art,'grass');
    if(grass){

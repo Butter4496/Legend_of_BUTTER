@@ -47,26 +47,46 @@ export function flower(c,x,y,open,glow,size=1){
 // edges in place so the formerly closed road remains recognizable on return.
 function hedge(c,s,quiet){
  const e=s.events.findLast(e=>e.type==='fireflower'),age=e?s.clock-e.t:5;
- const fold=s.expedition.bloom?quiet?1:ease(unit((age-.07)/.47)):0;
- const x=X(THICKET);
+ const x=X(THICKET),open=s.expedition.bloom;
+ const opened=(delay,span)=>!open?0:quiet?1:ease(unit((age-delay)/span));
+ // The contact unknots the central stem first. Two shoots carry the
+ // colour to the ends. Nothing is left squashed flat on the road.
  for(let i=THICKET.top;i<=THICKET.bottom;i++){
-  const y=32*i+16,dir=i<THICKET.y?-1:1;
-  c.save();c.translate(x+Math.sin(i*3.4)*3,y+fold*(32*((dir<0?THICKET.top:THICKET.bottom)-i)+dir*11));
-  c.scale(1-fold*.6,1-fold*.92);
-  const b=brush(c);
-  b.oval(1,5,11,18,'#3e264934');
-  for(const flip of [1,-1]){
-   c.save();c.scale(flip,1);
-   const twig='M-2 -17C-18 -2 13 -2 -2 17';
-   b.path(twig,null,line,6);b.path(twig,null,flip===1?'#88627b':'#b18284',3.75);
-   b.path('M-2 -17Q-7 -12 -5 -7',null,'#db9e97',.92);
-   b.path('M3 9L12 5L5 14','#c5a0ac',line,1.1);
+  const y=32*i+16,dir=i<=THICKET.y?-1:1;
+  const distance=Math.abs(i-THICKET.y),outer=i===THICKET.top||i===THICKET.bottom;
+  const fold=opened(distance*.045,.38),end=dir<0?THICKET.top:THICKET.bottom;
+  if(fold<1){
+   c.save();c.translate(x+Math.sin(i*3.4)*3+dir*8*Math.sin(fold*Math.PI),y+fold*(32*(end-i)+dir*4));
+   c.rotate(dir*fold*.88);
+   c.scale(1-fold*.34,1-fold*.48);
+   c.globalAlpha*=unit((1-fold)*3.2);
+   const b=brush(c);
+   b.oval(1,5,11,18,'#3e264934');
+   for(const flip of [1,-1]){
+    c.save();c.scale(flip,1);
+    const twig='M-2 -17C-18 -2 13 -2 -2 17';
+    b.path(twig,null,line,5.6);b.path(twig,null,flip===1?'#88627b':'#b18284',3.78);
+    b.path('M-2 -17Q-7 -12 -5 -7',null,'#db9e97',.92);
+    b.path('M3 9L12 5L5 14','#c5a0ac',line,.83);
+    c.restore();
+   }
+   leaf(c,-5,-6,i%2?-1.1:-1.67,fold>.3);leaf(c,5,-7,i%2?1.46:.8,fold>.3);
+   if(!outer)flower(c,i===THICKET.y?0:4,-2,open,i===THICKET.y,i===THICKET.y?1.15:.57);
    c.restore();
   }
-  leaf(c,-5,-6,i%2?-1.1:-1.67,fold>.4);leaf(c,5,-7,i%2?1.46:.8,fold>.4);
-  c.restore();
-  if(i===THICKET.top||i===THICKET.bottom)flower(c,x-4,y,s.expedition.bloom,false,.75);
-  else if(fold<1)flower(c,i===THICKET.y?x:x+5,y-2,age<1.4,i===THICKET.y,(i===THICKET.y?1.15:.57)*(1-fold));
+  if(outer){
+   const bud=opened(.12+distance*.04,.33);
+   if(bud){
+    c.save();c.translate(x-3,y+1);c.scale(bud,bud);
+    const b=brush(c);
+    b.oval(2,5,17,4,'#49345228');
+    b.path('M-15 4Q-14 -4 -6 0Q-4 -10 2 -7Q8 -7 10 -3Q17 -6 19 4Q6 10 -15 4Z','#78a272','#645165',.95);
+    b.path('M8 0Q11 -5 16 -3Q14 1 8 0M-11 1Q-13 -6 -17 -5Q-18 0 -11 1','#b8cf83','#636b54',.68);
+    if(bud>.7){b.oval(11,3,2,1.68,'#ffda85');b.oval(15,1,1.25,1.13,'#ffefae');}
+    c.restore();
+   }
+   flower(c,x-4,y,bud>.27,!quiet&&bud>0&&age<.85,.75+.095*bud);
+  }
  }
 }
 function flare(c,s,e,quiet){
