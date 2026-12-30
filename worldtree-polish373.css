@@ -118,14 +118,29 @@ dialog::backdrop {background:radial-gradient(ellipse at 50% 42%,#32223688,#21192
 
 /* Field and receipt cards retain their original collision measurements. */
 #speech:not(.battleVoice) {
- --bubble:#fff5de;
- --outline:#79535a;
+ --bubble:#fff8e5;
+ --outline:#774752;
+ border-width:1.5px;
  color:#563f43;
- box-shadow:inset 0 0 0 2px #ffe5b95c,0 3px #52374d48;
+ box-shadow:inset 0 0 0 2px #ffe5b9b3,0 2px #52374d48;
  overflow-wrap:anywhere;
  text-wrap:pretty;
 }
-#speech:not(.battleVoice) .speechName {display:inline-flex;padding:1px 9px;margin-bottom:5px}
+#speech:not(.battleVoice) .speechName {
+ display:inline-flex;gap:4px;align-items:center;
+ background:#4b7064;color:#fff0c6;
+ margin:0 6px 2px 0;padding:1px 8px;
+ font-size:.92em;line-height:1.25;white-space:nowrap;
+ border-radius:9px 4px 9px 4px;vertical-align:.06em;
+}
+#speech:not(.battleVoice) [data-voice]{color:#fff8da}
+#speech:not(.battleVoice) .speechName:has([data-speaker][hidden]){display:none}
+#speech:not(.battleVoice) [data-portrait]:not([hidden]){
+ background:linear-gradient(#cadebc,#fff0ce);
+ box-shadow:0 0 0 1px #89564d60,0 1.5px #bd8b7380;
+}
+#speech.battleVoice [data-portrait]:not([hidden]){box-shadow:0 0 0 1px #ffdc9d94}
+
 #fieldNotice,#fieldNotice[data-kind=treasure],#inspect {
  color:#5d4241;
  border-color:#835955;
@@ -134,11 +149,31 @@ dialog::backdrop {background:radial-gradient(ellipse at 50% 42%,#32223688,#21192
  box-shadow:inset 0 0 0 2px #f7cb8052,0 2px #45254055;
 }
 #fieldNotice[data-kind=treasure] {
- border-color:#74444e;
- background:linear-gradient(125deg,#ffe0a8,#fff5da 34%);
- box-shadow:inset 0 0 0 2px #fff6da,inset 0 0 0 3px #d6a169,0 3px #45254055;
+ border:1px solid #724152;
+ background:linear-gradient(120deg,#ffe6b1,#fff6de 70%);
+ box-shadow:inset 0 0 0 1.5px #fff6da,inset 0 0 0 2.5px #dfae79,0 2px #45254055;
+ border-radius:6px 16px 6px 16px;
 }
 #fieldNotice strong {color:#395f52}
+#fieldNotice[data-location=true] {
+ color:#fff4d5;line-height:1.25;text-align:center;
+ background:linear-gradient(90deg,transparent,#3e273bd9 16%,#402a3eef 50%,#3e273bd9 84%,transparent);
+ border:0;border-radius:0;box-shadow:none;
+ padding:8px 32px;text-shadow:0 1px 1px #412337;
+}
+#fieldNotice[data-location=true] p{font-size:17px;letter-spacing:.025em}
+#fieldNotice[data-location=true]::before,#fieldNotice[data-location=true]::after{
+ position:absolute;content:"";top:50%;left:16px;
+ transform:translateY(-50%) rotate(45deg);
+ border:1px solid #ffe09e;background:#d98b59;
+ height:6px;width:6px;box-shadow:0 0 0 1px #674041;
+}
+#fieldNotice[data-location=true]::after{left:auto;right:16px}
+@media (prefers-reduced-motion:no-preference) {
+ @keyframes pageIn{from{opacity:.38}to{opacity:1}}
+ #fieldNotice[data-location=true][data-fit=true] p{animation:pageIn 160ms ease-out}
+}
+
 #fieldNotice canvas,#book #chapterImage {
  background:radial-gradient(closest-side,#fffae0 63%,#eed2a2 94%,transparent);
 }

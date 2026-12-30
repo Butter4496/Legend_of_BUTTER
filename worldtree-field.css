@@ -1,20 +1,43 @@
 /* The heart and the wallet share a single strip. Preserve the meter and
    accessible health text separately from the gold count. */
 .condition {
- display:flex;align-items:center;gap:6px;height:32px;padding:0 7px;
- color:#634339;background:linear-gradient(#fff7df,#ffeac3);
- border:1px solid var(--binding);border-radius:12px;box-shadow:var(--rim);
+ display:flex;align-items:center;gap:7px;height:32px;position:relative;
+ padding:0 9px 0 0;color:#fff4cd;--lozenge:#51354ae8;
+}
+.condition::before,#journal::before {
+ content:"";position:absolute;z-index:-1;inset:3px 0 3px 10px;border-radius:22px;
+ background:linear-gradient(175deg,#8d595ada,transparent 65%),var(--lozenge);
+ border:1px solid #513340;
+ box-shadow:inset 0 0 0 1px #ffda96da,inset 0 -3px #40213a8c,0 2px 1px #39203d4d;
 }
 .hud .condition #hp {
- flex:1;min-width:0;width:auto;height:auto;padding:0;gap:5px;
- border:0;background:none;box-shadow:none;
+ display:flex;align-items:center;position:relative;flex:1;min-width:0;width:auto;height:auto;
+ padding:0;gap:0;border:0;background:none;box-shadow:none;
+}
+#heartIcon {
+ display:block;width:36px;height:36px;image-rendering:auto;
+ filter:drop-shadow(0 1.5px #4e274c80);
 }
 #fieldGold {
- display:flex;align-items:center;gap:2px;flex:none;padding-left:5px;
- border-left:1px solid #a37b635c;font:14px/1 pop,sans-serif;
+ display:flex;align-items:center;gap:2px;flex:none;color:#fff1bd;
+ text-shadow:0 1px #462d3d;font:15px/1 pop,sans-serif;
 }
-#coinIcon {width:18px;height:18px;image-rendering:auto;transform:translateY(-1px) scale(1.27)}
-#goldCount {min-width:1.25em;text-align:center}
+#coinIcon {width:20px;height:20px;image-rendering:auto;transform:translateY(-1px) scale(1.18)}
+#goldCount {min-width:1em;text-align:center}
+#journal {
+ --lozenge:#613b46ee;isolation:isolate;display:flex;align-items:center;justify-content:flex-end;
+ gap:1px;background:none;border:0;box-shadow:none;padding:0 10px 0 0;font-size:15px;
+ color:#ffefc6;letter-spacing:0;text-shadow:0 1px #42233c;
+}
+#journal::before {inset:3px 0 3px 12px}
+#journal .cover {height:35px;width:35px;filter:drop-shadow(0 1px #59334a75)}
+#journal > * {pointer-events:none}
+#journal:active::before {background:#78404a}
+@media(any-pointer:coarse) {
+ #journal .cover {height:41px;width:41px}
+ #journal::before {inset:7px 0 7px 13px}
+}
+#wornIcon,#lampIcon {display:none}
 .hud #previousIcon {width:26px;height:26px;image-rendering:auto}
 .hud #previousGear span {
  display:grid;place-items:center;width:16px;height:16px;border-radius:50%;
@@ -42,18 +65,33 @@
  main .hud #lanternToggle,main[data-arena=true] .hud #lanternToggle {
   grid-column:3;grid-row:2;font-size:13px;
  }
- .hud #lanternToggle::after {
-  content:"";display:block;width:21px;height:10px;margin:3px auto 0;border-radius:8px;
-  background:radial-gradient(circle at 5px 50%,#fff5db 3px,transparent 4px),#8b7075;
+ .hud #swap {
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  padding:0 4px 0 1px;border:1px solid #704853;border-radius:22px 12px 12px 22px;
+  background:linear-gradient(170deg,#ffefc6,#f4cd9e);font-size:13px;
+  box-shadow:inset 0 0 0 1.5px #fff6d7,inset 0 -4px #c3796345,0 2px #4928444d;
  }
- .hud #lanternToggle[aria-pressed=true]::after {
-  background:radial-gradient(circle at 16px 50%,#fff5db 3px,transparent 4px),#6b5241;
+ #swap #wornIcon {
+  display:block;width:34px;height:34px;flex:none;padding:2px;pointer-events:none;
+  background:linear-gradient(#fff6df,#ffe8b8);border-radius:50%;box-shadow:0 0 0 1px #c78369;
  }
-
+ #swap span {white-space:nowrap;pointer-events:none;letter-spacing:-.03em}
+ .hud #lanternToggle {
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  gap:1px;padding:0;border-radius:15px;
+ }
+ .hud #lanternToggle #lampIcon {display:block;width:25px;height:25px;pointer-events:none}
+ .hud #lanternToggle[aria-pressed=false] {background:linear-gradient(#e7d5c9,#d6b6aa)}
+ .hud #lanternToggle[aria-pressed=false] #lampIcon {opacity:.72}
  /* Keep every hit box in place, including the open space for swipes. */
  main .touch .pad {
-  border-radius:50%;background:radial-gradient(closest-side,#3c283f36,#39243967 93%,transparent 95%);
-  box-shadow:inset 0 0 0 1px #41263673,inset 0 0 0 4px #ffefcda8,0 1px 2px #3f263657;
+  border-radius:50%;
+  background:radial-gradient(closest-side,#3c283f36 29%,#42284069 85%,#45264233 86%,#44243e63 97%,transparent 98%);
+  box-shadow:inset 0 0 0 1px #41263685,inset 0 0 0 2px #ffefcda6,0 1px 2px #3f263633;
+ }
+ main .touch .pad::before {
+  content:"";position:absolute;inset:14%;border-radius:50%;
+  border:1px solid #ffefcd61;pointer-events:none;
  }
  main .touch .pad button[data-face] {
   --turn:0deg;
@@ -64,14 +102,25 @@
  main .touch .pad button[data-face=right] {--turn:90deg}
  main .touch .pad button[data-face=down] {--turn:180deg}
  .touch .pad button::before {
-  content:"";position:absolute;left:14px;top:14px;width:15px;height:15px;border:solid currentColor;border-width:5px 5px 0 0;
-  border-radius:3px;transform:rotate(var(--turn)) translateY(3px) rotate(-45deg);
-  filter:drop-shadow(0 1.5px 0 #45273da6);
+  content:"";position:absolute;left:50%;top:50%;width:24px;height:15px;
+  background:currentColor;
+  clip-path:polygon(0 83%,40% 6%,50% 0,60% 6%,100% 83%,96% 100%,50% 76%,4% 100%);
+  transform:translate(-50%,-50%) rotate(var(--turn)) translateY(-1px);
+ }
+ .touch .pad button::after {
+  content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;
+  background:currentColor;border-radius:1px;opacity:.85;
+  transform:translate(-50%,-50%) rotate(var(--turn)) translateY(11px) rotate(45deg);
  }
  main .touch .pad::after {
+  --petal:radial-gradient(circle,#fff8dd 0 4.1px,#ac63486e 4.5px 5px,transparent 5.6px);
+  --bloom:radial-gradient(circle,#ffa746 0 3px,#ab5b4fb8 3.5px 4px,transparent 4.5px),
+   var(--petal) 0 -6px,var(--petal) 6px -1px,var(--petal) 4px 5px,
+   var(--petal) -4px 5px,var(--petal) -6px -1px;
   left:49px;top:49px;width:40px;height:40px;border:3px solid #5b394454;
-  background:linear-gradient(#fff9e7e0,#ffe2a8d6);background-clip:padding-box;
-  box-shadow:0 2px 1px #3d253938;
+  background:var(--bloom),linear-gradient(#fff9e7ed,#fac789df);
+  background-clip:padding-box;background-repeat:no-repeat;
+  box-shadow:inset 0 0 0 2px #fff6d1bd,inset 0 -5px #c3816436,0 2px 1px #3d253938;
  }
  main .touch .pad[data-direction=up] [data-face=up],
  main .touch .pad[data-direction=down] [data-face=down],
@@ -83,13 +132,36 @@
   display:flex;flex-direction:column;justify-content:center;align-items:center;
   gap:0;padding:0;line-height:1;
  }
+ /* The dome stays behind held, cooldown, ready and stance marks. */
+ .touch .thumb button {
+  --cap:#fff2d6;--base:#e8b98e;--keyline:#855454;
+  background:radial-gradient(ellipse at 50% 22%,var(--cap) 8%,var(--base) 86%);
+  border-color:var(--keyline);
+  box-shadow:inset 0 0 0 1.5px #fff9ddf2,inset 0 -4px #8e47313b,0 2px #4b284864;
+ }
+ .touch #thumbAttack {
+  --cap:#ffe9b5;--base:#f39764;--keyline:#814040;color:#632f36;
+  background:radial-gradient(ellipse at 50% 24%,var(--cap) 8%,var(--base) 86%);
+  box-shadow:inset 0 0 0 2px #fff2be,inset 0 0 0 3px #d87149,inset 0 -7px #b451434d,0 3px #4b264564;
+ }
+ .touch #thumbRanged {
+  --base:#dec598;--keyline:#715050;
+  background:radial-gradient(ellipse at 50% 23%,var(--cap),var(--base) 85%);
+ }
+ .touch #thumbDash {
+  --cap:#e8f7d7;--base:#84cdb0;--keyline:#456059;
+  background:radial-gradient(ellipse at 50% 24%,var(--cap),var(--base) 90%);
+ }
+ .touch #thumbDodge {--cap:#f1fcff;--base:#99c8eb;--keyline:#545172}
+ .touch #thumbUse {--cap:#fff4ed;--base:#e5b6d7}
  .thumb button > * {pointer-events:none}
+ .touch .thumb button :is(span,small) {text-shadow:0 1px #fff5d3b8}
  .touch .thumb button canvas {width:24px;height:24px;image-rendering:auto}
- .touch #thumbWeaponIcon {width:39px;height:39px}
+ .touch #thumbWeaponIcon {width:42px;height:42px;margin-top:-3px}
  .touch #thumbDashIcon {width:31px;height:31px}
- .touch .thumb #thumbDodgeIcon {width:26px;height:26px;margin-top:-2px}
+ .touch .thumb #thumbDodgeIcon {width:27px;height:27px;margin-top:-2px}
  .touch .thumb #thumbToolIcon {width:26px;height:26px}
- .touch .thumb button span {font:12px/1 pop,sans-serif}
+ .touch .thumb button span {font:12.5px/1 pop,sans-serif}
  .touch .thumb #thumbAttack span,.touch #thumbAttackHint {font:15px/1 pop,sans-serif}
  .touch .thumb #thumbDash span,.touch #thumbStoneCount {font:14px/1 pop,sans-serif}
  .touch .thumb small {margin:0}
@@ -112,8 +184,17 @@
  main[data-arena=true] .hud:has(#snack:not([hidden])) #fieldGold {display:none}
 }
 #inspect[data-direct=true] {background:#ffda99;box-shadow:inset 0 2px #9d603c42}
-#inspect {display:inline-flex;align-items:center;justify-content:center;gap:6px}
-#inspect kbd {flex:none}
+#inspect {
+ display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ border:1px solid #784b4f;border-radius:22px;background:linear-gradient(#fff9df,#ffdfa8);
+ box-shadow:inset 0 0 0 2px #fffae6, inset 0 -5px #f4b47888,0 2px 0 #44223c70;
+}
+#inspect kbd {
+ flex:none;background:#477065;border:1px solid #39534c;border-radius:12px;
+ color:#fff7d7;box-shadow:inset 0 1px #ffffff47,0 1px #fff7dc;
+ padding:3px 6px;
+}
+
 #inspect span {word-break:keep-all;text-wrap:balance;overflow-wrap:anywhere}
 @media(any-pointer:coarse) {
  #inspect {max-width:calc(100% - var(--left) - var(--right));white-space:normal}
@@ -122,7 +203,7 @@
  #inspect {max-width:calc(100% - var(--left) - var(--right) - 316px);font-size:15px;padding:6px 10px}
 }
 
-/* When the two thumb areas nearly meet, stack the prompt under START.
+/* When the two thumb areas nearly meet, stack the prompt under the book.
    Keep the action itself legible even in a split-screen browser. */
 @media(any-pointer:coarse) and (max-height:480px) and (min-aspect-ratio:1/1) and (max-width:489px) {
  #inspect {
@@ -745,7 +826,7 @@ main:has(#linkDrill:not([hidden])[data-evade=now]) :is(#thumbDodge,#dodge) {
    & .hud .condition{grid-column:1/3;height:100%;width:98px;padding:0 4px}
    & #fieldGold{display:none}
    & .hud #swap{width:46px;height:46px;grid-column:1;font-size:0}
-   & .hud #swap::after{content:'보물';font-size:13px}
+   & .hud #swap::after{content:none}
    & .hud #lanternToggle{grid-column:2;width:46px;height:46px}
    & #snack{grid-column:3;width:44px;height:44px;grid-row:2}
    & .hud:has(#snack:not([hidden])){grid-template-columns:repeat(3,44px);column-gap:3px;width:138px}
@@ -833,21 +914,39 @@ main:has(#linkDrill:not([hidden])[data-evade=now]) :is(#thumbDodge,#dodge) {
 #inspect[data-ring=lit] kbd{background:#80502f;color:#fff7cd}
 #thumbUse[data-ring=lit]{background:#ffefad;box-shadow:inset 0 0 0 3px #f7c569,0 2px #4a314556}
 
-/* Keep the wallet, health and their current values separate. The existing
-   meter supplies the number, including on hurt, healing and slot changes. */
+/* The number sits inside the heart. Keep the loss trace under the same
+   segmentation, and the reserve flask visible independently of the count. */
 .hud .condition #hp::before {
- content:attr(aria-valuenow);order:1;flex:none;min-width:1.25em;
- text-align:center;font:14px/1 pop,sans-serif;color:#843944;
+ content:attr(aria-valuenow);position:absolute;z-index:1;left:0;width:36px;top:50%;
+ transform:translateY(-52%);text-align:center;font:15px/1 pop,sans-serif;
+ color:#fff9e6;text-shadow:0 1px 1px #972e49,-1px 0 #a1314b,1px 0 #a1314b,0 -1px #a1314b;
 }
-.hud .condition #hp .meter {order:2}
-.hud .condition #hp {gap:3px}
-.hud .condition:has(#hp:is([aria-valuenow="1"],[aria-valuenow="2"])) {
- background:linear-gradient(#fff0d7,#ffd8bd);border-color:#a63646;
- box-shadow:inset 0 0 0 2px #ef806c,0 2px 0 #48283b66;
+.hud .condition #hp.hasFlask>span {display:block}
+.hud .condition #flaskStatus {order:2;width:16px;height:22px;flex:none;margin-left:3px}
+.hud .condition #hp .meter {
+ flex:1 1 90px;height:13px;min-width:24px;
+ background:#41263b;border:1px solid #4b2a3b;border-radius:7px;
+ box-shadow:0 1px #f6cf9bbb,0 -1px 0 #cc986a,inset 0 2px #311d3466;
 }
-.hud .condition #hp:is([aria-valuenow="1"],[aria-valuenow="2"])::before {color:#a02333}
-.hud #hp .meter {background-color:#573746;border-color:#713243}
-.hud #hp #hpFill {background:linear-gradient(#ffc0a0,#fb7764 35%,#e84b57 95%)}
+.hud .condition #hp .meter::after {
+ background:repeating-linear-gradient(to right,transparent 0 calc(var(--heart-step,20%) - 1px),#52273996 calc(var(--heart-step,20%) - 1px) var(--heart-step,20%));
+}
+.hud #hp #hpFill {
+ background:linear-gradient(#ffb196,#ff8174 29%,#fa5a64 60%,#d93859 98%);
+ box-shadow:inset 0 1.5px #ffe3af94;
+}
+.hud .condition:has(#hp:is([aria-valuenow="1"],[aria-valuenow="2"]))::before {
+ background:#80243f;box-shadow:inset 0 0 0 1px #ff9165,0 0 0 1.5px #ffdaa2,0 2px 0 #48283b66;
+}
+@media (any-pointer:coarse) and (max-width:469px) and (max-height:376px),
+       (any-pointer:coarse) and (max-width:489px) and (max-height:318px) {
+ main:not([data-arena=true]):has(#speech:not([hidden],.battleVoice),#fieldNotice[data-kind=treasure]:not([hidden])) {
+  & .condition::before{inset:0 0 0 5px}
+  & .condition #heartIcon{width:23px!important;height:23px!important}
+  & .condition #hp::before{width:23px;font-size:12px}
+  & .condition #hp .meter{height:9px}
+ }
+}
 
 /* Compact landscape fights. Keep all five action buttons full size and
    all four movement targets at least 44px, including in the book trials. */
@@ -862,19 +961,22 @@ main:has(#linkDrill:not([hidden])[data-evade=now]) :is(#thumbDodge,#dodge) {
  }
  main[data-arena=true] .hud .condition {padding-inline:5px;gap:4px}
  main[data-arena=true] .hud :is(#snack,#lanternToggle) {width:44px}
- main[data-arena=true] .hud button#swap {width:92px}
+ main[data-arena=true] .hud button#swap {width:92px;font-size:12px}
+ main[data-arena=true] .hud #wornIcon {width:30px;height:30px}
 }
 
-/* Compact, non-interactive comparison below START. Keep both choices and
-   their shop prices together, even when the card wraps on a narrow field. */
-#fieldNotice[data-kind=charms] {padding:7px 10px;font-size:14px;line-height:1.3}
-#fieldNotice[data-kind=charms] strong {font-size:14px}
-#fieldNotice[data-kind=charms] p {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#fieldNotice [data-first-gold]:not([hidden]) {display:grid;grid-template-columns:22px auto 1fr;align-items:center;gap:2px 5px;word-break:keep-all}
-#fieldNotice [data-first-gold] canvas {display:block;width:22px;height:22px}
-#fieldNotice [data-first-gold] b {color:#975833;font-weight:400;white-space:nowrap}
-@media (max-width:600px) {
- #fieldNotice[data-kind=charms] {font-size:13px;padding:5px 7px}
- #fieldNotice [data-first-gold]:not([hidden]) {grid-template-columns:18px auto 1fr;column-gap:3px}
- #fieldNotice [data-first-gold] canvas {width:18px;height:18px}
+/* The pouch catches the eye once. Prices and choices live in the open book. */
+#fieldNotice[data-kind=charms] {
+ padding:5px 9px;border-radius:9px 2px 9px 9px;background:#ffefbd;
+ border:1px solid #75424b;color:#693d40;box-shadow:inset 0 1px #fffce5,0 2px #3f2b4644;
 }
+#fieldNotice[data-kind=charms] strong {font-size:13px;margin:0;color:#7d4135}
+#fieldNotice[data-kind=charms] p {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#notes [data-first-gold] {display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px;width:100%}
+#notes [data-first-gold] button {
+ display:flex;flex:auto;align-items:center;gap:6px;text-align:left;padding:4px 8px;min-height:44px;
+ font:14px/1.25 pop,sans-serif;word-break:keep-all;
+ color:#5c4247;background:#fff4d8;border:1px solid #d8ae7d;border-radius:10px;
+}
+#notes [data-first-gold] canvas {width:27px;height:27px;flex:none}
+#notes [data-first-gold] b {color:#975833;font-weight:400;white-space:nowrap}

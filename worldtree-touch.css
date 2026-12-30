@@ -20,7 +20,8 @@
   border-color:#905631;box-shadow:inset 0 0 0 3px #ffd786;
  }
  main .touch .pad[data-active=true]::after {
-  background:linear-gradient(#fff3d3,#ffcc86) padding-box;
+  background:var(--bloom),linear-gradient(#ffefb5,#ffa059);
+  background-clip:padding-box;background-repeat:no-repeat;
   box-shadow:inset 0 2px 1px #a1614033,0 0 0 1px #fff2c9ba;
  }
  /* Fill only the 4px gutters of the equipment tray. */
@@ -91,7 +92,7 @@
   & .hud .condition {grid-column:1/3;height:24px;width:96px;padding:0 4px;gap:2px}
   & .hud #fieldGold {display:none}
   & .hud #swap {width:46px;height:46px;grid-column:1;font-size:0}
-  & .hud #swap::after {content:'보물';font-size:13px}
+  & .hud #swap::after {content:none}
   & .hud #lanternToggle {grid-column:2;width:46px;height:46px}
   & .hud:has(#snack:not([hidden])) {grid-template-columns:repeat(3,46px);width:146px}
   & .hud #snack {grid-column:3;grid-row:2;width:46px;height:46px}

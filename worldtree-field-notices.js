@@ -1,5 +1,4 @@
-import {charm,firstGoldPreview} from './worldtree-charms.js?v=bag390';
-import {drawCharm} from './worldtree-charm-art.js?v=bag390';
+import {firstPins,firstGoldPreview} from './worldtree-charms.js?v=bag390';
 import {SECRET_RETURNS} from './worldtree-secret-fields.js?v=secrets313';
 import {REFINEMENTS,refined} from './worldtree-treasure-growth.js?v=weave339';
 import {inlineHomecoming,speechLine} from './worldtree-speech.js?v=shed342';
@@ -135,8 +134,6 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
  // A very short touch window only has a two-line strip above the handoff.
  const splitTouch=typeof matchMedia==='function'?matchMedia('(any-pointer:coarse) and (max-width:469px) and (max-height:400px), (any-pointer:coarse) and (max-width:549px) and (max-height:318px)'):null;
  const pickups=field&&element.querySelector('[data-pickups]');
- const comparison=field&&element.querySelector('[data-first-gold]');
- const rows=[['bell','전리품 자동 줍기'],['knot','새총 뒤 근접 +1']].map(([id,brief])=>({...charm(id),brief}));
  let preview,controlsKey,painted=false;
  let state,record,gift,seenGift,last='',pictureId,dirty=true,resetWidth=true,layout,previous=null,retry=0,activeGift=false,rebound=null,lastReturn=-Infinity;
  if(field){
@@ -158,7 +155,7 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
   if(!record||record.text!==text||record.notice!==s.notice){
    const bank=s.events.findLast(e=>e.type==='bankBlocked'&&e.notice===s.notice);
    record={text,notice:s.notice,scene:s.scene,trialStep:trial&&text===trial.text[1]?trial.id:null,bank:bank?.at};previous=null;dirty=true;retry=0;
-   if(fieldNotice(text,s)?.kind==='reading')record.actions=new Set(s.events.filter(e=>readingActions.has(e.type)));
+   if(fieldNotice(text,s)?.kind==='reading'||text===SCENES[s.scene]?.name)record.actions=new Set(s.events.filter(e=>readingActions.has(e.type)));
   }
   // Reading stays available while walking or paused. Once Butter actually
   // commits to combat, retire this reading; rejected/queued taps do not count.
@@ -174,8 +171,8 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
   if(event&&event!==seenGift){seenGift=event;gift={id:event.id,at:event.t,scene:s.scene,notice:s.notice,read:0,last:null};}
   if(gift&&(gift.scene!==s.scene||gift.notice!==s.notice||s.equipped!==gift.id||s.clock-gift.at>=(gift.read<1.4?7:4.2)))gift=null;
   let note=record.scene===s.scene&&!record.outdated?fieldNotice(text,s):null;
-  if(note?.kind==='observation'&&text===SCENES[s.scene]?.name&&compactFeedback?.matches)
-   note={...note,body:text.split(' · ').at(-1),location:true};
+  if(note?.kind==='observation'&&text===SCENES[s.scene]?.name)
+   note={...note,body:compactFeedback?.matches?text.split(' · ').at(-1):text,location:true};
   if(note?.kind==='observation'){
    const body=(splitTouch?.matches&&smallResults.get(note.body))||
     (compactFeedback?.matches&&compactResults.get(note.body));
@@ -191,7 +188,7 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
    const key=primary?'Z':(gift.id==='bow'&&quickBowHint())||'X';
    const handoff=gift.id==='staff'&&splitTouch?.matches;
    note={kind:'treasure',icon:gift.id,title:(handoff||compactFeedback?.matches?item.short:item.name)+' 획득',
-    key,body:handoff?'휘두르기':hint.action,detail:hint.detail};
+    key,body:gift.id==='staff'?'휘두르기':hint.action,detail:hint.detail};
    activeGift=true;
   }
   const upgrade=s.events.findLast(e=>e.type==='treasureUpgrade'&&s.clock-e.t<5);
@@ -214,8 +211,8 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
    '피격으로 내려찍기가 끊겼다.':rebound.reason==='occupied'?
    '착지할 자리가 막혀 원래 둑으로 돌아왔다.':rebound.reason==='interrupted'?
    '내려찍기가 끊겨 원래 둑으로 돌아왔다.':'원래 둑으로 돌아왔다.'};
-  if(preview(!!note||!!text.trim(),paused))note={kind:'charms',title:'START · 가방 장식',
-   body:rows.map(r=>r.name+' '+r.price+'골드 · '+r.brief).join('\n')};
+  if(preview(!!note||!!text.trim(),paused))note={kind:'charms',title:'수첩 · 가방 장식',
+   body:firstPins.map(r=>r.name+' '+r.price+'골드 · '+r.brief).join('\n')};
   const hide=!note||!!paused;
   if(element.hidden!==hide)element.hidden=hide;
   if(!note)return;
@@ -232,15 +229,6 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
    last=signature;dirty=true;previous=null;element.dataset.kind=note.kind;element.dataset.location=String(!!note.location);element.dataset.pane=String(!!note.pane);element.dataset.icon=note.icon??'';
    title.textContent=note.title??'';title.hidden=!note.title;body.textContent=note.body;
    key.textContent=note.key??'';key.hidden=!note.key;detail.textContent=note.detail??'';detail.hidden=!note.detail;
-   if(comparison){
-    comparison.hidden=note.kind!=='charms';
-    if(!comparison.hidden&&!comparison.childElementCount)for(const r of rows){
-     const c=document.createElement('canvas');c.width=c.height=60;drawCharm(c,r.id);
-     const tag=document.createElement('b'),brief=document.createElement('span');
-     tag.textContent=r.price+'골드';brief.textContent=r.name+' · '+r.brief;
-     comparison.append(c,tag,brief);
-    }
-   }
    if(pickups){
     pickups.hidden=!note.pickups;
     element.dataset.pickup=String(!!note.pickups);
@@ -273,17 +261,26 @@ export function fieldNotices(element,drawIcon,field,blockers=[],safeArea=field,q
    const water=!touch&&s.scene==='rootCellar'&&area.width>area.height*1.5&&area.height<=480;
    const maximum=Math.max(80,Math.min(touch?400:460,bounds.w)),ideal=Math.max(80,Math.min(touch?400:water?340:460,right-left));
    const bottom=touch&&!short?pr.y-12:area.height-(short?16:68);
-   const hud=pickups&&!pickups.hidden&&blockers.find(el=>el.classList.contains('hud'));
+   const treasure=element.dataset.kind==='treasure';
+   const hud=(treasure||pickups&&!pickups.hidden)&&blockers.find(el=>el.classList.contains('hud'));
    const hp=hud&&rect(hud);
    const anchor=hp?.h?{x:hp.x+Math.min(78,hp.w/2),y:hp.y+hp.h+40}:{x:(left+right)/2,y:bottom};
+   // Give the current interaction its normal spot at the bottom. The new
+   // tool sits beside the equipment row, where it can be found again.
+   if(treasure&&hp?.h){
+    anchor.x=hp.x+Math.min(124,(area.width-80)/3);
+    anchor.y=hp.y+hp.h+92;
+   }
    if(element.dataset.kind==='charms'){
-    anchor.x=area.width*.58;anchor.y=bounds.y+85;
+    const book=blockers.find(el=>el.id==='journal');
+    const edge=book&&rect(book);
+    if(edge){anchor.x=edge.x+edge.w-51;anchor.y=edge.y+edge.h+42;}
    }
    if(element.dataset.location==='true')anchor.y=bounds.y+44;
    // Leave room for both ends of the short return pan after the
    // upper window lights, so the caption needn't hop over Butter.
    if(element.dataset.pane==='true'&&s.scene==='sunPorch')anchor.y=area.height*.44;
-   layout={maximum,ideal:element.dataset.kind==='charms'?Math.min(maximum,Math.max(ideal,244)):ideal,bounds,controls,anchor,sizes:new Map()};
+   layout={maximum,ideal,bounds,controls,anchor,sizes:new Map()};
    if(resetWidth){previous=null;resetWidth=false;}dirty=false;
   }
   const zones=noticeZones(s,view).map(r=>r.ring?{...r,cx:r.cx*view.tile+view.offsetX,cy:r.cy*view.tile+view.offsetY,radius:r.radius*view.tile,thickness:r.thickness*view.tile}:{x:r.x*view.tile+view.offsetX,y:r.y*view.tile+view.offsetY,w:r.w*view.tile,h:r.h*view.tile,gap:r.gap??8});

@@ -1,4 +1,4 @@
-import {CHARMS,charm,wearCharm} from './worldtree-charms.js?v=bag390';
+import {CHARMS,charm,wearCharm,firstPins} from './worldtree-charms.js?v=bag390';
 import {drawCharm} from './worldtree-charm-art.js?v=bag390';
 
 // A page opened from the paused book. Choosing a picture always just
@@ -24,6 +24,16 @@ export function charmShop(state,changed){
  function page(){
   const s=state(),pins=s.charms;
   launch.hidden=!pins||!s.owned.includes('staff');
+  const guide=$('notes').querySelector('[data-first-gold]');
+  guide.hidden=launch.hidden||!s.purse.gold||!!pins.owned.size;
+  if(!guide.hidden&&!guide.childElementCount)for(const p of firstPins){
+   const c=document.createElement('canvas');c.width=c.height=60;c.setAttribute('aria-hidden','true');drawCharm(c,p.id);
+   const tag=document.createElement('b'),brief=document.createElement('span'),choice=document.createElement('button');
+   tag.textContent=p.price+'골드';brief.textContent=p.name+' · '+p.brief;
+   choice.type='button';choice.setAttribute('aria-haspopup','dialog');
+   choice.append(c,tag,brief);choice.onclick=()=>openShop(CHARMS.findIndex(c=>c.id===p.id));
+   guide.append(choice);
+  }
   if(launch.hidden)return;
   drawCharm(launch.querySelector('canvas'),pins.worn);
   launch.querySelector('span').textContent=pins.worn?charm(pins.worn).name:pins.owned.size?'보유 '+pins.owned.size+'개':'1골드부터';
@@ -61,12 +71,13 @@ export function charmShop(state,changed){
   else choose(false);
  };
  remove.onclick=()=>choose(true);
- launch.onclick=()=>{
+ launch.onclick=()=>openShop();
+ function openShop(selected){
   const pins=state().charms;
   if(launch.hidden||!pins||bag.open)return;
-  preview(Math.max(0,CHARMS.findIndex(c=>c.id===pins.worn)));
+  preview(selected??Math.max(0,CHARMS.findIndex(c=>c.id===pins.worn)));
   bag.showModal();bag.scrollTop=0;cards[index].focus({preventScroll:true});
- };
+ }
  back.onclick=()=>bag.close();
  bag.onclose=()=>{quote=null;};
  function move(f){

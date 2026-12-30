@@ -25,6 +25,9 @@ export function packCharms(s){
  if(!bag?.owned.size)return {};
  return {charms:{owned:[...bag.owned],worn:bag.worn,...(bag.sweets?{sweets:bag.sweets}:{})}};
 }
+// The pocket guide and its spoken cue quote the same live catalogue.
+export const firstPins=[['bell','전리품 자동 줍기'],['knot','새총 뒤 근접 +1']].map(([id,brief])=>({...charm(id),brief}));
+
 // The caller must explicitly confirm the quoted price. A repeated purchase
 // or an old button from another save cannot charge a second time.
 export function wearCharm(s,id,price=0){
@@ -68,7 +71,7 @@ export function rewardCounter(s){
 }
 
 // Receipts, combat and dialogue own the field. The first quiet stretch
-// after an empty purse fills can show a comparison once, on game time.
+// after an empty purse fills can point to the book once, on game time.
 // A loaded purse has no new pickup, even if the player spent the money.
 export function firstGoldPreview(s){
  const p=s.purse;

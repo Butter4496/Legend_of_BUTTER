@@ -75,7 +75,7 @@ if(fingerSwap){
  // One physical target, wholly inside the right-hand pointer capture.
  exchange.dataset.command='previous';swapCaption.textContent='교체';
  document.querySelector('.thumb').prepend(exchange);
- $('swap').textContent='보물 선택';
+ $('swap').querySelector('span').textContent='보물 선택';
 }
 secondaryButtons(document.body,'.touch button',[$('linkDrill'),$('quickGear'),$('journal')]);
 const maps=mapBook($('atlas'),atlas,regionStamp);
@@ -251,7 +251,7 @@ let trial=linkTrial(requestedTrial)||puzzleId(requestedTrial)||relicTrialId(requ
 let s=trial?trialRun(trial):campaign;
 const arena=arenaReady();
 const waitingAtGate=()=>!trial&&arena.waiting(s);
-let shownPrimary;
+let shownPrimary,shownRelic;
 let selectedItem,hintDepth=0,hpShown=-1,maxShown=-1,lastWound=null,flaskShown,chargeShown=-1,lastRecovery=null,lastCrownRest=null;
 const art=createArtLibrary(new URLSearchParams(location.search).get('butter')??'G'),fieldStage=cv.parentElement,arrival=$('arrival');
 // The optional range overlay belongs to this device, never to a save slot.
@@ -543,7 +543,10 @@ function refresh(frame=1/60){
  }
  const lamp=$('lanternToggle'),noStaff=!has(s,'staff');
  reflect(lamp,'hidden',!s.dungeons||noStaff);
- if(lamp.getAttribute('aria-pressed')!==String(s.lanternOn))lamp.setAttribute('aria-pressed',String(s.lanternOn));
+ if(lamp.getAttribute('aria-pressed')!==String(s.lanternOn)){
+  lamp.setAttribute('aria-pressed',String(s.lanternOn));
+  if(fingerSwap)toolIcon($('lampIcon'),art,s.lanternOn?'lampOn':'lampOff');
+ }
  const dash=quickBowState(s),slipped=dodgeSuccess(s);
  const dodgePhase=slipped?'counter':step.remaining>DODGE.cooldown-DODGE.window?'active':'';
  for(const id of ['dodge','thumbDodge']){
@@ -692,7 +695,13 @@ function refresh(frame=1/60){
   if(inspect.getAttribute('aria-label')!==key+' '+label)inspect.setAttribute('aria-label',key+' '+label);
  }
  for(const id of ['use','thumbUse'])reflect($(id),'hidden',!tool);
- reflect($('swap'),'hidden',s.owned.length<2);
+ const swap=$('swap');
+ reflect(swap,'hidden',s.owned.length<2);
+ if(!swap.hidden&&s.equipped&&s.equipped!==shownRelic&&art.treasures){
+  shownRelic=s.equipped;
+  if(fingerSwap)icon($('wornIcon'),art,shownRelic,true);
+  swap.setAttribute('aria-label','보물 바로 고르기 · '+relic(shownRelic).name+' 장착 중');
+ }
  // Some guardians temporarily own the X slot. Do not promise a swap
  // there or under a cutscene. The player's pinned pair stays intact.
  reflect(exchange,'hidden',!partner||!!s.watch||!!forcedRelicTool(s)||!!s.thread||noStaff);

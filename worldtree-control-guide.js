@@ -62,7 +62,7 @@ const actions=[
  ['교체 짝 고정','보물 고르기에서 짝 고정','Tab → Q → 숫자','Y → RB → 선택'],
  ['등불','등불 눌러 켜기 · 끄기','L','지팡이 장착 후 X'],
  ['간식','체력 옆 음식','H','LB'],
- ['수첩','START','M · Esc · Enter','START']
+ ['수첩','오른쪽 위 수첩','M · Esc · Enter','START']
 ];
 
 // Still samples use the field painters. They need no combat state, clock
