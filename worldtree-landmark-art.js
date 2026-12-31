@@ -105,7 +105,9 @@ function footprints(c,points,spacing,ink){
   for(;offset<len;offset+=spacing){
    const side=foot++%2?2.8:-2.8;
    c.save();c.translate(Math.round(x+dx*offset-dy*side),Math.round(y+dy*offset+dx*side));c.rotate(Math.atan2(dy,dx));
-   rect(c,-3,-1,2,3,ink);rect(c,0,-1,4,3,ink);rect(c,2,-2,2,1,ink);c.restore();
+   // A toe and a smaller heel, angled outwards on alternate steps.
+   c.rotate(side>0?.16:-.16);
+   oval(c,1.9,0,2.65,1.98,ink);oval(c,-2.65,0,1.09,1.51,ink);c.restore();
   }
   offset-=len;
  }
@@ -165,8 +167,8 @@ export function localBearings(c,s,quiet){
  }
  if(s.scene==='hub')cartRuts(c,s.returned);
  if(s.scene==='entry')controlLine(c,s,quiet);
- if(s.scene==='refuge')footprints(c,refugees,16,'#817969');
- if(s.scene==='ashmarket'&&!s.owned.includes('rope'))footprints(c,woodsmoke,19,'#a39682');
+ if(s.scene==='refuge')footprints(c,refugees,16,'#623f53ab');
+ if(s.scene==='ashmarket'&&!s.owned.includes('rope'))footprints(c,woodsmoke,19,'#695062a8');
  if(s.scene==='lake'&&!s.water.spring){ripples(c,7,4.12);ripples(c,18.85,9.62);}
  if(s.scene==='witch'&&!s.water.rubble)wedge(c,11,3.62);
  if(SLUICES[s.scene]){const rail=SLUICES[s.scene],at=rail.groove[s.water[s.scene]];if(s.water[s.scene]<rail.groove.length-1)wedge(c,at.x-.26,at.y+.3);}

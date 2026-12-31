@@ -1,6 +1,6 @@
 import {libraryArch} from './worldtree-library-arch.js?v=lantern406';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
-import {bed} from './worldtree-interior-details.js?v=bloom337';
+import {bed,letterTable,bookcase,wallHanging,wallCandle} from './worldtree-interior-details.js?v=bloom337';
 import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
 import {materialFill} from './worldtree-environment-tiles.js?v=petal334';
 import {environmentProp,environmentFurniture,environmentRegional} from './worldtree-environment-art.js?v=petal334';
@@ -27,7 +27,11 @@ export function craft(c,art,key,x,feet,scale=1){
   }
   c.restore();return;
  }
+ if(key==='bookbay')return bookcase(c,x,feet,scale);
+ if(key==='witchBanner')return wallHanging(c,x,feet,scale);
+ if(key==='sconce')return wallCandle(c,x,feet,scale);
  if(key==='campCot')return bed(c,x,feet,true);
+ if(key==='nightdesk')return letterTable(c,x,feet,scale);
  if(key==='bun'&&environmentProp(c,art,'bread',x,feet,scale))return;
  if(environmentProp(c,art,key,x,feet,scale)||environmentFurniture(c,art,key,x,feet,scale)||environmentRegional(c,art,key,x,feet,scale))return;
  const i=index.get(key),size=Math.round(CELL*scale);
@@ -232,10 +236,20 @@ function timber(c,clip,art){
  c.restore();
 }
 function runner(c,x,y,w,h,color,trim){
- rect(c,x+1,y+2,w,h,'#80635e');rect(c,x,y,w,h,'#745f66');rect(c,x+2,y+2,w-4,h-4,color);
- for(const dx of [4,w-6])rect(c,x+dx,y+3,2,h-6,trim);
- for(const dy of [4,h-5])rect(c,x+3,y+dy,w-6,1,trim);
- for(let m=8;m<w-5;m+=5){rect(c,x+m,y-1,2,3,trim);rect(c,x+m,y+h-1,2,3,trim);}
+ c.save();c.translate(x,y);
+ const b=brush(c);
+ b.box(1,2,w,h,5,'#61394748');
+ for(let a=5;a<w-2;a+=4)for(const v of [-2,h-2])b.box(a-1,v,2,a%3?4:5,1,'#e8ba93');
+ b.box(0,0,w,h,5,'#754b63','#644457',1.05);
+ b.box(2,2,w-4,h-4,3.8,color);
+ b.box(4.5,4.5,w-9,h-9,3,null,trim,1.25);
+ for(const edge of [1,-1]){
+  c.save();c.translate(w/2,edge>0?7:h-7);c.scale(1,edge);
+  b.path('M-10-3Q-2-3 0 2Q2-3 10-3M0 0V6',null,'#f3c495',1.1);
+  b.path('M-8 3Q-4 1-1 5Q-6 7-8 3 M1 5Q6 0 8 3Q5 6 1 5','#e7b292');
+  c.restore();
+ }
+ c.restore();
 }
 export function refugeHouse(c,map,art){
  const floor=(x,y)=>map.tiles[y]?.[x]==='.',clip=new Path2D();
@@ -257,9 +271,8 @@ export function refugeHouse(c,map,art){
   if(!floor(x,y+1)){rect(c,a,b+32,T,10,'#5f5158');rect(c,a,b+32,T,2,'#bc9b80');rect(c,a,b+36,T,2,'#82685f');}
  }
  timber(c,clip,art);
- runner(c,206,176,89,55,'#a58190','#c6a38f');runner(c,470,165,91,58,'#98808b','#c3a18b');
- runner(c,12*T-5,288,42,125,'#9a7988','#c5a18c');
- for(let y=305;y<405;y+=21)polygon(c,[[400,y-5],[405,y],[400,y+5],[395,y]],'#ad9094');
+ runner(c,206,176,89,55,'#945f79','#deb28e');runner(c,470,165,91,58,'#945f79','#deb28e');
+ runner(c,379,288,42,125,'#a56879','#e4b38a');
  for(const [piece,x,feet,scale] of [['bookbay',219,126,.86],['bookbay',266,126,.86],['witchBanner',316,121,1.05],['sconce',351,189,.9],['sconce',435,189,.9],['bookbay',493,125,.88],['witchBanner',553,119,1.05],['stove',176,179,.9]]){
   craft(c,art,piece,x,feet,scale);
  }

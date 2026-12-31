@@ -92,3 +92,91 @@ export function fragments(c,x,y,scale=1){
  }
  c.restore();
 }
+
+// Keep the lamp and the wood on the same footprint as the note is opened.
+// Only the paper flips. The unbroken seal can still be read at field scale.
+export function letterTable(c,x,feet,scale=1,opening=0){
+ c.save();c.translate(x,feet);c.scale(scale,scale);
+ const b=brush(c);
+ legs(b,19,14);
+ b.box(-21,-18,42,15,3.8,'#915148',ink,1.2);
+ b.box(-17,-12,34,7,1.8,'#c8764d',ink,.9);
+ b.oval(1,-9,2.5,1.4,'#ffe59a','#8d4841');
+ b.box(-23,-21,46,8,2.6,wood,ink,1.25);
+ b.box(-23,-25,46,8.8,3.8,rim,ink,1.05);
+ b.path('M-20-18H20 M-18-22H-6',null,'#ffe097',1.15);
+ c.save();c.translate(-14,-22);
+ b.oval(0,-6,11,13,'#ffca5940');
+ b.path('M-2-14Q-4-20 0-19Q4-19 2-14',null,ink,1.3);
+ b.box(-5.8,-14.5,11.6,14.5,4,'#ffa747',ink,1.24);
+ b.oval(-.8,-7,3.4,5,cream);
+ b.path('M-6-13Q-5-18 0-17Q6-17 6-13V-12H-6Z','#a45541',ink,1);
+ b.box(-6.2,-2.1,12.4,4,1.7,'#be6842',ink,1);
+ b.path('M-4-14L-1-15M-4-.7H1',null,'#ffdb79',1);
+ c.restore();
+ c.save();c.translate(6,-22);c.rotate(-.055);
+ const u=Math.max(0,Math.min(1,opening)),v=u*u*(3-2*u);
+ b.path('M-11-6L11-6L12 5L-12 5Z','#dfab78',ink,1.02);
+ b.path('M-11 4L0-2L11 4Z','#ffe6ad','#bb7154',.88);
+ const flap=3-16*v;
+ b.path('M-11-5.7L0 '+flap+'L11-5.7Z',cream,'#a95f4b',.96);
+ if(v<.46){
+  b.oval(0,flap-1,2.6,2.4,'#cf4760',ink,.88);b.oval(-.7,flap-2,.9,.6,cream);
+ }else{
+  c.save();c.scale(1,(v-.46)/.54);
+  b.path('M-10 3L-9-12Q0-14 9-12L10 2L2 4Q-4 2-10 3Z','#fff5cc','#8e5152',.95);
+  b.path('M-6-9H6M-6-6H4M-6-3H1',null,'#b37e58',1.02);
+  b.oval(6,-1,1.75,1.55,'#d75c69');c.restore();
+ }
+ c.restore();c.restore();
+}
+
+// The same fittings occur in the refuge, the archive and the underground
+// court. Match the carved frame of the desk without darkening the books.
+export function bookcase(c,x,y,k=1){
+ c.save();c.translate(x,y);c.scale(k,k);
+ const b=brush(c);
+ b.oval(0,.4,24,3,shadow);
+ b.box(-24,-42,48,43,3,'#925250',ink,1.3);
+ b.box(-20,-39,40,34,1,'#572f44',ink,1);
+ const spines=['#d35a58','#e6a355','#50938a','#985772','#cd7854','#598197'];
+ for(let row=0;row<2;row++){
+  const level=-24+row*17;
+  for(let j=0;j<6;j++){
+   const h=[12,9,13,11,10,13][(j+row*3)%6],u=j*6-18;
+   c.save();c.translate(u,level);
+   if((row?1:5)===j)c.rotate(row?.15:-.13);
+   b.box(0,-h,5.6,h,1.3,spines[(j+row*2)%6],'#532b45',.75);
+   b.box(.6,-h+1.3,4.4,1.3,.6,'#ffe5a5');
+   if((row+j)%3)b.box(.6,-3.5,4.4,1.1,.5,'#eabb79');
+   c.restore();
+  }
+  b.box(-21,level,42,3,1,'#d27d4b',ink,.82);
+ }
+ b.path('M-24-39L-25-42Q-24-45-18-45Q-12-52 0-46Q12-52 18-45Q25-45 25-42L24-39Z','#a95c47',ink,1.2);
+ b.path('M-22-42H-11Q-7-46-4-44M5-44Q9-46 12-42H22M-22-35V-7M22-34V-9',null,rim,1.3);
+ b.path('M-5-43L0-48L5-43L0-39Z','#ffcb73','#804041',1.1);
+ b.box(-25,-4,50,4,1.7,'#b76b4f',ink,1.16);c.restore();
+}
+export function wallHanging(c,x,y,k=1){
+ c.save();c.translate(x,y);c.scale(k,k);
+ const b=brush(c);
+ b.path('M-12-46H12L11-12L0-1L-11-12Z','#733e69','#4b304a',1.14);
+ b.path('M-8-44H8L7-14L0-7L-8-14Z','#a45177');
+ b.path('M-9-41V-14L0-5L9-14V-41',null,'#e3a568',1.24);
+ b.box(-16,-48,32,3,1.45,'#bb7751','#5e3848');
+ for(const a of [-15,15])b.oval(a,-46.5,2.6,2.6,'#ffca64',ink,.93);
+ b.path('M-8-26Q-1-28 0-37Q2-28 8-26Q2-24 0-16Q-2-24-8-26Z','#ffce70',ink,1);
+ b.path('M-3-26L0-31L3-26L0-22Z','#fff7cf');c.restore();
+}
+export function wallCandle(c,x,y,k=1){
+ c.save();c.translate(x,y);c.scale(k,k);const b=brush(c);
+ b.path('M0-1L-7-6L-8-20L0-27L8-20L7-6Z','#925054',ink,1.36);
+ b.path('M0-5L-4-10H4Z',rim);
+ b.oval(0,-23,13,14,'#ffb0382b');
+ b.box(-5,-21,10,9,3,'#e9a054','#6c3543',1.2);
+ b.box(-9,-15,18,4,1.9,'#f6be6b',ink,1.06);
+ b.path('M-1-17C-11-20-4-28 0-34Q0-29 4-27Q11-20 2-17Z','#ff9747','#c46040',1);
+ b.path('M-2-18Q-6-22 0-27Q5-22 2-18Z',cream);
+ c.restore();
+}

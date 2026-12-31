@@ -18,7 +18,63 @@ const T=32,TAU=2*Math.PI,px=p=>[(p.x+.5)*T,(p.y+.5)*T];
 const names='tree throne font socket fountain pane column table altar seat rose lyre glassCart leafWindow seedWindow crest'.split(' ');
 const rooms=new Set(['palaceGarden','throneHall','sunPorch','nave']);
 export const courtScene=id=>rooms.has(id);
+// The Queen stands on the lower step. Leave a plain field of velvet behind
+// her eyes, even with the crown on, and echo the crest above the town gate.
+function royalSeat(c,x,y,k){
+ c.save();c.translate(x,y);c.scale(k,k);
+ const b=brush(c),rim='#673e50',deep='#ac5845',gold='#ffc46c',lit='#fff1ac';
+ b.oval(0,0,33,5,'#54244138');
+ b.path('M-22-9L-24-51C-26-70-14-80 0-80C14-80 26-70 24-51L22-9Z','#bb6742',rim,1.5);
+ b.path('M-22-12L-22-54C-23-69-13-78 0-78C13-78 23-69 22-54L21-12Z',gold);
+ b.path('M-19-10L-19-55Q-20-72 0-75Q20-72 19-55L19-10Z','#9f3455',rim,1.18);
+ b.path('M-16-16L-16-55Q-16-69 0-71Q16-69 16-55L16-16Z','#d94858');
+ b.path('M-14-62L0-51L14-62M-16-44L0-56L16-44M-16-40L0-51L16-40',null,'#bc374b',.8);
+ b.path('M-12-63Q-7-69 5-68M-17-56Q-17-60-15-61',null,'#ff7a6d',1.25);
+ for(const [a,h] of [[0,-52],[-12,-42],[12,-42]]){
+  b.oval(a,h,1.7,1.8,'#a63449');b.oval(a,h-.6,1.1,1.05,lit);
+ }
+ b.box(-24,-16,48,12,4,'#c27046',rim,1.35);b.box(-24,-13,48,6,2.8,gold,deep);
+ b.box(-22,-22,44,11,4.5,'#ad3552',rim,1.15);
+ b.path('M-19-17Q-19-22-11-21H16Q21-21 19-17Q2-15-19-17Z','#ef6266');
+ for(const side of [-1,1]){
+  c.save();c.scale(side,1);
+  b.path('M20-32L25-39L28-33L27-6Q31 2 24 1H18Q16-3 20-7Z','#c97244',rim,1.32);
+  b.path('M21-27L25-26V-8Q21-7 21-10Z',gold);
+  b.box(17,-6,12,5,2.4,gold,deep,1);b.box(18,-5,7,1.5,.75,lit);
+  b.path('M14-30Q12-36 20-39Q23-45 27-40L31-35Q33-29 28-27L22-26Z',gold,rim,1.35);
+  b.path('M18-32Q23-36 23-39L27-35L24-30Z',lit);
+  b.path('M20-45Q21-57 20-62',null,lit,1.6);
+  b.path('M21-25L23-23L21-20L19-23Z','#5cafa2',rim);
+  c.restore();
+ }
+ b.path('M-10-74L-14-85L-6-81L0-89L6-81L14-85L10-74Q0-78-10-74Z',gold,rim,1.4);
+ b.path('M-10-84L-6-81L-1-87M6-80L11-83',null,lit,1.3);
+ b.path('M-4-81L0-86L4-81L0-77Z','#50aca5','#975552',.93);
+ b.path('M-10-75Q0-78 10-75',null,deep,1.8);
+ b.oval(-.9,-82,1,1.3,'#defbd9');c.restore();
+}
+function palaceRoses(c,x,y,k){
+ c.save();c.translate(x,y);c.scale(k,k);
+ const b=brush(c),edge='#754452';
+ b.oval(0,0,14,3,'#6a405139');
+ b.path('M-10-14L-8-2Q-7 1 0 1Q7 1 8-2L10-14Z','#cc804d',edge,1.13);
+ b.path('M-8-11L-6-2Q-4 0 3-1L6-11Z','#ffe3a0');
+ b.path('M-3-6L0-10L3-6L0-3Z','#bb6a49');
+ b.box(-12,-15,24,5,2.3,'#e8a557',edge,1.24);b.box(-10,-14,16,1.3,.65,'#fff2be');
+ b.path('M-9-13Q-18-13-16-22Q-14-25-10-24Q-11-32-1-28Q8-34 11-25Q19-21 15-16Q13-12 8-13Q3-10 0-15Q-6-10-9-13Z','#416d55','#474253',1.23);
+ b.path('M-13-20Q-10-19-11-15Q-14-16-13-20M-5-16Q-9-16-8-20Q-3-20-5-16M8-16Q8-21 13-21Q13-16 8-16M6-26Q8-33 13-30Q12-25 6-26','#9dcd67');
+ for(const [u,v,r]of [[-8,-21,.85],[7.7,-22,.92],[-1,-28,1]]){
+  c.save();c.translate(u,v);c.scale(r,r);
+  b.path('M-5 2Q-9-3-4-5Q0-10 4-5Q9-4 6 2Q4 8-2 6Q-6 6-5 2Z','#d84360','#803855',1.15);
+  b.path('M-3 4Q-8-1-3-4Q1-7 4-3Q6-1 3 1Q0 4-2 1Q-2-1 1-1M3 1Q4 4 2 5',null,'#ff9c8c',1.45);
+  b.oval(-2.2,-3,1.9,1.05,'#fff0c4',null,0,-.48);
+  c.restore();
+ }
+ c.restore();
+}
 export function courtPiece(c,art,key,x,y,scale=1){
+ if(key==='throne')return royalSeat(c,x,y,scale);
+ if(key==='rose')return palaceRoses(c,x,y,scale);
  if(key==='tree'&&environmentScenery(c,art,'alder',x,y,scale))return;
  if(environmentScenery(c,art,key==='table'?'teaTable':key,x,y,scale))return;
  const i=names.indexOf(key),size=Math.round(128*scale);
@@ -239,10 +295,18 @@ function interior(c,map,art){
  c.save();c.clip(frame.clip);
  if(hall){
   carpet(c,[[400,478],[400,157]],52);
-  for(let i=0;i<6;i++){
-   const y=191-i*6,w=94-i*7;rect(c,400-w/2,y,w,6,i%2?'#a9a9a0':'#d8d3be');
-   rect(c,380+i/2,y,40-i,6,i%2?'#b83452':'#eb6060');rect(c,379+i/2,y,2,6,'#d4b080');
+  c.save();
+  const b=brush(c);
+  for(let step=0;step<3;step++){
+   const y=185-step*12,w=46-step*4;
+   b.box(-w+400,y,w*2,12,2.5,'#b6a3a1','#9c8991',.88);
+   b.box(-w+400,y,w*2,7.7,2.3,'#f3e7cc','#b59a8b',.73);
+   b.path('M'+(403-w)+' '+(y+2)+'h'+(w*2-6),null,'#fffae6',1.25);
+   b.box(379,y,42,12,.75,'#a33756');
+   b.box(379,y,42,7.8,.7,'#d84858');
+   for(const side of [-1,1])b.box(399+side*19,y,2,12,.7,'#f8bd69');
   }
+  c.restore();
  }else if(church){
   for(let yy=140;yy<460;yy+=51){
    diamond(c,400,yy,15,8,'#b7beb2');diamond(c,400,yy,11,5,'#d8d8c5');

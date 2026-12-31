@@ -1,6 +1,6 @@
 import {slideContact} from './worldtree-device-art.js?v=ink368';
 import {attackTell,chargeTrail} from './worldtree-impact-art.js?v=weave339';
-import {fragments} from './worldtree-interior-details.js?v=bloom337';
+import {fragments,letterTable} from './worldtree-interior-details.js?v=bloom337';
 import {fireStair,pier,steppingStone,boulder} from './worldtree-waterside-art.js?v=petal334';
 import {brush,miniature} from './worldtree-field-miniatures.js?v=petal334';
 import {drawGrove} from './worldtree-groves.js?v=gather341';
@@ -310,10 +310,17 @@ export function riverDoor(c,s,art,door,locked,quiet){
  if(!riverScene(id))return false;
  const [x,y]=px(door);c.save();c.translate(x,y);
  if(id==='refuge'){
-  poly(c,[[-19,4],[-15,-8],[11,-8],[19,-2],[19,12],[15,16],[-16,16]],'#755e5c','#544b54');
-  poly(c,[[-14,7],[-10,-4],[10,-4],[14,0],[14,13],[-14,13]],'#504650');
-  for(let i=0;i<4;i++){pixel(c,-9-i,-3+i*4,19+i*2,3,['#786465','#957b70','#ac907a','#cfac8a'][i]);}
-  for(const side of [-1,1]){pixel(c,side*16-2,-8,4,23,'#8f715d');pixel(c,side*16-1,-7,1,20,'#dbb88a');}
+  const b=brush(c);
+  b.path('M-20 10L-16-6Q-15-9-12-9H12Q16-9 17-5L20 12Q20 16 15 16H-15Q-21 16-20 10Z','#814852','#5c3549',1.2);
+  b.path('M-15 10L-11-6H11L15 10Z','#432b46');
+  for(let i=0;i<4;i++){
+   b.box(-10-i,-3+i*4,20+2*i,5,1.5,'#96554c','#633d4c',.9);
+   b.box(-10-i,-3+i*4,20+2*i,2.5,1,['#aa725e','#c68c63','#e3a86d','#ffd186'][i]);
+  }
+  for(const side of [-1,1]){
+   b.path('M'+side*14+'-7l'+side*4+' 19',null,'#dc975e',2.4);
+   b.oval(side*14.5,-6,2.5,2.35,'#ffda87','#774552',.86);
+  }
  }else if(door.to==='gabiaHall'||id==='hearth'&&(door.to==='lake'||door.to==='basaltRun')){
   cliff(c,-19,-21,38,24);oval(c,0,-8,12,12,'#4d5151');
   for(let i=0;i<3;i++)pixel(c,-7-i,-4+i*4,14+i*2,3,['#6c7269','#9b9e88','#c5b59b'][i]);
@@ -367,9 +374,7 @@ export function riverProp(c,s,art,o,x,y,face){
  if(o.kind==='lampNote'){
   const unseal=s.events.findLast(e=>e.type==='unseal');
   const age=unseal?s.clock-unseal.t:Infinity;
-  const letter=!s.water.letter||age<.08?'nightdesk':age<.34?'letterFold':'letterOpen';
-  craft(c,art,letter,x,y);
-  if(Math.sin(s.clock*5)>.25)pixel(c,x-13,y-29,2,3,'#fff0b8');
+  letterTable(c,x,y,1,s.water.letter?(age-.08)/.26:0);
   return true;
  }
  return false;
