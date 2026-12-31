@@ -61,6 +61,13 @@ export function quickGear({dialog,trigger,choices,close,icon,state,canOpen,pause
  }
  function releaseGesture(){
   const old=gesture;gesture=null;
+  if(old?.dragged){
+   delete dialog.dataset.aim;
+   dialog.style.width=old.width;
+   heading.textContent=old.title;
+   // Rotation can end only the gesture and keep the drawer open.
+   select(state().equipped,false);
+  }
   if(old&&dialog.hasPointerCapture(old.id))dialog.releasePointerCapture(old.id);
  }
  function place(){
@@ -110,7 +117,24 @@ export function quickGear({dialog,trigger,choices,close,icon,state,canOpen,pause
  function track(e){
   const id=targetAt(e.clientX,e.clientY);
   if((e.swiped&&id)||Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>=14)gesture.dragged=true;
-  if(gesture.dragged&&id&&id!==picked)select(id,false);
+  if(!gesture.dragged)return id;
+  if(!dialog.dataset.aim){
+   // A longer verb must never move a tile out from under the finger.
+   gesture.width=dialog.style.width;gesture.title=heading.textContent;
+   gesture.wide=heading.clientWidth>=119;
+   dialog.style.width=getComputedStyle(dialog).width;
+  }else if(gesture.hover===id)return id;
+  gesture.hover=id;
+  dialog.dataset.aim=id?'choose':'cancel';
+  if(id){
+   select(id,false);
+   const name=relic(id).short;
+   heading.textContent=id===state().equipped?name+' 유지':
+    gesture.wide?name+' · '+treasureActions[id].short:name+' 교체';
+  }else{
+   for(const b of buttons())b.dataset.marked='false';
+   heading.textContent='놓으면 취소';
+  }
   return id;
  }
  // The first move or release can still target the old button while the

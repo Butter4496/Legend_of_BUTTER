@@ -129,7 +129,13 @@ async function gearFlick({page,until,read}){
  const tray=page.locator('#quickGear');
  await down(1,'#thumbUse');await until(280);
  assert.ok(await tray.isVisible());
- const rope=await point('#quickChoices [data-relic=rope]');
+ const tile='#quickChoices [data-relic=rope]';
+ const rope=await point(tile);
+ const heading=page.locator('#quickHeading');
+ const stable=async()=>{
+  assert.deepEqual(await point(tile),rope,'the release target moved');
+  assert.ok(await heading.evaluate(e=>e.scrollWidth<=e.clientWidth),'clipped preview');
+ };
  await move(1,'#thumbUse',-8,4);await until(320);await up(1);await until(440);
  assert.ok(await tray.isVisible());
  // The native close event can arrive a frame later. Give control back
@@ -146,8 +152,20 @@ async function gearFlick({page,until,read}){
  assert.ok(!await tray.isVisible());assert.ok(!await page.locator('#book').isVisible());
  assert.equal((await read()).equipped,'shroud');
  await down(1,'#thumbUse');await until(680);await move(1,rope);await until(725);
- assert.ok(await page.locator('#quickChoices [data-relic=rope][data-marked=true]').isVisible());
- await up(1);await until(935);
+ assert.ok(await page.locator(tile+'[data-marked=true]').isVisible());
+ assert.match(await heading.textContent(),/밧줄/);await stable();
+ const saved=await read();
+ await move(1,'#thumbUse');await until(810);
+ assert.equal(await heading.textContent(),'놓으면 취소');
+ assert.equal(await page.locator('#quickChoices [data-marked=true]').count(),0);
+ await stable();await up(1);await until(935);
+ assert.ok(!await tray.isVisible());
+ assert.deepEqual(await read(),saved,'releasing outside the tray must not equip or cast');
+ await down(1,'#thumbUse');await until(1220);await move(1,rope);await until(1290);
+ await move(1,'#thumbUse');await until(1375);await move(1,rope);await until(1440);
+ await stable();assert.match(await heading.textContent(),/밧줄/);
+ assert.equal(await page.locator('#quickChoices [aria-pressed=true]').getAttribute('data-relic'),'shroud');
+ await up(1);await until(1570);
  assert.ok(!await tray.isVisible());
  const s=await read();
  assert.equal(s.equipped,'rope');assert.equal(s.worn,false);

@@ -43,6 +43,25 @@
 #pairMode[aria-pressed=true] {background:#79516d;color:#fff0d7;box-shadow:none}
 #quickChoices [data-paired=true] {border-color:#955480;box-shadow:inset 0 0 0 1px #ce93b9}
 #quickChoices [data-paired=true][aria-pressed=false] {background:#f2ddec}
+/* The stitched seal is the item in hand. Only the place the finger
+   would release gets a raised icon, including when crossing the gaps. */
+#quickChoices button[aria-pressed=true]::after {
+ content:"";width:12px;height:12px;top:3px;right:3px;box-sizing:border-box;
+ background:#f6cf77 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6.2l2.4 2.2L9.2 3.6' fill='none' stroke='%236e4142' stroke-width='1.85' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E") center/contain;
+ border:1px solid #916152;border-radius:50%;box-shadow:inset 0 1px #fff3bb;
+}
+#quickGear[data-aim] #quickHeading {min-width:0;font-size:14px}
+#quickGear[data-aim=cancel] #quickHeading {color:#944744}
+#quickGear[data-aim] #quickChoices button:focus {outline:none}
+#quickGear[data-aim] #quickChoices button[data-marked=true] {
+ outline:2px solid #8e4936;outline-offset:-2px;background:#ffe0a1;
+ color:#663637;box-shadow:inset 0 0 0 3px #fff6cd,inset 0 -5px #eab26e;
+}
+#quickGear[data-aim] #quickChoices [data-marked=true] small {color:#663637}
+@media(prefers-reduced-motion:no-preference) {
+ #quickChoices canvas {transition:transform 75ms ease-out}
+ #quickGear[data-aim] #quickChoices [data-marked=true] canvas {transform:translateY(-2px) scale(1.1)}
+}
 @media(any-pointer:coarse) {
  #pairMode,#quickGear #quickClose {min-height:44px}
  #quickGear #quickClose {min-width:44px}
