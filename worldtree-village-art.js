@@ -1,3 +1,5 @@
+import {doorSill,kitchenRunner,preserves,shopDisplay,shopWindow,teaCups} from './worldtree-bakeshop.js?v=lantern406';
+import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {drawFront} from './worldtree-street.js?v=lantern406';
 import {teaSet} from './worldtree-interior-details.js?v=bloom337';
 import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
@@ -23,29 +25,6 @@ function furnishing(c,art,key,x,y,scale=1){
  const i=counter.indexOf(key),h=Math.round(64*scale);
  drawWorldObject(c,art.village,i*64,144,64,64,Math.round(x-h/2),Math.round(y-57*scale),h,h);
 }
-function oval(c,x,y,rx,ry,fill){c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.fillStyle=fill;c.fill();}
-function pane(c,x,base,w,h){
- const top=base-h;
- rect(c,x-4,top-4,w+8,h+8,'#493945');rect(c,x-2,top-2,w+4,h+3,'#479454');rect(c,x,top,w,h,'#b6f5ae');
- polygon(c,[[x+1,base-2],[x+1,top+1],[x+w*.78,top+1],[x+w*.35,base-2]],'#eeffd1');
- polygon(c,[[x+w*.47,base-1],[x+w*.86,top+1],[x+w*.97,top+1],[x+w*.58,base-1]],'#eae6bc');
- const trees=['#a5be93','#aac399','#a5b990'];
- for(let i=0;i<5;i++){
-  const a=x+2+i*(w-5)/5,dy=sample(i,x)%6;
-  polygon(c,[[a,base-4],[a+2,base-12-dy],[a+4,base-13-dy],[a+6,base-15-dy],[a+10,base-11-dy],[a+12,base-4]],trees[i%3]);
- }
- for(let xx=x+13;xx<x+w;xx+=15){rect(c,xx,top,3,h,'#307255');rect(c,xx,top,1,h,'#bbcb9e');}
- for(const yy of [top+h*.43,top+h*.73]){rect(c,x,yy,w,3,'#458a56');rect(c,x+1,yy,w-2,1,'#c9d3a3');}
- rect(c,x-5,base,w+10,5,'#785047');rect(c,x-5,base,w+10,2,'#c9b991');
-}
-function bottles(c,x,y,n){
- for(let i=0;i<n;i++){
-  const a=x+i*9,h=6+sample(i,x)%3;
-  rect(c,a+1,y-h-4,4,6,'#492f48');rect(c,a-1,y-h,8,h,'#492f48');
-  rect(c,a+1,y-h-4,4,2,'#ffc267');rect(c,a,y-h+1,6,h-2,['#44b487','#d84b51','#a55693'][i%3]);
-  rect(c,a+1,y-h+2,2,2,'#fff4b3');
- }
-}
 function vines(c,x,y){
  const pts=[[x,y],[x+12,y+2],[x+20,y-1],[x+27,y+2],[x+40,y+1],[x+46,y+6],[x+46,y+13],[x+40,y+18]];
  stroke(c,pts,'#829575',2);
@@ -60,26 +39,35 @@ function kitchenShell(c,map){
   const left=x*T,base=y*T,w=(end-x)*T,h=y<7?83:39,top=base-h;
   rect(c,left-3,top-2,w+6,h+4,'#493047');
   rect(c,left,top,w,h,'#edcc8f');rect(c,left,top,w,6,'#a45c40');rect(c,left,top+2,w,2,'#fff4b3');
-  // Small stepped arches under the cornice, with a baked wheat border.
-  for(let a=left+8;a<left+w-10;a+=16){
-   rect(c,a,top+6,12,6,'#b95243');rect(c,a+2,top+12,8,2,'#b95243');
-   rect(c,a,top+6,10,4,'#ef8743');rect(c,a+4,top+8,4,4,'#ffe292');
+  // The lower scallops match the awning. Keep the cornice above the windows.
+  c.save();
+  const b=brush(c);
+  for(let a=left+7;a<=left+w-7;a+=12){
+   b.box(a-6,top+4,12,9,4.8,(a-left)%24===7?'#e77a55':'#ffe8b1','#a66550');
   }
+  b.box(left,top+2,w,5,2,'#b36045','#84444a');
+  b.box(left+1,top+2,w-2,2,1,'#ffda8a');c.restore();
   rect(c,left,base-18,w,16,'#ac6441');rect(c,left,base-18,w,2,'#c4aa81');
   for(let a=left+5;a<left+w;a+=16){rect(c,a,base-14,1,10,'#9a5145');}
   rect(c,left,base-4,w,4,'#663749');rect(c,left,base-5,w,1,'#d1b88e');
   for(const a of [left+1,left+w-6]){rect(c,a,top+2,5,h-5,'#884842');rect(c,a+1,top+4,1,h-10,'#c2ad84');}
   if(w>196&&y<7){
    // Windows run along the display side of Eshur's shop, as in the original bakery.
-   for(const a of [left+w-134,left+w-65])pane(c,a,base-15,53,48);
+   for(const a of [left+w-108,left+w-40])shopWindow(c,a,base-15);
    const a=left+24;
-   polygon(c,[[a,base-5],[a,top+41],[a+5,top+28],[a+17,top+21],[a+28,top+18],[a+40,top+22],[a+50,top+32],[a+53,top+43],[a+53,base-4]],'#6aaf4d','#4a5d3e');
-   polygon(c,[[a+6,base-5],[a+6,top+43],[a+12,top+31],[a+27,top+24],[a+40,top+29],[a+47,top+40],[a+47,base-5]],'#375943');
-   rect(c,a+12,top+46,29,2,'#bdab83');bottles(c,a+15,top+46,3);
-   rect(c,a+12,top+60,29,2,'#b9a27d');bottles(c,a+14,top+60,3);
+   c.save();c.translate(a,top);
+   const cabinet=brush(c);
+   cabinet.path('M0 78V43C0 9 53 9 53 43V78Z','#659779','#593d4e',1.6);
+   cabinet.path('M5 78V44C5 16 48 16 48 44V78Z','#4d5648','#36584c',1.2);
+   cabinet.path('M4 37Q9 21 28 20',null,'#acd693',1.3);
+   for(const shelf of [46,64]){
+    preserves(c,12,shelf,3);
+    cabinet.box(8,shelf,37,3,1,'#e9ae6a','#703f49',1);
+   }
+   c.restore();
    vines(c,a+46,top+13);
   }else if(w>=50&&y<=7){
-   bottles(c,left+10,base-26,Math.min(4,Math.floor(w/12)));rect(c,left+7,base-26,w-17,3,'#957857');
+   preserves(c,left+12,base-26,Math.min(4,Math.floor((w-22)/10)));rect(c,left+7,base-26,w-17,3,'#b6774b');
   }
   x=end-1;
  }
@@ -98,12 +86,7 @@ function parquet(c,clip,art){
    if((n+k)%3===1)stroke(c,[[x0+3,y+3],[x0+4+last,y+7],[u+5,y+16]],'#d0b58e');
   }
  }
- rect(c,334,379,133,44,'#a48e75');rect(c,337,380,127,38,'#477859');rect(c,340,382,121,34,'#b6b998');
- rect(c,342,384,117,30,'#65a456');for(let a=348;a<460;a+=8)rect(c,a,416,2,5,'#bdbaa0');
- for(let a=352;a<=448;a+=16){
-  rect(c,a-4,397,10,4,'#367552');rect(c,a-2,395,6,8,'#367552');
-  rect(c,a,397,2,4,'#ffe993');
- }
+ kitchenRunner(c);
  for(const [x,w] of [[419,38],[479,36],[544,28]]){
   polygon(c,[[x,125],[x+w,125],[x+79,322],[x+23,314]],'#f6dfac40');
   polygon(c,[[x+w+2,126],[x+w+7,126],[x+93,320],[x+86,321]],'#fff0bd2a');
@@ -120,8 +103,7 @@ export function villageDoor(c,s,art,e){
   const [index,sx,sy]=shops[e.to];streetFront(c,art,index,x,y+11,sx,sy);return true;
  }
  if(s.scene!=='bakery')return false;
- polygon(c,[[x-32,y+2],[x-22,y-3],[x+24,y-3],[x+32,y+3],[x+30,y+11],[x-30,y+11]],'#ac906f','#88745d');
- for(let i=0;i<3;i++){rect(c,x-17-i,y+i*3,34+i*2,3,i%2?'#b6a17c':'#d6c19b');}
+ doorSill(c,x,y);
  return true;
 }
 export function bakeryProp(c,s,art,o,x,y,face){
@@ -131,26 +113,23 @@ export function bakeryProp(c,s,art,o,x,y,face){
   return true;
  }
  if(o.kind==='breadWrap'){
-  oval(c,x,y,15,3,'#8d7d6270');rect(c,x-15,y-7,30,6,'#92785a');rect(c,x-15,y-8,30,2,'#c0a27a');
-  for(const dx of [-11,9])rect(c,x+dx,y-6,3,7,'#7b6955');
-  if(!s.purse.wrap)warmWrap(c,x,y-17,27);
+  shopDisplay(c,x,y,'wrap');
+  if(!s.purse.wrap)warmWrap(c,x,y-26,27);
   else{
    const purchase=s.events.findLast(e=>e.type==='warmWrap'),age=purchase?s.clock-purchase.t:Infinity;
-   if(age<.55){c.save();c.globalAlpha=1-age/.55;warmWrap(c,x,y-17-age*24,27);c.restore();}
-   rect(c,x-5,y-14,10,6,'#f1e4c4');stroke(c,[[x-3,y-11],[x-1,y-9],[x+3,y-13]],'#78906d',1.5);
+   if(age<.55){c.save();c.globalAlpha=1-age/.55;warmWrap(c,x,y-26-age*24,27);c.restore();}
+   c.save();const ticket=brush(c);
+   ticket.box(x-6,y-22,12,8,1.6,'#fff5c9','#994f46',1);
+   stroke(c,[[x-3,y-18],[x-1,y-16],[x+3,y-20]],'#52735e',1.5);c.restore();
   }
   return true;
  }
  const key={breadDisplay:'bread',pastryTable:'pastry',bakeryTill:'till',bakeOven:'oven',flourSack:'flour',bakeryRack:'rack',teaChair:'chair',teaStand:'till'}[o.kind];
  if(!key)return false;
  if(o.kind==='teaStand'||key==='chair')teaSet(c,x,y,o.kind==='teaStand',o.y<10);
- else furnishing(c,art,key,x,y-1,key==='oven'?1.1:key==='rack'?.83:.8);
- if(o.kind==='teaStand'){
-  for(const [dx,dy] of [[-5,-17],[6,-19]]){
-   oval(c,x+dx,y+dy,4.8,1.6,'#e2d7b6');oval(c,x+dx,y+dy-2,3,2.4,'#d7ccb0');
-   oval(c,x+dx,y+dy-3,2.4,.9,'#9c805e');
-  }
- }
+ else if(key==='oven')furnishing(c,art,key,x,y-1,1.1);
+ else shopDisplay(c,x,y-1,key);
+ if(o.kind==='teaStand')teaCups(c,x,y);
  if(o.kind==='bakeOven'){
   const warm=s.events.findLast(e=>e.type==='ovenWarm'),u=warm?Math.max(0,1-(s.clock-warm.t)/.8):0;
   for(let i=0;i<3;i++){
@@ -160,7 +139,7 @@ export function bakeryProp(c,s,art,o,x,y,face){
  }else if(key==='bread'){
   for(let i=0;i<2;i++){
    const r=(s.clock*.67+i*.48)%1,a=x-5+i*9+Math.sin(r*5)*1.6;
-   c.save();c.globalAlpha=.38*Math.sin(r*Math.PI);stroke(c,[[a,y-18-r*10],[a+1.5,y-21-r*10],[a-1,y-24-r*10]],'#fae6c3',1.5);c.restore();
+   c.save();c.globalAlpha=.38*Math.sin(r*Math.PI);stroke(c,[[a,y-27-r*10],[a+1.5,y-30-r*10],[a-1,y-33-r*10]],'#fae6c3',1.5);c.restore();
   }
  }
  return true;
