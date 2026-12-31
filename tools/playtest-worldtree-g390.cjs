@@ -368,7 +368,17 @@ async function outing(browser,device){
   await step('down');await step('right',7);await step('up',1,'netiHut');
   await open();await snap(page,device+'-souvenirs');
   assert.equal(await page.locator('#won').textContent(),'1 / 6');
-  assert.equal(await page.locator('#opened').textContent(),'1 / 7');
+  // rootLift gained its own chest after the original seven stops.
+  const {SCENES}=require('../worldtree-journey-world.js');
+  const caches=Object.entries(SCENES).flatMap(([id,m])=>m.props.filter(o=>o.kind==='coinChest').map(o=>[id,o.id,o.x,o.y]));
+  assert.deepEqual(caches.sort(),[
+   ['dyeYard','dye-ledge',17,4],['freightCut','freight-bank',16,3],
+   ['highpass','crag-ledge',20,10],['lake','sluice-bank',9,8],
+   ['netiCave','buried-side',19,7],['reedgate','reed-alcove',20,11],
+   ['rootLift','root-watch',3,3],['southwall','orchard-hamper',19,6]
+  ]);
+  assert.deepEqual((await read()).purse.caches,['buried-side']);
+  assert.equal(await page.locator('#opened').textContent(),'1 / 8');
  });
  console.log(device,'full epilogue, eight stops, chest, first secret, reload and return');
 }
