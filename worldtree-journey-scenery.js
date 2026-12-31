@@ -300,7 +300,7 @@ function villagePaving(c){
 }
 // The ruined library carries the same leaf-and-page emblem as its windows.
 // This is flat stonework. Keep its contrast well beneath the lit buds.
-function readingCourt(c,b,x,y,k){
+export function readingCourt(c,b,x,y,k){
  c.save();c.translate(x,y);c.scale(k,k*.76);
  b.oval(0,0,49,49,'#ac718829','#8d506847',1.3);
  b.oval(0,-1,46,46,'#d4939b52','#f5b59184',1.4);

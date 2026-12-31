@@ -55,7 +55,7 @@ import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-wor
 import {prepareHood} from './worldtree-hood.js?v=bounce356';
 import {createArtLibrary,renderer,atlas,regionStamp,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=vault360';
 import {screenDensity} from './worldtree-render-density.js?v=quality314';
-import {musicFrame,binderySound,prepareSound,unlockSound,attuneSound,swapSound,toolSound,slingSound,combatSound,foeSound,ropeSound,clothSound,glassSound,rootSound,mineSound,stoneSound,patrolSound,phialSound,passSound,thornSound} from './worldtree-sound.js?v=weave339';
+import {musicFrame,paperSound,binderySound,prepareSound,unlockSound,attuneSound,swapSound,toolSound,slingSound,combatSound,foeSound,ropeSound,clothSound,glassSound,rootSound,mineSound,stoneSound,patrolSound,phialSound,passSound,thornSound} from './worldtree-sound.js?v=weave339';
 import {bindFieldPress,fieldHitTarget} from './worldtree-field-press.js?v=field387';
 import {secondaryButtons} from './worldtree-secondary-press.js?v=touch388';
 import {contactPause} from './worldtree-finisher.js?v=weave339';
@@ -824,7 +824,9 @@ const showControls=controlGuide($('keys'),()=>{
   sling:!boss&&!s.watch&&!s.gauntlet&&slingSetting(),lesson:!!lesson};
 });
 function selectTab(i,focus=false){
- tabIndex=(i+tabs.length)%tabs.length;
+ const next=(i+tabs.length)%tabs.length;
+ if(focus&&book.open&&next!==tabIndex&&sound)paperSound();
+ tabIndex=next;
  tabs.forEach((button,n)=>{const active=n===tabIndex;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;$(button.getAttribute('aria-controls')).hidden=!active;});
  if(tabIndex===1)maps.show();
  if(!$('cast').hidden)cast.show(s,holdLinks&&meleeAssist,!!trial||!!restartPractice);
@@ -925,7 +927,8 @@ function journal(){
  // The arrival has already committed. Do not pause its final fade underneath
  // an interactive book: the next outing could otherwise never depart.
  if(travel.active){travel.cancel();draw(s,trial);}
- musicFrame(null);clear();save(bossTimersRunning());entry=journalEntry(s,trial);
+ musicFrame(null);if(sound&&!document.hidden)paperSound(true);
+ clear();save(bossTimersRunning());entry=journalEntry(s,trial);
  const l=practiceLinks.lesson;
  const heading=l?{title:l.title,place:'보물 연계 연습',image:l.tool}:rehearsals.leaf(trial)??entry.leg;
  // Keep a separator with the preceding word when a long room name wraps.
@@ -972,6 +975,7 @@ function paintStory(){
 }
 function advance(skip=false){
  if(sound||music)unlockSound();
+ if(sound&&!skip)paperSound();
  if(memoryPage===null)nextIntro(s,skip);
  else memoryPage=skip||memoryPage===PROLOGUE.length-1?null:memoryPage+1;
  if(storyLink&&storyPage()>=PROLOGUE.length){

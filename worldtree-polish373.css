@@ -89,31 +89,74 @@ dialog::backdrop {background:radial-gradient(ellipse at 50% 42%,#32223688,#21192
  border:1px solid #bc845c;
 }
 #storyLeaves i.current {background:#65937a;border-color:#436151;transform:rotate(-15deg) scale(1.32)}
-@media(max-height:480px) and (min-width:480px){
+/* The painting sets the height of the spread. The two controls stay
+   under the same fingers as the length of the dialogue changes. */
+#introLine {min-height:4.95em}
+#intro .bookactions :is(#skip,#advance){min-height:44px;white-space:nowrap}
+#intro .bookactions #advance {min-width:104px}
+#storyLeaves i {background:#ebc482}
+#storyLeaves .current {box-shadow:0 1px #fff1ba}
+@media(min-width:460px) and (min-aspect-ratio:6/5){
  #intro[open] {
-  display:grid;
-  width:min(94vw,760px);
-  grid-template-columns:minmax(0,1.18fr) minmax(215px,1fr);
-  background:#37283c;
-  align-items:stretch;
+  display:grid;align-items:center;grid-template-columns:55.15% 44.85%;
+  grid-template-rows:clamp(41px,9dvh,58px) auto clamp(60px,11dvh,76px);
+  --gutter:clamp(10px,2.4vw,25px);
+  width:min(972px,95vw,calc((100dvh - 132px)*4.32));min-width:min(95vw,444px);
+  background:linear-gradient(90deg,#4c2c47,#633b50 53%,#512e43 55.1%,#dcaa76 55.2%,#fdf0d1 57%,#fff7de 70%,#ffedc8);
  }
- #intro #opening {align-self:center;border:0}
- #intro .openingStory {display:flex;flex-direction:column;justify-content:center;padding:13px}
- #intro h1 {font-size:19px}
- #introLine {min-height:0;margin:7px 0 10px}
- #intro .bookactions button {padding-inline:9px}
+ #intro .openingStory,#intro .openingStory header,#intro .bookactions {display:contents}
+ #intro h1 {
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  grid-area:1/1;color:#fff1ba;font-size:clamp(17px,2.6vw,23px);text-shadow:0 2px #3d253a;
+ }
+ #intro h1::before,#intro h1::after {
+  content:"";width:8px;height:8px;transform:rotate(45deg);background:#e7b673;
+  border:1.5px solid #ae6851;box-shadow:inset 0 0 0 1.5px #ffedae;border-radius:4px 0;
+ }
+ #intro #opening {
+  grid-area:2/1;display:block;width:100%;height:auto;
+  border:0;box-shadow:0 -1px #e8b277,0 1px #dc9c69,0 3px 7px #30172f40;
+ }
+ #storyLeaves {grid-area:3/1;gap:12px}
+ #storyLeaves i {border-color:#e4ae78;background:#8e5557}
+ #storyLeaves i.current{background:#ffe298;border-color:#fff3c1;box-shadow:0 0 8px #ffd88b8f}
+ #intro .speaker {
+  grid-area:1/2;justify-self:start;margin:2px var(--gutter) 0;
+  font-size:clamp(14px,2.15vw,17px);color:#395347;background:#e1e7b8;
+  box-shadow:inset 3px 0 #668157;
+ }
+ #introLine {
+  grid-area:2/2;align-self:center;margin:0 var(--gutter);min-height:0;
+  font-size:clamp(14px,2.22vw,18px);line-height:1.67;word-break:keep-all;
+ }
+ #intro .bookactions :is(#skip,#advance) {
+  grid-area:3/2;margin:0 var(--gutter) 4px;padding-inline:clamp(9px,1.8vw,21px);
+ }
+ #intro .bookactions #skip {justify-self:start}
+ #intro .bookactions #advance {justify-self:end;min-width:124px}
 }
-@media(max-height:480px) and (max-width:479px) {
- #intro #opening {max-height:calc(100dvh - 214px);object-fit:contain;background:#37283c}
- #intro .openingStory {padding:8px 12px 11px}
- #introLine {min-height:0;margin:6px 0 9px;line-height:1.5}
+@media (min-width:460px) and (max-width:620px) and (min-aspect-ratio:6/5){
+ #intro .bookactions :is(#skip,#advance){padding-inline:7px;font-size:14px}
+ #intro .bookactions #advance {min-width:89px}
+ #introLine {line-height:1.49;min-height:7.45em}
 }
-@media(max-width:370px),(max-width:680px) and (orientation:landscape){
- #intro .bookactions button {padding-inline:8px}
+@media(max-width:459px),(max-aspect-ratio:1199/1000){
  #intro .speaker {font-size:13px;padding:3px 7px}
- #intro h1 {font-size:17px}
+ #intro .bookactions :is(#skip,#advance) {padding-inline:9px}
+ #intro h1 {font-size:19px}
+ #introLine {font-size:15px;word-break:keep-all}
+}
+@media(max-width:365px){
+ #introLine {min-height:6.6em;font-size:14px}
+ #intro .bookactions #advance {min-width:94px}
+ #intro .bookactions :is(#skip,#advance) {padding-inline:7px;font-size:14px}
  #storyLeaves {gap:4px}
  #storyLeaves i {width:6px;height:6px}
+}
+@media(max-width:459px) and (max-height:430px){
+ #intro #opening {max-height:calc(100dvh - 206px);object-fit:contain;background:#47283e}
+ #intro .openingStory {padding:7px 12px 10px}
+ #introLine {min-height:5.68em;margin:4px 0 8px;line-height:1.42;font-size:14px}
 }
 
 /* Field and receipt cards retain their original collision measurements. */

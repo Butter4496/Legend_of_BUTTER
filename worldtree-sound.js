@@ -283,6 +283,21 @@ export function bossSound(kind){
  if(kind==='down'){tone(523,784,.045,.21,'sine',.12);tone(1046,1046,.035,.23,'sine',.19);}
 }
 
+// The corner lifts before the wide sheet settles. Short key repeats
+// can move through tabs faster than a page can sound.
+let lastLeaf=-1;
+export function paperSound(cover=false){
+ if(!canPlay()||ctx.currentTime-lastLeaf<.09)return;
+ lastLeaf=ctx.currentTime;
+ if(cover){
+  tone(252,154,.032,.058,'triangle');
+  brush(1450,420,.086,.092,.01);
+ }
+ brush(1620,3220,.044,.052,cover?.025:0);
+ brush(2560,780,.068,.111,cover?.052:.029);
+ brush(1010,640,.055,.05,cover?.091:.075);
+}
+
 // A quiet buckle click belongs to changing hands. It must neither take
 // the tool's audio cooldown nor mask a cast in the very same frame.
 export function swapSound(){

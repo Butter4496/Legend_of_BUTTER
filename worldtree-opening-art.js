@@ -1,14 +1,14 @@
 import {codex} from './worldtree-archive-cast.js?v=cast374';
 import {fragments} from './worldtree-interior-details.js?v=bloom337';
-import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
-import {environmentProp} from './worldtree-environment-art.js?v=petal334';
-import {materialFill} from './worldtree-environment-tiles.js?v=petal334';
+import {brush} from './worldtree-field-miniatures.js?v=petal334';
+import {memoryPlate,pool} from './worldtree-memory-plates.js?v=lantern406';
+import {glint} from './worldtree-effect-ink.js?v=ink368';
 // Story scenes are painted at native resolution. The library desk, the refuge
 // door and the fallen arch each keep one fixed contact point for their actors.
 import {frontierFrame as frontierPose} from './worldtree-frontier-art.js?v=weave339';
 import {drawButter} from './worldtree-sprites.js?v=bounce356';
-import {mistletoe,scenery,twinkle} from './worldtree-journey-scenery.js?v=gather341';
-import {rect,polygon,stroke,craft} from './worldtree-fieldcraft-art.js?v=bloom337';
+import {mistletoe} from './worldtree-journey-scenery.js?v=gather341';
+import {craft} from './worldtree-fieldcraft-art.js?v=bloom337';
 import {npcFrame,residentStride} from './worldtree-npc-art.js?v=duels295';
 
 const W=352,H=146,DENSITY=2,TAU=Math.PI*2;
@@ -18,13 +18,17 @@ function groundShadow(c,x,y,width){
 }
 function book(c,t){
  const x=202,y=105;
+ const u=unit(t/1.35),lift=Math.sin(Math.PI*u);
+ pool(c,x,y-8,25+lift*12,'#ffbb6d5a');
  c.save();c.translate(x,y-4);c.scale(.86,.57);
  codex(c,0,0,.83,.14,0);
  c.restore();
- const u=unit(t/1.35),lift=Math.sin(Math.PI*u)*10;
- if(lift>1){
-  const edge=x+14-25*u;
-  polygon(c,[[x,y-4],[edge,y-10-lift],[edge+8,y-8-lift],[x+4,y-3],[x,y]],'#f2dfb2','#ba9d7b');
+ if(lift>.03){
+  c.save();c.translate(x,y-4);c.scale(Math.cos(u*Math.PI),1+lift*1.24);
+  const b=brush(c);
+  b.path('M0 0Q6-10 15-8L16-2Q7-4 0 1Z','#fff1b7','#a66456',.88);
+  b.path('M4-2Q9-6 14-5',null,'#dba873',.73);
+  c.restore();
  }
 }
 function library(c,art,t){
@@ -39,16 +43,39 @@ function library(c,art,t){
  for(let i=0;i<6;i++){
   const u=(t*.24+i*.171)%1;
   const xx=202+Math.sin(i*1.6+u*3.5)*(4+u*13),yy=100-u*29;
-  if(u>.12&&u<.85)twinkle(c,xx,yy,i%3===0?2:1,'#f5d797');
+  if(u>.12&&u<.85)glint(c,xx,yy,(i%3===0?3:1.8)*Math.sin((u-.12)/.73*Math.PI));
  }
 }
-// A handful of low-contrast frames give each roof fire a separate rhythm.
+// Soft pools stay local to the burning timber. The body of each flame
+// stays fixed while its tip bends. Never flash the whole story plate.
 function fire(c,x,y,h,t){
- const sway=Math.round(Math.sin(t*3.1+x)*2),tip=Math.round(Math.sin(t*4.2+x)*2);
- polygon(c,[[x-6,y],[x-8,y-5],[x-6,y-12],[x-3,y-8],[x+sway,y-h+tip],[x+3,y-h+5],
-  [x+2,y-8],[x+6,y-12],[x+8,y-5],[x+5,y],[x,y+2]],'#c08075');
- polygon(c,[[x-4,y],[x-4,y-6],[x-1,y-5],[x+1+sway,y-h*.69],[x+3,y-4],[x+5,y-5],[x+4,y]],'#e3a474');
- rect(c,x-2,y-3,4,3,'#f3c988');
+ c.save();c.translate(x,y);
+ const b=brush(c),phase=t*4+x;
+ const a=Math.sin(phase)*2;
+ pool(c,0,-5,h*1.7,'#fe85374e');
+ c.scale(h/17,h/17+.08*Math.cos(phase*1.35));
+ b.path('M-6 0Q-9-4-6-10Q-6-6-4-7Q-6-12 '+a+'-19Q-1-14 4-8Q5-9 5-13Q11-6 6-1Q0 2-6 0Z','#e56447','#c2524e',.8);
+ b.path('M0-14Q8-5 4-1Q-6 1-5-7Q-2-3-2-8Z','#ffa64b');
+ b.path('M0-8Q5-2 1 0Q-4 0 0-8Z','#ffe28b');
+ c.restore();
+}
+function lastStand(c,t){
+ const flight=unit((t-1.35)/.63),impact=unit((t-1.98)/.48);
+ if(!flight||impact===1)return;
+ c.save();
+ if(flight<1){
+  c.translate(161+flight*50,50+flight*35);
+  c.rotate(.61);const b=brush(c);
+  b.path('M-23 0L-7-1L-4-3L2 0L-4 3L-7 1Z','#ffb169','#8d4049',.91);
+  b.path('M-19 0H-2',null,'#fff8cc',1.4);
+ }else{
+  const b=brush(c);
+  c.globalAlpha*=1-impact;
+  pool(c,211,85,22,'#ffde8177');
+  b.path('M211 60Q199 80 210 105Q205 87 214 65Z','#ffd88a');
+  glint(c,211,85,9-4*impact);
+ }
+ c.restore();
 }
 function refugee(c,art,x,y,id,progress){
  if(progress>=1)return;
@@ -57,31 +84,23 @@ function refugee(c,art,x,y,id,progress){
  else npcFrame(c,art,id===0?'belita':'posher',x,y,'right',0,size);
 }
 function street(c,art,t){
- for(const [x,y,h] of [[38,49,17],[56,54,14],[99,61,13],[238,54,16],[282,46,19],[337,42,15]])fire(c,x,y,h,t);
+ for(const [x,y,h] of [[12,57,14],[34,34,21],[55,43,13],[74,45,13],[212,48,16],[258,40,22],[279,34,13],[340,38,14]])fire(c,x,y,h,t);
  const draw=unit((t-.22)/1.15),pose=draw<.6?5:draw<1?6:9;
  groundShadow(c,145,82,12);
  frontierPose(c,art,145,83+Math.round(Math.sin(t*2)*1.4),79,'right',pose,{clock:t,quiet:art.actorQuiet});
- const fall=unit((t-1.35)/.63);
- if(fall>0&&fall<1){
-  const x=161+fall*65,y=50+fall*32;
-  stroke(c,[[x-12,y-6],[x,y]],'#f5d294',2);rect(c,x-1,y-1,3,3,'#ffe5ad');
- }
+ lastStand(c,t);
  for(const [i,from,speed] of [[0,245,3],[1,267,2.4]]){
   const u=unit((t-(i?.25:.6))/speed);
   refugee(c,art,from+(323-from)*u,96-8*u,i,u);
  }
  mistletoe(c,art,223,126,52,'left',t);
- for(let i=0;i<5;i++){
-  const step=(t*.34+i*.2)%1,xx=229+step*49,yy=108-Math.sin(step*Math.PI)*23;
-  if(step>.06&&step<.92)twinkle(c,xx,yy,i%2?1:2,'#dfd8a3');
- }
- for(let i=0;i<9;i++){
-  const u=(t*.19+i*.113)%1,x=33+i*34+Math.sin(u*4+i)*3,y=60-(i%3)*8-u*27;
-  if(u<.8)rect(c,x,y,i%4===0?2:1,2,i%3?'#c99789':'#e2b38d');
+ const b=brush(c);
+ for(let i=0;i<7;i++){
+  const u=(t*.29+i*.143)%1,x=36+i*46+Math.sin(u*4+i)*3,y=56-(i%3)*7-u*31;
+  if(u<.86)b.oval(x,y,.85,1.8,'#ffca72ad',null,0,.64);
  }
 }
 function hillside(c,art,t){
- for(const [name,x,y,k] of [['oakLean',170,64,.35],['youngOak',184,64,.28],['orchard',268,56,.37],['oakLean',334,47,.48]])scenery(c,art,name,x,y,k);
  craft(c,art,'witchGate',72,110,1.26);
  fragments(c,72,110,1.22);
  const arrival=unit((t-.1)/1.60),walking=arrival>0&&arrival<1,x=238-29*arrival,y=132-5*arrival;
@@ -91,7 +110,7 @@ function hillside(c,art,t){
   const u=(t*.10+i*.24)%1;
   if(u<.1||u>.82)continue;
   const px=198+i*28-u*16,py=74+(i%2)*16+u*22+Math.sin(u*6+i)*2;
-  stroke(c,[[px,py],[px+2,py-1],[px+3,py-1]],i%2?'#a2ae7f':'#c4c99a');
+  brush(c).oval(px,py,2.2,.78,i%2?'#f1b37f':'#ffe4a1',null,0,Math.cos(t*2+i));
  }
 }
 const plates=new WeakMap();
@@ -102,49 +121,7 @@ function storyPlate(art,part){
  if(cached[part])return cached[part];
  const cv=document.createElement('canvas');cv.width=W*DENSITY;cv.height=H*DENSITY;
  const q=cv.getContext('2d');q.scale(DENSITY,DENSITY);q.imageSmoothingEnabled=true;
- const paint=(key,x,y,k=.5)=>environmentProp(q,art,key,x,y,k);
- const floor=(name,at=0)=>{
-  q.save();q.scale(.5,.5);materialFill(q,art,name,0,at*2,W*2,(H-at)*2);q.restore();
- };
- if(part===0){
-  q.save();q.scale(.5,.5);masonryDepth(q,'archive');q.restore();
-  floor('archive',66);
-  for(const x of [19,64,109,245,290,335]){
-   paint('shelves',x,46);paint('shelves',x,72);
-  }
-  paint('leafWindow',177,56,1.08);
-  for(const x of [133,220])paint('goldLantern',x,51,.67);
-  rect(q,0,66,W,9,'#28163050');
-  for(const [size,ink] of [[50,'#4e2748'],[48,'#d79765'],[46,'#892f52'],[43,'#ef9954'],[42,'#902d53']])rect(q,178-size,76,size*2,H-76,ink);
-  for(const x of [14,42,313,341])paint('bookbay',x,137,.62);
-  rect(q,0,0,W,H,'#25134140');
-  rect(q,164,110,79,13,'#33173874');
-  // Reading desk. Its top meets the turning book at (202,105).
-  for(const [x,y,w,h,col] of [[166,101,72,21,'#40233d'],[169,105,66,14,'#7e3942'],[173,106,58,9,'#a75744'],[163,96,78,14,'#512745'],[165,97,74,10,'#df8956'],[165,97,74,2,'#ffca6e'],[165,106,74,2,'#ae5045']])rect(q,x,y,w,h,col);
-  for(const x of [171,232])paint('candles',x,101,.4);
- }else if(part===1){
-  for(const [y,col] of [[0,'#3c254c'],[13,'#65305c'],[23,'#a84667'],[35,'#e37262'],[43,'#ffaf65']])rect(q,0,y,W,80,col);
-  for(let i=0;i<15;i++)paint('witchspire',12+i*24,56-(i*7)%14,.42);
-  floor('ash',52);
-  for(const [x,y,key] of [[4,77,'stackDoor'],[49,79,'herbalist'],[96,83,'ruin'],[234,78,'stackDoor'],[284,76,'herbalist'],[333,70,'bellArch']])paint(key,x,y,.57);
-  for(let i=0;i<9;i++)paint('slag'+i%3,(i*83+7)%W,88+(i*41)%51,.45);
-  for(const x of [12,48,294,344])paint('ruin',x,148,.75);
-  rect(q,0,0,W,H,'#48173250');rect(q,0,51,W,24,'#ff734224');
- }else{
-  floor('grass');
-  for(const [y,col] of [[0,'#72cddd'],[19,'#a2ead9'],[26,'#fff1b3']])rect(q,0,y,W,34-y,col);
-  for(let i=0;i<17;i++)paint(i%3?'oakLean':'alder',i*23,52+(7*i)%16,.39);
-  rect(q,0,0,W,57,'#6fb99b42');
-  q.save();q.beginPath();
-  for(let y=96;y<H;y++){
-   const x=Math.floor((y-96)*1.65);
-   q.rect(64+x,y,91+x*2,1);
-  }
-  q.clip();floor('dirt');q.restore();
-  for(const x of [9,36,285,313,340])paint(x<40?'fir':'alder',x,96+x%17,.68);
-  for(let i=0;i<8;i++)paint('bramble'+i%3,16+i*19,72+(i*17)%15,.7);
-  for(const [x,y] of [[27,115],[58,141],[267,114],[309,129],[323,127]])paint('daisy',x,y,.49);
- }
+ memoryPlate(q,art,part);
  return cached[part]=cv;
 }
 const scenes=[library,street,hillside],poster=[2.16,1.78,2.05];

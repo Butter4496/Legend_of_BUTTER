@@ -55,11 +55,17 @@ async function play(browser,name,old){
   }
   await page.goto(url.href);await ready();
   if(!old){
+   let advanceCenter=null;
    for(let i=0;i<3;i++){
     assert.ok(await page.locator('#intro[open]').isVisible());
     assert.equal(await page.locator('.hud button:visible,.touch button:visible,#journal:visible').count(),0);
     assert.equal(await page.locator('#storyLeaves i.current').evaluate(n=>[...n.parentElement.children].indexOf(n)),i);
     await snap('story'+i);await fits('#intro');await fits('#introLine');
+    const advance=await page.locator('#advance').boundingBox(),skip=await page.locator('#skip').boundingBox();
+    assert.ok(advance.height>=44&&skip.height>=44&&skip.x+skip.width<advance.x,name+' separate tap targets');
+    const point=[advance.x+advance.width/2,advance.y+advance.height/2];
+    advanceCenter??=point;
+    assert.ok(point.every((p,j)=>Math.abs(p-advanceCenter[j])<1),name+' shifted Next on page '+i);
     if(touch)await press('#advance');
     else {await page.keyboard.press('Enter');await tick();}
    }

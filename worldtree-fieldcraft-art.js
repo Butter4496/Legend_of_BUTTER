@@ -1,3 +1,4 @@
+import {libraryArch} from './worldtree-library-arch.js?v=lantern406';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {bed} from './worldtree-interior-details.js?v=bloom337';
 import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
@@ -10,6 +11,7 @@ const T=32, CELL=64, PIVOT=58;
 const pieces='grass0 grass1 grass2 stubble daisy ashBloom bulrush lilies campCot nightdesk stove bookbay witchBanner sconce gearbox winchSpool oreCrate mineLamp sluiceWeight mooring breadCart bun coinFace coinSide witchGate fallenLintel singedBooks royalFinger orchardTag fordGauge ridgeCairn workDocket appleTrug freightCase turnoutBody trackInlay letterOpen breadServed ferryShade ferryGlow letterFold docketPaid gateMass'.split(' ');
 const index=new Map(pieces.map((key,i)=>[key,i]));
 export function craft(c,art,key,x,feet,scale=1){
+ if(key==='witchGate')return libraryArch(c,x,feet,scale);
  if(key==='singedBooks'){
   c.save();c.translate(x,feet);c.scale(scale,scale);const b=brush(c);
   b.oval(0,0,17,3.6,'#49263940');
