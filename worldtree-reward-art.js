@@ -7,9 +7,29 @@ import {unit,out,honey,rose,steel,glint,flick,oval,wash} from './worldtree-effec
 export function dropPose(age,quiet){
  if(age>=.47)return {scale:1,hop:0};
  if(quiet)return {scale:unit(age/.12),hop:0};
- const u=unit((age-.055)/.415);
- return {scale:out(u*3.3),hop:Math.sin(Math.PI*u)*10};
+ const u=unit((age-.055)/.415),t=u<.76?u/.76:(u-.76)/.24;
+ // The first landing has a single much smaller rebound. No resting drift.
+ return {scale:out(u*3.3),hop:4*t*(1-t)*(u<.76?11.5:1.7)};
 }
+// Keep the face of the coin readable for most of the cycle. A short
+// edge-on pass replaces the abrupt quarter-second icon swap.
+export function fieldCoin(c,x,feet,clock,age,quiet,k=.8){
+ const phase=age<.47?unit(age/.47):unit(((clock+1.9)%2.6-.45)/.49);
+ const turn=quiet?0:phase*Math.PI;
+ const width=Math.max(.19,Math.abs(Math.cos(turn)));
+ c.save();c.translate(x,feet);c.scale(k,k);
+ if(!quiet)c.rotate(-.13*Math.sin(2*turn));
+ const edge=width<.32;
+ c.scale(edge?1:width,1);
+ miniature(c,edge?'coinSide':'coinFace',0,0);
+ c.restore();
+ if(!quiet&&phase>.52&&phase<1){
+  const u=(phase-.52)/.48;
+  c.save();c.globalAlpha*=Math.sin(Math.PI*u);
+  glint(c,x+3*k,feet-12*k,(2+2*Math.sin(Math.PI*u))*k,honey,.18);c.restore();
+ }
+}
+
 // One small receipt on the free side of the *moving* hero. The fixed HUD
 // owns the numbers. Only show kinds actually credited, never a full pouch.
 export function receiptPose(p,side,age,quiet){

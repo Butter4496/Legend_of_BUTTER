@@ -33,33 +33,46 @@ export function glint(c,x,y,r,palette=honey,tilt=0){
  c.restore();
 }
 // Six uneven tips for contact. Keep the four-point glint for openings.
-const burst=[[1,0],[.34,.19],[.42,.86],[-.06,.38],[-.68,.68],[-.35,.11],
- [-1,0],[-.34,-.19],[-.42,-.86],[.06,-.38],[.68,-.68],[.35,-.11]];
+// The small shoulder either side of each point makes a hollow little
+// scallop. Opposite points agree, so the heart stays on the struck cell.
+const burst=[[1,0],[.62,.08],[.42,.17],[.39,.36],[.48,.92],[.14,.56],
+ [-.04,.45],[-.29,.5],[-.78,.79],[-.43,.31],[-.41,.17],[-.57,.09]];
 function impactCore(c,x,y,dx,dy,r,fill,edge){
  c.beginPath();
- for(let i=0;i<burst.length;i++){
+ for(const sign of [1,-1])for(let i=0;i<burst.length;i++){
   const [a,b]=burst[i];
-  c[i?'lineTo':'moveTo'](x+(dx*a-dy*b)*r,y+(dy*a+dx*b)*r);
+  c[sign===1&&!i?'moveTo':'lineTo'](x+sign*(dx*a-dy*b)*r,y+sign*(dy*a+dx*b)*r);
  }
- c.closePath();wash(c,fill,edge,1);
+ c.closePath();wash(c,fill,edge,.89);
 }
-// Hits are anchored to the recorded target, never to Butter's later facing.
-// Pressure travels forward. The centre collapses first, leaving open sides.
+// A curved fleck of ink, wider where the point of contact pushed into
+// the target. Both ends taper. dx,dy are from the impact, never the
+// current facing (the actor can already be turning for the next input).
+function pressure(c,x,y,dx,dy,side,reach,k,fill,edge,outer){
+ const start=outer?4.5:1.2;
+ c.beginPath();
+ for(let i=0;i<12;i++){
+  const t=(i<=6?i:12-i)/6,bulge=t*(1-t);
+  const a=(start+6.5*t+bulge*(outer?10:6))*k+reach*.48;
+  const b=side*(reach+(t*(outer?3:7)+(i<=6?6:-5)*bulge)*k);
+  c[i?'lineTo':'moveTo'](x+dx*a-dy*b,y+dy*a+dx*b);
+ }
+ c.closePath();wash(c,fill,edge,.78);
+}
 export function strike(c,x,y,dx,dy,u,quiet,palette=honey,heavy=false){
- const rise=quiet?.35:out(u/.72),fade=unit((1-u)*2.1);
+ const rise=quiet?.35:out(u/.79),fade=unit((1-u)*2.4);
  const [edge,mid,light]=palette;
  c.save();c.globalAlpha*=fade;
  const span=heavy?1.32:1;
  if(u<.74){
-  const r=span*(quiet?6:7.5+2*Math.sin(Math.min(1,u*5)*Math.PI)-6*unit((u-.22)/.52));
+  const r=span*(quiet?6:8.4+1.55*Math.sin(unit(u/.23)*Math.PI)-6.4*unit((u-.23)/.51));
   impactCore(c,x,y,dx,dy,r,mid,edge);
-  impactCore(c,x,y,dx,dy,r*.67,'#fff1cb');
+  impactCore(c,x,y,dx,dy,r*.68,'#fff1cb');
  }
- const reach=(4+rise*6)*span,len=(1-u*.72)*span;
- for(const sign of [-1,1]){
-  const ax=dx*.58-dy*sign*.86,ay=dy*.58+dx*sign*.86;
-  flick(c,x+ax*reach,y+ay*reach,ax*7*len,ay*7*len,1.7*len,light,edge,.83);
-  if(heavy)flick(c,x+ax*reach*.64+dx*4,y+ay*reach*.64+dy*4,dx*9*len,dy*9*len,2*len,mid,edge,.86);
+ const reach=(3+rise*5.5)*span,len=(quiet?.84:1-u*.68)*span;
+ for(const side of [-1,1]){
+  pressure(c,x,y,dx,dy,side,reach,len,light,edge,false);
+  if(heavy)pressure(c,x,y,dx,dy,side,reach*.42,len,mid,edge,true);
  }
  c.restore();
 }

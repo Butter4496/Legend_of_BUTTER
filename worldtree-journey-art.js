@@ -6,7 +6,7 @@ import {chainMark,chainWake,chainFlick} from './worldtree-chain-art.js?v=chain39
 import {dodgePose,dodgeWake,dodgeSlip,dodgeFooting} from './worldtree-dodge-art.js?v=tempo385';
 import {staffCue} from './worldtree-gear-light.js?v=ink368';
 import {groundResponse,swordContact} from './worldtree-device-art.js?v=ink368';
-import {dropPose,receipt,provision,chestPrize,grassLeaves} from './worldtree-reward-art.js?v=ink368';
+import {dropPose,fieldCoin,receipt,provision,chestPrize,grassLeaves} from './worldtree-reward-art.js?v=ink368';
 import {butterExpression} from './worldtree-butter-expression.js?v=smile364';
 import {fragments} from './worldtree-interior-details.js?v=bloom337';
 import {miniature} from './worldtree-field-miniatures.js?v=petal334';
@@ -40,7 +40,7 @@ import {lanternLighting,lanternFixtures} from './worldtree-lantern-art.js?v=weav
 import {attackAlerts,windingUp} from './worldtree-attack-alert.js?v=alert401';
 import {SLING_POSE_DURATION} from './worldtree-strikes.js?v=gale327';
 import {foeInvulnerable,contactLift} from './worldtree-foe-hurt.js?v=combat201';
-import {foeImpact,rushWake,hitRays} from './worldtree-impact-art.js?v=weave339';
+import {foeImpact,rushWake,hitRays,partingPose} from './worldtree-impact-art.js?v=weave339';
 import {returnedHit} from './worldtree-link-response.js?v=synergy392';
 import {bossOpening} from './worldtree-boss-cycle-art.js?v=break398';
 import {bossImpact,bossPoint} from './worldtree-boss-impact-art.js?v=weave339';
@@ -744,14 +744,14 @@ export function renderer(canvas,art){
    const x=(o.x+.5)*T,y=(o.y+.85)*T;craft(c,art,'stubble',x,y,.82);
    if(s.purse.gathered.has(o.id)||s.purse.emptyGrass.has(o.id))continue;
    const cut=s.events.findLast(e=>e.type==='snip'&&same(e.at,o)),age=cut?s.clock-cut.t:1;
-   const {hop}=dropPose(age,quiet),spin=quiet?0:Math.floor(s.clock*4)%4;
+   const {hop}=dropPose(age,quiet);
    stack.push({y:o.y,paint:()=>{
     const reward=grassReward(s,o),py=y-2-hop-(quiet?0:Math.sin(s.clock*3));
     if(reward==='heart'){
      miniature(c,'dropHeart',x,py+1);
     }else if(reward==='stone'){
      pebblePile(c,x,py);
-    }else craft(c,art,spin===1?'coinSide':'coinFace',x,py,.8);
+    }else fieldCoin(c,x,py,s.clock,age,quiet);
    }});
   }
   for(const [id,at] of s.purse.drops){
@@ -766,7 +766,7 @@ export function renderer(canvas,art){
      yardPiece(c,art,'battery',3,0,.73);craft(c,art,'coinFace',-6,2,.6);
     }else{
      if(prize.gold>1)craft(c,art,'coinFace',4,-1,.7);
-     craft(c,art,!quiet&&age>.47&&Math.floor(s.clock*4)%4===1?'coinSide':'coinFace',prize.gold>1?-3:0,0,.8);
+     fieldCoin(c,prize.gold>1?-3:0,0,s.clock,age,quiet);
      if(s.dungeons)pebble(c,7,-4,8.5);
      if(s.purse.treats.has(id))wrappedCandy(c,5,-7);
     }
@@ -792,7 +792,13 @@ export function renderer(canvas,art){
     if(!e.hp&&homeRun(c,s,art,e,quiet))return;
     const flying=e.phase==='tumble';
     if(flying){c.save();tumblePose(c,e,where,s.clock,quiet);}
+    const fall=!flying&&!e.hp&&partingPose(e,s.clock,quiet);
+    if(fall){
+     const x=(where.x+.5)*T,y=(where.y+.86)*T;
+     c.save();c.translate(x+fall.x,y+fall.y);c.rotate(fall.roll);c.translate(-x,-y);
+    }
     const head=fieldFoe(c,s,art,e,quiet);
+    if(fall)c.restore();
     // The barrels sit inside the hull. A charge painted on the floor
     // is completely hidden by the opaque drone.
     if(e.kind==='drone')warnTiles(c,s,e,quiet);

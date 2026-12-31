@@ -59,6 +59,17 @@ export function chargeTrail(c,e,at,prev,quiet){
  c.restore();
 }
 
+// The enemy's last planted cel kicks away from the hit, then falls back
+// under the coin. Dedicated water, flight and machinery poses own their
+// own anchors. No corpse position is ever fed back into the simulation.
+export function partingPose(e,time,quiet){
+ const age=time-e.hitAt;
+ if(e.hp||quiet||!e.hitFace||!(age>=0&&age<.27)||e.sunk||e.kind==='drone'||e.shove||
+    e.warden||e.sentry||e.guardian||e.finishAt)return null;
+ const [dx,dy]=DIRECTIONS[e.hitFace],u=age/.27,arc=4*u*(1-u);
+ return {x:dx*4*arc,y:dy*2*arc-arc*6,roll:(dx||-dy*.7)*.19*arc};
+}
+
 // The spark stays at the contact point. These short strokes follow a
 // surviving target out of the swing, ending with its actual hurt interval.
 export function hitRays(c,{e,where,top},bodies,hero,time,quiet){
@@ -82,14 +93,18 @@ export function hitRays(c,{e,where,top},bodies,hero,time,quiet){
   else if(y<feet-BUTTER_WORLD_SIZE+7)y=feet-BUTTER_WORLD_SIZE-8;
   else{x=hx+Math.sign(cx-hx||side)*(half+1);side=Math.sign(x-hx);}
  }
- c.save();c.translate(x,y);c.scale(side*.82,.82);
+ // Leave the outside cheek and the red warning mark to a committed
+ // wind-up. As it begins, move the little gold flecks down to the elbow.
+ const urgent=e.phase==='wind'&&time>=e.since&&time<e.until;
+ const scale=urgent?.58:quiet?.76:.84-.24*u;
+ c.save();c.translate(x,y+(urgent?7:0));c.scale(side*scale,scale);
  c.globalAlpha*=quiet?.9:Math.min(1,(1-u)*4);
  c.beginPath();
- c.moveTo(0,-3);c.lineTo(1,-11);c.quadraticCurveTo(3,-13,5,-10);c.lineTo(2,-3);c.closePath();
- c.moveTo(4,0);c.lineTo(11,-7);c.quadraticCurveTo(14,-7,14,-3);c.lineTo(5,2);c.closePath();
- c.moveTo(5,5);c.lineTo(11,4);c.quadraticCurveTo(13,6,11,8);c.lineTo(5,7);c.closePath();
- c.fillStyle='#ffdc63';c.fill();c.lineJoin='round';c.lineWidth=1;c.strokeStyle='#894434';c.stroke();
- c.beginPath();c.moveTo(6,.1);c.lineTo(11,-4);c.strokeStyle='#fff9da';c.lineWidth=1.5;c.stroke();
+ c.moveTo(-1,-2);c.quadraticCurveTo(-2,-9,3,-11);c.quadraticCurveTo(6,-10,.5,-2);c.closePath();
+ c.moveTo(3,1);c.quadraticCurveTo(8,-6,13,-5);c.quadraticCurveTo(13,-1,3,3);c.closePath();
+ c.moveTo(4,6);c.quadraticCurveTo(12,4,12,8);c.quadraticCurveTo(10,10,4,7);c.closePath();
+ c.fillStyle='#ffd471';c.fill();c.lineJoin='round';c.lineWidth=1;c.strokeStyle='#914345';c.stroke();
+ c.beginPath();c.moveTo(6,.3);c.lineTo(10,-2.8);c.strokeStyle='#fff8d7';c.lineWidth=1.4;c.stroke();
  c.restore();
 }
 // Always read the point at impact. The victim may have recoiled since then.

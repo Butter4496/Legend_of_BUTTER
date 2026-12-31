@@ -251,7 +251,7 @@ let trial=linkTrial(requestedTrial)||puzzleId(requestedTrial)||relicTrialId(requ
 let s=trial?trialRun(trial):campaign;
 const arena=arenaReady();
 const waitingAtGate=()=>!trial&&arena.waiting(s);
-let shownPrimary,shownRelic;
+let shownPrimary,shownRelic,lastReceipt;
 let selectedItem,hintDepth=0,hpShown=-1,maxShown=-1,lastWound=null,flaskShown,chargeShown=-1,lastRecovery=null,lastCrownRest=null;
 const art=createArtLibrary(new URLSearchParams(location.search).get('butter')??'G'),fieldStage=cv.parentElement,arrival=$('arrival');
 // The optional range overlay belongs to this device, never to a save slot.
@@ -716,6 +716,22 @@ function refresh(frame=1/60){
  }
  shop.field(s);cast.field(s);
  const gold=String(s.purse.gold);
+ // Play once per credited pickup, not on a saved balance or a purchase.
+ const credited=s.events.findLast(e=>e.type==='coin');
+ if(credited&&credited!==lastReceipt){
+  lastReceipt=credited;
+  if(!motionSetting.matches&&s.clock-credited.t<.12){
+   const praise=id=>{
+    const el=$(id);
+    if(!el.offsetWidth)return;
+    el.animate?.([{translate:'0 0',scale:1},{translate:'0 -3px',scale:1.2,offset:.35},
+     {translate:'0 0',scale:1}],{duration:235,easing:'ease-out'});
+   };
+   if(credited.gold)praise('coinIcon');
+   if(credited.ammo)praise(fingerSwap?'thumbStoneCount':'stoneCount');
+   if(credited.health)praise('heartIcon');
+  }
+ }
  if($('fieldGold').dataset.amount!==gold){
   $('fieldGold').dataset.amount=gold;$('fieldGold').setAttribute('aria-label','보유 골드 '+gold);
   set('goldCount',gold);

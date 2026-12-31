@@ -2,7 +2,7 @@
 import {BUTTER_WORLD_SIZE} from './worldtree-actor-density.js?v=focus187';
 // A look is not yet an attack. Reserve the exclamation mark for a wind-up.
 const question=[[-3,2],[-2,.6],[0,0],[2,.45],[3,1.9],[2.6,3.6],[.5,5],[0,6.4]];
-const eye=[[-6.6,5],[-3,1.7],[0,1],[3,1.7],[6.6,5],[3,8.3],[0,9],[-3,8.3]];
+const eye=[[-6.6,5],[-4.1,2.5],[-2,1.25],[0,1],[2,1.25],[4.1,2.5],[6.6,5],[4.1,7.5],[2,8.75],[0,9],[-2,8.75],[-4.1,7.5]];
 export function signal(c,x,y,search){
  c.save();c.lineJoin='round';c.lineCap='round';
  if(!search){
@@ -26,6 +26,9 @@ export const stunActive=(e,clock)=>e.hp>0&&e.phase==='stun'&&Number.isFinite(e.s
 export function awarenessMark(c,s,e,p,top,quiet=false,hero=null){
  const a=e.awareness;if(!e.hp||!a||stunActive(e,s.clock))return;
  const search=a.searchAt!=null,age=s.clock-(search?a.searchAt:a.noticedAt);
+ // Once this body has been struck it cannot announce the old sighting
+ // again, even after the recoil or the attack alert clears.
+ if(e.hitAt>=(search?a.searchAt:a.noticedAt))return;
  if(age<0||age>(search ? .75 : .55)||['strike','tumble','gone'].includes(e.phase))return;
  const feet=(p.y+.85)*32,head=Number.isFinite(top)?top:feet-43;
  const clearance=e.kind==='guard'||e.kind==='raider'?9:6;

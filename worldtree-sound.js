@@ -205,14 +205,30 @@ export function combatSound(kind){
   brush(3400,420,.26,.12);tone(180,49,.17,.21,'triangle');
   tone(988,784,.07,.22,'sine',.045);tone(1397,1175,.05,.28,'sine',.11);return;
  }
- if(kind==='swing'){brush(2100,560,.19,.105);return;}
- if(kind==='defeat'){
-  brush(1900,360,.25,.15);tone(145,65,.16,.10,'triangle');
-  tone(610,840,.055,.13,'sine',.045);return;
+ if(kind==='swing'){
+  // A light intake opens into the rush, leaving room at the contact frame.
+  brush(850,2250,.088,.074);brush(2720,670,.122,.076,.042);return;
+ }
+ if(kind==='hit'||kind==='defeat'){
+  // Dry wooden attack, followed by a short low body. The small upper
+  // resonance survives a phone speaker even when the low end is inaudible.
+  const final=kind==='defeat';
+  brush(3650,980,.185,.046);tone(650,331,.069,.062,'triangle');
+  tone(final?183:218,final?54:83,.19,final?.146:.105,'sine',.005);
+  brush(860,340,.14,.097,.009);
+  if(final){
+   brush(2050,650,.084,.118,.04);
+   tone(560,886,.052,.137,'sine',.063);
+  }
+  return;
  }
  if(kind==='grass'){brush(4000,1300,.19,.08);return;}
  if(kind==='foliage'){brush(2600,900,.10,.035);return;}
- if(kind==='coin'){tone(940,1420,.09,.105,'sine');return;}
+ if(kind==='coin'){
+  brush(4600,2350,.066,.04);tone(1531,1512,.055,.151,'sine');
+  tone(2458,2439,.026,.083,'sine',.006);
+  tone(1743,1731,.036,.115,'sine',.044);return;
+ }
  if(kind==='armor'){tone(1190,690,.105,.12,'triangle');brush(4500,2000,.22,.06);return;}
  if(kind==='thorn'){brush(2600,620,.32,.095);tone(240,105,.13,.065,'triangle');return;}
  brush(3000,400,.32,.095);tone(155,48,.25,.13,'triangle');

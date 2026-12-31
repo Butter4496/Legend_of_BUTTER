@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {attack,game,progress,tick,walk} from '../worldtree-journey.js';
 import {hurtFoe} from '../worldtree-journey-combat.js';
 import {fieldHitAlpha,FOE_HURT_SECONDS} from '../worldtree-foe-hurt.js';
-import {hitRays} from '../worldtree-impact-art.js';
+import {awarenessMark} from '../worldtree-foe-awareness-art.js';
+import {hitRays,partingPose} from '../worldtree-impact-art.js';
 
 function draw(body,time,quiet=false,neighbours=[],hero={x:12,y:4}){
  const fills=[],stack=[];
@@ -71,4 +72,27 @@ test('a nearby second body leaves the hit on the free shoulder of the struck act
   const centre=(body.where.x+.5)*32;
   assert.ok(x>centre&&away<centre);
  }
+});
+
+test('a fresh sighting yields to an actual impact, not to a swing that missed',()=>{
+ const e={phase:'rest',hp:2,hitAt:-1,awareness:{noticedAt:1}},p={x:2,y:3};
+ const sees=clock=>{
+  let drawn=0;
+  const c=new Proxy({},{get:()=>()=>{drawn++;}});
+  awarenessMark(c,{clock},e,p,80);
+  return drawn>0;
+ };
+ assert.equal(sees(1.03),true);
+ e.hitAt=1.12;e.hp=1;
+ for(const time of [1.12,1.28,1.5])assert.equal(sees(time),false);
+ e.awareness.noticedAt=2;assert.equal(sees(2.1),true);
+});
+test('the landing of a defeated field foe is visual only, short and directional',()=>{
+ const e=Object.freeze({hp:0,hitAt:1,hitFace:'left',kind:'raccoon'}),time=1.135;
+ const left=partingPose(e,time,false),right=partingPose({...e,hitFace:'right'},time,false);
+ assert.ok(left.x<0&&left.y<0);assert.equal(left.x,-right.x);assert.equal(left.roll,-right.roll);
+ assert.equal(partingPose(e,time,true),null);
+ for(const t of [.8,1.28,2])assert.equal(partingPose(e,t,false),null);
+ for(const patch of [{hp:1},{shove:{}},{sunk:true},{kind:'drone'},{sentry:true},{guardian:true},{warden:true}])
+  assert.equal(partingPose({...e,...patch},time,false),null);
 });
