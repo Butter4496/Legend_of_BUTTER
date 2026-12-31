@@ -3,10 +3,12 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),{once}=require('node:events');
 const {pathToFileURL}=require('node:url');
-const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {chromium,webkit}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {createServer}=require('./serve.cjs');
 const folder=process.argv[2],shots=process.env.G390_SHOTS;
 const fileName=process.argv.includes('--compact')?'Butter-G-406-Play.html':'Butter-G-406-Mobile.html';
+// The unzipped desktop file can use the native export with original textures.
+const attachment=process.env.G406_DESKTOP?path.resolve(process.env.G406_DESKTOP):path.resolve(folder,fileName);
 const base='playtest.G.369.butter.elias-treasures.v1';
 const {loadCampaign,progress}=require('../../worldtree-journey.js');
 const home=process.env.G390_ROUTE?new Map(require(process.env.G390_ROUTE)).get('home'):require('../../test/fixtures/worldtree-home390.json');
@@ -40,7 +42,7 @@ async function run(browser,location,device,portable){
  };
  const field=()=>page.locator('main[aria-busy=false]').waitFor({state:'attached'});
  try{
-  if(portable)await page.route(location,r=>r.fulfill({path:path.join(folder,fileName),contentType:'text/html; charset=utf-8'}));
+  if(portable)await page.route(location,r=>r.fulfill({path:attachment,contentType:'text/html; charset=utf-8'}));
   await page.goto(location);await title();
   const found=()=>page.locator('.keepsakes .found').count();
   assert.equal(await found(),0);
@@ -165,7 +167,7 @@ async function transfer(browser,url,fileProtocol){
   const outbound=await backup(web,'#recordOut');
   assert.deepEqual(JSON.parse(outbound.buffer),{...JSON.parse(old),rally:score});
   assert.equal(await web.evaluate(k=>localStorage.getItem(k),base),old);
-  const portable=path.resolve(folder,fileName),entry='http://portable.local/Butter.html';
+  const portable=attachment,entry='http://portable.local/Butter.html';
   if(fileProtocol)await pc.route(/^https?:/,r=>{errors.push(r.request().url());return r.abort();});
   else{
    await pc.context().setOffline(true);
@@ -212,7 +214,9 @@ async function transfer(browser,url,fileProtocol){
 }
 (async()=>{
  const server=createServer(folder);
- const b=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--mute-audio']});
+ const b=process.env.G406_WEBKIT==='1'
+  ?await webkit.launch({executablePath:process.env.WEBKIT_EXECUTABLE||undefined})
+  :await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,args:['--mute-audio']});
  try{
   server.listen(0,'127.0.0.1');await once(server,'listening');
   const url='http://127.0.0.1:'+server.address().port+'/worldtree.html';

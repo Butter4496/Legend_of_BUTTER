@@ -1,5 +1,5 @@
-// Compare unmodified V404 campaign replays against the current loader.
-// The first argument is an extracted, trusted V404 source tree. Each JSON
+// Compare unmodified V404 or V405 campaign replays against the current loader.
+// The first argument is a trusted source tree for the corresponding build. Each JSON
 // argument after it is an ordered G367_PROGRESS file, never a player slot.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -10,7 +10,7 @@ import {DIRECTIONS,shift} from '../worldtree-world.js';
 import {changedFootprint} from './worldtree-offline/landings.js';
 
 const [tree,...files]=process.argv.slice(2);
-assert.ok(tree&&files.length,'provide a V404 source directory and at least one G367_PROGRESS file');
+assert.ok(tree&&files.length,'provide a V404 or V405 source directory and at least one G367_PROGRESS file');
 const fromTree=file=>import(pathToFileURL(resolve(tree,file)));
 const legacy=await fromTree('worldtree-journey.js');
 const {SCENES}=await fromTree('worldtree-journey-world.js');
@@ -28,7 +28,7 @@ function check(raw,label){
 }
 for(const file of files){
  const saves=JSON.parse(readFileSync(file,'utf8'));
- assert.ok(saves.length&&saves.at(-1)[1].root.home,'supply a finished V404 campaign');
+ assert.ok(saves.length&&saves.at(-1)[1].root.home,'supply a finished V404 or V405 campaign');
  let moved=0,tiles=0,relocated=0;
  for(const [label,raw] of saves){
   moved+=check(raw,label);
@@ -46,6 +46,6 @@ for(const file of files){
    relocated+=check(old,label+' '+x+','+y);
   }
  }
- assert.ok(tiles>0&&relocated>0,'expected a V404 journey through the former layouts');
+ assert.ok(tiles>0&&relocated>0,'expected a journey through the former layouts');
  console.log(file,{records:saves.length,moved,tiles,relocated});
 }
