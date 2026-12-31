@@ -1,3 +1,4 @@
+import {drawFront} from './worldtree-street.js?v=lantern406';
 import {teaSet} from './worldtree-interior-details.js?v=bloom337';
 import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
 import {environmentSprite,environmentFurniture} from './worldtree-environment-art.js?v=petal334';
@@ -11,6 +12,9 @@ const T=32,TAU=2*Math.PI;
 const shops={palaceGarden:[0,1.13,.76],nave:[1,.95,.95],bakery:[2,.61,.76]};
 const counter=['bread','pastry','till','oven','chair','flour','rack'];
 export function streetFront(c,art,index,x,y,sx,sy=sx){
+ const w=160*sx,h=144*sy;
+ const size=index===0?Math.min(w/180,h/98):index===1?Math.min(w/138,h/146):Math.min(w/104,h/97);
+ if(drawFront(c,['palace','chapel','bakery'][index],x,y,Math.min(1,size)))return;
  if(environmentSprite(c,art,'architecture',['palaceFront','chapelFront','bakeryFront'][index],x,y,1,[160*sx,144*sy]))return;
  drawWorldObject(c,art.village,index*160,0,160,144,Math.round(x-80*sx),Math.round(y-130*sy),Math.round(160*sx),Math.round(144*sy));
 }

@@ -1,3 +1,4 @@
+import {drawFront} from './worldtree-street.js?v=lantern406';
 import {nativeName} from './worldtree-native-cast.js?v=cast382';
 import {expandedCast} from './worldtree-cast-sheet.js?v=cast381';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
@@ -222,9 +223,10 @@ function plantHall(c,x,y,w){
 }
 function backgroundLandmarks(c,map,art){
  if(map.id==='hub'){
-  fairyWall(c,9*T,15*T,2*T,false,art);fairyWall(c,15*T,19*T,4*T,true,art);
+  fairyWall(c,9*T,15*T+19,2*T,false,art);fairyWall(c,15*T,19*T,4*T,true,art);
   // The spires are parts of the palace precinct beyond the approach.
-  for(const [x,y] of [[9*T+13,41],[15*T+20,48]]){
+  for(const [x,y] of [[9*T+14,65],[15*T+11,65]]){
+   if(drawFront(c,'tower',x,y))continue;
    if(environmentScenery(c,art,'turret',x,y,.64))continue;
    bx(c,x-8,y-21,16,22,'#d4c8ab');
    shape(c,[[x-12,y-21],[x,y-41],[x+12,y-21],[x+8,y-18],[x-8,y-18]],'#649182','#557265');

@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {drawFront} from '../worldtree-street.js';
 import {woodland} from '../worldtree-woodland.js';
 import {expeditionFloor} from '../worldtree-expedition-art.js';
 
 function ink(t){
  const old=globalThis.Path2D,paths=[],allocations=[],doc=globalThis.document;
- const c={beginPath(){},ellipse(){},fill(){},stroke(p){if(p?.d)paths.push(p.d);},rotate(){},translate(){},scale(){},transform(){},save(){},restore(){}};
+ const c={roundRect(){},createLinearGradient(){return {addColorStop(){}};},fillRect(){},beginPath(){},ellipse(){},fill(){},stroke(p){if(p?.d)paths.push(p.d);},rotate(){},translate(){},scale(){},transform(){},save(){},restore(){}};
  globalThis.Path2D=class{constructor(d){this.d=d;}};
  globalThis.document={createElement(){const cv={getContext:()=>c};allocations.push(cv);return cv;}};
  t.after(()=>{globalThis.Path2D=old;globalThis.document=doc;});
@@ -39,4 +40,23 @@ test('the gate has no flattened thorns after it blooms, including on a quiet or 
  s.expedition.bloom=true;
  assert.equal(vines(false),0);
  assert.equal(vines(true),0);
+});
+
+test('the street and the map anchor each illustrated doorway to the original threshold',t=>{
+ const {c,allocations}=ink(t),draws=[];
+ const screen={...c,imageSmoothingEnabled:false,drawImage(...args){draws.push(args);}};
+ const facades=['palace','chapel','bakery','tower'];
+ for(const scale of [1,.13,.93]){
+  for(const key of facades){
+   assert.ok(drawFront(screen,key,212,150,scale));
+   const [stamp,x,y,w,h]=draws.at(-1);
+   assert.equal(stamp.width*scale/2,w);assert.equal(stamp.height*scale/2,h);
+   assert.ok(Math.abs(x+w/2-212)<1e-5);
+   assert.ok(Math.abs(y+h-7*scale-150)<1e-5);
+   assert.equal(screen.imageSmoothingEnabled,false);
+   assert.equal(stamp,draws[facades.indexOf(key)][0]);
+  }
+ }
+ assert.equal(allocations.length,facades.length);
+ assert.equal(drawFront(screen,'unlisted',0,0),false);
 });
