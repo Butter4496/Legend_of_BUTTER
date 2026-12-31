@@ -55,7 +55,8 @@ import {SCENES,PROLOGUE,TREASURES,relic,countered} from './worldtree-journey-wor
 import {prepareHood} from './worldtree-hood.js?v=bounce356';
 import {createArtLibrary,renderer,atlas,regionStamp,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=vault360';
 import {screenDensity} from './worldtree-render-density.js?v=quality314';
-import {musicFrame,paperSound,binderySound,prepareSound,unlockSound,attuneSound,swapSound,toolSound,slingSound,combatSound,foeSound,ropeSound,clothSound,glassSound,rootSound,mineSound,stoneSound,patrolSound,phialSound,passSound,thornSound} from './worldtree-sound.js?v=weave339';
+import {footfall} from './worldtree-footfall.js?v=lantern406';
+import {musicFrame,paperSound,stepSound,binderySound,prepareSound,unlockSound,attuneSound,swapSound,toolSound,slingSound,combatSound,foeSound,ropeSound,clothSound,glassSound,rootSound,mineSound,stoneSound,patrolSound,phialSound,passSound,thornSound} from './worldtree-sound.js?v=weave339';
 import {bindFieldPress,fieldHitTarget} from './worldtree-field-press.js?v=field387';
 import {secondaryButtons} from './worldtree-secondary-press.js?v=touch388';
 import {contactPause} from './worldtree-finisher.js?v=weave339';
@@ -1423,6 +1424,7 @@ function loop(now){
  if(fieldActive&&practiceLinks.waiting&&(practiceLinks.lesson?.interrupt||practiceLinks.lesson?.chain)&&shownAttackHold!==!!firing.size)refresh();
  if(!travelWasActive&&fieldActive&&!practiceLinks.waiting&&(held.size||firing.size))arena.start(s);
  if(!travelWasActive&&fieldActive&&!practiceLinks.waiting&&!waitingAtGate()){
+  const step=s.motion,plant=s.walkEnded;
   const scene=s.scene,from=s.p,latches=s.latches.size,clock=s.clock,cart=s.cart,priorEvent=s.events.at(-1);
   const heldTime=Math.min(impactPause,elapsed);impactPause-=heldTime;
   const departure=travel.capture(s,elapsed-heldTime);
@@ -1451,7 +1453,13 @@ function loop(now){
    clear({keepHeld});prepareView({keepHeld,departure:departure??travel.fallback(scene,from)});
    impactPause=0;
    if(!ready){requestAnimationFrame(loop);return;}
-  }else if(from!==s.p)warmDoor(from);
+  }else if(from!==s.p){
+   warmDoor(from);
+   if(plant!==s.walkEnded&&s.walkEnded>=clock){
+    art.foot=footfall(s,step);
+    if(sound&&art.foot)stepSound(art.foot);
+   }
+  }
   if(sound){
    if(s.latches.size>latches)combatSound('chest');
    if(s.events.some(e=>e.t>clock&&e.type==='land'))combatSound('hit');

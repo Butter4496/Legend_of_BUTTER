@@ -283,6 +283,29 @@ export function bossSound(kind){
  if(kind==='down'){tone(523,784,.045,.21,'sine',.12);tone(1046,1046,.035,.23,'sine',.19);}
 }
 
+// A soft heel then a short sole sound. Adjacent steps vary in weight
+// and texture without using the simulation's random number stream.
+let lastStep=-1;
+export function stepSound({material,side,at}){
+ if(!canPlay()||ctx.currentTime-lastStep<.105)return;
+ lastStep=ctx.currentTime;
+ const weight=side===1?1:.81,k=1+side*.046+((at.x*3+at.y*7)%5-2)*.026;
+ if(material==='board'||material==='iron'){
+  const pitch=material==='board'?230:367;
+  tone(pitch*k,pitch*.68*k,.036*weight,.071,'triangle');
+  brush(1420*k,470,.045*weight,.048);
+  if(material==='iron')tone(952*k,879*k,.008*weight,.067,'sine',.012);
+ }else if(material==='stone'){
+  brush(2060*k,640,.055*weight,.042);
+  tone(340*k,165,.026*weight,.044,'triangle');
+ }else{
+  const soft=material==='grass';
+  tone(soft?147:172,90,.021*weight,.059,'sine');
+  brush(soft?2750*k:1410*k,soft?840:410,.047*weight,.066);
+  brush(soft?1640*k:910*k,soft?3050:670,.029*weight,.059,.021);
+ }
+}
+
 // The corner lifts before the wide sheet settles. Short key repeats
 // can move through tabs faster than a page can sound.
 let lastLeaf=-1;

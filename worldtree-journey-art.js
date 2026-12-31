@@ -32,6 +32,7 @@ import {bellPosition} from './worldtree-bell.js?v=bag390';
 import {knotSignal} from './worldtree-charm-art.js?v=bag390';
 import {archiveRooms} from './worldtree-archive.js?v=dungeons293';
 import {archiveFloor,archiveDoor,archiveProp,archiveUnder,archiveActor,archiveEffects} from './worldtree-archive-art.js?v=bounce356';
+import {stepMark} from './worldtree-footfall.js?v=lantern406';
 import {expeditionFloor} from './worldtree-expedition-art.js?v=grove367';
 import {roadMarks,leadingRoad,roadPhase} from './worldtree-waymarks.js?v=bounce356';
 import {drawSignpost,destinationMemory} from './worldtree-waymark-art.js?v=vault360';
@@ -717,6 +718,7 @@ export function renderer(canvas,art){
   const memory=s.events.findLast(e=>e.type==='roadMemory'&&e.steps);
   if(memory&&s.clock>=memory.t+memory.delay)lampFootsteps(c,memory.steps,s.clock-memory.t-memory.delay,quiet);
   expeditionFloor(c,s,quiet);
+  if(!quiet&&!options.hidePlayer)stepMark(c,s,art.foot);
   gatherUnder(c,s,p,quiet,art.butterLayout.design);
   const slip=s.events.findLast(e=>e.type==='veilPass');
   if(slip)veilUnder(c,slip,p,s.clock-slip.t,quiet);
