@@ -121,6 +121,21 @@ async function chainControls(page){
   assert.deepEqual(issues,[],width+' × '+height+' hidden or clipped controls: '+issues.join(', '));
  }
 }
+// Start with a finger over each visible control. Locator.tap() waits for
+// fresh layout stability after every cue, sometimes past the playable
+// frame on a busy renderer. Keep the real touch path and contact deadlines.
+async function rallyControls(page){
+ const [dash,attack]=await page.evaluate(()=>['thumbDash','thumbAttack'].map(id=>{
+  const b=document.getElementById(id),r=b.getBoundingClientRect();
+  const x=r.left+r.width/2,y=r.top+r.height/2;
+  if(b.disabled||!b.contains(document.elementFromPoint(x,y)))throw Error('Unavailable '+id);
+  return [x,y];
+ }));
+ await page.touchscreen.tap(...dash);
+ const swing=()=>page.touchscreen.tap(...attack);
+ await swing();
+ return swing;
+}
 async function scenes(page,location,offline){
  const campaign=await stored(page);
  const {disposition,formation}=await import('../../worldtree-apostles.js');
@@ -223,7 +238,7 @@ async function scenes(page,location,offline){
    const board=page.locator('#linkDrill[data-link="rally-cup"]');
    await board.waitFor();
    assert.equal(await board.locator('#linkCount').textContent(),'0 / 9');
-   await page.locator('#thumbDash').tap();await page.locator('#thumbAttack').tap();
+   await rallyControls(page);
    await board.locator('.stamps').waitFor({timeout:4500});
    await page.locator('#thumbAttack[data-volley="다시"]').tap();await play(page);
    await page.locator('#linkDrill[data-link="rally-cup"][data-started=false]').waitFor();
@@ -232,7 +247,7 @@ async function scenes(page,location,offline){
   if(id==='rally'){
    const board=page.locator('#linkDrill[data-link=rally]');
    await board.waitFor();
-   await page.locator('#thumbDash').tap();await page.locator('#thumbAttack').tap();
+   const swing=await rallyControls(page);
    for(let n=1;n<=3;n++){
     // The two first returns have the same label. Wait for the actual
     // contact to fill the pocket, then watch for the next playable frame.
@@ -241,7 +256,7 @@ async function scenes(page,location,offline){
       console.error('Rally return',n,await board.innerText(),await page.locator('#thumbAttack').innerText());
       throw error;
      });
-    await page.locator('#thumbAttack').tap();
+    await swing();
     await board.locator('canvas:not([data-grade=empty])').nth(n-1).waitFor({timeout:3000});
    }
    await page.locator('#thumbAttack[data-volley="다음"]').tap();await play(page);
