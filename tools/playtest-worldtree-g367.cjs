@@ -139,7 +139,11 @@ async function play(browser){
   assert.equal(await save(),null);
  }
  await openField();
- const touch=phone&&await require('./worldtree-touch-replay.cjs')(page,reference,gear,ready);
+ // The recorded 952px route includes the old one-second horizontal
+ // crossing. Consume only the visible frames of that wait, also on PC,
+ // so a shorter road pan doesn't advance the next patrol before input.
+ const timeline=await require('./worldtree-touch-replay.cjs')(page,reference,gear,ready);
+ const touch=phone&&timeline;
  const progress=[];
  if(shots){
   fs.mkdirSync(shots,{recursive:true});
@@ -150,12 +154,7 @@ async function play(browser){
   assert.ok(Number.isFinite(ms)&&ms>=0);
   while(ms>0){
    const step=Math.min(50,ms);
-   if(touch)await touch.step(step);
-   else{
-    await page.clock.fastForward(step);
-    // Let a new region finish decoding before advancing its simulation.
-    if(await page.evaluate(()=>document.querySelector('main')?.getAttribute('aria-busy')==='true'))await ready();
-   }
+   await timeline.step(step);
    ms-=step;elapsed+=step;
   }
  }
@@ -250,7 +249,7 @@ async function play(browser){
  assert.ok(sheets.size>=3,'G, steps and attack sheets');
  assert.deepEqual(errors,[]);
  if(record)fs.writeFileSync(record,JSON.stringify(progress));
- if(touch)console.log(touch.stats);
+ console.log(timeline.stats);
  console.log({rooms:finished.seen.length,verified,presses,elapsed,home:finished.root.home});
 }
 
