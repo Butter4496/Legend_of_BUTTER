@@ -1,3 +1,4 @@
+import {wayside} from './worldtree-crossroads.js?v=lantern406';
 import {DIRECTIONS,shift} from './worldtree-world.js?v=relic23';
 import {roadVergeAt} from './worldtree-passages.js?v=lane336';
 
@@ -46,18 +47,37 @@ export function roadOverlap(face,amount,w,h,tile){
  }
  return {...offset,width};
 }
-function roadSlide(c,old,next,face,amount,w,h,tile){
- const {old:a,next:b,width}=roadOverlap(face,amount,w,h,tile);
+// Wide viewports used to pan an entire screen, including both empty
+// extensions of the same road. Crop the far ends. The join still travels
+// from edge to edge while the scenery moves only through the actual lane.
+export function roadPan(face,amount,w,h,tile){
+ const [dx,dy]=DIRECTIONS[face],span=dx?w:h;
+ const t=amount*.72+smooth(amount)*.28;
+ const {old:a,next:b,width}=roadOverlap(face,t,w,h,tile);
+ const trim=Math.max(0,span-tile*9);
+ const x=b.x+(dx<0?w:0),y=b.y+(dy<0?h:0);
+ a.x+=dx*t*trim;a.y+=dy*t*trim;
+ b.x-=dx*(1-t)*trim;b.y-=dy*(1-t)*trim;
+ return {old:a,next:b,width,x,y,t};
+}
+export function roadDuration(span,tile){
+ return Math.max(.32,Math.min(.71,span/tile/15));
+}
+function roadSlide(c,old,next,trip,actor){
+ const {face,amount,w,h,from,to}=trip,tile=actor.tile;
+ const {old:a,next:b,width,x,y}=roadPan(face,amount,w,h,tile);
  if(amount<=0||amount>=1){c.drawImage(amount>=1?next:old,0,0,w,h);return;}
- const [dx,dy]=DIRECTIONS[face],x=b.x+(dx<0?w:0),y=b.y+(dy<0?h:0);
+ const [dx,dy]=DIRECTIONS[face];
  c.drawImage(old,a.x,a.y,w,h);
- // The overlay is already transparent. Feather its trailing edge in
- // place, then put the arriving landscape behind that edge. No new canvas.
+ // Discard the unused tail of the departing frame in the same operation
+ // that feathers the join. Both sources are opaque all the way to the lip.
  const lip=c.createLinearGradient(x,y,x+dx*width,y+dy*width);
  lip.addColorStop(0,'#0000');lip.addColorStop(.5,'#0008');lip.addColorStop(1,'#000');
  c.save();c.fillStyle=lip;c.globalCompositeOperation='destination-out';
- c.fillRect(Math.min(x,x+dx*width),Math.min(y,y+dy*width),dx?width:w,dy?width:h);
+ c.fillRect(dx>0?x:0,dy>0?y:0,dx>0?w-x:dx<0?x:w,dy>0?h-y:dy<0?y:h);
  c.globalCompositeOperation='destination-over';c.drawImage(next,b.x,b.y,w,h);c.restore();
+ wayside(c,{from:from.scene,to:to.scene,horizontal:!!dx,amount,tile,
+  axis:dx?x+dx*width/2:y+dy*width/2,cross:dx?actor.y-tile*.38:actor.x});
 }
 export function travelDensity(w,h,preferred){
  return Math.min(preferred,Math.sqrt(TRAVEL_BUDGET/(Math.max(1,w*h)*4*3)));
@@ -78,11 +98,12 @@ export function screenTravel(canvas,renderer,{scene,point,quiet=()=>false}){
   const {w,h,density,type,face,amount,ready,from,to,fromView,toView,fromPoint,toPoint,seconds}=trip;
   const c=overlay.getContext('2d');c.setTransform(density,0,0,density,0,0);c.clearRect(0,0,w,h);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   if(type==='slide'){
-   if(ready)roadSlide(c,old,next,face,amount,w,h,Math.min(fromView.tile,toView.tile));
-   else c.drawImage(old,0,0,w,h);
    const a={x:fromView.offsetX+(fromPoint.x+.5)*fromView.tile,y:fromView.offsetY+(fromPoint.y+.88)*fromView.tile,tile:fromView.tile};
    const b=ready?{x:toView.offsetX+(toPoint.x+.5)*toView.tile,y:toView.offsetY+(toPoint.y+.88)*toView.tile,tile:toView.tile}:a;
-   renderer().travelPlayer(c,ready?to:from,{x:a.x+(b.x-a.x)*amount,y:a.y+(b.y-a.y)*amount,tile:a.tile+(b.tile-a.tile)*amount},ready?seconds:0);
+   const at={x:a.x+(b.x-a.x)*amount,y:a.y+(b.y-a.y)*amount,tile:a.tile+(b.tile-a.tile)*amount};
+   if(ready)roadSlide(c,old,next,trip,at);
+   else c.drawImage(old,0,0,w,h);
+   renderer().travelPlayer(c,ready?to:from,at,ready?seconds:0);
   }else if(type==='passage'){
    const arriving=amount>=.5;
    const state=arriving?to:from;
@@ -140,7 +161,7 @@ export function screenTravel(canvas,renderer,{scene,point,quiet=()=>false}){
    const view=renderer()(s,trial,{hidePlayer:trip.type!=='fade'});
    next.getContext('2d').drawImage(canvas,0,0,next.width,next.height);
    const span=DIRECTIONS[trip.face]?.[0]?trip.w:trip.h;
-   const duration=trip.type==='passage' ? .44 : trip.type==='fade' ? .28 : Math.max(.3,Math.min(1.15,span/view.tile/15));
+   const duration=trip.type==='passage' ? .44 : trip.type==='fade' ? .28 : roadDuration(span,view.tile);
    Object.assign(trip,{to:s,toView:view,toPoint:point(s),ready:true,duration});
    stage.dataset.screenTravel=trip.type+'-'+trip.face;draw();return view;
   },
