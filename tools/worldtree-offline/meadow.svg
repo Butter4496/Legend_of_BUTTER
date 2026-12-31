@@ -1,0 +1,216 @@
+<svg class="valley" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2240 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false" stroke-linejoin="round" stroke-linecap="round">
+ <defs>
+  <linearGradient id="gDay" x2="0" y2="1">
+   <stop stop-color="#77c8cf"/><stop offset=".22" stop-color="#b1e3d7"/><stop offset=".43" stop-color="#ffe8b3"/><stop offset="1" stop-color="#ffcca2"/>
+  </linearGradient>
+  <radialGradient id="gSun">
+   <stop stop-color="#fffee0"/><stop offset=".43" stop-color="#fff5b7" stop-opacity=".72"/><stop offset="1" stop-color="#fff2ad" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="gLake" x2="0" y2="1">
+   <stop stop-color="#cdf3d5"/><stop offset=".37" stop-color="#84d4c3"/><stop offset="1" stop-color="#428e9d"/>
+  </linearGradient>
+  <linearGradient id="gGlen" x2=".05" y2="1">
+   <stop stop-color="#ebed94"/><stop offset=".23" stop-color="#bfdd6c"/><stop offset=".54" stop-color="#7cb35b"/><stop offset="1" stop-color="#467553"/>
+  </linearGradient>
+  <linearGradient id="gBough" x2="0" y2="1">
+   <stop stop-color="#ffe888"/><stop offset=".22" stop-color="#cfdf70"/><stop offset=".61" stop-color="#84bd6e"/><stop offset="1" stop-color="#519476"/>
+  </linearGradient>
+  <linearGradient id="gTrail" x2=".15" y2="1">
+   <stop stop-color="#fff1ad"/><stop offset=".55" stop-color="#ffda8b"/><stop offset="1" stop-color="#e99f68"/>
+  </linearGradient>
+  <g id="gWisp">
+   <path fill="#ffebbf" d="M0 0q4-20 37-18q6-30 51-26q28-63 91-33q18 8 26 33q44-15 63 14q22-5 33 13q49-3 62 16q-112 12-363 1"/>
+   <path fill="#fffbe2" d="M0-1q4-19 37-17q7-34 51-26q29-63 91-33q18 8 26 33q44-15 63 14q22-5 33 13q47-3 62 16q-30-10-70-9q-15-17-37-8q-30-16-53-5q-27-29-53-11q-27-13-44 4q-25-6-35 10q-30-1-35 11Z"/>
+   <path fill="#fffbe2" d="M-40 8q116-6 174 1q-125 4-174-1M242 13q42-7 153 1q-101 5-153-1"/>
+  </g>
+  <g id="gFarwood">
+   <path fill="#6caa8b" d="M-62 4l1-9q2-9 13-8q-4-21 21-24q0-14 16-13q15-17 29 5q18-6 19 17q14-1 13 14q16 2 17 18Z"/>
+   <path fill="#a0ce82" d="M-57-11q8-6 9-2q-5-21 21-25q1-14 17-13q15-17 29 5q19-5 19 18q-17-12-28-8q-16 7-22 3q-16 0-21 15Z"/>
+  </g>
+  <g id="gTurret" stroke-width="2.4" stroke="#917268">
+   <path d="M-18 2v-57h36V2" fill="#ffeabd"/>
+   <path d="M6-52v53h12v-53" fill="#dfb698" stroke="none"/>
+   <path d="M-23-55l8-13L0-102l13 32l11 15Z" fill="#dd7655"/>
+   <path d="M-19-58L0-100l-7 34l-5 8Z" fill="#ffa660" stroke="none"/>
+   <path d="M0-100v-20" fill="none"/><path d="M1-118q13-5 24 3l-7 4l5 5q-12-6-22-1Z" fill="#ec9361"/>
+   <path d="M-22-55h44v7h-44z" fill="#fff3cc"/>
+   <path d="M-9-27v-8q4-8 8 0v8Z" fill="#786378"/>
+  </g>
+  <g id="gHouse" stroke="#926a60" stroke-width="2.5">
+   <path d="M-32 0v-28l17-18h35l11 19V0" fill="#dca47b"/>
+   <path d="M-31 0v-29l17-19l14 22V0" fill="#fff1bd"/>
+   <path d="M-36-23l18-28h35q8 15 20 25L-2-24l-13-20l-15 21Z" fill="#d96f50"/>
+   <path d="M-30-35l12-16h34l5 8h-34" fill="#ffae63" stroke="none"/>
+   <path d="M-21-2v-10q0-8 6-8t6 8V0" fill="#916273"/>
+   <path d="M9-16h7v9H9Z" fill="#ffe7a9"/>
+  </g>
+  <g id="gHilltown">
+   <use href="#gFarwood" x="-55" y="-8"/><use href="#gFarwood" x="61" y="-8"/>
+   <use href="#gTurret" transform="translate(41 -9) scale(.7)"/><use href="#gTurret" transform="translate(-36 -13) scale(.92)"/>
+   <use href="#gHouse" x="4" y="-9"/><use href="#gHouse" transform="translate(-66 -3) scale(.75)"/>
+   <use href="#gHouse" transform="translate(57 -1) scale(.73)"/>
+   <use href="#gFarwood" transform="translate(-28 3) scale(.45)"/><use href="#gFarwood" transform="translate(32 4) scale(.31)"/>
+  </g>
+  <g id="gHighCrown">
+   <path fill="url(#gBough)" stroke="#82a876" stroke-width="2" d="M-116 21Q-143 14-130-9Q-133-30-100-40Q-98-63-64-64Q-51-91-21-80Q7-110 37-79Q74-86 78-59Q117-60 112-31Q149-23 135 9Q144 31 109 32Q100 54 72 44Q54 68 30 55Q8 75-16 52Q-46 69-62 42Q-93 54-95 32Q-108 37-116 21Z"/>
+   <path fill="#f9ef99" d="M-130-13Q-126-35-101-41Q-97-63-64-64Q-49-90-21-80Q8-110 37-79Q74-85 78-59Q109-60 113-34Q105-45 88-43Q70-60 55-45Q41-58 33-52Q8-79-6-56Q-12-69-29-50Q-46-61-63-43Q-81-48-87-29Q-108-36-130-13"/>
+   <path fill="#6ea878" d="M-119 11Q-103 26-87 12Q-81 30-57 26Q-49 42-28 32Q-9 48 3 32Q21 44 43 27Q55 37 69 22Q81 24 92 12Q116 17 136 6Q143 32 109 32Q101 54 72 44Q54 68 30 55Q8 75-16 52Q-46 69-62 42Q-93 54-95 32Q-108 37-119 11"/>
+   <path d="M-78-15q8-8 17-5m6-6q8-6 16-2m50-11q9-6 15-1m31 24q12-11 26-4m-18-5l3-1" fill="none" stroke="#e7ed88" stroke-width="6"/>
+  </g>
+  <g id="gGreatTree">
+   <use href="#gHighCrown" transform="translate(-52 29) scale(1.23 .92)"/>
+   <use href="#gHighCrown" transform="translate(77 41) scale(1.16 .92)"/>
+   <path stroke="#927262" stroke-width="3" fill="#b68260" d="M-96 237Q-9 202-25 117Q-74 116-101 79L-154 67L-96 71L-119 23L-76 82Q-58 99-30 92Q-64 59-58 6L0 80L24 3L19 77Q75 49 94 8L84 44L122 27Q109 42 81 51L47 90Q119 91 142 31L139 57L174 44Q113 113 47 113L22 125Q16 184 51 213L101 239H35L11 222L21 244L-23 231L-59 245Z"/>
+   <path d="M-19 115Q-2 115 9 99Q-4 164 28 209Q-4 188-3 146Q-7 188-40 209Q-12 175-19 115M47 99Q83 89 103 83Q86 102 47 99" fill="#edb871"/>
+   <path d="M-146 63q-9 23 1 49m21-35q-4 29 4 39m-35-55q-12 17 1 35M112 78q3 30-4 38m17-50q8 18 2 31" fill="none" stroke="#7caa67" stroke-width="4"/>
+   <use href="#gHighCrown" transform="translate(-133 24) scale(.91 .68)"/>
+   <use href="#gHighCrown" transform="translate(139 18) scale(.84 .74)"/>
+   <use href="#gHighCrown" transform="translate(3 -14) scale(1.26 .92)"/>
+   <use href="#gHighCrown" transform="translate(-81 38) scale(.67 .53)"/>
+   <use href="#gHighCrown" transform="translate(63 52) scale(.56 .48)"/>
+  </g>
+  <g id="gStone">
+   <path d="M0-18L11-1L0 17L-11-1Z" fill="#ffd573" stroke="#9f6651" stroke-width="2.8"/>
+   <path d="M0-12L7-1L0 11L-7-1Z" fill="currentColor" stroke="#a0684b" stroke-width="1.5"/>
+   <path d="M-5-3L0-10L0 1Z" fill="#fffbd5"/>
+  </g>
+  <g id="gBlossoms">
+   <use href="#gFlower" transform="translate(1 -6) rotate(-22) scale(.72)"/>
+   <use href="#gFlower" transform="translate(24 8) rotate(18) scale(.52)"/>
+   <use href="#gFlower" transform="translate(-25 2) rotate(-32) scale(.55)"/>
+  </g>
+  <g id="gBriar">
+   <path d="M-96 37Q-119 8-91-9Q-110-39-75-42Q-67-71-39-61Q-29-98 8-78Q42-96 55-62Q95-68 89-32Q125-19 99 18Q111 42 78 49Q25 68-96 37Z" fill="#428265" stroke="#325c54" stroke-width="3"/>
+   <path d="M-99 5Q-93-10-90-8Q-107-40-75-42Q-67-71-39-61Q-29-98 8-78Q42-96 55-62Q95-68 89-32Q115-18 103-1Q85-15 74-1Q67 22 38 13Q29 48 4 23Q-10 21-19 5Q-39 27-55 2Q-83 13-78-6Z" fill="#73b559"/>
+   <path d="M-90-26Q-91-44-75-42Q-67-71-39-61Q-29-98 8-78Q42-96 55-62Q95-68 89-32Q73-45 63-34Q44-10 21-32Q11-22-3-24Q-28-4-47-26Q-58-16-70-30Z" fill="#b1dc67"/>
+   <path d="M-72-42Q-63-69-39-61Q-29-98 8-78Q41-92 53-61Q31-74 15-58Q-4-74-17-56Q-41-59-47-47Q-63-53-72-42Z" fill="#e5ee85"/>
+   <path d="M-53-9q17 18 24 1m51 4q8 12 19-1M-2 20q6 5 15 4M54-13q9-1 15-10" fill="none" stroke="#95ce64" stroke-width="5"/>
+   <path d="M-22-44q10-7 15-4M28-52q5-6 16-3" fill="none" stroke="#f9ed94" stroke-width="7"/>
+  </g>
+  <g id="gBlade" stroke-width="2.2" stroke="#476c4f">
+   <path d="M1 0Q-39-8-34-41Q-18-37-4-16Q-20-51-6-66Q8-50 9-24Q15-46 41-49Q37-3 1 0" fill="#5a9a53"/>
+   <path d="M-29-36L-6-12Q-30-15-29-36M-5-61Q-13-44 2-24Q6-46-5-61M13-21L37-46Q20-47 13-21" stroke="none" fill="#afcf5b"/>
+  </g>
+  <g id="gFlower">
+   <path d="M0 26Q4 18 1 0M1 19Q-15 22-16 10Q-5 8 1 19M3 17Q5 8 16 9Q14 19 3 17" fill="#7cbc56" stroke="#4c8a4f" stroke-width="2"/>
+   <path d="M0-8C-5-24-20-10-11-4C-28 0-16 13-8 8C-12 24 7 21 6 10C20 18 25-1 12-3C22-15 6-20 0-8Z" fill="currentColor" stroke="#bd8053" stroke-width="1.8"/>
+   <ellipse cx="1" cy="1" rx="6.5" ry="6" fill="#f8b53e" stroke="#c77944" stroke-width="1.7"/>
+   <ellipse cx="-.5" cy="-.5" rx="3" ry="2.4" fill="#ffea88"/>
+  </g>
+  <g id="gPosy" color="#fff8db">
+   <use href="#gBlade" transform="translate(-24 20) scale(.6)"/><use href="#gBlade" transform="translate(22 28) scale(.81)"/>
+   <use href="#gFlower" transform="translate(-25 -12) rotate(-17) scale(1.21)"/>
+   <use href="#gFlower" transform="translate(30 -12) rotate(32) scale(.66)" color="#ffc29c"/>
+   <use href="#gFlower" transform="translate(12 6) rotate(9) scale(.95)"/>
+   <use href="#gFlower" transform="translate(-44 3) rotate(-9) scale(.55)" color="#ffc29c"/>
+  </g>
+  <g id="gApple" stroke="#73454a" stroke-width="2.5">
+   <path d="M0-18C-43-35-33 37 0 27C30 37 42-35 0-18Z" fill="#cf4e44"/>
+   <path d="M0-15Q-31-27-23 3Q-2 24 25-2Q26-27 0-15" fill="#ff8654" stroke="none"/>
+   <ellipse cx="-10" cy="-5" rx="6.5" ry="4.7" fill="#fff3a0" stroke="none"/>
+   <path d="M0-12Q0-30-9-32" fill="none" stroke-width="4"/>
+   <path d="M0-21Q1-38 23-34Q16-15 0-21Z" fill="#a0ba4d"/>
+  </g>
+  <g id="gScallop">
+   <use href="#gBriar" transform="translate(0 0) scale(1.34)"/>
+   <use href="#gBriar" transform="translate(136 69) scale(1.16)"/>
+   <use href="#gBriar" transform="translate(-101 80) scale(1.1)"/>
+   <use href="#gBriar" transform="translate(23 124) scale(1.02)"/>
+   <use href="#gPosy" transform="translate(-48 36) rotate(-20) scale(.87)"/>
+   <use href="#gPosy" transform="translate(112 20) rotate(-14) scale(.66)"/>
+  </g>
+  <g id="gFlights" stroke="#658f8b" stroke-width="4.2" fill="none">
+   <path d="M0 3q15-3 22 8q6-15 19-16M48 26q9-3 14 5q6-9 13-10M50-15q7-2 12 4q7-11 15-10"/>
+  </g>
+ </defs>
+ <rect width="2240" height="800" fill="url(#gDay)"/>
+ <ellipse fill="url(#gSun)" cx="908" cy="230" rx="510" ry="442"/>
+ <circle cx="893" cy="227" r="71" fill="#fffde3"/>
+ <g opacity=".93">
+  <use href="#gWisp" transform="translate(355 141) scale(.95 .82)"/>
+  <use href="#gWisp" transform="translate(627 165) scale(.53 .48)"/>
+  <use href="#gWisp" transform="translate(813 229) scale(.41)"/>
+  <use href="#gWisp" transform="translate(1166 168) scale(1.55 1.21)"/>
+  <use href="#gWisp" transform="translate(1628 92) scale(.89 .7)"/>
+  <use href="#gWisp" transform="translate(1866 192)"/>
+ </g>
+ <path d="M0 330L188 198L423 314L560 212Q570 203 586 210L672 263L737 236L820 304L960 225L1073 304L1246 174L1388 290L1587 213L1681 257L1766 212L1900 302L2033 168L2240 285V446H0Z" fill="#b1cfbd"/>
+ <path d="M0 226Q156 188 374 303Q530 223 718 334Q879 205 1076 326Q1268 236 1407 331Q1593 227 1714 337Q1985 182 2240 267V442H0Z" fill="#8db9aa"/>
+ <path d="M461 346Q665 292 758 357Q854 290 981 320Q1068 298 1246 341Q1374 285 1533 351L1424 434H476Z" fill="#b1d487"/>
+ <g opacity=".94" class="hometown">
+  <g transform="translate(1056 162) scale(.73)">
+   <use href="#gGreatTree"/>
+   <g stroke-width="2.3" stroke="#99673d">
+    <path d="M-193 38v36M-138 60v51M-72 68v24M71 74v24M135 58v52M200 38v29"/>
+   </g>
+   <g class="keepsakes">
+    <use href="#gStone" x="-193" y="87" color="#f06473"/>
+    <use href="#gStone" x="-138" y="123" color="#ff9861"/>
+    <use href="#gStone" x="-72" y="103" color="#ffd542"/>
+    <use href="#gStone" x="71" y="111" color="#4ecb7f"/>
+    <use href="#gStone" x="135" y="123" color="#4cc6e1"/>
+    <use href="#gStone" x="200" y="80" color="#c888d9"/>
+   </g>
+   <g class="homeFlowers" color="#fff4d7">
+    <use href="#gBlossoms" x="-185" y="5"/>
+    <use href="#gBlossoms" x="-62" y="-32"/>
+    <use href="#gBlossoms" x="-75" y="38"/>
+    <use href="#gBlossoms" x="35" y="-70"/>
+    <use href="#gBlossoms" x="164" y="-5"/>
+    <use href="#gBlossoms" x="122" y="31"/>
+   </g>
+  </g>
+  <use href="#gFarwood" x="932" y="350"/>
+  <use href="#gFarwood" x="999" y="343"/>
+  <use href="#gFarwood" x="1092" y="346"/>
+  <use href="#gFarwood" x="1198" y="350"/>
+  <use href="#gHilltown" transform="translate(1001 352) scale(.56)"/>
+  <use href="#gHilltown" transform="translate(1132 349) scale(-.75 .75)"/>
+ </g>
+ <use class="flight" href="#gFlights" transform="translate(784 97) rotate(-8) scale(.83)"/>
+ <use href="#gFlights" transform="translate(1244 89) rotate(17) scale(.58)"/>
+ <path fill="#7dac73" d="M330 304Q677 281 922 352Q1042 331 1244 351Q1593 286 1798 319V428H326Z"/>
+ <path fill="url(#gLake)" d="M570 379Q1060 345 1540 372V580H571Z"/>
+ <path d="M700 407Q828 396 910 403T1136 396M844 418h97m33-34h107m56 9h63m-315 36h37m-143 14h166m50-16h111m-3-45h35" stroke="#fff6c8" stroke-width="5" fill="none"/>
+ <g opacity=".9">
+  <path d="M771 343L1156 347V394H1122Q1118 357 1079 361Q1051 363 1049 395H1034Q1029 362 994 362Q959 362 957 395H938Q930 363 897 362Q869 362 861 395H770Z" fill="#a87667" stroke="#996969" stroke-width="3"/>
+  <path d="M768 337H1156V351H768ZM849 360H874V369H849ZM943 354H959V366H943ZM1034 365H1049V356H1034Z" fill="#ffe5a7" stroke="#ba8766" stroke-width="3"/>
+  <path d="M874 345h34m28 0h14m88-1h64m-136 40q4-16 23-17m61 19q7-21 26-21" stroke="#ffc992" stroke-width="4" fill="none"/>
+ </g>
+ <path fill="#69a565" d="M0 243Q402 224 642 360Q750 311 917 390L712 404L851 426H0ZM2240 287Q1764 197 1456 383Q1218 320 1083 386Q1279 400 1351 443L2240 505Z"/>
+ <use href="#gHilltown" transform="translate(1321 370) scale(1.05)"/>
+ <use href="#gFarwood" transform="translate(813 341) scale(1.22)"/>
+ <use href="#gFarwood" transform="translate(875 359) scale(.85)"/>
+ <path d="M0 408Q226 299 535 374Q722 450 1041 423Q1191 429 1320 372Q1711 251 2240 431V800H0Z" fill="#79ac5b"/>
+ <path d="M330 418Q613 367 821 446Q1076 416 1341 387Q1582 359 1772 461L941 616H314Z" fill="#b9d65d"/>
+ <path d="M0 467Q210 348 668 441Q878 488 1052 456Q1485 385 1699 449Q2047 377 2240 447V800H0Z" fill="url(#gGlen)"/>
+ <path fill="url(#gTrail)" d="M1287 385Q1017 399 1160 450Q1375 525 899 486Q666 467 304 754L550 800H947Q698 683 1006 578Q1058 560 1187 537Q1371 494 1195 453Q1036 410 1308 380"/>
+ <path fill="#ffeb9e" d="M1103 495Q1242 494 1242 476Q1277 483 1241 499ZM837 550Q933 523 994 546Q936 544 837 550M572 626Q666 555 753 543Q666 575 572 626M829 663Q892 599 984 591Q909 621 829 663"/>
+ <path fill="#e6a468" d="M655 663l18-6l21 2l-11 6Zm97-86l11-4l17 2l-7 5Zm190-42l25-6l10 4l-13 4Zm60-25l20-4l8 3l-16 3Zm-14 9l11-2l-1 3Zm182-4l19-2l4 2l-15 4Z"/>
+ <g fill="#fbef8c">
+  <path d="M421 484q15-8 27 2q-19 8-27-2m357 6q14-6 25 2q-15 5-25-2m211-14q8-3 16 0q-9 5-16 0m-65-3q21-5 44 1q-26 5-44-1m130-13q10-3 23 0q-5 5-23 0m-315 60q-6-17-15-16q14 5 15 16q5-15 14-21q-5 17-14 21"/>
+ </g>
+ <use href="#gScallop" transform="translate(429 434) scale(.96)"/>
+ <use href="#gPosy" transform="translate(822 476) scale(.34)"/>
+ <use href="#gPosy" transform="translate(1070 461) scale(.22)"/>
+ <use href="#gPosy" transform="translate(952 485) scale(.28)"/>
+ <use href="#gPosy" transform="translate(1232 534) scale(.56)"/>
+ <use href="#gBlade" transform="translate(953 636) scale(.75)"/>
+ <use href="#gScallop" transform="translate(1750 412) scale(1.55)"/>
+ <use href="#gBriar" transform="translate(528 553) scale(.94)"/>
+ <use href="#gPosy" transform="translate(554 519) scale(.91)"/>
+ <use href="#gApple" transform="translate(481 522) rotate(-23) scale(.81)"/>
+ <use href="#gPosy" transform="translate(960 601) scale(.72)"/>
+ <g fill="#426e52">
+  <path d="M0 616Q471 486 799 756Q1085 654 1356 706Q1778 524 2240 645V800H0Z"/>
+ </g>
+ <use href="#gScallop" transform="translate(1542 659) scale(1.84)"/>
+ <use href="#gScallop" transform="translate(974 732) scale(1.21)"/>
+ <use href="#gScallop" transform="translate(1202 697) scale(1.43)"/>
+ <use href="#gScallop" transform="translate(521 639) scale(1.47)"/>
+ <use href="#gScallop" transform="translate(675 766) scale(1.54)"/>
+ <use href="#gPosy" transform="translate(646 662) scale(1.22)"/>
+ <use href="#gApple" transform="translate(597 644) rotate(16)"/>
+ <use href="#gPosy" transform="translate(878 724) scale(1.42)"/>
+ <use href="#gApple" transform="translate(1038 708) rotate(-14) scale(1.03)"/>
+</svg>

@@ -12,7 +12,7 @@ const hash=data=>crypto.createHash('sha256').update(data).digest();
 const tag=data=>hash(data).toString('hex').slice(0,16);
 const inline=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const encoded=(type,data)=>'data:'+type+';base64,'+data.toString('base64');
-const release='405',mobileFile='Butter-G-'+release+'-Mobile.html';
+const release='406',mobileFile='Butter-G-'+release+'-Mobile.html';
 
 async function bundle(device){
  // Only the installed WebView supplies a control layout. Its HTML export
@@ -142,7 +142,11 @@ async function build(args,device){
  // empty margins from both, keeping every part of the pose intact.
  medals['idle.webp']=await sharp(read('assets/worldtree-plush/swish357/G.png'))
   .extract({left:0,top:66,width:336,height:148}).webp({lossless:true}).toBuffer();
- const menu=template('menu.html').replace(/\.\/g\/([a-z0-9]+\.webp)/g,(_,name)=>{
+ const menu=template('menu.html')
+  .replace('COVER_ART',()=>template('meadow.svg'))
+  .replace('COVER_RULES',()=>template('cover.css'))
+  .replaceAll('GAME_RELEASE',release)
+  .replace(/\.\/g\/([a-z0-9]+\.webp)/g,(_,name)=>{
   const data=medals[name]??fs.readFileSync(path.join(__dirname,'icons',name)),url=resource(data,'.webp');
   images[url]={name,data};return url;
  }).replace('SPIRIT_FACES',['naia','gabia','ifrit'].map(id=>{

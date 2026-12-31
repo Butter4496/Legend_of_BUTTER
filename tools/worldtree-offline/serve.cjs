@@ -11,11 +11,11 @@ function createServer(folder,...older){
   const gzip=/^text|svg|json/.test(type)?zlib.gzipSync(data,{level:6}):null;
   files.set(key,{data,gzip,type});
  }
- const portable='Butter-G-405-Mobile.html';
+ const release=406,portable='Butter-G-'+release+'-Mobile.html';
  for(const name of ['worldtree.html','butter-worker.js','butter.webmanifest',portable])add(name);
  // Open a new version's practice link even if a previous offline installation
  // still controls /worldtree.html. Both URLs use the same local save origin.
- const entries=['/Butter-G-405.html','/Butter-G-404.html','/Butter-G-403.html','/Butter-G-402.html','/Butter-G-401.html','/Butter-G-400.html','/Butter-G-399.html','/Butter-G-398.html','/Butter-G-397.html','/Butter-G-396.html','/Butter-G-395.html','/Butter-G-394.html','/Butter-G-393.html','/Butter-G-392.html','/Butter-G-391.html'];
+ const entries=Array.from({length:release-390},(_,i)=>'/Butter-G-'+(release-i)+'.html');
  for(const entry of entries)files.set(entry,files.get('/worldtree.html'));
  // The V383 field illustrations are unchanged in the combat build.
  const gallery='Butter-G-383-cast.html';
@@ -48,7 +48,8 @@ function createServer(folder,...older){
   }
   if(/^\/Butter-G-38[12]-faces\.html$/.test(key)&&files.has('/'+gallery))return res.writeHead(302,{Location:'/'+gallery}).end();
   // Earlier menus can request the download after the game has updated.
-  const downloading=key==='/'+portable||/^\/Butter-G-(?:3(?:7[1-9]|[89]\d)|40[01234])-Mobile\.html$/.test(key);
+  const download=/^\/Butter-G-(\d{3})-Mobile\.html$/.exec(key);
+  const downloading=download&&+download[1]>=371&&+download[1]<=release;
   const file=files.get(downloading?'/'+portable:key);
   if(!file)return res.writeHead(404).end('Not found');
   if(downloading)res.setHeader('Content-Disposition','attachment; filename="'+portable+'"');

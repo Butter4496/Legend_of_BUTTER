@@ -6,7 +6,7 @@ const {pathToFileURL}=require('node:url');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {createServer}=require('./serve.cjs');
 const folder=process.argv[2],shots=process.env.G390_SHOTS;
-const fileName=process.argv.includes('--compact')?'Butter-G-405-Play.html':'Butter-G-405-Mobile.html';
+const fileName=process.argv.includes('--compact')?'Butter-G-406-Play.html':'Butter-G-406-Mobile.html';
 const base='playtest.G.369.butter.elias-treasures.v1';
 const {loadCampaign,progress}=require('../../worldtree-journey.js');
 const home=process.env.G390_ROUTE?new Map(require(process.env.G390_ROUTE)).get('home'):require('../../test/fixtures/worldtree-home390.json');
@@ -42,8 +42,21 @@ async function run(browser,location,device,portable){
  try{
   if(portable)await page.route(location,r=>r.fulfill({path:path.join(folder,fileName),contentType:'text/html; charset=utf-8'}));
   await page.goto(location);await title();
+  const found=()=>page.locator('.keepsakes .found').count();
+  assert.equal(await found(),0);
+  const clipped=await page.locator('#menuG [data-start=story],#showRecords,#menuG [data-group]').evaluateAll(buttons=>
+   buttons.filter(el=>{
+    const r=el.getBoundingClientRect();
+    return r.top<0||r.left<0||r.right>innerWidth||r.bottom>innerHeight||r.height<44||
+     !el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+   }).map(el=>el.textContent.trim()));
+  assert.deepEqual(clipped,[],'Unreachable cover controls on '+device);
+
   await page.evaluate(([key,raw])=>{localStorage.setItem(key,raw);localStorage.setItem('other-game','opaque');},[base,old]);
   await page.reload();await title();
+  assert.equal(await found(),home.owned.length);
+  assert.equal(await page.locator('.homecoming').count(),+!!home.root?.home);
+
   await press('#showRecords');await active().waitFor();await snap('shelf');
   assert.ok(await page.locator('#recordIn').isDisabled());
   const download=page.waitForEvent('download');
@@ -52,6 +65,7 @@ async function run(browser,location,device,portable){
   assert.match(file.suggestedFilename(),/\.json$/);
   assert.equal(raw.toString(),old);
   await press(data(2));await snap('empty');
+  assert.equal(await found(),home.owned.length,'Browsing another slot left the cover intact');
   for(const bad of ['{','null',JSON.stringify({...home,scene:'unbuilt'}),JSON.stringify({...JSON.parse(old),p:{x:-4,y:8}}),' '.repeat(257*1024)]){
    await choose(Buffer.from(bad));
    await page.waitForFunction(()=>document.getElementById('recordNote').textContent.includes('열 수 없어요'));

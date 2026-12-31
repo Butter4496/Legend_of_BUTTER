@@ -1,5 +1,5 @@
 <style>
-/* Opening shot of the orchard path, captured by the field renderer. */
+/* The rehearsal pages keep the orchard from the field renderer. */
 #menuG {
  position:fixed;inset:0;z-index:2147483645;isolation:isolate;display:flex;
  overflow:auto;overscroll-behavior:contain;touch-action:pan-y;
@@ -8,70 +8,13 @@
  --ink:#52333b;--shade:#42293c4a;--warm:#ffda85;
 }
 #menuG::before,#menuG::after {content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
-#menuG::before {
- background:url(./g/orchard.webp) center center/cover;
-}
-#menuG::after {
- background:linear-gradient(180deg,#172b37ae,transparent 38% 54%,#223c3dcf 84%,#112938f5),radial-gradient(ellipse at 50% 42%,#fff4af29 5%,transparent 38%,#15294375 100%);
-}
+#menuG[data-practice]::before {background:url(./g/orchard.webp) center/cover}
 #menuG[data-practice]::after {background:#172a35b8}
 #menuG .folio {width:min(860px,100%);margin:auto;text-align:center}
 #menuG button {padding:0;line-height:1.2;border:1.5px solid var(--ink);text-align:center;color:inherit;touch-action:manipulation}
 #menuG strong,#menuG b {font-weight:400}
 #menuG :is(button,a):focus-visible {outline:3px solid #ffefa9;outline-offset:3px}
 #menuG button:enabled:active {transform:translateY(2px);filter:brightness(.96)}
-#menuG .cover {display:flex;flex-direction:column;align-items:center}
-#menuG .volume {
- display:flex;align-items:center;gap:9px;font-size:clamp(13px,2.2dvh,18px);color:#ffe596;
- letter-spacing:.08em;text-shadow:0 2px 0 #4a3040,0 0 8px #3d3134;
-}
-#menuG .volume::before,#menuG .volume::after {
- content:"";width:8px;height:8px;transform:rotate(45deg);background:#ffe292;
- box-shadow:0 0 0 2px #785148,0 1px 0 4px #ffeab19e;
-}
-#menuG h1 {
- margin:.14em 0 .16em;letter-spacing:-.035em;color:#fff9d9;
- font:400 clamp(29px,min(10.4vw,9dvh),79px)/1.18 pop,system-ui,sans-serif;
- position:relative;isolation:isolate;white-space:nowrap;
-}
-/* Older WebViews paint strokes over the letters even with paint-order.
-   Give the outline its own layer behind both title colors. */
-#menuG h1::before {
- content:attr(aria-label);position:absolute;inset:0;z-index:-1;
- color:#553241;-webkit-text-stroke:.135em #553241;pointer-events:none;
- text-shadow:0 .075em #553241,0 .124em #553241,0 .16em .14em #40223585;
-}
-#menuG h1 b {color:var(--warm)}
-#menuG .butter {
- position:relative;width:clamp(90px,min(53vw,33dvh),237px);aspect-ratio:168/148;
- background:url(./g/idle.webp) left center/200% 100% no-repeat;
-}
-#menuG .butter::after {
- content:"";position:absolute;z-index:-1;bottom:3%;left:24%;width:55%;height:13%;
- border-radius:50%;background:#77424544;box-shadow:0 0 12px 3px #9b563023;
-}
-@media(prefers-reduced-motion:no-preference) {
- #menuG .butter {animation:idleG 3.95s steps(1,end) infinite}
- @keyframes idleG {0%,71%{background-position-x:left}68%{background-position-x:right}}
-}
-#menuG [data-start=story] {
- position:relative;display:grid;justify-content:center;align-content:center;gap:4px;
- width:min(336px,92%);min-height:clamp(62px,10dvh,81px);padding:7px 30px;margin:10px auto 0;
- background:linear-gradient(#ffea9f,#ffc463);border:2px solid #65403a;border-radius:21px;
- box-shadow:inset 0 2px #fffadd,inset 0 -4px #d4833c,0 3px #563038,0 6px 10px var(--shade);
- color:#5a3132;text-shadow:0 1px #ffe7a4;
-}
-#menuG [data-start=story] strong {font-size:clamp(22px,3.4dvh,29px)}
-#menuG [data-start=story] small {font-size:14px;color:#785034;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#menuG [data-start=story]::after {
- content:"";position:absolute;right:18px;top:calc(50% - 6px);width:9px;height:9px;
- border:solid #88432f;border-width:3px 3px 0 0;transform:rotate(45deg);border-radius:2px;
-}
-#menuG .practiceLabel {
- display:flex;align-items:center;justify-content:center;gap:8px;
- margin:clamp(18px,4dvh,39px) 0 9px;font-size:15px;text-shadow:0 2px 1px #382235;
-}
-#menuG .practiceLabel::before,#menuG .practiceLabel::after {content:"";width:36px;border-top:1px solid #ffefc3ac}
 #menuG .groups {display:flex;justify-content:center;gap:7px;width:min(436px,100%);margin:auto}
 #menuG [data-group],#menuG #backTitle {
  background:#392b43ec;border:1px solid #ffeabdbe;border-radius:14px;
@@ -184,13 +127,6 @@
 }
 @media(max-height:500px) and (orientation:landscape) {
  #menuG {padding-block:max(5px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-bottom))}
- #menuG .butter {width:clamp(68px,calc(35dvh - 35px),142px)}
- #menuG .volume {font-size:12px}
- #menuG h1 {font-size:clamp(27px,9.5dvh,43px)}
- #menuG [data-start=story] {min-height:51px;margin-top:3px;gap:1px;padding-block:4px 7px;width:265px;border-radius:15px}
- #menuG [data-start=story] strong {font-size:20px}
- #menuG [data-start=story] small {font-size:12px}
- #menuG .practiceLabel {font-size:13px;margin:12px 0 5px}
  #menuG [data-group],#menuG #backTitle {min-height:44px;font-size:14px}
  #menuG .device {margin-top:0;font-size:13px}
  #menuG[data-practice] .heading {margin-bottom:5px}
@@ -217,18 +153,6 @@
 #book #saveStatus:not(:empty) {padding:4px 2px;color:#783a40;font-size:13px;line-height:1.4;word-break:keep-all}
 #book #restartPractice {background:#3a675a;color:#fff5d4}
 @media(max-width:360px) {#sessionControls span{font-size:13px}}
-#menuG .saveRow {
- display:flex;width:min(396px,100%);gap:8px;justify-content:center;align-items:stretch;margin:10px auto 0;
-}
-#menuG .saveRow [data-start=story] {width:auto;min-width:0;margin:0;flex:1;grid-template-columns:minmax(0,1fr)}
-#menuG:not([data-records-ready]) .saveRow {visibility:hidden}
-#menuG #showRecords {
- display:grid;place-content:center;gap:2px;padding:3px 12px 6px;min-width:72px;
- font-size:14px;color:#f9edd2;background:linear-gradient(#69506a,#47344e);border:2px solid #5b3744;
- border-radius:18px;box-shadow:inset 0 2px #bea1a3,inset 0 -3px #392736,0 3px #392736;
-}
-#menuG #showRecords b {color:#ffe28e;font-size:17px}
-#menuG #showRecords span::after {content:"";display:inline-block;width:5px;height:5px;transform:rotate(45deg);margin:0 0 3px 6px;border:solid #f2c383;border-width:0 2px 2px 0}
 #menuG #recordsG {
  width:min(456px,calc(100vw - 22px));max-height:calc(100dvh - 22px);padding:16px 18px 18px;
  margin:auto;border:2px solid #624044;border-radius:22px;color:var(--ink);text-align:left;overflow:auto;
@@ -267,7 +191,7 @@
 #menuG #recordsG [hidden] {display:none}
 @media(max-width:360px){
  #menuG #showRecords {min-width:62px;padding-inline:6px}
- #menuG .saveRow [data-start=story] {padding-inline:24px}
+
  #menuG #recordsG {padding:10px 13px 14px}
  #menuG #recordsG button {font-size:14px;padding:5px}
  #menuG #recordsG [data-record] {gap:7px;padding:6px 9px}
@@ -290,16 +214,17 @@
  #menuG #recordsG :is(#recordArchive,#recordUndo) {font-size:13px;padding-inline:2px;min-width:41px}
 }
 @media(max-height:310px) and (orientation:landscape) {
- #menuG .practiceLabel {margin:6px auto 3px}
+
  #menuG .chapters {margin-top:5px;gap:4px}
 }
+COVER_RULES
 </style>
 <div id="menuG" role="dialog" aria-modal="true" aria-labelledby="gameName">
+ COVER_ART
  <div class="folio">
   <section class="cover">
-   <div class="volume">버터 G · V405</div>
-   <h1 id="gameName" aria-label="버터와 여섯 보물">버터와 <b>여섯 보물</b></h1>
    <div class="butter" aria-hidden="true"></div>
+   <h1 id="gameName" aria-label="버터와 여섯 보물"><span data-word="버터와">버터와</span> <b data-word="여섯 보물">여섯 보물</b></h1>
    <div class="saveRow">
     <button data-start="story"><strong>새 모험 시작</strong><small>이 기기에 자동 저장</small></button>
     <button id="showRecords" aria-haspopup="dialog" aria-controls="recordsG"><b>1번</b><span>기록</span></button>
@@ -326,10 +251,23 @@
   </div>
   <div class="practiceLabel">장면 연습</div>
   <div class="groups" role="group" aria-label="장면 연습">
-   <button data-group aria-controls="freshG" aria-pressed="false">새 장면</button>
-   <button data-group aria-controls="combatG" aria-pressed="false">전투·탐험</button>
-   <button data-group aria-controls="peopleG" aria-pressed="false">보스·호위</button>
-   <button data-group aria-controls="meetG" aria-pressed="false">인물 대화</button>
+   <button data-group aria-controls="freshG" aria-pressed="false"><svg class="medal" aria-hidden="true" viewBox="0 0 36 36" stroke="#734551" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.55">
+    <path d="M16 6L19 3L21 5V31L15 33Z" fill="#ca7d4a"/>
+    <path d="M3 8L26 6L33 11L27 16L4 18Z" fill="#ffca74"/>
+    <path d="M30 19L29 26L9 28L3 24L9 19Z" fill="#efa767"/>
+    <path d="M25 10L27 11L25 13M11 21L8 23L11 25"/><path d="M6 10L19 9M16 22L26 21" stroke="#fff1a4"/>
+    <path d="M6 33Q13 29 18 32Q15 25 11 28Q6 26 6 33M21 32Q23 23 30 29Q31 34 21 32" fill="#90c961"/>
+   </svg>길과 장치</button>
+   <button data-group aria-controls="combatG" aria-pressed="false"><svg class="medal" aria-hidden="true" viewBox="0 0 36 36" stroke="#6d4050" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.65">
+    <path d="M8 21L23 5L32 3L30 13L15 27Z" fill="#ffac58"/>
+    <path d="M10 21L25 6L30 5L12 24Z" fill="#fff9c2" stroke="none"/>
+    <path d="M15 26L29 12L31 6L12 23Z" fill="#d8664b" stroke="none"/>
+    <path d="M16 23L8 32Q1 34 4 27L13 20Z" fill="#b97546"/>
+    <path d="M7 16Q16 19 21 29L17 31L13 24L6 20Z" fill="#ffd379"/>
+    <path d="M9 22L12 19L17 23L13 27Z" fill="#f9826c"/>
+   </svg>전투·탐험</button>
+   <button data-group aria-controls="peopleG" aria-pressed="false"><i class="medal" aria-hidden="true" data-icon="neti"></i>보스·호위</button>
+   <button data-group aria-controls="meetG" aria-pressed="false"><i class="medal" aria-hidden="true" data-icon="belita"></i>인물 대화</button>
   </div>
    <div class="chapters" id="freshG" hidden>
     <button data-start="rails405"><span class="medal" data-icon="pass"></span><span><strong>레일 건너기</strong><small>시계실</small></span></button>
@@ -442,9 +380,10 @@
     <button data-start="lining"><span class="medal" data-icon="lining"></span><span><strong>고요한 안감방</strong><small>감시의 눈</small></span></button>
    </div>
   <div class="device">
+   <div class="volume">G · VGAME_RELEASE</div>
    <span id="offlineState" aria-live="polite">오프라인 준비 중</span>
    <button id="installGame" aria-controls="deviceHelp" aria-expanded="false" disabled>홈 화면에 추가</button>
-   <a id="gameFile" download href="./Butter-G-405-Mobile.html" hidden>실행 파일 받기</a>
+   <a id="gameFile" download href="./Butter-G-GAME_RELEASE-Mobile.html" hidden>실행 파일 받기</a>
   </div>
   <p id="deviceHelp" hidden></p>
   <div class="tips"><span><b>방향키</b> 이동</span><span><b>Z</b> 공격</span><span><b>Shift</b> 회피</span><span><b>E</b> 조사</span></div>

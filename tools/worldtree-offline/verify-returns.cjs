@@ -5,7 +5,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const folder=process.argv[2],shots=process.env.G405_SHOTS;
 const attachment='http://127.0.0.1:8975/worldtree.html';
-const data=fs.readFileSync(path.resolve(folder,process.argv.includes('--full')?'Butter-G-405-Mobile.html':'Butter-G-405-Play.html'));
+const data=fs.readFileSync(path.resolve(folder,process.argv.includes('--full')?'Butter-G-406-Mobile.html':'Butter-G-406-Play.html'));
 const starts={
  rails405:'150 r:200 100 v:50 350 !over d:50 100 r:650 100 u:50 100 v:50 300 550',
  bell405:'250 x:50 230 !rise 530 r:650 100 1300',

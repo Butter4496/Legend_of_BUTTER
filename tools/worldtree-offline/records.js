@@ -49,6 +49,12 @@ function recordShelf({base,menu,locations,inspect,play}){
  }
  function atTitle(){
   const raw=stored(key(active)),s=summary(raw);
+  // Reflect only the current bookmark. Inspecting or rehearsing another
+  // chapter must not add milestones to this view of the valley.
+  menu.querySelectorAll('.keepsakes use').forEach((stone,i)=>{
+   stone.classList.toggle('found',i<(s?.count??0));
+  });
+  menu.classList.toggle('homecoming',s?.home===true);
   title.querySelector('b').textContent=label(active);
   title.setAttribute('aria-label','모험 기록 선택 · 현재 '+label(active));
   heading.textContent=s?'모험 이어하기':raw?'기록 확인하기':'새 모험 시작';

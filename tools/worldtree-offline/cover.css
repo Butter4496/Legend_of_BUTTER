@@ -1,0 +1,163 @@
+/* Title scenery is all in the document. It never delays the first input
+   for an image decode, and is removed with the launcher before the game. */
+#menuG .valley {
+ position:fixed;inset:0;width:100%;height:100%;z-index:-3;pointer-events:none;
+}
+#menuG .valley .hometown {transform:translate(-48px,0)}
+#menuG .valley .keepsakes use:not(.found) {color:#b0c87d;opacity:.42}
+#menuG .valley .keepsakes use.found {filter:drop-shadow(0 0 7px #fffdd4)}
+#menuG:not(.homecoming) .homeFlowers {display:none}
+#menuG[data-practice] .valley,#menuG[data-practice] .volume {display:none}
+#menuG:not([data-practice])::after {
+ background:linear-gradient(0deg,#173a39f0,transparent 18%),radial-gradient(ellipse at 48% 39%,transparent 57%,#39314538 100%);
+}
+#menuG .volume {font-size:.93em;color:#ffdf9b;letter-spacing:.05em}
+#menuG .cover {
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+}
+#menuG:not([data-practice]) .folio {
+ max-width:515px;width:47%;margin-inline:auto max(7%,calc(26% - 275px));
+}
+#menuG h1 {
+ --size:clamp(38px,min(8.2vw,16dvh),92px);
+ position:relative;display:flex;flex-direction:column;line-height:1;align-items:center;
+ margin:0 0 min(5dvh,36px);letter-spacing:-.045em;color:#fffcde;
+ font:400 var(--size)/1.04 pop,system-ui,sans-serif;
+ transform:rotate(-3deg);
+}
+#menuG h1 [data-word] {isolation:isolate;position:relative;white-space:nowrap}
+#menuG h1 span {font-size:.87em;transform:rotate(-1deg);padding-right:.35em}
+#menuG h1 b {color:#ffda6b}
+#menuG h1 [data-word]::before {
+ content:attr(data-word);position:absolute;inset:0;z-index:-1;color:#694051;
+ -webkit-text-stroke:.164em #66374a;pointer-events:none;
+ text-shadow:0 .083em #543043,0 .115em #593448,0 .166em .15em #41273b65;
+}
+#menuG h1 span::before {padding-right:.35em}
+#menuG h1::before,#menuG h1::after {
+ content:"";position:absolute;width:.47em;height:.28em;top:.39em;
+ background:#aade71;border:.055em solid #563e46;box-shadow:inset .06em .05em #ecf798,0 .045em #663c42;
+}
+#menuG h1::before {left:-.08em;transform:rotate(17deg);border-radius:1% 100% 15% 100%}
+#menuG h1::after {right:.24em;transform:rotate(-28deg);border-radius:100% 5% 100% 10%}
+#menuG .butter {
+ position:fixed;z-index:-1;pointer-events:none;left:max(25%,calc(50% - 46dvh));bottom:26%;transform:translateX(-50%);
+ width:clamp(134px,min(46vw,54dvh),222px);aspect-ratio:168/148;
+}
+#menuG .butter::after {
+ content:"";position:absolute;inset:0;background:url(./g/idle.webp) left center/200% 100% no-repeat;
+}
+#menuG .butter::before {
+ content:"";position:absolute;bottom:3%;left:21%;width:59%;height:14%;
+ background:radial-gradient(ellipse,#7335467d 5%,#783a4263 42%,#80533e42 57%,transparent 70%);
+}
+@media(prefers-reduced-motion:no-preference) {
+ #menuG .flight {animation:birdsG 19s ease-in-out infinite alternate}
+ @keyframes birdsG {to{transform:translate(648px,65px) rotate(-4deg) scale(.58)}}
+ #menuG .butter::after {animation:idleG 4.55s steps(1,end) infinite}
+ @keyframes idleG {0%,77%{background-position-x:left}74%{background-position-x:right}}
+}
+#menuG .saveRow {
+ display:flex;width:min(446px,100%);gap:10px;justify-content:center;align-items:stretch;margin:0 auto;
+}
+#menuG:not([data-records-ready]) .saveRow {visibility:hidden}
+#menuG [data-start=story] {
+ position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:4px;
+ flex:1;min-width:0;min-height:clamp(54px,11dvh,83px);padding:7px 26px 9px;
+ background:linear-gradient(#fff2a8,#ffce68 70%,#ffb963);border:2px solid #6a3937;border-radius:20px;
+ box-shadow:inset 0 2px #fffedd,inset 0 -4px #d78341,0 3px #563038,0 6px 10px var(--shade);
+ color:#592f36;text-shadow:0 1px #ffe7a4;
+}
+#menuG [data-start=story]::before {
+ content:"";position:absolute;inset:4px 4px 7px;border:1px solid #fff7bfdb;border-radius:15px;
+}
+#menuG [data-start=story]::after {
+ content:"";position:absolute;right:16px;top:calc(50% - 6px);width:9px;height:9px;
+ border:solid #88432f;border-width:3px 3px 0 0;transform:rotate(45deg);border-radius:2px;
+}
+#menuG [data-start=story] strong {font-size:clamp(20px,3.65dvh,29px)}
+#menuG [data-start=story] small {font-size:14px;color:#785034;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#menuG #showRecords {
+ display:grid;place-content:center;gap:2px;padding:3px 12px 6px;min-width:72px;
+ font-size:14px;color:#f9edd2;background:linear-gradient(#856168,#513649);border:2px solid #5b3744;
+ border-radius:17px;box-shadow:inset 0 2px #d9a180,inset 0 -3px #392736,0 3px #392736;
+}
+#menuG #showRecords b {color:#ffe28e;font-size:17px}
+#menuG #showRecords span::after {
+ content:"";display:inline-block;width:5px;height:5px;transform:rotate(45deg);margin:0 0 3px 6px;border:solid #f2c383;border-width:0 2px 2px 0;
+}
+#menuG .practiceLabel {
+ display:flex;align-items:center;justify-content:center;gap:8px;color:#fffcd8;
+ width:fit-content;position:relative;z-index:1;margin:clamp(15px,4dvh,34px) auto -10px;
+ padding:3px 16px 4px;border-radius:20px;font-size:14px;border:1.5px solid #553548;
+ background:#765056;box-shadow:inset 0 1px #c4997a;
+}
+#menuG:not([data-practice]) .groups {
+ gap:1px;padding:9px 5px 3px;background:linear-gradient(#fff5d2,#ffe2a4);
+ border:1.6px solid #6e4341;border-radius:16px;box-shadow:0 3px #693d3e,inset 0 -3px #d09d68;
+}
+#menuG:not([data-practice]) [data-group] {
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+ min-height:60px;padding:0 0 4px;background:transparent;box-shadow:none;border:0;
+ color:#5e3936;font-size:clamp(13px,1.76vw,16px);
+}
+#menuG:not([data-practice]) [data-group]+[data-group] {border-left:1px solid #c6815c66;border-radius:0}
+#menuG .groups .medal {width:clamp(25px,5.4dvh,37px);border-radius:50%;box-shadow:0 1px #c48055}
+#menuG .groups svg.medal {background:none;box-shadow:none;overflow:visible}
+#menuG[data-practice] [data-group] .medal {display:none}
+#menuG:not([data-practice]) .tips {text-shadow:0 1px 2px #291c26,0 0 4px #291c26}
+#menuG:not([data-practice]) .device {
+ margin-top:clamp(8px,2.6dvh,32px);gap:4px 12px;
+ font-size:13px;text-shadow:0 1px 2px #173938,0 0 3px #173038,0 0 5px #173938;
+}
+@media(max-height:520px) and (orientation:landscape){
+ #menuG h1 {margin-bottom:4.6dvh}
+ #menuG .saveRow {gap:7px}
+ #menuG [data-start=story] {min-height:52px;gap:1px;padding-block:4px 7px;border-radius:16px}
+ #menuG [data-start=story]::before {border-radius:12px}
+ #menuG [data-start=story] small {font-size:12px}
+ #menuG .practiceLabel {font-size:12px;padding-block:2px;margin-top:12px}
+ #menuG #showRecords {min-width:60px;padding-inline:9px;font-size:13px}
+ #menuG:not([data-practice]) [data-group] {min-height:48px;font-size:13px;gap:1px}
+ #menuG:not([data-practice]) .device {margin-top:9px;font-size:12px}
+}
+@media(max-height:360px) and (orientation:landscape){
+ #menuG h1 {--size:min(7.7vw,14dvh)}
+ #menuG:not([data-practice]) .folio {width:53%;margin-right:3%}
+}
+@media(max-aspect-ratio:6/5){
+ #menuG:not([data-practice]) .folio {width:min(100%,460px);margin-inline:auto}
+ #menuG .butter {
+  position:relative;left:auto;bottom:auto;transform:none;order:1;
+  width:min(65vw,33dvh,214px);margin:0 auto 1dvh;
+ }
+ #menuG .saveRow {order:2}
+ #menuG .valley .hometown {transform:translate(64px,0)}
+ #menuG h1 {--size:min(16vw,9.5dvh,80px);margin-bottom:5.5dvh}
+ #menuG:not([data-practice]) [data-group] {font-size:clamp(13px,3.75vw,16px)}
+ #menuG .practiceLabel {margin-top:2.6dvh}
+}
+@media(max-height:650px) and (max-aspect-ratio:6/5) {
+ #menuG h1 {--size:min(15vw,8.6dvh,65px);margin-bottom:2dvh}
+ #menuG .butter {width:min(50vw,32dvh)}
+ #menuG [data-start=story] {padding-block:6px 8px;gap:1px}
+ #menuG #showRecords {min-width:58px;padding-inline:8px}
+ #menuG [data-start=story] small {font-size:12px}
+}
+
+@media(max-height:435px) and (max-aspect-ratio:6/5){
+ #menuG .butter {width:26dvh}
+ #menuG [data-group] .medal {display:none}
+ #menuG:not([data-practice]) [data-group] {min-height:44px}
+ #menuG h1 {--size:9dvh}
+ #menuG:not([data-practice]) .device {margin-top:7px}
+}
+
+/* Keep the sky while the first room decodes. Loading and recovery
+   controls are separate, so a delayed image cannot cover either one. */
+main>.valley {
+ position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;
+}
+#menuG #launchStatus:not(:empty){
+ position:fixed;inset:auto max(10px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+}

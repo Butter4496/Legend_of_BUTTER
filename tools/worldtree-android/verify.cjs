@@ -167,9 +167,12 @@ async function check(apk){
   const art=await page.locator('#menuG .butter').boundingBox();
   assert.ok(art?.width>=90&&art.height>=78,'Title sprite collapsed');
   assert.ok(await page.locator('#gameName').evaluate(title=>{
-   const stroke=getComputedStyle(title,'::before');
-   return title.getAttribute('aria-label')===title.textContent&&parseFloat(stroke.webkitTextStrokeWidth)>0&&
-    parseFloat(getComputedStyle(title).webkitTextStrokeWidth)===0&&parseFloat(getComputedStyle(title).fontSize)>=27;
+   const words=Array.from(title.querySelectorAll('[data-word]'));
+   return title.getAttribute('aria-label')===title.textContent&&words.length===2&&
+    words.every(word=>word.dataset.word===word.textContent&&
+     parseFloat(getComputedStyle(word,'::before').webkitTextStrokeWidth)>0&&
+     parseFloat(getComputedStyle(word).webkitTextStrokeWidth)===0)&&
+    parseFloat(getComputedStyle(title).fontSize)>=27;
   }),'The title outline should sit behind the letters');
   assert.equal(await back(),false);
   await snapshot('title');

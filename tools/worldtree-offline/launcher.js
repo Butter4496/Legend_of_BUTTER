@@ -132,6 +132,15 @@ for(const button of menu.querySelectorAll('[data-start]'))button.onclick=async()
   installSessionControls(button);
   window.startButter(window.g369store,artURL);
   main.inert=false;
+  if(main.getAttribute('aria-busy')==='true'){
+   const sky=menu.querySelector('.valley');
+   main.insertBefore(sky,document.getElementById('arrival'));
+   const firstRoom=new MutationObserver(()=>{
+    if(main.getAttribute('aria-busy')==='true')return;
+    firstRoom.disconnect();sky.remove();
+   });
+   firstRoom.observe(main,{attributeFilter:['aria-busy']});
+  }
   menu.remove();
  }catch(err){
   for(const id of ['sessionControls','toTitle','exportPlaying'])document.getElementById(id)?.remove();

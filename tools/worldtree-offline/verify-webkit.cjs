@@ -11,7 +11,7 @@ const rooms={
  loft405:'rootLift',ore405:'works'
 };
 async function run(browser,edition,width,height){
- const file=pathToFileURL(path.resolve(folder,'Butter-G-405-'+edition+'.html')).href;
+ const file=pathToFileURL(path.resolve(folder,'Butter-G-406-'+edition+'.html')).href;
  const page=await browser.newPage({viewport:{width,height},isMobile:true,hasTouch:true});
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
@@ -22,7 +22,7 @@ async function run(browser,edition,width,height){
  const title=async()=>{
   await page.goto(file);
   await page.locator('#offlineState[data-ready=true]').waitFor();
-  assert.match(await page.title(),/G V405$/);
+  assert.match(await page.title(),/G V406$/);
  };
  const play=async id=>{
   await page.locator('[data-start='+id+']').tap();
