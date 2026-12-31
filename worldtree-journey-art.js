@@ -266,7 +266,9 @@ function mechanism(c,s,map,art){
  pressureGate(c,s,art,g,fraction,latched,open);
 }
 function object(c,s,art,o,quiet,lead,p){
- const x=o.x*T+16,y=o.y*T+27;
+ // Keep the pushcart's left wheel clear of the post beside the bakery.
+ const shift=o.kind==='breadCart'&&s.scene==='hub'&&!s.watch?10:0;
+ const x=o.x*T+16+shift,y=o.y*T+27;
  if(openFieldProp(c,s,art,o,x,y))return;
  if(relicProp(c,s,SCENES[s.scene],o,x,y,art,treasureAt)||secretProp(c,s,art,o,x,y,treasureAt))return;
  if(o.kind==='workTicket'){docket(c,s,x,y);return;}

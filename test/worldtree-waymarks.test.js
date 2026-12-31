@@ -61,7 +61,7 @@ test('signs name the indicated entrance even if a region has a second exit, and 
  }
 });
 test('resuming on a newly planted post moves Butter one step and preserves inventory and explored roads',()=>{
- const s=run('hub',6,{p:{x:9,y:7},face:'left',equipped:'crown',purse:{gold:2,cut:['hub/16,5'],gathered:['hub/16,5']},roads:['hub~witch'],seen:['hub','witch','palaceGarden']});
+ const s=run('hub',6,{p:{x:10,y:7},face:'left',equipped:'crown',purse:{gold:2,cut:['hub/16,5'],gathered:['hub/16,5']},roads:['hub~witch'],seen:['hub','witch','palaceGarden']});
  const old=progress(s),post=nearby(s);
  assert.equal(post.kind,'roadSign');assert.equal(old.equipped,'crown');assert.equal(old.purse.gold,2);assert.deepEqual(old.roads,['hub~witch']);
  const restored=game({...old,p:{x:post.x,y:post.y}});

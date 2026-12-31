@@ -14,7 +14,7 @@ export function changedFootprint(raw,save){
  if(save.scene!==raw.scene)return false;
  const box=(a,b,c,d)=>x>=a&&x<=c&&y>=b&&y<=d;
  switch(raw.scene){
- case 'hub':return x===8&&y===7;
+ case 'hub':return x===9&&y===7;
  case 'relic-rope-practice':
   return save.owned.includes('rope')&&save.dungeons.seals.includes('rope-practice')&&
    (box(9,9,9,11)||box(10,8,18,12)||box(15,5,17,7)&&!(x===16&&y===5));

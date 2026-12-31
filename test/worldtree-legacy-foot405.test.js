@@ -9,14 +9,14 @@ const record=(scene,x,y,n,seals=[])=>({
  owned:tools.slice(0,n),equipped:tools[n-1],dungeons:{keys:tools.slice(1,n+1),earned:tools.slice(1,n),seals}
 });
 for(const raw of [
- record('hub',8,7,1),
+ record('hub',9,7,1),
  record('relic-rope-hall',7,12,3),
  record('relic-rope-practice',16,6,4,['rope-west','rope-practice']),
  record('relic-shroud-hall',15,9,4),
  record('relic-shroud-hall',15,9,5,['shroud-west','shroud-practice']),
  record('relic-crown-hall',7,7,5),
  record('relic-crown-west',18,10,5)
-])test('changed V404 floor imports safely in '+raw.scene+' with '+raw.owned.length+' treasures',()=>{
+])test('changed floor imports safely in '+raw.scene+' with '+raw.owned.length+' treasures',()=>{
  const s=loadCampaign(raw),save=progress(s);
  assert.notDeepEqual([save.scene,save.p],[raw.scene,raw.p]);
  assert.equal(changedFootprint(raw,save),true);
@@ -25,6 +25,23 @@ for(const raw of [
  assert.deepEqual(save.owned,raw.owned);assert.equal(save.hp,raw.hp);
  assert.deepEqual(save.dungeons.seals,raw.dungeons.seals);
  assert.deepEqual(progress(loadCampaign(save)),save);
+});
+test('V404’s old bakery approach now loads in place, and three straight steps enter the shop',()=>{
+ const legacy=record('hub',8,7,1),arrived=progress(loadCampaign(legacy));
+ assert.deepEqual(arrived.p,legacy.p);assert.deepEqual(arrived.checkpoint,legacy.p);
+ assert.equal(changedFootprint(legacy,arrived),false);
+ let s=loadCampaign(record('hub',8,8,1));
+ for(const y of [7,6]){
+  assert.ok(walk(s,'up'));tick(s,.1);tick(s,.05);
+  assert.deepEqual(s.p,{x:8,y});s=loadCampaign(progress(s));
+  assert.deepEqual(s.p,{x:8,y});
+ }
+ assert.ok(walk(s,'up'));tick(s,.1);tick(s,.05);
+ assert.equal(s.scene,'bakery');assert.deepEqual(s.p,{x:12,y:12});
+ assert.ok(walk(s,'down'));tick(s,.1);tick(s,.05);
+ assert.equal(s.scene,'hub');assert.deepEqual(s.p,{x:8,y:6});
+ assert.ok(walk(s,'down'));tick(s,.1);tick(s,.05);
+ assert.deepEqual(s.p,{x:8,y:7});
 });
 test('invalid positions still fail the portable save check',()=>{
  for(const raw of [
