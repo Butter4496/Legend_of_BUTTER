@@ -3,7 +3,7 @@ import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {sidePrize} from './worldtree-reward-art.js?v=ink368';
 import {lockClick} from './worldtree-device-art.js?v=ink368';
 import {glint,honey,mint,rose,settle,unit,oval,wash} from './worldtree-effect-ink.js?v=ink368';
-import {bed,workshop} from './worldtree-interior-details.js?v=bloom337';
+import {bed,workshop,fragments} from './worldtree-interior-details.js?v=bloom337';
 import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
 import {environmentScenery} from './worldtree-environment-art.js?v=petal334';
 import {materialFill,materialPattern} from './worldtree-environment-tiles.js?v=petal334';
@@ -86,14 +86,44 @@ export function pharmacyFloor(c,map,art,lit){
  ellipse(c,399,65,39,9,'#662c4a',4);ellipse(c,399,63,39,9,'#ffbf5f',3);
  for(const x of [367,384,412,431]){rect(c,x-1,62,3,8,'#aa8364');ellipse(c,x,70,3,3,lit?'#ffe19a':'#ee9360');}
 }
+// Outside the walkable bank. Split beams and dressed brick belong to the
+// same masonry as the quay. Keep the ash cool so it never reads as a pickup.
+function fallenBeam(c,x,y,angle,scale){
+ c.save();c.translate(x,y);c.rotate(angle);c.scale(scale,scale);
+ const b=brush(c);
+ b.path('M-27 -5H20L28 -2L22 0L26 3L15 5H-27Z','#795367','#422842',1.5);
+ b.path('M-26 -4H20L24 -2H-26Z','#bd8080');
+ b.path('M-26 1L-6 0L-11 2H13L21 4H-26Z','#56374f');
+ b.path('M-27 -5L-21 -3V5H-27Z','#38263d');
+ b.box(-17,-5.5,4,11,1.3,'#986e83','#452843',1);
+ b.box(-16,-4,2,3,.7,'#efbd92');
+ b.path('M-8 -2L5 -1M10 1L13 0L18 1',null,'#dfa080',.9);
+ c.restore();
+}
+function brokenPier(c){
+ const b=brush(c),edge='#432a45';
+ b.box(-29,-8,28,9,2,'#79526a',edge,1.4);
+ b.box(-29,-11,29,5,1.8,'#c28b88',edge,1.3);
+ b.path('M-26 -11V-34L-20 -36L-15 -29L-11 -31L-4 -27V-11Z','#916783',edge,1.5);
+ b.path('M-25 -33L-20 -34L-16 -27L-11 -29L-9 -27V-12H-25Z','#c7969c');
+ b.path('M-25 -33L-20 -35L-15 -29L-11 -30L-6 -27L-13 -26L-16 -24Z','#f3c291');
+ b.path('M-16 -25L-18 -20L-15 -18L-18 -13M-24 -19H-18M-14 -20H-5',null,'#704660',1.2);
+ b.path('M-23 -30V-23M-26 -9H-17',null,'#ffdaaa',1.4);
+}
 export function burntBank(c,art,id){
  const piles=id==='belfry'?[[109,154,.9],[206,121,.6],[575,139,.88],[684,165,.7],[604,352,.74],[174,394,.95]]:
   [[49,123,.83],[263,115,.82],[393,80,.64],[516,128,.76],[757,135,.9],[47,245,.86],[265,443,.95],[685,456,.83]];
- for(let i=0;i<piles.length;i++){
-  const [x,y,k]=piles[i];
-  ellipse(c,x,y,39*k,8*k,'#64555f');
-  pharmacyPiece(c,art,i%3===1?'ash':'ruin',x,y,k);
-  if(i%3===0)pharmacyPiece(c,art,'ash',x+28*k,y+2*k,k*.61);
+ for(const [i,[x,y,k]] of piles.entries()){
+  c.save();c.translate(x,y);c.scale(i%2?-k:k,k);
+  ellipse(c,0,1,36,6,'#1d132b96');
+  if(i%3===1){
+   fallenBeam(c,-4,-8,-.21,1);fragments(c,10,1,.76);
+  }else{
+   if(i%3===0)brokenPier(c);else fallenBeam(c,-5,-11,-.42,.9);
+   fallenBeam(c,3,-13,.39,1);
+   fragments(c,-13,1,.65);fragments(c,18,0,i%3===2?.85:.5);
+  }
+  c.restore();
  }
 }
 function shutter(c,x,y,lit){

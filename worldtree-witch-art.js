@@ -241,7 +241,12 @@ export function witchFloor(c,map,art){
   for(const [v,row] of map.tiles.entries())for(let u=1;u<row.length-1;u++){
    if(row[u]!=='.'||map.tiles[v+1]?.[u]==='.'||sample(u,v)%3!==1)continue;
    if(map.exits.some(e=>Math.abs(e.x-u)+Math.abs(e.y-v)<2))continue;
-   fragments(c,u*32+14,v*32+34,.4+sample(v,u)%4*.059);
+   // Give adjacent chips a different silhouette without changing the edge.
+   const n=sample(v,u),near=row[u-1]==='.'&&map.tiles[v+1]?.[u-1]!=='.'&&sample(u-1,v)%3===1;
+   c.save();c.translate(u*32+10+(n>>>21)%11,v*32+32+(n>>>6)%5);
+   if(u%2)c.scale(-1,1);
+   fragments(c,0,0,near?.21+(n>>>12)%4*.04:.42+(n>>>12)%5*.043);
+   c.restore();
   }
  }
  if(map.id==='reedgate')marshTrees(c,map,art);

@@ -3,6 +3,9 @@
 import {environmentProp} from './worldtree-environment-art.js?v=petal334';
 const bases={amethyst:'#211836',shale:'#28203d',magma:'#2e152a',moss:'#18323d',clay:'#583650'};
 export function strata(c,art,map,kind,view){
+ // Remember the material with the cached room, including rooms whose
+ // rock changes with the story. Overscan never changes the source.
+ if(!view&&c.canvas?.worldDensity)c.canvas.stratum=kind;
  const bounds=view??{x:0,y:0,w:800,h:544};
  c.fillStyle=bases[kind];c.fillRect(bounds.x,bounds.y,bounds.w,bounds.h);
  if(!art?.eliasAtlas?.naturalWidth)return;

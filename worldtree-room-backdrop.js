@@ -179,7 +179,7 @@ const interiors={
  archiveHall:'archive',letterpress:'archive',firstLeaf:'archive',dispensary:'archive',
  refuge:'timber',bakery:'timber',netiStore:'timber',netiHut:'timber',
  throneHall:'palace',sunPorch:'palace',nave:'palace',
- stackroom:'rope',witchCourt:'rope',loomhouse:'shroud'
+ ashmarket:'rope',stackroom:'rope',witchCourt:'rope',loomhouse:'shroud'
 };
 // Tall viewports can see beyond the cached room. Retain only the last visible
 // backing tile and keep the joints registered to the room origin.

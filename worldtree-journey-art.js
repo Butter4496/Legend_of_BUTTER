@@ -69,6 +69,7 @@ import {slingRecoil,firingSling,slingFlight,slingImpact,sightLine,openingGlint,i
 import {trailFloor,trailBeyond,trailDoor,trailProp,trailUnder} from './worldtree-trail-art.js?v=gather341';
 import {TRAILS} from './worldtree-journey-trails.js?v=gather341';
 import {bakeryFloor,villageDoor,bakeryProp,streetFront} from './worldtree-village-art.js?v=bloom337';
+import {strata} from './worldtree-strata.js?v=petal334';
 import {rootScene,rootFloor,rootBeyond,rootDoor,rootUnder,rootProp,drawUros,forkActor,rootOver} from './worldtree-roots-art.js?v=bounce356';
 import {urosPosition} from './worldtree-uros.js?v=gather341';
 import {bellPair,witchScene,witchFloor,witchDoor,witchUnder,witchPerson,gatherUnder,lineInHand} from './worldtree-witch-art.js?v=carry358';
@@ -194,10 +195,12 @@ function backdrop(map,art,alive){
 // Centring a road can expose the strip beyond a cached outdoor room.
 // Surface and trail maps already extend their own scenery and paths.
 function fieldBeyond(c,map,left,top,width,height,art){
- // The split light can carry the right edge past the garden's cached
- // painting. Continue the same grass at the same world coordinates.
- if(map.id==='palaceGarden')return outsideRoom(c,map,left,top,width,height,({x,y,w,h})=>{
-  materialFill(c,art,'grass',x,y,w,h);
+ // Continue the cached surface in the same world coordinates.
+ if(map.id==='palaceGarden'||map.id==='rainStacks')return outsideRoom(c,map,left,top,width,height,({x,y,w,h})=>{
+  const wet=map.id==='rainStacks';
+  if(!materialFill(c,art,wet?'mire':'grass',x,y,w,h)&&wet){
+   c.fillStyle='#34617a';c.fillRect(x,y,w,h);
+  }
  });
  if(!map.exits.some(e=>e.road))return;
  const id=map.id,yard=yardScene(id),pass=id==='highpass',river=riverScene(id);
@@ -587,6 +590,7 @@ export function renderer(canvas,art){
   if(ground.surface)surfaceBeyond(base,m,x,y,columns,rows,art);
   else if(m.trail)trailBeyond(base,m,x,y,columns,rows,art);
   else if(rootScene(m.id))outsideRoom(base,m,x,y,columns,rows,view=>rootBeyond(base,m,art,view,ground.rootAlive));
+  else if(ground.stratum)outsideRoom(base,m,x,y,columns,rows,view=>strata(base,art,m,ground.stratum,view));
   else fieldBeyond(base,m,x,y,columns,rows,art);
   roomBackground(base,m,x*T-2,y*T-2,columns*T+4,rows*T+4);
   base.save();base.imageSmoothingEnabled=scale!==(ground.worldDensity??1);base.imageSmoothingQuality='high';
