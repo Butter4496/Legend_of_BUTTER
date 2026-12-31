@@ -931,6 +931,10 @@ function journal(){
  // Keep a separator with the preceding word when a long room name wraps.
  set('location',SCENES[s.scene].name.replaceAll(' · ','\u00a0· '));
  set('chapterPlace',heading.place);set('chapterTitle',heading.title);
+ $('chapterPlace').hidden=SCENES[s.scene].name.split(' · ').includes(heading.place);
+ for(const [index,inlay] of Array.from($('inlays').children).entries()){
+  inlay.classList.toggle('filled',index<s.owned.length);
+ }
  set('mission',l?l.hint:trial?'구간 체험 중 · 원래 모험은 수첩에서 다시 이어갈 수 있다.':chapterMemory(s));
  chapterIllustration($('chapterImage'),art,heading.image);
  $('chapterSeal').hidden=!!entry.field||!!trial&&trial!=='trailhead';if(!$('chapterSeal').hidden)notebookSeal($('chapterSeal'),s);

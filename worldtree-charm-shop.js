@@ -15,8 +15,11 @@ export function charmShop(state,changed){
   $('pinChoices').append(b);
   return b;
  });
+ // Leave the shop available permanently. Its introduction belongs to
+ // the first stretch of the road, before Butter receives the Bow.
+ const introduction=s=>!!s.charms&&!s.charms.owned.size&&s.purse.gold>0&&s.owned.length===1&&s.owned[0]==='staff';
  function field(s){
-  const id=s.charms?.worn??(s.charms&&!s.charms.owned.size&&s.purse.gold>0&&s.owned.includes('staff')?'bag':null);
+  const id=s.charms?.worn??(introduction(s)?'bag':null);
   if(id===shown)return;
   pin.hidden=!id;shown=id;
   if(id)drawCharm(pin,id==='bag'?null:id);
@@ -25,7 +28,7 @@ export function charmShop(state,changed){
   const s=state(),pins=s.charms;
   launch.hidden=!pins||!s.owned.includes('staff');
   const guide=$('notes').querySelector('[data-first-gold]');
-  guide.hidden=launch.hidden||!s.purse.gold||!!pins.owned.size;
+  guide.hidden=!introduction(s);
   if(!guide.hidden&&!guide.childElementCount)for(const p of firstPins){
    const c=document.createElement('canvas');c.width=c.height=60;c.setAttribute('aria-hidden','true');drawCharm(c,p.id);
    const tag=document.createElement('b'),brief=document.createElement('span'),choice=document.createElement('button');

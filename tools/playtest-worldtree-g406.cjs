@@ -21,6 +21,12 @@ async function field(browser,device){
   await hit(page,'#journal');
   const offers=page.locator('#notes [data-first-gold] button');
   assert.equal(await offers.count(),2);
+  const position=await page.locator('#notes').evaluate(notes=>{
+   const box=s=>notes.querySelector(s).getBoundingClientRect();
+   return box('#objective').bottom<=notes.getBoundingClientRect().bottom&&
+    box('#objective').bottom<box('[data-first-gold]').top;
+  });
+  assert.ok(position,'Butter’s field note starts on the first page, before the shop');
   assert.match(await offers.nth(1).textContent(),/4골드.*새총 매듭/);
   await hit(page,'[data-first-gold] button:nth-child(2)');
   assert.equal(await page.locator('#pinName').textContent(),'새총 매듭');
@@ -45,7 +51,12 @@ async function field(browser,device){
   await hit(page,'#quickChoices [data-relic=rope]');
   await until(180);
   assert.match(await current(),/밧줄 장착 중/);
-  assert.equal((await read()).equipped,'rope');
+  const equipped=await read();
+  assert.equal(equipped.equipped,'rope');
+  await hit(page,'#journal');
+  assert.equal(await page.locator('#inlays .filled').count(),equipped.owned.length);
+  assert.equal(await page.locator('#notes [data-first-gold]').isVisible(),false);
+  assert.ok(await page.locator('#bagButton').isVisible());
  });
 }
 (async()=>{

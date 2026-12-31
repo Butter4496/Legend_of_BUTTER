@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="worldtree-watch.css?v=watch390">
 <link rel="stylesheet" href="worldtree-gauntlet.css?v=duels390">
 <link rel="stylesheet" href="worldtree-cast-book.css?v=cheer404">
-<link rel="stylesheet" href="worldtree-notebook.css?v=field405">
+<link rel="stylesheet" href="worldtree-notebook.css?v=lantern406">
 <script type="importmap">
 {"imports":{
  "./worldtree-reward-art.js?v=ink368":"./worldtree-reward-art.js?v=lantern406",
@@ -231,7 +231,7 @@
 <div id="bossStatus" role="status" aria-label="프론티어 우로스" hidden><span>프론티어 우로스</span><div class="bossHealth" role="meter" aria-label="보스 체력" aria-valuemin="0" hidden><i></i></div></div>
 <button id="journal" class="start" aria-label="모험수첩 열기" aria-haspopup="dialog" aria-controls="book" title="모험수첩 · Enter">
  <svg class="cover" viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="#623c46" stroke-linecap="round" stroke-linejoin="round">
-  <g transform="rotate(-10 22 22)">
+  <g id="coverInk" transform="rotate(-10 22 22)">
    <path d="M9 9h25q3 0 3 3v24q0 3-3 3H11q-5 0-5-4V13Z" fill="#af5449" stroke-width="1.7"/>
    <path d="M34 29v7H10q-5-2 0-6Z" fill="#fff2c6" stroke-width="1.5"/>
    <path d="M11 33h20" stroke="#dc9b60"/>
@@ -339,19 +339,28 @@
   <p id="watchReward"></p>
   <div class="watchActions"><button id="watchGo"></button><button id="watchAgain"></button><button id="watchBack"></button></div>
  </div>
- <div class="bookhead"><h1 id="location"></h1><button id="closeBook" aria-label="메뉴 닫기">닫기 ×</button></div>
+ <div class="bookhead"><svg class="bookMark" viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="#623c46" stroke-linejoin="round" stroke-linecap="round"><use href="#coverInk"/></svg><h1 id="location"></h1><button id="closeBook" aria-label="메뉴 닫기">닫기 ×</button></div>
  <nav role="tablist" aria-label="모험수첩"><button role="tab" aria-controls="notes">모험수첩</button><button role="tab" aria-controls="atlas">지도</button><button role="tab" aria-controls="pack">보물</button><button role="tab" aria-controls="keys">조작</button><button role="tab" aria-controls="cast">인물</button></nav>
  <section id="notes" role="tabpanel">
   <button id="readLetter" aria-haspopup="dialog" aria-controls="homeLetter" hidden><strong>겨우살이의 편지</strong><span>모험 기록 · 쉼터 나들이</span></button>
   <button id="openGauntlet" aria-controls="gauntletPage" hidden><strong>여섯 보물 연전</strong><span></span></button>
-  <div class="chapterLeaf"><div class="chapterArt"><canvas id="chapterImage" width="64" height="64" aria-hidden="true"></canvas><canvas id="chapterSeal" width="32" height="27" role="img"></canvas></div>
+  <article class="entrySpread" aria-labelledby="chapterTitle">
+   <div class="chapterLeaf"><div class="chapterArt"><canvas id="chapterImage" width="64" height="64" aria-hidden="true"></canvas><canvas id="chapterSeal" width="32" height="27" role="img"></canvas></div>
    <div class="chapterWords"><p id="chapterPlace"></p><h2 id="chapterTitle"></h2><p id="mission"></p></div></div>
-  <div class="notebookBag"><span id="total"></span>
-   <button id="bagButton" aria-haspopup="dialog" aria-controls="charmBag" hidden><canvas width="80" height="80" aria-hidden="true"></canvas>가방 장식<span></span></button>
-   <div id="supplies" hidden><span id="wallet"></span><button id="eatApple" hidden>사과 먹기 · 체력 +1</button><button id="eat" hidden>우유빵 먹기</button><button id="supplyMap" hidden>보충할 곳 보기</button></div><p id="flaskHelp" hidden></p><div data-first-gold hidden></div></div>
-  <div class="nextStep"><h3 id="noteHeading">다음 목적지</h3><p id="objective"></p></div>
+   <div class="marginNote">
+    <div class="nextStep">
+     <svg class="quill" viewBox="0 0 32 32" aria-hidden="true" stroke="#725049" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.55" fill="none">
+      <path d="M6 24Q5 17 10 11L10 16Q12 5 28 3L26 9L22 11L25 11Q24 16 20 17L15 18L19 19Q13 25 6 24Z" fill="#8fc798"/>
+      <path d="M8 22L24 7L20 13L21 13L16 16L12 19L13 19Z" fill="#ebf2ae" stroke="none"/>
+      <path d="M3 28L20 10"/><path d="M10 28H23" stroke="#c48154"/>
+     </svg><h3 id="noteHeading">다음 목적지</h3><p id="objective"></p></div>
   <div class="noteTools"><button id="taskMap">지도에서 보기</button><button id="hint">겨우살이에게 전음하기</button></div>
   <p id="answer" role="status" hidden></p>
+   </div>
+  </article>
+  <div class="notebookBag"><div class="treasureCount"><span id="total"></span><span id="inlays" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+   <button id="bagButton" aria-haspopup="dialog" aria-controls="charmBag" hidden><canvas width="80" height="80" aria-hidden="true"></canvas>가방 장식<span></span></button>
+   <div id="supplies" hidden><span id="wallet"></span><button id="eatApple" hidden>사과 먹기 · 체력 +1</button><button id="eat" hidden>우유빵 먹기</button><button id="supplyMap" hidden>보충할 곳 보기</button></div><p id="flaskHelp" hidden></p><div data-first-gold hidden></div></div>
   <div id="localSide" hidden><span>이곳에서 할 일</span><button id="sideMap"></button><p id="sideReward" hidden></p></div>
   <button id="startWatch" aria-controls="watchPage" hidden><canvas width="128" height="128" aria-hidden="true"></canvas><strong>빵수레 지킴이</strong><span></span></button>
   <div class="bookTail"><button id="readOpening" hidden>겨우살이의 회상</button>
