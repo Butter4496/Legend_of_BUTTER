@@ -82,7 +82,7 @@ import {WIDTH,HEIGHT,DIRECTIONS,same} from './worldtree-world.js?v=relic23';
 import {drawButter} from './worldtree-sprites.js?v=bounce356';
 import {BUTTER_WORLD_SIZE,BUTTER_SCALE} from './worldtree-actor-density.js?v=focus187';
 import {carryItem,drawCarry} from './worldtree-carry.js?v=carry358';
-import {greetingCarryScale} from './worldtree-npc-art.js?v=duels295';
+import {greetingCarryScale,residentDepth} from './worldtree-npc-art.js?v=duels295';
 import {drawEquipped,strokePose,visibleMelee} from './worldtree-butter-equipment.js?v=bounce356';
 import {swingMotion} from './worldtree-swing-motion.js?v=swing369';
 import {frames,hands} from './worldtree-butter-model.js?v=bounce356';
@@ -727,7 +727,10 @@ export function renderer(canvas,art){
   const target=art.inspectTarget;
   if(!options.hidePlayer&&target&&inspect&&!inspect.hidden&&props.some(o=>same(o,target)))
    inspectCorners(c,s,target,inspect.dataset.direct==='true');
-  const stack=props.map(o=>({y:o.y,paint:()=>{object(c,s,art,o,quiet,s.expedition?null:lead,p);restMarker(c,s,o);}}));
+  const shoulder=!options.hidePlayer&&!s.melee&&!s.finisher&&!s.leap&&!s.glide&&!flight?.active&&!s.motion?.dash;
+  const stack=props.map(o=>({y:shoulder?residentDepth(o,p):o.y,paint:()=>{
+   object(c,s,art,o,quiet,s.expedition?null:lead,p);restMarker(c,s,o);
+  }}));
   if(s.watch){
    picnic(c,s.p);
    const cart={kind:'breadCart',x:s.p.x+1.45,y:s.p.y-1.15};

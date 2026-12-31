@@ -8,6 +8,14 @@ import {STAFF_ROW,STAFF_POSES,staffPalm} from './worldtree-resident-hands.js?v=c
 // Whole-body frames: front, left, right, back; idle, blink, gesture.
 // Residents keep their layout and foot anchor in cutscenes and duels.
 export const NPC_ROWS={gabia:0,naia:3,ifrit:6,belita:9,posher:12,maison:15,sari:18,veroo:21,mistletoe:24,eshur:27};
+const resident=kind=>Object.hasOwn(NPC_ROWS,kind)||kind==='erpin'||kind==='royalErpin'||kind==='wardPosher';
+// When walking shoulder to shoulder, the long end of the resting staff
+// passes behind the resident. Start at the half-step, before the head
+// reaches their face. Keep doors, props and combat in ground order.
+export function residentDepth(o,p){
+ const dx=Math.abs(o.x-p.x);
+ return dx>=.75&&dx<=1.5&&Math.abs(o.y-p.y)<=.5&&resident(o.kind)?o.y+.51:o.y;
+}
 // When standing nose to nose, the mallet would cover most of a profile.
 // Put long items away in the last step, using the actual ground position.
 // Only visible residents count, so a moved seamstress leaves no empty trigger.
@@ -21,7 +29,7 @@ export function greetingCarryScale(props,cart,p,face){
  }
  if(cart)consider(cart);
  for(const o of props){
-  if(Object.hasOwn(NPC_ROWS,o.kind)||o.kind==='erpin'||o.kind==='royalErpin'||o.kind==='wardPosher')consider(o);
+  if(resident(o.kind))consider(o);
  }
  const t=Math.max(0,gap-1);
  return t*t*(3-2*t);

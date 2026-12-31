@@ -4,7 +4,7 @@ import {readFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {gArtPaths} from '../worldtree-art-library.js';
 import {castLayout,castSource,expandedCast,highResolutionCast,registerCastSheet,paintCast} from '../worldtree-cast-sheet.js?v=cast381';
-import {NPC_ROWS,conversationCel,npcFrame,residentStride,queenCel,greetingCarryScale} from '../worldtree-npc-art.js';
+import {NPC_ROWS,conversationCel,npcFrame,residentStride,queenCel,greetingCarryScale,residentDepth} from '../worldtree-npc-art.js';
 import {speakerCell,paintSpeaker,speakerPortrait} from '../worldtree-speaker-portrait.js';
 import {NATIVE_NPC} from '../worldtree-actor-density.js';
 import {drawActorFrame} from '../worldtree-actor-ink.js';
@@ -36,6 +36,19 @@ test('a horizontal greeting clears both profiles over the last step, even before
  const props=[{kind:'courtRose',x:8,y:11},{kind:'sari',x:10,y:10}];
  assert.equal(greetingCarryScale(props,null,p,'right'),1);
  assert.equal(greetingCarryScale([],null,p,'right'),1);
+});
+
+test('a resting staff passes behind faces at the player’s shoulder without moving either actor',()=>{
+ const p={x:12,y:4};
+ for(const kind of [...Object.keys(NPC_ROWS),'erpin','royalErpin','wardPosher']){
+  for(const dx of [-1,1]){
+   const o=Object.freeze({kind,x:p.x+dx,y:4});
+   for(const y of [3.75,4,4.25,4.5])assert.ok(residentDepth(o,{...p,y})>y);
+   assert.equal(residentDepth(o,{...p,y:5}),o.y);
+   assert.equal(residentDepth(o,{x:p.x-dx,y:4}),o.y);
+  }
+ }
+ for(const kind of ['sign','grass','breadCart','courtRose'])assert.equal(residentDepth({kind,x:13,y:4},p),4);
 });
 
 function load(name){
