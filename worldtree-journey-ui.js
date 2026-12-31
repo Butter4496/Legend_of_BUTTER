@@ -904,7 +904,10 @@ $('gearList').onkeydown=e=>{
 function supplies(){
  const bag=s.purse,flask=flaskStatus(s),places=supplyPlaces(s);$('supplies').hidden=!s.orchard.count&&!bag.gold&&!bag.gathered.size&&!bag.paid.size&&!bag.bun&&!bag.wrap&&!flask&&!places.length;
  const count=breadCount(s),capacity=breadCapacity(s);
- set('wallet',bag.gold+'골드 · 사과 '+s.orchard.count+' / '+APPLE_CAPACITY+'개 · 우유빵 '+count+' / '+capacity+'개'+(s.archive.stair?' · 두 칸 보자기':'')+(bag.wrap?' · 보온 보자기':'')+(flask?' · '+(flask==='full'?'비상약 1회분':'빈 비상약병'):''));
+ set('walletText',bag.gold+'골드 · 사과 '+s.orchard.count+' / '+APPLE_CAPACITY+'개 · 우유빵 '+count+' / '+capacity+'개'+(s.archive.stair?' · 두 칸 보자기':''));
+ $('keptWrap').hidden=!bag.wrap;set('wrapName',bag.wrap?'보온 보자기':'');
+ if(bag.wrap)icon($('keptWrap').querySelector('canvas'),art,'warmWrap');
+ set('walletMedicine',flask?' · '+(flask==='full'?'비상약 1회분':'빈 비상약병'):'');
  $('supplyMap').hidden=!places.length;
  $('flaskHelp').hidden=!flask;if(flask)set('flaskHelp',flask==='full'?'치명상을 입으면 자동으로 마셔 체력 2칸을 회복한다. 한 번 쓰면 빈 병이 남는다.':'벨리티엔 임시 약방의 증류기에서 한 회분을 다시 담을 수 있다.');
  $('eatApple').hidden=!s.orchard.count;$('eatApple').disabled=s.hp>=maxHealth(s);

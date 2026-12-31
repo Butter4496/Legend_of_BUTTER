@@ -47,7 +47,7 @@ import {bossOpening} from './worldtree-boss-cycle-art.js?v=break398';
 import {bossImpact,bossPoint} from './worldtree-boss-impact-art.js?v=weave339';
 import {bossCameraKick,bossContact} from './worldtree-boss-feedback.js?v=weave339';
 import {isArena,arenaSpace,createRoomCamera,unobstructedFrame,createLightFrame} from './worldtree-camera.js?v=lane336';
-import {warmWrap} from './worldtree-pantry-art.js?v=crag76';
+import {warmWrap,milkBread} from './worldtree-pantry-art.js?v=crag76';
 import {tiedBarrier,crossingFloor,wrappedCandy,tumblePose,splinters,sinkPose,splash,wallBurst} from './worldtree-rebound-art.js?v=bloom337';
 import {WINDOWS} from './worldtree-crown.js?v=dungeons293';
 import {passFloor,passDoor,passProp,passUnder,packEffects,cragActor} from './worldtree-highpass-art.js?v=bounce356';
@@ -147,11 +147,7 @@ export function icon(canvas,art,id,inventory=false){
  if(id==='coin'){craft(c,art,'coinFace',w/2,h*.9,Math.min(w,h)/(art.eliasAtlas?23:64)*.9);return;}
  if(id==='sling'){slingshot(c,art,w/2,h-2,h-4);return;}
  if(id==='apple'){apple(c,art,w*.45,h*.94,Math.min(w,h)/31);return;}
- if(id==='bun'){
-  if(environmentProp(c,art,'bread',w/2,h*.78,Math.min(w,h)/52))return;
-  const sw=w-4,sh=Math.round(sw*13/25);
-  c.drawImage(art.craft,340,171,25,13,2,Math.round((h-sh)/2),sw,sh);return;
- }
+ if(id==='bun'){milkBread(c,w*.5,h*.53,Math.min(w,h)*1.04);return;}
  const i=TREASURES.findIndex(v=>v.id===id);if(i<0)return;
  const [, ,sw,sh]=bounds[i],size=inventory?Math.min(w,h)*inventoryScale[id]:Math.min(w,h)-4;
  if(inventory&&id==='crown'){

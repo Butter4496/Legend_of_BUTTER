@@ -13,3 +13,24 @@ export function warmWrap(c,x,y,size=32){
  b.oval(0,-5,3.2,3.1,'#ffcd70',ink);b.oval(-.6,-6,1.35,1,'#fffee0');
  b.oval(8,6,1.5,1.25,'#fff0b7');c.restore();
 }
+
+// One milk roll for the bread cart, shop, note and reward.
+export function milkBread(c,x,y,size){
+ c.save();c.translate(x,y);c.scale(size/64,size/64);c.rotate(-.21);
+ const oval=(x,y,a,b,fill,edge,width=2.35,angle=0)=>{
+  c.beginPath();c.ellipse(x,y,a,b,angle,0,Math.PI*2);c.fillStyle=fill;c.fill();
+  if(edge){c.strokeStyle=edge;c.lineWidth=width;c.stroke();}
+ };
+ oval(0,14,24,6,'#82443940');
+ oval(0,0,25,19,'#e78a4c','#7d453c');
+ oval(0,-3,22.7,15.6,'#ffc671');
+ c.save();c.clip();
+ for(let x=-13;x<=12;x+=12){
+  oval(x,-10,3.4,11,'#da7847',null,1,.51);
+  oval(x+1,-12,2.7,10,'#fff1b0',null,1,.51);
+ }
+ c.restore();
+ oval(-14,-5,3.1,1.6,'#fff4bc',null,1,-.6);
+ for(const [x,y] of [[12,2],[15,5],[10,6]])oval(x,y,1.1,1.8,'#fff1b5',null,1,.6);
+ c.restore();
+}

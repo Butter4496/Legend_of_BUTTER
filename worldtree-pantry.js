@@ -12,18 +12,19 @@ export function pantryShop(dialog,{state,buy,icon,canOpen,pause,resume,changed})
   stones.textContent=available?STONE_COST+'골드 · 짱돌 '+available+'개':'짱돌이 가득 찼다';
   stones.disabled=!available||s.purse.gold<STONE_COST;
   wrap.closest('article').hidden=!vendor?.wrap;
-  find('[data-wallet]').textContent='소지금 '+s.purse.gold+'골드';
-  find('[data-bread]').textContent='체력 '+breadHealing(s)+'칸 회복 · 소지 '+count+' / '+capacity+'개';
-  bread.textContent=count>=capacity?'빵이 가득 찼다':BREAD_COST+'골드 · 빵 한 개';
+  find('[data-wallet]').textContent=s.purse.gold+'골드';
+  find('[data-bread]').textContent='체력 '+breadHealing(s)+'칸 회복';
+  find('[data-loaves]').textContent='소지 '+count+' / '+capacity+'개';
+  bread.textContent=count>=capacity?'빵이 가득 찼다':BREAD_COST+'골드 · 한 개';
   bread.disabled=count>=capacity||s.purse.gold<BREAD_COST;
-  wrap.textContent=s.purse.wrap?'보온 보자기 사용 중':WRAP_COST+'골드 · 보자기 구입';
+  wrap.textContent=s.purse.wrap?'보온 보자기 사용 중':WRAP_COST+'골드 · 구입';
   wrap.disabled=s.purse.wrap||s.purse.gold<WRAP_COST;
  }
  function purchase(item){
   if(!dialog.open)return;
   if(!supplyVendor(state())){dialog.close();return;}
   const bought=buy(item);update();
-  receipt.textContent=bought?(item==='stone'?'새총 짱돌을 챙겼다.':item==='wrap'?'보온 보자기를 챙겼다. 지금 가진 빵도 체력 3칸을 회복한다.':'우유빵 한 개를 챙겼다.'):'물건과 소지금을 다시 확인해 보자.';
+  receipt.textContent=bought?(item==='stone'?'새총 짱돌을 챙겼다.':item==='wrap'?'보온 보자기 획득 · 우유빵 회복량 +1칸':'우유빵 한 개를 챙겼다.'):'물건과 소지금을 다시 확인해 보자.';
   changed(item,bought);
   if(document.activeElement?.disabled)close.focus();
  }
@@ -40,7 +41,11 @@ export function pantryShop(dialog,{state,buy,icon,canOpen,pause,resume,changed})
   isOpen:()=>dialog.open,cancel,move,confirm,
   open(){
    if(dialog.open||!canOpen()||!supplyVendor(state()))return false;
-   pause();update();receipt.textContent='';icon(find('[data-picture=bread]'),'bun');icon(find('[data-picture=wrap]'),'warmWrap');
+   pause();update();receipt.textContent='';
+   for(const [slot,id] of [['coin','coin'],['bread','bun'],['stone','pebble'],['wrap','warmWrap']]){
+    const image=find('[data-picture='+slot+']');
+    if(!image.closest('[hidden]'))icon(image,id);
+   }
    dialog.showModal();controls()[0]?.focus();return true;
   },
   keyboard(e){

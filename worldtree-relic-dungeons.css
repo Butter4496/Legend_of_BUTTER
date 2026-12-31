@@ -4,7 +4,6 @@
 #stoneCount{position:absolute;right:3px;bottom:2px;background:#fff2d9;border-radius:4px;padding:1px 3px}
 #stoneCount:empty,#thumbStoneCount:empty{display:none}
 #thumbStoneCount{display:block;margin-top:2px}
-.stockStone{display:grid;place-items:center;width:40px;color:#7f8887;font-size:22px}
 
 #bossStatus{
  width:max-content;border-radius:8px;padding:5px 9px;
