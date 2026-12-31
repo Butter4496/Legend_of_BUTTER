@@ -7,7 +7,9 @@ const controls={
 };
 module.exports=async function touchReplay(page,reference,gear,ready){
  const {explorationScale,CAMERA_SPEED}=await import('../worldtree-camera.js');
- const cdp=await page.context().newCDPSession(page);
+ // Keyboard playback shares the timing code, including on WebKit.
+ // Only a touch press needs Chromium's low-level input channel.
+ let cdp;
  const rate=explorationScale(reference.width,reference.height)*CAMERA_SPEED;
  const stats={touches:0,noPrompt:0,screenMs:0};
  const send=(type,point)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:[point]});
@@ -34,6 +36,7 @@ module.exports=async function touchReplay(page,reference,gear,ready){
   if(point)await send('touchEnd',point);
  }
  async function press(keys,ms,advance){
+  cdp??=await page.context().newCDPSession(page);
   const held=[];
   for(const key of keys){
    if(gear[key-1]){

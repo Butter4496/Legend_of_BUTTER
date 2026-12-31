@@ -5,12 +5,14 @@
 // G367_OFFLINE=1 targets the packaged launcher, installs its cache, then
 // disconnects before pressing New game. Supply its loopback server as argv[2].
 // G398_ATTACHMENT=/path/to/game.html tests one self-contained download.
+// Add G406_WEBKIT=1 for direct file:// keyboard playback. No HTTP is allowed.
 // Only that document is fulfilled in memory. Even the first load is offline.
 // Only browser inputs and the clock drive the game. The save is read-only here.
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
-const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {pathToFileURL}=require('node:url');
+const {chromium,webkit}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 
 const route=fs.readFileSync(path.join(__dirname,'worldtree-g367.keys'),'utf8').trim().split(/\r?\n/);
 // Optional comparison artifacts come from this disposable browser only.
@@ -22,6 +24,8 @@ if(eastFirst){
 }
 const record=process.env.G367_PROGRESS,shots=process.env.G367_SHOTS;
 const attachment=process.env.G398_ATTACHMENT;
+const directFile=process.env.G406_WEBKIT==='1';
+if(directFile)assert.ok(attachment&&!process.env.G367_TOUCH,'File replay needs G398_ATTACHMENT and the keyboard route');
 const offline=!!attachment||process.env.G367_OFFLINE==='1';
 const companions=process.env.G397_SPIRITS==='1'?new Map([
  ['naia','naia'],['slab','gabia'],['sLearn','ifrit'],['reed','naia'],['ward2','gabia']
@@ -29,7 +33,7 @@ const companions=process.env.G397_SPIRITS==='1'?new Map([
 // Gabia absorbs the hit at the crown entrance. At full HP and 24 stones
 // Butter leaves the optional supplies untouched before facing Erpin.
 const shielded=new Set(['cKey','prism','cGuard','crown','cLearn','cWall','cLeft','cWest','cWestBack','cLight','cEast','cEastBack','cBack','cReturn']);
-const url=new URL(offline?'worldtree.html':'worldtree.html?butter=G',process.argv[2]||'http://127.0.0.1:4173/');
+const url=directFile?pathToFileURL(path.resolve(attachment)):new URL(offline?'worldtree.html':'worldtree.html?butter=G',process.argv[2]||'http://127.0.0.1:4173/');
 const keymap={l:'ArrowLeft',d:'ArrowDown',r:'ArrowRight',u:'ArrowUp',sp:'Space',en:'Enter'};
 const gear=['staff','bow','sword','rope','shroud','crown'];
 const checks={
@@ -108,7 +112,10 @@ async function play(browser){
  // The full-quality download exceeds Chromium's response body cache.
  // Inspect precisely the bytes served even if DevTools evicts the response.
  const download=attachment?fs.readFileSync(attachment):null;
- if(attachment){
+ if(directFile){
+  // WebKit's offline switch rejects local navigation as well as HTTP.
+  await page.route(/^https?:/,r=>{errors.push(r.request().url());return r.abort();});
+ }else if(attachment){
   await page.context().setOffline(true);
   await page.route(url.href,r=>r.fulfill({body:download,contentType:'text/html; charset=utf-8'}));
   page.on('request',r=>{if(/^https?:/.test(r.url())&&r.url()!==url.href)errors.push(r.url());});
@@ -254,7 +261,8 @@ async function play(browser){
 }
 
 (async()=>{
- const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,
+ const browser=directFile?await webkit.launch({executablePath:process.env.WEBKIT_EXECUTABLE||undefined})
+  :await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE||undefined,
   args:['--disable-background-timer-throttling','--mute-audio']});
  try{await play(browser);}finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
