@@ -75,6 +75,12 @@ export function friendAlert(s,p=s.p){
   return d<2.35||d<6&&(e.phase==='wind'||e.phase==='strike'||e.awareness?.mode==='hunt');
  });
 }
+// A visit and its drawing must agree about whether the friend is here.
+// Normal rest/healing remains usable while the friend is taking cover.
+export function takingCover(s,p=s.p){
+ return !!(s.worn||s.melee||s.aimFace||s.clock<s.recoveryUntil||s.veilRush||
+  s.clock-s.pickupAt<1.9||s.hook||s.leap||s.glide||s.motion?.dash||s.finisher||friendAlert(s,p));
+}
 export function knowsFriend(s,id){
  return !!s.expedition&&(id==='erpin'?!!(s.court.met||s.court.inside):metSpirit(s,id));
 }
@@ -142,7 +148,7 @@ export function visitAt(s,prop){
  if(!prop||!quietVisit(s))return;
  for(const id of [s.spirit,'erpin']){
   const key=pendingHere(s,id);
-  if(key&&trips[key].prop===prop.kind)return key;
+  if(key&&trips[key].prop===prop.kind&&!takingCover(s))return key;
  }
 }
 function record(s,id){
@@ -183,7 +189,7 @@ export function rememberSnack(s,food){
 const quietSeats=new Set(['cot','hutBed','millCup','earthSpring','kneeler','fountain','bakeOven','sickCot']);
 export function takeWatch(s,prop,gain){
  const id=s.spirit,r=s.promises?.[id];
- if(!(gain>0)||!r?.watch||!quietSeats.has(prop?.kind)||!quietVisit(s)||friendAlert(s))return;
+ if(!(gain>0)||!r?.watch||!quietSeats.has(prop?.kind)||!quietVisit(s)||takingCover(s))return;
  const food=r.treat==='bun'?'우유빵':'사과';
  const thanks={
   naia:food+' 나눠 줬잖아. 이젠 내가 망볼게! …물한테도 부탁했어.',

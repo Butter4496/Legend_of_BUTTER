@@ -102,3 +102,33 @@ test('malformed memories cannot leak unvisited locations or grant a friend, item
  const saved=progress(s);saved.promises.naia.kept.push('lily');
  assert.deepEqual(s.promises.naia.kept,['ripple']);
 });
+test('the mill still heals under attack, but the water echo waits until Naia is back',()=>{
+ let s=at('ripple');s.hp--;
+ assert.ok(answer(s,'naia','ripple',true));
+ const e=s.foes.find(e=>e.id==='white-fork');
+ e.p={x:4,y:9};e.phase='wind';
+ assert.equal(nearby(s)?.kind,'millCup');
+ assert.notEqual(nearby(s)?.label,trips.ripple.action);
+ interact(s);
+ assert.equal(s.hp,maxHealth(s));assert.ok(s.events.some(e=>e.type==='restHeal'));
+ assert.deepEqual(s.promises.naia,{plan:'ripple'});
+ assert.equal(nearby(s)?.kind,undefined);
+ interact(s);
+ assert.equal(s.events.filter(e=>e.what==='kept').length,0);
+ s=resume(s);
+ assert.deepEqual(s.promises.naia,{plan:'ripple'});
+ s.foes=[];
+ assert.equal(nearby(s)?.label,trips.ripple.action);
+ interact(s);assert.deepEqual(s.promises.naia,{kept:['ripple']});
+ assert.equal(s.events.filter(e=>e.what==='kept').length,1);
+});
+test('concealment protects a promised visit and the thank-you owed for a bun',()=>{
+ const s=at('toast');s.hp-=3;s.purse.bun=true;
+ assert.ok(snack(s,'bun'));assert.ok(answer(s,'ifrit','toast',true));
+ s.worn=true;
+ interact(s);assert.equal(s.hp,maxHealth(s));
+ assert.deepEqual(s.promises.ifrit,{plan:'toast',watch:true,treat:'bun'});
+ s.worn=false;
+ interact(s);assert.deepEqual(s.promises.ifrit,{kept:['toast'],watch:true,treat:'bun'});
+ s.hp--;interact(s);assert.deepEqual(s.promises.ifrit,{kept:['toast'],treat:'bun'});
+});

@@ -1,4 +1,4 @@
-import {answer,friendAlert,friendName,invitation,keepsake,openPage,pendingHere,quietVisit,trips,withFriend} from './worldtree-promises.js?v=promise407';
+import {answer,takingCover,friendName,invitation,keepsake,openPage,pendingHere,quietVisit,trips,withFriend} from './worldtree-promises.js?v=promise407';
 import {postcard} from './worldtree-trip-card.js?v=promise407';
 import {souvenir,tints} from './worldtree-souvenirs.js?v=promise407';
 
@@ -151,8 +151,7 @@ export function promiseBook($,art,{map,changed,returnToCast,helpers}){
    if(!button.hidden)button.hidden=true;
    return;
   }
-  const safe=!paused&&!s.motion&&!s.melee&&!s.worn&&!s.aimFace&&!s.hook&&!s.leap&&!s.glide&&
-   s.clock>=s.recoveryUntil&&!friendAlert(s);
+  const safe=!paused&&!s.motion&&!takingCover(s);
   if(offer&&(offer.scene!==s.scene||s.clock-offer.start>7||!withFriend(s,offer.id)))offer=null;
   if(!offer&&safe&&!spoken&&s.spirit&&!moment&&!s.promises?.[s.spirit]?.plan&&!s.promises?.[s.spirit]?.later){
    const next=invitation(s,s.spirit);

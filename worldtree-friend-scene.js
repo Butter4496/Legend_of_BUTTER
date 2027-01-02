@@ -5,7 +5,7 @@ import {watchAt} from './worldtree-visit-beats.js?v=promise407';
 import {blocked,exitLocked} from './worldtree-journey.js?v=shed342';
 import {towards} from './worldtree-facing.js?v=turn11';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
-import {pendingHere,quietVisit,trips,friendName,friendAlert} from './worldtree-promises.js?v=promise407';
+import {pendingHere,quietVisit,trips,friendName,takingCover} from './worldtree-promises.js?v=promise407';
 import {unit} from './worldtree-effect-ink.js?v=ink368';
 
 const home={naia:'lake',gabia:'gabiaHall',ifrit:'hearth'};
@@ -118,7 +118,7 @@ function trail(s,map,p,id,actor,danger,visit){
   const door=actor.door;
   actor.face=door?towards(door.x-actor.x,door.y-actor.y):towards(actor.x-p.x,actor.y-p.y);
  }else if(atRest&&!walking&&watch&&idle>1.05&&!focus&&!share&&!visit)actor.face=towards(actor.x-p.x,actor.y-p.y);
- const hide=!!(danger||obstacle||distance>3.7||s.hook||s.leap||s.glide||s.motion?.dash||s.finisher||s.worn);
+ const hide=danger||obstacle||distance>3.7;
  const room=Math.hypot(actor.x-p.x,(actor.y-p.y)*.72);
  const covered=map.props.some(o=>residents.has(o.kind)&&gap(actor,o)<.99);
  const target=hide||covered?0:unit((room-.88)/.32);
@@ -150,8 +150,7 @@ export function travellingParty(){
   const visit=s.events.findLast(e=>e.type==='visit'&&e.scene===s.scene);
   if(visit?.id==='erpin'&&visit.what==='kept')guest=true;
   if(id&&s.scene!==home[id]){
-   const threat=friendAlert(s,p);
-   const danger=threat||s.melee||s.aimFace||s.clock<s.recoveryUntil||s.veilRush||s.clock-s.pickupAt<1.9;
+   const danger=takingCover(s,p);
    actor=trail(s,map,p,id,actor,danger,visit?.id===id?visit:null);
    visitors[id]=actor;
   }
