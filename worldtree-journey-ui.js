@@ -41,7 +41,7 @@ import {chapterMemory,winterReply} from './worldtree-return.js?v=voices189';
 import {notebookSeal} from './worldtree-waymark-art.js?v=vault360';
 import {quickGear} from './worldtree-quick-gear.js?v=touch388';
 import {controlGuide,treasureUse} from './worldtree-control-guide.js?v=touch388';
-import {bindTouchControls} from './worldtree-touch.js?v=sling399';
+import {bindTouchControls} from './worldtree-touch.js?v=touch407';
 import {pantryShop} from './worldtree-pantry.js?v=gather341';
 import {breadHealing,breadCount,breadCapacity} from './worldtree-journey-forage.js?v=gather341';
 import {delivered,flaskStatus} from './worldtree-relief.js?v=dungeons293';
@@ -59,7 +59,7 @@ import {footfall} from './worldtree-footfall.js?v=lantern406';
 import {visitBeats} from './worldtree-visit-beats.js?v=promise407';
 import {visitSound,musicFrame,paperSound,stepSound,binderySound,prepareSound,unlockSound,attuneSound,swapSound,toolSound,slingSound,combatSound,foeSound,ropeSound,clothSound,glassSound,rootSound,mineSound,stoneSound,patrolSound,phialSound,passSound,thornSound} from './worldtree-sound.js?v=weave339';
 import {bindFieldPress,fieldHitTarget} from './worldtree-field-press.js?v=field387';
-import {secondaryButtons} from './worldtree-secondary-press.js?v=touch388';
+import {secondaryButtons,standaloneClick} from './worldtree-secondary-press.js?v=touch388';
 import {contactPause} from './worldtree-finisher.js?v=weave339';
 import {finisherBearing} from './worldtree-finisher-art.js?v=bounce356';
 import {foePosition} from './worldtree-journey-combat.js?v=sling399';
@@ -1241,14 +1241,14 @@ for(const [id,cmd] of Object.entries({inspect:'inspect',previousGear:'previous',
    act(cmd,e.pointerId);
   }else act(cmd);
  };
- button.onclick=e=>{if(e.detail===0)act(cmd);};
+ button.onclick=e=>{if(standaloneClick(e))act(cmd);};
 }
 for(const id of ['use','dash']){
  const button=$(id),command=id==='dash'?'dash':'use';
  // A second thumb may not synthesize a click while the direction pad is held.
  // Activate on contact; keep keyboard/assistive clicks without firing twice.
  button.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();act(command);};
- button.onclick=e=>{if(e.detail===0)act(command);};
+ button.onclick=e=>{if(standaloneClick(e))act(command);};
 }
 // Browsers can fire contextmenu on either press or release. Read the
 // physical right button just once, on the same edge as Space and touch.
@@ -1266,7 +1266,7 @@ for(const id of ['attack']){
   else forgetSource(e.pointerId);
  };
  // Keyboard/assistive activation has no pointer press; a pointer click already fired.
- button.onclick=e=>{if(e.detail===0)act('attack');};
+ button.onclick=e=>{if(standaloneClick(e))act('attack');};
 }
 addEventListener('keydown',e=>{
  if(e.altKey||e.metaKey||e.ctrlKey)return;

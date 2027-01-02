@@ -1,3 +1,4 @@
+import {standaloneClick} from './worldtree-secondary-press.js?v=touch388';
 import {thumbLayout,thumbTarget,slideTarget} from './worldtree-thumb.js?v=touch388';
 
 // Use separate thresholds to start and stop. At the standard 144px size a
@@ -236,7 +237,7 @@ export function bindTouchControls(pad,thumb,{direction,attack,action,release,cap
   el.addEventListener('pointercancel',e=>end(e.pointerId,true));
  }
  for(const el of [pad,thumb])el.addEventListener('lostpointercapture',e=>end(e.pointerId,true));
- for(const b of buttons)b.onclick=e=>{if(e.detail===0&&command(b))action(command(b));};
+ for(const b of buttons)b.onclick=e=>{if(standaloneClick(e)&&command(b))action(command(b));};
  function heldPad(){
   if(mover===null||!face||!pad.hasPointerCapture(mover))return null;
   return {id:mover,face};

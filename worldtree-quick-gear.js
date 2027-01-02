@@ -1,3 +1,4 @@
+import {standaloneClick} from './worldtree-secondary-press.js?v=touch388';
 import {treasureActions} from './worldtree-control-guide.js?v=touch388';
 import {TREASURES,relic} from './worldtree-journey-world.js?v=gather341';
 
@@ -113,7 +114,7 @@ export function quickGear({dialog,trigger,choices,close,icon,state,canOpen,pause
  trigger.onpointerdown=e=>{
   if(e.button!==0)return;e.preventDefault();open({pointer:e});
  };
- trigger.onclick=e=>{if(!dialog.open&&e.detail===0)open();};
+ trigger.onclick=e=>{if(!dialog.open&&standaloneClick(e))open();};
  function track(e){
   const id=targetAt(e.clientX,e.clientY);
   if((e.swiped&&id)||Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>=14)gesture.dragged=true;

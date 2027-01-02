@@ -29,6 +29,21 @@ async function play(browser,device){
    else await page.mouse.click(x,y);
    await step(80);
   }
+  // A WebView can deliver the touch events, but omit the pointer tool.
+  // Keep the real browser click. Removing only the tool reproduces the
+  // old silent taps on the four controls which opt in to early release.
+  async function untyped(selector){
+   const remove=await page.evaluateHandle(()=>{
+    const types=['pointerdown','pointerup','pointermove','pointercancel'];
+    const hide=e=>{
+     if(e.pointerType==='touch')Object.defineProperty(e,'pointerType',{value:''});
+    };
+    for(const type of types)addEventListener(type,hide,true);
+    return ()=>{for(const type of types)removeEventListener(type,hide,true);};
+   });
+   try{await choose(selector);}
+   finally{await remove.evaluate(close=>close());await remove.dispose();}
+  }
   async function wait(){
    await page.locator('main[aria-busy=false]').waitFor({state:'attached',timeout:8000});
    await step(100);
@@ -129,14 +144,22 @@ async function play(browser,device){
    await capture(page,device+'-pair-return');
    await change('staff','1','up');
    await change('bow','2','right');
-   await open();await mode();
+   await open();if(touch)await untyped('#pairMode');else await mode();
    assert.ok(!('quickPair' in await read()),'clear persists before closing');
    await page.reload();await wait();await press('c');
    assert.equal((await read()).equipped,'staff','normal history restored');
    console.log(device,'pin, leave, reload, return, alternate and clear');
   }
   try{
-   await choose('#journal');await choose('[aria-controls="pack"]');await choose('[data-item="rope"]');
+   if(touch){
+    await untyped('#journal');
+    assert.ok(await page.locator('#book[open]').isVisible(),'journal without pointer type');
+    await choose('[aria-controls=atlas]');await choose('#worldView');
+    await untyped('#chartZoom');
+    assert.equal(await page.locator('#chartZoom').getAttribute('aria-pressed'),'true');
+    await choose('#chartZoom');
+   }else await choose('#journal');
+   await choose('[aria-controls="pack"]');await choose('[data-item="rope"]');
    assert.equal(await page.locator('#linkLesson button').count(),3);
    await capture(page,device+'-bag');
    const record=await read(),url=page.url();
@@ -178,7 +201,8 @@ async function play(browser,device){
     }
     for(const slide of touch&&id!=='light'?[false,true]:[false]){
      if(slide){
-      await choose('#linkRetry');await wait();
+      if(id==='drive')await untyped('#linkRetry');else await choose('#linkRetry');
+      await wait();assert.equal(await drill.getAttribute('data-started'),'false','retry before slide');
       if(id==='silk'){await press('x');await step(80);await sweep('cxz');}
       else await sweep(keys);
      }else{
