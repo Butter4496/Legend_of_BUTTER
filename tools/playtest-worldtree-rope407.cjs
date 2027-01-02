@@ -16,12 +16,16 @@ async function exercise(browser,device,[scene,x,y,face,ready,id,tx,ty]){
  const seed={v:1,scene,p:{x,y},face,owned,equipped:'rope',water:{spring:true,rubble:true},archive:{clasps:3,water:true,print:true},
   witch:{shelf:'right'},dungeons:{cleared:owned.slice(1)},cleared:['ash-wick','ash-eaves']};
  const touch=device==='short'||device==='phone';
- await check(browser,device,seed,async({tap,until,page,read})=>{
+ await check(browser,device,seed,async({tap,press,until,page,read})=>{
   const start=ready+(touch?50:0);
   const shot=async tag=>{if(shots)await page.screenshot({path:shots+'/'+device+'-'+face+'-'+tag+'.png'});};
   await until(ready);await shot('before');
-  await tap(ready,'tool',50);
-  for(const t of [65,105,144,182,240,320]){
+  // The windup lasts only 50 ms. Observe the hand before the next
+  // whole-body pose, including on touch where use commits on release.
+  await press(ready,'tool');
+  if(touch)await press(start,'tool','End');
+  for(const t of [15,30,45,50,65,105,144,182,240,320]){
+   if(!touch&&t===50)await press(ready+50,'tool','End');
    await until(start+t);await shot(t);
    if(t===65)assert.equal(await page.locator('#fieldNotice').isHidden(),true,'no catch before impact');
    if(t===182)assert.match(await page.locator('#fieldNotice').textContent(),/둑의 고리/);

@@ -87,8 +87,14 @@ export function throwLine(c,hero,sx,sy,tx,ty,extension,slack,hit,after=.24,quiet
  const closest=unit(((hx-sx)*vx+(feet-26-sy)*vy)/Math.max(1,vx*vx+vy*vy));
  c.save();
  if(behind||Math.hypot(hx-sx-closest*vx,feet-26-sy-closest*vy)<19){
+  // The first throw cel raises the fist level with the chin. Keep the
+  // crown of the mask fixed, but clear the forward hand until it drops.
+  // A line heading north or trailing behind still passes under the hair.
+  const forward=!behind&&(ty>feet||(sx-hx)*(tx-sx)>0);
+  const hand=forward&&Math.abs(sx-hx)<18&&sy>=feet-20&&sy<feet;
+  const ry=hand?9.5:14,cy=feet-40+ry;
   c.beginPath();c.rect(hx-800,feet-600,1600,1200);
-  c.moveTo(hx+15.8,feet-26);c.ellipse(hx,feet-26,15.8,14,0,0,tau);c.clip('evenodd');
+  c.moveTo(hx+15.8,cy);c.ellipse(hx,cy,15.8,ry,0,0,tau);c.clip('evenodd');
  }
  const clear=behind?side*extension*Math.min(17,Math.abs(vy)*.21):0;
  const scale=unit(Math.hypot(vx,vy)/28);

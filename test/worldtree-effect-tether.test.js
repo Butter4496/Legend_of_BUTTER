@@ -50,3 +50,25 @@ test('only a real knot transfers the line to a stump, and overlapping pins sit b
   assert.deepEqual(pulse(-.01),[]);assert.ok(pulse(0).length);assert.deepEqual(pulse(1.06),[]);
  }
 });
+test('the face mask leaves the throwing hand visible throughout a side or front cast',()=>{
+ const x=(hero.x+.5)*32,feet=(hero.y+.88)*32;
+ for(const [face,dx,dy] of [['right',3,0],['left',-3,0],['down',0,3],['up',0,-3]]){
+  const event={type:'throwRope',t:0,at:hero,to:{x:hero.x+dx,y:hero.y+dy}};
+  for(const clock of [.015,.03,.045,.075,.135,.225]){
+   const s={p:hero,clock,face,events:[event]};
+   for(const quiet of [true,false]){
+    const ops=trace(c=>lineInHand(c,s,hero,quiet,'G'));
+    const stroke=ops.findIndex(([op])=>op==='quadraticCurveTo');
+    assert.ok(stroke>0);
+    const cut=ops.slice(0,stroke).find(([op])=>op==='ellipse');
+    if(face==='up')assert.ok(cut,'keep the returning loop behind the hair');
+    if(!cut)continue;
+    const [,cx,cy,rx,ry]=cut;
+    const masks=(u,v)=>Math.hypot((u-cx)/rx,(v-cy)/ry)<1;
+    const [,sx,sy]=ops[stroke-1];
+    if(face!=='up')assert.ok(!masks(sx,sy),face+' has no cord at the grip after '+clock+'s');
+    assert.ok(masks(x,feet-31),'the eyes must still be protected');
+   }
+  }
+ }
+});
