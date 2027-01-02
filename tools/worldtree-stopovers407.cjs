@@ -4,8 +4,19 @@
 // Keep the normal inputs and every remaining campaign assertion.
 const assert=require('node:assert/strict');
 
-module.exports=function stopovers({tap,input,advance,save,resume,shot}){
+module.exports=function stopovers({tap,input,advance,save,resume,shot,reeds,route}){
  const expected={};
+ const postponeAt=reeds?'ward2':'town';
+ if(reeds){
+  // The 350 ms after answering by the entrance puts the player in the
+  // light. Keep the original attempt. Check where it ended, then try
+  // again with short pauses in cover. Use the SAME latch assertion.
+  const at=route.findIndex(row=>row.includes(' @sluice '));
+  assert.ok(at>0);
+  const [attempt,goal]=route[at].split('@');
+  const retry='375 x:50 350 r:50 180 r:50 180 r:655 420 d:50 120 r:500 450 r:200 180 u:350 140 r:50 150 u:50 160 e:50 250 x:50 350';
+  route.splice(at,1,attempt+'@spotted watchmere 9 8 10 5 22 4',retry+' @'+goal);
+ }
  const walk=async (steps,scene,x,y)=>{
   for(const ch of steps){await input(ch+':50');await advance(175);}
   if(scene){
@@ -50,8 +61,19 @@ module.exports=function stopovers({tap,input,advance,save,resume,shot}){
    await answer('ifrit','ember');await walk('uuuuullll');await visit('ifrit','ember');
    await walk('rrrrddddd','refuge',12,12);
   }else if(label==='reed')await answer('naia','ripple');
-  else if(label==='town')await answer('gabia','pebble',false);
-  if(['hub2','refuge','reed','town'].includes(label)){
+  else if(label===postponeAt)await answer('gabia','pebble',false);
+  else if(label==='spotted'){
+   assert.ok(!s.veil.latch&&!s.worn);
+   await shot(label);
+   console.log('Swept back, door still shut');
+  }else if(reeds&&label==='hedge'){
+   assert.ok(s.veil.latch);
+   await input('reload');await advance(400);
+   assert.deepEqual(await save(),s,'reload after returning from the reeds');
+   await shot(label);
+   console.log('Crossed, opened the latch and reloaded on the far bank');
+  }
+  if(['hub2','refuge','reed',postponeAt].includes(label)){
    const prior=s;
    s=await save();
    assert.deepEqual([s.scene,s.p,s.hp,s.spirit,s.owned],[prior.scene,prior.p,prior.hp,prior.spirit,prior.owned]);

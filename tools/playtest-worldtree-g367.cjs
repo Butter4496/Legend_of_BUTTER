@@ -4,6 +4,8 @@
 // G397_SPIRITS=1 visits the three elementals and swaps them through the journal.
 // G407_STOPOVER=1 also visits the bakery & refuge with Ifrit, accepts Naia's
 // invitation and postpones Gabia's. Keep checking all four after a reload.
+// G407_STOPOVER=reeds opens Gabia's note by the moving eyes instead.
+// Get spotted, re-cross under the shroud, reload, then finish the same run.
 // G367_OFFLINE=1 targets the packaged launcher, installs its cache, then
 // disconnects before pressing New game. Supply its loopback server as argv[2].
 // G398_ATTACHMENT=/path/to/game.html tests one self-contained download.
@@ -29,12 +31,14 @@ const attachment=process.env.G398_ATTACHMENT;
 const directFile=process.env.G406_WEBKIT==='1';
 if(directFile)assert.ok(attachment&&!process.env.G367_TOUCH,'File replay needs G398_ATTACHMENT and the keyboard route');
 const offline=!!attachment||process.env.G367_OFFLINE==='1';
-const stopover=process.env.G407_STOPOVER==='1';
+const reeds=process.env.G407_STOPOVER==='reeds';
+const stopover=reeds||process.env.G407_STOPOVER==='1';
 const companions=stopover||process.env.G397_SPIRITS==='1'?new Map([
  ['naia','naia'],['slab','gabia'],['sLearn','ifrit'],['reed','naia'],['ward2','gabia']
 ]):null;
-// Gabia absorbs the hit at the crown entrance. At full HP and 24 stones
-// Butter leaves the optional supplies untouched before facing Erpin.
+// Gabia absorbs the hit at the crown entrance. Reloading on the bank
+// changes the patrol phase and the blow can miss. In either case Butter
+// arrives at full HP and leaves the optional supplies for later.
 const shielded=new Set(['cKey','prism','cGuard','crown','cLearn','cWall','cLeft','cWest','cWestBack','cLight','cEast','cEastBack','cBack','cReturn']);
 const url=directFile?pathToFileURL(path.resolve(attachment)):new URL(offline?'worldtree.html':'worldtree.html?butter=G',process.argv[2]||'http://127.0.0.1:4173/');
 const keymap={l:'ArrowLeft',d:'ArrowDown',r:'ArrowRight',u:'ArrowUp',sp:'Space',en:'Enter'};
@@ -86,6 +90,22 @@ const checks={
  budEnd:s=>s.root.ending&&!s.root.home,
  home:s=>s.root.home
 };
+
+// A shield that times out leaves its last text in a hidden span.
+// Read the cues while Gabia is actually on screen during this encounter.
+function followWard(page){
+ return page.evaluateHandle(()=>{
+  const note=document.querySelector('#spiritNote'),seen=[];
+  const display=new MutationObserver(()=>{
+   if(note.dataset.spirit==='gabia'&&note.offsetWidth&&getComputedStyle(note).visibility==='visible'){
+    const message=note.querySelector('#spiritResult').textContent;
+    if(seen.at(-1)!==message)seen.push(message);
+   }
+  });
+  display.observe(note,{attributes:true,childList:true,subtree:true});
+  return ()=>{display.disconnect();return seen;};
+ });
+}
 
 async function play(browser){
  const reference={width:952,height:652};
@@ -212,13 +232,14 @@ async function play(browser){
  }
  const visit=stopover&&require('./worldtree-stopovers407.cjs')({
   tap:selector=>phone?page.locator(selector).tap():page.locator(selector).click(),
-  input,advance,save,
+  input,advance,save,reeds,route,
   resume:()=>page.locator('#field:focus').waitFor({state:'attached'}),
   shot:async label=>{if(shots)await page.screenshot({path:path.join(shots,'visit-'+label+'.png')});}
  });
  for(const line of route){
   if(!line||line.startsWith('#'))continue;
   const [commands,expected]=line.split('@'),[label,scene,...values]=expected.split(' ');
+  const shield=companions&&label==='cKey'&&await followWard(page);
   for(const op of commands.trim().split(/\s+/).filter(Boolean))await input(op);
   let s=await save();
   // The final knockback can leave Butter one tile farther from the stairs.
@@ -233,7 +254,14 @@ async function play(browser){
   const expectedValues=values.map(Number);
   if(companions){
    assert.equal(s.spirit,companion,label+' companion');
-   if(label==='cKey')assert.equal(await page.locator('#spiritResult').textContent(),'막았다!');
+   if(shield){
+    const cues=await shield.evaluate(read=>read());await shield.dispose();
+    console.log('Gabia at crown entrance',cues);
+    assert.ok(cues.includes('방패'),'Gabia did not raise her shield');
+    if(!reeds)assert.ok(cues.includes('막았다!'),'expected Gabia to block on the direct approach');
+    assert.ok([0,1].every(n=>s.cleared.includes('relic-crown-keeper-'+n)));
+    assert.ok(s.dungeons.keys.includes('crown'));
+   }
    if(shielded.has(label))expectedValues[2]=10;
    if(label==='cBack'){
     assert.equal(s.purse.stones,24);
