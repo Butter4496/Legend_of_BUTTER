@@ -94,3 +94,53 @@ test('no double on a home visit, no permanent disappearance after an alert',()=>
  pass(20);assert.equal(frame().visitors.naia.solid,1);
  s.scene='lake';assert.equal(frame().visitors.naia,undefined);
 });
+test('Ifrit takes the free side of the oven from every approach, clear of the counter guest and the baker',()=>{
+ for(const [x,y,face]of [[8,6,'up'],[8,4,'down'],[7,5,'right'],[9,5,'left']]){
+  const s=loadCampaign({...seed,p:{x,y},face,spirit:'ifrit',promises:{erpin:{plan:'cake'},ifrit:{plan:'toast'}}});
+  const oven=nearby(s),{pass}=stage(s);
+  assert.equal(oven.kind,'bakeOven');
+  const {erpin,ifrit}=pass(90).visitors;
+  const from=o=>Math.hypot(ifrit.x-o.x,ifrit.y-o.y);
+  assert.equal(ifrit.solid,1);
+  assert.ok(from(oven)<1.3&&from(erpin)>1.3&&from(s.p)>1.3);
+  assert.ok(from(SCENES.bakery.props.find(o=>o.kind==='eshur'))>1.2);
+  assert.ok(!blocked(s,{x:Math.round(ifrit.x),y:Math.round(ifrit.y)}));
+  const here={x:ifrit.x,y:ifrit.y};
+  interact(s);pass(145);
+  assert.deepEqual({x:ifrit.x,y:ifrit.y},here);
+  assert.equal(ifrit.face,x===9?'right':'left');
+  assert.deepEqual(progress(s).promises,{erpin:{plan:'cake'},ifrit:{kept:['toast']}});
+ }
+});
+test('sharing cake does not release Erpin’s seat to a second guest coming round either end of the counter',()=>{
+ for(const path of ['llluu','rruulllll','lluuu','rruullllu']){
+  const s=loadCampaign({...seed,p:{x:10,y:9},face:'up',spirit:'ifrit',
+   promises:{erpin:{plan:'cake'},ifrit:{plan:'toast'}}});
+  const {pass}=stage(s);pass(60);
+  assert.equal(nearby(s).kind,'pastryTable');
+  interact(s);pass(330);
+  for(const dir of path){
+   assert.ok(walk(s,({l:'left',r:'right',u:'up'})[dir]));
+   for(let i=0;i<10;i++){
+    const {erpin,ifrit}=pass(1).visitors;
+    if(erpin.solid>.75&&ifrit.solid>.75)
+     assert.ok(Math.hypot(erpin.x-ifrit.x,erpin.y-ifrit.y)>.96);
+   }
+  }
+  const baking=s.p.y===6;
+  if(baking){
+   assert.equal(nearby(s).kind,'bakeOven');interact(s);pass(5);
+   // The very first words must come from Ifrit, not a remote message
+   // that jumps across the screen halfway through the answer.
+   assert.equal(visitingSpeaker(s,speechLine(s.message)).remote,false);
+  }
+  const {erpin,ifrit}=pass(64).visitors;
+  assert.equal(erpin.solid,1);assert.equal(ifrit.solid,1);
+  assert.ok(Math.hypot(erpin.x-ifrit.x,erpin.y-ifrit.y)>1.3,path);
+  assert.deepEqual(progress(s).promises,{erpin:{kept:['cake']},ifrit:baking?{kept:['toast']}:{plan:'toast'}});
+  if(baking){
+   assert.ok(Math.abs(ifrit.x-s.p.x)>1&&ifrit.y<s.p.y);
+   assert.ok(!visitingSpeaker(s,speechLine(s.message)).remote);
+  }
+ }
+});

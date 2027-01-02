@@ -166,7 +166,8 @@ function gift(c,s,v,p,ally,quiet){
  }else if(key==='toast'||key==='ember'){
   for(let i=-1;i<=1;i+=2){
    const a=quiet?.68:(t*.86+(i===1?.42:0))%1;
-   arched(c,i*6,-23-12*a,3.5,0,'#fff5cd',1.3*(1-a));
+   const h=key==='toast'?placeAnchor(key)[1]-5:-23;
+   arched(c,i*6,h-12*a,3.5,0,'#fff5cd',1.3*(1-a));
   }
  }else if(key==='cake'&&!quiet){
   // A separate plate remains on the actual counter after this glint.

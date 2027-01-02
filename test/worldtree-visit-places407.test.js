@@ -4,7 +4,7 @@ import {SCENES} from '../worldtree-journey-world.js';
 import {trips} from '../worldtree-promises.js';
 import {friendPainter} from '../worldtree-friend-art.js';
 import {loadCampaign,walk,tick,position} from '../worldtree-journey.js';
-import {claspAt,flightAt,stoneFall,stoneInterval,slideFor,plateAt} from '../worldtree-visit-beats.js';
+import {claspAt,flightAt,stoneFall,stoneInterval,slideFor,plateAt,toastOpen,toastLand} from '../worldtree-visit-beats.js';
 import {linger,placeMemory,placeAnchor,sharedCover} from '../worldtree-visit-places.js';
 
 function ink(t){
@@ -117,4 +117,17 @@ test('the field actually paints each moving spirit, foot contact, retreat and re
   s.aimFace='up';assert.equal(cells(frames(14)),0);
   delete s.aimFace;assert.equal(cells(frames(42)),1);
  }
+});
+test('chestnuts leave the hearth and land above the up-facing head before Ifrit receives the pin',t=>{
+ const [c,record]=ink(t),oven=SCENES.bakery.props.find(o=>o.kind==='bakeOven');
+ const v={type:'visit',what:'kept',scene:'bakery',key:'toast',t:0};
+ const s={scene:'bakery',promises:{ifrit:{kept:['toast']}},events:[v]};
+ const strokes=clock=>{placeMemory(c,{...s,clock},oven,false);return record();};
+ assert.deepEqual(strokes(toastOpen-.01).map(p=>p[0]),['save','translate','restore']);
+ const lastNut=clock=>strokes(clock).findLast(p=>p[0]==='translate')[2]+placeAnchor('toast')[1];
+ assert.ok(lastNut(toastOpen+.02)>-26);
+ assert.ok(lastNut(toastLand-.15)<lastNut(toastLand));
+ assert.ok(lastNut(toastLand)<-32);
+ assert.ok(Math.abs(lastNut(toastLand)-lastNut(3))<.001);
+ assert.ok(toastLand<flightAt('toast'));
 });

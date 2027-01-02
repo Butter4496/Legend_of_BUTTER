@@ -5,12 +5,12 @@ import {trips} from './worldtree-promises.js?v=promise407';
 import {unit,out,oval} from './worldtree-effect-ink.js?v=ink368';
 import {pebble,souvenir} from './worldtree-souvenirs.js?v=promise407';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
-import {stoneInterval,stoneFall} from './worldtree-visit-beats.js?v=promise407';
+import {stoneInterval,stoneFall,toastOpen,toastLand} from './worldtree-visit-beats.js?v=promise407';
 
 const edge='#76524c',gold='#ffe5a0',teal='#42666b',aqua='#ccf8eb';
 const anchors={ // from the foot of the relevant piece of furniture
  ripple:[-12,-17],lily:[-15,-12],pebble:[-19,-3],
- hush:[-9,-10],toast:[-1,-19],ember:[-15,-18],cake:[-2,-23]
+ hush:[-9,-10],toast:[.5,-39],ember:[-15,-18],cake:[-2,-23]
 };
 export const placeAnchor=key=>anchors[key];
 const forProp=Object.fromEntries(Object.keys(anchors).filter(k=>k!=='cake').map(k=>[trips[k].prop,k]));
@@ -79,12 +79,22 @@ function chapel(c,t){
  c.restore();
 }
 function oven(c,t){
- const k=out((t-.15)/.42);if(!k)return;
+ const k=out((t-toastOpen)/.2);if(!k)return;
  const b=brush(c);
- const cool=out((t-1.18)/.75);
+ // The old hearth ledge is behind the up-facing hair. Two chestnuts
+ // pop from the fire and cool on a small enamel pan on the oven dome.
+ const u=unit((t-toastOpen)/(toastLand-toastOpen)),air=Math.sin(Math.PI*u);
+ const rest=out((t-toastLand)/.28);
+ const shelf=out((t-toastOpen)/.34);
+ c.save();c.translate(0,3*(1-shelf));c.scale(shelf,shelf);
+ b.oval(0,4.7,9,1.65,'#683b4552');
+ b.path('M-14 0 Q-13 5 -9 5 L9 5 Q13 5 14 0Z','#c8684b',edge,1.1);
+ b.oval(0,.3,14.4,2.15,'#ffe6b6',edge,1);
+ b.path('M-6 3 L2 3 M4 3 L6 3',null,'#ffbd76',.86);
+ c.restore();
  for(const side of [-1,1]){
-  const x=side*(6.2+9.4*cool),y=2+12*cool-4*bounce(t-.68,.56);
-  c.save();c.translate(x,y);c.rotate(side*(.31+.45*cool));c.scale(k,k);
+  const x=side*(5.1+1.3*u+.9*rest),y=-1+19*(1-u)-13*air-1.5*bounce(t-toastLand,.24);
+  c.save();c.translate(x,y);c.rotate(side*(.17+air*.43+.31*rest));c.scale(k,k);
   if(side===1){
    b.path('M-1 -6Q7 -1 5 3 C4 7 -5 5 -5 2Q-5 -2 -1 -6Z','#774342','#543542',1);
    b.path('M-3 2L3 3M-1 -3L2 -1',null,'#dd9256',1.15);

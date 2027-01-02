@@ -226,14 +226,41 @@ async function replies(browser,trips){
   });
  }
 }
+// Keep both guests in the room. The single-visit start from the title
+// doesn't include Erpin when Ifrit is roasting chestnuts.
+async function bakery(browser,device){
+ const owned=['staff','bow','sword','rope','shroud','crown'];
+ const seed={v:1,scene:'bakery',p:{x:10,y:9},face:'up',spirit:'ifrit',owned,equipped:'crown',
+  dungeons:{cleared:owned.slice(1)},court:{met:true},promises:{erpin:{plan:'cake'},ifrit:{plan:'toast'}}};
+ for(const [side,path,x,y]of [['front','lluuu',8,6],['back','rruuuuulllld',8,4],
+                              ['right','rruuuulll',9,5],['left','lllluuuur',7,5]]){
+  await check(browser,device,seed,async ctx=>{
+   const {page,wait,read,loc,shot,press,walk,reload}=driver(ctx,device);
+   if(device==='short')await page.setViewportSize({width:480,height:274});
+   await wait(850);await press('#inspect','e',2780);
+   assert.deepEqual((await read()).promises,{erpin:{kept:['cake']},ifrit:{plan:'toast'}});
+   await walk(path);
+   assert.deepEqual((await read()).p,{x,y});
+   assert.match(await loc('#inspect').textContent(),/군밤 굽기/);
+   await press('#inspect','e',510);
+   await shot('oven-'+side+'-pop');
+   await wait(1330);await shot('oven-'+side+'-served');
+   assert.match(await loc('#speech').textContent(),/이프리트/);
+   assert.deepEqual((await read()).promises,{erpin:{kept:['cake']},ifrit:{kept:['toast']}});
+   if(side==='front'){await reload();await shot('oven-shelf');}
+   console.log(device,'cake before oven',side,'OK');
+  });
+ }
+}
 async function run(){
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});
  try{
   const {trips}=await import('../worldtree-promises.js');
-  const select=process.env.G407_CASES?.split(',')??[...Object.keys(trips),'share','replies'];
+  const select=process.env.G407_CASES?.split(',')??[...Object.keys(trips),'share','replies','bakery'];
   if(select.includes('replies'))await replies(browser,trips);
   for(const device of process.env.G407_DEVICES?.split(',')??['keyboard','short']){
    if(select.includes('share'))await share(browser,device);
+   if(select.includes('bakery'))await bakery(browser,device);
    const visited={};
    for(const [key,trip]of Object.entries(trips)){
     const stops=visited[trip.id]??=[];

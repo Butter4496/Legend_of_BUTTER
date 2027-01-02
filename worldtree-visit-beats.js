@@ -4,14 +4,15 @@ import {friendAlert,quietVisit} from './worldtree-promises.js?v=promise407';
 
 export const cutAt=.18,plateAt=.68,slideFor=.54;
 export const stoneInterval=.32,stoneFall=.44;
-const delay={pebble:stoneFall+stoneInterval*2+.15,cake:plateAt+slideFor,toast:1,ember:1.26};
+export const toastOpen=.16,toastLand=.94;
+const delay={pebble:stoneFall+stoneInterval*2+.15,cake:plateAt+slideFor,toast:toastLand+.06,ember:1.26};
 export const flightAt=key=>delay[key]??.76;
 export const claspAt=key=>flightAt(key)+.56;
 export const watchAt=1,shareAt=.2,passFor=.77;
 const end=plateAt+slideFor;
 const acts={
  cake:[[cutAt,'slice'],[end,'plate']],
- toast:[[.16,'tear'],[.94,'bread']],
+ toast:[[toastOpen,'tear'],[toastLand,'bread']],
  ripple:[[.14,'water'],[.69,'drop']],
  lily:[[.19,'leaf'],[.72,'drop']],
  pebble:[0,1,2].map(i=>[stoneFall+i*stoneInterval,'stone',i]),
