@@ -92,6 +92,9 @@ try{holdLinks=localStorage.getItem('worldtree-hold-links')!=='off';}catch{}
 try{raw=JSON.parse(localStorage.getItem(SAVE));sound=localStorage.getItem('worldtree-sfx')!=='off';const stored=localStorage.getItem('worldtree-music');music=stored===null?sound:stored==='on';}catch{}
 // Only the launcher's disposable practice sessions mount this button.
 const restartPractice=$('restartPractice'),practiceSeed=restartPractice&&JSON.stringify(raw);
+// These launcher portraits start an isolated outing in a real town. Keep
+// scored drills and battle rehearsals free of invitations.
+const practiceCast=()=>!!trial||!!restartPractice&&!/^talk-(erpin|naia|gabia|ifrit)$/.test(restartPractice.dataset.launch);
 let campaign=loadCampaign(raw);
 function trialRun(chapter){
  const link=linkTrial(chapter);if(link)return linkRun(link);
@@ -258,7 +261,7 @@ const art=createArtLibrary(new URLSearchParams(location.search).get('butter')??'
 // The optional range overlay belongs to this device, never to a save slot.
 art.attackRanges=false;
 try{art.attackRanges=localStorage.getItem('worldtree-attack-ranges')==='on';}catch{}
-const fieldBlockers=[...document.querySelectorAll('.hud,.start,.pad,.thumb,#previousGear,#inspect,#bossStatus,#cheerInvite,#spiritNote')];
+const fieldBlockers=[...document.querySelectorAll('.hud,.start,.pad,.thumb,#previousGear,#inspect,#bossStatus,#cheerInvite,#promiseInvite,#spiritNote')];
 const speech=speechBubbles($('speech'),cv,fieldBlockers,art);
 const toolNames={staff:'등불',bow:'활',sword:'검',rope:'밧줄',shroud:'수의',crown:'왕관'};
 const hud=document.querySelector('.hud');
@@ -803,7 +806,8 @@ function refresh(frame=1/60){
  // Keep the painted selection and the actual Inspect button on the same
  // nearby() result. Release it while reading, travelling or in a drill.
  art.inspectTarget=paused||trial||inspect.hidden||dialogue||s.motion?null:o;
- cast.greeting(s,spoken,!!trial||!!restartPractice);
+ cast.greeting(s,spoken,practiceCast());
+ cast.letters.field(s,spoken,practiceCast(),paused||travel.active);
  // The saved tile is already the refuge while the sprite is in the air.
  const returning=eyeReturnTiming(s);
  // Timed drills own the feedback line. Skip measuring and placing a second
@@ -818,7 +822,7 @@ function refresh(frame=1/60){
 const cast=castBook($,art,id=>{
  save();
  if(sound)combatSound(id?'coin':'foliage');
-},rehearse);
+},rehearse,room=>{selectTab(1);maps.visit(room);});
 const showControls=controlGuide($('keys'),()=>{
  const lesson=practiceLinks.lesson,boss=!!(s.relicBoss?.hp||s.uros?.hp);
  return {boss,tool:relic(relicUseTool(s)),assist:meleeAssist||!!lesson?.chain,hold:holdHere(),guided:!!lesson?.spirit,
@@ -830,7 +834,7 @@ function selectTab(i,focus=false){
  tabIndex=next;
  tabs.forEach((button,n)=>{const active=n===tabIndex;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;$(button.getAttribute('aria-controls')).hidden=!active;});
  if(tabIndex===1)maps.show();
- if(!$('cast').hidden)cast.show(s,holdLinks&&meleeAssist,!!trial||!!restartPractice);
+ if(!$('cast').hidden)cast.show(s,holdLinks&&meleeAssist,practiceCast());
  if(!$('keys').hidden)showControls(document.body.dataset.inputDevice);
  if(!$('pack').hidden&&selectedItem)itemControls(relic(selectedItem));
  if(!$('pack').hidden&&!art.studies){
@@ -838,14 +842,17 @@ function selectTab(i,focus=false){
  }
  if(focus)tabs[tabIndex].focus();
 }
+const hasVisitor=()=>!$('cheerInvite').hidden||!$('promiseInvite').hidden;
 function visitHelper(){
- if($('cheerInvite').hidden||!ready||book.open||intro.open||pantry.isOpen()||quick.isOpen()||travel.active)return;
+ const visit=cast.letters.pending();
+ if(!hasVisitor()||!ready||book.open||intro.open||pantry.isOpen()||quick.isOpen()||travel.active)return;
  journal();
  if(!book.open)return;
  selectTab(tabs.findIndex(b=>b.getAttribute('aria-controls')==='cast'),true);
- cast.acceptInvite();
+ if(visit)cast.letters.show(visit.id,visit.key);
+ else cast.acceptInvite();
 }
-$('cheerInvite').onclick=visitHelper;
+$('promiseInvite').onclick=$('cheerInvite').onclick=visitHelper;
 function moveBookFocus(direction){
  const active=document.activeElement,items=[...book.querySelectorAll('button:not(:disabled),select:not(:disabled),summary,a')].filter(el=>el.offsetWidth);
  const index=items.indexOf(active);
@@ -952,7 +959,7 @@ function journal(){
  $('hint').hidden=!has(s,'staff');$('answer').hidden=true;
  $('readOpening').hidden=s.intro<PROLOGUE.length;hintDepth=0;$('hint').disabled=false;set('hint','겨우살이에게 전음하기');
  set('equipped',s.owned.length+' / '+TREASURES.length+' 소지');
- cast.bookmark(s,!!trial||!!restartPractice);
+ cast.bookmark(s,practiceCast());
  inventory();supplies();shop.page();letter.page(trial);watch.notebook(!trial&&has(s,'staff'));league.notebook(!trial);rehearsals.begin(SCENES[s.scene].region,trial,s.root.home);
  if(comboDemo)$('practicePages').hidden=true;
  lastHomecoming=s.events.findLast(e=>e.type==='homecoming');
@@ -1271,7 +1278,7 @@ addEventListener('keydown',e=>{
  }
  if(e.target instanceof HTMLButtonElement&&e.target.closest('main')&&['Enter','Space','NumpadEnter'].includes(code))return;
  if(aim.keyboard(e,arrows)||practiceLinks.keyboard(e))return;
- if(code==='KeyG'&&!e.repeat&&!$('cheerInvite').hidden){e.preventDefault();visitHelper();return;}
+ if(code==='KeyG'&&!e.repeat&&hasVisitor()){e.preventDefault();visitHelper();return;}
  if(code==='Tab'&&!e.shiftKey&&s.owned.length>1&&(e.target===cv||e.target===document.body)){e.preventDefault();if(!e.repeat)quick.open();return;}
  if(arrows[code]){e.preventDefault();if(!e.repeat)begin(code,arrows[code]);return;}
  if(['Enter','NumpadEnter','Escape','KeyM'].includes(code)){e.preventDefault();if(!e.repeat)journal();return;}
@@ -1386,7 +1393,7 @@ function pollPad(time){
    }
   }
   else if(pressed(0)&&book.contains(document.activeElement)&&!maps.confirmSupply())document.activeElement.click();
- }else if(pressed(8)&&!$('cheerInvite').hidden){
+ }else if(pressed(8)&&hasVisitor()){
   visitHelper();
  }else if(pressed(1)&&practiceLinks.canLeave){
   // Cancelling an aimed shot must never fire on release or exit the drill.
@@ -1617,6 +1624,7 @@ function warmDoor(from){
 }
 function showField(){
  if(s.spirit&&!art.npcs)art.ensurePortrait('npcs');
+ if(s.scene==='bakery'&&s.promises?.erpin?.plan&&!art.queenHome)art.ensurePortrait('queenHome');
  if(s.scene==='loomhouse'||has(s,'shroud'))prepareHood(art,s.face);
  reflect(fieldStage.dataset,'arena',String(isArena(SCENES[s.scene])));
  clearTimeout(arrivalTimer);arrival.hidden=true;failed=false;ready=true;last=0;fieldSize='';

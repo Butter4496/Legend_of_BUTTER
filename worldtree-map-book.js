@@ -1,3 +1,4 @@
+import {friends,pendingHere,trips} from './worldtree-promises.js?v=promise407';
 import {ATLAS,SCENES} from './worldtree-journey-world.js?v=gather341';
 import {mapExits,pencilRoute,pencilTrip,drawLocalMap} from './worldtree-atlas.js?v=vault360';
 import {slabLineTo} from './worldtree-cave.js?v=dungeons293';
@@ -108,6 +109,10 @@ export function mapBook(panel,drawWorld,stamp){
   if(crossing)el('localLegend').textContent='점선은 걸어갈 길 · 금색 화살은 활로 건널 구간 · 붉은 화살은 버터';
   const rests=restPlaces(state,place);
   if(rests.length&&!pinned?.rest)el('localLegend').textContent+=' · 하트는 회복 자리';
+  if(!guide&&!pinned&&state.promises){
+   const notes=friends.map(id=>pendingHere(state,id,place)).filter(Boolean);
+   if(notes.length)el('localLegend').textContent=notes.map(key=>trips[key].action).join(' · ');
+  }
   el('mapRest').hidden=!!guide||!rests.length;
   el('restPlaces').replaceChildren(...rests.map(rest=>{
    const b=document.createElement('button');b.type='button';b.dataset.rest=rest.key;
@@ -191,6 +196,7 @@ export function mapBook(panel,drawWorld,stamp){
    select.disabled=s.seen.size<2;select.value=place;
   },
   show:draw,
+  visit(id){showLocal(id,true);},
   supplies(){suppliesOpen=true;place=state.scene;view='local';selected=0;pinned=null;draw();panel.scrollTop=0;if(supplyId)focusChart();suppliers.focus({preventScroll:true});},
   pin(task,side=false){
    if(!task)return;supplyId=null;suppliesOpen=false;place=state.scene;selected=0;view='local';pinned={...task,side};

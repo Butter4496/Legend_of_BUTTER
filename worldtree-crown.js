@@ -1,3 +1,4 @@
+import {recollection} from './worldtree-promises.js?v=promise407';
 import {maxHealth} from './worldtree-health.js?v=dungeons293';
 import {gardenGlass,settlePrism,splitGardenRay,shinePane,travelLeaf,GLASS_RAIL,finishReflection} from './worldtree-glass.js?v=reflect247';
 import {DIRECTIONS,dist,same} from './worldtree-world.js?v=relic23';
@@ -46,6 +47,7 @@ export function courtInteract(s,o,receive,notify){
  switch(o.kind){
   case 'erpin':
    if(owns(s,'shroud'))notify(s,'에르핀　“어? 유령들이 기운 옷이잖아? 안뜰 건너 알현실로 와 봐! 보여 줄 게 있어!”');
+   else if(recollection(s,'erpin'))notify(s,'에르핀　“'+recollection(s,'erpin')+'”');
    else{s.court.met=true;s.revision++;notify(s,'에르핀　“케이크 배달 왔지?! …어라, 빈손이네? 그럼 내가 누구 기다렸더라?”');}
    return true;
   case 'royalErpin':{

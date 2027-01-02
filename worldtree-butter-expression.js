@@ -14,6 +14,10 @@ export function butterExpression(s,{offered,action,moving}={}){
  let reaction=null;
  for(let i=events.length-1;i>=0;i--){
   const {type,t}=events[i],spec=reactions[type],age=clock-t;
+  if(type==='visit'&&events[i].what==='kept'&&age>=0&&age<2.2&&!moving){
+   const food=events[i].key==='cake'||events[i].key==='toast';
+   reaction??=age<.52?'wow':food&&age>1&&age<1.75?(Math.floor(age/.16)%2?'nibble':'chew'):'happy';
+  }
   if(!spec||age<0||age>=spec[0])continue;
   if(spec[1]==='ouch')return age<.46?'ouch':'worried';
   if(spec[1]==='chew'){

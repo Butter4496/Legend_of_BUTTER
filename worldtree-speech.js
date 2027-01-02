@@ -1,3 +1,4 @@
+import {visitingSpeaker} from './worldtree-friend-scene.js?v=promise407';
 import {voices} from './worldtree-apostles.js?v=cast396';
 import {cameraBounds} from './worldtree-camera.js?v=lane336';
 import {NATIVE_NPC} from './worldtree-actor-density.js?v=focus187';
@@ -74,7 +75,7 @@ export function speechActor(s,line){
   const [dx,dy]={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[cart.face];
   return {x:cart.x+.5+(-dx*10+(dx===0?-6:0))/32,foot:cart.y+.72+(-dy*9-1)/32,height:heightOf(),remote:false};
  }
- if(line.name!=='겨우살이')return null;
+ if(line.name!=='겨우살이')return visitingSpeaker(s,line)??null;
  const p=position(s);
  return {x:p.x+.5,foot:p.y+.84,height:1.36,remote:true};
 }
@@ -316,6 +317,11 @@ export function speechBubbles(element,field,blockers,art){
   }
   // A hint must not cover the person it asks the player to find. Reserve the
   // other visible residents, while the speaker keeps its existing body bounds.
+  const visit=s.events.findLast(e=>e.type==='visit'&&e.what==='kept'&&e.scene===s.scene);
+  if(visit){
+   const at=project(visit.at.x-.18,visit.at.y-.63);
+   obstacles.push({...at,w:view.tile*1.36,h:view.tile*1.55,weight:18});
+  }
   const speaking=speakers[line.name]??[];
   for(const prop of SCENES[s.scene].props){
    if(!residents.has(prop.kind)||speaking.includes(prop.kind)||!activeProp(s,prop))continue;

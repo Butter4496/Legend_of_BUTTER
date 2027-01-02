@@ -1,4 +1,4 @@
-import {doorSill,kitchenRunner,preserves,shopDisplay,shopWindow,teaCups} from './worldtree-bakeshop.js?v=lantern406';
+import {doorSill,kitchenRunner,preserves,shopDisplay,shopWindow,teaCups} from './worldtree-bakeshop.js?v=promise407';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 import {drawFront} from './worldtree-street.js?v=lantern406';
 import {teaSet} from './worldtree-interior-details.js?v=bloom337';
@@ -128,7 +128,10 @@ export function bakeryProp(c,s,art,o,x,y,face){
  if(!key)return false;
  if(o.kind==='teaStand'||key==='chair')teaSet(c,x,y,o.kind==='teaStand',o.y<10);
  else if(key==='oven')furnishing(c,art,key,x,y-1,1.1);
- else shopDisplay(c,x,y-1,key);
+ else if(key==='pastry'&&s.promises?.erpin?.kept?.includes('cake')){
+  const cut=s.events.findLast(e=>e.type==='visit'&&e.what==='kept'&&e.key==='cake');
+  shopDisplay(c,x,y-1,key,cut&&!art.actorQuiet?s.clock-cut.t:2);
+ }else shopDisplay(c,x,y-1,key);
  if(o.kind==='teaStand')teaCups(c,x,y);
  if(o.kind==='bakeOven'){
   const warm=s.events.findLast(e=>e.type==='ovenWarm'),u=warm?Math.max(0,1-(s.clock-warm.t)/.8):0;

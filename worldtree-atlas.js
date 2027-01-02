@@ -1,3 +1,5 @@
+import {friends,pendingHere,trips} from './worldtree-promises.js?v=promise407';
+import {circlePlace} from './worldtree-souvenirs.js?v=promise407';
 import {drawExcavationMap} from './worldtree-neti-art.js?v=gather341';
 import {FERRY,CLASPS,PRESS_DIE,ferryRow} from './worldtree-archive.js?v=dungeons293';
 import {fieldProp} from './worldtree-fieldcraft-art.js?v=bloom337';
@@ -353,6 +355,16 @@ export function drawLocalMap(canvas,s,id,exits,selected,route,art,pinned=null,sl
  // Scale only the ink, keeping the exit centres in map coordinates.
  const zoom=Math.max(1,Math.min(1.6,canvas.width/(canvas.clientWidth||canvas.width)));
  const marks=[];
+ // Draw only on paper the player already has. A friend's pencil circle
+ // must not replace the heart, change the exit hit areas or draw a route.
+ if(!pinned&&s.promises)for(const friend of friends){
+  const key=pendingHere(s,friend,id);
+  const place=key&&map.props.find(p=>p.kind===trips[key].prop);
+  if(!place)continue;
+  const [x,y]=g.cell(place);
+  const k=Math.min(1.05,zoom*.78);
+  circlePlace(c,key,x,y,k,x>canvas.width*.63?-1:1);
+ }
  for(const place of restPlaces(s,id)){
   const [x,y]=g.cell(place);restEmblem(c,x,y,.7*zoom,place.ready);marks.push({rest:place.key,x,y});
  }

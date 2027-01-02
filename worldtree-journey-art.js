@@ -1,3 +1,4 @@
+import {friendPainter,homePin} from './worldtree-friend-art.js?v=promise407';
 import {handoffMotion} from './worldtree-handoff.js?v=lantern406';
 import {conversationDetail} from './worldtree-apostle-art.js?v=cast396';
 import {picnic} from './worldtree-watch-art.js?v=watch390';
@@ -527,7 +528,7 @@ function fieldRect(element,origin){
  return r&&r.width&&r.height?{left:r.left-origin.left,right:r.right-origin.left,top:r.top-origin.top,bottom:r.bottom-origin.top,width:r.width}:null;
 }
 export function renderer(canvas,art){
- const paintBoss=bossPainter();
+ const paintBoss=bossPainter(),paintFriends=friendPainter();
  const inspect=canvas.ownerDocument?.getElementById('inspect');
  const roomBackground=roomBackdrop();
  const c=canvas.getContext('2d',{alpha:false}),cache=new Map(),motionPreference=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'),lighting=lanternLighting();
@@ -732,12 +733,14 @@ export function renderer(canvas,art){
   const shoulder=!options.hidePlayer&&!s.melee&&!s.finisher&&!s.leap&&!s.glide&&!flight?.active&&!s.motion?.dash;
   const stack=props.map(o=>({y:shoulder?residentDepth(o,p):o.y,paint:()=>{
    object(c,s,art,o,quiet,s.expedition?null:lead,p);restMarker(c,s,o);
+   if(s.promises)homePin(c,s,o,s.p);
   }}));
   if(s.watch){
    picnic(c,s.p);
    const cart={kind:'breadCart',x:s.p.x+1.45,y:s.p.y-1.15};
    stack.push({y:cart.y,paint:()=>object(c,s,art,cart,quiet,null,p)});
   }
+  paintFriends(c,s,m,p,art,stack,quiet,options.hidePlayer||!!trial);
   cargoLayer(c,s,art,stack,quiet);
   stack.push(...secretActors(c,s,art,quiet));
   const rolling=cragActor(c,s,art,quiet);if(rolling)stack.push(rolling);

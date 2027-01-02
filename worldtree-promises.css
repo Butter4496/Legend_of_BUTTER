@@ -1,0 +1,97 @@
+/* Reuse the invitation's reserved touch target. Only one voice can use it. */
+#promiseInvite canvas{width:25px;height:25px}
+#promiseInvite span{display:inline;width:auto;height:auto;overflow:visible;background:none}
+#promiseInvite{--line:#98604d;--tint:#ffdfab}
+#promiseInvite[data-key=ripple],#promiseInvite[data-key=lily]{--tint:#bdebdc;--line:#527769;color:#335d57}
+#book #cast .letterTab{
+ display:inline-flex;float:right;align-items:center;justify-content:center;gap:6px;
+ border-radius:15px 8px;border:1px solid #b48b60;min-height:42px;
+ margin:1px 0 3px 9px;padding:4px 11px 4px 8px;font:16px/1.14 pop,sans-serif;color:#68413e;
+ background:linear-gradient(155deg,#fff5ce,#ffdfa3);box-shadow:inset 0 0 0 2px #fff7e27d,0 2px #ac785438;
+}
+#book #cast .letterTab canvas{width:23px;height:23px;flex:none}
+#book #cast #promiseMeet{margin-top:6px}
+#promisePage{
+ --letterInk:#704241;--letterPaper:#fff0cf;--letterTrim:#ffc066;
+ font:16px/1.5 pop,sans-serif;color:#573e42;
+}
+#promisePage .promiseHead{display:flex;align-items:center;gap:12px;margin:1px 0 9px}
+#promisePage .promiseHead strong{font-size:19px;font-weight:400;color:var(--letterInk)}
+#promiseAlbum{display:flex;gap:6px;margin-left:auto}
+#book #promisePage button{
+ border:1px solid #b99771;border-radius:13px 8px;padding:5px 14px;min-height:44px;
+ font:16px/1.14 pop,sans-serif;color:#725044;background:#f9e9c8;
+ box-shadow:inset 0 0 0 2px #fff9e375,0 2px #a4714e37;
+}
+#book #cast :is(.letterTab,#promisePage button):focus-visible{outline:2px dashed #754236;outline-offset:1px}
+#book #promiseAlbum button{height:44px;width:44px;padding:6px;border-radius:50%;background:#fff9e5}
+#book #promiseAlbum button[aria-pressed=true]{border-color:var(--letterInk);background:var(--letterPaper);box-shadow:inset 0 0 0 2px var(--letterTrim)}
+#promisePage .promiseBody{
+ display:grid;grid-template-columns:minmax(145px,41%) minmax(0,1fr);align-items:center;
+ border:1px solid #d5ad78;border-radius:12px 24px 14px 20px;padding:16px;
+ background:linear-gradient(122deg,var(--letterPaper),#fff7df 49%);
+ box-shadow:inset 0 0 0 4px #fffbe8b3,0 2px #ab774528;gap:12px 20px;
+}
+#cast #promiseArt{
+ grid-row:1/3;border:4px solid #fffdf1;
+ border-radius:6px;box-shadow:0 1px 1px #8f704799,0 3px 6px #7c594a38;
+ transform:rotate(-2deg);image-rendering:auto;
+}
+#promisePage .promiseWords{word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
+#book #promisePage h3{color:var(--letterInk);font:21px/1.25 pop,sans-serif;margin:0 0 8px}
+#book #promiseLine{font:17px/1.55 pop,sans-serif;margin:0;color:#54383a}
+#promiseHint{display:block;margin-top:7px;color:var(--letterInk);font-size:14px;line-height:1.35}
+#promisePage .promiseReplies{display:flex;align-items:stretch;gap:9px;justify-content:flex-end}
+#book #promisePage :is(#promiseYes,#promiseJoin,#promiseLocate){
+ flex:1;color:#fffbe8;border-color:#396053;background:linear-gradient(#5d8e71,#40695d)
+}
+#book #promisePage #promiseLater{min-width:80px}
+@container(max-width:466px){
+ #promisePage .promiseBody{display:flex;flex-direction:column;align-items:stretch;padding:16px 15px;gap:14px}
+ #cast #promiseArt{width:min(100%,256px);align-self:center}
+ #promisePage .promiseHead{gap:7px}
+ #promisePage .promiseHead strong{font-size:17px}
+ #book #promisePage button{font-size:15px;padding-inline:9px}
+ #book #promiseAlbum button{padding:5px}
+ #book #promisePage h3{font-size:19px;margin-bottom:5px}
+ #book #promiseLine{font-size:16px}
+}
+@media(max-height:510px) and (min-width:460px){
+ #promisePage .promiseBody{
+  display:grid;grid-template-columns:clamp(105px,35cqw,224px) minmax(0,1fr);
+  gap:9px 13px;padding:10px 12px;align-items:center;
+ }
+ #promisePage .promiseHead{margin-bottom:4px}
+ #cast #promiseArt{width:100%;border-width:3px}
+ #book #promisePage h3{font-size:17px;margin:0 0 3px}
+ #book #promiseLine{font-size:15px;line-height:1.36}
+ #promiseHint{font-size:13px;margin-top:4px}
+ #book #promisePage button{font-size:15px;padding:4px 11px}
+ #book #promiseAlbum button{padding:5px}
+ #promisePage .promiseReplies{gap:6px}
+ #book #cast .letterTab{font-size:14px;margin-left:5px;padding-inline:6px}
+ #book #cast .letterTab canvas{width:19px;height:19px}
+}
+@media(max-height:329px) and (min-width:440px){
+ #promisePage .promiseBody{padding:6px 10px;gap:6px 12px;grid-template-columns:32cqw minmax(0,1fr)}
+ #book #promisePage button{min-height:37px;font-size:14px;padding:4px 8px}
+ #book #promiseAlbum button{width:37px;height:37px}
+ #book #promiseLine{font-size:14px;line-height:1.26}
+ #book #promisePage h3{font-size:16px}
+ #promisePage .promiseHead strong{font-size:16px}
+ #promiseHint{margin-top:2px}
+ #book #promisePage #promiseLater{min-width:66px}
+}
+/* On a short phone the Inspect key moves next to the notebook even
+   before a second treasure unlocks Swap. Leave both keys reachable. */
+@media(any-pointer:coarse) and (max-width:469px) and (max-height:540px),
+      (any-pointer:coarse) and (max-width:489px) and (max-height:318px){
+ main:not([data-arena=true]):has(#speech:not([hidden],.battleVoice),#fieldNotice[data-kind=treasure]:not([hidden]))
+ :is(#cheerInvite,#promiseInvite){
+  inset:auto 0 var(--bottom);margin-inline:auto;width:max-content;
+ }
+}
+@media(any-pointer:coarse) and (max-height:540px) and (max-width:405px){
+ main #promiseInvite{min-width:44px;gap:2px}
+ #promiseInvite span,#promiseInvite::after{display:none}
+}

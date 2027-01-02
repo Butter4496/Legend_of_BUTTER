@@ -1,0 +1,161 @@
+// Source build. Run with an isolated Chromium profile and real controls.
+// One checkpoint outside the palace, then a continuous walk to the cake.
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {check}=require('./playtest-worldtree-g385.cjs');
+const shots=process.env.G407_SHOTS;
+if(shots)fs.mkdirSync(shots,{recursive:true});
+function driver({page,until,read,tap},device){
+ let t=0;
+ const wait=ms=>until(t+=ms),loc=sel=>page.locator(sel);
+ const shot=async label=>{if(shots)await page.screenshot({path:shots+'/'+device+'-'+label+'.png'});};
+ const press=async (sel,k,delay=150)=>{
+  if(device==='keyboard'&&k)await page.keyboard.press(k);
+  else if(device==='keyboard')await loc(sel).click();
+  else await loc(sel).tap();
+  await wait(delay);
+ };
+ async function reload(){
+  const before=await read();
+  await page.reload();await loc('main[aria-busy=false]').waitFor({state:'attached'});
+  await page.evaluate(()=>document.fonts.ready);await wait(300);
+  assert.deepEqual((await read()).promises,before.promises);
+ }
+ async function walk(path){
+  for(const dir of path){
+   await tap(t,({d:'down',l:'left',u:'up',r:'right'})[dir],50);
+   await wait(225);
+  }
+ }
+ async function visible(sel){
+  const el=loc(sel);
+  assert.ok(await el.isVisible(),sel+' missing at '+JSON.stringify(page.viewportSize()));
+  const ok=await el.evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   return r.top>=0&&r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&
+    [[.5,.5],[.2,.4],[.8,.6]].every(([x,y])=>el.contains(document.elementFromPoint(r.x+r.width*x,r.y+r.height*y)));
+  });
+  assert.ok(ok,sel+' obscured at '+JSON.stringify(page.viewportSize()));
+ }
+ return {page,wait,read,loc,shot,press,reload,visible,walk};
+}
+const sizes=[[320,568],[390,844],[460,280],[480,274],[568,320],[640,360],[844,390]];
+async function cake(browser,device){
+ const seed={v:1,owned:['staff'],scene:'hub',p:{x:13,y:5},face:'up'};
+ await check(browser,device,seed,async ctx=>{
+  const {page,wait,read,loc,shot,press,reload,visible,walk}=driver(ctx,device);
+  async function rotate(...selectors){
+   for(const [width,height]of device==='keyboard'?[[952,652]]:sizes){
+    await page.setViewportSize({width,height});await wait(100);
+    await shot(width+selectors[0].slice(1));
+    for(const el of selectors)await visible(el);
+   }
+  }
+  await press('#inspect','e',400);
+  await rotate('#promiseInvite','#inspect','#journal');
+  await press('#promiseInvite','g');await rotate('#promiseYes','#promiseLater','#promiseBack');
+  assert.equal((await read()).promises,undefined);
+  await press('#promiseLater');assert.deepEqual((await read()).promises.erpin,{later:1});
+  await reload();
+  await press('#inspect','e',400);await press('#promiseInvite','g');
+  assert.match(await loc('#promiseLine').innerText(),/1번/);
+  await press('#promiseYes','Enter',300);
+  assert.equal((await read()).promises.erpin.plan,'cake');
+  assert.ok(!(await read()).seen.includes('bakery'));
+  await press('#journal');await press('[aria-controls=cast]');await press('button[data-actor=erpin]');
+  await shot('cast');await press('#promiseOpen');
+  assert.ok(await loc('#promiseLocate').isHidden(),'do not reveal an unvisited room');
+  await press('#promiseBack');await press('#closeBook');
+  await walk('dddllllluuu');await wait(2400);
+  const s=await read();
+  assert.equal(s.scene,'bakery',JSON.stringify([s.scene,s.p]));
+  assert.equal(s.promises.erpin.plan,'cake');
+  await shot('arrive');await visible('#promiseInvite');await press('#promiseInvite','g');await visible('#promiseLocate');await press('#promiseLocate');
+  assert.equal(await loc('#mapRoom').inputValue(),'bakery');await shot('map');
+  await press('#closeBook');await walk('lluuu');
+  assert.deepEqual((await read()).p,{x:10,y:9});await shot('counter');
+  await press('#inspect','e',1150);
+  assert.deepEqual((await read()).promises.erpin,{kept:['cake']});
+  await shot('shared');assert.ok(await loc('#speech').isVisible(),'a voice at the table');
+  await press('#promiseInvite','g');await shot('cake');
+  assert.match(await loc('#promiseAuthor').innerText(),/기억/);
+  await reload();assert.deepEqual((await read()).promises.erpin,{kept:['cake']});
+  console.log(device,'Erpin, delay, accept, walk, map, share, memory, reload');
+ });
+}
+async function together(browser,device,trip,stops){
+ const {loadCampaign}=await import('../worldtree-journey.js');
+ const {SCENES}=await import('../worldtree-journey-world.js');
+ const {id,room,prop,action,line}=trip;
+ const o=SCENES[room].props.find(x=>x.kind===prop);
+ const owned=['staff','bow','sword','rope','shroud','crown'];
+ const seed={v:1,owned,scene:room,spirit:id,seen:Object.keys(SCENES),
+  water:{spring:true},earth:{met:true},court:{met:true},face:'up',p:{x:o.x,y:o.y+1},
+  dungeons:{cleared:owned.slice(1)},promises:stops.length?{[id]:{kept:stops}}:undefined};
+ // The first shot is in a safe corner, after the local patrol was beaten.
+ seed.cleared=loadCampaign(seed).foes.map(e=>e.id);
+ await check(browser,device,seed,async ctx=>{
+  const {loc,press,read,shot,wait,visible,reload}=driver(ctx,device);
+  await wait(820);await shot(prop+'-hello');await visible('#promiseInvite');
+  await press('#promiseInvite','g');await shot(prop+'-letter');
+  if(stops.length){
+   assert.equal(await loc('#promiseAlbum button').count(),2);
+   await press('#promiseAlbum button:first-child');
+   assert.ok(await loc('#promiseYes').isHidden());
+   await press('#promiseAlbum button:last-child');
+  }
+  await press('#promiseYes');await shot(prop+'-yes');
+  assert.equal((await read()).promises[id].plan,trip.key);
+  await wait(550);await shot(prop+'-ready');
+  await reload();
+  assert.match(await loc('#inspect').textContent(),new RegExp(action));
+  await press('#inspect','e',810);
+  assert.deepEqual((await read()).promises[id].kept,[...stops,trip.key]);
+  assert.match(await loc('#speech').textContent(),new RegExp(line.replace(/[.?]/g,'.')));
+  await shot(prop+'-use');
+  assert.ok(await loc('#speech').isVisible(),prop+' missing speaker');
+  await wait(1120);await shot(prop+'-pin');await visible('#promiseInvite');
+  await press('#promiseInvite','g');await shot(prop+'-card');
+  assert.ok(await loc('#promiseYes').isHidden());
+  assert.match(await loc('#promiseHint').innerText(),new RegExp(trip.pin));
+  await reload();assert.deepEqual((await read()).promises[id].kept,[...stops,trip.key]);
+  console.log(device,trip.key,'accept, reload, use, memory, resume');
+ });
+}
+async function share(browser,device){
+ const seed={v:1,owned:['staff','bow','sword','rope','shroud','crown'],scene:'refuge',
+  spirit:'ifrit',p:{x:8,y:7},face:'up',purse:{bun:true},hp:1};
+ await check(browser,device,seed,async ctx=>{
+  const {wait,press,read,shot,loc,reload}=driver(ctx,device);
+  await wait(550);await press('#snack','h',610);await shot('bread');
+  assert.equal((await read()).promises.ifrit.treat,'bun');
+  assert.equal((await read()).purse.bun,false);
+  await reload();await press('#inspect','e',1560);
+  assert.match(await loc('#speech').textContent(),/우유빵/);
+  assert.equal((await read()).promises.ifrit.watch,undefined);
+  await shot('guard');await wait(6200);await shot('sleep');
+  console.log(device,'one bun, one watch after reload, then rest');
+ });
+}
+async function run(){
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});
+ try{
+  const {trips}=await import('../worldtree-promises.js');
+  const select=process.env.G407_CASES?.split(',')??[...Object.keys(trips),'share'];
+  for(const device of process.env.G407_DEVICES?.split(',')??['keyboard','short']){
+   if(select.includes('share'))await share(browser,device);
+   const visited={};
+   for(const [key,trip]of Object.entries(trips)){
+    const stops=visited[trip.id]??=[];
+    if(select.includes(key)){
+     if(key==='cake')await cake(browser,device);
+     else await together(browser,device,{...trip,key},[...stops]);
+    }
+    stops.push(key);
+   }
+  }
+ }
+ finally{await browser.close();}
+}
+if(require.main===module)run().catch(e=>{console.error(e);process.exitCode=1;});

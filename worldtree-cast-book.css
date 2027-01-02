@@ -176,7 +176,7 @@ main[aria-busy=true] #spiritNote{visibility:hidden}
 
 /* Appears only after a conversation or the sword handoff. The invitation
    and the non-interactive combat response never occupy this space together. */
-#cheerInvite{
+:is(#cheerInvite,#promiseInvite){
  position:absolute;z-index:4;isolation:isolate;
  right:var(--right);top:calc(var(--top) + 52px);
  display:flex;gap:4px;align-items:center;justify-content:center;
@@ -184,38 +184,38 @@ main[aria-busy=true] #spiritNote{visibility:hidden}
  border:0;border-radius:13px;background:transparent;box-shadow:none;
  color:#634334;font:15px/1 pop,sans-serif;--tint:#ffe1ad;--line:#936141;
 }
-#cheerInvite::before{
+:is(#cheerInvite,#promiseInvite)::before{
  content:"";position:absolute;inset:3px 0;z-index:-1;
  background:linear-gradient(#fff7e0,var(--tint));
  border:1px solid var(--line);border-radius:16px 9px;
  box-shadow:inset 0 0 0 2px #fff7d97d,0 2px #51304749;
 }
-#cheerInvite span{display:flex;width:27px;height:27px;border-radius:50%;overflow:hidden;background:var(--tint)}
-#cheerInvite canvas{width:100%;height:100%;image-rendering:auto}
-#cheerInvite[data-spirit=naia]{--tint:#bdebdc;--line:#527769;color:#335d57}
-#cheerInvite[data-spirit=ifrit]{--tint:#ffc29e;--line:#af6045;color:#823c36}
-#cheerInvite::after{content:"›"}
-body[data-input-device=keyboard] #cheerInvite::after{content:"G"}
-body[data-input-device=gamepad] #cheerInvite::after{content:"View";font-size:11px}
-#cheerInvite:active{transform:translateY(1px)}
+:is(#cheerInvite,#promiseInvite) span{display:flex;width:27px;height:27px;border-radius:50%;overflow:hidden;background:var(--tint)}
+:is(#cheerInvite,#promiseInvite) canvas{width:100%;height:100%;image-rendering:auto}
+:is(#cheerInvite,#promiseInvite)[data-spirit=naia]{--tint:#bdebdc;--line:#527769;color:#335d57}
+:is(#cheerInvite,#promiseInvite)[data-spirit=ifrit]{--tint:#ffc29e;--line:#af6045;color:#823c36}
+:is(#cheerInvite,#promiseInvite)::after{content:"›"}
+body[data-input-device=keyboard] :is(#cheerInvite,#promiseInvite)::after{content:"G"}
+body[data-input-device=gamepad] :is(#cheerInvite,#promiseInvite)::after{content:"View";font-size:11px}
+:is(#cheerInvite,#promiseInvite):active{transform:translateY(1px)}
 #book #cheerList [data-guest]:not([aria-pressed=true]){border-color:#956747;box-shadow:inset 0 0 0 2px #f2bd74}
-main:is([aria-busy=true],[data-screen-travel]) #cheerInvite{visibility:hidden;pointer-events:none}
+main:is([aria-busy=true],[data-screen-travel]) :is(#cheerInvite,#promiseInvite){visibility:hidden;pointer-events:none}
 @media (any-pointer:coarse) and (max-height:700px){
- #cheerInvite{top:calc(var(--top) + 48px)}
+ :is(#cheerInvite,#promiseInvite){top:calc(var(--top) + 48px)}
 }
 @media (any-pointer:coarse) and (max-height:318px) {
- main:has(.thumb #previousGear:not([hidden])) #cheerInvite{right:calc(var(--right) + 58px)}
+ main:has(.thumb #previousGear:not([hidden])) :is(#cheerInvite,#promiseInvite){right:calc(var(--right) + 58px)}
 }
 /* In short windows the interaction key already occupies the space next to
    the swap button. Keep it there when a conversation unlocks a helper. */
 @media (any-pointer:coarse) and (max-width:489px) and (max-height:318px) {
- main:has(.thumb #previousGear:not([hidden])) #cheerInvite{
+ main:has(.thumb #previousGear:not([hidden])) :is(#cheerInvite,#promiseInvite){
   inset:auto 0 var(--bottom) 0;margin-inline:auto;width:max-content;
  }
 }
 @media (any-pointer:coarse) and (max-width:405px) and (max-height:318px) {
- main:has(.thumb #previousGear:not([hidden])) #cheerInvite{
+ main:has(.thumb #previousGear:not([hidden])) :is(#cheerInvite,#promiseInvite){
   min-width:44px;right:12px;
  }
- #cheerInvite span,#cheerInvite::after{display:none}
+ :is(#cheerInvite,#promiseInvite) span,:is(#cheerInvite,#promiseInvite)::after{display:none}
 }

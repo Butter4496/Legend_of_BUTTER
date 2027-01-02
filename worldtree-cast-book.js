@@ -1,3 +1,4 @@
+import {promiseBook} from './worldtree-promise-book.js?v=promise407';
 import {apostles,duelCast,residentId,disposition,formation} from './worldtree-apostles.js?v=cast396';
 import {SCENES} from './worldtree-journey-world.js?v=gather341';
 import {delivered} from './worldtree-relief.js?v=dungeons293';
@@ -116,8 +117,20 @@ function drawFace(canvas,id,s,art){
  const cell=speakerCell(id,{...s,clock:.45},view,'menu');
  return paintSpeaker(canvas,cell);
 }
-export function castBook($,art,onChange,beginLesson){
+export function castBook($,art,onChange,beginLesson,onMap){
  const row=$('castNames'),page=$('cast');
+ let rehearsal=false;
+ const letters=promiseBook($,art,{
+  map:onMap,helpers:showHelpers,
+  changed(id,line){
+   run.message=name(id)+'　“'+line+'”';run.messageUntil=run.clock+3.8;run.notice++;
+   onChange(id);$('book').close();
+  },
+  returnToCast(id,fromHelpers){
+   if(fromHelpers)showHelpers();
+   else {flip(false);select(id,true);}
+  }
+ });
  const open=$('cheerOpen'),sheet=$('cheers'),cards=$('cheerList'),practiceButton=$('cheerTry');
  const spiritIds=spiritTrials.map(l=>l.spirit);
  let active,ids,run,hold,offered;
@@ -148,6 +161,7 @@ export function castBook($,art,onChange,beginLesson){
  };
  function markCompanion(){
   const id=run.spirit;
+  letters.refreshHelpers(run,rehearsal);
   for(const b of row.children)b.toggleAttribute('data-cheering',b.dataset.actor===id);
   open.textContent=id?spirits[id].name:'응원';
   open.dataset.spirit=id??'';
@@ -181,6 +195,7 @@ export function castBook($,art,onChange,beginLesson){
  }
  open.onclick=()=>showHelpers();
  function back(){
+  if(!page.hidden&&letters.back())return true;
   if(page.hidden||sheet.hidden)return false;
   flip(false);select(run.spirit??active);open.focus({preventScroll:true});
   return true;
@@ -209,6 +224,7 @@ export function castBook($,art,onChange,beginLesson){
  }
  function select(id,focus=false){
   active=id;
+  letters.browse(run,id,rehearsal);
   const a=apostles[id];
   page.dataset.temper=a?.personality??'guide';
   $('castName').textContent=name(id);
@@ -230,6 +246,7 @@ export function castBook($,art,onChange,beginLesson){
  }
  function turn(delta,focus=true){
   if(page.hidden||!ids?.length)return false;
+  if(letters.isOpen())return letters.turn(delta);
   if(!sheet.hidden){
    if([practiceButton,$('cheerBack')].includes(document.activeElement)){
     if(!practiceButton.hidden)(document.activeElement===practiceButton?$('cheerBack'):practiceButton).focus();
@@ -244,10 +261,13 @@ export function castBook($,art,onChange,beginLesson){
  // so visiting more places must never add presses to reach the helpers.
  function vertical(direction){
   if(page.hidden||!ids?.length)return false;
+  if(letters.isOpen())return letters.turn(direction);
   const current=document.activeElement,tab=document.querySelector('[aria-controls=cast]');
   if(sheet.hidden){
+   if(direction>0&&current===open&&!$('promiseOpen').hidden){$('promiseOpen').focus();return true;}
+   if(direction<0&&current===$('promiseOpen')){(open.hidden?row.querySelector('[aria-pressed=true]'):open).focus();return true;}
    if(direction>0&&(current===tab||$('castRow').contains(current)&&current!==open)){
-    if(open.hidden)select(active,true);else open.focus();
+    if(!open.hidden)open.focus();else if(!$('promiseOpen').hidden)$('promiseOpen').focus();else select(active,true);
    }else if(direction<0&&$('castRow').contains(current))tab.focus();
    else return false;
   }else if(direction>0&&(current===tab||current===$('cheerBack')||current===practiceButton)){
@@ -329,13 +349,13 @@ export function castBook($,art,onChange,beginLesson){
   paint();
   if(portrait.hidden)art.ensurePortrait('npcs').then(ok=>{if(ok)paint();});
  }
- return {turn,vertical,back,field,greeting,acceptInvite,bookmark(s,practice){
+ return {turn,vertical,back,field,greeting,acceptInvite,letters,bookmark(s,practice){
   const tab=document.querySelector('[aria-controls=cast]');
   const available=!practice&&!s.watch&&!s.gauntlet&&spiritIds.some(id=>metSpirit(s,id));
   tab.toggleAttribute('data-help',available);
   tab.setAttribute('aria-label',available?'인물과 정령의 응원':'인물');
  },show(s,canHold,practice){
-  run=s;hold=canHold;
+  run=s;hold=canHold;rehearsal=practice;
   const roster=castRoster(s,practice);ids=roster.ids;
   row.replaceChildren(...ids.map(id=>{
    const b=document.createElement('button'),icon=document.createElement('span');

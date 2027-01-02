@@ -124,7 +124,24 @@ function flourBag(b){
  b.box(-6,-19,12,3.8,1.5,'#b96545',cocoa);
  b.path('M0-4L0-12M-1-7L-3-9M1-8L3-10',null,'#c67b49',1.6);
 }
-export function shopDisplay(c,x,y,part){
+function servedCake(c,b,age){
+ // Open along the real seam between the berries, then pass Butter
+ // the slightly larger one. Both plates remain when the note closes.
+ const u=Math.max(0,Math.min(1,(age-.18)/.48)),s=u*u*(3-2*u);
+ if(!s)return strawberryCake(b);
+ for(const side of [-1,1]){
+  const share=side>0?Math.min(1,Math.max(0,(age-.68)/.54)):0;
+  c.save();c.translate(side*(4.8+2.7*s),share*3.2);
+  b.oval(0,-16,6.7,2.5,cream,cocoa,.82);
+  b.box(-5,-26,10,10,1.6,'#edb071',cocoa,1);
+  b.box(-4.6,-21.5,9.2,2,.75,'#bf4861');
+  b.path('M-5-24Q-6-29 0-29Q7-29 5-23Q4-20 2-23Q0-18-2-23Q-5-21-5-24Z','#fff4da','#a35252',.87);
+  b.oval(0,-29,side>0?3.42:2.65,3.3,'#ed5161','#983951',.94);
+  b.oval(-1,-30,.9,.8,cream);b.oval(1.7,-31.6,2.2,1,'#6aa55a',fern,.68,-.46);
+  c.restore();
+ }
+}
+export function shopDisplay(c,x,y,part,served=0){
  c.save();c.translate(x,y);const b=brush(c);
  if(part==='rack')breadRack(c,b);
  else if(part==='flour')flourBag(b);
@@ -132,7 +149,7 @@ export function shopDisplay(c,x,y,part){
   sideboard(b,part);
   if(part==='bread'){
    b.oval(0,-16,14,3.2,'#925544');loaf(c,b,-6,-20,.92);loaf(c,b,6,-18,.94);
-  }else if(part==='pastry')strawberryCake(b);
+  }else if(part==='pastry')servedCake(c,b,served);
   else if(part==='till')till(b);
  }
  c.restore();

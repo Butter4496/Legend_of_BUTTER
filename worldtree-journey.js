@@ -1,6 +1,6 @@
 import {gatherGift} from './worldtree-handoff.js?v=lantern406';
 import {inYard,oreSolid} from './worldtree-ore-lift.js?v=ore405';
-import {trips,friendName,visitAt,keepPromise,packPromises,unpackPromises,rememberSnack} from './worldtree-promises.js?v=promise407';
+import {trips,friendName,visitAt,keepPromise,packPromises,unpackPromises,rememberSnack,takeWatch} from './worldtree-promises.js?v=promise407';
 import {metSpirit,packSpirit} from './worldtree-spirits.js?v=spirits397';
 import {canInterrupt,canWindBat,canBat,markReturnTap,prepareBat,batAcorn,answerPulse,advanceAcorn,acornBeat,pullPrizes,offerAcorn,slingReturn} from './worldtree-acorn.js?v=sling399';
 import {CHAIN,planChain,chainAim,chainContact,freeHand,stepReady,seedRange,retreatShot,landingWait} from './worldtree-follow-through.js?v=hold396';
@@ -2092,6 +2092,9 @@ export function interact(s){
   if(key){
    const trip=trips[key];
    cue(s,friendName(trip.id)+'　“'+trip.line+'”',4.6);
+  }else{
+   const thanks=takeWatch(s,object,s.hp-before);
+   if(thanks)cue(s,thanks,4.2);
   }
  }
  return result;
@@ -2183,7 +2186,7 @@ function inspectObject(s,obj){
  case 'breadCart':case 'breadDisplay':cue(s,'우유빵 한 개는 2골드다. 가격표에서 살 물건을 고르자.');break;
  case 'bakeryTill':case 'breadWrap':cue(s,'우유빵은 2골드, 보온 보자기는 8골드다. 보자기에 감싼 빵은 체력 3칸을 회복한다.');break;
  case 'eshur':cue(s,s.root.ending?'에슈르　“버터 얼굴로 과자를 구웠는데… 볼이 부풀어서 다 붙어 버렸어요. 하나씩 떼어 먹을래요?”':s.purse.bun?'에슈르　“보온 마법을 조금만 더… 아휴, 또 서비스해 버렸네. 식기 전에 드세요.”':'에슈르　“우유빵 하나에 2골드예요. 이만큼 팔면 학교 운영비가… 아, 버터 건 갓 구운 걸로 드릴게요.”');break;
- case 'pastryTable':cue(s,'딸기 케이크 위에 은박지가 꽂혀 있다. 「에르핀 몫. 딸기만 빼먹지 말 것!」');break;
+ case 'pastryTable':cue(s,s.promises?.erpin?.kept?.includes('cake')?'나란히 놓인 두 접시. 큰 딸기가 얹힌 쪽에 「버터 몫」이라고 쓰여 있다.':'딸기 케이크 위에 은박지가 꽂혀 있다. 「에르핀 몫. 딸기만 빼먹지 말 것!」');break;
  case 'teaStand':cue(s,'작은 찻잔 두 개가 놓여 있다. 한쪽 접시에는 딸기 꼭지만 세 개 남았다.');break;
  case 'bakeOven':s.hp=maxHealth(s);s.revision++;event(s,'ovenWarm',{at:obj});cue(s,'버터가 장갑을 벗고 화덕 가까이 손을 뻗었다. 발끝까지 기운이 돌아왔다.');break;
  case 'mistletoe':if(!has(s,'staff'))receive(s,'staff');else cue(s,winterReply(s));break;

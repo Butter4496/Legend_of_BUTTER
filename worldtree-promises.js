@@ -10,9 +10,9 @@ export const trips={
   yes:'내가 먼저 가서 포크 두 개 챙겨 둘게!',wait:'그럼 은박지에 네 이름도 적어 둘게.',
   again:n=>'포크 꺼냈다 넣은 게 벌써 '+n+'번이야. 오늘은 진짜로 둘이 먹는 거지?',
   remind:'에슈르한테 큰 접시도 빌렸어. 케이크 위에 내 이름 보이지?',
-  action:'에르핀과 케이크 자르기',line:'딸기 반쪽씩! …왜? 나도 나눠 먹을 줄 알거든!',
-  note:'하나뿐인 딸기를 에르핀이 똑같이 잘랐다. 큰 쪽을 내 접시로 밀어 줬다.',
-  later:'오늘도 포크 두 개 챙겼어! 딸기는 네가 잘라 줄래?'},
+  action:'에르핀과 케이크 자르기',line:'딸기 하나씩! …왜? 나도 나눠 먹을 줄 알거든!',
+  note:'에르핀이 케이크를 반으로 잘랐다. 커다란 딸기가 얹힌 접시를 슬쩍 내 쪽으로 밀어 줬다.',
+  later:'오늘도 포크 두 개 챙겼어! 이번엔 네가 잘라 줄래?'},
  ripple:{id:'naia',room:'millRace',prop:'millCup',place:'물레 여울의 물받이',pin:'물방울 구슬',
   ask:'물레 밑에 물받이 있잖아. 거기 귀를 대면 내 목소리가 둘이 된대. 같이 들어 볼까?',
   yes:'네 쪽 귀는 비워 둬. 물소리 들려줄게.',wait:'그럼 물방울 하나만 먼저 보내 놓을게.',
@@ -66,6 +66,15 @@ export const tripKeys=Object.keys(trips);
 const routes=Object.fromEntries(friends.map(id=>[id,tripKeys.filter(k=>trips[k].id===id)]));
 export const friendName=id=>apostles[id]?.name;
 export const quietVisit=s=>!!s.expedition&&!s.watch&&!s.gauntlet&&s.hp>0&&!s.relicBoss?.hp&&!s.uros?.hp;
+// A wall between two rooms can leave two *tiles* very close together.
+// In that case use the live patrol's actual awareness, not just its range.
+export function friendAlert(s,p=s.p){
+ return s.foes.some(e=>{
+  if(e.hp<=0)return false;
+  const d=Math.hypot(e.p.x-p.x,e.p.y-p.y);
+  return d<2.35||d<6&&(e.phase==='wind'||e.phase==='strike'||e.awareness?.mode==='hunt');
+ });
+}
 export function knowsFriend(s,id){
  return !!s.expedition&&(id==='erpin'?!!(s.court.met||s.court.inside):metSpirit(s,id));
 }
@@ -95,7 +104,10 @@ export function unpackPromises(s,raw){
   if(kept.length)data.kept=kept;
   if(next&&r.plan===next)data.plan=next;
   if(next&&Number.isSafeInteger(r.later)&&r.later>0)data.later=Math.min(99,r.later);
-  if(id!=='erpin'&&['apple','bun'].includes(r.treat))data.treat=r.treat;
+  if(id!=='erpin'&&['apple','bun'].includes(r.treat)){
+   data.treat=r.treat;
+   if(r.watch===true)data.watch=true;
+  }
   if(Object.keys(data).length)all[id]=data;
  }
  if(Object.keys(all).length)s.promises=all;
@@ -115,6 +127,10 @@ export function invitation(s,id){
  return routes[id].find(k=>!kept.includes(k)&&available(s,k));
 }
 export function keepsake(s,id){return s.promises?.[id]?.kept?.at(-1);}
+export function recollection(s,id){
+ const key=keepsake(s,id);
+ return key&&trips[key].later;
+}
 export function openPage(s,id){
  return s.promises?.[id]?.plan??invitation(s,id)??keepsake(s,id);
 }
@@ -134,7 +150,7 @@ function record(s,id){
  s.revision++;
  return all[id]??={};
 }
-function moment(s,id,what,at,key,life=3.6){
+function moment(s,id,what,at,key,life=4){
  s.events.push({type:'visit',id,what,key,at:{x:at.x,y:at.y},t:s.clock,scene:s.scene,life});
 }
 // Validate the exact offer again on click. Switching helpers suspends
@@ -158,6 +174,23 @@ export function keepPromise(s,prop){
 export function rememberSnack(s,food){
  if(!s.spirit||!['apple','bun'].includes(food)||!quietVisit(s)||!withFriend(s,s.spirit))return;
  const id=s.spirit;
- if(s.promises?.[id]?.treat!==food)record(s,id).treat=food;
+ const r=record(s,id);
+ r.treat=food;r.watch=true;
  moment(s,id,'share',s.p,food,2.4);
+}
+// One thank-you at an ordinary recovery. Never replace the first medicine,
+// a story line, an empty spring, a fulfilled promise, or the healing itself.
+const quietSeats=new Set(['cot','hutBed','millCup','earthSpring','kneeler','fountain','bakeOven','sickCot']);
+export function takeWatch(s,prop,gain){
+ const id=s.spirit,r=s.promises?.[id];
+ if(!(gain>0)||!r?.watch||!quietSeats.has(prop?.kind)||!quietVisit(s)||friendAlert(s))return;
+ const food=r.treat==='bun'?'우유빵':'사과';
+ const thanks={
+  naia:food+' 나눠 줬잖아. 이젠 내가 망볼게! …물한테도 부탁했어.',
+  gabia:'['+food+' 반쪽, 고마웠어. …발소리는 내가 들을게.]',
+  ifrit:food+' 잘 먹었다! 네가 쉬는 동안은 내가 지킨다구!'
+ };
+ delete r.watch;s.revision++;
+ moment(s,id,'watch',prop,r.treat,4.4);
+ return friendName(id)+'　“'+thanks[id]+'” 체력 +'+gain;
 }

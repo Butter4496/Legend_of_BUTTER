@@ -855,7 +855,7 @@ main:has(#linkDrill:not([hidden])[data-evade=now]) :is(#thumbDodge,#dodge) {
  #fieldNotice[data-kind=treasure] kbd{line-height:1.2}
 }
 @media (any-pointer:coarse) and (max-height:318px) and (min-width:490px){
- main:has(.thumb #previousGear:not([hidden])) #cheerInvite{top:calc(var(--top) + 66px)}
+ main:has(.thumb #previousGear:not([hidden])) :is(#cheerInvite,#promiseInvite){top:calc(var(--top) + 66px)}
  #speech:not(.battleVoice){font-size:14px;line-height:1.22;word-break:normal;text-wrap:wrap}
 }
 /* Fit the title and first action beside one another when the space
