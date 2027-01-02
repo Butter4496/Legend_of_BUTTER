@@ -2,6 +2,8 @@
 // G367_TOUCH=1 (portrait), landscape, short or compact uses on-screen controls.
 // Use compact with G397_SPIRITS=1 to catch a talk button covering Naia's invitation.
 // G397_SPIRITS=1 visits the three elementals and swaps them through the journal.
+// G407_STOPOVER=1 also visits the bakery & refuge with Ifrit, accepts Naia's
+// invitation and postpones Gabia's. Keep checking all four after a reload.
 // G367_OFFLINE=1 targets the packaged launcher, installs its cache, then
 // disconnects before pressing New game. Supply its loopback server as argv[2].
 // G398_ATTACHMENT=/path/to/game.html tests one self-contained download.
@@ -27,7 +29,8 @@ const attachment=process.env.G398_ATTACHMENT;
 const directFile=process.env.G406_WEBKIT==='1';
 if(directFile)assert.ok(attachment&&!process.env.G367_TOUCH,'File replay needs G398_ATTACHMENT and the keyboard route');
 const offline=!!attachment||process.env.G367_OFFLINE==='1';
-const companions=process.env.G397_SPIRITS==='1'?new Map([
+const stopover=process.env.G407_STOPOVER==='1';
+const companions=stopover||process.env.G397_SPIRITS==='1'?new Map([
  ['naia','naia'],['slab','gabia'],['sLearn','ifrit'],['reed','naia'],['ward2','gabia']
 ]):null;
 // Gabia absorbs the hit at the crown entrance. At full HP and 24 stones
@@ -207,6 +210,12 @@ async function play(browser){
   await advance(50);
   companion=id;
  }
+ const visit=stopover&&require('./worldtree-stopovers407.cjs')({
+  tap:selector=>phone?page.locator(selector).tap():page.locator(selector).click(),
+  input,advance,save,
+  resume:()=>page.locator('#field:focus').waitFor({state:'attached'}),
+  shot:async label=>{if(shots)await page.screenshot({path:path.join(shots,'visit-'+label+'.png')});}
+ });
  for(const line of route){
   if(!line||line.startsWith('#'))continue;
   const [commands,expected]=line.split('@'),[label,scene,...values]=expected.split(' ');
@@ -242,6 +251,7 @@ async function play(browser){
   assert.deepEqual(stamp,[scene,...expectedValues],'save mismatch at '+label+' after '+elapsed+' ms: '+stamp.join(' '));
   assert.deepEqual(s.owned,gear.slice(0,s.owned.length),label);
   if(checks[label])assert.ok(checks[label](s),'mechanism mismatch at '+label);
+  if(visit)s=await visit(label,s);
   if(record)progress.push([label,s]);
   if(shots)await page.screenshot({path:path.join(shots,String(verified).padStart(3,'0')+'-'+label+'.png')});
   if(scene!==lastScene)console.log(label,scene,elapsed);
