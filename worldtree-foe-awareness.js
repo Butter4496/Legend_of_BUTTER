@@ -33,7 +33,7 @@ export function listener(s,ray,solid,loc){
      !e.ends?.length||e.id?.startsWith('loft-')||e.hook||e.shove||e.finishAt||e.finishReturn||e.heardUntil>s.clock||
      e.phase!=='rest'&&e.phase!=='step'||homeDistance(e,target)>LEASH)continue;
   const at=loc(e,s.clock),d=gap(at,target);
-  if(d<.55||d>=closest||gap(at,ray.from)<2.35||!clearAim(at,target,solid,3.85))continue;
+  if(d<.55||d>=closest||gap(at,ray.from)<2.35||!clearAim(at,target,solid,4.5))continue;
   best={foe:e,target,at};closest=d;
  }
  return best;

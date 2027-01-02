@@ -42,6 +42,15 @@ test('the same six steps at the falls draw pursuit on a quick shot, but an aimed
  assert.deepEqual(progress(a),progress(b));
  assert.ok(!shelf(loadCampaign(progress(b))).awareness);
 });
+test('the whole two-tile patrol at the falls stays within earshot even for a slow drag',()=>{
+ const s=atFalls();
+ for(let i=0;i<360;i++){
+  tick(s,.025);
+  assert.ok(slingSight(s,'down').heard,'lost the response after '+s.clock);
+ }
+ assert.equal(s.purse.stones,24);
+ assert.equal(s.events.some(e=>e.type==='listen'),false);
+});
 test('the patrol returns on its own, ignores repeated pebbles for five seconds, then can hear another',()=>{
  const s=atFalls(),ray=slingSight(s,'down');aimedShot(s,'down');wait(s,185);
  const e=shelf(s);
@@ -74,7 +83,7 @@ test('no lure through cover, into a gate, off the leash or into water, duels, me
   {surface:'shield'},{surface:'cloth'},{to:{x:5,y:9}}])no(s,{...ray,...mod});
  for(const mod of [{watch:{}},{gauntlet:{}},{expedition:null},{uros:{hp:1}},{relicBoss:{hp:5}},
   {scene:'relic-bow-east'},{scene:'secretBow'}])no({...s,...mod});
- for(const mod of [{hp:0},{kind:'wizard'},{ends:[{x:13,y:11}]},{p:{x:9,y:12}},{p:{x:5,y:12}},
+ for(const mod of [{hp:0},{kind:'wizard'},{ends:[{x:13,y:11}]},{p:{x:10,y:12}},{p:{x:5,y:12}},
   {sentry:true},{id:'inspection-drone'},{guardian:true},{warden:true},{id:'loft-shield'},{shove:{}},
   {hook:{}},{phase:'strike'},{phase:'stun'},{awareness:{mode:'hunt'}}])no({...s,foes:[{...e,...mod}]});
  // A blocked tile is never selected. The audible footprint is just short
