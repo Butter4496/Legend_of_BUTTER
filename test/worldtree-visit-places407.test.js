@@ -2,6 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {SCENES} from '../worldtree-journey-world.js';
 import {trips} from '../worldtree-promises.js';
+import {friendPainter} from '../worldtree-friend-art.js';
+import {loadCampaign,walk,tick,position} from '../worldtree-journey.js';
 import {claspAt,flightAt,stoneFall,stoneInterval,slideFor,plateAt} from '../worldtree-visit-beats.js';
 import {linger,placeMemory,placeAnchor,sharedCover} from '../worldtree-visit-places.js';
 
@@ -78,4 +80,41 @@ test('warm the guests before the bakery door opens, without loading them for unr
  assert.deepEqual(guestSheets(party,'millRace'),['npcs']);
  assert.deepEqual(guestSheets({...party,worn:true},'millRace'),[]);
  assert.deepEqual(guestSheets(party,'relic-bow-entry'),[]);
+});
+test('the field actually paints each moving spirit, foot contact, retreat and return',t=>{
+ const [c,read]=ink(t);
+ for(const id of ['naia','gabia','ifrit'])for(const reduced of [false,true]){
+  const art={npcs:{naturalWidth:512,naturalHeight:3840}};
+  const s=loadCampaign({v:1,scene:'bakery',p:{x:12,y:11},face:'up',spirit:id,
+   owned:['staff','bow','sword','rope'],water:{spring:true},earth:{met:true}});
+  assert.equal(s.spirit,id);
+  const draw=friendPainter();
+  const frames=n=>{
+   let rows=[];
+   for(let i=0;i<n;i++){
+    tick(s,.025);
+    const list=[];
+    draw(c,s,SCENES[s.scene],position(s),art,list,reduced,false);
+    for(const layer of list)layer.paint();
+    rows=read();
+   }
+   return rows;
+  };
+  const cells=rows=>rows.filter(([fn])=>fn==='drawImage').length;
+  assert.equal(cells(frames(30)),1);
+  const marks=new Set();
+  for(const dir of ['left','left','up','up']){
+   assert.ok(walk(s,dir));
+   for(let i=0;i<9;i++){
+    for(const [fn,...args] of frames(1)){
+     if(fn==='ellipse'&&args[2]===11.5)marks.add('naia');
+     if(fn==='bezierCurveTo')marks.add('gabia');
+     if(fn==='quadraticCurveTo')marks.add('ifrit');
+    }
+   }
+  }
+  assert.ok(marks.has(id),id+' floor detail');
+  s.aimFace='up';assert.equal(cells(frames(14)),0);
+  delete s.aimFace;assert.equal(cells(frames(42)),1);
+ }
 });

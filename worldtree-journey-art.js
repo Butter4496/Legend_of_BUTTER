@@ -1,5 +1,5 @@
 import {placeMemory} from './worldtree-visit-places.js?v=promise407';
-import {friendPainter,homePin} from './worldtree-friend-art.js?v=promise407';
+import {friendPainter,homePin} from './worldtree-friend-art.js?v=walk407';
 import {handoffMotion} from './worldtree-handoff.js?v=lantern406';
 import {conversationDetail} from './worldtree-apostle-art.js?v=cast396';
 import {picnic} from './worldtree-watch-art.js?v=watch390';
