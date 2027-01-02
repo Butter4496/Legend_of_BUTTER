@@ -47,6 +47,7 @@ public final class PlayCheck extends Instrumentation {
     private String slot;
     private boolean capture;
     private boolean finger;
+    private boolean notes;
     private int taps;
 
     @Override public void onCreate(Bundle args) {
@@ -55,6 +56,7 @@ public final class PlayCheck extends Instrumentation {
         slot = args.getString("slot", "1");
         capture = "yes".equals(args.getString("shots"));
         finger = "finger".equals(args.getString("tool"));
+        notes = "yes".equals(args.getString("notes"));
         start();
     }
 
@@ -324,24 +326,41 @@ public final class PlayCheck extends Instrumentation {
         int[] bakery = shot("cake");
         tap("#journal");
         until("!!document.querySelector('#book[open] #restartPractice')?.offsetWidth");
+        if (notes) {
+            until("document.querySelector('#sceneCaption')?.innerText==='에르핀의 딸기 머리핀'"
+                    + " && document.querySelector('#scenePhoto')?.offsetWidth>0"
+                    + " && !document.querySelector('#notes .entrySpread')?.offsetWidth");
+        }
         shot("restart", bakery);
         tap("#restartPractice");
         until(FIELD);
         until(ACTIVE + ".promises?.erpin?.plan==='cake'");
         tap("#journal");
         until("!!document.querySelector('#book[open]')");
-        tap("[aria-controls=cast]");
-        tap("#cheerOpen");
+        if (notes) {
+            until("document.querySelector('#sceneParty')?.innerText==='동행 고르기'");
+            tap("#sceneParty");
+        } else {
+            tap("[aria-controls=cast]");
+            tap("#cheerOpen");
+        }
         tap("#cheerList [data-spirit=gabia]");
         until(ACTIVE + ".spirit==='gabia'");
         tap("#closeBook");
         tap("#inspect");
         until(ACTIVE + ".promises?.erpin?.guest==='gabia'");
-        shot("three");
+        int[] gabia = shot("three");
         check(before.equals(read(records)), "The cake rehearsal changed an adventure");
         report("CAKE restarted, Gabia brought the third plate");
         tap("#journal");
         until("!!document.querySelector('#book[open]')");
+        if (notes) {
+            until("document.querySelector('#sceneLine')?.innerText.includes('가비아')"
+                    + " && document.querySelector('#scenePhoto')?.offsetWidth>0"
+                    + " && !document.querySelector('#sceneParty')?.offsetWidth");
+            shot("guests", gabia);
+            report("NOTES the shortcut changed the party, the entry remembers Gabia");
+        }
         tap("#toTitle");
         until(TITLE);
         tap("[aria-controls=friendsG]");
@@ -352,7 +371,12 @@ public final class PlayCheck extends Instrumentation {
         until(ACTIVE + ".promises?.ifrit?.watch");
         tap("#inspect");
         until(ACTIVE + ".hp>3 && !" + ACTIVE + ".promises.ifrit.watch");
-        shot("guard");
+        int[] watched = shot("guard");
+        if (notes) {
+            tap("#journal");
+            until("document.querySelector('#sceneCaption')?.innerText==='이프리트의 답례'");
+            shot("reply", watched);
+        }
         check(before.equals(read(records)), "A rehearsal changed an adventure");
         report("One bun shared, watch kept, all records intact");
     }
