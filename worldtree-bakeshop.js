@@ -1,5 +1,6 @@
 // The bakery seen from the reverse side of its shop front. The window and
 // the runner use the same turquoise, apricot scallops and loaves as its sign.
+import {cutAt,plateAt,slideFor} from './worldtree-visit-beats.js?v=promise407';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
 const cocoa='#614052',caramel='#a35a43',cream='#fff1c3',rose='#dc6e59',fern='#386159';
 
@@ -127,10 +128,10 @@ function flourBag(b){
 function servedCake(c,b,age){
  // Open along the real seam between the berries, then pass Butter
  // the slightly larger one. Both plates remain when the note closes.
- const u=Math.max(0,Math.min(1,(age-.18)/.48)),s=u*u*(3-2*u);
+ const u=Math.max(0,Math.min(1,(age-cutAt)/(plateAt-cutAt-.02))),s=u*u*(3-2*u);
  if(!s)return strawberryCake(b);
  for(const side of [-1,1]){
-  const share=side>0?Math.min(1,Math.max(0,(age-.68)/.54)):0;
+  const share=side>0?Math.min(1,Math.max(0,(age-plateAt)/slideFor)):0;
   c.save();c.translate(side*(4.8+2.7*s),share*3.2);
   b.oval(0,-16,6.7,2.5,cream,cocoa,.82);
   b.box(-5,-26,10,10,1.6,'#edb071',cocoa,1);

@@ -1,7 +1,8 @@
 // A travelling companion has no tile in the simulation. It traces the
 // player's last few *completed* steps. Reversing in a corridor folds the
 // companion into a charm instead of asking either actor to walk through a wall.
-import {blocked} from './worldtree-journey.js?v=shed342';
+import {watchAt} from './worldtree-visit-beats.js?v=promise407';
+import {blocked,exitLocked} from './worldtree-journey.js?v=shed342';
 import {towards} from './worldtree-facing.js?v=turn11';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
 import {pendingHere,quietVisit,trips,friendName,friendAlert} from './worldtree-promises.js?v=promise407';
@@ -106,7 +107,17 @@ function trail(s,map,p,id,actor,danger,visit){
  const look=focus&&idle<1.8?focus:p;
  actor.face=walking?towards(dx,dy,actor.face):towards(look.x-actor.x,look.y-actor.y,actor.face);
  if(!walking&&nodOff)actor.face='down';
- else if(watch&&idle>1.05&&!focus&&!share&&(!visit||visit.what==='watch'&&s.clock-visit.t>1))actor.face=towards(actor.x-p.x,actor.y-p.y);
+ else if(atRest&&!walking&&visit?.what==='watch'&&s.clock-visit.t>=watchAt&&gap(visit.at,p)<1.5){
+  // Turn from the person we thanked to the nearest open door. A locked
+  // passage or a secret wall is never pointed out by a travelling friend.
+  if(actor.guard!==visit){
+   actor.guard=visit;
+   actor.door=map.exits.filter(e=>!e.to.startsWith('secret')&&!exitLocked(s,e))
+    .sort((a,b)=>gap(actor,a)-gap(actor,b))[0];
+  }
+  const door=actor.door;
+  actor.face=door?towards(door.x-actor.x,door.y-actor.y):towards(actor.x-p.x,actor.y-p.y);
+ }else if(atRest&&!walking&&watch&&idle>1.05&&!focus&&!share&&!visit)actor.face=towards(actor.x-p.x,actor.y-p.y);
  const hide=!!(danger||obstacle||distance>3.7||s.hook||s.leap||s.glide||s.motion?.dash||s.finisher||s.worn);
  const room=Math.hypot(actor.x-p.x,(actor.y-p.y)*.72);
  const covered=map.props.some(o=>residents.has(o.kind)&&gap(actor,o)<.99);

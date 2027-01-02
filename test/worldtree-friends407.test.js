@@ -72,11 +72,16 @@ test('a shared serving buys one watch on a real later rest, not another heal',()
  let s=loadCampaign(scene);
  assert.equal(nearby(s)?.kind,'cot');assert.ok(snack(s,'bun'));
  s=loadCampaign(progress(s));assert.equal(s.promises.ifrit.watch,true);
- const before=s.hp;
+ const before=s.hp,{pass}=stage(s);
+ pass(32);
  interact(s);assert.equal(s.hp,maxHealth(s));assert.match(s.message,/우유빵/);
  assert.ok(s.message.includes('+'+(s.hp-before)));
  assert.equal(progress(s).promises.ifrit.watch,undefined);
  assert.equal(s.events.filter(e=>e.what==='watch').length,1);
+ assert.equal(pass(46).visitors.ifrit.face,'right','thank Butter first');
+ const guard=pass(23).visitors.ifrit;
+ assert.equal(guard.door.to,'witch','ignore both closer, locked staircases');
+ assert.equal(guard.face,'down','stand watch over the open entrance');
  s.hp--;interact(s);assert.equal(s.events.filter(e=>e.what==='watch').length,1);
 });
 test('no double on a home visit, no permanent disappearance after an alert',()=>{

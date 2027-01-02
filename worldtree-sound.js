@@ -87,6 +87,31 @@ export function spiritSound(action){
   tone(392,392,.053,.074,'triangle',.026);tone(587,587,.052,.14,'sine',.072);
  }
 }
+// Material cues for the small shared actions at rest. No sting or
+// repeating tune. Keep their transients below a strike or a low-health cue.
+export function visitSound(part,n=0){
+ if(!canPlay())return;
+ switch(part){
+  case 'slice':brush(4100,540,.085,.135);tone(530,170,.024,.09,'triangle',.019);break;
+  case 'plate':tone(1620,1530,.038,.121,'sine');tone(2840,2710,.013,.088,'sine',.012);break;
+  case 'bread':brush(920,375,.085,.085);brush(2300,1250,.022,.06,.03);break;
+  case 'bite':brush(4650,1620,.092,.088);brush(2790,970,.047,.082,.063);break;
+  case 'tear':brush(640,2160,.061,.14);brush(4100,650,.063,.108,.057);break;
+  case 'water':brush(2510,510,.053,.143);tone(296,565,.049,.098,'sine',.031);break;
+  case 'drop':tone(546,1140,.05,.09,'sine');tone(1460,1780,.014,.046,'sine',.023);break;
+  case 'leaf':brush(2080,4600,.044,.104);brush(3180,1120,.03,.105,.046);break;
+  case 'stone':{
+   const f=[259,354,492][n]??259;
+   brush(2610,660,.115-n*.017,.054);tone(f,f*.6,.064-n*.011,.092,'triangle');
+   tone(f*2.8,f*2.57,.018,.067,'sine',.008);break;
+  }
+  case 'bell':tone(1408,1393,.038,.48,'sine');tone(2189,2170,.019,.19,'sine',.01);break;
+  case 'coal':brush(670,190,.108,.145);brush(2400,1300,.051,.046,.038);break;
+  case 'crackle':brush(990,2770,.069,.032);brush(2400,420,.057,.049,.042);break;
+  case 'pin':tone(1960,1580,.023,.055,'sine');brush(3860,1350,.027,.03);break;
+  case 'cloth':brush(1460,670,.059,.143);brush(690,1290,.033,.095,.052);break;
+ }
+}
 export function chainSound(beat){
  if(!canPlay())return;
  // A low wooden tap and a rising fifth. The second note resolves on

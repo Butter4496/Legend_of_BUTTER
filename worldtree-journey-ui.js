@@ -56,7 +56,8 @@ import {prepareHood} from './worldtree-hood.js?v=bounce356';
 import {createArtLibrary,renderer,atlas,regionStamp,icon,illustrateTreasure,prologueArt} from './worldtree-journey-art.js?v=vault360';
 import {screenDensity} from './worldtree-render-density.js?v=quality314';
 import {footfall} from './worldtree-footfall.js?v=lantern406';
-import {musicFrame,paperSound,stepSound,binderySound,prepareSound,unlockSound,attuneSound,swapSound,toolSound,slingSound,combatSound,foeSound,ropeSound,clothSound,glassSound,rootSound,mineSound,stoneSound,patrolSound,phialSound,passSound,thornSound} from './worldtree-sound.js?v=weave339';
+import {visitBeats} from './worldtree-visit-beats.js?v=promise407';
+import {visitSound,musicFrame,paperSound,stepSound,binderySound,prepareSound,unlockSound,attuneSound,swapSound,toolSound,slingSound,combatSound,foeSound,ropeSound,clothSound,glassSound,rootSound,mineSound,stoneSound,patrolSound,phialSound,passSound,thornSound} from './worldtree-sound.js?v=weave339';
 import {bindFieldPress,fieldHitTarget} from './worldtree-field-press.js?v=field387';
 import {secondaryButtons} from './worldtree-secondary-press.js?v=touch388';
 import {contactPause} from './worldtree-finisher.js?v=weave339';
@@ -1477,6 +1478,7 @@ function loop(now){
    }
   }
   if(sound){
+   visitBeats(s,clock,motionSetting.matches,visitSound);
    if(s.latches.size>latches)combatSound('chest');
    if(s.events.some(e=>e.t>clock&&e.type==='land'))combatSound('hit');
    if(cart&&s.cart===cart&&!['loading','buffer'].includes(cart.phase)&&Math.floor((s.clock-cart.start)/.34)>Math.floor((clock-cart.start)/.34))mineSound('rail');

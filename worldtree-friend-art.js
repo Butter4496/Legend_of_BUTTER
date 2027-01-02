@@ -1,5 +1,6 @@
 // Keep the same cel, feet, favourite gesture and blink that each friend
 // uses at home. The traveller rides a little of her own element.
+import {claspAt,stoneInterval,stoneFall,shareAt,passFor} from './worldtree-visit-beats.js?v=promise407';
 import {travellingParty} from './worldtree-friend-scene.js?v=promise407';
 import {keepsake} from './worldtree-promises.js?v=promise407';
 import {tints,souvenir,pebble} from './worldtree-souvenirs.js?v=promise407';
@@ -16,7 +17,7 @@ const anchor={
  ifrit:[[64,28],[53,25],[75,25],[71,22]],
  erpin:[[91,78],[94,78],[34,78],[35,80]]
 };
-const pinDelay=e=>e?.what==='kept'?1.32:0;
+const pinDelay=e=>e?.what==='kept'?claspAt:0;
 function pin(c,s,id,x,y,face,size,v){
  const key=keepsake(s,id);if(!key)return;
  const [u,h]=anchor[id][facingColumn[face]];
@@ -81,7 +82,7 @@ function visitor(c,s,a,art,visit,quiet){
   pin(c,s,id,x,y,face,52,visit);
  }else{
   const moving=unit(a.speed*1.4),t=quiet?0:s.clock;
-  const nap=a.nap||visit?.key==='ember'&&visit.what==='kept'&&age>1.25;
+  const nap=a.nap||visit?.key==='ember'&&visit.what==='kept'&&age>1.25&&moving<.05&&!s.motion&&Math.hypot(s.p.x-visit.at.x,s.p.y-visit.at.y)<1.5;
   const hearing=visit?.what==='share'&&age<1.85;
   const lift=quiet?0:moving*(id==='naia'?3.5+1.7*Math.sin(t*7):id==='gabia'?3.4+Math.abs(Math.sin(t*10))*1.9:4.3+Math.sin(t*11));
   const feet=y-lift,size=46;
@@ -108,7 +109,7 @@ function withdraw(c,s,a,p){
 // movement ends at the same pixel the worn pin takes over, without a pop.
 function handover(c,s,v,ally,quiet){
  if(!ally||ally.solid<.85||s.motion||s.melee||quiet||v.what!=='kept')return;
- const flight=(s.clock-v.t-.76)/.66;
+ const flight=(s.clock-v.t-(claspAt-.56))/.66;
  if(flight<0||flight>=1)return;
  const [u,h]=anchor[v.id][facingColumn[ally.face]],scale=(v.id==='erpin'?52:46)/128;
  const k=flight*flight*(3-2*flight),tx=ally.x*32+16+(u-64)*scale,ty=ally.y*32+27-h*scale;
@@ -122,7 +123,7 @@ function gift(c,s,v,p,ally,quiet){
  const [ink,trim,paper]=tints(v.id);
  if(v.what==='share'){
   if(t>1.61||!ally||ally.solid<.75||s.motion||s.melee)return;
-  const f=quiet?1:out((t-.2)/.77),side=Math.sign(ally.x-p.x);
+  const f=quiet?1:out((t-shareAt)/passFor),side=Math.sign(ally.x-p.x);
   const x=(p.x+(ally.x-p.x)*f)*32+16+side*(8-15*f);
   const y=(p.y+(ally.y-p.y)*f)*32+13-Math.sin(f*Math.PI)*10;
   souvenir(c,key,x,y,.64*unit(t/.14)*unit((1.61-t)/.54),(1-f)*side*.66);
@@ -135,8 +136,14 @@ function gift(c,s,v,p,ally,quiet){
  const f=quiet?1:out((t-.1)/.94);
  if(key==='pebble'){
   for(const [i,col] of ['#ad725b','#e1ac74','#ffdc98'].entries()){
-   const k=quiet?1:out((t-i*.32)/.44);
-   if(k>0)pebble(c,i===1?-1:1,-10-i*5.2-(1-k)*13,(8-1.9*i)*k,3.2*k,col);
+   const age=t-i*stoneInterval,fall=quiet?1:unit(age/stoneFall);
+   if(!fall)continue;
+   // Accelerate into the exact clack, then let the smaller stones settle.
+   const size=out(fall*4),land=age-stoneFall;
+   const tap=quiet?0:Math.sin(Math.PI*unit(land/.082));
+   const hop=quiet?0:Math.sin(Math.PI*unit((land-.054)/.13))*(.6+i*.22);
+   const y=-10-i*5.2-13*(1-fall*fall)+.4*tap-hop;
+   pebble(c,i===1?-1:1,y,(8-1.9*i)*size*(1+.045*tap),3.2*size*(1-.1*tap),col);
   }
  }else if(key==='ripple'||key==='lily'){
   for(let i=0;i<2;i++){

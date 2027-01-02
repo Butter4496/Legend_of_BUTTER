@@ -110,12 +110,37 @@ async function together(browser,device,trip,stops){
   await wait(550);await shot(prop+'-ready');
   await reload();
   assert.match(await loc('#inspect').textContent(),new RegExp(action));
+  // Inspect the actual Web Audio envelopes in this isolated browser. An
+  // unrelated menu tap shares a pitch with the third stone, not its decay.
+  if(trip.key==='pebble')await ctx.page.evaluate(()=>{
+   const proto=AudioParam.prototype,start=proto.setValueAtTime,end=proto.exponentialRampToValueAtTime;
+   const first=new WeakMap();
+   window.stones=[];
+   proto.setValueAtTime=function(value,...rest){
+    first.set(this,value);return start.call(this,value,...rest);
+   };
+   proto.exponentialRampToValueAtTime=function(value,...rest){
+    const f=first.get(this);
+    if([259,354,492].includes(f)&&value===f*.6)window.stones.push(f);
+    return end.call(this,value,...rest);
+   };
+  });
   await press('#inspect','e',810);
   assert.deepEqual((await read()).promises[id].kept,[...stops,trip.key]);
   assert.match(await loc('#speech').textContent(),new RegExp(line.replace(/[.?]/g,'.')));
   await shot(prop+'-use');
   assert.ok(await loc('#speech').isVisible(),prop+' missing speaker');
+  if(trip.key==='pebble'){
+   const sample=()=>ctx.page.evaluate(()=>window.stones);
+   const held=device==='short'?[492]:[259,354];
+   assert.deepEqual(await sample(),held);
+   await press('#journal',null,900);
+   assert.deepEqual(await sample(),held,'the book must pause the next stone');
+   await press('#closeBook');
+  }
   await wait(1120);await shot(prop+'-pin');await visible('#promiseInvite');
+  if(trip.key==='pebble')assert.deepEqual(await ctx.page.evaluate(()=>window.stones),
+   device==='short'?[492]:[259,354,492],'just one sound per visible contact');
   await press('#promiseInvite','g');await shot(prop+'-card');
   assert.ok(await loc('#promiseYes').isHidden());
   assert.match(await loc('#promiseHint').innerText(),new RegExp(trip.pin));
