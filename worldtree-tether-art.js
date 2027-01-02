@@ -1,24 +1,51 @@
 import {unit,out,glint,flick,wash,oval,honey,mint,steel} from './worldtree-effect-ink.js?v=ink368';
-const cord='#743f51',hemp='#efa86e',silk='#fff1b2';
+const cord='#78414b',hemp='#f6b574',silk='#fff1b2';
 const tau=Math.PI*2;
-export function braid(c,x,y,tx,ty,sag=0,sway=0){
+// A loose loop leaves the hand in an arc. The hemp trails below it. At
+// contact the tip is pinned, while the load takes the bend back to the palm.
+// Times are relative to contact, in seconds. These are drawing offsets only.
+export function castProfile(dx,dy,pay,after,side,quiet=false){
+ const d=Math.hypot(dx,dy),u=unit(pay);
+ if(quiet||d<1||after>=.24)return {x:0,y:0,sag:0,sway:0,bias:0,turn:0};
+ const release=4*u*(1-u),t=unit(after/.24);
+ const pull=(1-t)**2,kick=Math.sin(t*tau)*pull;
+ const force=Math.min(1,d/74),vertical=Math.abs(dy)/d;
+ // More crosswise motion on a north/south cast; perspective compresses
+ // the height of a loop thrown straight at the viewer.
+ const arch=force*release;
+ const trail=force*u*u*(after<0?1:pull);
+ const wave=trail*8+arch*4-force*kick*11;
+ return {
+  x:side*vertical*arch*6.4,y:-arch*(9.2-vertical*4.1),
+  sag:wave*(1-vertical*.78),sway:-side*vertical*wave,
+  bias:(.22*arch+.14*trail-.32*force*kick)*unit(d*u/24),
+  turn:release*(dx<0?-.42:.42)*(1-2*u)+side*vertical*release*.68
+ };
+}
+export function braid(c,x,y,tx,ty,sag=0,sway=0,bias=0){
  const dx=tx-x,dy=ty-y,d=Math.hypot(dx,dy);
  if(d<.4)return;
+ const cx=sway+bias*dx,cy=sag+bias*dy;
  c.save();c.beginPath();c.moveTo(x,y);
- c.quadraticCurveTo(x+dx/2+sway,y+dy/2+sag,tx,ty);
- wash(c,null,cord,3.35);wash(c,null,hemp,1.85);
- // Weave follows the tangent of the sagging line. Its endpoints stay fixed
- // to the actual palm and anchor, including the moving winch and loot.
- const n=Math.min(30,Math.floor(d/7));
- if(n>1){
+ c.quadraticCurveTo(x+dx/2+cx,y+dy/2+cy,tx,ty);
+ wash(c,null,cord,3.1);wash(c,null,hemp,1.8);
+ // Measure back from the loop, in fixed lengths of rope. Adding another
+ // twist near the hand no longer respaces all the other twists in one frame.
+ if(d>7){
   c.beginPath();
-  for(let i=1;i<n;i++){
-   const t=i/n,b=2*t*(1-t),u=x+dx*t+b*sway,v=y+dy*t+b*sag;
-   const ax=dx+2*sway*(1-2*t),ay=dy+2*sag*(1-2*t),k=1/Math.max(1,Math.hypot(ax,ay));
-   c.moveTo(u-(ax-ay)*k*.85,v-(ax+ay)*k*.85);
-   c.lineTo(u+(ax-ay)*k*.85,v+(ax+ay)*k*.85);
+  const speed=t=>Math.max(.01,Math.hypot(dx+2*cx*(1-2*t),dy+2*cy*(1-2*t)));
+  let t=1;
+  for(let i=0;i<32;i++){
+   const span=6.8/speed(t);
+   t-=6.8/speed(Math.max(0,t-span*.5));
+   if(t<=0)break;
+   const b=2*t*(1-t),u=x+dx*t+b*cx,v=y+dy*t+b*cy;
+   const ax=dx+2*cx*(1-2*t),ay=dy+2*cy*(1-2*t);
+   const k=.8*unit(t*d/3)/speed(t);
+   c.moveTo(u-(ax-ay)*k,v-(ax+ay)*k);
+   c.lineTo(u+(ax-ay)*k,v+(ax+ay)*k);
   }
-  wash(c,null,'#9b5253',.76);
+  wash(c,null,'#a65b55',.74);
  }
  c.restore();
 }
@@ -50,20 +77,26 @@ export function catchPull(c,x,y,age,quiet,latched=true){
 }
 // Airborne casts end at the ring, not at the centre of its floor tile.
 // Keep the short near-bank loop behind Butter's hair when facing north.
-export function throwLine(c,hero,sx,sy,tx,ty,extension,slack,hit){
+export function throwLine(c,hero,sx,sy,tx,ty,extension,slack,hit,after=.24,quiet=false){
  const hx=(hero.x+.5)*32,feet=(hero.y+.88)*32;
- const x=sx+(tx-sx)*extension,y=sy+(ty-sy)*extension;
+ const side=Math.sign(sx-hx)||1;
+ const arc=castProfile(tx-sx,ty-sy,extension,after,side,quiet);
+ const x=sx+(tx-sx)*extension+arc.x,y=sy+(ty-sy)*extension+arc.y;
  const behind=ty<feet-15&&Math.abs(tx-hx)<22;
  const vx=x-sx,vy=y-sy;
  const closest=unit(((hx-sx)*vx+(feet-26-sy)*vy)/Math.max(1,vx*vx+vy*vy));
- const side=Math.sign(sx-hx)||1;
  c.save();
  if(behind||Math.hypot(hx-sx-closest*vx,feet-26-sy-closest*vy)<19){
   c.beginPath();c.rect(hx-800,feet-600,1600,1200);
   c.moveTo(hx+15.8,feet-26);c.ellipse(hx,feet-26,15.8,14,0,0,tau);c.clip('evenodd');
  }
- braid(c,sx,sy,x,y,slack,behind?side*18*extension:0);
- if(extension>.12)hitch(c,x,y,hit?5.2:4.45,hit);
+ const clear=behind?side*extension*Math.min(17,Math.abs(vy)*.21):0;
+ const scale=unit(Math.hypot(vx,vy)/28);
+ braid(c,sx,sy,x,y,scale*(slack+arc.sag),clear+scale*arc.sway,arc.bias);
+ if(extension>.12){
+  if(arc.turn){c.translate(x,y);c.rotate(arc.turn);hitch(c,0,0,4.45,hit);}
+  else hitch(c,x,y,hit?5.2:4.45,hit);
+ }
  c.restore();
 }
 // Tie a resonant chime to the fixture itself instead of sprinkling points

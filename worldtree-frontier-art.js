@@ -147,7 +147,9 @@ function forkCord(c,s,hero,palm,quiet){
  if(cast||pin.hooked){
   const p=pixel(hero),[sx,sy]=palm??[p.x,p.y-13];
   const reach=cast?cap((s.clock-cast.start)/Math.max(.001,cast.readyAt-cast.start)):1;
-  throwLine(c,hero,sx,sy,x,y,reach,quiet?2:Math.min(11,Math.hypot(x-sx,y-sy)*.067),!cast);
+  const caught=s.events.findLast(e=>e.type==='forkCatch');
+  const after=cast?s.clock-cast.readyAt:caught?s.clock-caught.t:1;
+  throwLine(c,hero,sx,sy,x,y,reach,quiet?2:Math.min(4,Math.hypot(x-sx,y-sy)*.04),!cast,after,quiet);
  }else{
   const post=pixel(pin.post),target=drawnTowardRoot(s);
   if(target){

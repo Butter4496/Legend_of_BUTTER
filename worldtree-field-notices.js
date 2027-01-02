@@ -92,6 +92,10 @@ function crownPulseNote(s){
 export function fieldNotice(text,state=null){
  const spoken=speechLine(text),plain=(spoken?spoken.aside:text).trim();
  if(!plain||inlineHomecoming(state,spoken))return null;
+ // Rolls off the exact cast, not a blanket delay on input or messages. An
+ // unrelated hit, cancellation or completed knot can still speak immediately.
+ if(state?.events?.some(e=>e.type==='throwRope'&&e.resultNotice!=null&&
+    e.resultNotice===state.notice&&state.clock+1e-8<e.t+e.contact))return null;
  // The cleat and the post action are already visible. A second banner
  // would cover the foot of the bridge on small touch windows.
  if(state?.dungeons&&state.tether&&plain==='발판을 붙잡았다. 밧줄 끝이 발밑의 황동 고리에 닿았다.')return null;

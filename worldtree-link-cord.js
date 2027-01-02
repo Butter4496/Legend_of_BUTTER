@@ -64,14 +64,14 @@ export function linedPalm(c,palm,face,age,left,quiet){
 
 // Wind coils back towards the hand. The lining rolls away from it.
 // Both follow the same cast as the ordinary rope until the catch is real.
-export function chaseCord(c,x,y,tx,ty,time,pull,lined,quiet){
+export function chaseCord(c,x,y,tx,ty,time,pull,lined,quiet,bias=0){
  const d=Math.hypot(tx-x,ty-y);if(d<1)return;
  const colors=lined?silk:mint;
  c.save();c.translate(x,y);c.rotate(Math.atan2(ty-y,tx-x));
  const tip=quiet?(lined?1:0):lined?out(time/.17):1-out(pull*.83);
  const lift=quiet?0:Math.min(9,d*.18)*(1-pull);
  const bend=lined?-lift:lift;
- braid(c,0,0,d,0,bend);
+ braid(c,0,0,d,0,bend,0,bias);
  // One coloured return winds around the cord. Its open side is the
  // leading edge, so a pull and a cast also read at reduced frame rates.
  const lead=d*tip,tail=lined?0:d;

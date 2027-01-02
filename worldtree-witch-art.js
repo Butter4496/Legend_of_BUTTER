@@ -1,5 +1,5 @@
 import {lockClick} from './worldtree-device-art.js?v=ink368';
-import {braid,hitch,throwLine,catchPull,chime} from './worldtree-tether-art.js?v=ink368';
+import {braid,hitch,throwLine,catchPull,chime,castProfile} from './worldtree-tether-art.js?v=ink368';
 import {glint as ringLight,unit as clipUnit,out as easePull} from './worldtree-effect-ink.js?v=ink368';
 import {frames,hands,model01} from './worldtree-butter-model.js?v=bounce356';
 import {combatCell} from './worldtree-butter-combat-poses.js?v=bounce356';
@@ -398,7 +398,7 @@ export function movingSpan(c,s,deck,quiet=false){
  plank(c,deck,offset,wet);c.restore();
  for(const end of ['low','high']){
   const [x,y]=pos(ringPoint(s,deck,end,offset)),[px,py]=pos(cleat(deck,end));
-  if(s.tether?.id===deck.id&&s.tether.end===end){
+  if(s.tether?.id===deck.id&&s.tether.end===end&&s.clock-s.tether.t>=RING_TRAVEL){
    oval(c,px,py+2,9,5,'#e8c68d33','#f3d69b');
    stroke(c,[[px-5,py-4],[px,py-7],[px+5,py-4]],'#ffe8a8',1.5);
   }
@@ -422,7 +422,6 @@ export function movingSpan(c,s,deck,quiet=false){
   if(glow)ringLight(c,x-6,y-7,3.7);
   if(s.tether?.id===deck.id&&s.tether.end===end){
    const at=s.clock-s.tether.t;
-   if(at>=RING_TRAVEL)hitch(c,x,y-1,5.7,true);
    catchPull(c,x,y,at-RING_TRAVEL,quiet);
   }
  }
@@ -510,8 +509,8 @@ export function gatherUnder(c,s,p,quiet,design){
  const h=s.hook,miss=!h&&s.events.findLast(e=>e.type==='throwRope'&&e.sweep);
  if(!h&&(!miss||s.clock-miss.t>.28))return;
  const [x,y]=pos(h?.home??miss.at),time=s.clock-(h?.start??miss.t);
- const extend=Math.min(1,time/(h?.castTime??.11));
- const pull=clipUnit((time-.11)/((h?h.end-h.start:.28)-.11));
+ const travel=h?.castTime??.11,extend=clipUnit(time/travel);
+ const pull=clipUnit((time-travel)/((h?h.end-h.start:.28)-travel));
  c.save();
  if(!h){
   // Only a missed sweep needs to show the reach of the cast.
@@ -529,10 +528,11 @@ export function gatherUnder(c,s,p,quiet,design){
   c.globalAlpha=.96;
   for(const line of h.lines){
    const at=hookedPosition(line,s.clock),tip=waist(at,line.drone,s.clock,quiet);
-   const tx=sx+(tip.x-sx)*extend,ty=sy+(tip.y-sy)*extend;
-   const sag=quiet?0:Math.min(10,Math.hypot(tx-sx,ty-sy)*.08);
-   if(line.lined||h.reel?.has(line.id))chaseCord(c,sx,sy,tx,ty,time,pull,line.lined,quiet);
-   else braid(c,sx,sy,tx,ty,sag);
+   const dx=tip.x-sx,dy=tip.y-sy,arc=castProfile(dx,dy,extend,time-travel,Math.sign(dx)||1,quiet);
+   const tx=sx+dx*extend+arc.x,ty=sy+dy*extend+arc.y;
+   const sag=quiet?0:Math.min(4,Math.hypot(tx-sx,ty-sy)*.046)*(1-pull);
+   if(line.lined||h.reel?.has(line.id))chaseCord(c,sx,sy,tx,ty,time,pull,line.lined,quiet,arc.bias);
+   else braid(c,sx,sy,tx,ty,sag+arc.sag,arc.sway,arc.bias);
   }
  }
  c.restore();
@@ -557,7 +557,7 @@ export function lineInHand(c,s,p,quiet=false,design,palm){
    // These locks engage on use, so the line reaches the ring on the
    // contact frame. Only the slack travels down it after the catch.
    c.save();c.globalAlpha*=clipUnit((.23-age)/.075);
-   throwLine(c,p,sx,sy,tx,ty,1,quiet?2:1+10*(1-easePull(age/.19)),true);c.restore();
+   throwLine(c,p,sx,sy,tx,ty,1,quiet?2:1+4*(1-easePull(age/.19)),true,age,quiet);c.restore();
   }
   catchPull(c,tx,ty,age,quiet);
   return;
@@ -577,9 +577,17 @@ export function lineInHand(c,s,p,quiet=false,design,palm){
  const stairCast=!s.tether&&cast?.type==='shelfUnroll',lower=stairCast&&s.scene==='refuge';
  const [targetX,foot]=pos(to),tx=targetX+(lower?8:0);
  const ty=foot+(stairCast?lower?-8:4:pull?0:-1);
- const held=!!(s.tether||pull||stairCast),hit=held&&extension>=.99;
- if(s.tether)slack=quiet?1:1+5*(1-easePull((s.clock-s.tether.t)/.24));
- throwLine(c,p,sx,sy,tx,ty,extension,slack,hit);
+ const contact=s.tether?s.clock-s.tether.t-RING_TRAVEL:pull?s.clock-pull.start-pull.castTime:age-.14;
+ const held=!!(s.tether||pull||stairCast),hit=held&&contact>=-1e-8;
+ if(s.tether)slack=1;
+ if(stairCast&&hit){
+  // The stair unfolds on use. Keep the loop on the actual hinge until
+  // the outgoing flick disappears, without dragging the lit catch back.
+  extension=1;
+  c.save();c.globalAlpha*=clipUnit((.28-age)/.076);
+ }
+ throwLine(c,p,sx,sy,tx,ty,extension,slack,hit,contact,quiet);
+ if(stairCast&&hit)c.restore();
  if(!held&&cast&&!cast.hit)catchPull(c,tx,ty,age-.13,quiet,false);
  if(pull)catchPull(c,tx,ty,s.clock-pull.start-pull.castTime,quiet);
 }

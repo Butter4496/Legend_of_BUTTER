@@ -192,10 +192,15 @@ export function ropeUse(s,notify,press){
  const hit=!!(aimed||lead);
  const offset=lead?landing:aimed&&deckOffset(s,target.deck);
  const to=hit?ringPoint(s,target.deck,target.end,offset):shift(from,...DIRECTIONS[s.face],2.6);
- s.events.push({type:'throwRope',at:from,to:{...to},t:s.clock,hit,sweep:!target,...(hit?{contact:RING_TRAVEL}:{})});
- if(!hit){notify(s,target?'고리가 비껴갔다. 발판이 둑에 닿을 때만 고리에 빛이 돈다.':'올가미에 아무것도 걸리지 않았다.',2);return true;}
- const {deck,end}=target;s.tether={id:deck.id,end,t:s.clock,offset,lead};
- notify(s,same(s.p,cleat(deck,end))?'발판을 붙잡았다. 밧줄 끝이 발밑의 황동 고리에 닿았다.':'발판이 끌려왔다. 둑에 박힌 고리와 밧줄 끝이 같은 빛을 낸다.',3.9);return true;
+ const cast={type:'throwRope',at:from,to:{...to},t:s.clock,hit,sweep:!target};
+ s.events.push(cast);
+ if(!hit)notify(s,target?'고리가 비껴갔다. 발판이 둑에 닿을 때만 고리에 빛이 돈다.':'올가미에 아무것도 걸리지 않았다.',2);
+ else{
+  const {deck,end}=target;s.tether={id:deck.id,end,t:s.clock,offset,lead};
+  notify(s,same(s.p,cleat(deck,end))?'발판을 붙잡았다. 밧줄 끝이 발밑의 황동 고리에 닿았다.':'둑의 고리도 따라 빛난다.',2.2);
+ }
+ if(target){cast.resultNotice=s.notice;cast.contact=RING_TRAVEL;}
+ return true;
 }
 export function checkTether(s,notify){
  if(!s.tether)return;
