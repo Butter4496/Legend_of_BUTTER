@@ -1,5 +1,6 @@
 import {gatherGift} from './worldtree-handoff.js?v=lantern406';
 import {inYard,oreSolid} from './worldtree-ore-lift.js?v=ore405';
+import {trips,friendName,visitAt,keepPromise,packPromises,unpackPromises,rememberSnack} from './worldtree-promises.js?v=promise407';
 import {metSpirit,packSpirit} from './worldtree-spirits.js?v=spirits397';
 import {canInterrupt,canWindBat,canBat,markReturnTap,prepareBat,batAcorn,answerPulse,advanceAcorn,acornBeat,pullPrizes,offerAcorn,slingReturn} from './worldtree-acorn.js?v=sling399';
 import {CHAIN,planChain,chainAim,chainContact,freeHand,stepReady,seedRange,retreatShot,landingWait} from './worldtree-follow-through.js?v=hold396';
@@ -116,7 +117,11 @@ export function activeProp(s,o){
 }
 // Keep the single touch slot. Save the larger serving when only one heart is missing.
 export const quickFood=s=>s.orchard.count&&(!s.purse.bun||maxHealth(s)-s.hp<=1)?'apple':'bun';
-export const snack=(s,food=quickFood(s))=>food==='apple'?eatApple(s,cue):eatBread(s,cue);
+export function snack(s,food=quickFood(s)){
+ const ate=food==='apple'?eatApple(s,cue):eatBread(s,cue);
+ if(ate)rememberSnack(s,food==='apple'?'apple':'bun');
+ return ate;
+}
 export const buySupply=(s,item)=>s.intro>=PROLOGUE.length&&s.clock>=s.recoveryUntil&&purchaseSupply(s,item,cue);
 const defaultSpawn={witch:START.p,hub:{x:2,y:8},bakery:{x:12,y:12},works:{x:12,y:2},entry:{x:12,y:11},cache:{x:4,y:12},gallery:{x:5,y:8},falls:{x:21,y:10},lake:{x:21,y:10},hearth:{x:7,y:14},foot:{x:21,y:9},refuge:{x:12,y:12},ashmarket:{x:3,y:10},stackroom:{x:4,y:11},witchCourt:{x:4,y:10},belfry:{x:12,y:13},reedgate:{x:3,y:10},watchmere:{x:3,y:9},dyeYard:{x:6,y:3},loomhouse:{x:5,y:12},hedgepath:{x:20,y:10},palaceGarden:{x:12,y:13},throneHall:{x:12,y:13},sunPorch:{x:4,y:11},nave:{x:12,y:13},rootCellar:{x:12,y:13},rootLift:{x:4,y:10},emberway:{x:4,y:10},heartwell:{x:12,y:13}};
 
@@ -130,7 +135,7 @@ export function progress(s){
  const crossing=s.veilRush?.home&&!s.veilRush.until;
  const savedFoot=s.leap||(crossing?s.veilRush.home:s.p);
  return {v:1,...(s.expedition?{expedition:{...s.expedition}}:{}),...packCargo(s.cargo),...(s.dungeons?{dungeons:packDungeons(s.dungeons),...(s.relicBoss?.hp?{relicBossHp:s.relicBoss.hp,relicBossState:packRelicBoss(s)}:{})}:{}),scene:s.scene,checkpoint:{...s.checkpoint},p:{...savedFoot},face:s.face,owned:[...s.owned],equipped:s.equipped,previous:s.previous,...(s.quickPair?{quickPair:[...s.quickPair]}:{}),intro:s.intro,lanternOn:s.lanternOn,litLamps:[...s.litLamps],
-  upgrades:[...s.upgrades],...packCharms(s),...packSpirit(s),...packWatch(s),...packGauntlet(s),secrets:packSecrets(s.secrets),patrolDown:[...s.patrolDown],...(s.latches.has('main')&&!s.latches.has('practice')?{bridgeFolded:true}:{}),
+  upgrades:[...s.upgrades],...packCharms(s),...packSpirit(s),...packPromises(s),...packWatch(s),...packGauntlet(s),secrets:packSecrets(s.secrets),patrolDown:[...s.patrolDown],...(s.latches.has('main')&&!s.latches.has('practice')?{bridgeFolded:true}:{}),
   ...(s.scene==='watchmere'&&s.foes.some(e=>e.warden&&e.hp>0)?{wardenHp:s.foes.find(e=>e.warden&&e.hp>0).hp}:{}),
   latches:[...s.latches],heard:[...s.heard],seen:[...s.seen],roads:[...s.roads],revealed,trails:packTrails(s.trails),returned:s.returned,archive:{...s.archive},rig:{...s.rig,open:s.rig.open||pinReleased},water:{...s.water},earth:packGeology(s.earth),drying:{...s.drying},witch:packRigging(s.witch),veil:{...s.veil},seams:s.seams.map(path=>path.map(p=>({...p}))),thread:s.thread?.map(p=>({...p}))??null,worn:s.worn,court:{...s.court},root:{...s.root},relief:{...s.relief},battleHp:s.uros?.hp||null,...(urosState?{urosState}:{}),guardianHp:s.scene==='lake'?s.foes.find(e=>e.id===SLUICE_STONE&&e.hp>0)?.hp??null:null,purse:packProvisions(s.purse),...packOrchard(s.orchard),hp:s.hp,cleared:[...s.cleared],...packSupport(s)};
 }
@@ -272,7 +277,9 @@ export function game(raw,{campaign=false}={}){
  else if(scene==='falls'&&s.p.x<=11)s.checkpoint={x:2,y:6};
  else if(scene==='ashmarket'&&s.p.x>=19)s.checkpoint={x:21,y:6};
  else if(scene==='belfry'&&s.p.y<=6)s.checkpoint={x:12,y:4};
- s.seams=finishedSeams(data.seams,veil.stitches);s.thread=restoreThread(data.thread,s);resetArchive(s);resetCourt(s);prepareWatch(s);rootEntry(s);enterUros(s,data.battleHp,data.urosState);populateField(s);if(scene===data.scene)restoreSupport(s,data.supportSpent);s.seen.add(scene);return s;
+ s.seams=finishedSeams(data.seams,veil.stitches);s.thread=restoreThread(data.thread,s);resetArchive(s);resetCourt(s);prepareWatch(s);rootEntry(s);enterUros(s,data.battleHp,data.urosState);populateField(s);if(scene===data.scene)restoreSupport(s,data.supportSpent);s.seen.add(scene);
+ unpackPromises(s,data.promises);
+ return s;
 }
 export function nextIntro(s,skip=false){
  if(s.intro>=PROLOGUE.length)return;
@@ -2049,8 +2056,11 @@ export function nearby(s){
  if(has(s,'rope')&&!s.motion&&s.scene==='emberway'&&s.root.crossed&&!s.root.retreat&&same(front,RETURN_RING)){
   return {...front,kind:'retreatRing',useTool:'rope',label:'밧줄로 귀환 계단 열기'};
  }
- const list=map.props.filter(o=>o.label&&activeProp(s,o)&&inspectionAvailable(s,o,map,restSite(s,o))&&dist(s.p,o)<=1&&(o.kind!=='grass'||!s.purse.cut.size&&same(front,o)))
+ // A friend may still want the fountain when Butter is at full health.
+ const list=map.props.filter(o=>o.label&&dist(s.p,o)<=1&&activeProp(s,o)&&(inspectionAvailable(s,o,map,restSite(s,o))||visitAt(s,o))&&(o.kind!=='grass'||!s.purse.cut.size&&same(front,o)))
   .map(o=>{
+   const visit=visitAt(s,o);
+   if(visit)return {...o,label:trips[visit].action};
    if(o.kind==='workTicket'&&pouch(s.cargo)&&s.latches.has('main'))return {...o,label:s.rig.freight?'운반 기록 확인':'광석 운반 의뢰 살피기'};
    const chapter=relicReplay(s,map,o);
    if(chapter)return {...o,label:RELIC_DUNGEONS[chapter].title+' 들어가기'};
@@ -2073,8 +2083,18 @@ export function nearby(s){
 }
 export function interact(s){
  if(queueContext(s,nearby))return;
- const object=nearby(s),before=s.hp,result=inspectObject(s,object);
- recordRest(s,object,before);return result;
+ const object=nearby(s),before=s.hp,notice=s.notice,result=inspectObject(s,object);
+ recordRest(s,object,before);
+ // Keep the real rest and its healing. A buffered or rejected press must
+ // not consume a promise, even if it was made right beside the landmark.
+ if(object&&s.notice!==notice){
+  const key=keepPromise(s,object);
+  if(key){
+   const trip=trips[key];
+   cue(s,friendName(trip.id)+'　“'+trip.line+'”',4.6);
+  }
+ }
+ return result;
 }
 function inspectObject(s,obj){
  if(s.intro<PROLOGUE.length){nextIntro(s);return;}
