@@ -96,6 +96,43 @@ async function run(browser,width,height){
   }
  }
  const read=()=>page.evaluate(()=>JSON.parse(window.g369store.getItem('butter.elias-treasures.v1')));
+ // The conversation tab starts before any promise. Walk into the bakery
+ // without restoring, writing or substituting a checkpoint along the way.
+ async function invitation(){
+  const choose=async (selector,ms=100)=>{await press(page.locator(selector));await advance(ms);};
+  await page.goto(attachment);await page.locator('#offlineState[data-ready=true]').waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+  const records=()=>page.evaluate(()=>[1,2,3].map(n=>localStorage.getItem('playtest.G.369.butter.elias-treasures.v1'+(n===1?'':'.slot'+n))));
+  const before=await records();
+  await press(page.locator('[aria-controls=meetG]'));
+  await press(page.locator('[data-start=talk-erpin]'));await ready();await advance(525);
+  assert.equal((await read()).promises,undefined);
+  await choose('#inspect',550);await choose('#promiseInvite');await choose('#promiseLater',700);
+  assert.deepEqual((await read()).promises.erpin,{later:1});
+  await choose('#inspect',650);await choose('#promiseInvite');await snap('postponed');
+  assert.match(await page.locator('#promiseLine').innerText(),/1번/);
+  await choose('#promiseYes',400);assert.equal((await read()).promises.erpin.plan,'cake');
+  const walk=async path=>{
+   for(const d of path){
+    const key=controls[d];
+    if(touch)await touch.press([key],50,advance);
+    else{await page.keyboard.down(key);await advance(50);await page.keyboard.up(key);}
+    await advance(225);
+   }
+  };
+  await walk('dddllllluuu');await advance(1500);
+  assert.equal((await read()).scene,'bakery');
+  await walk('lluuu');assert.deepEqual((await read()).p,{x:10,y:9});
+  await choose('#inspect',1850);await snap('slices');
+  assert.deepEqual((await read()).promises.erpin,{kept:['cake']});
+  await choose('#promiseInvite');await snap('postcard');
+  assert.match(await page.locator('#promiseAuthor').innerText(),/버터의 기억/);
+  assert.deepEqual(await records(),before);
+ }
+ if(process.env.G407_INVITATION==='1'){
+  await invitation();assert.deepEqual(errors,[]);await page.close();
+  console.log(width+' × '+height,'first meeting, delay, promise, continuous walk, cake and postcard OK');return;
+ }
  const list=Object.entries(starts),tested=new Set();
  for(const [id,steps] of list){
   await page.goto(attachment);await page.locator('#offlineState[data-ready=true]').waitFor();
