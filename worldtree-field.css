@@ -159,12 +159,12 @@
  .touch .thumb button canvas {width:24px;height:24px;image-rendering:auto}
  .touch #thumbWeaponIcon {width:42px;height:42px;margin-top:-3px}
  .touch #thumbDashIcon {width:31px;height:31px}
- .touch .thumb #thumbDodgeIcon {width:27px;height:27px;margin-top:-2px}
+ .touch .thumb #thumbDodgeIcon {width:24px;height:24px;margin:-1px 0 -2px}
  .touch .thumb #thumbToolIcon {width:26px;height:26px}
  .touch .thumb button span {font:12.5px/1 pop,sans-serif}
  .touch .thumb #thumbAttack span,.touch #thumbAttackHint {font:15px/1 pop,sans-serif}
  .touch .thumb #thumbDash span,.touch #thumbStoneCount {font:14px/1 pop,sans-serif}
- .touch .thumb small {margin:0}
+ .touch .thumb small,.touch #thumbStoneCount {margin:0}
  .thumb button:has(small:not(:empty)) span,.thumb small:empty {display:none}
  .touch #thumbDashHint {font:12px/1 pop,sans-serif;white-space:nowrap}
  .touch .thumb #thumbAttack[data-counter=ready] {--ink:#ad521e;background:linear-gradient(#fff6a7,#ffb037)}
@@ -650,7 +650,7 @@ main :is(#ranged,#thumbRanged)[data-cut=hold] {
    In the field the short instruction tags the rim. Practice has its
    own headline above the action, out from under a holding thumb. */
 main .slingReply {display:none}
-main .touch #thumbSlingIcon {width:28px;height:28px;margin-top:-2px}
+main .touch #thumbSlingIcon {width:24px;height:24px;margin-top:-1px}
 main .hud #slingIcon {margin-right:9px}
 main :is(#ranged,#thumbRanged):is([data-cut=open],[data-cut=hold]) .slingReply {
  position:absolute;right:-4px;top:-10px;display:block;padding:2px 3px;

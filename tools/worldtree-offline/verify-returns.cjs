@@ -94,6 +94,26 @@ async function run(browser,width,height){
    await page.keyboard.up('f');
   }
  }
+ // Check the two small controls on a real shot, while the recovery ring
+ // still runs through the bottom half of the button. Allow one pixel of
+ // glyph padding when checking the lower corners against the inner edge.
+ async function checkRecovery(){
+  const info=await page.evaluate(()=>{
+   const range=document.getElementById('thumbRanged');
+   const safe=sel=>{
+    const label=document.querySelector(sel),key=label.parentElement;
+    const box=key.getBoundingClientRect(),text=label.getBoundingClientRect();
+    const ring=getComputedStyle(key,'::after');
+    const band=parseFloat(ring.getPropertyValue('--wait-band'))||4;
+    const radius=box.width/2-parseFloat(getComputedStyle(key).borderLeftWidth)-parseFloat(ring.left)-band;
+    const edge=Math.hypot(text.width/2-1,text.bottom-1-box.y-box.height/2);
+    return text.width>0&&edge<radius;
+   };
+   return [Number(range.style.getPropertyValue('--wait'))>0,document.getElementById('thumbStoneCount').innerText,
+    safe('#thumbStoneCount'),safe('#thumbDodge span')];
+  });
+  assert.deepEqual(info,[true,'23',true,true],width+'px recovery arc over the count or dodge');
+ }
  const read=()=>page.evaluate(()=>JSON.parse(window.g369store.getItem('butter.elias-treasures.v1')));
  const choose=async (selector,ms=100)=>{await press(page.locator(selector));await advance(ms);};
  const records=()=>page.evaluate(()=>[1,2,3].map(n=>localStorage.getItem('playtest.G.369.butter.elias-treasures.v1'+(n===1?'':'.slot'+n))));
@@ -215,6 +235,7 @@ async function run(browser,width,height){
   if(id==='lure407')await page.locator('#fieldNotice[data-fit=true]').waitFor();
   for(const t of steps.split(' ')){
    if(t.startsWith('!')){
+    if(t==='!heard'&&mobile)await checkRecovery();
     if(t==='!left')assert.equal((await read()).dungeons.westBeam,true);
     if(t==='!pulse')assert.deepEqual((await read()).secrets.found,[]);
     await snap(id+'-'+t.slice(1));
