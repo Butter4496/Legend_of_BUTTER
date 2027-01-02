@@ -124,13 +124,23 @@ async function chainControls(page){
 // Start with a finger over each visible control. Locator.tap() waits for
 // fresh layout stability after every cue, sometimes past the playable
 // frame on a busy renderer. Keep the real touch path and contact deadlines.
-async function rallyControls(page){
- const [dash,attack]=await page.evaluate(()=>['thumbDash','thumbAttack'].map(id=>{
+function touchTargets(page,ids){
+ return page.evaluate(keys=>keys.map(id=>{
   const b=document.getElementById(id),r=b.getBoundingClientRect();
   const x=r.left+r.width/2,y=r.top+r.height/2;
   if(b.disabled||!b.contains(document.elementFromPoint(x,y)))throw Error('Unavailable '+id);
   return [x,y];
- }));
+ }),ids);
+}
+async function silkControls(page,drive=false){
+ const steps=['thumbUse','previousGear','thumbUse'];
+ if(drive)steps.push('thumbDash');
+ steps.push('thumbAttack');
+ const targets=await touchTargets(page,steps);
+ for(const point of targets)await page.touchscreen.tap(...point);
+}
+async function rallyControls(page){
+ const [dash,attack]=await touchTargets(page,['thumbDash','thumbAttack']);
  await page.touchscreen.tap(...dash);
  const swing=()=>page.touchscreen.tap(...attack);
  await swing();
@@ -297,12 +307,12 @@ async function scenes(page,location,offline){
   }
   if(id==='combo'){
    await page.locator('#linkDrill[data-link=silk]').waitFor();
-   for(const step of ['#thumbUse','#previousGear','#thumbUse','#thumbAttack'])await page.locator(step).tap();
+   await silkControls(page);
    await page.locator('#linkDrill[data-won=true]').waitFor({timeout:4500});
    assert.equal(await page.locator('#linkName').textContent(),'그늘 매듭 성공');
    await page.locator('#linkRetry').tap();await play(page);
    await page.locator('#linkDrill[data-link=silk][data-started=false]').waitFor();
-   for(const step of ['#thumbUse','#previousGear','#thumbUse','#thumbDash','#thumbAttack'])await page.locator(step).tap();
+   await silkControls(page,true);
    await page.locator('#linkDrill[data-combined=true][data-won=true]').waitFor({timeout:4500});
    assert.deepEqual(await page.locator('#linkSteps kbd').allTextContents(),['수의','교체','밧줄','돌진','공격']);
    assert.deepEqual(await stored(page),campaign);
