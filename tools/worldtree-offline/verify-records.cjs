@@ -6,7 +6,7 @@ const {pathToFileURL}=require('node:url');
 const {chromium,webkit}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const {createServer}=require('./serve.cjs');
 const folder=process.argv[2],shots=process.env.G390_SHOTS;
-const fileName=process.argv.includes('--compact')?'Butter-G-406-Play.html':'Butter-G-406-Mobile.html';
+const fileName=process.argv.includes('--compact')?'Butter-G-407-Play.html':'Butter-G-407-Mobile.html';
 // The unzipped desktop file can use the native export with original textures.
 const attachment=process.env.G406_DESKTOP?path.resolve(process.env.G406_DESKTOP):path.resolve(folder,fileName);
 const base='playtest.G.369.butter.elias-treasures.v1';

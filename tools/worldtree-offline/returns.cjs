@@ -14,7 +14,17 @@ module.exports=first=>{
    cleared:['relic-'+id+'-inner-guard-0','relic-'+id+'-inner-guard-1']
   };
  }
+ // Start in front of a real prop with one invitation still unanswered.
+ // No letter, pin or completion state is earned just by launching the room.
+ function visit(scene,x,y,spirit,cleared){
+  return {...at(3,scene,x,y,'up'),spirit,water:{spring:true,rubble:true},earth:{met:true},
+   dungeons:{cleared:['bow','sword']},cleared,patrolDown:cleared};
+ }
  return {
+  ripple407:visit('millRace',6,9,'naia',['mill-drop','bank-bear','white-fork']),
+  pebble407:visit('basaltRun',10,3,'gabia',['cave-pebble','cave-skewer','cave-bead']),
+  ember407:{...visit('refuge',8,7,'ifrit',[]),seen:['bakery'],promises:{ifrit:{kept:['toast']}}},
+  lure407:{...at(2,'falls',5,7,'down'),dungeons:{cleared:['bow']},purse:{stones:24}},
   rails405:chamber('bow','east',6,10,['west','practice','passage']),
   bell405:chamber('rope','practice',8,10,['west']),
   veil405:chamber('shroud','hall',10,9,['west','practice']),

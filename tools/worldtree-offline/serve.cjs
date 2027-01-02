@@ -11,7 +11,7 @@ function createServer(folder,...older){
   const gzip=/^text|svg|json/.test(type)?zlib.gzipSync(data,{level:6}):null;
   files.set(key,{data,gzip,type});
  }
- const release=406,portable='Butter-G-'+release+'-Mobile.html';
+ const release=407,portable='Butter-G-'+release+'-Mobile.html';
  for(const name of ['worldtree.html','butter-worker.js','butter.webmanifest',portable])add(name);
  // Open a new version's practice link even if a previous offline installation
  // still controls /worldtree.html. Both URLs use the same local save origin.

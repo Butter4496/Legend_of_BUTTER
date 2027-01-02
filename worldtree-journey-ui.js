@@ -94,7 +94,7 @@ try{raw=JSON.parse(localStorage.getItem(SAVE));sound=localStorage.getItem('world
 const restartPractice=$('restartPractice'),practiceSeed=restartPractice&&JSON.stringify(raw);
 // These launcher portraits start an isolated outing in a real town. Keep
 // scored drills and battle rehearsals free of invitations.
-const practiceCast=()=>!!trial||!!restartPractice&&!/^talk-(erpin|naia|gabia|ifrit)$/.test(restartPractice.dataset.launch);
+const practiceCast=()=>!!trial||!!restartPractice&&!/^(talk-(erpin|naia|gabia|ifrit)|ripple407|pebble407|ember407)$/.test(restartPractice.dataset.launch);
 let campaign=loadCampaign(raw);
 function trialRun(chapter){
  const link=linkTrial(chapter);if(link)return linkRun(link);
@@ -797,6 +797,12 @@ function refresh(frame=1/60){
  const touchLabel=knotAction?'밧줄 '+knotAction:isLamp?toolDescription+' · 탭해서 '+(s.lanternOn?'끄기':'켜기'):dropYarn?toolDescription:toolDescription?toolDescription+' 사용':'보물 사용';
  describeControl(touchTool,(lined?'수의 자락을 맨 밧줄 사용':touchLabel)+(canChoose?' · 길게 누르거나 위로 밀어 보물 선택':''));
  let text=s.clock<s.messageUntil?s.message:'';
+ // Keep the firing lane clear as soon as the first drag begins. In a
+ // short landscape the old two-line instruction didn't fit between thumbs.
+ if(demo==='lure407'&&!trial&&!text&&!s.notice&&s.clock<6&&s.scene==='falls'&&s.p.x===5&&s.p.y===7&&
+    !s.motion&&!s.aimFace&&s.shotAt<0){
+  text=document.body.dataset.inputDevice==='gamepad'?'오른쪽 스틱을 아래로':coarseInput.matches?'버터를 아래로 쓸기':'F로 조준하고 놓기';
+ }
  if(/^(돌진 준비 중|피격에서 회복 중|지팡이 내려찍기 준비|내려찍기 회수 중|돌진 중|돌판이 움직이는 중|다음 길로 이동 중)$/.test(text)){
   text=dash.kind==='waiting'||dash.kind==='active'?dash.label:dash.kind==='queued'?'돌진 예약':'';
  }

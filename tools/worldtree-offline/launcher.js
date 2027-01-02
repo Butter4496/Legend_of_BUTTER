@@ -78,7 +78,7 @@ function gameStore(id){
  const state=new Map(),story=id==='story';
  const slot=records.key(),storageKey=key=>key===save?slot:prefix+key;
  let prior=null;
- if(!story)state.set(save,JSON.stringify(scenes[id]));
+ if(!story)state.set(save,JSON.stringify(window.startButter.rehearsals[id]));
  else{
   try{prior=localStorage.getItem(slot);}catch{}
   state.set(save,prior);
@@ -151,7 +151,7 @@ for(const button of menu.querySelectorAll('[data-start]'))button.onclick=async()
 };
 // Only offer the same in-memory rehearsals that appear in the menu.
 const args=new URLSearchParams(location.search),scene=args.get('scene');
-const shortcut=[...menu.querySelectorAll('[data-start]')].find(b=>b.dataset.start===scene&&Object.hasOwn(scenes,scene));
+const shortcut=[...menu.querySelectorAll('[data-start]')].find(b=>b.dataset.start===scene&&sceneNames.includes(scene));
 if(shortcut){
  // Carry only the optional practice stages past the URL cleanup. A
  // pasted trial must never override another demo or the story slot.

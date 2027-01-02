@@ -6,12 +6,13 @@ const {pathToFileURL}=require('node:url');
 const {webkit}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const folder=process.argv[2],key='butter.elias-treasures.v1';
 const rooms={
+ ripple407:'millRace',pebble407:'basaltRun',ember407:'refuge',lure407:'falls',
  rails405:'relic-bow-east',bell405:'relic-rope-practice',veil405:'relic-shroud-hall',
  mirror405:'relic-crown-hall',breeze405:'southwall',bump405:'southwall',
  loft405:'rootLift',ore405:'works'
 };
 async function run(browser,edition,width,height){
- const file=pathToFileURL(path.resolve(folder,'Butter-G-406-'+edition+'.html')).href;
+ const file=pathToFileURL(path.resolve(folder,'Butter-G-407-'+edition+'.html')).href;
  const page=await browser.newPage({viewport:{width,height},isMobile:true,hasTouch:true});
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
@@ -22,7 +23,7 @@ async function run(browser,edition,width,height){
  const title=async()=>{
   await page.goto(file);
   await page.locator('#offlineState[data-ready=true]').waitFor();
-  assert.match(await page.title(),/G V406$/);
+  assert.match(await page.title(),/G V407$/);
  };
  const play=async id=>{
   await page.locator('[data-start='+id+']').tap();
@@ -41,7 +42,12 @@ async function run(browser,edition,width,height){
   for(const [id,scene] of Object.entries(rooms)){
    await title();await page.locator('[aria-controls=freshG]').tap();await play(id);
    assert.equal((await active()).scene,scene,id);
-   if(id==='bell405'){
+   if(id==='ripple407'||id==='pebble407'||id==='ember407'){
+    const friend={ripple407:'naia',pebble407:'gabia',ember407:'ifrit'}[id];
+    await page.locator('#promiseInvite').tap();await page.locator('#promiseYes').tap();
+    await page.locator('#inspect').tap();
+    await page.waitForFunction(([key,friend,trip])=>JSON.parse(window.g369store.getItem(key)).promises?.[friend]?.kept?.includes(trip),[key,friend,id.slice(0,-3)]);
+   }else if(id==='bell405'){
     await page.locator('#thumbUse').tap();
     await page.waitForFunction(k=>JSON.parse(window.g369store.getItem(k)).dungeons.seals.includes('rope-practice'),key);
    }else if(id==='ore405'){
@@ -53,7 +59,7 @@ async function run(browser,edition,width,height){
   await title();await play('story');
   assert.deepEqual(await active(),before);
   assert.deepEqual(errors,[]);
-  console.log('WebKit',browser.version(),edition,width,height,'local file, story, 8 scenes, bell, sling and resume OK');
+  console.log('WebKit',browser.version(),edition,width,height,'local file, story,',Object.keys(rooms).length,'scenes, three visits, bell, sling and resume OK');
  }finally{await page.close();}
 }
 (async()=>{

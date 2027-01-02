@@ -12,7 +12,7 @@ const hash=data=>crypto.createHash('sha256').update(data).digest();
 const tag=data=>hash(data).toString('hex').slice(0,16);
 const inline=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const encoded=(type,data)=>'data:'+type+';base64,'+data.toString('base64');
-const release='406',mobileFile='Butter-G-'+release+'-Mobile.html';
+const release='407',mobileFile='Butter-G-'+release+'-Mobile.html';
 
 async function bundle(device){
  // Only the installed WebView supplies a control layout. Its HTML export
@@ -121,7 +121,12 @@ async function build(args,device){
  function resource(data,ext){
   const name='g/'+tag(data)+ext;files.set(name,data);return './'+name;
  }
- const engine=await bundle(device),code=resource(engine,'.js');
+ // The menu needs only the names of the isolated starts. Keep the full
+ // records in the engine's existing compressed stream, so all editions
+ // can keep the same sheets, sample counts and image quality.
+ const starts={...rehearsals,bud,first,ifrit,...activities,...meetingsByName};
+ const data=Buffer.from('\nwindow.startButter.rehearsals='+inline(starts)+';\n');
+ const engine=Buffer.concat([await bundle(device),data]),code=resource(engine,'.js');
  for(const key of gArtPaths()){
   const data=read('assets/'+key),url=resource(data,path.extname(key));
   urls[key]=url;images[url]={name:key,data};
@@ -149,11 +154,11 @@ async function build(args,device){
   .replace(/\.\/g\/([a-z0-9]+\.webp)/g,(_,name)=>{
   const data=medals[name]??fs.readFileSync(path.join(__dirname,'icons',name)),url=resource(data,'.webp');
   images[url]={name,data};return url;
- }).replace('SPIRIT_FACES',['naia','gabia','ifrit'].map(id=>{
+ }).replace('SPIRIT_FACES','HEAD_naiaHEAD_gabiaHEAD_ifrit').replace(/HEAD_(naia|ifrit|gabia)/g,(_,id)=>{
   const i=visits.findIndex(v=>v[0]===id);
   if(i<0)throw Error('Missing portrait '+id);
   return '<i class="guest" style="background-position:'+(i*100/(visits.length-1)).toFixed(4)+'% center"></i>';
- }).join('')).replace('MEETING_BUTTONS',controls(disposition)).replace('MEETING_FACES',strip).replace('MEETING_SIZE',visits.length*100+'%');
+ }).replace('MEETING_BUTTONS',controls(disposition)).replace('MEETING_FACES',strip).replace('MEETING_SIZE',visits.length*100+'%');
  const body=book.slice(book.indexOf('<body'),book.lastIndexOf('</dialog>')+9)
   .replace(/<p><a href="worldtree-six-roots\.html">.*?<\/a><\/p>/,'');
  const head=book.slice(0,book.indexOf('<link rel="icon"')).replace(/<title>.*?<\/title>/,'<title>버터와 여섯 보물 · G V'+release+'</title>');
@@ -162,7 +167,7 @@ async function build(args,device){
   contents:"export {RALLY_KEY,readCard,portableCard,countClean} from './worldtree-rally-card.js';",resolveDir:root
  },bundle:true,write:false,format:'iife',globalName:'rallyInfo',target:'es2022',minify:true});
  const header=(links,js,resolve)=>head+links+'<style>'+css+'</style></head>\n'+body+'\n'+menu+
-  '<script>\n(()=>{\n'+template('viewport.js')+'\n'+js+'\nconst scenes='+inline({...rehearsals,bud,first,ifrit,...activities,...meetingsByName})+',locations='+inline(locations)+',images='+inline(urls)+';\n'+
+  '<script>\n(()=>{\n'+template('viewport.js')+'\n'+js+'\nconst sceneNames='+inline(Object.keys(starts))+',locations='+inline(locations)+',images='+inline(urls)+';\n'+
   'function artURL(key){const url=images[key.split("?")[0].replace("./assets/","")];return asset(url);}\n'+
   resolve+'\n'+card.outputFiles[0].text+'\n'+template('records.js')+'\n'+template('launcher.js')+'\n})();\n</script></body></html>\n';
  const resolve='function asset(url){return new URL(url,document.baseURI).href;}\n'+

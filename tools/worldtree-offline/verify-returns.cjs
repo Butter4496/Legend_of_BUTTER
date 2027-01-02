@@ -1,12 +1,15 @@
-// Test the eight short starts with real controls and only the self-contained
+// Test the short starts with real controls and only the self-contained
 // HTML response. The page cannot fetch art or write a campaign in rehearsal.
 // Usage: node tools/worldtree-offline/verify-returns.cjs OUTPUT [--full]
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const folder=process.argv[2],shots=process.env.G405_SHOTS;
 const attachment='http://127.0.0.1:8975/worldtree.html';
-const data=fs.readFileSync(path.resolve(folder,process.argv.includes('--full')?'Butter-G-406-Mobile.html':'Butter-G-406-Play.html'));
+const data=fs.readFileSync(path.resolve(folder,process.argv.includes('--full')?'Butter-G-407-Mobile.html':'Butter-G-407-Play.html'));
+const visit='950 invite !letter 110 yes 440 inspect 940';
 const starts={
+ ripple407:visit,pebble407:visit,ember407:visit,
+ lure407:'160 lure 350 !heard 500 r:850 165',
  rails405:'150 r:200 100 v:50 350 !over d:50 100 r:650 100 u:50 100 v:50 300 550',
  bell405:'250 x:50 230 !rise 530 r:650 100 1300',
  veil405:'250 x:50 300 r:50 180 r:50 180 r:50 180 !under r:50 180 r:50 180 r:50 180 r:50 180 r:50 180',
@@ -17,6 +20,10 @@ const starts={
  loft405:'200 u:50 250 x:50 100 swap 180 x:50 180 !pull 50 z:2410 120'
 };
 const verified={
+ ripple407:s=>s.promises?.naia?.kept.join()==='ripple',
+ pebble407:s=>s.promises?.gabia?.kept.join()==='pebble',
+ ember407:s=>s.promises?.ifrit?.kept.join()==='toast,ember',
+ lure407:s=>s.purse.stones===23&&s.p.x===11&&s.p.y===7,
  rails405:s=>s.dungeons.seals.includes('bow-east')&&s.dungeons.seals.includes('bow-relay'),
  bell405:s=>s.scene==='relic-rope-hall'&&s.p.x===8&&s.p.y===5&&s.dungeons.seals.includes('rope-practice'),
  veil405:s=>s.worn&&s.p.x===18&&s.dungeons.seals.includes('shroud-passage'),
@@ -60,6 +67,24 @@ async function run(browser,width,height){
    await page.keyboard.press('Shift');await advance(75);await page.keyboard.down('z');await advance(100);await page.keyboard.up('z');
   }
  }
+ async function lure(){
+  if(mobile){
+   // Drag from the actor, not the quick-shot button. The camera centres
+   // the body a little below the middle of a shallow landscape screen.
+   const x=Math.round(width*.49),y=Math.round(height*(height<300?.56:width>height?.52:.47));
+   const send=(type,dy)=>cdp.send('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints:[{x,y:y+dy,id:9}]});
+   await send('Start',0);await advance(65);await send('Move',61);await advance(330);
+   await snap('lure407-aim');
+   assert.equal(await page.locator('#thumbRanged').getAttribute('data-state'),'aim');
+   assert.ok(await page.locator('#fieldNotice').isHidden());
+   await send('End',61);
+  }else{
+   await page.keyboard.down('f');await advance(395);await snap('lure407-aim');
+   assert.equal(await page.locator('#ranged').getAttribute('data-state'),'aim');
+   assert.ok(await page.locator('#fieldNotice').isHidden());
+   await page.keyboard.up('f');
+  }
+ }
  const read=()=>page.evaluate(()=>JSON.parse(window.g369store.getItem('butter.elias-treasures.v1')));
  const list=Object.entries(starts);
  for(const [id,steps] of list){
@@ -77,12 +102,17 @@ async function run(browser,width,height){
   }
   await press(page.locator('[data-start='+id+']'));await ready();await page.clock.fastForward(100);
   await snap(id+'-start');
+  if(id==='lure407')await page.locator('#fieldNotice[data-fit=true]').waitFor();
   for(const t of steps.split(' ')){
    if(t.startsWith('!')){
     if(t==='!left')assert.equal((await read()).dungeons.westBeam,true);
     if(t==='!pulse')assert.deepEqual((await read()).secrets.found,[]);
     await snap(id+'-'+t.slice(1));
    }
+   else if(t==='invite')await press(page.locator('#promiseInvite'));
+   else if(t==='yes')await press(page.locator('#promiseYes'));
+   else if(t==='inspect')await press(page.locator('#inspect'));
+   else if(t==='lure')await lure();
    else if(t==='swap')await press(page.locator('#previousGear'));
    else if(t==='reply')await reply();
    else if(t.includes(':')){

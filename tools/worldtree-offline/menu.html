@@ -92,6 +92,9 @@
 #menuG .medal[data-icon=watch] {background-image:url(./g/watch.webp)}
 #menuG #meetG small {font-size:clamp(10px,2.9vw,13px);white-space:nowrap}
 #menuG .guest {background-image:url(MEETING_FACES);background-size:MEETING_SIZE 100%}
+#menuG #freshG [data-start=ripple407] .guest {background-color:#c8eced}
+#menuG #freshG [data-start=pebble407] .guest {background-color:#e4efc5}
+#menuG #freshG [data-start=ember407] .guest {background-color:#ffd6bb}
 #menuG #meetG button:nth-child(3n+2) .guest{background-color:#d9efe6}
 #menuG #meetG button:nth-child(3n+3) .guest{background-color:#f8dad2}
 #menuG .device {
@@ -270,6 +273,13 @@ COVER_RULES
    <button data-group aria-controls="meetG" aria-pressed="false"><i class="medal" aria-hidden="true" data-icon="belita"></i>인물 대화</button>
   </div>
    <div class="chapters" id="freshG" hidden>
+    <button data-start="ripple407">HEAD_naia<span><strong>물소리</strong><small>나이아 쪽지</small></span></button>
+    <button data-start="pebble407">HEAD_gabia<span><strong>돌탑 쌓기</strong><small>가비아 쪽지</small></span></button>
+    <button data-start="ember407">HEAD_ifrit<span><strong>잠든 불씨</strong><small>이프리트</small></span></button>
+    <button data-start="lure407"><svg class="medal" aria-hidden="true" viewBox="0 0 36 36" stroke="#5f4149" stroke-linejoin="round" stroke-linecap="round">
+     <path d="M11 28Q11 23 19 21Q28 21 29 27Q20 31 11 28Z" fill="#977b83" stroke-width="1.6"/><path d="M14 25L20 22L25 24L19 25Z" fill="#e1bac0" stroke="none"/>
+     <path d="M13 10Q14 15 19 15M9 9Q9 19 19 19M23 7Q28 10 28 16" fill="none" stroke="#467975" stroke-width="2.5"/>
+    </svg><span><strong>새총 유인</strong><small>아래로 조준</small></span></button>
     <button data-start="rails405"><span class="medal" data-icon="pass"></span><span><strong>레일 건너기</strong><small>시계실</small></span></button>
     <button data-start="bell405"><span class="medal" data-icon="rope"></span><span><strong>종탑 발판</strong><small>매달린 왕궁</small></span></button>
     <button data-start="veil405"><span class="medal" data-icon="shady"></span><span><strong>눈길 회랑</strong><small>안개 종묘</small></span></button>
