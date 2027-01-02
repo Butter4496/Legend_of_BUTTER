@@ -133,7 +133,7 @@ async function run(browser,location,device,portable){
 }
 // Independent profiles. Only the self-contained HTML is available to the
 // offline PC. Use transfer-file for browsers that permit file navigation.
-async function transfer(browser,url,fileProtocol){
+async function transfer(browser,url,fileProtocol,visit=false){
  const web=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,acceptDownloads:true});
  const pc=await browser.newPage({viewport:{width:1024,height:672},acceptDownloads:true});
  const errors=[];
@@ -161,12 +161,33 @@ async function transfer(browser,url,fileProtocol){
   const score={best:[3,1,-1],trail:'111101111',selected:1};
   const put=(p,c)=>p.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[cardKey,c]);
   const card=p=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),cardKey);
-  await web.goto(url);await web.evaluate(([k,v])=>localStorage.setItem(k,v),[base,old]);
+  const field=p=>p.locator('main[aria-busy=false]').waitFor({state:'attached'});
+  let first=old;
+  if(visit){
+   // Only the initial placement is a fixture. Everything after it is an
+   // actual choice, file export, step or interaction in the two browsers.
+   const from=process.env.G390_ROUTE?new Map(require(process.env.G390_ROUTE)).get('hub'):{v:1,scene:'hub',owned:['staff']};
+   first=JSON.stringify(progress(loadCampaign({...from,p:{x:13,y:5},face:'up'})));
+  }
+  await web.goto(url);await web.evaluate(([k,v])=>localStorage.setItem(k,v),[base,first]);
   await put(web,score);
-  await web.reload();await tap(web,'#showRecords');
+  await web.reload();
+  if(visit){
+   for(const answer of ['#promiseLater','#promiseYes']){
+    await tap(web,'[data-start=story]');await field(web);await tap(web,'#inspect');
+    await tap(web,'#promiseInvite');
+    if(answer==='#promiseYes')assert.match(await web.locator('#promiseLine').innerText(),/1번/);
+    await tap(web,answer);
+    await tap(web,'#journal');await tap(web,'#toTitle');
+    await web.locator('#menuG[data-records-ready]').waitFor();
+   }
+   first=await web.evaluate(k=>localStorage.getItem(k),base);
+   assert.deepEqual(JSON.parse(first).promises,{erpin:{later:1,plan:'cake'}});
+  }
+  await tap(web,'#showRecords');
   const outbound=await backup(web,'#recordOut');
-  assert.deepEqual(JSON.parse(outbound.buffer),{...JSON.parse(old),rally:score});
-  assert.equal(await web.evaluate(k=>localStorage.getItem(k),base),old);
+  assert.deepEqual(JSON.parse(outbound.buffer),{...JSON.parse(first),rally:score});
+  assert.equal(await web.evaluate(k=>localStorage.getItem(k),base),first);
   const portable=attachment,entry='http://portable.local/Butter.html';
   if(fileProtocol)await pc.route(/^https?:/,r=>{errors.push(r.request().url());return r.abort();});
   else{
@@ -175,8 +196,36 @@ async function transfer(browser,url,fileProtocol){
   }
   await pc.goto(fileProtocol?pathToFileURL(portable).href:entry);
   await tap(pc,'#showRecords');await load(pc,outbound);
-  assert.deepEqual(await state(pc),JSON.parse(old));
+  assert.deepEqual(await state(pc),JSON.parse(first));
   assert.deepEqual(await card(pc),score);
+  if(visit){
+   const keys={l:'ArrowLeft',d:'ArrowDown',u:'ArrowUp'};
+   for(const dir of 'dddllllluuulluuu'){
+    const {p}=await state(pc);
+    await pc.keyboard.press(keys[dir]);
+    await pc.waitForFunction(p=>{
+     const now=JSON.parse(window.g369store.getItem('butter.elias-treasures.v1')).p;
+     return p.x!==now.x||p.y!==now.y;
+    },p);
+    if(p.x===8&&p.y===6&&dir==='u')await pc.locator('#promiseInvite').waitFor();
+   }
+   assert.equal((await state(pc)).scene,'bakery');
+   assert.deepEqual((await state(pc)).p,{x:10,y:9});
+   await pc.keyboard.press('e');
+   await pc.locator('#speech[data-visit]').waitFor();
+   await tap(pc,'#journal');const closed=await backup(pc,'#exportPlaying');
+   assert.deepEqual(JSON.parse(closed.buffer).promises,{erpin:{kept:['cake']}});
+   await tap(web,'[data-record="2"]');await load(web,closed);
+   assert.deepEqual((await state(web)).promises,{erpin:{kept:['cake']}});
+   assert.equal(await web.evaluate(k=>localStorage.getItem(k),base),first);
+   await tap(web,'#journal');await tap(web,'[aria-controls=cast]');await tap(web,'button[data-actor=erpin]');
+   await tap(web,'#promiseOpen');
+   assert.match(await web.locator('#promiseAuthor').innerText(),/기억/);
+   assert.match(await web.locator('#promiseHint').innerText(),/딸기 머리핀/);
+   assert.deepEqual(errors,[]);
+   console.log('An earlier plaza save, defer and accept on touch, walk and share in the PC file, return to the pastry memory in a separate mobile slot OK');
+   return;
+  }
   // A later run is shared by all three records on the same device.
   const later={best:[3,3,-1],trail:'111111111',selected:2};
   await put(pc,later);
@@ -220,7 +269,8 @@ async function transfer(browser,url,fileProtocol){
  try{
   server.listen(0,'127.0.0.1');await once(server,'listening');
   const url='http://127.0.0.1:'+server.address().port+'/worldtree.html';
-  for(const device of (process.env.G390_DEVICES||'phone,short,narrow,pc,transfer').split(',')){
+  for(const device of (process.env.G390_DEVICES||'phone,short,narrow,pc,transfer,visit').split(',')){
+   if(device==='visit'||device==='visit-file'){await transfer(b,url,device==='visit-file',true);continue;}
    if(device==='transfer'||device==='transfer-file'){await transfer(b,url,device==='transfer-file');continue;}
    const portable=['phone','pc'].includes(device);
    await run(b,portable?'http://portable.local/Butter.html':url,device,portable);
