@@ -80,8 +80,7 @@ async function run(browser,width,height){
   if(mobile){
    // Finger targets measured on the west bank. Leave the patrol and
    // landing in frame while pulling straight down from Butter's body.
-   const landscape=width>height*1.25;
-   const x=Math.round(width*(landscape&&width<=640?.42:.49)),y=Math.round(height*(landscape?.26:.47));
+   const {x,y}=require('../worldtree-touch-replay.cjs').bankPoint(width,height);
    const send=(type,dy)=>cdp.send('Input.dispatchTouchEvent',{type:'touch'+type,touchPoints:[{x,y:y+dy,id:9}]});
    await send('Start',0);await advance(65);await send('Move',61);await advance(330);
    await snap('lure407-aim');

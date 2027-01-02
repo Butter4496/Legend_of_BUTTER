@@ -4,6 +4,7 @@ import {loadCampaign,slingSight,aimedShot,shoot,tick,walk,progress} from '../wor
 import {listener,hearStone,noticeFoe,observeFoe} from '../worldtree-foe-awareness.js';
 import {createRoomCamera,unobstructedFrame,explorationScale} from '../worldtree-camera.js';
 import {aimHit} from '../worldtree-aim.js';
+import replay from '../tools/worldtree-touch-replay.cjs';
 import {SCENES} from '../worldtree-journey-world.js';
 import {butterBounds} from '../worldtree-actor-density.js';
 
@@ -121,7 +122,8 @@ test('the west bank frames the stone, the listening patrol and a real finger dra
   const limits=butterBounds(s.p),offsetX=x(0),offsetY=y(0);
   assert.equal(tile,explorationScale(w,h));
   assert.ok(x(limits.left)>=left-.001&&y(limits.top)>=a.top-.001,w+' clear of equipment');
-  assert.ok(aimHit({tile,offsetX,offsetY},s.p,Math.round(w*(w<=640?.42:.49)),Math.round(h*.26)));
+  const coat=replay.bankPoint(w,h);
+  assert.ok(aimHit({tile,offsetX,offsetY},s.p,coat.x,coat.y));
   assert.ok(y(ray.to.y+.7)<h-10,w+' landing clipped');
   assert.ok(x(ray.heard.x+1.5)<right+12,w+' patrol behind actions');
   assert.ok(y(ray.heard.y+1)<a.bottom);
@@ -131,5 +133,37 @@ test('the west bank frames the stone, the listening patrol and a real finger dra
   const lane=(map,p)=>{const v=createRoomCamera().read(map,p,w,h,a,0);return (p.y+.88-v.top)*v.tile;};
   const prior=lane(SCENES.lake,{x:23,y:10});
   for(const x of [1,2,3])assert.ok(Math.abs(prior-lane(SCENES.falls,{x,y:6}))<.001);
+ }
+});
+test('upright phones show both ends of the patrol, its turn and the pebble above the pad',()=>{
+ // Live field rectangles. The swap button sits another 55px above the
+ // attack strip. Check the low point of a step as well as the idle sprite.
+ for(const [w,h] of [[320,568],[320,667],[360,640],[375,667],[390,844],[412,915],[430,932]]){
+  const pad={width:144,right:153,top:h-158},thumb={left:w-165,top:h-146};
+  const a=unobstructedFrame(w,h,{hud:{bottom:106},start:{bottom:58},pad,thumb});
+  const cam=createRoomCamera(),s=atFalls(),e=shelf(s);
+  const read=p=>cam.read(SCENES.falls,p,w,h,a,1/60);
+  // The camera must arrive with Butter even if she reverses a step.
+  // A residual pan here would pull a held finger off the coat.
+  let p={x:3,y:6};
+  read(p);
+  for(const [dx,dy] of [[1,0],[1,0],[0,1],[1,0],[-1,0]]){
+   for(let f=1;f<=9;f++)read({x:p.x+f*dx/9,y:p.y+f*dy/9});
+   p={x:p.x+dx,y:p.y+dy};
+   assert.deepEqual(read(p),createRoomCamera().read(SCENES.falls,p,w,h,a,0));
+  }
+  assert.deepEqual(p,s.p);
+  const v=read(s.p),{tile}=v,x=u=>(u-v.left)*tile,y=u=>(u-v.top)*tile;
+  const label=w+'x'+h;
+  assert.equal(tile,explorationScale(w,h));
+  assert.ok(y(butterBounds(s.p).top)>=a.controls.hud.bottom+7.99,label+' full head');
+  assert.ok(x(e.ends[1].x+.15)<w-62,label+' hand behind swap');
+  assert.ok(x(e.ends[1].x+1.1)<=w-6,label+' far end');
+  assert.ok(y(e.ends[1].y+1.9)<thumb.top-55,label+' first turn behind swap');
+  assert.ok(y(slingSight(s,'down').to.y+.84)<pad.top,label+' pebble behind pad');
+  const coat=replay.bankPoint(w,h);
+  assert.ok(aimHit({tile,offsetX:x(0),offsetY:y(0)},s.p,coat.x,coat.y),label+' drag');
+  aimedShot(s,'down');
+  for(let i=0;i<100;i++){wait(s,1);assert.deepEqual(read(s.p),v);}
  }
 });

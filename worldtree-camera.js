@@ -170,13 +170,22 @@ export function createRoomCamera(){
   // fork from the approach, even when the guard is absent. Never chase a
   // target, move the picture on a finger drag or reduce the actor scale.
   let bank=0;
-  if(map.id==='falls'&&space.header?.right<=space.left+.5&&space.controls.pad?.width){
+  const upright=w<h;
+  if(map.id==='falls'&&space.controls.pad?.width&&(upright||space.header?.right<=space.left+.5)){
    // The road lands at (2,6). Keep its first step level, then gradually
    // expose the pocket as the path bends southeast towards (5,7).
-   const approach=clamp((p.x-3+2*(p.y-6))/4,0,1);
-   bank=approach*clamp(Math.min((12-p.x)/5,(p.y-4)/3,(12-p.y)/3),0,1);
-   x+=bank*clamp(9.94-vw-x,0,1.2);
-   y+=bank*clamp(13.04-vh-y,0,2.26);
+   const approach=upright?(p.x-3)/2:(p.x-3+2*(p.y-6))/4;
+   bank=clamp(approach,0,1)*clamp(Math.min((12-p.x)/5,(p.y-4)/3,(12-p.y)/3),0,1);
+   if(upright){
+    // Frame the far end of the patrol. When the guard turns on the
+    // lower shelf its right hand also needs to clear the 48px swap key.
+    const edge=Math.max(10.11,9.15+52/scale);
+    x+=bank*clamp(edge-vw-x,0,1.4);
+    y+=bank*clamp(13.64-vh-y,0,3.1);
+   }else{
+    x+=bank*clamp(9.94-vw-x,0,1.2);
+    y+=bank*clamp(13.04-vh-y,0,2.26);
+   }
   }
   if(contact&&vw<7.5){
    const distance=contact.x-p.x;
@@ -230,7 +239,8 @@ export function createRoomCamera(){
   if(space.controls.pad?.width){
    const outside=isArena(map)&&space.header?.right<=space.left;
    const b=butterBounds(p),headroom=Math.max(0,(space.header?.bottom??space.top-8)+8-space.top);
-   const ceiling=space.top+(outside?0:headroom*(1-bank));
+   // Keep eight pixels above the full body even on the shortest upright bank.
+   const ceiling=space.top+(outside?0:headroom*(1-bank))-(upright?4*bank:0);
    const loX=b.right-width/scale,hiX=b.left+padInset,loY=b.bottom-height/scale,hiY=b.top+(space.top-ceiling)/scale;
    if(loX<=hiX&&(!optical||w>=h))x=clamp(x,loX,hiX);
    if(loY<=hiY)y=clamp(y,loY,hiY);

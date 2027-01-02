@@ -87,3 +87,11 @@ module.exports=async function touchReplay(page,reference,gear,ready){
  }
  return {press,step,stats};
 };
+// Touch the middle of Butter's coat on the west bank, before the first
+// step. Same portrait and landscape gestures in the installed PlayCheck.
+module.exports.bankPoint=function bankPoint(width,height){
+ const upright=width<height,wide=width>height*1.25;
+ const x=upright?.36:wide&&width<=640?.42:.49;
+ const y=upright?Math.max(.30,Math.min(.46,1-1.32*width/height)):wide?.26:.47;
+ return {x:Math.round(width*x),y:Math.round(height*y)};
+};
