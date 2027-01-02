@@ -1,3 +1,4 @@
+import {smallPlate} from './worldtree-tasting.js?v=promise407';
 import {trips} from './worldtree-promises.js?v=promise407';
 import {pebble,souvenir,tints} from './worldtree-souvenirs.js?v=promise407';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
@@ -81,7 +82,7 @@ function setAside(c,key,n){
  }
  c.restore();
 }
-export function postcard(canvas,art,key,kept,later=0){
+export function postcard(canvas,art,key,kept,later=0,guest=null){
  const c=canvas.getContext('2d'),{id}=trips[key],[ink,trim]=tints(id);
  c.save();c.scale(canvas.width/248,canvas.height/154);c.imageSmoothingEnabled=true;
  const [sky,middle,land,deep]=paint[key];
@@ -143,11 +144,16 @@ export function postcard(canvas,art,key,kept,later=0){
  if(!kept&&later)setAside(c,key,later);
  const ready=art.butter&&(id==='erpin'?art.queenHome:art.npcs);
  if(ready){
-  const partner=kept?169:100;
+  const three=kept&&key==='cake'&&guest&&art.npcs;
+  const partner=three?198:kept?169:100,butter=three?49:79;
   const local={...art,conversation:null,actorQuiet:true};
+  if(three){
+   npcFrame(c,local,guest,124,96,'down',2,91,0);
+   c.save();c.translate(140,81);c.scale(1.32,1.32);smallPlate(c,guest);c.restore();
+  }
   if(kept){
-   oval(c,79,122,24,5,'#3f29474d');
-   drawButter(c,art.butter,79,124,'right',.5,{size:103,sourceLayout:art.butterLayout,expression:key==='cake'?'chew':'happy'});
+   oval(c,butter,122,24,5,'#3f29474d');
+   drawButter(c,art.butter,butter,124,'right',.5,{size:103,sourceLayout:art.butterLayout,expression:key==='cake'?'chew':'happy'});
   }
   const dir=kept||later?'left':'down';
   if(id==='erpin')erpin(c,local,partner,124,91,dir,2.44);
@@ -162,7 +168,14 @@ export function postcard(canvas,art,key,kept,later=0){
    oval(c,0,-21,17,4.2,'#fffadd',ink,1.25);
    if(kept)bar(-.75,-22,1.5,21,.8,ink);
    for(const side of [-1,1])souvenir(c,key,side*7,-26,side<0?.76:.61,side*.14);
-  }else for(let i=-1;i<2;i++)souvenir(c,key,i*10,-9-(!i?7:0),.71,i*.32);
+  }else{
+   souvenir(c,key,-6,-11,.82,-.22);
+   c.save();c.translate(7,-11);c.rotate(.39);
+   c.beginPath();c.moveTo(0,-8);c.bezierCurveTo(13,-1,8,7,2,7);
+   c.bezierCurveTo(-11,7,-9,-1,0,-8);wash(c,'#75403e','#512c40',1.3);
+   c.beginPath();c.moveTo(-4,2);c.lineTo(4,3);c.moveTo(-1,-4);c.lineTo(3,-1);
+   wash(c,null,'#df9f62',1.7);c.restore();
+  }
  }else souvenir(c,key,0,-12,1.49);
  c.restore();
  for(let i=0;i<7;i++){

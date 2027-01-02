@@ -23,7 +23,9 @@ module.exports=first=>{
  return {
   // The bakery meeting already has two forks laid out. The proposal
   // itself remains playable from the earlier audience in the plaza.
-  cake407:{...at(1,'bakery',10,9,'up'),court:{met:true},seen:['hub'],promises:{erpin:{plan:'cake'}}},
+  // Keep the two-person visit if playing straight away. Choosing a
+  // helper in the notebook before cutting changes who shares this cake.
+  cake407:{...visit('bakery',10,9,null,[]),equipped:'staff',court:{met:true},seen:['hub'],promises:{erpin:{plan:'cake'}}},
   toast407:visit('bakery',8,6,'ifrit',[]),
   lily407:{...visit('palaceGarden',7,9,'naia',[]),seen:['millRace'],court:{inside:true},promises:{naia:{kept:['ripple']}}},
   hush407:{...visit('nave',16,7,'gabia',[]),seen:['basaltRun'],promises:{gabia:{kept:['pebble']}}},

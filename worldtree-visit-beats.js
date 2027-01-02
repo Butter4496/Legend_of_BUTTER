@@ -10,6 +10,15 @@ export const flightAt=key=>delay[key]??.76;
 export const claspAt=key=>flightAt(key)+.56;
 export const watchAt=1,shareAt=.2,passFor=.77;
 const end=plateAt+slideFor;
+export const liftBite=plateAt+.18,tasteAt=end+.76;
+export function linger(s,v){
+ return !s.motion&&!s.melee&&!s.leap&&!s.glide&&!s.hook&&!s.worn&&
+  s.walkEnded<=v.t&&Math.hypot(s.p.x-v.at.x,s.p.y-v.at.y)<1.5;
+}
+export function cakeGuest(s,v){
+ if(v?.what==='kept'&&v.key==='cake'&&v.scene===s.scene&&s.spirit&&
+    s.promises?.erpin?.guest===s.spirit&&linger(s,v))return s.spirit;
+}
 const acts={
  cake:[[cutAt,'slice'],[end,'plate']],
  toast:[[toastOpen,'tear'],[toastLand,'bread']],
@@ -22,7 +31,7 @@ const acts={
 export function visitBeats(s,from,quiet,play){
  if(!s.promises||s.clock<=from||s.worn||s.melee||!quietVisit(s))return;
  const e=s.events.findLast(e=>e.type==='visit'&&e.scene===s.scene);
- if(!e||from>=e.t+1.95||friendAlert(s))return;
+ if(!e||from>=e.t+2.15||friendAlert(s))return;
  const at=(t,what,n=0)=>{
   if(from<e.t+t&&e.t+t<=s.clock)play(what,n);
  };
@@ -32,6 +41,11 @@ export function visitBeats(s,from,quiet,play){
   // result one soft transient instead of playing an invisible sequence.
   if(quiet){const [,what,n]=cues.at(-1);at(.07,what,n);return;}
   for(const cue of cues)at(...cue);
+  const guest=cakeGuest(s,e);
+  if(guest){
+   at(liftBite,guest==='naia'?'drop':guest==='gabia'?'stone':'crackle',2);
+   at(tasteAt,'bread');
+  }
   if(!s.motion&&!(s.walkEnded>e.t)&&e.key!=='cake')at(claspAt(e.key)+.05,'pin');
  }else if(!s.motion&&e.what==='share'){
   at(quiet?.1:shareAt+passFor,e.key==='apple'?'bite':'bread');

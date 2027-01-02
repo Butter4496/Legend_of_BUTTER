@@ -1,7 +1,8 @@
 // Keep the same cel, feet, favourite gesture and blink that each friend
 // uses at home. The traveller rides a little of her own element.
 import {linger,placeAnchor,sharedCover} from './worldtree-visit-places.js?v=promise407';
-import {claspAt,flightAt,shareAt,passFor} from './worldtree-visit-beats.js?v=promise407';
+import {offerBite} from './worldtree-tasting.js?v=promise407';
+import {claspAt,flightAt,shareAt,passFor,cakeGuest,tasteAt} from './worldtree-visit-beats.js?v=promise407';
 import {travellingParty} from './worldtree-friend-scene.js?v=promise407';
 import {keepsake} from './worldtree-promises.js?v=promise407';
 import {pebble,tints,souvenir} from './worldtree-souvenirs.js?v=promise407';
@@ -18,13 +19,14 @@ const anchor={
  ifrit:[[64,28],[53,25],[75,25],[71,22]],
  erpin:[[91,78],[94,78],[34,78],[35,80]]
 };
-const pinDelay=e=>e?.what==='kept'?claspAt(e.key):0;
+// Let the third friend finish before the pin lifts from the same dish.
+const pauseForBite=(s,v)=>v?.key==='cake'&&s.promises?.erpin?.guest?1:0;
 function pin(c,s,id,x,y,face,size,v){
  const key=keepsake(s,id);if(!key)return;
  const [u,h]=anchor[id][facingColumn[face]];
  const scale=size/128;
  const age=v?.what==='kept'&&v.key===key?s.clock-v.t:9;
- const rise=unit((age-pinDelay(v))/.16);if(!rise)return;
+ const rise=unit((age-claspAt(key)-pauseForBite(s,v))/.16);if(!rise)return;
  const px=x+(u-64)*scale,py=y-h*scale;
  souvenir(c,key,px,py,scale*(.87+.16*Math.sin(Math.PI*rise))*rise,u>64?.21:-.22);
  if(!s.worn&&rise<1)glint(c,px+3,py-2,2*Math.sin(Math.PI*rise),tints(id));
@@ -74,7 +76,7 @@ function drowse(c,x,y,t){
 function restPose(s,a,v){
  return v?.what==='kept'&&v.key==='ember'&&s.clock-v.t>.59&&a.speed<.13&&linger(s,v)?'down':a.face;
 }
-function visitor(c,s,a,art,visit,quiet){
+function visitor(c,s,a,art,visit,quiet,tasting){
  const {id,solid}=a,x=a.x*32+16,y=a.y*32+27;
  const face=restPose(s,a,visit);
  const sheet=id==='erpin'?art.queenHome:art.npcs;
@@ -91,7 +93,8 @@ function visitor(c,s,a,art,visit,quiet){
   const hearing=visit?.what==='share'&&age<1.85;
   const lift=quiet?0:moving*(id==='naia'?3.5+1.7*Math.sin(t*7):id==='gabia'?3.4+Math.abs(Math.sin(t*10))*1.9:4.3+Math.sin(t*11));
   const feet=y-lift,size=46;
-  const pose=nap||hearing&&age>1?1:hearing&&age>.4||a.attentive&&moving<.05&&age<1.2?2:
+  const taste=tasting?s.clock-tasting.t-tasteAt:9;
+  const pose=taste>-.06&&taste<.3?1:taste>-.95&&taste<.57?2:nap||hearing&&age>1?1:hearing&&age>.4||a.attentive&&moving<.05&&age<1.2?2:
    conversationCel(art,id,s.clock)??residentPose(id,s.clock);
   residentShadow(c,x,y,size);
   current(c,id,x,y,moving,t,quiet);
@@ -114,7 +117,7 @@ function withdraw(c,s,a,p){
 // movement ends at the same pixel the worn pin takes over, without a pop.
 function handover(c,s,v,ally,quiet){
  if(!ally||ally.solid<.85||quiet||v.what!=='kept'||!linger(s,v))return;
- const flight=(s.clock-v.t-flightAt(v.key))/.66;
+ const flight=(s.clock-v.t-flightAt(v.key)-pauseForBite(s,v))/.66;
  if(flight<0||flight>=1)return;
  const [u,h]=anchor[v.id][facingColumn[restPose(s,ally,v)]],scale=(v.id==='erpin'?52:46)/128;
  const k=flight*flight*(3-2*flight),tx=ally.x*32+16+(u-64)*scale,ty=ally.y*32+27-h*scale;
@@ -180,9 +183,10 @@ export function friendPainter(){
  return (c,s,map,p,art,stack,quiet,hidden,litActor)=>{
   const frame=party(s,map,p,hidden);if(!frame)return;
   const {visitors,visit}=frame;
+  const taster=visitors[cakeGuest(s,visit)];
   for(const a of Object.values(visitors)){
    if(a.solid>.02)stack.push({y:a.y,paint:()=>{
-    const pose=layer=>visitor(layer,s,a,art,visit?.id===a.id?visit:null,quiet);
+    const pose=layer=>visitor(layer,s,a,art,visit?.id===a.id?visit:null,quiet,a===taster?visit:null);
     if(litActor&&a.solid>.5)litActor(c,s,map,a,quiet,pose);
     else pose(c);
    }});
@@ -193,6 +197,7 @@ export function friendPainter(){
    stack.push({y:visit.what==='share'?p.y+1.5:visit.at.y+.01,paint:()=>gift(c,s,visit,p,ally,quiet)});
    if(visit.what==='kept')stack.push({y:p.y+2.5,paint:()=>{
     if(visit.key==='ember'||visit.key==='lily')sharedCover(c,s,visit,p,ally,quiet);
+    if(taster)offerBite(c,visit,taster,s.clock-visit.t,quiet);
     handover(c,s,visit,ally,quiet);
    }});
   }

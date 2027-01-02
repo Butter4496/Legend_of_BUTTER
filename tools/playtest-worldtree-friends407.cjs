@@ -238,7 +238,7 @@ async function bakery(browser,device){
    const {page,wait,read,loc,shot,press,walk,reload}=driver(ctx,device);
    if(device==='short')await page.setViewportSize({width:480,height:274});
    await wait(850);await press('#inspect','e',2780);
-   assert.deepEqual((await read()).promises,{erpin:{kept:['cake']},ifrit:{plan:'toast'}});
+   assert.deepEqual((await read()).promises,{erpin:{kept:['cake'],guest:'ifrit'},ifrit:{plan:'toast'}});
    await walk(path);
    assert.deepEqual((await read()).p,{x,y});
    assert.match(await loc('#inspect').textContent(),/군밤 굽기/);
@@ -246,9 +246,55 @@ async function bakery(browser,device){
    await shot('oven-'+side+'-pop');
    await wait(1330);await shot('oven-'+side+'-served');
    assert.match(await loc('#speech').textContent(),/이프리트/);
-   assert.deepEqual((await read()).promises,{erpin:{kept:['cake']},ifrit:{kept:['toast']}});
+   assert.deepEqual((await read()).promises,{erpin:{kept:['cake'],guest:'ifrit'},ifrit:{kept:['toast']}});
    if(side==='front'){await reload();await shot('oven-shelf');}
    console.log(device,'cake before oven',side,'OK');
+  });
+ }
+}
+async function plates(browser,device){
+ const {tripStory}=await import('../worldtree-promises.js');
+ const owned=['staff','bow','sword'];
+ for(const id of ['naia','gabia','ifrit'])for(const behind of [false,true]){
+  const y=behind?7:9,side=behind?'back':'front';
+  const seed={v:1,scene:'bakery',p:{x:10,y},face:behind?'down':'up',spirit:id,owned,
+   water:{spring:true},earth:{met:true},dungeons:{cleared:['bow','sword']},court:{met:true},
+   promises:{erpin:{plan:'cake'}}};
+  await check(browser,device,seed,async ctx=>{
+   const {page,wait,read,loc,shot,press,reload,visible}=driver(ctx,device);
+   if(device==='short')await page.setViewportSize({width:480,height:274});
+   await wait(820);
+   const first=await read();
+   assert.equal(first.spirit,id);
+   await press('#inspect','e',1280);
+   const s=await read(),story=tripStory(s,'cake');
+   assert.deepEqual(s.promises,{erpin:{kept:['cake'],guest:id}});
+   assert.deepEqual(first.purse,s.purse);
+   // Speech lets taps through to the game. Check its bounds and text,
+   // not whether the speech element intercepts a touch.
+   await shot('plate-'+id+'-'+side);
+   const speech=loc('#speech');
+   assert.ok(await speech.isVisible()&&await speech.evaluate(el=>{
+    const r=el.getBoundingClientRect(),line=el.querySelector('[data-line]').getBoundingClientRect();
+    return r.top>=0&&r.bottom<=innerHeight+1&&r.left>=0&&r.right<=innerWidth+1&&
+     line.top>=r.top&&line.bottom<=r.bottom+1&&line.left>=r.left&&line.right<=r.right+1;
+   }));
+   assert.ok((await speech.textContent()).includes(story.line),await speech.textContent());
+   await wait(520);await shot('plate-'+id+'-'+side+'-near');
+   await wait(440);await shot('plate-'+id+'-'+side+'-bite');
+   await wait(1030);await visible('#promiseInvite');await press('#promiseInvite','g');assert.ok(await loc('#promiseArt').isVisible());
+   await shot('plate-'+id+'-photo');
+   assert.equal(await loc('#promiseLine').innerText(),story.note);
+   const picture=()=>loc('#promiseArt').evaluate(c=>c.toDataURL());
+   const before=await picture();await reload();
+   await press('#journal');await press('[aria-controls=cast]');await press('#cheerOpen');
+   await press('#cheerList [data-spirit='+(id==='gabia'?'naia':'gabia')+']');await press('#closeBook');
+   await reload();
+   assert.notEqual((await read()).spirit,id);
+   await press('#journal');await press('[aria-controls=cast]');await press('button[data-actor=erpin]');await press('#promiseOpen');
+   assert.equal(await loc('#promiseLine').innerText(),story.note);
+   assert.ok(await picture()===before,'switching companions changed the drawing');
+   console.log(device,id,side,'two forks for three, same album after swapping');
   });
  }
 }
@@ -256,9 +302,10 @@ async function run(){
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});
  try{
   const {trips}=await import('../worldtree-promises.js');
-  const select=process.env.G407_CASES?.split(',')??[...Object.keys(trips),'share','replies','bakery'];
+  const select=process.env.G407_CASES?.split(',')??[...Object.keys(trips),'share','replies','bakery','plates'];
   if(select.includes('replies'))await replies(browser,trips);
   for(const device of process.env.G407_DEVICES?.split(',')??['keyboard','short']){
+   if(select.includes('plates'))await plates(browser,device);
    if(select.includes('share'))await share(browser,device);
    if(select.includes('bakery'))await bakery(browser,device);
    const visited={};

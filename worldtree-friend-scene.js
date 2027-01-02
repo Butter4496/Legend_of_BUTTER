@@ -1,7 +1,7 @@
 // A travelling companion has no tile in the simulation. It traces the
 // player's last few *completed* steps. Reversing in a corridor folds the
 // companion into a charm instead of asking either actor to walk through a wall.
-import {watchAt,toastLand} from './worldtree-visit-beats.js?v=promise407';
+import {watchAt,toastLand,tasteAt,cakeGuest} from './worldtree-visit-beats.js?v=promise407';
 import {blocked,exitLocked} from './worldtree-journey.js?v=shed342';
 import {towards} from './worldtree-facing.js?v=turn11';
 import {DIRECTIONS} from './worldtree-world.js?v=relic23';
@@ -72,7 +72,7 @@ function trackBehind(path,p,length){
  }
  return a;
 }
-function trail(s,map,p,id,actor,danger,visit,guest){
+function trail(s,map,p,id,actor,danger,visit,guest,tasting){
  const atRest=!s.motion&&!s.hook&&!s.leap&&!s.glide&&!s.melee;
  const origin=point(s.p);
  if(!actor||actor.id!==id||actor.last>s.clock||s.clock-actor.last>.4||gap(origin,actor.origin)>1.01){
@@ -92,15 +92,19 @@ function trail(s,map,p,id,actor,danger,visit,guest){
  const spot=key&&map.props.find(o=>o.kind===trips[key].prop);
  const focus=spot&&gap(p,spot)<3.15?spot:null;
  const share=visit?.what==='share'&&s.clock-visit.t<1.85;
- const fire=!share&&visit?.what!=='watch'&&byTheFire(s,map,origin,spot);
- if(fire)actor.seat=null;
+ // At the back of the cake counter Butter is between Erpin and Eshur.
+ // Leave the spirit a place by the till, not on top of the baker.
+ const till=guest&&origin.x===10&&origin.y===7&&shift(origin,1.44,-.12);
+ const counter=till&&clear(s,map,till)?till:
+  !share&&!tasting&&visit?.what!=='watch'&&byTheFire(s,map,origin,spot);
+ if(counter)actor.seat=null;
  else if(atRest&&(idle>.38||focus||share)){
   if(!actor.seat||focus!==actor.focus||actor.share!==share){
    actor.focus=focus;actor.share=share;
    actor.seat=emptySide(s,map,origin,actor,focus,guest)??trackBehind(actor.path,p,1.7);
   }
  }
- const goal=fire||actor.seat||trackBehind(actor.path,p,1.89);
+ const goal=counter||actor.seat||trackBehind(actor.path,p,1.89);
  const d=gap(actor,goal);
  const obstacle=d>.01&&!passage(s,map,actor,goal);
  const dx=goal.x-actor.x,dy=goal.y-actor.y;
@@ -118,7 +122,7 @@ function trail(s,map,p,id,actor,danger,visit,guest){
  const awake=focus||share||visit||danger||watch;
  const nodOff=idle>7&&idle%15<12&&!awake;
  const served=visit?.what==='kept'&&visit.key==='toast'&&s.clock-visit.t>=toastLand;
- const look=focus&&!served&&idle<1.8?focus:p;
+ const look=tasting?.at??(focus&&!served&&idle<1.8?focus:p);
  actor.face=walking?towards(dx,dy,actor.face):towards(look.x-actor.x,look.y-actor.y,actor.face);
  if(!walking&&nodOff)actor.face='down';
  else if(atRest&&!walking&&visit?.what==='watch'&&s.clock-visit.t>=watchAt&&gap(visit.at,p)<1.5){
@@ -168,8 +172,12 @@ export function travellingParty(){
   if(visit?.id==='erpin'&&visit.what==='kept')guest=true;
   if(id&&s.scene!==home[id]){
    const danger=takingCover(s,p);
-   actor=trail(s,map,p,id,actor,danger,visit?.id===id?visit:null,guest);
+   const age=visit?s.clock-visit.t:0;
+   const tasting=age>=.46&&age<tasteAt+.85&&cakeGuest(s,visit)===id?visit:null;
+   actor=trail(s,map,p,id,actor,danger,visit?.id===id?visit:null,guest,tasting);
    visitors[id]=actor;
+   if(tasting&&visitors.erpin&&actor.solid>.75)
+    visitors.erpin.face=towards(actor.x-cakeSeat.x,actor.y-cakeSeat.y);
   }
   seen.set(s,visitors);
   return {visitors,visit};

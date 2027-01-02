@@ -51,7 +51,7 @@ export const trips={
   rejoin:'제일 예쁜 건… 네 손으로 꼭대기에 올려 줘.',
   remind:'뜨거운 돌밭에서 물소리 나는 틈. 거기 샘 옆에 쌓자.',
   action:'가비아와 돌탑 쌓기',line:'…안 쓰러진다. 둘이 잡으니까.',
-  note:'가비아가 돌탑 위에 내 조약돌을 올렸다. 손을 놓고 나서도 한참을 나란히 서 있었다.',
+  note:'가비아가 받쳐 준 돌탑 위에 내 조약돌을 올렸다. 손을 놓고 나서도 한참을 나란히 서 있었다.',
   later:'돌탑 아직 그대로야. …가끔 보러 가.'},
  hush:{id:'gabia',room:'nave',prop:'kneeler',place:'큰 예배당의 방석',pin:'작은 돌종',
   ask:'예배당에서 돌 두 개를 맞부딪치면… 종이 대답한대. 잠깐 앉았다 갈까?',
@@ -71,7 +71,7 @@ export const trips={
   rejoin:'네가 고른 밤부터 굽자. …눈은 뜨고 할게!',
   remind:'화덕 가까이 가 봐. 불은 딱 한 번만 붙일 거야.',
   action:'이프리트와 군밤 굽기',line:'앗 뜨거! …네 건 내가 불어 놨어. 아 해 봐!',
-  note:'탄 밤은 이프리트가 쏙 감췄다. 내 몫만 노릇노릇했다. 입가에 묻은 검댕은 못 본 척했다.',
+  note:'이프리트가 노릇한 밤을 내 쪽으로 밀었다. 까만 건 원래 자기가 제일 좋아하는 거란다.',
   later:'군밤? 이번에도 네 것부터 식혀 줄게!'},
  ember:{id:'ifrit',room:'refuge',prop:'cot',place:'피난처의 담요',pin:'잠든 불씨',
   ask:'피난처 담요가 축축하더라. 불씨 몇 개만 데려가자. …진짜 조금만!',
@@ -84,6 +84,27 @@ export const trips={
   note:'밤을 새우겠다던 이프리트가 먼저 졸았다. 나는 마른 담요를 반쯤 접어 어깨에 덮어 줬다.',
   later:'쉿. 여기 불씨들 다 잔다.'}
 };
+// Two forks. A third friend brings her own way to carry a bite.
+// Only her identity belongs to the record. Swapping helpers later must
+// never rewrite who was in the bakery, even after saving on another device.
+const tasters={
+ naia:{
+  line:'나이아, 크림을 물에 띄우면… 어? 뜨네! 내 것도 해 줘!',
+  note:'나이아가 물방울에 케이크 한 입을 띄웠다. 에르핀이 자기 접시를 통째로 내밀었다.',
+  later:'나이아한테 물어봐 줄래? 케이크 한 판도 띄울 수 있나?'},
+ gabia:{
+  line:'접시는 두 개뿐인데… 가비아, 그 돌 씻은 거지?',
+  note:'가비아가 납작한 돌을 내밀었다. 에르핀이 거기다 얹어 준 한 입이 내 조각만 했다.',
+  later:'나도 가비아처럼 돌 접시 만들었어. 내 건 이만해!'},
+ ifrit:{
+  line:'이프리트, 크림은 굽지 마! …어? 냄새 좋다. 한 입만!',
+  note:'이프리트가 크림 끝을 살짝 그슬렸다. 에르핀은 한 입만 달라면서 포크를 두 개나 들었다.',
+  later:'크림에서 군밤 맛이 났어. 이프리트 또 안 오나?'}
+};
+export function tripStory(s,key){
+ const guest=key==='cake'&&s.promises?.erpin?.guest;
+ return guest&&Object.hasOwn(tasters,guest)?tasters[guest]:trips[key];
+}
 export const tripKeys=Object.keys(trips);
 const routes=Object.fromEntries(friends.map(id=>[id,tripKeys.filter(k=>trips[k].id===id)]));
 export const friendName=id=>apostles[id]?.name;
@@ -130,6 +151,7 @@ export function unpackPromises(s,raw){
   const next=allowed.find(k=>!kept.includes(k));
   const data={};
   if(kept.length)data.kept=kept;
+  if(id==='erpin'&&kept.includes('cake')&&metSpirit(s,r.guest))data.guest=r.guest;
   if(next&&r.plan===next)data.plan=next;
   if(next&&Number.isSafeInteger(r.later)&&r.later>0)data.later=Math.min(99,r.later);
   if(id!=='erpin'&&['apple','bun'].includes(r.treat)){
@@ -157,7 +179,7 @@ export function invitation(s,id){
 export function keepsake(s,id){return s.promises?.[id]?.kept?.at(-1);}
 export function recollection(s,id){
  const key=keepsake(s,id);
- return key&&trips[key].later;
+ return key&&tripStory(s,key).later;
 }
 export function openPage(s,id){
  return s.promises?.[id]?.plan??invitation(s,id)??keepsake(s,id);
@@ -195,6 +217,7 @@ export function keepPromise(s,prop){
  const key=visitAt(s,prop);if(!key)return;
  const {id}=trips[key],r=record(s,id);
  (r.kept??=[]).push(key);
+ if(key==='cake'&&metSpirit(s,s.spirit))r.guest=s.spirit;
  delete r.later;delete r.plan;
  moment(s,id,'kept',prop,key,5);
  return key;

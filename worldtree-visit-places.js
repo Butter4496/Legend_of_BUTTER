@@ -5,7 +5,7 @@ import {trips} from './worldtree-promises.js?v=promise407';
 import {unit,out,oval} from './worldtree-effect-ink.js?v=ink368';
 import {pebble,souvenir} from './worldtree-souvenirs.js?v=promise407';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
-import {stoneInterval,stoneFall,toastOpen,toastLand} from './worldtree-visit-beats.js?v=promise407';
+import {linger,stoneInterval,stoneFall,toastOpen,toastLand} from './worldtree-visit-beats.js?v=promise407';
 
 const edge='#76524c',gold='#ffe5a0',teal='#42666b',aqua='#ccf8eb';
 const anchors={ // from the foot of the relevant piece of furniture
@@ -172,10 +172,7 @@ function blanket(c,a,t){
  b.path('M0 0L2.6 2.5L0 5L-2.6 2.5Z',gold,edge,.75);
  c.restore();
 }
-export function linger(s,v){
- return !s.motion&&!s.melee&&!s.leap&&!s.glide&&!s.hook&&!s.worn&&
-  s.walkEnded<=v.t&&Math.hypot(s.p.x-v.at.x,s.p.y-v.at.y)<1.5;
-}
+export {linger};
 export function sharedCover(c,s,v,p,a,quiet){
  if(!a||!linger(s,v)||a.solid<.4||a.speed>.13)return;
  const t=s.clock-v.t;

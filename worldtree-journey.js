@@ -1,7 +1,7 @@
 import {gatherGift} from './worldtree-handoff.js?v=lantern406';
 import {inYard,oreSolid} from './worldtree-ore-lift.js?v=ore405';
 import {listener,hearStone} from './worldtree-foe-awareness.js?v=gather341';
-import {trips,friendName,visitAt,keepPromise,packPromises,unpackPromises,rememberSnack,takeWatch} from './worldtree-promises.js?v=promise407';
+import {trips,tripStory,friendName,visitAt,keepPromise,packPromises,unpackPromises,rememberSnack,takeWatch} from './worldtree-promises.js?v=promise407';
 import {metSpirit,packSpirit} from './worldtree-spirits.js?v=spirits397';
 import {canInterrupt,canWindBat,canBat,markReturnTap,prepareBat,batAcorn,answerPulse,advanceAcorn,acornBeat,pullPrizes,offerAcorn,slingReturn} from './worldtree-acorn.js?v=sling399';
 import {CHAIN,planChain,chainAim,chainContact,freeHand,stepReady,seedRange,retreatShot,landingWait} from './worldtree-follow-through.js?v=hold396';
@@ -2103,8 +2103,7 @@ export function interact(s){
  if(object&&s.notice!==notice){
   const key=keepPromise(s,object);
   if(key){
-   const trip=trips[key];
-   cue(s,friendName(trip.id)+'　“'+trip.line+'”',4.6);
+   cue(s,friendName(trips[key].id)+'　“'+tripStory(s,key).line+'”',4.6);
   }else{
    const thanks=takeWatch(s,object,s.hp-before);
    if(thanks)cue(s,thanks,4.2);

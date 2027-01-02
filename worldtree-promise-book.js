@@ -1,4 +1,4 @@
-import {answer,takingCover,friendName,invitation,keepsake,openPage,pendingHere,quietVisit,trips,withFriend} from './worldtree-promises.js?v=promise407';
+import {answer,takingCover,friendName,invitation,keepsake,openPage,pendingHere,quietVisit,trips,tripStory,withFriend} from './worldtree-promises.js?v=promise407';
 import {postcard} from './worldtree-trip-card.js?v=promise407';
 import {souvenir,tints} from './worldtree-souvenirs.js?v=promise407';
 
@@ -48,15 +48,19 @@ export function promiseBook($,art,{map,changed,returnToCast,helpers}){
   const picture=$('promiseArt'),sheet=actor==='erpin'?'queenHome':'npcs';
   // A delayed second outing must never change the first photograph.
   const later=kept?0:r?.later??0;
-  postcard(picture,art,key,kept,later);
-  if(!art[sheet]){
-   const expected=key;
-   art.ensurePortrait(sheet).then(ok=>{if(ok&&!page.hidden&&key===expected)postcard(picture,art,key,kept,later);});
+  const guest=kept&&key==='cake'?r.guest:null;
+  const expected=key,source=run;
+  const draw=()=>postcard(picture,art,key,kept,later,guest);
+  draw();
+  for(const part of guest?[sheet,'npcs']:[sheet]){
+   if(!art[part])art.ensurePortrait(part).then(ok=>{
+    if(ok&&!page.hidden&&run===source&&key===expected)draw();
+   });
   }
   const name=friendName(actor);
   $('promiseAuthor').textContent=kept?'버터의 기억':planned?name+'의 약속':name+'의 쪽지';
   $('promiseTitle').textContent=t.place;
-  $('promiseLine').textContent=kept?t.note:planned?t.remind:later?t.again(later):t.ask;
+  $('promiseLine').textContent=kept?tripStory(run,key).note:planned?t.remind:later?t.again(later):t.ask;
   const ps=sharing[actor]?.[r?.treat],hint=$('promiseHint');
   hint.textContent=kept?name+'의 '+t.pin+(ps?' · '+ps:''):!can?'지금은 모험에 집중하자.':!joined?name+'와 동행하면 함께 갈 수 있어.':
    planned?'곁에서 조사 · '+t.action:ps??'';

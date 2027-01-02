@@ -137,7 +137,7 @@ test('sharing cake does not release Erpin’s seat to a second guest coming roun
   const {erpin,ifrit}=pass(64).visitors;
   assert.equal(erpin.solid,1);assert.equal(ifrit.solid,1);
   assert.ok(Math.hypot(erpin.x-ifrit.x,erpin.y-ifrit.y)>1.3,path);
-  assert.deepEqual(progress(s).promises,{erpin:{kept:['cake']},ifrit:baking?{kept:['toast']}:{plan:'toast'}});
+  assert.deepEqual(progress(s).promises,{erpin:{kept:['cake'],guest:'ifrit'},ifrit:baking?{kept:['toast']}:{plan:'toast'}});
   if(baking){
    assert.ok(Math.abs(ifrit.x-s.p.x)>1&&ifrit.y<s.p.y);
    assert.ok(!visitingSpeaker(s,speechLine(s.message)).remote);

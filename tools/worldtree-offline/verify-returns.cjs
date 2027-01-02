@@ -96,13 +96,43 @@ async function run(browser,width,height){
   }
  }
  const read=()=>page.evaluate(()=>JSON.parse(window.g369store.getItem('butter.elias-treasures.v1')));
+ const choose=async (selector,ms=100)=>{await press(page.locator(selector));await advance(ms);};
+ const records=()=>page.evaluate(()=>[1,2,3].map(n=>localStorage.getItem('playtest.G.369.butter.elias-treasures.v1'+(n===1?'':'.slot'+n))));
+ // Run the shipped two-person start and invite each elemental from the
+ // actual notebook. No injected seed, helper change or scenario URL.
+ async function table(){
+  const {tripStory}=await import('../../worldtree-promises.js');
+  await page.goto(attachment);await page.locator('#offlineState[data-ready=true]').waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+  const before=await records();
+  await press(page.locator('[aria-controls=friendsG]'));
+  await press(page.locator('[data-start=cake407]'));await ready();await advance(400);
+  for(const guest of ['naia','gabia','ifrit']){
+   assert.equal((await read()).spirit,undefined);
+   assert.deepEqual((await read()).promises,{erpin:{plan:'cake'}});
+   for(const sel of ['#journal','[aria-controls=cast]','#cheerOpen','#cheerList [data-spirit='+guest+']','#closeBook'])
+    await choose(sel);
+   assert.equal((await read()).spirit,guest);
+   await advance(560);await choose('#inspect',1630);await snap('serving-'+guest);
+   const s=await read();
+   assert.deepEqual(s.promises,{erpin:{kept:['cake'],guest}});
+   const story=tripStory(s,'cake');
+   assert.ok((await page.locator('#speech').textContent()).includes(story.line));
+   await advance(1440);await choose('#promiseInvite');await snap('dinner-'+guest);
+   assert.equal(await page.locator('#promiseLine').innerText(),story.note);
+   await choose('[aria-controls=notes]');await press(page.locator('#restartPractice'));await ready();await advance(250);
+   assert.deepEqual(await records(),before);
+  }
+ }
+ if(process.env.G407_TABLE==='1'){
+  await table();assert.deepEqual(errors,[]);await page.close();
+  console.log(width+' × '+height,'all three cake guests, pictures, retries and record isolation OK');return;
+ }
  // The conversation tab starts before any promise. Walk into the bakery
  // without restoring, writing or substituting a checkpoint along the way.
  async function invitation(){
-  const choose=async (selector,ms=100)=>{await press(page.locator(selector));await advance(ms);};
   await page.goto(attachment);await page.locator('#offlineState[data-ready=true]').waitFor();
   await page.evaluate(()=>document.fonts.ready);
-  const records=()=>page.evaluate(()=>[1,2,3].map(n=>localStorage.getItem('playtest.G.369.butter.elias-treasures.v1'+(n===1?'':'.slot'+n))));
   const before=await records();
   await press(page.locator('[aria-controls=meetG]'));
   await press(page.locator('[data-start=talk-erpin]'));await ready();await advance(525);

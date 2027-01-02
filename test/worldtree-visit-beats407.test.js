@@ -50,3 +50,19 @@ test('the morsel, a later turn at the door, and interruptions cannot replay a vi
   if(s.clock-e.t>.5)s.events.push({...e,what:'wait'});
  }).map(a=>a[0]),['slice']);
 });
+test('only a third person still at the table adds her own soft lift and bite',()=>{
+ for(const [id,material]of [['naia','drop'],['gabia','stone'],['ifrit','crackle']]){
+  const init=(s,e)=>{s.promises.erpin={kept:['cake'],guest:id};s.spirit=id;s.walkEnded=e.t-.2;};
+  const old=['slice','plate'];
+  for(const hz of [15,30,60,120]){
+   const cues=play('cake','kept',hz,false,init);
+   assert.deepEqual(cues.map(([part])=>part),['slice',material,'plate','bread']);
+   assert.ok(Math.abs(cues.at(-1)[2]-1.98)<.023);
+  }
+  for(const action of [(s,e)=>s.walkEnded=e.t+.14,s=>s.spirit=null,s=>s.p.y+=2]){
+   const cues=play('cake','kept',60,false,(s,e)=>{init(s,e);action(s,e);});
+   assert.deepEqual(cues.map(([part])=>part),old);
+  }
+  assert.deepEqual(play('cake','kept',60,true,init).map(([part])=>part),['plate']);
+ }
+});

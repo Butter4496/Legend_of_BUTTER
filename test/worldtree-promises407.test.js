@@ -147,3 +147,34 @@ test('the first return is personal, the next invitation remembers the actual num
  assert.match(trips.hush.again(21),/스물한 번/);
  assert.match(trips.pebble.again(99),/아흔아홉 개/);
 });
+test('a third diner is the one who came, not the friend chosen afterwards',async()=>{
+ const {tripStory,recollection}=await import('../worldtree-promises.js');
+ for(const id of ['naia','gabia','ifrit']){
+  let s=at('cake');
+  chooseSpirit(s,id);assert.equal(s.spirit,id);
+  assert.ok(answer(s,'erpin','cake',true));
+  assert.equal(progress(s).promises.erpin.guest,undefined);
+  const before=progress(s);interact(s);
+  const story=tripStory(s,'cake');
+  assert.ok(story.line!==trips.cake.line&&s.message.includes(story.line));
+  assert.equal(recollection(s,'erpin'),story.later);
+  const after=progress(s);
+  assert.deepEqual(after.promises,{erpin:{kept:['cake'],guest:id}});
+  assert.deepEqual({...before,promises:after.promises},after);
+  chooseSpirit(s,id==='ifrit'?'gabia':'ifrit');s=resume(s);
+  assert.equal(s.promises.erpin.guest,id);
+  assert.equal(tripStory(s,'cake'),story);
+  assert.equal(tripStory(s,'toast'),trips.toast);
+  assert.deepEqual(progress(resume(s)),progress(s));
+ }
+});
+test('a note or an unknown, unmet or later guest cannot fill the empty seat',()=>{
+ for(const guest of [null,'erpin','length','__proto__',[],{id:'naia'},'ifrit','naia','gabia']){
+  const saved={...raw,owned:['staff'],promises:{erpin:{guest,kept:['cake']}}};
+  const s=loadCampaign(saved);assert.deepEqual(progress(s).promises,{erpin:{kept:['cake']}});
+  const plan=loadCampaign({...raw,promises:{erpin:{guest,plan:'cake'}}});
+  assert.deepEqual(progress(plan).promises,{erpin:{plan:'cake'}});
+ }
+ const s=at('cake');answer(s,'erpin','cake',true);interact(s);chooseSpirit(s,'naia');
+ assert.deepEqual(progress(resume(s)).promises,{erpin:{kept:['cake']}});
+});

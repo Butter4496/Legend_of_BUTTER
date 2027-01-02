@@ -15,7 +15,7 @@ const keys={u:'ArrowUp',l:'ArrowLeft',d:'ArrowDown',r:'ArrowRight'};
 const url=fileURL?pathToFileURL(path.resolve(file)).href:'http://127.0.0.1:8976/worldtree.html';
 
 async function outing(page){
- const {trips}=await import('../worldtree-promises.js');
+ const {trips,tripStory}=await import('../worldtree-promises.js');
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  if(fileURL)await page.route(/^https?:/,r=>{errors.push(r.request().url());return r.abort();});
@@ -88,7 +88,9 @@ async function outing(page){
    assert.equal((await save()).promises.naia.plan,'ripple');
   }
   await press('e');await wait(1950);await shot(plan);
-  (kept[id]??={kept:[]}).kept.push(plan);assert.deepEqual((await save()).promises,kept);
+  (kept[id]??={kept:[]}).kept.push(plan);
+  if(plan==='cake'&&old.spirit)kept.erpin.guest=old.spirit;
+  assert.deepEqual((await save()).promises,kept);
   console.log('kept',plan);
  };
  const jump=async ch=>{if(ch)await walk(ch);await press('v');await wait(1500);};
@@ -140,7 +142,7 @@ async function outing(page){
    if(keys.length>1)await tap('#promiseAlbum button:nth-child('+(index+1)+')');
    assert.equal(await page.locator('#promiseAuthor').innerText(),'버터의 기억');
    assert.equal(await page.locator('#promiseTitle').innerText(),trips[k].place);
-   assert.equal(await page.locator('#promiseLine').innerText(),trips[k].note);
+   assert.equal(await page.locator('#promiseLine').innerText(),tripStory(end,k).note);
    await shot('memory-'+k);
   }
   await tap('#closeBook');await resume();await wait(100);
