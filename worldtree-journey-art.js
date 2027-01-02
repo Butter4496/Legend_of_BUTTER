@@ -1,3 +1,4 @@
+import {placeMemory} from './worldtree-visit-places.js?v=promise407';
 import {friendPainter,homePin} from './worldtree-friend-art.js?v=promise407';
 import {handoffMotion} from './worldtree-handoff.js?v=lantern406';
 import {conversationDetail} from './worldtree-apostle-art.js?v=cast396';
@@ -740,7 +741,10 @@ export function renderer(canvas,art){
     });
    }else{
     object(c,s,art,o,quiet,s.expedition?null:lead,p);
-    if(s.promises)homePin(c,s,o,s.p);
+    if(s.promises){
+     homePin(c,s,o,s.p);
+     placeMemory(c,s,o,quiet);
+    }
    }
    restMarker(c,s,o);
   }}));

@@ -1,9 +1,10 @@
 // Keep the same cel, feet, favourite gesture and blink that each friend
 // uses at home. The traveller rides a little of her own element.
-import {claspAt,stoneInterval,stoneFall,shareAt,passFor} from './worldtree-visit-beats.js?v=promise407';
+import {linger,placeAnchor,sharedCover} from './worldtree-visit-places.js?v=promise407';
+import {claspAt,flightAt,shareAt,passFor} from './worldtree-visit-beats.js?v=promise407';
 import {travellingParty} from './worldtree-friend-scene.js?v=promise407';
 import {keepsake} from './worldtree-promises.js?v=promise407';
-import {tints,souvenir,pebble} from './worldtree-souvenirs.js?v=promise407';
+import {tints,souvenir} from './worldtree-souvenirs.js?v=promise407';
 import {erpin} from './worldtree-journey-scenery.js?v=gather341';
 import {NPC_ROWS,residentShadow,residentPose,conversationCel} from './worldtree-npc-art.js?v=duels295';
 import {paintNative} from './worldtree-native-cast.js?v=cast382';
@@ -17,7 +18,7 @@ const anchor={
  ifrit:[[64,28],[53,25],[75,25],[71,22]],
  erpin:[[91,78],[94,78],[34,78],[35,80]]
 };
-const pinDelay=e=>e?.what==='kept'?claspAt:0;
+const pinDelay=e=>e?.what==='kept'?claspAt(e.key):0;
 function pin(c,s,id,x,y,face,size,v){
  const key=keepsake(s,id);if(!key)return;
  const [u,h]=anchor[id][facingColumn[face]];
@@ -70,8 +71,12 @@ function drowse(c,x,y,t){
  oval(c,x+f,y-f*1.6,r,r*1.14,'#e5f5fff0','#747696',.72);
  oval(c,x+f-.45,y-f*1.6-.62,r*.37,r*.4,'#fff');
 }
+function restPose(s,a,v){
+ return v?.what==='kept'&&v.key==='ember'&&s.clock-v.t>.59&&a.speed<.13&&linger(s,v)?'down':a.face;
+}
 function visitor(c,s,a,art,visit,quiet){
- const {id,solid,face}=a,x=a.x*32+16,y=a.y*32+27;
+ const {id,solid}=a,x=a.x*32+16,y=a.y*32+27;
+ const face=restPose(s,a,visit);
  const sheet=id==='erpin'?art.queenHome:art.npcs;
  if(!sheet||solid<.025)return;
  const age=visit?s.clock-visit.t:20;
@@ -79,10 +84,10 @@ function visitor(c,s,a,art,visit,quiet){
  c.globalAlpha*=solid;
  if(id==='erpin'){
   erpin(c,art,x,y,44,face,s.clock,s.owned.includes('crown')?'home':'worn');
-  pin(c,s,id,x,y,face,52,visit);
+  pin(c,s,id,x,y,face,52,quiet?null:visit);
  }else{
   const moving=unit(a.speed*1.4),t=quiet?0:s.clock;
-  const nap=a.nap||visit?.key==='ember'&&visit.what==='kept'&&age>1.25&&moving<.05&&!s.motion&&Math.hypot(s.p.x-visit.at.x,s.p.y-visit.at.y)<1.5;
+  const nap=a.nap||visit?.key==='ember'&&visit.what==='kept'&&age>1.25&&moving<.05&&linger(s,visit);
   const hearing=visit?.what==='share'&&age<1.85;
   const lift=quiet?0:moving*(id==='naia'?3.5+1.7*Math.sin(t*7):id==='gabia'?3.4+Math.abs(Math.sin(t*10))*1.9:4.3+Math.sin(t*11));
   const feet=y-lift,size=46;
@@ -93,7 +98,7 @@ function visitor(c,s,a,art,visit,quiet){
   // The travelling cels use the same 128-unit anchor, without rounding to
   // the next whole world pixel on every sub-frame of a glide.
   paintNative(c,sheet,facingColumn[face]*128,(NPC_ROWS[id]+pose)*128,128,128,x-size/2,feet-118*size/128,size,size);
-  pin(c,s,id,x,feet,face,size,visit);
+  pin(c,s,id,x,feet,face,size,quiet?null:visit);
   if(nap&&!quiet)drowse(c,x+6.3,feet-18.8,t);
  }
  c.restore();
@@ -108,15 +113,23 @@ function withdraw(c,s,a,p){
 // Carry the actual keepsake to its direction-specific clasp. The ribbon of
 // movement ends at the same pixel the worn pin takes over, without a pop.
 function handover(c,s,v,ally,quiet){
- if(!ally||ally.solid<.85||s.motion||s.melee||quiet||v.what!=='kept')return;
- const flight=(s.clock-v.t-(claspAt-.56))/.66;
+ if(!ally||ally.solid<.85||quiet||v.what!=='kept'||!linger(s,v))return;
+ const flight=(s.clock-v.t-flightAt(v.key))/.66;
  if(flight<0||flight>=1)return;
- const [u,h]=anchor[v.id][facingColumn[ally.face]],scale=(v.id==='erpin'?52:46)/128;
+ const [u,h]=anchor[v.id][facingColumn[restPose(s,ally,v)]],scale=(v.id==='erpin'?52:46)/128;
  const k=flight*flight*(3-2*flight),tx=ally.x*32+16+(u-64)*scale,ty=ally.y*32+27-h*scale;
- const x=v.at.x*32+16,y=v.at.y*32+4;
+ const [u0,v0]=placeAnchor(v.key);
+ const x=v.at.x*32+16+u0,y=v.at.y*32+27+v0-(v.key==='pebble'?12:0);
+ // If Butter stands between the furniture and its recipient, pass below
+ // her hands or around her shoulder. Keep the clasp clear of her eyes.
+ const px=s.p.x*32+16,py=s.p.y*32+27;
+ const across=(x-px)*(tx-px)<0&&Math.abs(px-tx)>15;
+ const under=across&&Math.abs(y-py)<34&&Math.abs(ty-py)<36;
+ const rise=under?Math.min(y,ty)-py-13:across?Math.max(19,Math.max(y,ty)-py+59):19;
+ const bow=Math.abs(tx-px)<19&&Math.abs(x-px)<22?(x<px?-30:30):0;
  const arch=Math.sin(k*Math.PI);
- const size=(.62-.31*k)*unit(flight*5)*unit((1-flight)*7);
- souvenir(c,v.key,x+(tx-x)*k,y+(ty-y)*k-arch*19,size,(tx<x?-1:1)*.64*arch);
+ const size=(.60-.29*k)*unit(flight*5)*unit((1-flight)*7);
+ souvenir(c,v.key,x+(tx-x)*k+arch*bow,y+(ty-y)*k-arch*rise,size,(tx<x?-1:1)*.64*arch);
 }
 function gift(c,s,v,p,ally,quiet){
  const t=s.clock-v.t,key=v.key;
@@ -134,38 +147,28 @@ function gift(c,s,v,p,ally,quiet){
  c.save();c.translate(x,y);
  c.globalAlpha*=Math.min(unit(t/.14),unit((2.62-t)/.55));
  const f=quiet?1:out((t-.1)/.94);
- if(key==='pebble'){
-  for(const [i,col] of ['#ad725b','#e1ac74','#ffdc98'].entries()){
-   const age=t-i*stoneInterval,fall=quiet?1:unit(age/stoneFall);
-   if(!fall)continue;
-   // Accelerate into the exact clack, then let the smaller stones settle.
-   const size=out(fall*4),land=age-stoneFall;
-   const tap=quiet?0:Math.sin(Math.PI*unit(land/.082));
-   const hop=quiet?0:Math.sin(Math.PI*unit((land-.054)/.13))*(.6+i*.22);
-   const y=-10-i*5.2-13*(1-fall*fall)+.4*tap-hop;
-   pebble(c,i===1?-1:1,y,(8-1.9*i)*size*(1+.045*tap),3.2*size*(1-.1*tap),col);
-  }
- }else if(key==='ripple'||key==='lily'){
+ if(key==='ripple'||key==='lily'){
   for(let i=0;i<2;i++){
    const a=quiet?.54+.25*i:(t*.82+i*.5)%1;
    oval(c,0,-12,4+a*12,1.7+a*4.1,null,ink,1.22*(1-a));
    oval(c,0,-12.45,4+a*12,1.7+a*4.1,null,paper,1*(1-a));
   }
-  souvenir(c,key,0,-14-9*f,.73+.22*f,quiet?0:Math.sin(t*6)*.15);
- }else if(key==='hush'){
-  souvenir(c,key,0,-11-11*f,.97,quiet?0:Math.sin(t*15)*.64*(1-unit(t/1.86)));
+  if(key==='ripple'&&!quiet){
+   const n=unit((t-.14)/.55);
+   for(const side of [-1,1])souvenir(c,key,-5+side*12*n,-11-17*Math.sin(n*Math.PI),.49*Math.sin(n*Math.PI),side*(n-.5));
+  }
+ }else if(key==='hush'&&!quiet){
   for(const side of [-1,1]){
-   const r=quiet?.45:(t*1.8)%1;
-   arched(c,0,-21,11+5*r,side===1?0:Math.PI,paper,1.45*(1-r));
+   const r=(t-.16)*1.43;
+   for(const a of [r,r-.46,r-1.03])if(a>0&&a<1)
+    arched(c,-14,-24,8+16*a,side===1?0:Math.PI,paper,1.65*(1-a));
   }
  }else if(key==='toast'||key==='ember'){
   for(let i=-1;i<=1;i+=2){
    const a=quiet?.68:(t*.86+(i===1?.42:0))%1;
-   arched(c,i*5,-17-12*a,3.5,0,'#fff5cd',1.3*(1-a));
+   arched(c,i*6,-23-12*a,3.5,0,'#fff5cd',1.3*(1-a));
   }
-  if(key==='toast')for(const side of [-1,1])souvenir(c,key,side*6,-9-10*f,.62,side*.48);
-  else souvenir(c,key,0,-14,.9);
- }else{
+ }else if(key==='cake'&&!quiet){
   // A separate plate remains on the actual counter after this glint.
   for(const side of [-1,1])glint(c,side*(10+f*3),-26-f*6,3.3*Math.sin(unit((t-.38)/1.1)*Math.PI));
  }
@@ -187,7 +190,10 @@ export function friendPainter(){
   if(visit){
    const ally=visitors[visit.id];
    stack.push({y:visit.what==='share'?p.y+1.5:visit.at.y+.01,paint:()=>gift(c,s,visit,p,ally,quiet)});
-   if(visit.what==='kept')stack.push({y:p.y+2.5,paint:()=>handover(c,s,visit,ally,quiet)});
+   if(visit.what==='kept')stack.push({y:p.y+2.5,paint:()=>{
+    if(visit.key==='ember'||visit.key==='lily')sharedCover(c,s,visit,p,ally,quiet);
+    handover(c,s,visit,ally,quiet);
+   }});
   }
  };
 }
