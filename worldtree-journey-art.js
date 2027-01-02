@@ -38,6 +38,7 @@ import {expeditionFloor} from './worldtree-expedition-art.js?v=grove367';
 import {roadMarks,leadingRoad,roadPhase} from './worldtree-waymarks.js?v=bounce356';
 import {drawSignpost,destinationMemory} from './worldtree-waymark-art.js?v=vault360';
 import {localBearings,nearbyToolMark,toolRubbing,lampFootsteps,inspectCorners} from './worldtree-landmark-art.js?v=gather341';
+import {wickPainter,firelight} from './worldtree-wick-art.js?v=promise407';
 import {lanternLighting,lanternFixtures} from './worldtree-lantern-art.js?v=weave339';
 import {attackAlerts,windingUp} from './worldtree-attack-alert.js?v=alert401';
 import {SLING_POSE_DURATION} from './worldtree-strikes.js?v=gale327';
@@ -84,7 +85,7 @@ import {WIDTH,HEIGHT,DIRECTIONS,same} from './worldtree-world.js?v=relic23';
 import {drawButter} from './worldtree-sprites.js?v=bounce356';
 import {BUTTER_WORLD_SIZE,BUTTER_SCALE} from './worldtree-actor-density.js?v=focus187';
 import {carryItem,drawCarry} from './worldtree-carry.js?v=carry358';
-import {greetingCarryScale,residentDepth} from './worldtree-npc-art.js?v=duels295';
+import {greetingCarryScale,residentDepth,NPC_ROWS} from './worldtree-npc-art.js?v=duels295';
 import {drawEquipped,strokePose,visibleMelee} from './worldtree-butter-equipment.js?v=bounce356';
 import {swingMotion} from './worldtree-swing-motion.js?v=swing369';
 import {frames,hands} from './worldtree-butter-model.js?v=bounce356';
@@ -317,7 +318,7 @@ function object(c,s,art,o,quiet,lead,p){
  scenery(c,art,o.kind,x,y,o.sceneryScale??1);
 }
 
-function butter(c,s,art,p,quiet,offered,flight,props,cart,foreground){
+function butter(c,s,art,p,quiet,offered,flight,props,cart,foreground,under=c,wick=null){
  const airborne=flight?.active&&flight.after<0;
  const slip=!offered&&!flight?.active&&dodgePose(s,quiet);
  const drawingSeed=s.lastMelee?.seed&&s.lastMelee.start===s.shotAt&&s.clock<s.attackReady&&!s.motion&&!slip;
@@ -340,7 +341,7 @@ function butter(c,s,art,p,quiet,offered,flight,props,cart,foreground){
   else if(art.rallyLook)petalRush(c,x,y,s.motion.face,phase,quiet,art.rallyLook);
   else rushWake(c,x,y,s.motion.face,phase,quiet);
  }
- heroGroundShadow(c,ground.x,ground.y,s.finisher?finisherPose(s.finisher,s.clock).lift+air:air+(planted?0:slip?.lift??0));
+ heroGroundShadow(under,ground.x,ground.y,s.finisher?finisherPose(s.finisher,s.clock).lift+air:air+(planted?0:slip?.lift??0));
  if(slip)dodgeWake(c,ground.x,ground.y,slip,quiet);
  const stride=gait(s);
  const step=!airborne&&butterWalk(s,stride,!!(art.swingSteps&&art.passing&&art.stroke));
@@ -349,7 +350,7 @@ function butter(c,s,art,p,quiet,offered,flight,props,cart,foreground){
  if(flight?.active)tiltReturningHero(c,x,y,flight);
  if(step){c.translate(x+step.x,y+step.y);c.rotate(step.angle);c.translate(-x,-y);}
  try{
- const options={size:BUTTER_WORLD_SIZE,sourceLayout:art.butterLayout,quiet,focus:s.focus,moving:stride.moving&&!step?.settling,walkPhase:step?.phase??stride.phase,walkWeight:step?.weight??0,attack:shooting?SLING_POSE_DURATION-age:casting?.23-(s.clock-s.castAt):0,attackFrames:emptyPoses};
+ const options={size:BUTTER_WORLD_SIZE,sourceLayout:art.butterLayout,wick,quiet,focus:s.focus,moving:stride.moving&&!step?.settling,walkPhase:step?.phase??stride.phase,walkWeight:step?.weight??0,attack:shooting?SLING_POSE_DURATION-age:casting?.23-(s.clock-s.castAt):0,attackFrames:emptyPoses};
  if(tool==='staff'||swing?.weapon==='staff')options.staffCue=staffCue(s,SCENES[s.scene]?.relicDungeon);
  options.expression=butterExpression(s,{offered,action:swing||shooting||casting,moving:stride.moving});
  // Fade the whole pose once, including the item and facial layer. A steady
@@ -528,7 +529,7 @@ function fieldRect(element,origin){
  return r&&r.width&&r.height?{left:r.left-origin.left,right:r.right-origin.left,top:r.top-origin.top,bottom:r.bottom-origin.top,width:r.width}:null;
 }
 export function renderer(canvas,art){
- const paintBoss=bossPainter(),paintFriends=friendPainter();
+ const paintBoss=bossPainter(),paintFriends=friendPainter(),litActor=wickPainter();
  const inspect=canvas.ownerDocument?.getElementById('inspect');
  const roomBackground=roomBackdrop();
  const c=canvas.getContext('2d',{alpha:false}),cache=new Map(),motionPreference=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)'),lighting=lanternLighting();
@@ -722,6 +723,7 @@ export function renderer(canvas,art){
   if(memory&&s.clock>=memory.t+memory.delay)lampFootsteps(c,memory.steps,s.clock-memory.t-memory.delay,quiet);
   expeditionFloor(c,s,quiet);
   if(!quiet&&!options.hidePlayer)stepMark(c,s,art.foot);
+  firelight(c,s,m,quiet);
   gatherUnder(c,s,p,quiet,art.butterLayout.design);
   const slip=s.events.findLast(e=>e.type==='veilPass');
   if(slip)veilUnder(c,slip,p,s.clock-slip.t,quiet);
@@ -732,15 +734,23 @@ export function renderer(canvas,art){
    inspectCorners(c,s,target,inspect.dataset.direct==='true');
   const shoulder=!options.hidePlayer&&!s.melee&&!s.finisher&&!s.leap&&!s.glide&&!flight?.active&&!s.motion?.dash;
   const stack=props.map(o=>({y:shoulder?residentDepth(o,p):o.y,paint:()=>{
-   object(c,s,art,o,quiet,s.expedition?null:lead,p);restMarker(c,s,o);
-   if(s.promises)homePin(c,s,o,s.p);
+   if(Object.hasOwn(NPC_ROWS,o.kind)){
+    litActor(c,s,m,o,quiet,layer=>{
+     object(layer,s,art,o,quiet,s.expedition?null:lead,p);
+     if(s.promises)homePin(layer,s,o,s.p);
+    });
+   }else{
+    object(c,s,art,o,quiet,s.expedition?null:lead,p);
+    if(s.promises)homePin(c,s,o,s.p);
+   }
+   restMarker(c,s,o);
   }}));
   if(s.watch){
    picnic(c,s.p);
    const cart={kind:'breadCart',x:s.p.x+1.45,y:s.p.y-1.15};
    stack.push({y:cart.y,paint:()=>object(c,s,art,cart,quiet,null,p)});
   }
-  paintFriends(c,s,m,p,art,stack,quiet,options.hidePlayer||!!trial);
+  paintFriends(c,s,m,p,art,stack,quiet,options.hidePlayer||!!trial,litActor);
   cargoLayer(c,s,art,stack,quiet);
   stack.push(...secretActors(c,s,art,quiet));
   const rolling=cragActor(c,s,art,quiet);if(rolling)stack.push(rolling);
@@ -843,7 +853,11 @@ export function renderer(canvas,art){
   if(!options.hidePlayer){
    // A high return crosses the top of the drying line and the low screens.
    const order=flight?.event.home&&flight.after<0?p.y+flight.lift/T:p.y;
-   stack.push({y:order,paint:()=>{ropePalm=butter(c,s,art,p,quiet,offered,flight,props,aid,paint=>{toolLayer=paint;});}});
+   stack.push({y:order,paint:()=>{
+    const body=(layer,front=paint=>paint,wick)=>butter(layer,s,art,p,quiet,offered,flight,props,aid,paint=>{toolLayer=front(paint);},c,wick);
+    // Long airborne trails and handovers can extend beyond an actor cell.
+    ropePalm=flight?.active||s.finisher||s.motion?.dash||offered?body(c):litActor(c,s,m,p,quiet,body,true);
+   }});
    if(s.melee?.face==='down')stack.push({y:p.y+1.42,paint:()=>toolLayer?.()});
   }
   stack.sort((a,b)=>a.y-b.y);for(const actor of stack)actor.paint();

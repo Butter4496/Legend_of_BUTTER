@@ -166,11 +166,15 @@ function gift(c,s,v,p,ally,quiet){
 }
 export function friendPainter(){
  const party=travellingParty();
- return (c,s,map,p,art,stack,quiet,hidden)=>{
+ return (c,s,map,p,art,stack,quiet,hidden,litActor)=>{
   const frame=party(s,map,p,hidden);if(!frame)return;
   const {visitors,visit}=frame;
   for(const a of Object.values(visitors)){
-   if(a.solid>.02)stack.push({y:a.y,paint:()=>visitor(c,s,a,art,visit?.id===a.id?visit:null,quiet)});
+   if(a.solid>.02)stack.push({y:a.y,paint:()=>{
+    const pose=layer=>visitor(layer,s,a,art,visit?.id===a.id?visit:null,quiet);
+    if(litActor&&a.solid>.5)litActor(c,s,map,a,quiet,pose);
+    else pose(c);
+   }});
    if(a.fold&&!quiet&&s.clock-a.fold.at<.29)stack.push({y:p.y-.01,paint:()=>withdraw(c,s,a,p)});
   }
   if(visit){

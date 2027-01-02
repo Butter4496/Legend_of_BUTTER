@@ -1,5 +1,6 @@
 import {libraryArch} from './worldtree-library-arch.js?v=lantern406';
 import {brush} from './worldtree-field-miniatures.js?v=petal334';
+import {hearthSconces,refugeSconces} from './worldtree-wicks.js?v=promise407';
 import {bed,letterTable,bookcase,wallHanging,wallCandle} from './worldtree-interior-details.js?v=bloom337';
 import {masonryDepth} from './worldtree-room-backdrop.js?v=bloom337';
 import {materialFill} from './worldtree-environment-tiles.js?v=petal334';
@@ -182,7 +183,7 @@ const wildflowers={
  falls:[['bulrush',[[14.4,7.45],[14.2,9.25],[11.7,8.55],[11.65,10.9],[15.05,12.5],[6.5,11.25]]],['lilies',[[12.05,12.75],[11.9,9.1],[13,4.75]]],['daisy',[[16.2,5.5],[9.5,5.1],[8,10.5]]]],
  lake:[['bulrush',[[11.8,8.6],[5.55,7.4],[20.3,13.8]]],['lilies',[[9.5,7.5],[12.6,7.65],[18.1,7.9],[17.75,13.8],[4.85,8.4]]],['daisy',[[13,12.7],[8.1,10.6]]],['mooring',[[18.3,7.8]]]],
  foot:[['daisy',[[7.1,7.5],[8.2,5.4],[13.6,4.6],[15.3,7.8],[20.2,10.6]]]],
- hearth:[['sconce',[[7.45,3.25],[14.65,3.25],[18.7,5.1],[19.3,10.75]]]]
+ hearth:[['sconce',hearthSconces]]
 };
 export function localDetails(c,map,art){
  for(const [piece,places] of wildflowers[map.id]||[])for(const [x,y] of places){
@@ -273,7 +274,7 @@ export function refugeHouse(c,map,art){
  timber(c,clip,art);
  runner(c,206,176,89,55,'#945f79','#deb28e');runner(c,470,165,91,58,'#945f79','#deb28e');
  runner(c,379,288,42,125,'#a56879','#e4b38a');
- for(const [piece,x,feet,scale] of [['bookbay',219,126,.86],['bookbay',266,126,.86],['witchBanner',316,121,1.05],['sconce',351,189,.9],['sconce',435,189,.9],['bookbay',493,125,.88],['witchBanner',553,119,1.05],['stove',176,179,.9]]){
+ for(const [piece,x,feet,scale] of [['bookbay',219,126,.86],['bookbay',266,126,.86],['witchBanner',316,121,1.05],...refugeSconces.map(x=>['sconce',x,189,.9]),['bookbay',493,125,.88],['witchBanner',553,119,1.05],['stove',176,179,.9]]){
   craft(c,art,piece,x,feet,scale);
  }
 }

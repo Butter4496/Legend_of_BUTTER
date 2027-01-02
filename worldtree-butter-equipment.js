@@ -230,6 +230,7 @@ export function drawEquipped(c,art,x,y,face,clock,options,weapon,pose){
    if(pose==null&&options.carryScale!=null)c.scale(options.carryScale,options.carryScale);
    const grip=stroke?.grip??(hand.d?43:37);
    c.scale(1.94,1.94);c.drawImage(sheet,11*r,4*r,33*r,57*r,-23,-grip,33,57);
+   if(weapon==='staff')options.wick?.(c,grip);
   }
   c.restore();
   if(weapon==='staff'&&options.staffCue){

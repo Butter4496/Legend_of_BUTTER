@@ -1,4 +1,5 @@
 import {lockClick} from './worldtree-device-art.js?v=ink368';
+import {courtSconces} from './worldtree-wicks.js?v=promise407';
 import {braid,hitch,throwLine,catchPull,chime,castProfile} from './worldtree-tether-art.js?v=ink368';
 import {glint as ringLight,unit as clipUnit,out as easePull} from './worldtree-effect-ink.js?v=ink368';
 import {frames,hands,model01} from './worldtree-butter-model.js?v=bounce356';
@@ -149,7 +150,7 @@ function surface(c,map,art){
   for(const x of [423,484,548])town(c,art,'window',x,125,.85);
   for(const [x,y] of [[363,188],[574,213],[247,188],[619,215]])craft(c,art,'witchBanner',x,y,1);
   town(c,art,'seat',475,130,.86);
-  for(const x of [428,537])craft(c,art,'sconce',x,149,.92);
+  for(const x of courtSconces)craft(c,art,'sconce',x,149,.92);
  }
 }
 function terrace(c,x,y,w){

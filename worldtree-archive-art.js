@@ -1,3 +1,4 @@
+import {archiveBay,archiveCandles} from './worldtree-wicks.js?v=promise407';
 import {dangerGround,chargeBud} from './worldtree-danger-art.js?v=ink368';
 import {unit,out,wash,glint,flick,parry,settle,mint,steel,rose,honey} from './worldtree-effect-ink.js?v=ink368';
 import {lockClick} from './worldtree-device-art.js?v=ink368';
@@ -135,9 +136,9 @@ export function archiveFloor(c,map,art){
   }
   rect(c,ax+8,ay-20,16,12,'#512541');rect(c,ax+10,ay-18,12,8,'#8c3e54');
   rect(c,ax+14,ay-16,4,4,'#dd8754');
-  if(map.exits.some(e=>Math.abs(e.x-x)<=1&&Math.abs(e.y-y)<=1))continue;
-  if((x+y)%3===1&&map.id!=='rainStacks')craft(c,art,'bookbay',ax+14,ay+1,.69);
-  else if(x%3===0)lamp(c,ax+14,ay-12,0);
+  const bay=archiveBay(map,x,y);
+  if(bay==='book')craft(c,art,'bookbay',ax+14,ay+1,.69);
+  else if(bay==='lamp')lamp(c,ax+14,ay-12,0);
  }
  const carpet=(points,w,col)=>{
   const p=points.map(([x,y])=>px(x,y));
@@ -171,7 +172,7 @@ export function archiveFloor(c,map,art){
  }else{
   carpet([[12,13.55],[12,10],[12,5]],42,'#825e6e');
   for(const x of [8,16]){const [a,b]=px(x,4);mural(c,a,b-25);}
-  for(const [x,y] of [[6,5.4],[18,5.4],[7.5,11.3],[16.5,11.3]]){const [a,b]=px(x,y);town(c,art,'candles',a,b,.53);}
+  for(const [x,y] of archiveCandles){const [a,b]=px(x,y);town(c,art,'candles',a,b,.53);}
  }
 }
 

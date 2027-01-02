@@ -51,6 +51,14 @@ function rayDistance(map,at,dx,dy,radius,furniture){
  return radius;
 }
 
+// Body light stops at a wall even in a room whose broad background wash
+// lights the edges of a pit. Tables and the lamp's own footing still count.
+export function lampPath(map,at,source){
+ const dx=source.x-at.x,dy=source.y-at.y,d=Math.hypot(dx,dy);
+ if(d<.12)return true;
+ return rayDistance(map,at,dx/d,dy/d,d,furnitureCells(map))>=d;
+}
+
 // Ray endpoints include a little of the first wall's face, never the room
 // behind it. The renderer uses this same polygon for all large light pools.
 export function lightPolygon(map,at,radius){
