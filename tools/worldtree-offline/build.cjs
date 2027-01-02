@@ -154,7 +154,7 @@ async function build(args,device){
   .replace(/\.\/g\/([a-z0-9]+\.webp)/g,(_,name)=>{
   const data=medals[name]??fs.readFileSync(path.join(__dirname,'icons',name)),url=resource(data,'.webp');
   images[url]={name,data};return url;
- }).replace('SPIRIT_FACES','HEAD_naiaHEAD_gabiaHEAD_ifrit').replace(/HEAD_(naia|ifrit|gabia)/g,(_,id)=>{
+ }).replace('SPIRIT_FACES','HEAD_naiaHEAD_gabiaHEAD_ifrit').replace(/HEAD_(naia|ifrit|gabia|erpin)/g,(_,id)=>{
   const i=visits.findIndex(v=>v[0]===id);
   if(i<0)throw Error('Missing portrait '+id);
   return '<i class="guest" style="background-position:'+(i*100/(visits.length-1)).toFixed(4)+'% center"></i>';

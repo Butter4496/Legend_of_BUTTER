@@ -92,9 +92,20 @@
 #menuG .medal[data-icon=watch] {background-image:url(./g/watch.webp)}
 #menuG #meetG small {font-size:clamp(10px,2.9vw,13px);white-space:nowrap}
 #menuG .guest {background-image:url(MEETING_FACES);background-size:MEETING_SIZE 100%}
-#menuG #freshG [data-start=ripple407] .guest {background-color:#c8eced}
-#menuG #freshG [data-start=pebble407] .guest {background-color:#e4efc5}
-#menuG #freshG [data-start=ember407] .guest {background-color:#ffd6bb}
+#menuG #friendsG :is([data-start=ripple407],[data-start=lily407]) .guest {background-color:#c8eced}
+#menuG #friendsG :is([data-start=pebble407],[data-start=hush407]) .guest {background-color:#e4efc5}
+#menuG #friendsG :is([data-start=ember407],[data-start=toast407],[data-start=share407]) .guest {background-color:#ffd6bb}
+#menuG:not([data-practice]) .groups .detail {display:none}
+@media(max-width:410px){
+ #menuG .groups .detail {display:none}
+}
+@media(min-width:700px) {
+ #menuG #friendsG {width:min(690px,100%);grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:411px) {
+ #menuG[data-practice] .groups {width:min(550px,100%);gap:5px}
+ #menuG[data-practice] [data-group] {font-size:clamp(13px,3.1vw,17px)}
+}
 #menuG #meetG button:nth-child(3n+2) .guest{background-color:#d9efe6}
 #menuG #meetG button:nth-child(3n+3) .guest{background-color:#f8dad2}
 #menuG .device {
@@ -254,13 +265,19 @@ COVER_RULES
   </div>
   <div class="practiceLabel">장면 연습</div>
   <div class="groups" role="group" aria-label="장면 연습">
+   <button data-group aria-controls="friendsG" aria-pressed="false"><svg class="medal" aria-hidden="true" viewBox="0 0 36 36" stroke="#75424a" stroke-linejoin="round" stroke-width="1.7">
+    <g transform="rotate(-10 18 18)"><rect x="3" y="8" width="30" height="22" rx="4" fill="#ffe6ae"/>
+    <path fill="#f4b47f" d="M4 28L16 17H21L32 28Q31 30 28 30H8Q5 30 4 28Z"/>
+    <path fill="#fff5d9" d="M4 10Q5 8 8 8H29Q32 8 32 10L21 21Q18 23 15 21Z"/>
+    <path d="M18 15C13 9 7 17 18 24C30 17 23 9 18 15Z" fill="#ee7981"/></g>
+   </svg><span>동행<span class="detail">·약속</span></span></button>
    <button data-group aria-controls="freshG" aria-pressed="false"><svg class="medal" aria-hidden="true" viewBox="0 0 36 36" stroke="#734551" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.55">
     <path d="M16 6L19 3L21 5V31L15 33Z" fill="#ca7d4a"/>
     <path d="M3 8L26 6L33 11L27 16L4 18Z" fill="#ffca74"/>
     <path d="M30 19L29 26L9 28L3 24L9 19Z" fill="#efa767"/>
     <path d="M25 10L27 11L25 13M11 21L8 23L11 25"/><path d="M6 10L19 9M16 22L26 21" stroke="#fff1a4"/>
     <path d="M6 33Q13 29 18 32Q15 25 11 28Q6 26 6 33M21 32Q23 23 30 29Q31 34 21 32" fill="#90c961"/>
-   </svg>길과 장치</button>
+   </svg><span><span class="detail">길과 </span>장치</span></button>
    <button data-group aria-controls="combatG" aria-pressed="false"><svg class="medal" aria-hidden="true" viewBox="0 0 36 36" stroke="#6d4050" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.65">
     <path d="M8 21L23 5L32 3L30 13L15 27Z" fill="#ffac58"/>
     <path d="M10 21L25 6L30 5L12 24Z" fill="#fff9c2" stroke="none"/>
@@ -268,14 +285,21 @@ COVER_RULES
     <path d="M16 23L8 32Q1 34 4 27L13 20Z" fill="#b97546"/>
     <path d="M7 16Q16 19 21 29L17 31L13 24L6 20Z" fill="#ffd379"/>
     <path d="M9 22L12 19L17 23L13 27Z" fill="#f9826c"/>
-   </svg>전투·탐험</button>
-   <button data-group aria-controls="peopleG" aria-pressed="false"><i class="medal" aria-hidden="true" data-icon="neti"></i>보스·호위</button>
-   <button data-group aria-controls="meetG" aria-pressed="false"><i class="medal" aria-hidden="true" data-icon="belita"></i>인물 대화</button>
+   </svg><span>전투<span class="detail">·탐험</span></span></button>
+   <button data-group aria-controls="peopleG" aria-pressed="false"><i class="medal" aria-hidden="true" data-icon="neti"></i><span>보스<span class="detail">·호위</span></span></button>
+   <button data-group aria-controls="meetG" aria-pressed="false"><i class="medal" aria-hidden="true" data-icon="belita"></i><span><span class="detail">인물 </span>대화</span></button>
   </div>
-   <div class="chapters" id="freshG" hidden>
+   <div class="chapters" id="friendsG" hidden>
+    <button data-start="cake407">HEAD_erpin<span><strong>딸기 둘</strong><small>에르핀</small></span></button>
     <button data-start="ripple407">HEAD_naia<span><strong>물소리</strong><small>나이아 쪽지</small></span></button>
     <button data-start="pebble407">HEAD_gabia<span><strong>돌탑 쌓기</strong><small>가비아 쪽지</small></span></button>
+    <button data-start="toast407">HEAD_ifrit<span><strong>군밤 굽기</strong><small>이프리트</small></span></button>
+    <button data-start="share407">HEAD_ifrit<span><strong>망보기</strong><small>빵 나누기</small></span></button>
+    <button data-start="lily407">HEAD_naia<span><strong>연잎 우산</strong><small>나이아</small></span></button>
+    <button data-start="hush407">HEAD_gabia<span><strong>돌종 소리</strong><small>가비아</small></span></button>
     <button data-start="ember407">HEAD_ifrit<span><strong>잠든 불씨</strong><small>이프리트</small></span></button>
+   </div>
+   <div class="chapters" id="freshG" hidden>
     <button data-start="lure407"><svg class="medal" aria-hidden="true" viewBox="0 0 36 36" stroke="#5f4149" stroke-linejoin="round" stroke-linecap="round">
      <path d="M11 28Q11 23 19 21Q28 21 29 27Q20 31 11 28Z" fill="#977b83" stroke-width="1.6"/><path d="M14 25L20 22L25 24L19 25Z" fill="#e1bac0" stroke="none"/>
      <path d="M13 10Q14 15 19 15M9 9Q9 19 19 19M23 7Q28 10 28 16" fill="none" stroke="#467975" stroke-width="2.5"/>

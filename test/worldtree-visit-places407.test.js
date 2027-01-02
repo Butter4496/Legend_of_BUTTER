@@ -69,3 +69,13 @@ test('the leaf and the blanket leave as soon as the player walks, hides or attac
   }
  }
 });
+test('warm the guests before the bakery door opens, without loading them for unrelated rooms',async()=>{
+ const {guestSheets}=await import('../worldtree-art-library.js');
+ const party={spirit:'naia',promises:{erpin:{plan:'cake'}}};
+ assert.deepEqual(guestSheets({},'bakery'),[]);
+ assert.deepEqual(guestSheets({promises:party.promises},'hub'),[]);
+ assert.deepEqual(guestSheets(party,'bakery'),['queenHome','npcs']);
+ assert.deepEqual(guestSheets(party,'millRace'),['npcs']);
+ assert.deepEqual(guestSheets({...party,worn:true},'millRace'),[]);
+ assert.deepEqual(guestSheets(party,'relic-bow-entry'),[]);
+});

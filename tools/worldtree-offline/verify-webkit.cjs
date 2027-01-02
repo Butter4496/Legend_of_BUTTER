@@ -6,7 +6,8 @@ const {pathToFileURL}=require('node:url');
 const {webkit}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const folder=process.argv[2],key='butter.elias-treasures.v1';
 const rooms={
- ripple407:'millRace',pebble407:'basaltRun',ember407:'refuge',lure407:'falls',
+ cake407:'bakery',ripple407:'millRace',pebble407:'basaltRun',toast407:'bakery',
+ share407:'refuge',lily407:'palaceGarden',hush407:'nave',ember407:'refuge',lure407:'falls',
  rails405:'relic-bow-east',bell405:'relic-rope-practice',veil405:'relic-shroud-hall',
  mirror405:'relic-crown-hall',breeze405:'southwall',bump405:'southwall',
  loft405:'rootLift',ore405:'works'
@@ -40,11 +41,21 @@ async function run(browser,edition,width,height){
   const before=await campaign();
   assert.equal(before.p.x,13);
   for(const [id,scene] of Object.entries(rooms)){
-   await title();await page.locator('[aria-controls=freshG]').tap();await play(id);
+   await title();
+   const panel=id.endsWith('407')&&id!=='lure407'?'friendsG':'freshG';
+   await page.locator('[aria-controls='+panel+']').tap();await play(id);
    assert.equal((await active()).scene,scene,id);
-   if(id==='ripple407'||id==='pebble407'||id==='ember407'){
-    const friend={ripple407:'naia',pebble407:'gabia',ember407:'ifrit'}[id];
-    await page.locator('#promiseInvite').tap();await page.locator('#promiseYes').tap();
+   if(id==='share407'){
+    await page.locator('#snack').tap();
+    await page.waitForFunction(k=>JSON.parse(window.g369store.getItem(k)).promises?.ifrit?.watch,key);
+    await page.locator('#inspect').tap();
+    await page.waitForFunction(k=>JSON.parse(window.g369store.getItem(k)).hp>3,key);
+    assert.equal((await active()).promises.ifrit.watch,undefined);
+   }else if(panel==='friendsG'){
+    const friend={cake407:'erpin',lily407:'naia',ripple407:'naia',pebble407:'gabia',hush407:'gabia',toast407:'ifrit',ember407:'ifrit'}[id];
+    if(id!=='cake407'){
+     await page.locator('#promiseInvite').tap();await page.locator('#promiseYes').tap();
+    }
     await page.locator('#inspect').tap();
     await page.waitForFunction(([key,friend,trip])=>JSON.parse(window.g369store.getItem(key)).promises?.[friend]?.kept?.includes(trip),[key,friend,id.slice(0,-3)]);
    }else if(id==='bell405'){
@@ -59,7 +70,7 @@ async function run(browser,edition,width,height){
   await title();await play('story');
   assert.deepEqual(await active(),before);
   assert.deepEqual(errors,[]);
-  console.log('WebKit',browser.version(),edition,width,height,'local file, story,',Object.keys(rooms).length,'scenes, three visits, bell, sling and resume OK');
+  console.log('WebKit',browser.version(),edition,width,height,'local file, story,',Object.keys(rooms).length,'scenes, seven visits, watch, bell, sling and resume OK');
  }finally{await page.close();}
 }
 (async()=>{

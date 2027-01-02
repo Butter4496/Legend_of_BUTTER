@@ -21,6 +21,13 @@ module.exports=first=>{
    dungeons:{cleared:['bow','sword']},cleared,patrolDown:cleared};
  }
  return {
+  // The bakery meeting already has two forks laid out. The proposal
+  // itself remains playable from the earlier audience in the plaza.
+  cake407:{...at(1,'bakery',10,9,'up'),court:{met:true},seen:['hub'],promises:{erpin:{plan:'cake'}}},
+  toast407:visit('bakery',8,6,'ifrit',[]),
+  lily407:{...visit('palaceGarden',7,9,'naia',[]),seen:['millRace'],court:{inside:true},promises:{naia:{kept:['ripple']}}},
+  hush407:{...visit('nave',16,7,'gabia',[]),seen:['basaltRun'],promises:{gabia:{kept:['pebble']}}},
+  share407:{...visit('refuge',8,7,'ifrit',[]),hp:1,purse:{bun:true},seen:['bakery'],promises:{ifrit:{kept:['toast','ember']}}},
   ripple407:visit('millRace',6,9,'naia',['mill-drop','bank-bear','white-fork']),
   pebble407:visit('basaltRun',10,3,'gabia',['cave-pebble','cave-skewer','cave-bead']),
   ember407:{...visit('refuge',8,7,'ifrit',[]),seen:['bakery'],promises:{ifrit:{kept:['toast']}}},

@@ -95,3 +95,5 @@
  main #promiseInvite{min-width:44px;gap:2px}
  #promiseInvite span,#promiseInvite::after{display:none}
 }
+/* Keep the end of a spoken Korean word together beside a small portrait. */
+#speech[data-visit] [data-line]{word-break:keep-all;overflow-wrap:anywhere}

@@ -43,6 +43,14 @@ const basics=['carry','butter','treasures','scenery','craft'];
 const optional=new Set(['winterVoice','eliasAtlas','uros','studies','relicCast','relicNetiGear','relicShadyGear','ifritCombat',...Object.values(BOSS_WALK_SHEETS)]);
 export const treasureBounds=[[11,4,33,57],[3,11,58,42],[5,3,51,57],[3,6,60,44],[3,6,59,53],[2,15,60,25]];
 
+// Warm the guest with the rest of the room. A travelling sheet stays
+// optional even if the first attempt fails during a cold offline load.
+export function guestSheets(s,scene=s.scene){
+ const sheets=[];
+ if(scene==='bakery'&&s.promises?.erpin?.plan==='cake')sheets.push('queenHome');
+ if(s.spirit&&!s.worn&&!s.gauntlet&&!s.watch&&!SCENES[scene].relicDungeon&&!scene.startsWith('secret'))sheets.push('npcs');
+ return sheets;
+}
 export function sceneSheets(s,scene=s.scene,opening=false){
  const map=SCENES[scene],need=new Set([...basics,...(regionSheets[map.region]??[]),...(siteSheets[scene]??[])]);
  if(map.relicDungeon?.part==='boss'){
@@ -214,7 +222,9 @@ export function createArtLibrary(look){
   const required=sceneSheets(s,s.scene,opening);
   // A cold resume in a cave or a duel can receive a transmission before
   // visiting town. Never fetch the full resident sheet for that alone.
-  const voice=art.npcs||required.includes('npcs')?extras:[...extras,'winterVoice'];
+  const companions=guestSheets(s).filter(k=>!required.includes(k));
+  const voice=[...extras,...companions];
+  if(!art.npcs&&!required.includes('npcs')&&!companions.includes('npcs'))voice.push('winterVoice');
   // Give the large G pose sheets a head start while the prologue loads.
   // Both batches start this turn and the same readiness barrier covers them.
   if(design==='G'&&opening)return together(environment(voice),batch(required));
@@ -222,7 +232,7 @@ export function createArtLibrary(look){
  }
  function prepareAll(){return together(batch(Object.keys(paths).filter(key=>!optional.has(key))),environment(extras));}
  function warm(s,scene){
-  for(const key of [...sceneSheets(s,scene),'eliasAtlas']){
+  for(const key of [...sceneSheets(s,scene),...guestSheets(s,scene),'eliasAtlas']){
    if(art[key]||pending.has(key)||warmFailures.has(key)||environmentFailures.has(key))continue;
    request(key,'low').catch(()=>warmFailures.add(key));
   }

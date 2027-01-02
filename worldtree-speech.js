@@ -266,6 +266,7 @@ export function speechBubbles(element,field,blockers,art){
    element.style.visibility='hidden';
    name.textContent=line?.name??'';body.textContent=line?.body??'';dirty=true;resetWidth=true;
    element.toggleAttribute('data-staff',next.gift?.id==='staff');
+   element.toggleAttribute('data-visit',!!(line&&s.promises&&visitingSpeaker(s,line)));
    if(inline){
     const note=document.createElement('span');note.dataset.aside='';
     note.textContent=' ('+line.aside+')';body.append(note);

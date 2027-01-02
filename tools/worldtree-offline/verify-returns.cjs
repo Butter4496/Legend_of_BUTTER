@@ -6,9 +6,13 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const folder=process.argv[2],shots=process.env.G405_SHOTS;
 const attachment='http://127.0.0.1:8975/worldtree.html';
 const data=fs.readFileSync(path.resolve(folder,process.argv.includes('--full')?'Butter-G-407-Mobile.html':'Butter-G-407-Play.html'));
-const visit='950 invite !letter 110 yes 440 inspect 940';
+const visit='950 invite !letter 110 yes 440 inspect 1970';
+const friends={
+ cake407:'760 inspect 1950',ripple407:visit,lily407:visit,pebble407:visit,hush407:visit,toast407:visit,ember407:visit,
+ share407:'750 snack 1280 inspect 1700'
+};
 const starts={
- ripple407:visit,pebble407:visit,ember407:visit,
+ ...friends,
  lure407:'160 lure 350 !heard 500 r:850 165',
  rails405:'150 r:200 100 v:50 350 !over d:50 100 r:650 100 u:50 100 v:50 300 550',
  bell405:'250 x:50 230 !rise 530 r:650 100 1300',
@@ -20,6 +24,11 @@ const starts={
  loft405:'200 u:50 250 x:50 100 swap 180 x:50 180 !pull 50 z:2410 120'
 };
 const verified={
+ cake407:s=>s.promises?.erpin?.kept?.join()==='cake',
+ toast407:s=>s.promises?.ifrit?.kept?.join()==='toast',
+ lily407:s=>s.promises?.naia?.kept?.join()==='ripple,lily',
+ hush407:s=>s.promises?.gabia?.kept?.join()==='pebble,hush',
+ share407:s=>!s.purse.bun&&s.promises?.ifrit?.treat==='bun'&&!s.promises.ifrit.watch&&s.hp>3,
  ripple407:s=>s.promises?.naia?.kept.join()==='ripple',
  pebble407:s=>s.promises?.gabia?.kept.join()==='pebble',
  ember407:s=>s.promises?.ifrit?.kept.join()==='toast,ember',
@@ -86,19 +95,21 @@ async function run(browser,width,height){
   }
  }
  const read=()=>page.evaluate(()=>JSON.parse(window.g369store.getItem('butter.elias-treasures.v1')));
- const list=Object.entries(starts);
+ const list=Object.entries(starts),tested=new Set();
  for(const [id,steps] of list){
   await page.goto(attachment);await page.locator('#offlineState[data-ready=true]').waitFor();
   await page.evaluate(()=>document.fonts.ready);
   if(id===list[0][0])await snap('title');
-  await press(page.locator('[aria-controls=freshG]'));await page.locator('#freshG').waitFor();
-  if(id===list[0][0]){
-   await snap('practice');
-   const bad=await page.evaluate(()=>[...document.querySelectorAll('[data-group],#freshG button')].filter(el=>{
+  const panel=id in friends?'friendsG':'freshG';
+  await press(page.locator('[aria-controls='+panel+']'));await page.locator('#'+panel).waitFor();
+  if(!tested.has(panel)){
+   tested.add(panel);
+   await snap(id in friends?'friends':'practice');
+   const bad=await page.evaluate(panel=>[...document.querySelectorAll('[data-group],#'+panel+' button')].filter(el=>{
     const r=el.getBoundingClientRect();return r.x<0||r.y<0||r.right>innerWidth||r.bottom>innerHeight||r.height<44||el.scrollWidth>el.clientWidth+1||!el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
-   }).map(el=>el.textContent));
+   }).map(el=>el.textContent),panel);
    assert.deepEqual(bad,[],width+' covered or clipped buttons '+bad);
-   assert.equal(await page.locator('#freshG button').count(),list.length);
+   assert.equal(await page.locator('#friendsG button,#freshG button').count(),list.length);
   }
   await press(page.locator('[data-start='+id+']'));await ready();await page.clock.fastForward(100);
   await snap(id+'-start');
@@ -112,6 +123,7 @@ async function run(browser,width,height){
    else if(t==='invite')await press(page.locator('#promiseInvite'));
    else if(t==='yes')await press(page.locator('#promiseYes'));
    else if(t==='inspect')await press(page.locator('#inspect'));
+   else if(t==='snack')await press(page.locator('#snack'));
    else if(t==='lure')await lure();
    else if(t==='swap')await press(page.locator('#previousGear'));
    else if(t==='reply')await reply();

@@ -95,7 +95,7 @@ try{raw=JSON.parse(localStorage.getItem(SAVE));sound=localStorage.getItem('world
 const restartPractice=$('restartPractice'),practiceSeed=restartPractice&&JSON.stringify(raw);
 // These launcher portraits start an isolated outing in a real town. Keep
 // scored drills and battle rehearsals free of invitations.
-const practiceCast=()=>!!trial||!!restartPractice&&!/^(talk-(erpin|naia|gabia|ifrit)|ripple407|pebble407|ember407)$/.test(restartPractice.dataset.launch);
+const practiceCast=()=>!!trial||!!restartPractice&&!/^(talk-(erpin|naia|gabia|ifrit)|(?:cake|ripple|pebble|toast|lily|hush|ember|share)407)$/.test(restartPractice.dataset.launch);
 let campaign=loadCampaign(raw);
 function trialRun(chapter){
  const link=linkTrial(chapter);if(link)return linkRun(link);
@@ -800,6 +800,10 @@ function refresh(frame=1/60){
  let text=s.clock<s.messageUntil?s.message:'';
  // Keep the firing lane clear as soon as the first drag begins. In a
  // short landscape the old two-line instruction didn't fit between thumbs.
+ if(demo==='share407'&&!trial&&!text&&!s.notice&&s.clock<6&&s.scene==='refuge'&&s.p.x===8&&s.p.y===7&&
+    !s.motion&&s.purse.bun&&s.hp===1){
+  text=document.body.dataset.inputDevice==='gamepad'?'LB · 빵 나누기':coarseInput.matches?'왼쪽 위 우유빵 톡':'H · 우유빵 나누기';
+ }
  if(demo==='lure407'&&!trial&&!text&&!s.notice&&s.clock<6&&s.scene==='falls'&&s.p.x===5&&s.p.y===7&&
     !s.motion&&!s.aimFace&&s.shotAt<0){
   text=document.body.dataset.inputDevice==='gamepad'?'오른쪽 스틱을 아래로':coarseInput.matches?'버터를 아래로 쓸기':'F로 조준하고 놓기';
