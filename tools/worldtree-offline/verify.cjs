@@ -136,6 +136,34 @@ async function rallyControls(page){
  await swing();
  return swing;
 }
+async function practicePage(page,id){
+ if(!await page.locator('#book[open]').count())await page.locator('#journal').tap();
+ if(await page.locator('#notes').isHidden())await page.locator('[aria-controls=notes]').tap();
+ await page.locator('#scenePaper').waitFor();
+ assert.ok(await page.locator('#notes .entrySpread').isHidden(),id+' borrowed a campaign chapter');
+ const ok=await page.locator('#scenePaper').evaluate(p=>{
+  const icon=p.querySelector('#sceneMark :is(.guest,.medal)');
+  return p.querySelector('h2').innerText&&p.querySelector('p').innerText&&
+   (p.querySelector('canvas').offsetWidth>0||!!icon?.getBoundingClientRect().width&&
+    (icon.tagName==='svg'||getComputedStyle(icon).backgroundImage!=='none'));
+ });
+ assert.ok(ok,id+' missing practice title, note or illustration');
+}
+async function challengePanel(page,id){
+ const panel=page.locator(id==='watch'?'#watchPage':'#gauntletPage');
+ await panel.waitFor();
+ const result=await panel.evaluate(p=>{
+  const buttons=[...p.querySelectorAll('button')].filter(b=>b.offsetWidth);
+  return {
+   full:p.clientWidth>=p.parentElement.clientWidth-2,
+   obscured:buttons.filter(b=>{
+    const r=b.getBoundingClientRect();
+    return r.width<44||r.height<44||!b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+   }).map(b=>b.innerText)
+  };
+ });
+ assert.deepEqual(result,{full:true,obscured:[]},id+' must replace the notebook grid');
+}
 async function scenes(page,location,offline){
  const campaign=await stored(page);
  const {disposition,formation}=await import('../../worldtree-apostles.js');
@@ -292,15 +320,19 @@ async function scenes(page,location,offline){
     assert.equal((await store(page)).charms.worn,charm);
    }
    assert.equal((await store(page)).purse.gold,0);
-   await page.locator('#bagBack').tap();await page.locator('#restartPractice').tap();
+   await page.locator('#bagBack').tap();await practicePage(page,id);
+   await page.locator('#restartPractice').tap();
    await page.locator('#charmBag[open]').waitFor();
    assert.equal((await store(page)).purse.gold,19);
   }
   if(id==='watch'||id==='run'){
-   const selector=id==='watch'?'#watchGo':'#nextFight';
+   const selector=id==='watch'?'#watchGo':'#nextFight',back=id==='watch'?'#watchBack':'#restFight';
+   await challengePanel(page,id);
+   await page.locator(back).tap();await practicePage(page,id);
+   await page.locator(id==='watch'?'#startWatch':'#openGauntlet').tap();
    await page.locator(selector).tap();await play(page);
-   await page.locator('#journal').tap();
-   await page.locator(id==='watch'?'#watchBack':'#restFight').tap();await play(page);
+   await page.locator('#journal').tap();await challengePanel(page,id);
+   await page.locator(back).tap();await play(page);
    assert.deepEqual(await store(page),state);
   }
   if(id==='uros'){
@@ -320,8 +352,8 @@ async function scenes(page,location,offline){
    await page.locator('#speech [data-portrait]:visible').waitFor();
    assert.equal(await page.locator('[data-speaker]').textContent(),speaker);
    assert.equal((await store(page)).equipped,'staff');
-   await page.locator('#journal').tap();
-   await page.locator('[aria-controls=cast]').tap();
+   await practicePage(page,id);
+   await page.locator(id==='talk-erpin'?'[aria-controls=cast]':'#sceneRead').tap();
    await page.locator('#castPortrait canvas').waitFor();
    const actor=id==='talk-garden'?'maison':id.slice(5);
    assert.equal(await page.locator('#castName').textContent(),speaker);
@@ -334,11 +366,14 @@ async function scenes(page,location,offline){
    await waitSave(page,k=>JSON.parse(g369store.getItem(k)).worn);
   }
   if(['reply','spirit','chain','parry','rally','cup','combo'].includes(id)){
+   await practicePage(page,id);await page.locator('#closeBook').tap();
    const exit=page.locator('#linkBack');
    assert.equal(await exit.innerText(),'나가기');
    await exit.tap();
    await ready(page);
    assert.equal(await page.locator('#linkDrill').isVisible(),false);
+  }else if(!id.startsWith('talk-')&&!['watch','bag','run'].includes(id)){
+   await practicePage(page,id);
   }
   assert.deepEqual(await stored(page),campaign);
  }
@@ -611,7 +646,7 @@ async function compareEditions(compact){
 async function file(name){
  const attachment=path.join(folder,name);
  const online=fs.readFileSync(path.join(folder,'worldtree.html'),'utf8');
- const strip=online.match(/#menuG \.guest\s*\{[^}]*url\(\.\/(g\/[0-9a-f]{16}\.webp)\)/);
+ const strip=online.match(/:is\(#menuG,\s*#sceneMark\) \.guest\s*\{[^}]*url\(\.\/(g\/[0-9a-f]{16}\.webp)\)/);
  assert.ok(strip,'Missing launcher portraits');
  const original=fs.readFileSync(path.join(folder,strip[1])).toString('base64');
  const offline=fs.readFileSync(attachment,'utf8');

@@ -12,6 +12,23 @@ function emblem(canvas,key){
  c.clearRect(0,0,canvas.width,canvas.height);
  souvenir(c,key,canvas.width/2,canvas.height/2,canvas.width/24,-.16);
 }
+// Both sizes of a page must show the same moment. Later decisions, including
+// a deferred second outing or a different helper, never relabel a photograph.
+export function letterFace(s,key){
+ const t=trips[key],id=t.id,r=s.promises?.[id];
+ const kept=!!r?.kept?.includes(key),planned=r?.plan===key;
+ const later=kept?0:r?.later??0,guest=kept&&key==='cake'?r.guest:null;
+ const body=kept?tripStory(s,key).note:planned?t.remind:later?t.again(later):t.ask;
+ return {id,key,kept,planned,later,guest,body};
+}
+export function illustrateLetter(picture,art,{id,key,kept,later,guest},stillOpen){
+ const draw=()=>postcard(picture,art,key,kept,later,guest);
+ draw();
+ const sheet=id==='erpin'?'queenHome':'npcs';
+ for(const part of guest?[sheet,'npcs']:[sheet]){
+  if(!art[part])art.ensurePortrait(part).then(ok=>{if(ok&&stillOpen())draw();});
+ }
+}
 // The field offers the same page as the notebook, not a separate quest
 // tracker. Reading or closing a proposal does not answer on Butter's behalf.
 export function promiseBook($,art,{map,changed,returnToCast,helpers}){
@@ -38,29 +55,19 @@ export function promiseBook($,art,{map,changed,returnToCast,helpers}){
   updateLink(meet,s,s.spirit);
  }
  function paint(){
-  const t=trips[key],r=run.promises?.[actor],kept=r?.kept?.includes(key);
-  const joined=withFriend(run,actor),planned=r?.plan===key;
+  const t=trips[key],r=run.promises?.[actor],face=letterFace(run,key);
+  const {kept,planned}=face,joined=withFriend(run,actor);
   const can=quietVisit(run),propose=!kept&&!planned&&can&&joined;
   const [ink,trim,wash]=tints(actor);
   page.style.setProperty('--letterInk',ink);
   page.style.setProperty('--letterTrim',trim);
   page.style.setProperty('--letterPaper',wash);
-  const picture=$('promiseArt'),sheet=actor==='erpin'?'queenHome':'npcs';
-  // A delayed second outing must never change the first photograph.
-  const later=kept?0:r?.later??0;
-  const guest=kept&&key==='cake'?r.guest:null;
-  const expected=key,source=run;
-  const draw=()=>postcard(picture,art,key,kept,later,guest);
-  draw();
-  for(const part of guest?[sheet,'npcs']:[sheet]){
-   if(!art[part])art.ensurePortrait(part).then(ok=>{
-    if(ok&&!page.hidden&&run===source&&key===expected)draw();
-   });
-  }
+  const source=run;
+  illustrateLetter($('promiseArt'),art,face,()=>!page.hidden&&run===source&&key===face.key);
   const name=friendName(actor);
   $('promiseAuthor').textContent=kept?'버터의 기억':planned?name+'의 약속':name+'의 쪽지';
   $('promiseTitle').textContent=t.place;
-  $('promiseLine').textContent=kept?tripStory(run,key).note:planned?t.remind:later?t.again(later):t.ask;
+  $('promiseLine').textContent=face.body;
   const ps=sharing[actor]?.[r?.treat],hint=$('promiseHint');
   hint.textContent=kept?name+'의 '+t.pin+(ps?' · '+ps:''):!can?'지금은 모험에 집중하자.':!joined?name+'와 동행하면 함께 갈 수 있어.':
    planned?'곁에서 조사 · '+t.action:ps??'';

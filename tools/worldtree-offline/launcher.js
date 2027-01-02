@@ -64,7 +64,10 @@ function installSessionControls(button){
   retry.dataset.launch=button.dataset.start;
   if(button.dataset.trial)retry.dataset.trial=button.dataset.trial;
   if(button.dataset.book)retry.dataset.book=button.dataset.book;
-  bar.append(label,retry,leave);notes.prepend(bar);
+  const paper=document.getElementById('sceneSheet').content.firstElementChild.cloneNode(true);
+  const mark=button.querySelector('.spiritFaces,.guest,.medal');
+  if(mark)paper.querySelector('#sceneMark').append(mark.cloneNode(true));
+  bar.append(label,retry,leave);notes.prepend(bar,paper);
  }else{
   const backup=document.createElement('button');
   backup.type='button';backup.id='exportPlaying';backup.textContent='기록을 파일로 저장';
@@ -143,7 +146,7 @@ for(const button of menu.querySelectorAll('[data-start]'))button.onclick=async()
   }
   menu.remove();
  }catch(err){
-  for(const id of ['sessionControls','toTitle','exportPlaying'])document.getElementById(id)?.remove();
+  for(const id of ['sessionControls','scenePaper','toTitle','exportPlaying'])document.getElementById(id)?.remove();
   statusLine.textContent='게임을 열 수 없어요. 연결을 확인한 뒤 다시 눌러 주세요.';
   for(const b of menu.querySelectorAll('[data-start],[data-group],#backTitle,#showRecords,#recordsG button'))b.disabled=false;
   console.error(err);

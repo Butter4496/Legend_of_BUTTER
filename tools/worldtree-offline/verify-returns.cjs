@@ -98,10 +98,32 @@ async function run(browser,width,height){
  const read=()=>page.evaluate(()=>JSON.parse(window.g369store.getItem('butter.elias-treasures.v1')));
  const choose=async (selector,ms=100)=>{await press(page.locator(selector));await advance(ms);};
  const records=()=>page.evaluate(()=>[1,2,3].map(n=>localStorage.getItem('playtest.G.369.butter.elias-treasures.v1'+(n===1?'':'.slot'+n))));
+ // Read the actual notebook, including the small landscape scroll panel.
+ // A borrowed chapter is still in the DOM for returning to the adventure.
+ const {tripStory}=await import('../../worldtree-promises.js');
+ async function notes(){
+  await choose('#journal');
+  const panel=page.locator('#scenePaper');
+  assert.ok(await panel.isVisible());
+  assert.ok(await page.locator('#notes .entrySpread').isHidden());
+  const spill=await panel.evaluate(p=>[p,...p.querySelectorAll('button:not([hidden]),p,h2')].some(e=>
+   e.scrollWidth>e.clientWidth+1||e.tagName==='BUTTON'&&e.offsetHeight<44));
+  assert.equal(spill,false,'text overflow or small button in rehearsal note');
+  return page.locator('#sceneLine').innerText();
+ }
+ async function readPhoto(s,key){
+  const line=tripStory(s,key).note;
+  assert.equal(await page.locator('#sceneLine').innerText(),line);
+  assert.ok(await page.locator('#scenePhoto').isVisible());
+  assert.ok(await page.locator('#scenePhoto').evaluate(c=>c.getContext('2d').getImageData(100,80,1,1).data[3]>0));
+  assert.ok(await page.locator('#sceneParty').isHidden());
+  await choose('#sceneRead');
+  assert.ok(await page.locator('#promisePage').isVisible());
+  assert.equal(await page.locator('#promiseLine').innerText(),line);
+ }
  // Run the shipped two-person start and invite each elemental from the
  // actual notebook. No injected seed, helper change or scenario URL.
  async function table(){
-  const {tripStory}=await import('../../worldtree-promises.js');
   await page.goto(attachment);await page.locator('#offlineState[data-ready=true]').waitFor();
   await page.evaluate(()=>document.fonts.ready);
   const before=await records();
@@ -110,8 +132,16 @@ async function run(browser,width,height){
   for(const guest of ['naia','gabia','ifrit']){
    assert.equal((await read()).spirit,undefined);
    assert.deepEqual((await read()).promises,{erpin:{plan:'cake'}});
-   for(const sel of ['#journal','[aria-controls=cast]','#cheerOpen','#cheerList [data-spirit='+guest+']','#closeBook'])
-    await choose(sel);
+   await notes();
+   assert.equal(await page.locator('#sceneParty').innerText(),'동행 고르기');
+   if(guest==='naia'){
+    await choose('[aria-controls=cast]');await choose('#cheerOpen');
+   }else await choose('#sceneParty');
+   await choose('#cheerList [data-spirit='+guest+']');
+   await choose('[aria-controls=notes]');
+   assert.equal(await page.locator('#sceneParty').innerText(),{naia:'나이아',gabia:'가비아',ifrit:'이프리트'}[guest]+' · 바꾸기');
+   await snap('calling-'+guest);
+   await choose('#closeBook');
    assert.equal((await read()).spirit,guest);
    await advance(560);await choose('#inspect',1630);await snap('serving-'+guest);
    const s=await read();
@@ -120,6 +150,8 @@ async function run(browser,width,height){
    assert.ok((await page.locator('#speech').textContent()).includes(story.line));
    await advance(1440);await choose('#promiseInvite');await snap('dinner-'+guest);
    assert.equal(await page.locator('#promiseLine').innerText(),story.note);
+   await choose('[aria-controls=notes]');await snap('memory-'+guest);
+   await readPhoto(s,'cake');
    await choose('[aria-controls=notes]');await press(page.locator('#restartPractice'));await ready();await advance(250);
    assert.deepEqual(await records(),before);
   }
@@ -204,8 +236,13 @@ async function run(browser,width,height){
   await snap(id+'-finish');
   const s=await read();
   assert.ok(verified[id](s),width+' '+id+' '+s.scene+' '+JSON.stringify(s.p)+' HP '+s.hp);
+  const line=await notes();await snap(id+'-notes');
+  if(id in friends&&id!=='share407')await readPhoto(s,id.slice(0,-3));
+  else if(id==='share407')assert.equal(await page.locator('#sceneCaption').innerText(),'이프리트의 답례');
+  else if(id==='lure407')assert.equal(await page.locator('#sceneCaption').innerText(),'돌이 떨어진 곳');
+  else assert.match(line,/이어졌어|디딜 곳|넘어왔어|문에 닿았어|찾았어|조용해졌어|광석이 내려와서|초소가 비었어/,id);
   if(id==='loft405'){
-   await press(page.locator('#journal'));await press(page.locator('#restartPractice'));await ready();await advance(100);
+   await press(page.locator('#restartPractice'));await ready();await advance(100);
    const reboot=await read();
    assert.deepEqual(reboot.quickPair,['shroud','rope']);
    assert.equal(reboot.purse.gold,0);assert.equal(reboot.cleared.length,0);
@@ -213,7 +250,7 @@ async function run(browser,width,height){
   assert.equal(await page.evaluate(()=>localStorage.getItem('playtest.G.369.butter.elias-treasures.v1')),null);
  }
  assert.deepEqual(errors,[]);await page.close();
- console.log(width+' × '+height,list.length,'starts, action outcomes, replay and record isolation OK');
+ console.log(width+' × '+height,list.length,'starts, action outcomes, notebook, replay and record isolation OK');
 }
 (async()=>{
  if(shots)fs.mkdirSync(shots,{recursive:true});

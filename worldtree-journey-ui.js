@@ -46,6 +46,7 @@ import {pantryShop} from './worldtree-pantry.js?v=gather341';
 import {breadHealing,breadCount,breadCapacity} from './worldtree-journey-forage.js?v=gather341';
 import {delivered,flaskStatus} from './worldtree-relief.js?v=dungeons293';
 import {journalEntry} from './worldtree-itinerary.js?v=bounce356';
+import {mountPracticeNote} from './worldtree-practice-note.js?v=slip407';
 import {practiceIndex,chapterIllustration} from './worldtree-notebook.js?v=vault360';
 import {mapBook} from './worldtree-map-book.js?v=vault360';
 import {supplyPlaces} from './worldtree-resupply.js?v=bounce356';
@@ -839,11 +840,18 @@ const showControls=controlGuide($('keys'),()=>{
  return {boss,tool:relic(relicUseTool(s)),assist:meleeAssist||!!lesson?.chain,hold:holdHere(),guided:!!lesson?.spirit,
   sling:!boss&&!s.watch&&!s.gauntlet&&slingSetting(),lesson:!!lesson};
 });
+const scenePaper=restartPractice&&mountPracticeNote($,art,demo,(actor,key)=>{
+ selectTab(tabs.findIndex(b=>b.getAttribute('aria-controls')==='cast'),true);
+ if(key)cast.letters.show(actor,key);
+ else if(!actor)$('cheerOpen').click();
+ else $('castNames').querySelector('[data-actor="'+actor+'"]')?.click();
+});
 function selectTab(i,focus=false){
  const next=(i+tabs.length)%tabs.length;
  if(focus&&book.open&&next!==tabIndex&&sound)paperSound();
  tabIndex=next;
  tabs.forEach((button,n)=>{const active=n===tabIndex;button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;$(button.getAttribute('aria-controls')).hidden=!active;});
+ if(!next&&scenePaper)scenePaper(s,!trial||comboDemo,practiceLinks.lesson);
  if(tabIndex===1)maps.show();
  if(!$('cast').hidden)cast.show(s,holdLinks&&meleeAssist,practiceCast());
  if(!$('keys').hidden)showControls(document.body.dataset.inputDevice);
