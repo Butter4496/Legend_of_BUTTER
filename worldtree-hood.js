@@ -3,6 +3,7 @@
 import {hands,model01,strokeBody,overhand,walkingPosture,stepFrames} from './worldtree-butter-model.js?v=bounce356';
 import {facingColumn} from './worldtree-facing.js?v=turn11';
 import {paintPath} from './worldtree-painted-path.js?v=cup394';
+import {mantle} from './worldtree-tailoring.js?v=promise407';
 import {STAFF} from './worldtree-strikes.js?v=gale327';
 
 const lined='#3e263b',cloth='#71416a',shade='#4d2c50',light='#8e577e',trim='#d295c8';
@@ -40,7 +41,7 @@ function garment(c,face,pose,fold=0,design,sample){
   const lift=12*Math.sin(Math.PI*unit(fold/.65));
   hem.ellipse(side?(design?78:59):84,back?74:(design?125:133)-18*fold-lift,rx,ry+lift,side?-.35:0,0,Math.PI*2);
   const mask=new Path2D(hem);mask.rect(0,0,168,256);c.clip(mask,'evenodd');
- }else{
+ }else if(design!=='G'){
   c.save();c.globalCompositeOperation='destination-over';c.fillStyle=lined;
   c.beginPath();c.ellipse(cx,132+dy,51,39,0,0,2*Math.PI);c.fill();c.restore();
  }
@@ -57,6 +58,16 @@ function garment(c,face,pose,fold=0,design,sample){
   else leaveOpen(lift?'M38 141 L58 144 L73 163 L54 176 L42 164Z':'M64 199 L65 150 L94 150 L98 199Z');
  }
  c.translate(cx-84,dy);
+ if(design==='G'){
+  mantle(c,{profile:side,rear:back,swing,beat,fold,dx:cx-84,dy});
+  if(fold){
+   c.translate(84-cx,-dy);
+   c.clip(new Path2D(side?'M62 111 C68 75 136 80 125 137 Q125 158 84 153 L68 143Z':'M47 117 C47 77 120 78 121 118 Q126 153 84 155 Q43 151 47 117Z'));
+   c.strokeStyle=lined;c.lineWidth=10;c.stroke(hem);
+   c.strokeStyle='#ffddbe';c.lineWidth=6;c.stroke(hem);
+  }
+  return;
+ }
  const opening=design
   ? (side?'M49 128 Q49 105 79 105 Q102 105 102 125 Q102 147 76 147 Q49 147 49 128Z'
           :'M50 128 Q49 104 84 104 Q119 104 118 128 Q118 147 84 147 Q50 147 50 128Z')
@@ -106,12 +117,21 @@ function garment(c,face,pose,fold=0,design,sample){
 }
 
 // One clipping rule for the resident sheet and individual decoded cels.
-function coverHair(c){
+function coverHair(c,face,design){
+ if(design==='G'){
+  // Keep the face, the dress, and both planted feet. The opening follows
+  // the cheek in profile, so its front has no dark backing or ring.
+  const profile=face==='left'||face==='right';
+  const path=new Path2D();
+  path.ellipse(84,126,profile?39:35,32,0,0,Math.PI*2);
+  path.rect(43,144,82,36);path.rect(0,180,168,76);c.clip(path);
+  return;
+ }
  c.beginPath();c.ellipse(84,135,46,40,0,0,Math.PI*2);
  c.rect(0,143,168,113);c.clip();
 }
 function dressStep(c,face,pose,paint){
- c.save();coverHair(c);paint();c.restore();
+ c.save();coverHair(c,face,'G');paint();c.restore();
  c.save();garment(c,face,pose,0,'G');c.restore();
 }
 // First use can land inside a dash. Compose only the visible 168 x 256
@@ -141,7 +161,7 @@ function wardrobe(design){
   const tile=document.createElement('canvas');tile.width=cell;tile.height=height;
   const out=tile.getContext('2d');if(!out)return null;
   c.save();c.clearRect(x,y,cell,height);c.translate(x,y);
-  c.save();if(design)coverHair(c);
+  c.save();if(design)coverHair(c,face,design);
   c.drawImage(sheet,col*cell,row*height,cell,height,0,0,cell,height);c.restore();
   garment(c,face,pose,0,design,sample);c.restore();
   out.drawImage(page,x,y,cell,height,0,0,cell,height);

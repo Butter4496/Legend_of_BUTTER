@@ -39,12 +39,53 @@ function item(c,art,id,design,behind){
  }
  if(!behind)tile(c,art.carry,4,32,32,design?13:16);
 }
+// Fit the unmodified inventory artwork to the actual brow. The far temple
+// narrows in profile while the part nearest the viewer tucks under the ear.
+function fitBand(c,art,face,gait,k,focus){
+ const profile=face==='left'||face==='right',rear=face==='up';
+ if(face==='right'){c.translate(168,0);c.scale(-1,1);}
+ if(gait){
+  c.translate(84+gait.x,150+gait.y);c.rotate(gait.tilt);c.translate(-84,-150);
+ }
+ c.save();c.beginPath();
+ if(profile){
+  c.moveTo(56,81);c.lineTo(100,81);c.lineTo(100,96);
+  c.quadraticCurveTo(94,96,94,105);c.lineTo(86,112);c.lineTo(56,112);
+ }else{
+  c.moveTo(48,81);c.lineTo(119,81);c.lineTo(119,96);
+  c.quadraticCurveTo(106,95,106,109);c.lineTo(105,114);c.lineTo(63,114);
+  c.quadraticCurveTo(rear?70:60,100,48,94);
+ }
+ c.closePath();c.clip();
+ const sheet=k===2?art.studies:art.treasures;
+ c.beginPath();
+ if(rear){
+  c.moveTo(59,102);c.quadraticCurveTo(84,109,109,102);
+ }else if(profile){
+  c.moveTo(64,107);c.quadraticCurveTo(72,101,94,108);
+ }else{
+  c.moveTo(60,108);c.quadraticCurveTo(84,97,108,108);
+ }
+ c.lineWidth=3.5;c.strokeStyle='#7f374963';c.stroke();
+ if(rear){c.translate(84,102);tile(c,art.carry,5,32,31,53);}
+ else if(profile){
+  c.drawImage(sheet,322*k,15*k,22*k,25*k,61,88,8.5,20);
+  c.drawImage(sheet,344*k,15*k,38*k,25*k,69,88,28,20);
+ }else c.drawImage(sheet,322*k,15*k,60*k,25*k,57,88,54,20);
+ c.restore();
+ if(focus){
+  c.translate(profile?75:84,rear?102:96);c.rotate(Math.PI/4);
+  c.fillStyle='#fff4aa';c.fillRect(-3,-3,6,6);
+  c.fillStyle='#fffcf1';c.fillRect(-1.6,-1.6,3.2,3.2);
+ }
+}
 function crown(c,art,frame,face,focus){
  const side=face==='left'||face==='right';
  const gait=frame.stance?{x:frame.stance.lean,y:frame.stance.dip,tilt:frame.stance.tilt}:
   walkingPosture(side,frame.pose,art.butterLayout.design,frame.sample);
  const sign=face==='right'?1:-1;
  const k=art.studies?.naturalWidth===768?2:1;
+ if(art.butterLayout.design==='G')return fitBand(c,art,face,gait,k,focus);
  const width=side?42:60;
  c.translate(84+(side?sign*10:0)+(gait?.x??0)*(face==='right'?-1:1),(art.butterLayout.design?101:93)+(gait?.y??0));
  c.rotate((gait?.tilt??0)*(face==='right'?-1:1));
