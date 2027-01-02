@@ -46,6 +46,7 @@ public final class PlayCheck extends Instrumentation {
     private String mode;
     private String slot;
     private boolean capture;
+    private boolean finger;
     private int taps;
 
     @Override public void onCreate(Bundle args) {
@@ -53,6 +54,7 @@ public final class PlayCheck extends Instrumentation {
         mode = args.getString("mode", "launch");
         slot = args.getString("slot", "1");
         capture = "yes".equals(args.getString("shots"));
+        finger = "finger".equals(args.getString("tool"));
         start();
     }
 
@@ -149,8 +151,20 @@ public final class PlayCheck extends Instrumentation {
     }
 
     private void touch(float[] xy, int action, long down) {
-        MotionEvent e = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, xy[0], xy[1], 0);
-        e.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+        // Preserve the original untyped touchscreen input by default.
+        // Android's shell input utility specifies a finger. WebView can
+        // deliver touchstart with a different pointerType in the two cases.
+        MotionEvent.PointerProperties tool = new MotionEvent.PointerProperties();
+        tool.id = 0;
+        tool.toolType = finger ? MotionEvent.TOOL_TYPE_FINGER : MotionEvent.TOOL_TYPE_UNKNOWN;
+        MotionEvent.PointerCoords point = new MotionEvent.PointerCoords();
+        point.x = xy[0];
+        point.y = xy[1];
+        point.size = 1;
+        point.pressure = 1;
+        MotionEvent e = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, 1,
+                new MotionEvent.PointerProperties[]{tool}, new MotionEvent.PointerCoords[]{point},
+                0, 0, 1, 1, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0);
         try { sendPointerSync(e); } finally { e.recycle(); }
     }
 
@@ -170,8 +184,37 @@ public final class PlayCheck extends Instrumentation {
 
     private void tap(String selector) throws Exception { press(selector, null); }
 
-    private void shot(String name) throws Exception {
-        if (!capture) return;
+    // The compositor can still show a valid but old frame after WebView's
+    // visual callback. Require a visible change over a large area when we
+    // know a full-screen sheet has opened. Blinking and a food animation
+    // should not pass. Keep tapping out of the capture path.
+    private static int[] sample(Bitmap image) {
+        Bitmap source = image.getConfig() == Bitmap.Config.HARDWARE
+                ? image.copy(Bitmap.Config.ARGB_8888, false) : image;
+        Bitmap tile = Bitmap.createScaledBitmap(source, 24, 24, true);
+        if (source != image && source != tile) source.recycle();
+        int[] pixels = new int[24 * 24];
+        tile.getPixels(pixels, 0, 24, 0, 0, 24, 24);
+        if (tile != image) tile.recycle();
+        return pixels;
+    }
+
+    private static boolean changed(int[] a, int[] b) {
+        int count = 0;
+        for (int i = 0; i < a.length; i++) {
+            int distance = 0;
+            for (int shift = 0; shift <= 16; shift += 8) {
+                distance += Math.abs(((a[i] >> shift) & 255) - ((b[i] >> shift) & 255));
+            }
+            if (distance > 84) count++;
+        }
+        return count > a.length / 3;
+    }
+
+    private int[] shot(String name) throws Exception { return shot(name, null); }
+
+    private int[] shot(String name, int[] previous) throws Exception {
+        if (!capture) return null;
         // JavaScript may have opened the next scene while Android is still
         // displaying the previous frame (particularly during a cold load).
         CountDownLatch drawn = new CountDownLatch(1);
@@ -188,12 +231,23 @@ public final class PlayCheck extends Instrumentation {
         SystemClock.sleep(350);
         File folder = new File(app.getExternalFilesDir(null), "playcheck");
         check(folder.isDirectory() || folder.mkdirs(), "Screenshot directory");
-        Bitmap image = getUiAutomation().takeScreenshot();
-        check(image != null, "Could not capture " + name);
+        long expiry = SystemClock.uptimeMillis() + 20000;
+        Bitmap image;
+        int[] pixels;
+        while (true) {
+            image = getUiAutomation().takeScreenshot();
+            check(image != null, "Could not capture " + name);
+            pixels = sample(image);
+            if (previous == null || changed(previous, pixels)) break;
+            image.recycle();
+            check(SystemClock.uptimeMillis() < expiry, "Display did not switch to " + name);
+            SystemClock.sleep(280);
+        }
         try (FileOutputStream out = new FileOutputStream(new File(folder, name + ".png"))) {
             check(image.compress(Bitmap.CompressFormat.PNG, 100, out), "Write screenshot " + name);
         } finally { image.recycle(); }
         report("SCREEN " + name);
+        return pixels;
     }
 
     private void launch() throws Exception {
@@ -241,6 +295,7 @@ public final class PlayCheck extends Instrumentation {
         check(slot.matches("[1-3]"), "Use a slot from 1 to 3");
         launch();
         if (mode.equals("launch")) { shot("title"); return; }
+        if (mode.equals("friends")) { visitFriends(); return; }
         check(mode.matches("story|route|resume|recover"), "Unknown mode");
         String others = "[1,2,3].filter(n=>n!==" + slot + ").map(n=>localStorage.getItem('"
                 + BASE + "'+(n===1?'':'.slot'+n)))";
@@ -249,6 +304,57 @@ public final class PlayCheck extends Instrumentation {
         playSlot();
         check(unchanged.equals(read(others)), "Another save slot changed");
         report("SLOT " + slot + " other records intact");
+    }
+
+    // Enter the same scenes as the title's new tab. Read the rehearsal
+    // separately from persistent records and never write through JavaScript.
+    private void visitFriends() throws Exception {
+        report(finger ? "TOOL finger" : "TOOL unknown");
+        String records = "[1,2,3].map(n=>localStorage.getItem('" + BASE + "'+(n===1?'':'.slot'+n)))";
+        String before = read(records);
+        check(!before.equals("null"), "Could not read the adventure slots");
+        tap("[aria-controls=friendsG]");
+        until("!!document.querySelector('#friendsG:not([hidden])')");
+        shot("friends");
+        tap("[data-start=cake407]");
+        until(FIELD);
+        until(ACTIVE + ".promises?.erpin?.plan==='cake'");
+        tap("#inspect");
+        until(ACTIVE + ".promises?.erpin?.kept?.includes('cake')");
+        int[] bakery = shot("cake");
+        tap("#journal");
+        until("!!document.querySelector('#book[open] #restartPractice')?.offsetWidth");
+        shot("restart", bakery);
+        tap("#restartPractice");
+        until(FIELD);
+        until(ACTIVE + ".promises?.erpin?.plan==='cake'");
+        tap("#journal");
+        until("!!document.querySelector('#book[open]')");
+        tap("[aria-controls=cast]");
+        tap("#cheerOpen");
+        tap("#cheerList [data-spirit=gabia]");
+        until(ACTIVE + ".spirit==='gabia'");
+        tap("#closeBook");
+        tap("#inspect");
+        until(ACTIVE + ".promises?.erpin?.guest==='gabia'");
+        shot("three");
+        check(before.equals(read(records)), "The cake rehearsal changed an adventure");
+        report("CAKE restarted, Gabia brought the third plate");
+        tap("#journal");
+        until("!!document.querySelector('#book[open]')");
+        tap("#toTitle");
+        until(TITLE);
+        tap("[aria-controls=friendsG]");
+        tap("[data-start=share407]");
+        until(FIELD);
+        until(ACTIVE + ".purse.bun && " + ACTIVE + ".hp===1");
+        tap("#snack");
+        until(ACTIVE + ".promises?.ifrit?.watch");
+        tap("#inspect");
+        until(ACTIVE + ".hp>3 && !" + ACTIVE + ".promises.ifrit.watch");
+        shot("guard");
+        check(before.equals(read(records)), "A rehearsal changed an adventure");
+        report("One bun shared, watch kept, all records intact");
     }
 
     private String slotKey() {
