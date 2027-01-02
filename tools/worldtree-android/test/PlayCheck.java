@@ -39,6 +39,8 @@ public final class PlayCheck extends Instrumentation {
     private static final String KEY = "butter.elias-treasures.v1";
     private static final String BASE = "playtest.G.369." + KEY;
     private static final String ACTIVE = "JSON.parse(window.g369store.getItem('" + KEY + "'))";
+    private static final String RECORDS = "[1,2,3].map(n=>localStorage.getItem('"
+            + BASE + "'+(n===1?'':'.slot'+n)))";
     private static final String TITLE = "!!document.querySelector('#menuG[data-records-ready] [data-start=story]')";
     private static final String FIELD = "!!document.querySelector('main[aria-busy=false]') && !!window.g369store"
             + " && !document.querySelector('#menuG')";
@@ -126,6 +128,18 @@ public final class PlayCheck extends Instrumentation {
                 + read("document.body?.innerText?.slice(0,140)"));
     }
 
+    private float[] screenPoint(float x, float y) {
+        float[] xy = {x, y};
+        runOnMainSync(() -> {
+            WebView web = game();
+            int[] screen = new int[2];
+            web.getLocationOnScreen(screen);
+            xy[0] = screen[0] + xy[0] * web.getWidth();
+            xy[1] = screen[1] + xy[1] * web.getHeight();
+        });
+        return xy;
+    }
+
     private float[] button(String selector) throws Exception {
         String locator = "(()=>{const n=document.querySelector(" + JSONObject.quote(selector)
                 + ");if(!n||n.disabled)return null;const r=n.getBoundingClientRect(),"
@@ -137,15 +151,7 @@ public final class PlayCheck extends Instrumentation {
             String raw = read(locator);
             if (!raw.equals("null")) {
                 JSONArray point = new JSONArray(raw);
-                float[] xy = {(float)point.getDouble(0), (float)point.getDouble(1)};
-                runOnMainSync(() -> {
-                    WebView web = game();
-                    int[] screen = new int[2];
-                    web.getLocationOnScreen(screen);
-                    xy[0] = screen[0] + xy[0] * web.getWidth();
-                    xy[1] = screen[1] + xy[1] * web.getHeight();
-                });
-                return xy;
+                return screenPoint((float)point.getDouble(0), (float)point.getDouble(1));
             }
             SystemClock.sleep(170);
         } while (SystemClock.uptimeMillis() < end);
@@ -297,7 +303,16 @@ public final class PlayCheck extends Instrumentation {
         check(slot.matches("[1-3]"), "Use a slot from 1 to 3");
         launch();
         if (mode.equals("launch")) { shot("title"); return; }
-        if (mode.equals("friends")) { visitFriends(); return; }
+        if (mode.equals("friends") || mode.equals("tools")) {
+            report(finger ? "TOOL finger" : "TOOL unknown");
+            String before = read(RECORDS);
+            check(!before.equals("null"), "Could not read the adventure slots");
+            if (mode.equals("friends")) visitFriends(before);
+            else fieldTools();
+            check(before.equals(read(RECORDS)), "A rehearsal changed an adventure");
+            report("All three adventure records intact");
+            return;
+        }
         check(mode.matches("story|route|resume|recover"), "Unknown mode");
         String others = "[1,2,3].filter(n=>n!==" + slot + ").map(n=>localStorage.getItem('"
                 + BASE + "'+(n===1?'':'.slot'+n)))";
@@ -310,11 +325,7 @@ public final class PlayCheck extends Instrumentation {
 
     // Enter the same scenes as the title's new tab. Read the rehearsal
     // separately from persistent records and never write through JavaScript.
-    private void visitFriends() throws Exception {
-        report(finger ? "TOOL finger" : "TOOL unknown");
-        String records = "[1,2,3].map(n=>localStorage.getItem('" + BASE + "'+(n===1?'':'.slot'+n)))";
-        String before = read(records);
-        check(!before.equals("null"), "Could not read the adventure slots");
+    private void visitFriends(String before) throws Exception {
         tap("[aria-controls=friendsG]");
         until("!!document.querySelector('#friendsG:not([hidden])')");
         shot("friends");
@@ -350,7 +361,7 @@ public final class PlayCheck extends Instrumentation {
         tap("#inspect");
         until(ACTIVE + ".promises?.erpin?.guest==='gabia'");
         int[] gabia = shot("three");
-        check(before.equals(read(records)), "The cake rehearsal changed an adventure");
+        check(before.equals(read(RECORDS)), "The cake rehearsal changed an adventure");
         report("CAKE restarted, Gabia brought the third plate");
         tap("#journal");
         until("!!document.querySelector('#book[open]')");
@@ -377,8 +388,55 @@ public final class PlayCheck extends Instrumentation {
             until("document.querySelector('#sceneCaption')?.innerText==='이프리트의 답례'");
             shot("reply", watched);
         }
-        check(before.equals(read(records)), "A rehearsal changed an adventure");
-        report("One bun shared, watch kept, all records intact");
+        report("One bun shared, watch kept");
+    }
+
+    // Match the bank and drag from verify-returns.cjs in the installed
+    // app. Read the hearing result from the notebook after the impact.
+    private void fieldTools() throws Exception {
+        tap("[aria-controls=freshG]");
+        tap("[data-start=lure407]");
+        until(FIELD);
+        until(ACTIVE + ".scene==='falls' && " + ACTIVE + ".purse.stones===24");
+        JSONArray size = new JSONArray(read("[innerWidth,innerHeight]"));
+        float w = (float)size.getDouble(0), h = (float)size.getDouble(1);
+        boolean upright = w < h, wide = w > h * 1.25f;
+        float x = upright ? .36f : wide && w <= 640 ? .42f : .49f;
+        float y = upright ? Math.max(.30f, Math.min(.46f, 1 - 1.32f * w / h)) : wide ? .26f : .47f;
+        float[] from = screenPoint(x, y);
+        float[] to = screenPoint(x, y + 61f / h);
+        long down = SystemClock.uptimeMillis();
+        touch(from, MotionEvent.ACTION_DOWN, down);
+        try {
+            SystemClock.sleep(65);
+            touch(to, MotionEvent.ACTION_MOVE, down);
+            until("document.querySelector('#thumbRanged')?.dataset.state==='aim'");
+            SystemClock.sleep(330);
+        } finally {
+            touch(to, MotionEvent.ACTION_UP, down);
+        }
+        taps++;
+        until(ACTIVE + ".purse.stones===23");
+        SystemClock.sleep(950);
+        int[] falls = shot("falls");
+        tap("#journal");
+        until("document.querySelector('#sceneCaption')?.innerText==='돌이 떨어진 곳'");
+        shot("heard", falls);
+        report("PEBBLE one stone, patrol heard the impact");
+        tap("#toTitle");
+        until(TITLE);
+        tap("[aria-controls=freshG]");
+        tap("[data-start=bell405]");
+        until(FIELD);
+        String open = ACTIVE + ".dungeons.seals.includes('rope-practice')";
+        until(ACTIVE + ".scene==='relic-rope-practice' && !" + open);
+        tap("#thumbUse");
+        until(open);
+        int[] bell = shot("bell");
+        tap("#journal");
+        until("document.querySelector('#sceneLine')?.innerText.includes('디딜 곳')");
+        shot("planks", bell);
+        report("ROPE pulled the bell platform into place");
     }
 
     private String slotKey() {
