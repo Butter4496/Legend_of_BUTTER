@@ -2,6 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {loadCampaign,slingSight,aimedShot,shoot,tick,walk,progress} from '../worldtree-journey.js';
 import {listener,hearStone,noticeFoe,observeFoe} from '../worldtree-foe-awareness.js';
+import {createRoomCamera,unobstructedFrame,explorationScale} from '../worldtree-camera.js';
+import {aimHit} from '../worldtree-aim.js';
+import {SCENES} from '../worldtree-journey-world.js';
+import {butterBounds} from '../worldtree-actor-density.js';
 
 const seed={v:1,scene:'falls',p:{x:5,y:7},face:'down',owned:['staff','bow'],
  dungeons:{cleared:['bow']},expedition:{bloom:true},purse:{stones:24}};
@@ -104,5 +108,28 @@ test('a moving intercept or an alert between preview and landing cancels the lur
   assert.equal(s.events.some(ev=>ev.type==='listen'),false);
   assert.equal(s.aimedEnd,null);
   if(intercepted)assert.notEqual(s.events.find(ev=>ev.type==='slingImpact').surface,'earth');
+ }
+});
+test('the west bank frames the stone, the listening patrol and a real finger drag before anyone shoots',()=>{
+ // CSS rectangles from the live field. The thumbnail and action strip
+ // bracket this portion of the road, including at 480 pixels.
+ for(const [w,h,left,right] of [[480,274,165,303],[568,320,172,384],[640,360,172,456],[740,328,172,556],[844,390,172,660]]){
+  const a=unobstructedFrame(w,h,{pad:{width:140,right:left-12},thumb:{left:right+12},hud:{right:left,bottom:106},start:{left:w-92}});
+  const cam=createRoomCamera(),s=atFalls(),ray=slingSight(s,'down');
+  const read=(p,map=SCENES.falls)=>cam.read(map,p,w,h,a,.1);
+  const view=read(s.p),{tile,top}=view,x=u=>(u-view.left)*tile,y=v=>(v-top)*tile;
+  const limits=butterBounds(s.p),offsetX=x(0),offsetY=y(0);
+  assert.equal(tile,explorationScale(w,h));
+  assert.ok(x(limits.left)>=left-.001&&y(limits.top)>=a.top-.001,w+' clear of equipment');
+  assert.ok(aimHit({tile,offsetX,offsetY},s.p,Math.round(w*(w<=640?.42:.49)),Math.round(h*.26)));
+  assert.ok(y(ray.to.y+.7)<h-10,w+' landing clipped');
+  assert.ok(x(ray.heard.x+1.5)<right+12,w+' patrol behind actions');
+  assert.ok(y(ray.heard.y+1)<a.bottom);
+  aimedShot(s,'down');
+  for(let i=0;i<36;i++){wait(s,1);assert.deepEqual(read(s.p),view);}
+  // The connecting road and the first step in from the lake stay level.
+  const lane=(map,p)=>{const v=createRoomCamera().read(map,p,w,h,a,0);return (p.y+.88-v.top)*v.tile;};
+  const prior=lane(SCENES.lake,{x:23,y:10});
+  for(const x of [1,2,3])assert.ok(Math.abs(prior-lane(SCENES.falls,{x,y:6}))<.001);
  }
 });

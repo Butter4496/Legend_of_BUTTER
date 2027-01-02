@@ -166,6 +166,18 @@ export function createRoomCamera(){
   let x=axis(p.x+.5,bounds.left,bounds.right,vw),y=axis(p.y+.12,bounds.top,bounds.bottom,vh);
   const contact=space.header&&!space.score&&sideContacts[map.id];
   let padInset=0;
+  // The southern shelf on the west bank runs below the road. Frame the
+  // fork from the approach, even when the guard is absent. Never chase a
+  // target, move the picture on a finger drag or reduce the actor scale.
+  let bank=0;
+  if(map.id==='falls'&&space.header?.right<=space.left+.5&&space.controls.pad?.width){
+   // The road lands at (2,6). Keep its first step level, then gradually
+   // expose the pocket as the path bends southeast towards (5,7).
+   const approach=clamp((p.x-3+2*(p.y-6))/4,0,1);
+   bank=approach*clamp(Math.min((12-p.x)/5,(p.y-4)/3,(12-p.y)/3),0,1);
+   x+=bank*clamp(9.94-vw-x,0,1.2);
+   y+=bank*clamp(13.04-vh-y,0,2.26);
+  }
   if(contact&&vw<7.5){
    const distance=contact.x-p.x;
    const weight=clamp((5-distance)/2,0,1)*clamp(1-Math.abs(contact.y-p.y)/2,0,1);
@@ -217,7 +229,8 @@ export function createRoomCamera(){
   // back or changing the room's scale when an action button appears.
   if(space.controls.pad?.width){
    const outside=isArena(map)&&space.header?.right<=space.left;
-   const b=butterBounds(p),ceiling=outside?space.top:Math.max(space.top,(space.header?.bottom??space.top-8)+8);
+   const b=butterBounds(p),headroom=Math.max(0,(space.header?.bottom??space.top-8)+8-space.top);
+   const ceiling=space.top+(outside?0:headroom*(1-bank));
    const loX=b.right-width/scale,hiX=b.left+padInset,loY=b.bottom-height/scale,hiY=b.top+(space.top-ceiling)/scale;
    if(loX<=hiX&&(!optical||w>=h))x=clamp(x,loX,hiX);
    if(loY<=hiY)y=clamp(y,loY,hiY);
