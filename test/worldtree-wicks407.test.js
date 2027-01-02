@@ -69,3 +69,34 @@ test('the actor draws in the original context outside a pool or on oversized sur
   assert.equal(n,0);tool();assert.equal(n,1);assert.deepEqual(progress(s),before);
  }
 });
+
+test('only the quiet silhouette is sampled again, never the body, a turn, a hit, or a delayed foreground weapon',t=>{
+ const old=globalThis.document;
+ t.after(()=>{if(old)globalThis.document=old;else delete globalThis.document;});
+ const surfaces=[];
+ function surface(){
+  const canvas={width:0,height:0};
+  const ctx=new Proxy({canvas,globalAlpha:1,createLinearGradient(){return {addColorStop(){}};},
+   getTransform(){return {a:2,e:0,f:0};},isContextLost(){return false;}},{get:(o,k)=>o[k]??(()=>{})});
+  canvas.getContext=()=>ctx;return ctx;
+ }
+ const game=surface();
+ globalThis.document={createElement(){const c=surface();surfaces.push(c);return c.canvas;}};
+ const s=cave();assert.ok(use(s));tick(s,.025);s.clock=2;
+ const map=SCENES.netiCave,paint=wickPainter(),drawn=[];
+ const present=()=>paint(game,s,map,s.p,false,(c,defer)=>{
+  drawn.push(c===game?'direct':'lit');
+  return s.melee?defer(()=>drawn.push('grip')):null;
+ },true);
+ present();s.clock+=.016;present();
+ assert.deepEqual(drawn,['lit','direct']);
+ assert.deepEqual(surfaces.map(c=>c.canvas.width),[320,108,108,108]);
+ s.face='left';present();s.clock+=.016;present();
+ s.worn=true;present();s.worn=false;s.motion={};present();present();
+ s.motion=null;s.melee={face:'down'};const front=present();
+ assert.deepEqual(drawn.slice(2),['lit','direct','lit','lit','lit','lit']);
+ front();assert.equal(drawn.at(-1),'grip');s.melee=null;
+ present();s.clock+=.016;present();assert.deepEqual(drawn.slice(-2),['lit','direct']);
+ s.clock-=.2;present();assert.equal(drawn.at(-1),'lit');
+ assert.equal(surfaces.length,4);
+});

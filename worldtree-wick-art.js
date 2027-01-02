@@ -1,4 +1,4 @@
-// Work in native screen pixels on two small reusable surfaces. Nothing
+// Work in native screen pixels with a small secondary light mask. Nothing
 // reads pixels back from the game or stores another full set of animation
 // frames. A missing/slow allocation falls back to the original drawing.
 import {incident,fixtures,flameStrength} from './worldtree-wicks.js?v=promise407';
@@ -54,12 +54,22 @@ function cast(c,mask,body,foot,size,light,map,p){
  const {dx,dy,power}=light;
  const weight=Math.min(1,Math.hypot(dx,dy))*power;
  if(weight<.04)return;
+ if(body)shadowInk(mask,body,foot,size);
+ c.save();c.translate(foot.x,foot.y+size*.83);
+ floorClip(c,p,size,map);
+ c.imageSmoothingEnabled=true;
+ c.transform(...shadowAxes(dx,dy),0,0);
+ c.globalAlpha*=.49*weight;
+ c.drawImage(mask.canvas,-foot.x,-foot.y);c.restore();
+}
+function shadowInk(mask,body,foot,size){
  mask.save();mask.drawImage(body,0,0);
  const shade=mask.createLinearGradient(0,foot.y-size*53,0,foot.y);
  shade.addColorStop(0,'#54304428');shade.addColorStop(.65,'#4e2938a0');shade.addColorStop(1,'#402539c9');
  mask.globalCompositeOperation='source-in';mask.fillStyle=shade;mask.fillRect(0,0,body.width,body.height);
  mask.restore();
- c.save();c.translate(foot.x,foot.y+size*.83);
+}
+function floorClip(c,p,size,map){
  // The cave ledge, not the darkness below it, receives the projection.
  const x=p.x+.5,y=p.y+.88,cell=T*size;
  c.beginPath();
@@ -68,33 +78,53 @@ function cast(c,mask,body,foot,size,light,map,p){
    if(map.tiles[j]?.[i]==='.')c.rect((i-x)*cell,(j-y)*cell,cell,cell);
   }
  }
- c.clip();c.imageSmoothingEnabled=true;
- c.transform(...shadowAxes(dx,dy),0,0);
- c.globalAlpha*=.49*weight;
- c.drawImage(mask.canvas,-foot.x,-foot.y);c.restore();
- mask.clearRect(0,0,body.width,body.height);
+ c.clip();
 }
-// A finite difference of the cel's alpha along the light vector gives the
-// facing edge. Interior colours stay continuous across hair, ears and hem.
-function shadeBody(layer,mask,foot,size,light){
- const {dx,dy,power}=light,x=foot.x,y=foot.y-23*size,side=layer.canvas.width;
- const d=Math.max(.01,Math.hypot(dx,dy)),r=23*size/d;
- if(d<.02)return;
- const grad=layer.createLinearGradient(x-dx*r,y-dy*r,x+dx*r,y+dy*r);
+// Only the spill and shadow need a soft contour. Give the body its full
+// native draw and re-use the same small silhouette for both lighting passes,
+// even on a phone at 3× display density. No pixel readback or frame history.
+const q=1.5,dim=q*72,centre={x:36*q,y:59*q};
+function shadeBody(c,mask,body,light){
+ const {dx,dy,power}=light,x=centre.x,y=centre.y-23*q;
+ const d=Math.hypot(dx,dy);
+ if(d<.02||power<.025)return;
+ const r=23*q/d;
+ const grad=mask.createLinearGradient(x-dx*r,y-dy*r,x+dx*r,y+dy*r);
  grad.addColorStop(0,'#412d6284');grad.addColorStop(.42,'#60386028');grad.addColorStop(.6,'#ffac5424');grad.addColorStop(1,'#ffdb86bb');
- layer.save();layer.globalAlpha=power*d*.61;layer.globalCompositeOperation='source-atop';
- layer.fillStyle=grad;layer.fillRect(0,0,side,side);
- layer.restore();
- mask.save();mask.drawImage(layer.canvas,0,0);
+ // A finite difference of the alpha along the light vector gives the
+ // facing edge. Lay the directional tint behind it and trim to the cel.
+ mask.save();mask.drawImage(body,0,0);
  mask.globalCompositeOperation='destination-out';
- mask.drawImage(layer.canvas,-dx*size*1.44,-dy*size*1.44);
+ mask.drawImage(body,-dx*q*1.44,-dy*q*1.44);
  mask.globalCompositeOperation='source-in';
- mask.fillStyle='#ffeb9f';mask.fillRect(0,0,side,side);mask.restore();
- layer.save();layer.globalAlpha=power*.66;layer.globalCompositeOperation='source-atop';
- layer.drawImage(mask.canvas,0,0);layer.restore();
+ mask.fillStyle='#ffeb9fa8';mask.fillRect(0,0,dim,dim);
+ mask.globalCompositeOperation='destination-over';mask.globalAlpha=d*.61;
+ mask.fillStyle=grad;mask.fillRect(0,0,dim,dim);
+ mask.globalCompositeOperation='destination-in';mask.globalAlpha=1;
+ mask.drawImage(body,0,0);mask.restore();
+ wash(c,mask,power);
+}
+function wash(c,mask,power){
+ c.save();c.globalAlpha*=power;c.imageSmoothingEnabled=true;
+ c.drawImage(mask.canvas,0,0);c.restore();
+}
+function blend(a,b){
+ if(!a||!b)return a??b;
+ const p=a.power+b.power;
+ return {dx:(a.power*a.dx+b.power*b.dx)/p,dy:(a.power*a.dy+b.power*b.dy)/p,power:Math.min(1,p)};
+}
+// Reuse just the low-resolution lighting of a stationary silhouette for
+// a few frames. Never retain the actor, her face, her weapon or a world frame.
+// The first step, turn, hand action or change of light bypasses the cache.
+function still(s,hero,p){
+ if(!hero)return !(p.speed>.02||p.solid<1);
+ return !s.motion&&!s.melee&&!s.leap&&!s.glide&&!s.dodge&&!s.hook&&!s.tether&&
+  !s.focus&&s.clock>=s.immuneUntil&&s.clock-s.walkEnded>.19&&
+  s.clock-s.shotAt>.29&&s.clock-s.castAt>.35;
 }
 export function wickPainter(){
- let layer,mask;
+ let layer,alpha,lastMap;
+ const records=new Map();
  return (c,s,map,p,quiet,paint,hero=false)=>{
   const lit=hero&&s.equipped==='staff'&&isDark(map.id)&&lanternLit(s);
   const light=incident(s,map,p,quiet);
@@ -103,14 +133,36 @@ export function wickPainter(){
   if(!c.getTransform)return original();
   const {a:size,e:ox,f:oy}=c.getTransform(),side=Math.ceil(size*span);
   if(!(size>0&&side<=1024))return original();
-  try{
-   layer=page(layer,side);mask=page(mask,side);
-  }catch{return original();}
-  if(!layer||!mask)return original();
+  if(lastMap!==map){lastMap=map;records.clear();}
+  const tag=hero?'hero':p.kind?'resident:'+p.kind:'guest:'+p.id;
+  let entry=records.get(tag);
+  if(!entry){
+   if(records.size>=6)records.delete(records.keys().next().value);
+   records.set(tag,entry={});
+  }
+  const u=size/q;
+  const stamp=still(s,hero,p)&&[size,p.x,p.y,p.face,s.p.x,s.p.y,s.face,s.equipped,s.worn,s.spirit,p.nap,lit,light?.dx,light?.dy,light?.power,quiet].join('|');
   // Integer origin, fractional foot preserves the camera's exact pixel grid.
   const x=(p.x+.5)*T*size+ox,y=(p.y+.88)*T*size+oy;
   const left=Math.floor(x-size*span*.5),top=Math.floor(y-size*up);
   const foot={x:x-left,y:y-top};
+  function align(){
+   c.save();c.setTransform(u,0,0,u,x-centre.x*u,y-centre.y*u);
+  }
+  if(stamp&&stamp===entry.stamp&&s.clock>=entry.clock&&s.clock<entry.expires&&
+     !entry.shadow.isContextLost?.()&&!entry.mask.isContextLost?.()){
+   if(light){align();cast(c,entry.shadow,null,centre,q,light,map,p);c.restore();}
+   const result=original();
+   if(entry.power){align();wash(c,entry.mask,entry.power);c.restore();}
+   return result;
+  }
+  entry.stamp=false;
+  try{
+   layer=page(layer,side);alpha=page(alpha,dim);
+   entry.shadow=page(entry.shadow,dim);entry.mask=page(entry.mask,dim);
+  }catch{return original();}
+  const {mask,shadow}=entry;
+  if(!layer||!mask||!shadow||!alpha)return original();
   let hand;
   function wick(context,grip){
    const [u,v]=litSeam(context,grip),m=context.getTransform();
@@ -120,19 +172,19 @@ export function wickPainter(){
   }
   function present(part,late){
    if(late){
-    layer.clearRect(0,0,side,side);mask.clearRect(0,0,side,side);
+    layer.clearRect(0,0,side,side);mask.clearRect(0,0,dim,dim);alpha.clearRect(0,0,dim,dim);
    }
    layer.save();layer.setTransform(size,0,0,size,ox-left,oy-top);layer.imageSmoothingEnabled=c.imageSmoothingEnabled;
    const result=part(layer,fn=>()=>present(fn,true),lit?wick:null);
    layer.restore();
-   c.save();c.setTransform(1,0,0,1,left,top);
-   if(light&&!late)cast(c,mask,layer.canvas,foot,size,light,map,p);
-   if(light)shadeBody(layer,mask,foot,size,light);
-   if(hand){
-    if(light)mask.clearRect(0,0,side,side);
-    shadeBody(layer,mask,foot,size,hand);
-   }
-   c.drawImage(layer.canvas,0,0);c.restore();
+   alpha.drawImage(layer.canvas,foot.x-centre.x*u,foot.y-centre.y*u,dim*u,dim*u,0,0,dim,dim);
+   align();
+   if(light&&!late)cast(c,shadow,alpha.canvas,centre,q,light,map,p);
+   c.save();c.setTransform(1,0,0,1,left,top);c.drawImage(layer.canvas,0,0);c.restore();
+   const glow=blend(light,hand);if(glow)shadeBody(c,mask,alpha.canvas,glow);
+   entry.stamp=!late&&stamp;entry.clock=s.clock;entry.power=glow?.power;
+   entry.expires=s.clock+(hero?.046:p.kind?.074:.061);
+   c.restore();
    return result;
   }
   // A downward weapon can be drawn later, above a foe. Reuse the same
