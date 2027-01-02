@@ -1,4 +1,5 @@
 import {friends,pendingHere,trips} from './worldtree-promises.js?v=promise407';
+import {paperHit,sheetWidth,sheetHeight} from './worldtree-paper-roads.js?v=promise407';
 import {ATLAS,SCENES} from './worldtree-journey-world.js?v=gather341';
 import {mapExits,pencilRoute,pencilTrip,drawLocalMap} from './worldtree-atlas.js?v=vault360';
 import {slabLineTo} from './worldtree-cave.js?v=dungeons293';
@@ -21,6 +22,58 @@ export function mapBook(panel,drawWorld,stamp){
   }
   stamp(canvas,art,SCENES[id].region);
  }
+ const viewport=el('paperView'),paper=el('chart'),zoom=el('chartZoom');
+ let spread,drag,large=false,centre,shifted=false;
+ function centrePaper(){
+  if(!large||!centre||viewport.clientWidth===0)return;
+  viewport.scrollLeft=centre.x*paper.clientWidth/sheetWidth-viewport.clientWidth/2;
+  viewport.scrollTop=centre.y*paper.clientHeight/sheetHeight-viewport.clientHeight/2;
+ }
+ function magnify(on){
+  large=on;drag=null;shifted=false;
+  viewport.classList.toggle('enlarged',large);
+  zoom.setAttribute('aria-pressed',String(large));
+  zoom.textContent=large?'전체 보기':'지도 확대';
+  if(large){centre=spread?.here;centrePaper();}
+  else viewport.scrollTop=viewport.scrollLeft=0;
+ }
+ zoom.onclick=()=>magnify(!large);
+ if(globalThis.ResizeObserver)new ResizeObserver(centrePaper).observe(viewport);
+ paper.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  shifted=false;
+  if(!large)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:viewport.scrollLeft,top:viewport.scrollTop};
+  paper.setPointerCapture?.(e.pointerId);
+ };
+ paper.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!shifted&&Math.hypot(dx,dy)<6)return;
+  shifted=true;
+  viewport.scrollLeft=drag.left-dx;viewport.scrollTop=drag.top-dy;
+  centre={x:(viewport.scrollLeft+viewport.clientWidth/2)*sheetWidth/paper.clientWidth,
+   y:(viewport.scrollTop+viewport.clientHeight/2)*sheetHeight/paper.clientHeight};
+ };
+ function openMark(e){
+  if(shifted||!spread||view!=='world')return;
+  const box=paper.getBoundingClientRect();
+  const id=paperHit(spread.marks,(e.clientX-box.left)*sheetWidth/box.width,(e.clientY-box.top)*sheetHeight/box.height);
+  if(id)showLocal(id,true);
+ }
+ // On the enlarged paper the browser can suppress the next click after a
+ // flick. Complete that tap on release. The folded page still scrolls normally.
+ paper.addEventListener('touchstart',e=>{if(large&&e.cancelable)e.preventDefault();},{passive:false});
+ paper.onpointerup=e=>{
+  if(e.pointerId!==drag?.id)return;
+  const tap=Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6;
+  drag=null;
+  if(tap&&large&&e.pointerType==='touch')openMark(e);
+ };
+ paper.onpointercancel=paper.onlostpointercapture=e=>{
+  if(e.pointerId===drag?.id)drag=null;
+ };
+ paper.onclick=openMark;
  const connections=regionMap(panel,showLocal,id=>badge(region.querySelector('label[for=mapArea]'),id));
  let state,art,place,view='local',selected=0,marks=[],pinned=null,supplyId=null,suppliesOpen=false;
  function focusChart(control=null){
@@ -162,10 +215,9 @@ export function mapBook(panel,drawWorld,stamp){
   el('regionView').setAttribute('aria-pressed',String(!region.hidden));
   if(!region.hidden){connections.show();return;}
   if(!local.hidden){drawPlace();return;}
-  drawWorld(el('chart'),state,art);
-  const known=new Map();
-  for(const id of state.seen){const region=SCENES[id].region;if(!known.has(region)||id===state.scene)known.set(region,id);}
-  el('charted').replaceChildren(...[...known].map(([region,id])=>{
+  spread=drawWorld(paper,state,art);
+  centrePaper();
+  el('charted').replaceChildren(...[...spread.known].map(([region,id])=>{
    const b=document.createElement('button');b.textContent=regions.get(region)||SCENES[id].name;badge(b,id);b.onclick=()=>{showLocal(id);select.focus({preventScroll:true});};return b;
   }));
  }
@@ -187,6 +239,7 @@ export function mapBook(panel,drawWorld,stamp){
  };
  return {
   begin(s,images){
+   magnify(false);spread=null;
    state=s;art=images;place=s.scene;selected=0;view='local';marks=[];pinned=null;panel.scrollTop=0;connections.begin(s);
    if(!supplyPlaces(s).some(site=>site.id===supplyId))supplyId=null;
    suppliesOpen=!!supplyId;

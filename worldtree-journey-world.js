@@ -30,13 +30,14 @@ export const countered=(owned,id)=>owned.includes(id)&&owned.includes(relic(id).
 
 // Positions are screen directions, not travel distances. Underground branches
 // keep their actual point of entry instead of appearing as neighbours on land.
+// Notebook coordinates in a 312 × 262 chart, independent of field tiles.
 export const ATLAS=[
- ['hub','에르피엔 외곽',124,74],['witch','마녀 왕국 입구',78,98],
- ['works','모나티엄 외곽',126,141],['dig','발굴 유적',177,157],
- ['falls','정령산 대폭포',52,137],['lake','정령호수',25,85],['foot','정령산 기슭',64,59],
- ['marsh','유령 늪',223,31],['palace','요정 왕궁',123,27],['chapel','세계수 교단',187,79],
- ['belitien','벨리티엔',57,192],['witchpalace','마녀 왕궁',18,218],
- ['cellar','교단 지하',208,184],['root','세계수의 방',205,218]
+ ['hub','에르피엔 외곽',134,89],['witch','마녀 왕국 입구',73,119],
+ ['works','모나티엄 외곽',143,162],['dig','발굴 유적',190,197],
+ ['falls','정령산 대폭포',44,162],['lake','정령호수',35,86],['foot','정령산 기슭',77,43],
+ ['marsh','유령 늪',212,70],['palace','요정 왕궁',175,30],['chapel','세계수 교단',263,110],
+ ['belitien','벨리티엔',95,206],['witchpalace','마녀 왕궁',40,234],
+ ['cellar','교단 지하',258,168],['root','세계수의 방',246,234]
 ];
 export const CONNECTIONS=[
  ['witch','hub'],['hub','works'],['works','falls'],['falls','lake'],['lake','foot'],['foot','hub'],

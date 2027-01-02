@@ -78,7 +78,7 @@ if(fingerSwap){
  document.querySelector('.thumb').prepend(exchange);
  $('swap').querySelector('span').textContent='보물 선택';
 }
-secondaryButtons(document.body,'.touch button',[$('linkDrill'),$('quickGear'),$('journal')]);
+secondaryButtons(document.body,'.touch button',[$('linkDrill'),$('quickGear'),$('journal'),$('chartZoom')]);
 const maps=mapBook($('atlas'),atlas,regionStamp);
 const tabs=[...book.querySelectorAll('[role=tab]')],held=new Map(),firing=new Set(),captured=new Set();
 let touchControls=null,slingGrip=null;

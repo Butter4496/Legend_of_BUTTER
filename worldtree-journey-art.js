@@ -64,12 +64,11 @@ import {createArtLibrary,treasureBounds as bounds} from './worldtree-art-library
 export {createArtLibrary};
 import {CAVES} from './worldtree-cave.js?v=dungeons293';
 import {cavernFloor,cavernDoor,cavernUnder,cavernProp} from './worldtree-cave-art.js?v=bloom337';
-import {knownRegion} from './worldtree-atlas.js?v=vault360';
+import {foldout} from './worldtree-paper-atlas.js?v=promise407';
 import {foundryDoor,pressureGate} from './worldtree-foundry-art.js?v=gather341';
 import {acquiredTreasure} from './worldtree-relic-art.js?v=gather341';
 import {slingRecoil,firingSling,slingFlight,slingImpact,sightLine,heardImpact,openingGlint,incomingHit} from './worldtree-sling-art.js?v=grip352';
 import {trailFloor,trailBeyond,trailDoor,trailProp,trailUnder} from './worldtree-trail-art.js?v=gather341';
-import {TRAILS} from './worldtree-journey-trails.js?v=gather341';
 import {bakeryFloor,villageDoor,bakeryProp,streetFront} from './worldtree-village-art.js?v=bloom337';
 import {strata} from './worldtree-strata.js?v=petal334';
 import {rootScene,rootFloor,rootBeyond,rootDoor,rootUnder,rootProp,drawUros,forkActor,rootOver} from './worldtree-roots-art.js?v=bounce356';
@@ -92,7 +91,7 @@ import {frames,hands} from './worldtree-butter-model.js?v=bounce356';
 import {bladeTrail,staffExtension} from './worldtree-combat-fx.js?v=secrets194b';
 import {towards} from './worldtree-facing.js?v=turn11';
 import {lightAim,position,gait,gateOpen,exitLocked,has,activeProp,DOOR_SECONDS,DASH_TILES,slingSight} from './worldtree-journey.js?v=vault360';
-import {SCENES,ATLAS,CONNECTIONS,TREASURES,SLUICES,roadKey} from './worldtree-journey-world.js?v=gather341';
+import {SCENES,TREASURES,SLUICES} from './worldtree-journey-world.js?v=gather341';
 import {riverScene,riverFloor,lakeBeyond,riverDoor,riverUnder,groove,riverProp,stonePosition,stoneArt,fieldFoe,warnTiles} from './worldtree-river-art.js?v=bounce356';
 import {restMarker,restEffect} from './worldtree-rest-art.js?v=gather341';
 import {carriedLight,strikeLight} from './worldtree-crown-fx.js?v=ink368';
@@ -988,66 +987,7 @@ export function regionStamp(canvas,art,id){
  chartLandmark(c,art,id,width/2,height-3);
  canvas.dataset.region=id;
 }
-function cartography(c,w,h){
- c.fillStyle='#f4e7c5';c.fillRect(0,0,w,h);
- // The river drains to the southwest; the pale lower contour follows the subterranean route.
- c.save();c.lineCap='round';c.lineJoin='round';c.strokeStyle='#ded3af';c.lineWidth=1;
- for(const k of [0,6,13]){
-  c.beginPath();c.moveTo(0,28+k);c.bezierCurveTo(32,17+k,50,21+k,68,10+k);c.quadraticCurveTo(83,k,111,2+k);c.stroke();
-  c.beginPath();c.moveTo(w-6,85+k);c.bezierCurveTo(w-40,109+k,w-23,126+k,w-51,143+k);c.stroke();
-  c.beginPath();c.moveTo(6,187+k);c.bezierCurveTo(59,153+k,87,155+k,116,166+k);c.bezierCurveTo(149,178+k,150,189+k,175,192+k);c.stroke();
- }
- c.strokeStyle='#bfd0bc';c.lineWidth=3;c.beginPath();c.moveTo(43,97);c.bezierCurveTo(20,114,22,120,34,132);c.bezierCurveTo(47,145,27,150,12,152);c.stroke();
- c.fillStyle='#c5d5c1';c.beginPath();c.ellipse(43,95,16,8,-.2,0,TAU);c.fill();
- c.strokeStyle='#d6cba7';c.lineWidth=1;
- for(const [x,y] of [[29,48],[36,44],[22,54],[78,31],[252,109],[281,119]]){
-  c.beginPath();c.moveTo(x-4,y+2);c.lineTo(x,y-3);c.lineTo(x+5,y+2);c.stroke();
- }
- c.restore();c.strokeStyle='#d6c49e';c.lineWidth=1;c.strokeRect(3.5,3.5,w-7,h-7);
-}
 export function atlas(canvas,s,art){
- const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
- const nodes=new Map(ATLAS.map(([id,name,x,y])=>[id,{name,x:Math.round(x*1.14+22),y:y+17}]));
- c.imageSmoothingEnabled=false;cartography(c,w,h);
- const visited=new Set([...s.seen].map(id=>SCENES[id].region)),here=SCENES[s.scene].region;
- for(const [a,b,below] of CONNECTIONS){
-  const u=nodes.get(a),v=nodes.get(b),past=s.roads.has(roadKey(a,b));
-  if(!knownRegion(a,visited)||!knownRegion(b,visited)||below==='return'&&!s.root.ending)continue;
-  if(below==='bells'){
-   // A straight line would cross the whole atlas and disclose a hidden connection.
-   if(past)for(const n of [u,v])bellPair(c,n.x+14,n.y-13,true,true,.58);
-   continue;
-  }
-  c.strokeStyle=past?'#618a70':'#b38751';c.lineWidth=2.6;c.setLineDash(below?[3,4]:[]);
-  c.beginPath();c.moveTo(u.x,u.y);c.quadraticCurveTo((u.x+v.x)/2+3,(u.y+v.y)/2-4,v.x,v.y);c.stroke();
- }
- // The cartographer's small stops show where the player really walked between
- // neighbouring regions. Visiting both ends alone cannot fill in a missing leg.
- c.setLineDash([]);
- for(const path of TRAILS){
-  const u=nodes.get(path.ends[0]),v=nodes.get(path.ends[1]),count=path.stops.length-1;
-  const point=i=>{const t=i/count,bend=2*t*(1-t);return [u.x+(v.x-u.x)*t+3*bend,u.y+(v.y-u.y)*t-4*bend];};
-  for(let i=0;i<count;i++){
-   if(!s.trails.steps.has(roadKey(path.stops[i],path.stops[i+1])))continue;
-   c.beginPath();c.moveTo(...point(i));c.lineTo(...point(i+1));c.lineWidth=2.8;c.strokeStyle='#618a70';c.stroke();
-  }
-  for(let i=1;i<count;i++){
-   const [x,y]=point(i),id=path.stops[i],active=id===s.scene;
-   c.beginPath();c.arc(x,y,active?4.5:2.7,0,TAU);c.fillStyle=active?'#ebbe83':s.seen.has(id)?'#8da78a':'#efe2bb';c.fill();
-   c.strokeStyle=active?'#946643':'#9a8968';c.lineWidth=1;c.stroke();
-  }
- }
- c.setLineDash([]);c.textAlign='center';c.font='11px pop, system-ui, sans-serif';
- for(const [id,n] of nodes){
-  if(!knownRegion(id,visited))continue;
-  const active=id===here&&!SCENES[s.scene].trail,known=visited.has(id);
-  if(active){
-   c.beginPath();c.ellipse(n.x,n.y,12,5,0,0,TAU);c.fillStyle='#e5bd83';c.fill();c.strokeStyle='#b77d51';c.lineWidth=1;c.stroke();
-  }
-  c.save();c.globalAlpha=known?1:.66;
-  chartLandmark(c,art,id,n.x,n.y+1);c.restore();
-  const labelWidth=Math.ceil(c.measureText(n.name).width);
-  rect(c,n.x-labelWidth/2-2,n.y+3,labelWidth+4,13,'#f4e7c5');c.fillStyle=active?'#865539':known?'#426a52':'#756a54';c.fillText(n.name,n.x,n.y+13);
- }
+ return foldout(canvas,s,art,chartLandmark,bellPair);
 }
 export {prologueArt} from './worldtree-opening-art.js?v=bounce356';

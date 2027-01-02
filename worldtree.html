@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="worldtree-watch.css?v=watch390">
 <link rel="stylesheet" href="worldtree-gauntlet.css?v=duels390">
 <link rel="stylesheet" href="worldtree-cast-book.css?v=promise407">
-<link rel="stylesheet" href="worldtree-notebook.css?v=lantern406">
+<link rel="stylesheet" href="worldtree-notebook.css?v=promise407">
 <link rel="stylesheet" href="worldtree-promises.css?v=promise407">
 <script type="importmap">
 {"imports":{
@@ -204,8 +204,8 @@
  "./worldtree-mire-art.js?v=gather341":"./worldtree-mire-art.js?v=props362",
  "./worldtree-mine-art.js?v=gather341":"./worldtree-mine-art.js?v=field405",
  "./worldtree-environment-art.js?v=petal334":"./worldtree-environment-art.js?v=lantern406",
- "./worldtree-journey-world.js?v=gather341":"./worldtree-journey-world.js?v=field405",
- "./worldtree-journey-world.js?v=purpose316":"./worldtree-journey-world.js?v=field405",
+ "./worldtree-journey-world.js?v=gather341":"./worldtree-journey-world.js?v=promise407",
+ "./worldtree-journey-world.js?v=purpose316":"./worldtree-journey-world.js?v=promise407",
  "./worldtree-vault-details.js?v=vault360":"./worldtree-vault-details.js?v=clear402",
  "./worldtree-sprites.js?v=corners19":"./worldtree-sprites.js?v=synergy392",
  "./worldtree-sprites.js?v=mantle340":"./worldtree-sprites.js?v=synergy392",
@@ -391,7 +391,10 @@
    <div id="routeDetail" hidden><p id="routeInk" role="status"></p><button id="nextMap" hidden></button><button id="clearSupply" hidden>보충 안내 해제</button></div>
   </div>
   <div id="regionSheet" hidden><div class="mapPlaces"><label for="mapArea">살펴볼 지역</label><select id="mapArea"></select></div><div id="regionDiagram" role="group" aria-label="가 본 장소의 연결"></div><p id="regionLegend"></p><div id="regionDetail"></div></div>
-  <div id="worldSheet" hidden><figure><canvas id="chart" width="312" height="262" aria-label="엘리아스 전도. 중심은 에르피엔, 남쪽은 모나티엄, 서쪽은 정령산, 북동쪽은 유령 늪"></canvas><figcaption>초록은 걸어온 길 · 황토색은 탐색할 길 · 점선은 지하 연결</figcaption></figure><h2>직접 가 본 지역</h2><div id="charted"></div></div>
+  <div id="worldSheet" hidden><figure><div id="paperView"><canvas id="chart" width="312" height="262" aria-label="엘리아스 전도. 중심은 에르피엔, 남쪽은 모나티엄, 서쪽은 정령산, 북동쪽은 유령 늪"></canvas></div>
+   <figcaption id="paperKey"><span>걸어온 길</span><span>미답사</span><span>지하</span></figcaption></figure>
+   <div class="paperTools"><h2>가 본 지역</h2><button id="chartZoom" aria-controls="chart" aria-pressed="false">지도 확대</button></div>
+   <div id="charted" role="group" aria-label="가 본 지역의 주변 지도"></div></div>
  </section>
  <section id="pack" role="tabpanel" hidden>
   <header class="packhead"><h2>세계수의 여섯 보물</h2><p id="equipped"></p></header>
