@@ -66,7 +66,7 @@ import {cavernFloor,cavernDoor,cavernUnder,cavernProp} from './worldtree-cave-ar
 import {knownRegion} from './worldtree-atlas.js?v=vault360';
 import {foundryDoor,pressureGate} from './worldtree-foundry-art.js?v=gather341';
 import {acquiredTreasure} from './worldtree-relic-art.js?v=gather341';
-import {slingRecoil,firingSling,slingFlight,slingImpact,sightLine,openingGlint,incomingHit} from './worldtree-sling-art.js?v=grip352';
+import {slingRecoil,firingSling,slingFlight,slingImpact,sightLine,heardImpact,openingGlint,incomingHit} from './worldtree-sling-art.js?v=grip352';
 import {trailFloor,trailBeyond,trailDoor,trailProp,trailUnder} from './worldtree-trail-art.js?v=gather341';
 import {TRAILS} from './worldtree-journey-trails.js?v=gather341';
 import {bakeryFloor,villageDoor,bakeryProp,streetFront} from './worldtree-village-art.js?v=bloom337';
@@ -892,6 +892,7 @@ export function renderer(canvas,art){
    if(e.type==='shot')slingFlight(c,e,age,quiet);
    if(e.type==='slingImpact'&&!(e.boss&&e.surface==='shield'&&s.relicBoss))slingImpact(c,e,age,quiet);
    if(e.type==='staffSurface')slingImpact(c,e,age,quiet);
+   if(e.type==='listen')heardImpact(c,e,age,quiet,foeMarks);
    if(e.type==='hurt')incomingHit(c,e,age,quiet);
    groundResponse(c,e,age,quiet);
    if(e.type==='swing'){
@@ -909,7 +910,7 @@ export function renderer(canvas,art){
   }
   if(!s.expedition&&!s.motion&&!s.events.some(e=>e.type==='acquire'))toolRubbing(c,art,nearbyToolMark(s),treasureAt,slingshot);
   destinationMemory(c,s,p,quiet);
-  if(s.aimFace)sightLine(c,slingSight(s,s.aimFace));
+  if(s.aimFace)sightLine(c,slingSight(s,s.aimFace),{left:left*T,top:top*T,right:(left+viewW)*T,bottom:(top+viewH)*T});
   lighting(c,s,m,p,quiet);
   if(!options.hidePlayer&&art.chainCue)chainMark(c,s,p,art.chainCue,foeMarks,quiet);
   if(!options.hidePlayer){

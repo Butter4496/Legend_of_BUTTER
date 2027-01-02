@@ -1560,6 +1560,7 @@ function loop(now){
     else if(e.type==='foeDown'||e.type==='foeHit'&&e.cause!=='sling')combatSound(blowCue(s,e));
     else if(e.type==='recoverContact')combatSound('recover');
     else if(e.type==='slingImpact'&&!e.boss){slingSound(e.surface);if(e.counter)patrolSound('block');}
+    else if(e.type==='listen')slingSound('skip');
     else if(e.type==='droneLock')patrolSound('lock');
     else if(e.type==='wardenLock')patrolSound('lock');
     else if(e.type==='wardenLost'||e.type==='wardenFall')clothSound('unbar');

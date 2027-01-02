@@ -1,5 +1,6 @@
 import {gatherGift} from './worldtree-handoff.js?v=lantern406';
 import {inYard,oreSolid} from './worldtree-ore-lift.js?v=ore405';
+import {listener,hearStone} from './worldtree-foe-awareness.js?v=gather341';
 import {trips,friendName,visitAt,keepPromise,packPromises,unpackPromises,rememberSnack,takeWatch} from './worldtree-promises.js?v=promise407';
 import {metSpirit,packSpirit} from './worldtree-spirits.js?v=spirits397';
 import {canInterrupt,canWindBat,canBat,markReturnTap,prepareBat,batAcorn,answerPulse,advanceAcorn,acornBeat,pullPrizes,offerAcorn,slingReturn} from './worldtree-acorn.js?v=sling399';
@@ -423,7 +424,7 @@ function enter(s,door){
  if(validFace(door.arriveFace))s.face=door.arriveFace;
  else if(back)s.face=({up:'down',right:'left',down:'up',left:'right'})[back.face];
  s.doorUntil=first&&door.to==='entry'?s.clock+DOOR_SECONDS:-1;s.flashUntil=0;s.events=[];s.dashLeft=0;s.buffer=null;
- s.sceneChanged=true;s.dodge=null;s.hook=null;s.gathered=null;s.veilRush=null;s.gleam=null;s.lining=null;s.hookReady=0;s.dashTargets=null;s.glide=null;s.turn=null;s.walkEnded=-1;s.tether=null;s.cart=null;s.cartRest=null;s.pending=null;s.leap=null;s.pinAt=null;s.bridgeAt=null;s.inFlight=null;s.shotAt=-5;s.melee=null;s.lastMelee=null;
+ s.sceneChanged=true;s.aimedEnd=null;s.dodge=null;s.hook=null;s.gathered=null;s.veilRush=null;s.gleam=null;s.lining=null;s.hookReady=0;s.dashTargets=null;s.glide=null;s.turn=null;s.walkEnded=-1;s.tether=null;s.cart=null;s.cartRest=null;s.pending=null;s.leap=null;s.pinAt=null;s.bridgeAt=null;s.inFlight=null;s.shotAt=-5;s.melee=null;s.lastMelee=null;
  s.thread=null;resetArchive(s);resetCourt(s);prepareWatch(s);rootEntry(s);enterUros(s);secretEntry(s);
  if(aidSolid(s,s.p)){
   const arrivalMap=SCENES[s.scene],clear=Object.values(DIRECTIONS).map(dir=>shift(s.p,...dir)).find(p=>!blocked(s,p)&&!doorAt(arrivalMap,p));
@@ -1110,6 +1111,9 @@ export function canAim(s){
 }
 export function aimedShot(s,face,grip){
  if(!validFace(face)||!canAim(s)||!shoot(s,face,grip))return false;
+ // Only a deliberate aim gesture can call a patrol. A moving target,
+ // body hit or intercept replaces the endpoint, cancelling that invitation.
+ if(!s.pending&&!s.inFlight.shelfBell)s.aimedEnd=s.inFlight.to;
  if(s.face!==face){s.face=face;s.revision++;}
  return true;
 }
@@ -1146,10 +1150,16 @@ export function slingOpeningTarget(s,assist=false){
     !s.foes.some(e=>e.hp>1&&e.phase==='wind'&&!e.sentry&&!e.warden&&!e.guardian))return null;
  return interruptTarget(s,slingRay(s,s.aimFace??s.turn?.face??s.face),assist);
 }
+function noiseWall(s){
+ const map=SCENES[s.scene];
+ return p=>blocked(s,p)||!!doorAt(map,p);
+}
 export function slingSight(s,face){
  const ray=slingRay(s,face);
  const hit=pelletContact(s,ray.from,ray.to);
- return hit.first?{...ray,to:hit.point,surface:'foe',hit:null}:ray;
+ if(hit.first)return {...ray,to:hit.point,surface:'foe',hit:null};
+ const heard=listener(s,ray,noiseWall(s),foePosition);
+ return heard?{...ray,heard:heard.at}:ray;
 }
 function blockRelicShot(s,shot,before,from){
  if(!shot||!from||from.airborne||from.phase==='leap'||from.actor!==s.relicBoss)return;
@@ -1180,6 +1190,7 @@ export function shoot(s,face=s.turn?.face??s.face,grip){
  s.slingFace=face;
  const {from,to,hit,surface}=slingPath(s,face);
  const flight=pelletTime(from,to);
+ s.aimedEnd=null;
  const shot={type:'shot',t:s.clock,from,to,face,flight,surface};s.inFlight=shot;s.events.push(shot);
  if(grip)shot.grip=grip;
  if(wearing(s,'knot'))shot.knot=true;
@@ -1683,7 +1694,7 @@ function recover(s){
  const from={...position(s)};
  s.hp=maxHealth(s);s.p={...s.checkpoint};s.hook=null;s.gathered=null;s.veilRush=null;s.gleam=null;s.lining=null;s.dashTargets=null;s.glide=null;s.thread=null;s.tether=null;s.motion=null;s.leap=null;s.buffer=null;s.turn=null;s.walkEnded=-1;s.dashLeft=0;s.immuneUntil=s.clock+2;
  s.recoveryUntil=s.clock+.65;s.dodge=null;
- s.inFlight=null;s.pending=null;s.shotAt=-5;s.melee=null;s.lastMelee=null;resetArchive(s);resetCourt(s);prepareWatch(s);rootEntry(s);enterUros(s);enterRelicRoom(s,SCENES[s.scene]);populateField(s);event(s,'recover',{at:{...s.p},from,life:.85});
+ s.aimedEnd=null;s.inFlight=null;s.pending=null;s.shotAt=-5;s.melee=null;s.lastMelee=null;resetArchive(s);resetCourt(s);prepareWatch(s);rootEntry(s);enterUros(s);enterRelicRoom(s,SCENES[s.scene]);populateField(s);event(s,'recover',{at:{...s.p},from,life:.85});
  cue(s,'버터가 숨을 고르고 길목에 다시 섰다. 보물과 열어 둔 길은 간직하고 있다.');
 }
 function harm(s,hero,reason,kind,from,attacker){
@@ -1759,6 +1770,8 @@ function advanceClock(s,dt){
  }
  if(shot&&s.clock+1e-8>=shot.t+shot.flight){
   if(shot.shelfBell)shelfShot(s,cue);
+  if(shot===s.inFlight&&s.aimedEnd===shot.to)hearStone(s,shot,noiseWall(s),foePosition);
+  s.aimedEnd=null;
   event(s,'slingImpact',{at:{...shot.to},face:shot.face,surface:shot.surface,boss:!!shot.boss,counter:!!shot.counter,
    ...(shot.hull?{hull:shot.hull}:{}),...(shot.air?{air:shot.air}:{})});
   s.inFlight=null;

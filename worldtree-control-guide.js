@@ -144,7 +144,9 @@ export function controlGuide(root,settings){
   root.querySelector('#replyKeys').textContent=[
    '회피에서 공격으로 쓸어내려요.', 'Z로 받아쳐요.', 'A로 받아쳐요.'
   ][index];
-  list.replaceChildren(...actions.map(row=>{
+  const rows=mode.boss||mode.lesson?actions:[...actions,
+   ['소리로 유인','버터에서 밀어 물결이 뜨는 빈 곳에 쏘기','F로 물결이 뜨는 빈 곳을 겨눠 쏘기','오른쪽 스틱으로 물결이 뜨는 빈 곳을 겨눠 쏘기']];
+  list.replaceChildren(...rows.map(row=>{
    if(row===volley){
     if(mode.boss)row=['보스 조준','패드로 방향 잡기','방향키 · WASD','왼쪽 스틱 · 십자키'];
     else if(!mode.hold)row=['도토리 받기','금빛 원에 공격','금빛 원에 Z','금빛 원에 A'];

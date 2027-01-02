@@ -347,6 +347,11 @@ export function slingSound(surface){
  if(!canPlay())return;
  if(surface==='ready'){
   tone(810,1040,.028,.065,'sine');
+ }else if(surface==='skip'){
+  // A loose pebble skips twice after the real surface contact. Only
+  // a patrol that turned to investigate earns this softer, delayed tail.
+  brush(2410,1040,.086,.042,.067);tone(852,450,.049,.052,'triangle',.069);
+  brush(1970,1260,.057,.031,.154);tone(965,550,.028,.04,'triangle',.155);
  }else if(surface==='rebound'){
   brush(1320,360,.11,.075);tone(242,96,.1,.12,'triangle');tone(920,1140,.055,.08,'sine',.02);
  }else if(surface==='release'){

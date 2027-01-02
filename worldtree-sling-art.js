@@ -33,24 +33,63 @@ export function firingSling(c,x,feet,face,age,handScale=1,palm){
 const endHeight=surface=>surface==='earth'||surface==='water'?.70:surface==='foe'||surface==='shield'?.48:.57;
 // A sparse string of beads follows the actual launch, with a cut-away
 // circle so the face, warning sign or switch at its end stays readable.
-export function sightLine(c,ray){
+function echo(c,a,heard,height,age,quiet){
+ const u=age==null?0:unit(age/.43);
+ const turn=Math.atan2(heard.y+.55-a.y-height,heard.x-a.x);
+ c.save();c.translate((a.x+.5)*T,(a.y+height)*T);c.rotate(turn);
+ c.globalAlpha*=1-u*u;c.lineCap='round';
+ for(let i=0;i<2;i++){
+  const r=12+4.25*i+(quiet?0:11*u);
+  c.beginPath();c.arc(0,0,r,-.41,.41);
+  wash(c,null,'#365864',3.36);wash(c,null,'#b3f6e7',1.76);
+ }
+ c.restore();
+ // Echo by the listening ear, too. The landing tile can be offscreen on
+ // shallow phones. Only the actual impact earns a question mark.
+ const side=a.x<heard.x?-1:1;
+ c.save();c.translate((heard.x+.5)*T,(heard.y+.32)*T);c.scale(side,1);
+ c.globalAlpha*=1-u*u;c.lineCap='round';
+ for(let i=0;i<2;i++){
+  const r=17.6+4*i+(quiet?0:5*(1-u));
+  c.beginPath();c.arc(0,0,r,-.66,-.26);
+  wash(c,null,'#365864',3.28);wash(c,null,'#b3f6e7',1.54);
+ }
+ c.restore();
+}
+export function heardImpact(c,e,age,quiet,marks){
+ if(age<0||age>=.43)return;
+ const body=marks.find(m=>m.e.id===e.id);
+ if(body?.e.awareness?.mode==='listen')echo(c,e.at,body.where,endHeight(e.surface),age,quiet);
+}
+export function sightLine(c,ray,bounds){
  const height=endHeight(ray.surface),from=slingOrigin(ray,height);
  const ex=(ray.to.x+.5)*T,ey=(ray.to.y+height)*T;
  const dx=(ray.to.x-from.x)*T,dy=(ray.to.y-from.y)*T,span=Math.hypot(dx,dy);
  const dark='#37545c',light='#fff7d2';
  c.save();c.translate(ex,ey);c.lineCap='round';
+ // Keep the aiming arc exact. Fold only its tip inside the viewport.
+ const edge=bounds?Math.max(0,
+  dx>0?(ex-bounds.right+10)/dx:dx<0?(ex-bounds.left-10)/dx:0,
+  dy>0?(ey-bounds.bottom+10)/dy:dy<0?(ey-bounds.top-10)/dy:0):0;
  const n=Math.floor((span-12)/10);
  for(let i=1;i<=n;i++){
   const u=i/(n+1);
+  if(edge>0&&u<edge+6/span)continue;
   oval(c,-dx*u,-dy*u-Math.sin(Math.PI*u)*2,1.52,1.52,light,dark,.95);
  }
  c.globalAlpha*=.94;
- for(let i=0;i<4;i++){
+ if(edge>0&&edge<1){
+  c.translate(-dx*edge,-dy*edge-Math.sin(Math.PI*edge)*2);
+  c.rotate(Math.atan2(dy,dx));c.lineJoin='round';
+  c.beginPath();c.moveTo(-2.8,-4.6);c.lineTo(1.8,0);c.lineTo(-2.8,4.6);
+  wash(c,null,dark,4);wash(c,null,ray.heard?'#b3f6e7':light,2.2);
+ }else for(let i=0;i<4;i++){
   c.beginPath();c.arc(0,0,8.8,.23,Math.PI/2-.23);
   wash(c,null,dark,3.2);wash(c,null,'#cbfff0',1.65);
   c.rotate(Math.PI/2);
  }
  c.restore();
+ if(ray.heard)echo(c,ray.to,ray.heard,height,null,true);
 }
 export function slingFlight(c,shot,age,quiet=false){
  if(age<0||age>=shot.flight)return;

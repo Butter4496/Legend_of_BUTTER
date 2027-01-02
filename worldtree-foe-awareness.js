@@ -1,4 +1,5 @@
 import {DIRECTIONS,dist,same,shift} from './worldtree-world.js?v=relic23';
+import {towards} from './worldtree-facing.js?v=turn11';
 import {clearAim} from './worldtree-patrol.js?v=volley252';
 
 const LEASH=6,MEMORY=3.2,SEARCH=.75;
@@ -15,9 +16,45 @@ const cell=p=>({x:Math.round(p.x),y:Math.round(p.y)});
 const homeDistance=(e,p)=>Math.min(...e.ends.map(q=>dist(p,q)));
 const key=p=>p.x+','+p.y;
 const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+// An aimed miss makes a local noise. Look for a walkable footprint on
+// *this* side of a wall, never an opening through a lock or across a gap.
+// Preview and impact query the same live patrol, without reserving a target.
+export function listener(s,ray,solid,loc){
+ if(!s.expedition||s.watch||s.gauntlet||!s.foes.length||s.uros?.hp||s.relicBoss?.hp||
+    s.scene.startsWith('relic-')||s.scene.startsWith('secret')||ray.hit||ray.boss||
+    ray.shelfBell||ray.counter||!['earth','stone','metal','wood'].includes(ray.surface)||
+    gap(ray.from,ray.to)<2.45)return;
+ const [dx,dy]=DIRECTIONS[ray.face];
+ const target=cell(shift(ray.to,-dx,-dy,.26));
+ if(solid(target)||gap(ray.from,target)<2)return;
+ let best,closest=Infinity;
+ for(const e of s.foes){
+  if(e.hp<=0||!mobileFoe(e)||e.warden||e.guardian||e.kind==='wizard'||e.awareness||
+     !e.ends?.length||e.id?.startsWith('loft-')||e.hook||e.shove||e.finishAt||e.finishReturn||e.heardUntil>s.clock||
+     e.phase!=='rest'&&e.phase!=='step'||homeDistance(e,target)>LEASH)continue;
+  const at=loc(e,s.clock),d=gap(at,target);
+  if(d<.55||d>=closest||gap(at,ray.from)<2.35||!clearAim(at,target,solid,3.85))continue;
+  best={foe:e,target,at};closest=d;
+ }
+ return best;
+}
+export function hearStone(s,ray,solid,loc){
+ const found=listener(s,ray,solid,loc);
+ if(!found)return;
+ const {foe:e,target}=found;
+ e.awareness={target,mode:'listen',noticedAt:s.clock,until:s.clock+2.05,visible:false,searchAt:null};
+ e.heardUntil=s.clock+5;
+ if(e.phase==='rest'){
+  e.face=towards(target.x-e.p.x,target.y-e.p.y,e.face);
+  e.until=Math.min(e.until,s.clock+.18);
+ }
+ // Committed patrol steps finish normally. Existing pursuit handles live
+ // collision, the leash, a brief search at the noise and returning home.
+ s.events.push({type:'listen',id:e.id,t:s.clock,life:.43,at:{...ray.to},surface:ray.surface});
+}
 export function noticeFoe(s,e,source,wake=true){
  if(!mobileFoe(e)||!source)return;
- const fresh=!e.awareness||e.awareness.mode==='return';
+ const fresh=!e.awareness||e.awareness.mode==='return'||e.awareness.mode==='listen';
  e.awareness={...e.awareness,target:cell(source),until:s.clock+MEMORY,mode:'hunt',searchAt:null,
   noticedAt:fresh?s.clock:e.awareness.noticedAt,visible:false};
  if(fresh)s.events.push({type:'foeNotice',id:e.id,at:{...e.p},t:s.clock});
@@ -38,7 +75,7 @@ export function observeFoe(s,e,hero,solid,at){
   (a?.mode==='hunt'||e.kind==='drone'||distance<=2||forward>=-.2)&&clearAim(at,hero,solid,profile.sight);
  if(a)a.visible=false;
  if(!visible)return;
- if(!a||a.mode==='return')noticeFoe(s,e,hero,false);
+ if(!a||a.mode==='return'||a.mode==='listen')noticeFoe(s,e,hero,false);
  const target=cell(hero),changed=!same(e.awareness.target,target);
  Object.assign(e.awareness,{target,until:s.clock+MEMORY,visible:true});
  if(changed)e.awareness.searchAt=null;

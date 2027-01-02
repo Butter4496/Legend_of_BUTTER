@@ -3,7 +3,7 @@ import {BUTTER_WORLD_SIZE} from './worldtree-actor-density.js?v=focus187';
 // A look is not yet an attack. Reserve the exclamation mark for a wind-up.
 const question=[[-3,2],[-2,.6],[0,0],[2,.45],[3,1.9],[2.6,3.6],[.5,5],[0,6.4]];
 const eye=[[-6.6,5],[-4.1,2.5],[-2,1.25],[0,1],[2,1.25],[4.1,2.5],[6.6,5],[4.1,7.5],[2,8.75],[0,9],[-2,8.75],[-4.1,7.5]];
-export function signal(c,x,y,search){
+export function signal(c,x,y,search,listening=false){
  c.save();c.lineJoin='round';c.lineCap='round';
  if(!search){
   c.beginPath();for(const [dx,dy]of eye)c.lineTo(x+dx,y+dy);
@@ -13,7 +13,7 @@ export function signal(c,x,y,search){
   c.lineWidth=1.45;c.strokeStyle='#fff';c.beginPath();c.moveTo(x-.8,y+4);c.lineTo(x-.8,y+4.1);c.stroke();
   c.restore();return;
  }
- for(const [color,width]of [['#60394d',4.2],['#fff2d5',2.36]]){
+ for(const [color,width]of [[listening?'#365864':'#60394d',4.2],[listening?'#b3f6e7':'#fff2d5',2.36]]){
   c.strokeStyle=color;c.lineWidth=width;c.beginPath();
   for(const [i,[dx,dy]]of question.entries()){
    if(i)c.lineTo(x+dx,y+dy);else c.moveTo(x+dx,y+dy);
@@ -25,7 +25,7 @@ export function signal(c,x,y,search){
 export const stunActive=(e,clock)=>e.hp>0&&e.phase==='stun'&&Number.isFinite(e.since)&&Number.isFinite(e.until)&&clock>=e.since&&clock<e.until;
 export function awarenessMark(c,s,e,p,top,quiet=false,hero=null){
  const a=e.awareness;if(!e.hp||!a||stunActive(e,s.clock))return;
- const search=a.searchAt!=null,age=s.clock-(search?a.searchAt:a.noticedAt);
+ const listening=a.mode==='listen',search=a.searchAt!=null,age=s.clock-(search?a.searchAt:a.noticedAt);
  // Once this body has been struck it cannot announce the old sighting
  // again, even after the recoil or the attack alert clears.
  if(e.hitAt>=(search?a.searchAt:a.noticedAt))return;
@@ -38,7 +38,7 @@ export function awarenessMark(c,s,e,p,top,quiet=false,hero=null){
   const hx=(hero.x+.5)*32,hy=(hero.y+.88)*32;
   if(Math.abs(x-hx)<24&&y+14>hy-52&&y-3<hy)x=hx+(x<hx?-1:1)*26;
  }
- signal(c,x,y,search);
+ signal(c,x,y,search||listening,listening);
 }
 
 // Status follows the real stagger window, including a shield break that dealt
