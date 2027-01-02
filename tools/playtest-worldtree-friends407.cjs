@@ -59,7 +59,13 @@ async function cake(browser,device){
   await press('#promiseLater');assert.deepEqual((await read()).promises.erpin,{later:1});
   await reload();
   await press('#inspect','e',400);await press('#promiseInvite','g');
-  assert.match(await loc('#promiseLine').innerText(),/1번/);
+  assert.match(await loc('#promiseLine').innerText(),/아까 넣어 둔 포크/);
+  await shot('erpin-saved-forks');
+  if(device==='short'){
+   await page.setViewportSize({width:568,height:320});await wait(100);
+   await shot('erpin-saved');await visible('#promiseYes');await visible('#promiseLater');
+   await page.setViewportSize({width:844,height:390});await wait(100);
+  }
   await press('#promiseYes','Enter',300);
   assert.equal((await read()).promises.erpin.plan,'cake');
   assert.ok(!(await read()).seen.includes('bakery'));
@@ -99,11 +105,32 @@ async function together(browser,device,trip,stops){
   const {loc,press,read,shot,wait,visible,reload}=driver(ctx,device);
   await wait(820);await shot(prop+'-hello');await visible('#promiseInvite');
   await press('#promiseInvite','g');await shot(prop+'-letter');
+  const photo=()=>loc('#promiseArt').evaluate(c=>c.toDataURL());
+  let firstPhoto;
   if(stops.length){
    assert.equal(await loc('#promiseAlbum button').count(),2);
    await press('#promiseAlbum button:first-child');
    assert.ok(await loc('#promiseYes').isHidden());
+   firstPhoto=await photo();
    await press('#promiseAlbum button:last-child');
+  }
+  // Defer, close the game and find the same unfinished page among
+  // earlier keepsakes. Do not let a fresh notification do this for us.
+  const original=await photo();
+  await press('#promiseLater');assert.equal((await read()).promises[id].later,1);
+  await reload();await wait(800);
+  assert.ok(await loc('#promiseInvite').isHidden());
+  await press('#journal');await press('[aria-controls=cast]');
+  await press('button[data-actor='+id+']');await press('#promiseOpen');
+  await visible('#promiseYes');await visible('#promiseLater');
+  await shot(prop+'-saved');
+  assert.equal(await loc('#promiseLine').textContent(),trip.again(1));
+  assert.ok((await photo())!==original,'the prepared object must be visible');
+  if(firstPhoto){
+   await press('#promiseAlbum button:first-child');
+   assert.ok(firstPhoto===await photo(),'postponing a second visit must not repaint the first memory');
+   await press('#promiseAlbum button:last-child');
+   assert.equal(await loc('#promiseLine').textContent(),trip.again(1));
   }
   await press('#promiseYes');await shot(prop+'-yes');
   assert.equal((await read()).promises[id].plan,trip.key);
@@ -163,11 +190,48 @@ async function share(browser,device){
   console.log(device,'one bun, one watch after reload, then rest');
  });
 }
+// Exercise the longest deferrals in the presence of an earlier photo
+// and a snack aside. A tappable centre alone can miss a clipped button.
+async function replies(browser,trips){
+ const {SCENES}=await import('../worldtree-journey-world.js');
+ const owned=['staff','bow','sword','rope','shroud','crown'];
+ const viewports=[...sizes,[320,480],[390,500],[412,570],[500,580],[360,640],[667,320]];
+ for(const key of ['cake','lily','hush','ember']){
+  const {id,again}=trips[key],solo=id==='erpin';
+  const kept=Object.keys(trips).filter(k=>trips[k].id===id&&k!==key);
+  const seed={v:1,owned,scene:'hub',spirit:solo?null:id,seen:Object.keys(SCENES),
+   water:{spring:true},earth:{met:true},court:{met:true},face:'up',p:{x:13,y:5},
+   dungeons:{cleared:owned.slice(1)},promises:{[id]:{later:99,kept,...(solo?{}:{treat:'bun'})}}};
+  await check(browser,'phone',seed,async ctx=>{
+   const {page,loc,press,visible,wait,shot}=driver(ctx,'phone');
+   await wait(900);
+   for(const sel of ['#journal','[aria-controls=cast]','button[data-actor='+id+']','#promiseOpen'])await press(sel);
+   assert.equal(await loc('#promiseLine').innerText(),again(99));
+   if(!solo)await visible('#promiseHint');
+   for(const [width,height]of viewports){
+    await page.setViewportSize({width,height});await wait(150);
+    await shot(key+'-'+width+'x'+height);
+    for(const sel of ['#promiseBack','#promiseYes','#promiseLater'])await visible(sel);
+    assert.ok(await loc('#cast').evaluate(panel=>{
+     const r=panel.getBoundingClientRect();
+     const inside=sel=>{
+      const el=panel.querySelector(sel),b=el.getBoundingClientRect();
+      return !el.offsetWidth||b.left>=r.left-1&&b.top>=r.top-1&&b.right<=r.right+1&&b.bottom<=r.bottom+1;
+     };
+     return ['#promiseAlbum','#promiseArt','#promiseLine','#promiseHint','#promiseYes','#promiseLater'].every(inside)
+      &&panel.querySelector('#promiseAuthor').offsetHeight<31;
+    }),key+' clipped at '+width+'×'+height);
+   }
+   console.log(key,viewports.length,'sizes, both replies and the full letter visible');
+  });
+ }
+}
 async function run(){
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE});
  try{
   const {trips}=await import('../worldtree-promises.js');
-  const select=process.env.G407_CASES?.split(',')??[...Object.keys(trips),'share'];
+  const select=process.env.G407_CASES?.split(',')??[...Object.keys(trips),'share','replies'];
+  if(select.includes('replies'))await replies(browser,trips);
   for(const device of process.env.G407_DEVICES?.split(',')??['keyboard','short']){
    if(select.includes('share'))await share(browser,device);
    const visited={};

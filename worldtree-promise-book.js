@@ -46,15 +46,17 @@ export function promiseBook($,art,{map,changed,returnToCast,helpers}){
   page.style.setProperty('--letterTrim',trim);
   page.style.setProperty('--letterPaper',wash);
   const picture=$('promiseArt'),sheet=actor==='erpin'?'queenHome':'npcs';
-  postcard(picture,art,key,kept);
+  // A delayed second outing must never change the first photograph.
+  const later=kept?0:r?.later??0;
+  postcard(picture,art,key,kept,later);
   if(!art[sheet]){
    const expected=key;
-   art.ensurePortrait(sheet).then(ok=>{if(ok&&!page.hidden&&key===expected)postcard(picture,art,key,kept);});
+   art.ensurePortrait(sheet).then(ok=>{if(ok&&!page.hidden&&key===expected)postcard(picture,art,key,kept,later);});
   }
   const name=friendName(actor);
   $('promiseAuthor').textContent=kept?'버터의 기억':planned?name+'의 약속':name+'의 쪽지';
   $('promiseTitle').textContent=t.place;
-  $('promiseLine').textContent=kept?t.note:planned?t.remind:r?.later?t.again(r.later):t.ask;
+  $('promiseLine').textContent=kept?t.note:planned?t.remind:later?t.again(later):t.ask;
   const ps=sharing[actor]?.[r?.treat],hint=$('promiseHint');
   hint.textContent=kept?name+'의 '+t.pin+(ps?' · '+ps:''):!can?'지금은 모험에 집중하자.':!joined?name+'와 동행하면 함께 갈 수 있어.':
    planned?'곁에서 조사 · '+t.action:ps??'';
@@ -96,7 +98,8 @@ export function promiseBook($,art,{map,changed,returnToCast,helpers}){
  function reply(yes){
   if(page.hidden||$('cast').hidden||!answer(run,actor,key,yes))return;
   const t=trips[key];
-  changed(actor,yes?t.yes:t.wait);
+  const accepted=run.promises[actor].later?t.rejoin:t.yes;
+  changed(actor,yes?accepted:t.wait);
   seenNotice=run.notice;
  }
  $('promiseYes').onclick=()=>reply(true);

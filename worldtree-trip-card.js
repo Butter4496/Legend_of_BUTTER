@@ -1,5 +1,5 @@
 import {trips} from './worldtree-promises.js?v=promise407';
-import {souvenir,tints} from './worldtree-souvenirs.js?v=promise407';
+import {pebble,souvenir,tints} from './worldtree-souvenirs.js?v=promise407';
 import {npcFrame} from './worldtree-npc-art.js?v=duels295';
 import {erpin} from './worldtree-journey-scenery.js?v=gather341';
 import {drawButter} from './worldtree-sprites.js?v=bounce356';
@@ -13,7 +13,75 @@ const paint={
  hush:['#998ac2','#ffe5ab','#b48785','#765468'],toast:['#dc7b5d','#ffd689','#ac6952','#7c4243'],
  ember:['#40315a','#cb7166','#75445a','#58344d']
 };
-export function postcard(canvas,art,key,kept){
+// The left of an unanswered photograph is Butter's empty place. After
+// "later" put the thing the friend has been keeping for Butter there.
+function setAside(c,key,n){
+ c.save();c.translate(38,124);
+ const tea='#855347',paper='#fff4cd',rose='#ad554c';
+ function rect(x,y,w,h,r,fill,ink=tea){
+  c.beginPath();c.roundRect(x,y,w,h,r);wash(c,fill,ink,1.4);
+ }
+ if(key==='lily'||key==='ripple'){
+  c.translate(1,-20);
+  for(const a of [21,13])oval(c,0,0,a,a*.26,null,'#e6fff2',1.55);
+  if(key==='lily'){
+   c.beginPath();c.moveTo(0,-4);c.lineTo(-14,-2);
+   c.bezierCurveTo(-27,-17,10,-22,15,-10);c.bezierCurveTo(22,0,4,6,-9,1);
+   c.closePath();wash(c,'#9dbf61','#4e774f',1.6);
+   c.beginPath();c.moveTo(10,-7);c.lineTo(-1,-5);c.lineTo(-5,-13);wash(c,null,'#e2eb86',1.7);
+   oval(c,5,-10,3.2,2.8,'#c4fcf1','#497579',1.3);
+  }else{
+   souvenir(c,'ripple',0,-10,1.2);
+   // The echo flares in both directions above the rim of the water.
+   for(const side of [-1,1])for(const a of [13,18]){
+    c.beginPath();c.moveTo(side*a,-19);c.quadraticCurveTo(side*(a+4),-14,side*a,-9);
+    wash(c,null,'#376376',3.9);wash(c,null,'#fcffda',1.65);
+   }
+  }
+  c.restore();return;
+ }
+ oval(c,1,1,22,4.7,'#4a273b48');
+ if(key==='cake'){
+  c.rotate(-.13);
+  rect(-17,-28,35,32,5,'#ffe7ac',rose);
+  for(const sign of [-1,1]){
+   c.save();c.translate(sign*6,-4);c.rotate(sign*.13);
+   rect(-2,-18,4,17,2,'#ffcd70');
+   c.beginPath();c.moveTo(-4,-26);c.lineTo(-4,-18);
+   c.bezierCurveTo(-4,-13,4,-13,4,-18);c.lineTo(4,-26);
+   wash(c,paper,tea,1.7);
+   c.beginPath();c.moveTo(0,-26);c.lineTo(0,-19);wash(c,null,tea,1.6);
+   c.restore();
+  }
+  rect(-18,-10,37,8,3,'#ef8d88',rose);
+  oval(c,1,-6,4.6,4.4,'#fff3ca',rose,1.2);
+ }else if(key==='pebble'){
+  // Flat stones are still lying separately. The tower only exists after
+  // the interaction at the spring. Show up to four, with the total in text.
+  for(let i=0;i<Math.min(n,4);i++){
+   const [x,y,w]=[[0,-5,12],[13,-11,8],[-10,-14,9],[12,-1,7]][i];
+   pebble(c,x,y,w,5,['#deb080','#fddea0','#cca298','#edc895'][i]);
+  }
+ }else if(key==='hush'){
+  rect(-21,-6,43,9,4,'#cf8280');rect(-21,-9,43,8,4,'#f7cb89');
+  pebble(c,-8,-13,8,6,'#f5dcae');pebble(c,9,-12,7.5,5.7,'#cf9e86');
+  c.beginPath();c.moveTo(-19,-4);c.quadraticCurveTo(0,2,19,-4);wash(c,null,rose,1.4);
+ }else if(key==='toast'){
+  oval(c,0,-3,20,5.5,paper,tea,1.5);
+  c.beginPath();c.moveTo(-2,-26);
+  c.bezierCurveTo(25,-12,10,-1,1,-2);c.bezierCurveTo(-19,-2,-14,-16,-2,-26);
+  wash(c,'#603e43','#482c36',1.5);
+  c.beginPath();c.moveTo(-8,-14);c.lineTo(7,-17);c.quadraticCurveTo(2,-7,-8,-14);
+  wash(c,'#ffd779','#432735',1.25);
+  c.beginPath();c.moveTo(4,-29);c.bezierCurveTo(-8,-34,14,-40,3,-44);wash(c,null,paper,2.3);
+ }else if(key==='ember'){
+  rect(-19,-12,38,15,6,'#68ada1','#3c545a');rect(-20,-16,40,12,5,'#94c8ad','#3c545a');
+  rect(-13,-12,26,3,1.5,paper,'#508b87');
+  for(let i=-1;i<=1;i++)souvenir(c,'ember',i*14,-22+i*2,.8,i*.09);
+ }
+ c.restore();
+}
+export function postcard(canvas,art,key,kept,later=0){
  const c=canvas.getContext('2d'),{id}=trips[key],[ink,trim]=tints(id);
  c.save();c.scale(canvas.width/248,canvas.height/154);c.imageSmoothingEnabled=true;
  const [sky,middle,land,deep]=paint[key];
@@ -72,6 +140,7 @@ export function postcard(canvas,art,key,kept){
   for(let j=0;j<16;j++)glint(c,(j*31)%248,19+(j*41)%67,1.1+j%3*.5,['#ffe37166','#ffcf79','#fff3b1']);
  }
  hill(112,deep);hill(117,land);
+ if(!kept&&later)setAside(c,key,later);
  const ready=art.butter&&(id==='erpin'?art.queenHome:art.npcs);
  if(ready){
   const partner=kept?169:100;
@@ -80,7 +149,7 @@ export function postcard(canvas,art,key,kept){
    oval(c,79,122,24,5,'#3f29474d');
    drawButter(c,art.butter,79,124,'right',.5,{size:103,sourceLayout:art.butterLayout,expression:key==='cake'?'chew':'happy'});
   }
-  const dir=kept?'left':'down';
+  const dir=kept||later?'left':'down';
   if(id==='erpin')erpin(c,local,partner,124,91,dir,2.44);
   else npcFrame(c,local,id,partner,124,dir,kept&&key==='ember'?1:2,92,0);
  }

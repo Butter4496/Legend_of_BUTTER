@@ -56,6 +56,33 @@
  #book #promisePage h3{font-size:19px;margin-bottom:5px}
  #book #promiseLine{font-size:16px}
 }
+/* Leave both the name and the back key intact when the second card
+   adds two keepsakes to the same row. */
+@container(max-width:303px){
+ #promisePage .promiseHead{gap:4px}
+ #promisePage .promiseHead strong{flex:none;font-size:15px}
+ #book #promisePage #promiseBack{padding-inline:5px;white-space:nowrap}
+ #promiseAlbum{gap:4px}
+}
+/* A remembered snack can add another line. Make room above the
+   replies on short portrait screens without shrinking their hit areas. */
+@media(max-height:650px) and (max-width:540px) and (max-aspect-ratio:1/1){
+ #book[open]:has(#promisePage:not([hidden])){
+  --letterHeight:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  inset-block:env(safe-area-inset-top) env(safe-area-inset-bottom);
+  max-height:calc(var(--letterHeight) - 12px);padding-block:8px;
+ }
+ #book:has(#promisePage:not([hidden])) .bookhead{min-height:44px;margin-block:0 5px;padding-bottom:3px}
+ #book:has(#promisePage:not([hidden])) nav{position:static;margin-block:0 8px;padding-block:0}
+ @container(max-width:466px){
+  #promisePage .promiseHead{margin-bottom:6px}
+  #promisePage .promiseBody{padding:10px;gap:8px}
+  #book #promisePage h3{font-size:18px;margin-bottom:3px}
+  #book #promiseLine{font-size:15px;line-height:1.38}
+  #promiseHint{margin-top:3px}
+  #cast #promiseArt{width:min(100%,clamp(113px,1.4 * var(--letterHeight) - 570px,256px))}
+ }
+}
 @media(max-height:510px) and (min-width:460px){
  #promisePage .promiseBody{
   display:grid;grid-template-columns:clamp(105px,35cqw,224px) minmax(0,1fr);

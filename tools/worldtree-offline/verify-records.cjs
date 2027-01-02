@@ -176,7 +176,7 @@ async function transfer(browser,url,fileProtocol,visit=false){
    for(const answer of ['#promiseLater','#promiseYes']){
     await tap(web,'[data-start=story]');await field(web);await tap(web,'#inspect');
     await tap(web,'#promiseInvite');
-    if(answer==='#promiseYes')assert.match(await web.locator('#promiseLine').innerText(),/1번/);
+    if(answer==='#promiseYes')assert.match(await web.locator('#promiseLine').innerText(),/아까 넣어 둔 포크/);
     await tap(web,answer);
     await tap(web,'#journal');await tap(web,'#toTitle');
     await web.locator('#menuG[data-records-ready]').waitFor();

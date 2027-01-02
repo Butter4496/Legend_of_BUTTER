@@ -132,3 +132,18 @@ test('concealment protects a promised visit and the thank-you owed for a bun',()
  interact(s);assert.deepEqual(s.promises.ifrit,{kept:['toast'],watch:true,treat:'bun'});
  s.hp--;interact(s);assert.deepEqual(s.promises.ifrit,{kept:['toast'],treat:'bun'});
 });
+test('the first return is personal, the next invitation remembers the actual number of delays',()=>{
+ for(const [key,t]of Object.entries(trips)){
+  const deferred=t.again(1);
+  assert.notEqual(deferred,t.ask);assert.notEqual(deferred,t.again(2));
+  assert.ok(t.rejoin&&t.rejoin!==t.yes);
+  assert.match(t.again(2),/두 (번|개)/);
+  for(const n of [1,2,4,10,17,20,21,44,99]){
+   assert.ok(!/\d|undefined/.test(t.again(n)));
+   assert.ok(t.again(n).length<=54,key+' '+t.again(n));
+  }
+ }
+ assert.match(trips.cake.again(20),/스무 번/);
+ assert.match(trips.hush.again(21),/스물한 번/);
+ assert.match(trips.pebble.again(99),/아흔아홉 개/);
+});

@@ -110,7 +110,7 @@ async function run(browser,width,height){
   await choose('#inspect',550);await choose('#promiseInvite');await choose('#promiseLater',700);
   assert.deepEqual((await read()).promises.erpin,{later:1});
   await choose('#inspect',650);await choose('#promiseInvite');await snap('postponed');
-  assert.match(await page.locator('#promiseLine').innerText(),/1번/);
+  assert.match(await page.locator('#promiseLine').innerText(),/아까 넣어 둔 포크/);
   await choose('#promiseYes',400);assert.equal((await read()).promises.erpin.plan,'cake');
   const walk=async path=>{
    for(const d of path){
